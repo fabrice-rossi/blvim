@@ -56,6 +56,32 @@ See \code{\link[=blvim]{blvim()}} for details on how the nature of \code{Z} dete
 runs. Use \code{\link[=sim_runs]{sim_runs()}} to extract the complete spatial interaction models
 produced by the runs when they are available.
 }
+\examples{
+distances <- french_cities_distances[1:15, 1:15] / 1000
+production <- rep(1, 15)
+
+# Multiple runs from random starting points
+set.seed(1)
+starts <- blvim_initialise(n = 20)
+model <- blvim(distances, production, 1.5, 1 / 50, starts,
+  algorithm = "gradient", bipartite = FALSE
+)
+logs <- sim_logs(model)
+head(logs)
+
+# The run returned by blvim()
+logs[logs$selected, ]
+
+# Number of runs reaching each final configuration
+table(logs$configuration)
+
+# A single run gives a one-row data frame
+single <- blvim(distances, production, 1.5, 1 / 50, rep(1, 15),
+  algorithm = "gradient", bipartite = FALSE
+)
+sim_logs(single)
+
+}
 \seealso{
 \code{\link[=blvim]{blvim()}}, \code{\link[=sim_runs]{sim_runs()}}, \code{\link[=sim_diagnostic]{sim_diagnostic()}},
 \code{\link[=summary.blvim_logs]{summary.blvim_logs()}}, \code{\link[=autoplot.blvim_logs]{autoplot.blvim_logs()}}

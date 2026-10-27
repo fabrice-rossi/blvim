@@ -736,6 +736,31 @@ sim_runs <- function(sim) {
 #' runs. Use [sim_runs()] to extract the complete spatial interaction models
 #' produced by the runs when they are available.
 #'
+#' @examples
+#' distances <- french_cities_distances[1:15, 1:15] / 1000
+#' production <- rep(1, 15)
+#'
+#' # Multiple runs from random starting points
+#' set.seed(1)
+#' starts <- blvim_initialise(n = 20)
+#' model <- blvim(distances, production, 1.5, 1 / 50, starts,
+#'   algorithm = "gradient", bipartite = FALSE
+#' )
+#' logs <- sim_logs(model)
+#' head(logs)
+#'
+#' # The run returned by blvim()
+#' logs[logs$selected, ]
+#'
+#' # Number of runs reaching each final configuration
+#' table(logs$configuration)
+#'
+#' # A single run gives a one-row data frame
+#' single <- blvim(distances, production, 1.5, 1 / 50, rep(1, 15),
+#'   algorithm = "gradient", bipartite = FALSE
+#' )
+#' sim_logs(single)
+#'
 #' @seealso [blvim()], [sim_runs()], [sim_diagnostic()],
 #'   [summary.blvim_logs()], [autoplot.blvim_logs()]
 #'
