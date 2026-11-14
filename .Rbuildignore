@@ -1,7 +1,6 @@
 ^blvim\.Rproj$
 ^\.Rproj\.user$
 ^LICENSE\.md$
-devtools
 ^README\.Rmd$
 ^_pkgdown\.yml$
 ^docs$
@@ -18,4 +17,4 @@ vignettes/grid_cache
 ^\.positai$
 ^\.claude$
 ^CLAUDE\.md$
-^claude$
+^staging$
