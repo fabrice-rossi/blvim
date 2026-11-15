@@ -48,6 +48,13 @@ run_configurations <- function(U, potential,
   )
 }
 
+## Index of the best run of each final configuration, in the order of the
+## configurations
+best_configuration_runs <- function(logs) {
+  best <- order(logs$configuration, -logs$potential)
+  best[!duplicated(logs$configuration[best])]
+}
+
 check_tolerance <- function(value, arg = rlang::caller_arg(value),
                             call = rlang::caller_env()) {
   if (!is.null(value) &&

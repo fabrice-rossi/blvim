@@ -728,9 +728,7 @@ sim_runs <- function(sim, unique = FALSE, configuration_tolerance = NULL,
     configuration_tolerance = configuration_tolerance,
     active_tolerance = active_tolerance
   )
-  best <- order(logs$configuration, -logs$potential)
-  best <- best[!duplicated(logs$configuration[best])]
-  sim$runs[best]
+  sim$runs[best_configuration_runs(logs)]
 }
 
 

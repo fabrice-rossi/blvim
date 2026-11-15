@@ -41,6 +41,7 @@ reference:
   - sim_logs
   - summary.blvim_logs
   - sim_runs
+  - sim_df_runs
 - title: "Non-bipartite models"
   desc: "Functions that apply only to non-bipartite models."
   contents:
