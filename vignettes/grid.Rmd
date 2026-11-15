@@ -962,7 +962,6 @@ ggplot(
 ```{r}
 frcosts <- french_cities_distances[1:20, 102:121] / 1000
 fr_prod <- french_cities$population[1:20]
-fr_attr <- rep(1, 20)
 origin_data <- list(
   names = french_cities$name[1:20],
   positions = as.matrix(french_cities[
@@ -990,15 +989,19 @@ Consequently, using population sizes directly as a production constraint may
 lead to some extreme models. To investigate this, we use the global analysis
 permitted by `grid_blvim()` and associated functions.
 
-We first use the logarithm of the population as the production constraint.
+We first use the logarithm of the population as the production constraint. As
+in the European example, each model is fitted from 100 random starting points
+shared by all the parameter pairs.
 
 ```{r cache=TRUE}
+set.seed(0)
 fr_models <- grid_blvim(frcosts,
   log(fr_prod),
   alphas = seq(1.05, 1.75, length.out = 30),
   betas = 1 / seq(5, 200, length.out = 30),
-  fr_attr,
+  Z = blvim_initialise(n = 100),
   iter_max = 40000,
+  shared_start = TRUE,
   origin_data = origin_data,
   destination_data = destination_data
 )
@@ -1021,38 +1024,63 @@ non-bipartite case, we would expect a maximum around 20 (for 20 cities).
 #|   to 1.75) and one over beta (cost scale) on the x-axis (ranging from
 #|   5 to 200). Diversity values are represented by a colour gradient, where
 #|   dark purple indicates a low diversity (starting at 1) and bright yellow
-#|   indicates maximal diversity (around 8.5). The plot shows a similar pattern
-#|   as previous similar figures: decreasing the cost scale or the return to
-#|   scale both increase the diversity, with more cities receiving some flow.
-#|   However, the diversities themselves are significantly smaller than in the
-#|   non-bipartite case.
+#|   indicates maximal diversity (around 8.4). The plot shows a similar pattern
+#|   as previous similar figures, with regions of equal diversity organised in
+#|   diagonal bands: decreasing the cost scale or the return to scale both
+#|   increase the diversity, with more cities receiving some flow. The maximal
+#|   diversity is reached for the smallest cost scale (5), while the diversity
+#|   is 1 in the upper right corner (return to scale above about 1.4 and cost
+#|   scale above about 140). The diversities themselves are significantly
+#|   smaller than in the non-bipartite case.
 autoplot(fr_models_df) +
   labs(title = "Log population") +
   scale_fill_viridis_c()
 ```
 
 
-With the `log` transform, small cities around Paris do not receive much flow,
-apart from Saint-Ouen-sur-Seine, Fontenay-sous-Bois and Sartrouville. Note the
-absence of diagonal patterns. Vaulx-en-Velin receives flows from all origin 
-locations owing to its relatively central position in France. However, its 
-incoming flow is much more variable than in non-bipartite settings with a 
-central location. 
+With the `log` transform, the flow from Paris goes to one of the small cities
+around Paris, which one depending on the model (mainly Saint-Ouen-sur-Seine,
+Fontenay-sous-Bois, Sevran, Gennevilliers and Massy). Note the absence of
+diagonal patterns. Vaulx-en-Velin and Arles receive flows from almost all
+origin locations, owing to their relatively central position in France for
+the former and to the absence of competition in the south for the latter.
+However, their incoming flows are much more variable than in non-bipartite
+settings with a central location. Saint-Herblain collects the flows of the
+western cities (Nantes, Rennes and Angers).
 
 ```{r french_cities_log_pop_flow_vars}
 #| fig.alt: >
 #|   A variability plot matrix for flows from large cities (y-axis) to small
 #|   cities (x-axis). One of the main differences with the non-bipartite case
-#|   is the absence of a dominant diagonal. Only Vaulx-en-Velin has an active
-#|   column of squares showing that it receives a significant median incoming
-#|   flow from all origin locations. The matrix also shows large empty zones
-#|   corresponding to cities that never receive any significant flows, for
-#|   instance Vannes, Bondy and Gennevilliers.
+#|   is the absence of a dominant diagonal. Vaulx-en-Velin and Arles have full
+#|   columns of squares, showing that they receive flows from almost all origin
+#|   locations, with thick inner squares (high median flows) from the eastern
+#|   cities for Vaulx-en-Velin and from the southern ones for Arles.
+#|   Saint-Herblain receives large median flows from Nantes, Rennes and Angers.
+#|   Paris sends its flow to several cities around Paris (large outer squares
+#|   for Saint-Ouen-sur-Seine, Fontenay-sous-Bois, Sevran, Gennevilliers and
+#|   Massy), and Massy also has a column of outer squares. The matrix also shows
+#|   large empty zones corresponding to cities that never receive any
+#|   significant flows, for instance Vannes, La Roche-sur-Yon, Chelles and
+#|   Bondy.
 autoplot(fr_models, with_names = TRUE) +
   theme_light() +
   theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1)) +
   labs(title = "Log population")
 ```
+
+The random starting points have their limits in this bipartite case. If we
+restart the ascent of each model from the final configurations of its
+neighbours in the grid, we obtain a strictly higher potential for about 100
+models out of 900 (and for about 80 models with the population as the
+production constraint, below). Most of these improvements replace one small
+city around Paris by another one. These cities are close to each other, so
+configurations that differ only by the city around Paris that receives the
+flow have close potentials, and the random starting points select one of them
+almost arbitrarily. The identity of the active city around Paris is therefore
+not meaningful, and several of the clusters below differ only in this respect.
+The other improvements mostly let one more peripheral city (Bayonne or
+Saint-Herblain) keep some incoming flow.
 
 The geographic representation emphasises the fact that the bipartite case 
 induces a form of local selection rather than a global one. Indeed all the
@@ -1063,7 +1091,11 @@ receive a significant incoming flow.
 #| fig.alt: >
 #|   A geographic plot of France where flow statistics for the 20 destination
 #|   cities are represented by circles of varying sizes and thicknesses. The
-#|   cities receiving flows are spread over the set of destination cities.
+#|   cities receiving flows are spread over the set of destination cities:
+#|   several cities around Paris, Saint-Quentin in the north, Saint-Herblain and
+#|   Cholet in the west, Vaulx-en-Velin (the largest circle) in the east, and
+#|   Bayonne, Albi, Arles (the second largest circle) and Cagnes-sur-Mer in the
+#|   south.
 autoplot(fr_models,
   flows = "destination", with_names = TRUE,
   with_positions = TRUE
@@ -1072,15 +1104,18 @@ autoplot(fr_models,
   labs(title = "Log population")
 ```
 
-We then use the population size directly.
+We then use the population size directly (with the same random starting
+points).
 
 ```{r cache=TRUE}
+set.seed(0)
 fr_models_direct <- grid_blvim(frcosts,
   fr_prod,
   alphas = seq(1.05, 1.75, length.out = 30),
   betas = 1 / seq(5, 200, length.out = 30),
-  fr_attr,
+  Z = blvim_initialise(n = 100),
   iter_max = 40000,
+  shared_start = TRUE,
   origin_data = origin_data,
   destination_data = destination_data
 )
@@ -1095,32 +1130,39 @@ the flows on a smaller number of cities.
 ```{r french_cities_direct_pop_diversity}
 #| fig.alt: >
 #|   A heatmap plot showing the diversity of incoming flows relative to the
-#|   model parameters. The shapes of the regions of equal diversity are quite
-#|   similar to the ones displayed in the previous representation, but with
-#|   smaller values. There is also a larger region with a fixed diversity around
-#|   2.
+#|   model parameters. The diversity decreases from about 7 for the smallest
+#|   cost scale to 1 in the upper right corner (return to scale above about 1.55
+#|   and cost scale above about 170), with diagonal regions of equal diversity
+#|   as in the previous representation, but with smaller values. A large region
+#|   covering most of the right half of the plot (cost scale above about 80 for
+#|   the largest return to scale and about 150 for the smallest one) has a
+#|   fixed diversity close to 2.
 autoplot(fr_models_direct_df) +
   labs(title = "Population") +
   scale_fill_viridis_c()
 ```
 
-In this case the flow from Paris becomes dominant and more small cities around
-Paris receive flow. This makes Vaulx-en-Velin less attractive to the benefit
-of Saint-Ouen-sur-Seine and Arles. Overall, fewer cities receive flows. 
-This is revealed in the graphical representation thanks to the origin-based 
-normalisation.
+In this case the flow from Paris becomes dominant. It is concentrated on a
+single city around Paris, generally Saint-Ouen-sur-Seine or Massy, which
+attracts in turn the flows of most of the other origins. This makes
+Vaulx-en-Velin less attractive, to the benefit of Saint-Ouen-sur-Seine (or
+Massy) and Arles. Overall, fewer cities receive flows. This is revealed in the
+graphical representation thanks to the origin-based normalisation.
 
 ```{r french_cities_pop_flow_vars_norm}
 #| fig.alt: >
 #|   A variability plot matrix for flows from large cities (y-axis) to small
 #|   cities (x-axis). Compared to the log population representation, it shows
-#|   more empty columns, i.e. flows concentrated on fewer destinations. In
-#|   particular, the
-#|   full column of squares associated with Vaulx-en-Velin has been replaced by
-#|   a more empty one, with large cities sending next to no flow to
-#|   Vaulx-en-Velin (for instance Paris, Nantes, Lille, etc.). On the contrary
-#|   Saint-Ouen-sur-Seine and Arles show more full squares as they receive
-#|   flow from more large cities.
+#|   more empty columns, i.e. flows concentrated on fewer destinations: apart
+#|   from Saint-Ouen-sur-Seine and Massy, the cities around Paris receive no
+#|   flow. The full column of squares associated with Vaulx-en-Velin has been
+#|   replaced by a column with large squares for the eastern cities only (Lyon,
+#|   Villeurbanne, Saint-Étienne, Dijon, Grenoble and Strasbourg). On the
+#|   contrary, Saint-Ouen-sur-Seine and Massy show full columns of squares, as
+#|   they receive flows from almost all the large cities (thick inner squares
+#|   for Saint-Ouen-sur-Seine, outer squares for Massy, which is active in fewer
+#|   models). Arles keeps its full column, and Saint-Herblain receives the flows
+#|   of Nantes, Rennes and Angers.
 autoplot(fr_models_direct, with_names = TRUE, normalisation = "origin") +
   theme_light() +
   theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1)) +
@@ -1133,12 +1175,13 @@ comparing both graphical representations.
 ```{r french_cities_log_pop_bar_dest}
 #| fig.alt: >
 #|   A horizontal bar chart displaying flow statistics for the 20 small French
-#|   cities. Vaulx-en-Velin dominates with a very long bar showing a median
-#|   incoming flow larger than or close to the maximum flow of all other cities
-#|   except Arles.
-#|   Only 4 cities out of 20 have a non-zero median incoming flow (Saint-Herblain,
-#|   Arles, Vaulx-en-Velin and Saint-Quentin). 9 cities have a zero maximum
-#|   incoming flow.
+#|   cities. Vaulx-en-Velin dominates with a very long bar, up to the total
+#|   production (about 250), and a median of about 68. Arles (median about 54,
+#|   up to about 128) and Massy (zero median, up to about 125) follow. Only 3
+#|   cities out of 20 have a non-zero median incoming flow (Vaulx-en-Velin,
+#|   Arles and Saint-Herblain). 7 cities have no visible bar: Vannes,
+#|   La Roche-sur-Yon, Chelles, Corbeil-Essonnes, Épinay-sur-Seine, Sartrouville
+#|   and Bondy.
 autoplot(fr_models, with_names = TRUE, flows = "destination") +
   labs(title = "Log population") +
   coord_flip()
@@ -1146,26 +1189,28 @@ autoplot(fr_models, with_names = TRUE, flows = "destination") +
 ```{r french_cities_pop_bar_dest}
 #| fig.alt: >
 #|   A horizontal bar chart displaying flow statistics for the 20 small French
-#|   cities. Saint-Ouen-sur-Seine dominates with a very long bar showing a median
-#|   incoming flow larger than the maximal incoming flow of all other cities.
-#|   Only 4 cities have a non-zero median incoming flow: Saint-Herblain, Arles,
-#|   Vaulx-en-Velin and Saint-Ouen-sur-Seine. 12 cities have a zero maximal
-#|   incoming flow.
+#|   cities. Saint-Ouen-sur-Seine has the largest median incoming flow (about
+#|   3.2 million, with a bar up to about 4.3 million), followed by Arles (median
+#|   about 2.6 million). Massy has the longest bar (up to about 5.6 million) but
+#|   a zero median. Only 4 cities have a non-zero median incoming flow:
+#|   Saint-Ouen-sur-Seine, Arles, Vaulx-en-Velin and Saint-Herblain. 11 cities
+#|   have no visible bar.
 autoplot(fr_models_direct, with_names = TRUE, flows = "destination") +
   labs(title = "Population") +
   coord_flip()
 ```
 
-Finally, the geographical representation shows the emergence of these smaller cities.
+Finally, the geographical representation shows the concentration of the flows
+on fewer cities.
 
 ```{r french_cities_pop_geo_var}
 #| fig.alt: >
 #|   A geographic plot of France where flow statistics for the 20 destination
 #|   cities are represented by circles of varying sizes and thicknesses. The
 #|   cities receiving flows are spread over the set of destination cities.
-#|   Compared to the log population case, the figure displays more active cities
-#|   around Paris, a reduced influence of Vaulx-en-Velin and an increased
-#|   influence of Arles.
+#|   Compared to the log population case, the figure displays only two active
+#|   cities around Paris, Saint-Ouen-sur-Seine (the largest circle) and Massy,
+#|   a reduced influence of Vaulx-en-Velin and a large circle for Arles.
 options("ggrepel.max.overlaps" = 20)
 autoplot(fr_models_direct,
   flows = "destination", with_names = TRUE,
@@ -1177,9 +1222,10 @@ autoplot(fr_models_direct,
 
 By default, the flows are not normalised in the variability plot,
 and the global normalisation emphasises Paris' dominance and its preferred
-destination, Saint-Ouen-sur-Seine, more strongly. This representation shows
-similar patterns for Marseille with Arles and to a lesser extent for Lyon with
-Vaulx-en-Velin, and Toulouse with Arles and Albi.
+destinations, Saint-Ouen-sur-Seine and Massy, more strongly. This
+representation shows similar patterns for Marseille with Arles and to a lesser
+extent for Lyon with Vaulx-en-Velin, Toulouse with Albi and Nantes with
+Saint-Herblain.
 
 ```{r french_cities_pop_flow_vars}
 #| fig.alt: >
@@ -1187,10 +1233,11 @@ Vaulx-en-Velin, and Toulouse with Arles and Albi.
 #|   cities (x-axis). Compared to the normalised representation, it shows far
 #|   fewer large squares as the global flow is dominated by Paris, followed by
 #|   Marseille, Lyon and Toulouse. This manifests itself by the presence of many
-#|   small squares together with a large one between Paris and
-#|   Saint-Ouen-sur-Seine.
-#|   There is also a relatively large square between Marseille and Arles, as
-#|   well as medium ones between Lyon and Vaulx-en-Velin, and Toulouse and Arles.
+#|   small squares together with two large ones between Paris and
+#|   Saint-Ouen-sur-Seine (thick) and Paris and Massy (thin, as Massy is active
+#|   in fewer models). There is also a relatively large square between
+#|   Marseille and Arles, as well as medium ones between Lyon and
+#|   Vaulx-en-Velin, Toulouse and Albi, and Nantes and Saint-Herblain.
 autoplot(fr_models_direct, with_names = TRUE, normalisation = "full") +
   theme_light() +
   theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1)) +
@@ -1212,10 +1259,11 @@ fr_models_hc <- hclust(fr_models_dist, method = "ward.D2")
 ```{r french_cities_log_pop_dendro}
 #| fig.alt: >
 #|   A Cluster Dendrogram for French city models using the ward.D2 method. The
-#|   tree shows clear gaps in quality between 2, 3, 4 and 5 cluster solutions.
-#|   The fifth cluster in this last case has a more complex structure than the
-#|   other clusters, with a potential for being split into at least 3
-#|   sub-clusters.
+#|   first split, at a height of about 3000, isolates a small group of identical
+#|   models on the left (all the flows go to Vaulx-en-Velin). The other models
+#|   split at about 2350 into two groups that are further divided at about 1200
+#|   and 1350, and then into many smaller groups, without clear gaps in the
+#|   lower part of the tree.
 plot(fr_models_hc, hang = -1, labels = FALSE)
 ```
 ```{r french_cities_log_pop_cluster}
@@ -1224,8 +1272,12 @@ plot(fr_models_hc, hang = -1, labels = FALSE)
 #| fig.alt: >
 #|   A heatmap showing the distribution of 16 clusters across a parameter space
 #|   defined by alpha (y-axis) and 1/beta (x-axis) for French city models.
-#|   The distribution is relatively complex (but spatially organised), showing
-#|   that the chosen number of clusters is probably too high.
+#|   The clusters are organised in diagonal bands, from cluster 1 (1/beta below
+#|   about 20) on the left to cluster 15 (all the flows to Vaulx-en-Velin) in
+#|   the upper right corner, with large bands for clusters 3, 5, 9 and 14. Small
+#|   clusters (for instance 7, 10, 11, 12, 13 and 16) form scattered patches
+#|   inside these bands: they differ from their neighbours mainly by the active
+#|   city around Paris.
 fr_models_df$cluster <- as.factor(cutree(fr_models_hc, k = 16))
 autoplot(fr_models_df, cluster) +
   theme(legend.position = "bottom") +
@@ -1241,10 +1293,11 @@ fr_models_direct_hc <- hclust(fr_models_direct_dist, method = "ward.D2")
 ```{r french_cities_pop_dendro}
 #| fig.alt: >
 #|   A Cluster Dendrogram for French city models using the ward.D2 method. The
-#|   tree is very different from the one obtained for the log population model.
-#|   It shows two well balanced clusters. The left cluster can clearly be
-#|   split into 3 sub-clusters, while the right cluster has a clear sub-structure
-#|   made of 2 sub-clusters that appear quite homogeneous.
+#|   first split, at a height of about 75 million, isolates a small group of
+#|   models on the left (Massy receives most of the flows). The other models
+#|   split at about 50 million into two large groups, further divided at about
+#|   17 and 36 million. A few tiny groups on the right merge at large heights
+#|   (about 20 million), corresponding to isolated models.
 plot(fr_models_direct_hc, hang = -1, labels = FALSE)
 ```
 
@@ -1254,12 +1307,13 @@ plot(fr_models_direct_hc, hang = -1, labels = FALSE)
 #| fig.alt: >
 #|   A heatmap showing the distribution of 16 clusters across a parameter space
 #|   defined by alpha (y-axis) and 1/beta (x-axis) for French city models.
-#|   The distribution is relatively complex (but spatially organised), showing
-#|   that the chosen number of clusters is probably too high. Compared to the
-#|   log population case, the clusters tend to be more vertical here, i.e. to
-#|   correspond to bands of cost scale values spread over the full range of
-#|   the return to scale parameter. This may indicate that distances play a
-#|   stronger role than return to scale effects in shaping the flows.
+#|   Cluster 1 occupies the left part (1/beta below about 20 to 40), followed
+#|   by diagonal bands for clusters 2 to 6. Cluster 7 (flows shared between
+#|   Saint-Ouen-sur-Seine and Arles) covers most of the right half of the plot.
+#|   The upper right corner is a patchwork of small clusters (9 to 16), which
+#|   mainly differ by the active city around Paris, and by Cagnes-sur-Mer
+#|   replacing Arles for some of them, cluster 15 sending all the flows to
+#|   Massy.
 fr_models_direct_df$cluster <- as.factor(cutree(fr_models_direct_hc, k = 16))
 autoplot(fr_models_direct_df, cluster) +
   theme(legend.position = "bottom") +
@@ -1269,14 +1323,18 @@ autoplot(fr_models_direct_df, cluster) +
 
 The per-cluster variability plots are very informative. They show very limited
 variability within each cluster (as expected) and display different
-configurations. Contrast for instance cluster 13 for the log population model
-with cluster 16 for the direct population model. With the log population model,
-there are configurations with a single dominating site, cluster 13 (this aligns
-with the minimal value of the diversity which is `r
-min(fr_models_df$diversity)`). On the contrary, the direct population model does
-not lead to such a situation, as we always have at least two important sites, as
-in cluster 16 (again, this aligns with the minimal value of the diversity, `r
-round(min(fr_models_direct_df$diversity), 2)`).
+configurations. With the log population model, the number of active
+destinations decreases from 10 (cluster 1) to configurations with two or three
+active destinations (for instance cluster 9, Arles and Massy, or cluster 14,
+Arles, Vaulx-en-Velin and Massy), and finally to a single one, Vaulx-en-Velin,
+in cluster 15 (this aligns with the minimal value of the diversity, which is
+`r round(min(fr_models_df$diversity), 2)`). With the direct population model,
+most of the configurations with a large cost scale share the flows between
+Saint-Ouen-sur-Seine and Arles (cluster 7). Single site configurations are rare
+(cluster 15, Massy). As explained above, several small clusters differ only by
+the active city around Paris (for instance clusters 5, 7, 8 and 10, or 9, 11, 12
+and 13, for the log population model, and clusters 7, 9, 10 and 14 for the
+direct population model).
 
 ```{r french_cities_log_pop_cluster_var_geo}
 #| fig.height: 6
@@ -1286,8 +1344,12 @@ round(min(fr_models_direct_df$diversity), 2)`).
 #|   A 4x4 panel showing spatial flow circles for each of the 16 clusters of
 #|   small French cities. Most of the circles have no inner or outer circles,
 #|   showing a very strong homogeneity of the clusters. The flow distributions
-#|   vary from a single dominating destination in cluster 13 to 10 active
-#|   cities in cluster 1. The reduction in the number of active cities consists
+#|   vary from 10 active cities in cluster 1 to a single destination,
+#|   Vaulx-en-Velin, in cluster 15. Clusters 5, 7, 8 and 10 share the same
+#|   pattern of four active cities (one city around Paris, Saint-Herblain,
+#|   Vaulx-en-Velin and Arles), clusters 9, 11, 12 and 13 show two cities (one
+#|   around Paris and Arles) and cluster 16 two cities (one around Paris and
+#|   Vaulx-en-Velin). The reduction in the number of active cities consists
 #|   first in reducing local redundancy (two close cities are replaced
 #|   by a single one) and then reducing the flow to cities on the border of the
 #|   map.
@@ -1309,11 +1371,13 @@ grid_var_autoplot(fr_models_df, cluster,
 #|   A 4x4 panel showing spatial flow circles for each of the 16 clusters of
 #|   small French cities. Most of the circles have no inner or outer circles,
 #|   showing a very strong homogeneity of the clusters. The flow distributions
-#|   vary from a concentration on two cities (cluster 16) to situations with up
-#|   to 12 active cities. A striking difference with the log population model
-#|   is the presence of a collection of active cities near Paris despite the
-#|   constant local domination of Saint-Ouen-sur-Seine whose circle is always
-#|   the largest around Paris and among the largest overall.
+#|   vary from about 8 to 10 active cities in cluster 1 to a single one, Massy,
+#|   in cluster 15. Clusters 7 to 14 and 16 concentrate the flows on a large
+#|   circle around Paris and on Arles (or Cagnes-sur-Mer in clusters 11 to 13),
+#|   with Vaulx-en-Velin as a third active city in cluster 8. A striking
+#|   difference with the log population model is that there is always a single
+#|   active city around Paris, whose circle is the largest of the map in most
+#|   clusters.
 grid_var_autoplot(fr_models_direct_df, cluster,
   flows = "destination",
   with_positions = TRUE
