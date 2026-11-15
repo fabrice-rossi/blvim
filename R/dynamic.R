@@ -530,25 +530,10 @@ blvim <- function(costs, X, alpha, beta, Z = NULL,
       )
     )
   }
-  all_kappa <- rep(1, ncol(costs))
-  if (isTRUE(kappa == 1)) {
-    ## no real kappa
-    with_kappa <- FALSE
-  } else {
-    with_kappa <- TRUE
-    all_kappa[seq_len(ncol(costs))] <- kappa
-  }
-  context <- list(
-    costs = costs,
-    X = X,
-    alpha = alpha,
-    beta = beta,
-    kappa = all_kappa,
-    C = sum(X),
-    bipartite = bipartite,
-    n_origins = nrow(costs),
-    n_destinations = ncol(costs)
-  )
+  ## no real kappa when kappa == 1
+  with_kappa <- !isTRUE(kappa == 1)
+  context <- blvim_context(costs, X, alpha, beta, kappa, bipartite)
+  all_kappa <- context$kappa
 
   if (is.null(Z)) {
     ## automatic initialisation

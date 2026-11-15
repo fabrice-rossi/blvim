@@ -314,6 +314,26 @@ normalise_generated_Z <- function(result, n_destinations) {
 }
 
 
+# Model context passed to starting-point generators.
+blvim_context <- function(costs, X, alpha, beta, kappa, bipartite) {
+  all_kappa <- rep(1, ncol(costs))
+  if (!isTRUE(kappa == 1)) {
+    all_kappa[seq_len(ncol(costs))] <- kappa
+  }
+  list(
+    costs = costs,
+    X = X,
+    alpha = alpha,
+    beta = beta,
+    kappa = all_kappa,
+    C = sum(X),
+    bipartite = bipartite,
+    n_origins = nrow(costs),
+    n_destinations = ncol(costs)
+  )
+}
+
+
 resolve_blvim_initialise <- function(Z, context) {
   generation <- NULL
   if (inherits(Z, "blvim_initialise")) {
