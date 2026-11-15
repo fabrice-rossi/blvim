@@ -21,6 +21,7 @@ grid_blvim(
   algorithm = c("gradient", "gradient_z", "linear", "quadratic"),
   control = blvim_gradient_control(),
   shared_start = FALSE,
+  keep_runs = FALSE,
   progress = FALSE
 )
 }
@@ -79,6 +80,10 @@ by \code{\link[=blvim_gradient_control]{blvim_gradient_control()}}. Only its \co
 \item{shared_start}{if \code{TRUE} and \code{Z} is a generator, the generator is
 evaluated once and the same starting points are used for all the models
 (defaults to \code{FALSE}, see the Initial attractivenesses section)}
+
+\item{keep_runs}{if \code{TRUE} and multiple starting points are used, the
+complete fitted models of all the runs are kept in each model of the grid
+(see \code{\link[=blvim]{blvim()}} and \code{\link[=sim_runs]{sim_runs()}}, defaults to \code{FALSE})}
 
 \item{progress}{if \code{TRUE}, a progress bar is shown during the calculation
 (defaults to \code{FALSE})}

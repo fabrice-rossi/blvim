@@ -117,3 +117,35 @@ test_that("grid_blvim validates shared_start", {
     "shared_start"
   )
 })
+
+test_that("grid_blvim keeps the runs when asked to", {
+  config <- create_locations(10, 8, seed = 3)
+  withr::local_seed(5)
+  starts <- matrix(stats::runif(3 * 8), nrow = 3)
+  starts <- starts / rowSums(starts) * sum(config$X)
+  alphas <- c(1.25, 1.5)
+  betas <- c(2, 4)
+  with_runs <- grid_blvim(config$costs, config$X, alphas, betas, starts,
+    keep_runs = TRUE
+  )
+  without_runs <- grid_blvim(config$costs, config$X, alphas, betas, starts)
+  params <- expand.grid(alpha = alphas, beta = betas)
+  for (k in seq_along(with_runs)) {
+    runs <- sim_runs(with_runs[[k]])
+    expect_s3_class(runs, "sim_list")
+    expect_length(runs, nrow(starts))
+    a_model <- blvim(config$costs, config$X, params$alpha[k], params$beta[k],
+      starts,
+      keep_runs = TRUE
+    )
+    expect_equal(
+      grid_attractiveness(runs),
+      grid_attractiveness(sim_runs(a_model))
+    )
+    expect_null(sim_runs(without_runs[[k]]))
+  }
+  expect_error(
+    grid_blvim(config$costs, config$X, 1.5, 2, keep_runs = NA),
+    "keep_runs"
+  )
+})

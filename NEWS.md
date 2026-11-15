@@ -49,6 +49,8 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   of initial values is evaluated only once and the same starting points are
   used for all the pairs of parameters, avoiding spurious variations between
   the models of the grid.
+* `grid_blvim()` gains a `keep_runs` argument, passed to `blvim()`, to keep
+  the complete fitted models of all the runs (see `sim_runs()`).
 * `blvim()` and `grid_blvim()` now support two new algorithms to find an 
   equilibrium. Both are instances of projected gradient ascent on the
   potential and differ only in the geometry used for the gradient steps:

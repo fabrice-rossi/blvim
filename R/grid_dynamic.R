@@ -29,6 +29,9 @@
 #' @param shared_start if `TRUE` and `Z` is a generator, the generator is
 #'   evaluated once and the same starting points are used for all the models
 #'   (defaults to `FALSE`, see the Initial attractivenesses section)
+#' @param keep_runs if `TRUE` and multiple starting points are used, the
+#'   complete fitted models of all the runs are kept in each model of the grid
+#'   (see [blvim()] and [sim_runs()], defaults to `FALSE`)
 #' @param progress if `TRUE`, a progress bar is shown during the calculation
 #'   (defaults to `FALSE`)
 #' @returns an object of class `sim_list` containing one spatial interaction
@@ -68,6 +71,7 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
                        ),
                        control = blvim_gradient_control(),
                        shared_start = FALSE,
+                       keep_runs = FALSE,
                        progress = FALSE) {
   if (lifecycle::is_present(conv_check)) {
     lifecycle::deprecate_soft(
@@ -79,6 +83,11 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
   if (!rlang::is_bool(shared_start)) {
     cli::cli_abort(
       "{.arg shared_start} must be {.code TRUE} or {.code FALSE}."
+    )
+  }
+  if (!rlang::is_bool(keep_runs)) {
+    cli::cli_abort(
+      "{.arg keep_runs} must be {.code TRUE} or {.code FALSE}."
     )
   }
   if (shared_start && (inherits(Z, "blvim_initialise") || is.function(Z))) {
@@ -104,7 +113,8 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
       iter_max = iter_max,
       precision = precision,
       algorithm = algorithm,
-      control = control
+      control = control,
+      keep_runs = keep_runs
     )
     if (progress) { # nocov start
       cli::cli_progress_update()
