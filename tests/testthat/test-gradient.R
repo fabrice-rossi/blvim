@@ -239,3 +239,23 @@ test_that("grid_blvim uses the gradient control parameters", {
     expect_identical(attractiveness(grid[[k]]), attractiveness(model))
   }
 })
+
+test_that("gradient algorithms keep exact zeros of the starting point", {
+  ## Nice is 15 km from Cagnes-sur-Mer (destination 10) and 250 km from the
+  ## next destination: starting from a zero attractiveness at Cagnes-sur-Mer
+  ## used to give a huge gradient (rounding errors in the initial projection)
+  ## and a failure of the simplex projection.
+  costs <- french_cities_distances[1:20, 102:121] / 1000
+  X <- log(french_cities$population[1:20])
+  Z <- rep(sum(X) / 19, 20)
+  Z[10] <- 0
+  for (algorithm in c("gradient", "gradient_z")) {
+    for (alpha in c(1.05, 1.5)) {
+      for (inv_beta in c(5, 12, 50)) {
+        model <- blvim(costs, X, alpha, 1 / inv_beta, Z, algorithm = algorithm)
+        expect_true(sim_converged(model))
+        expect_identical(attractiveness(model)[[10]], 0)
+      }
+    }
+  }
+})

@@ -101,6 +101,34 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// start_on_weighted_simplex
+arma::vec start_on_weighted_simplex(const arma::vec& y, const arma::vec& kappa, double C, double tol, int max_iter);
+RcppExport SEXP _blvim_start_on_weighted_simplex(SEXP ySEXP, SEXP kappaSEXP, SEXP CSEXP, SEXP tolSEXP, SEXP max_iterSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type y(ySEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type kappa(kappaSEXP);
+    Rcpp::traits::input_parameter< double >::type C(CSEXP);
+    Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
+    Rcpp::traits::input_parameter< int >::type max_iter(max_iterSEXP);
+    rcpp_result_gen = Rcpp::wrap(start_on_weighted_simplex(y, kappa, C, tol, max_iter));
+    return rcpp_result_gen;
+END_RCPP
+}
+// start_on_simplex
+arma::vec start_on_simplex(const arma::vec& y, double tol, int max_iter);
+RcppExport SEXP _blvim_start_on_simplex(SEXP ySEXP, SEXP tolSEXP, SEXP max_iterSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type y(ySEXP);
+    Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
+    Rcpp::traits::input_parameter< int >::type max_iter(max_iterSEXP);
+    rcpp_result_gen = Rcpp::wrap(start_on_simplex(y, tol, max_iter));
+    return rcpp_result_gen;
+END_RCPP
+}
 // sample_weighted_simplex_low_codim_cpp
 Rcpp::List sample_weighted_simplex_low_codim_cpp(const arma::vec& kappa, double C, int n, int n_face_points, int n_selected_faces, int points_per_face, int max_partial_attempts);
 RcppExport SEXP _blvim_sample_weighted_simplex_low_codim_cpp(SEXP kappaSEXP, SEXP CSEXP, SEXP nSEXP, SEXP n_face_pointsSEXP, SEXP n_selected_facesSEXP, SEXP points_per_faceSEXP, SEXP max_partial_attemptsSEXP) {
@@ -140,6 +168,8 @@ static const R_CallMethodDef CallEntries[] = {
     {"_blvim_project_weighted_simplex", (DL_FUNC) &_blvim_project_weighted_simplex, 6},
     {"_blvim_project_simplex", (DL_FUNC) &_blvim_project_simplex, 3},
     {"_blvim_project_simplex_metric", (DL_FUNC) &_blvim_project_simplex_metric, 4},
+    {"_blvim_start_on_weighted_simplex", (DL_FUNC) &_blvim_start_on_weighted_simplex, 5},
+    {"_blvim_start_on_simplex", (DL_FUNC) &_blvim_start_on_simplex, 3},
     {"_blvim_sample_weighted_simplex_low_codim_cpp", (DL_FUNC) &_blvim_sample_weighted_simplex_low_codim_cpp, 7},
     {"_blvim_we_oc", (DL_FUNC) &_blvim_we_oc, 5},
     {NULL, NULL, 0}

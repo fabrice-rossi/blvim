@@ -21,6 +21,14 @@ project_simplex_metric <- function(y_in, metric, tol, max_iter) {
     .Call(`_blvim_project_simplex_metric`, y_in, metric, tol, max_iter)
 }
 
+start_on_weighted_simplex <- function(y, kappa, C, tol, max_iter) {
+    .Call(`_blvim_start_on_weighted_simplex`, y, kappa, C, tol, max_iter)
+}
+
+start_on_simplex <- function(y, tol, max_iter) {
+    .Call(`_blvim_start_on_simplex`, y, tol, max_iter)
+}
+
 sample_weighted_simplex_low_codim_cpp <- function(kappa, C, n, n_face_points, n_selected_faces, points_per_face, max_partial_attempts) {
     .Call(`_blvim_sample_weighted_simplex_low_codim_cpp`, kappa, C, n, n_face_points, n_selected_faces, points_per_face, max_partial_attempts)
 }

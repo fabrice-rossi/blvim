@@ -112,6 +112,14 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   status of the algorithm: a gradient ascent that stops because its steps
   become negligible (`"stalled"`) or because the line search fails is no
   longer considered as converged.
+* the gradient algorithms of `blvim()` could fail with the error "Cannot
+  project within the specified precision" when started from a point with zero
+  attractivenesses (for instance a face point of `blvim_initialise()`), in
+  particular in bipartite models with small cost scales. Rounding errors of
+  the initial projection turned the zeros into tiny positive values, leading
+  to huge gradients. Starting points on a face of the simplex now stay on that
+  face, and the simplex projections avoid catastrophic cancellations for huge
+  values.
 
 # blvim 0.1.1
 * Simplify examples in `grid_autoplot()` to have them run in less than 5 

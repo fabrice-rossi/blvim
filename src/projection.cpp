@@ -4,6 +4,13 @@
 #include <limits>
 #include <sstream>
 
+// Relative tolerance on the mass of a nonnegative starting point under which
+// the point is considered to be already in the simplex.
+inline double feasibility_tolerance(arma::uword p) {
+  return 1e3 * std::numeric_limits<double>::epsilon() *
+         static_cast<double>(p);
+}
+
 inline void eval_g_and_gprime(double lambda,
                               const arma::vec& y,
                               const arma::vec& kappa,
@@ -281,4 +288,53 @@ arma::vec project_simplex_metric(const arma::vec& y_in,
     Rcpp::stop(message.str());
   }
   return z;
+}
+
+// Starting points of the ascent. A point of a proper face of the simplex, that
+// is a nonnegative point with at least one zero coordinate and whose mass is
+// within the feasibility tolerance of the target, is only rescaled; other
+// points are projected. Projecting a point of the simplex computes y - lambda
+// with lambda close to 0, which turns its zero coordinates into rounding errors
+// of either sign, hence possibly into tiny positive values. With alpha > 1, a
+// zero attractiveness is absorbing for the ascent while a tiny positive one may
+// give a huge gradient: a starting point on a face must stay on that face. (The
+// projections themselves must not use this shortcut: in the line search, it
+// would distort tiny steps. Interior points are projected as before to keep
+// the results unchanged.)
+static bool rescale_face_point(const arma::vec& y,
+                               const arma::vec& kappa,
+                               double C,
+                               arma::vec& z) {
+  const arma::uword p = y.n_elem;
+  if(p == 0 || y.min() != 0.0)
+    return false;
+  const double mass = arma::dot(kappa, y);
+  if(!(mass > 0.0) ||
+     std::abs(mass - C) > feasibility_tolerance(p) * std::abs(C))
+    return false;
+  z = y * (C / mass);
+  return true;
+}
+
+// Starting point on the weighted simplex sum(kappa % z) = C.
+// [[Rcpp::export]]
+arma::vec start_on_weighted_simplex(const arma::vec& y,
+                                    const arma::vec& kappa,
+                                    double C,
+                                    double tol,
+                                    int max_iter) {
+  arma::vec z;
+  if(rescale_face_point(y, kappa, C, z))
+    return z;
+  return project_weighted_simplex(y, kappa, arma::dot(kappa, kappa), C, tol,
+                                  max_iter);
+}
+
+// Starting point on the unit simplex.
+// [[Rcpp::export]]
+arma::vec start_on_simplex(const arma::vec& y, double tol, int max_iter) {
+  arma::vec z;
+  if(rescale_face_point(y, arma::ones<arma::vec>(y.n_elem), 1.0, z))
+    return z;
+  return project_simplex(y, tol, max_iter);
 }

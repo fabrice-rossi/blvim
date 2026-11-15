@@ -403,3 +403,34 @@ test_that("simplex projections handle huge values without cancellation", {
     expect_equal(sum(yp * kappas), 3)
   }
 })
+
+test_that("starting points on a face of the simplex stay on that face", {
+  withr::local_seed(141)
+  for (k in 1:20) {
+    kappas <- stats::runif(20, min = 0.5, max = 1.5)
+    C_tot <- stats::runif(1, min = 1, max = 300)
+    active <- sample(c(TRUE, FALSE), 20, replace = TRUE)
+    active[1] <- TRUE
+    y <- sample_simplex(kappas, C_tot, which(active))
+    ys <- R_start_on_weighted_simplex(y, kappas, C_tot)
+    expect_identical(ys == 0, y == 0)
+    expect_equal(ys, y)
+    expect_equal(sum(ys * kappas), C_tot)
+    u <- sample_simplex(rep(1, 20), 1, which(active))
+    us <- R_start_on_simplex(u)
+    expect_identical(us == 0, u == 0)
+    expect_equal(us, u)
+  }
+  expect_equal(R_start_on_simplex(c(-1, 2, 3)), R_project_simplex(c(-1, 2, 3)))
+  ## other points are projected
+  y <- c(-1, 2, 3)
+  expect_equal(
+    R_start_on_weighted_simplex(y, c(1, 1, 1), 1),
+    R_project_weighted_simplex(y, c(1, 1, 1), 1)
+  )
+  y <- c(1, 2, 3)
+  expect_equal(
+    R_start_on_weighted_simplex(y, c(1, 1, 1), 1),
+    R_project_weighted_simplex(y, c(1, 1, 1), 1)
+  )
+})

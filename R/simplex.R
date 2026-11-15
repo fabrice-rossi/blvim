@@ -14,6 +14,17 @@ R_project_simplex_metric <- function(Y, metric, tol = 1e-9, max_iter = 50L) {
   project_simplex_metric(as.double(Y), as.double(metric), tol, max_iter)[, 1]
 }
 
+R_start_on_simplex <- function(Y, tol = 1e-9, max_iter = 50L) {
+  start_on_simplex(as.double(Y), tol, max_iter)[, 1]
+}
+
+R_start_on_weighted_simplex <- function(Y, kappa, X_tot, tol = 1e-9,
+                                        max_iter = 50L) {
+  start_on_weighted_simplex(
+    as.double(Y), as.double(kappa), as.double(X_tot), tol, max_iter
+  )[, 1]
+}
+
 number_of_faces_capped <- function(d, cap) {
   if (cap <= 0L) {
     return(0L)

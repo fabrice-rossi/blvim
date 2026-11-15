@@ -35,9 +35,9 @@ Rcpp::List blv_gradient(const arma::mat& costs,
   // we work on a transformed problem: make sure Z is in the weighted simplex,
   // then rescale it to the unit simplex
   const double X_tot = arma::sum(X);
-  arma::vec Z = project_weighted_simplex(
-      Z_init, kappa, arma::dot(kappa, kappa), X_tot,
-      control.projection_tolerance, control.projection_max_iterations);
+  arma::vec Z = start_on_weighted_simplex(Z_init, kappa, X_tot,
+                                          control.projection_tolerance,
+                                          control.projection_max_iterations);
   arma::vec U = (Z % kappa);
   U /= X_tot;
   blvim::AscentResult result;

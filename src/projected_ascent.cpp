@@ -33,8 +33,8 @@ namespace blvim {
     AscentResult out;
     const double eps = std::numeric_limits<double>::epsilon();
     const double tolerance = control.gap_tolerance;
-    arma::vec U = project_simplex(U_start, control.projection_tolerance,
-                                  control.projection_max_iterations);
+    arma::vec U = start_on_simplex(U_start, control.projection_tolerance,
+                                   control.projection_max_iterations);
 
     // W_ij = exp(-beta c_ij) / kappa_j^alpha, with each row scaled by its
     // maximum to avoid underflows. Row scaling cancels from the gradient, the
