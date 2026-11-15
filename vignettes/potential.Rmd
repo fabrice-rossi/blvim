@@ -671,15 +671,27 @@ In this example, the 20 starting points lead to 16 distinct final
 configurations, several of them with a potential very close to the best one.
 
 We can extract the corresponding models to display them all at once.
-```{r}
+```{r, fig.width = 7, fig.height = 8}
+#| fig.alt: >
+#|   A grid of maps of the 15 French cities, one panel per distinct final
+#|   configuration labelled by its potential, showing the flows between the
+#|   cities.
 destination_positions(model) <-
   as.matrix(french_cities[1:15, c("th_longitude", "th_latitude")])
 grid_autoplot(sim_df_runs(model, unique = TRUE), round(potential, 4),
   with_positions = TRUE
 ) +
-  scale_linewidth_continuous(range = c(0, 2))
+  coord_sf(crs = "epsg:4326") +
+  scale_linewidth_continuous(range = c(0, 1.5))
 ```
 
+
+The figure shows small variations in flows between the different solutions. Those 
+differences are not massive, but they show that different but close configurations 
+can lead to quite different interpretations, for instance when the 
+exchange flow between two location reverses. This manifests in the two best 
+models where the flow from Toulon to Marseille (best configuration) turns into 
+a flow from Marseille to Toulon (second best configuration).
 
 ### Checking a Maximum
 
