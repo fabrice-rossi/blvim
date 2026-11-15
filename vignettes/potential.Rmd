@@ -672,11 +672,12 @@ configurations, several of them with a potential very close to the best one.
 
 We can extract the corresponding models to display them all at once.
 ```{r}
-destination_positions(model) <- 
-  as.matrix(french_cities[1:15,c("th_longitude", "th_latitude")])
-grid_autoplot(sim_df_runs(model, unique = TRUE), round(potential, 4), 
-              with_positions = TRUE) +
-  scale_linewidth_continuous(range=c(0,2))
+destination_positions(model) <-
+  as.matrix(french_cities[1:15, c("th_longitude", "th_latitude")])
+grid_autoplot(sim_df_runs(model, unique = TRUE), round(potential, 4),
+  with_positions = TRUE
+) +
+  scale_linewidth_continuous(range = c(0, 2))
 ```
 
 

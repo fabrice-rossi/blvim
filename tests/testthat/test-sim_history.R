@@ -145,10 +145,10 @@ test_that("sim_diagnostic reports the history", {
   )
   expect_match(
     format(sim_diagnostic(model)),
-    "Iteration history", all = FALSE
+    "Iteration history",
+    all = FALSE
   )
-  model <- blvim(config$costs, config$X, 1.5, 2, config$Z
-  )
+  model <- blvim(config$costs, config$X, 1.5, 2, config$Z)
   expect_no_match(format(sim_diagnostic(model)), "Iteration history")
 })
 
@@ -181,8 +181,7 @@ test_that("sim_history skips models without history in a sim_list", {
   with_history <- blvim(config$costs, config$X, 1.5, 10, config$Z,
     control = blvim_gradient_control(history = TRUE)
   )
-  without <- blvim(config$costs, config$X, 1.5, 10, config$Z
-  )
+  without <- blvim(config$costs, config$X, 1.5, 10, config$Z)
   sims <- sim_list(list(without, with_history, without))
   histories <- sim_history(sims)
   expect_true(all(histories$sim == 2L))

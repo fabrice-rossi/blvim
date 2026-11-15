@@ -55,11 +55,12 @@ blvim_gradient_control <- function(rho_init = 0.5,
   )
   if (!valid_preconditioner) {
     cli::cli_abort(
-      c(paste(
-        "{.arg preconditioner} must be {.code NULL} or a vector of finite",
-        "positive numbers"
-      ),
-      "x" = "{.arg preconditioner} is {.val {head(preconditioner)}}"
+      c(
+        paste(
+          "{.arg preconditioner} must be {.code NULL} or a vector of finite",
+          "positive numbers"
+        ),
+        "x" = "{.arg preconditioner} is {.val {head(preconditioner)}}"
       )
     )
   }

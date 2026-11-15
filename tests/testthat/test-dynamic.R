@@ -254,8 +254,7 @@ test_that("blvim fills run information with a single starting point", {
   config <- create_locations(40, 50, seed = 12)
   kappas <- runif(length(config$Z), min = 0.5, max = 2)
   withr::local_seed(12)
-  model <- blvim(config$costs, config$X, 1.5, 20, config$Z
-  )
+  model <- blvim(config$costs, config$X, 1.5, 20, config$Z)
   all_runs <- sim_runs(model)
   expect_length(all_runs, 1)
   expect_equal(flows(all_runs[[1]]), flows(model))
@@ -297,15 +296,13 @@ test_that("sim_runs keeps the best run of each final configuration", {
 
 test_that("sim_runs with unique = TRUE handles the special cases", {
   config <- create_locations(20, 25, seed = 22)
-  single <- blvim(config$costs, config$X, 1.5, 20, config$Z
-  )
+  single <- blvim(config$costs, config$X, 1.5, 20, config$Z)
   runs <- sim_runs(single, unique = TRUE)
   expect_length(runs, 1)
   expect_equal(flows(runs[[1]]), flows(single))
   withr::local_seed(22)
   sample <- sample_weighted_simplex(rep(1, 25), C = sum(config$X), n = 3)
-  model <- blvim(config$costs, config$X, 1.5, 20, sample$Z
-  )
+  model <- blvim(config$costs, config$X, 1.5, 20, sample$Z)
   expect_null(sim_runs(model))
   expect_error(sim_runs(model, unique = TRUE), "keep_runs")
   expect_error(sim_runs(model, unique = NA), "unique")

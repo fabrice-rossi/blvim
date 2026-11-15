@@ -31,8 +31,7 @@ test_that("blvim uses the documented initial values when Z=NULL", {
 
 test_that("blvim keeps its initial attractiveness", {
   config <- create_locations(40, 50, seed = 96)
-  model <- blvim(config$costs, config$X, 1.5, 20, config$Z
-  )
+  model <- blvim(config$costs, config$X, 1.5, 20, config$Z)
   expect_equal(initial_attractiveness(model), config$Z)
 })
 

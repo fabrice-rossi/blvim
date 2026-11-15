@@ -119,8 +119,7 @@ test_that("sim_logs recomputes the configurations with new tolerances", {
 
 test_that("sim_logs validates the tolerances", {
   config <- create_locations(20, 25, seed = 22)
-  model <- blvim(config$costs, config$X, 1.5, 20, config$Z
-  )
+  model <- blvim(config$costs, config$X, 1.5, 20, config$Z)
   expect_error(sim_logs(model, configuration_tolerance = -1), "positive")
   expect_error(sim_logs(model, configuration_tolerance = c(1, 2)), "positive")
   expect_error(sim_logs(model, active_tolerance = "a"), "positive")
