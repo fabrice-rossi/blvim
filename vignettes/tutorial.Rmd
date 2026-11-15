@@ -315,7 +315,9 @@ retail activity: fewer centres, a larger share for Paris and longer trips.
 Above a cost scale of about 5 minutes, the retail structure collapses into a
 single centre, Paris, all the sooner as $\alpha$ is large. Small changes of
 the parameters can therefore lead to completely different equilibria;
-`vignette("grid")` shows how to explore these changes on larger grids.
+`vignette("grid")` shows how to explore these changes on larger grids, and
+`vignette("stability")` how to measure the stability of an equilibrium and
+its sensitivity to the parameters.
 
 ## Conversion factors
 
@@ -376,5 +378,7 @@ by the conversion factors.
 - `vignette("potential")` explains the potential function and the gradient
   algorithms of `blvim()`, and shows how to monitor their iterations with
   `sim_history()`.
+- `vignette("stability")` analyses the stability of the equilibria and their
+  sensitivity to $\alpha$ and $\beta$.
 - `vignette("theory")` presents the model of Harris and Wilson and its
   variants.

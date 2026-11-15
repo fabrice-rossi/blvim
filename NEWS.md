@@ -141,6 +141,9 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   presents the potential introduced by Osawa et al.
   <https://arxiv.org/abs/2011.06778v2> and the projected gradient ascent
   algorithms of `blvim()`.
+* the new `vignette("stability")` analyses the stability of the equilibria
+  under the Boltzmann–Lotka–Volterra dynamics and their sensitivity to the
+  parameters (#29).
 * the documentation has been proofread, with more cross-references between
   related functions and corrections of several inaccuracies.
 
