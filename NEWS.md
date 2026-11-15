@@ -69,8 +69,11 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
 
 ## Documentation
 
-* the theoretical vignette has been expanded with new content based on the
-  recent paper by Osawa et al. <https://arxiv.org/abs/2011.06778v2>
+* the theoretical vignette has been split. `vignette("theory")` now focuses
+  on the Harris and Wilson model, while the new `vignette("potential")`
+  presents the potential introduced by Osawa et al.
+  <https://arxiv.org/abs/2011.06778v2> and the projected gradient ascent
+  algorithms of `blvim()`.
 * the documentation has been proofread, with more cross-references between
   related functions and corrections of several inaccuracies.
 
