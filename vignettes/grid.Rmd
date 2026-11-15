@@ -65,7 +65,10 @@ the historical Boltzmann–Lotka–Volterra algorithms of `blvim()`, but not of
 its default gradient algorithm). For $\beta$, we aim to
 cover local models (with a large $\beta$) and long-range ones (with a small
 $\beta$). Here, distances between positions range from 1 to approximately 7, so
-a typical range for $\frac{1}{\beta}$ could be $[0.5, 4]$.
+a typical range for $\frac{1}{\beta}$ could be $[0.5, 4]$. However, in this
+simple example, all models send their flows to the central location as soon as
+$\frac{1}{\beta}$ is slightly larger than 1, so we
+restrict $\frac{1}{\beta}$ to $[0.5, 1.75]$ and $\alpha$ to $[1.05, 1.75]$.
 
 The collection of models is computed by `grid_blvim()` as follows. Note
 that while we could specify the location data as parameters of the call,
@@ -74,8 +77,8 @@ it is generally simpler to do so on the resulting `sim_list()`.
 ```{r cache=TRUE}
 models <- grid_blvim(costs,
   location_prod,
-  alphas = seq(1.05, 2, length.out = 25),
-  betas = 1 / seq(0.5, 4, length.out = 25),
+  alphas = seq(1.05, 1.75, length.out = 25),
+  betas = 1 / seq(0.5, 1.75, length.out = 25),
   location_att,
   bipartite = FALSE,
   iter_max = 5000
@@ -105,9 +108,8 @@ and the position-based one.
 
 ```{r regular_grid_model_1_matrix}
 #| fig.alt: >
-#|   A matrix representation of the flows. The flows are highly structured with
-#|   a dominant diagonal (showing strong self-interactions) and some diagonal
-#|   bands. These bands show that most of the flows are local.
+#|   Matrix representation of the flows, with a dominant diagonal (strong
+#|   self-interactions) and a few weaker diagonal bands: most flows are local.
 autoplot(models[[1]]) +
   scale_fill_gradient(low = "white", high = "black") +
   coord_fixed()
@@ -115,12 +117,9 @@ autoplot(models[[1]]) +
 
 ```{r regular_grid_model_10_position_flows}
 #| fig.alt: >
-#|   A dot and arrow representation of the flows on the five by five regular
-#|   grid of the locations. This representation shows a different type of flow
-#|   organisation. Four internal locations, at (2,2), (2,4), (4,2) and (4,4),
-#|   act as hubs: the locations on the border of the grid (top and bottom rows,
-#|   leftmost and rightmost columns) send most of their flows to the nearest
-#|   hub or hubs.
+#|   Dot and arrow representation of the flows on the five by five grid. Four
+#|   internal locations, at (2,2), (2,4), (4,2) and (4,4), act as hubs: the other
+#|   locations send most of their flows to the nearest hub or hubs.
 autoplot(models[[10]],
   flows = "full", with_positions = TRUE,
   arrow = arrow(length = unit(0.01, "npc"))
@@ -138,19 +137,11 @@ representation focuses on individual flows as shown below.
 
 ```{r regular_grid_variability_flows}
 #| fig.alt: >
-#|   A variability plot displaying flow statistics between geographic locations
-#|   labelled A through Y on both the x-axis (destination) and y-axis (origin).
-#|   The plot is a grid where the size and thickness of squares represent the
-#|   median of flows across various spatial interaction models, as well as
-#|   other quantiles. The most striking feature is column M, which contains a
-#|   continuous vertical line of large, thick-bordered squares for every origin,
-#|   representing the median flow received by the centre point (M) from all
-#|   other locations. Other destination columns, specifically G, I, Q, and S,
-#|   contain squares of varying sizes and thicknesses, indicating diverse flow
-#|   levels from specific origins. The majority of the grid is empty,
-#|   particularly columns A–F, H, J–L, N–P, R, and T–Y, illustrating that many
-#|   locations receive no incoming flow across any of the models in the
-#|   collection.
+#|   Variability plot of the flows, with origins A to Y on the y-axis and
+#|   destinations on the x-axis. Column M (the centre) contains large
+#|   thick-bordered squares for every origin: most models send all flows to M.
+#|   Columns G, I, Q and S contain smaller squares of varying sizes, while all
+#|   other columns are empty: those locations receive almost no flow.
 autoplot(models, with_names = TRUE) +
   theme_light()
 ```
@@ -166,18 +157,10 @@ to display statistics of those flows.
 
 ```{r regular_grid_variability_position}
 #| fig.alt: >
-#|   A position-based variability plot showing destination flows across a 5x5
-#|   coordinate grid. The x and y axes represent spatial coordinates. Five
-#|   locations are plotted: a central point at (3, 3) representing location M,
-#|   and four surrounding points at (2, 2), (2, 4), (4, 2), and (4, 4). The
-#|   central location (M) features a significantly larger, thick-bordered
-#|   circle, indicating a high median flow compared to other locations. A tiny
-#|   dot is visible at the very centre of this circle, representing the 0.05
-#|   quantile and indicating that in a small fraction of the models, this
-#|   location receives almost no flow. The four surrounding locations are
-#|   represented by smaller circles with central dots. The edges of the grid
-#|   (coordinates 1 and 5) are empty, confirming that the external locations
-#|   receive no incoming flow in any of the models.
+#|   Position-based variability plot of the destination flows on the 5x5 grid.
+#|   A large circle at the centre (3,3) shows a high median flow, with a tiny dot
+#|   for the 0.05 quantile. Smaller circles appear at (2,2), (2,4), (4,2) and
+#|   (4,4). The border of the grid is empty.
 autoplot(models, flows = "destination", with_positions = TRUE) +
   scale_size_continuous(range = c(0, 7)) +
   coord_fixed()
@@ -216,19 +199,12 @@ the diversities of the models.
 #| fig.width: 6
 #| fig.align: center
 #| fig.alt: >
-#|   A heatmap plot showing the diversity of incoming flows relative to two
-#|   model parameters: alpha (return to scale) on the y-axis (ranging from 1.05
-#|   to 2.00) and one over beta (cost scale) on the x-axis (ranging from
-#|   0.5 to 4.0). Diversity values are represented by a colour gradient, where
-#|   dark purple indicates low diversity (around 1) and bright yellow indicates
-#|   high diversity (up to almost 25). The plot reveals that high diversity is
-#|   concentrated in a very specific region: the bottom-left corner, where both
-#|   alpha is low (below 1.2) and 1 over beta is low (around 0.5). As either α
-#|   or 1/β increases, the diversity drops sharply. A vertical band on the left
-#|   (1/β below about 0.9, for all values of α) has a low diversity of about 4.
-#|   The rest of the parameter space (1/β above about 0.9, or above about 1.1
-#|   for α below 1.35) is a uniform dark purple, indicating that flow diversity
-#|   is minimal for most parameter combinations.
+#|   Heatmap of the diversity of the models, with α (1.05 to 1.75) on the y-axis
+#|   and 1/β (0.5 to 1.75) on the x-axis. High diversity (yellow, up to 25) is
+#|   restricted to the bottom-left corner (α below 1.2 and 1/β below 0.6). A band
+#|   on the left (1/β below 0.65 at large α, up to 0.9 when α is close to 1.05)
+#|   has a diversity of about 4. The rest of the parameter space, i.e. most of
+#|   it, is uniformly dark purple (diversity 1).
 autoplot(models_df) +
   scale_fill_viridis_c()
 ```
@@ -242,12 +218,8 @@ for instance the convergence status.
 #| fig.width: 6
 #| fig.align: center
 #| fig.alt: >
-#|   This heatmap, organised identically to the previous figure showing
-#|   diversity, displays the convergence status of the models across the α and
-#|   1/β parameter space. The vast majority of the plot is cyan, indicating that
-#|   the models converged (TRUE). Only two small squares in the bottom-left
-#|   corner are salmon-coloured, indicating non-convergence (FALSE) at very low
-#|   values of both parameters.
+#|   Heatmap of the convergence status of the models, organised as the previous
+#|   figure. The plot is uniformly salmon, as all models have converged.
 autoplot(models_df, converged)
 ```
 
@@ -260,14 +232,9 @@ and Dacey definition.
 #| fig.width: 6
 #| fig.align: center
 #| fig.alt: >
-#|   A heatmap nearly identical in structure to the previous diversity figure,
-#|   but calculated using the Nystuen and Dacey definition. It maps diversity
-#|   values across the same parameter space (α on the y-axis and 1/β on the
-#|   x-axis). The visual pattern remains consistent: high diversity (yellow) is
-#|   restricted to the bottom-left corner where both parameters are low, while
-#|   the rest of the parameter space shows uniform low diversity (dark purple).
-#|   The main difference is that the ND diversities are integers, but that does
-#|   not appear on the graphical representation.
+#|   Heatmap of the Nystuen and Dacey diversity, almost identical to the previous
+#|   diversity figure: high values in the bottom-left corner, about 4 in a band on
+#|   the left and 1 elsewhere.
 autoplot(models_df, diversity(sim, "ND")) +
   scale_fill_viridis_c()
 ```
@@ -301,13 +268,10 @@ dendrogram of the clustering, with the large cluster on the left.
 
 ```{r regular_grid_hc_dendrogram}
 #| fig.alt: >
-#|   A Cluster Dendrogram showing hierarchical clustering of the models using
-#|   the ward.D2 method. The y-axis, labelled Height, indicates the distance
-#|   between clusters. The plot reveals two primary, distinct branches that join
-#|   at a high level (above 300). The branch on the left consists of a very
-#|   large group of models with near-zero distance between them, while the
-#|   smaller branch on the right shows more internal variation with
-#|   sub-clusters joining at heights between 0 and 50.
+#|   Dendrogram of the Ward hierarchical clustering of the models. Two branches
+#|   join at a height of about 370. The left one is a very large group of models
+#|   at near-zero distance from each other; the small right one splits again at
+#|   heights of about 85 and below.
 plot(models_hc, hang = -1, labels = FALSE)
 ```
 
@@ -315,14 +279,14 @@ Since we use clustering primarily to explore the result set, we can set the
 number of clusters to an arbitrary value: we are not looking for a clustering
 structure but rather we want to summarise the model set. A small number of
 clusters will generally provide a summary that is too crude, while a large
-number will be difficult to analyse. Here, we arbitrarily chose 16 clusters.
+number will be difficult to analyse. Here, we arbitrarily chose 9 clusters.
 
 The best way to integrate the clustering result for further analysis is
 to add a new column to the `sim_df()` giving the class membership, as
 follows for instance:
 
 ```{r}
-models_df$cluster <- as.factor(cutree(models_hc, k = 16))
+models_df$cluster <- as.factor(cutree(models_hc, k = 9))
 ```
 
 This can be immediately used in the standard `sim_df()` visualisation.
@@ -330,18 +294,11 @@ This can be immediately used in the standard `sim_df()` visualisation.
 #| fig.width: 6
 #| fig.align: center
 #| fig.alt: >
-#|   A heatmap visualizing the distribution of 16 clusters resulting from
-#|   hierarchical clustering across the parameter space defined by α on the
-#|   y-axis (ranging from 1.05 to 2.00) and 1/β on the x-axis (ranging from
-#|   0.5 to 4.0). Each distinct colour corresponds to one of the 16 numerical
-#|   clusters shown in the legend. The majority of the parameter space,
-#|   specifically regions with higher α or 1/β values, is dominated by a single
-#|   large purple region (cluster 13). A distinct teal vertical band (cluster 8)
-#|   occupies the left side where 1/β is low. The bottom edge (α close to 1.05)
-#|   is covered by pink bands (clusters 14 to 16), while the bottom-left
-#|   corner, representing low values for both parameters, is highly
-#|   fragmented into many small, distinct coloured blocks representing the
-#|   remaining clusters.
+#|   Heatmap of the 9 clusters on the parameter space (α on the y-axis, 1/β on
+#|   the x-axis). Cluster 8 (purple) covers most of the space, i.e. all but the
+#|   left part. Cluster 5 (teal) is a vertical band on the left, separated from
+#|   cluster 8 by a pink staircase of cluster 9 at low α. The other clusters
+#|   occupy a few small blocks in the bottom-left corner.
 autoplot(models_df, cluster)
 ```
 
@@ -361,29 +318,24 @@ Using the clustering obtained above, we simply execute:
 #| fig.width: 8
 #| fig.align: center
 #| fig.alt: >
-#|   A 4x4 grid of 16 variability plots, each labelled 1 through 16, representing
-#|   clusters of spatial interaction models. Each subplot is a matrix grid
-#|   showing statistics on the flows from origin (y-axis) to destination
-#|   (x-axis). There are four model classes: Central Dominance (clusters 13-16)
-#|   showing heavy flow to the centre; Dominant Diagonal (clusters 1-3) indicating
-#|   self-interaction; No Central Flow (clusters 4 and 9) where the centre
-#|   location receives nothing; and Complex Patterns (clusters 5-8 and 10-12)
-#|   showing flows to multiple regional hubs. The visual redundancy between many
-#|   subplots (especially 13-16) suggests that the models within these groups
-#|   are nearly identical despite being assigned to separate clusters.
+#|   A 3x3 grid of 9 flow variability plots, one per cluster. Clusters 1, 2, 3
+#|   and 6 have a dominant diagonal (self-interaction); clusters 4, 5 and 7 send
+#|   most flows to four hubs (G, I, Q and S); cluster 8 sends everything to the
+#|   centre M; cluster 9 sends flows to four other hubs (H, L, N and R).
 grid_var_autoplot(models_df, cluster)
 ```
 
-This gives a flow variation panel for each of the 16 clusters. The redundancy in
-the display suggests that we requested too many clusters, but apart from that,
-the representation outlines a collection of very distinct model classes:
+This gives a flow variation panel for each of the 9 clusters. The
+representation outlines a collection of very distinct model classes:
 
-  - a model of central dominance (clusters 13 to 16)
+  - a model of central dominance (cluster 8)
   - models with a dominant diagonal (mostly self-interaction, in clusters
-    1 to 3)
-  - models where the central location does not receive any flow (clusters
-    4 and 9)
-  - more complex patterns in clusters 5 to 8, and 10 to 12
+    1, 2, 3 and 6)
+  - models with four hubs at G, I, Q and S (clusters 4, 5 and 7)
+  - models with four hubs at H, L, N and R (cluster 9)
+
+The similarity between some of the panels (e.g. clusters 1, 2 and 6) shows that
+some of the clusters could be merged.
 
 We can gain further insight into the different behaviours using the location
 positions, provided we focus on the destination flows.
@@ -393,13 +345,12 @@ positions, provided we focus on the destination flows.
 #| fig.width: 8.5
 #| fig.align: center
 #| fig.alt: >
-#|   A 4x4 grid of 16 spatial variability plots showing destination flow
-#|   patterns across a 5x5 coordinate grid for each model cluster. Each
-#|   plot is a standard position-based variability plot. Subplots 13-16 exhibit
-#|   high central dominance with a large circle at (3,3); subplots 1-3 show
-#|   uniform flows across all 25 locations; subplots 4 and 9 show an empty
-#|   centre; and subplots 5-12 display varying regional hub patterns at
-#|   coordinates (2,2), (2,4), (4,2), and (4,4).
+#|   A 3x3 grid of 9 position-based variability plots of the destination flows.
+#|   Clusters 1, 2 and 6 show small circles at almost all positions, cluster 3 at
+#|   about two thirds of them; clusters 4, 5 and 7 show large circles at (2,2),
+#|   (2,4), (4,2) and (4,4), with small ones on the border for 4 and 7; cluster 8
+#|   shows a single large circle at the centre; cluster 9 shows four circles at
+#|   (2,3), (3,2), (3,4) and (4,3).
 grid_var_autoplot(models_df, cluster,
   flows = "destination",
   with_positions = TRUE
@@ -414,8 +365,9 @@ visualisation, but less clearly). Indeed, this means that the destination
 flows are almost constant in each cluster of models. Moreover, this
 representation, while blind to the actual pairwise flows, shows the
 structure of the clusters. In particular, it emphasises subtle differences
-between cluster 13 and clusters 14 to 16 (and similarly for e.g.
-clusters 10 and 11).
+between clusters 4, 5 and 7 (some border locations receive flows in clusters 4
+and 7 but not in cluster 5) and between clusters 1, 2 and 6 (the central
+location receives flows only in cluster 1).
 
 ### Finding representative models
 
@@ -450,14 +402,11 @@ instance, one can get the flows of all medoids as follows.
 #| fig.width: 8.5
 #| fig.align: center
 #| fig.alt: >
-#|   A 4x4 grid of 16 flow matrices showing the flows of the medoid of each
-#|   cluster using a greyscale gradient to represent flow intensity. Subplots
-#|   1-3 show a strong black diagonal indicating high self-interaction; subplots
-#|   4 and 9 also show a diagonal structure but without any flow going to the
-#|   central position M; subplots 5-8 and 10-12 feature vertical dark bands
-#|   at regional hub locations G, I, Q, and S; and subplots 13-16 display a
-#|   singular, solid black vertical line at the centre (location M),
-#|   illustrating absolute central dominance.
+#|   A 3x3 grid of 9 flow matrices, one per cluster medoid, in greyscale.
+#|   Medoids 1, 2, 3 and 6 show a strong diagonal (self-interaction); medoids 4, 5
+#|   and 7 show vertical dark bands at the hubs G, I, Q and S; medoid 8 has a
+#|   single black column at the centre M; medoid 9 has four bands at H, L, N and
+#|   R.
 grid_autoplot(models_centre_df) +
   scale_fill_gradient(low = "white", high = "black") +
   coord_fixed()
@@ -471,9 +420,10 @@ with positions.
 #| fig.width: 8.5
 #| fig.align: center
 #| fig.alt: >
-#|   A 4x4 grid of 16 dot and arrow representations showing the flows of the
-#|   medoid of each cluster. The figure displays patterns consistent with the
-#|   analysis conducted on the previous figure.
+#|   A 3x3 grid of 9 dot and arrow representations of the flows of the cluster
+#|   medoids, consistent with the previous figure: local flows for medoids 1, 2,
+#|   3 and 6, four hubs for medoids 4, 5, 7 and 9, all flows to the centre for
+#|   medoid 8.
 grid_autoplot(models_centre_df,
   flows = "full", with_positions = TRUE,
   arrow = arrow(length = unit(0.015, "npc"))
@@ -489,11 +439,10 @@ Destination flows with positions are also supported.
 #| fig.width: 8.5
 #| fig.align: center
 #| fig.alt: >
-#|   A 4x4 grid of 16 dot representations showing the destination flows of the
-#|   medoid of each cluster. The figure displays patterns consistent with the
-#|   analysis conducted on the previous figure, for instance a dot at each
-#|   position for clusters 1 to 3, emphasising self-interaction only, and at
-#|   each position but the centre for clusters 4 and 9.
+#|   A 3x3 grid of 9 dot representations of the destination flows of the cluster
+#|   medoids, consistent with the previous figures: a dot at almost every position
+#|   for medoids 1, 2 and 6, four large dots for medoids 4, 5, 7 and 9, a single
+#|   dot at the centre for medoid 8.
 grid_autoplot(models_centre_df, flows = "destination", with_positions = TRUE) +
   scale_size_continuous(range = c(0, 6)) +
   coord_fixed()
