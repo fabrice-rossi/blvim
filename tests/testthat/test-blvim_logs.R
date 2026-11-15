@@ -60,6 +60,79 @@ test_that("blvim logs describe the final configurations of the runs", {
   expect_equal(logs$n_active, as.integer(rowSums(U > 1e-5)))
 })
 
+test_that("run_configurations uses the tolerances", {
+  U <- rbind(
+    c(0.5, 0.5, 0),
+    c(0.5 + 1e-4, 0.5 - 1e-4, 0),
+    c(0.5, 0.5 - 1e-4, 1e-4)
+  )
+  potential <- c(-1, -1.1, -1.2)
+  expect_equal(
+    run_configurations(U, potential,
+      configuration_tolerance = 1e-3
+    )$configuration,
+    c(1L, 1L, 2L)
+  )
+  expect_equal(
+    run_configurations(U, potential,
+      configuration_tolerance = 1e-5
+    )$configuration,
+    c(1L, 2L, 3L)
+  )
+  ## the third run is active on the third destination unless the threshold
+  ## exceeds its value
+  loose <- run_configurations(U, potential,
+    active_tolerance = 1e-3, configuration_tolerance = 1e-3
+  )
+  expect_equal(loose$n_active, c(2L, 2L, 2L))
+  expect_equal(loose$configuration, c(1L, 1L, 1L))
+})
+
+test_that("sim_logs recomputes the configurations with new tolerances", {
+  config <- create_locations(20, 25, seed = 21)
+  withr::local_seed(21)
+  sample <- sample_weighted_simplex(rep(1, 25), C = sum(config$X), n = 15)
+  model <- blvim(config$costs, config$X, 1.5, 20, sample$Z,
+    algorithm = "gradient", precision = 1e-8
+  )
+  expect_equal(model$configuration_tolerance, 1e-4)
+  expect_equal(dim(model$final_U), c(15L, 25L))
+  logs <- sim_logs(model)
+  ## the default tolerance is the one used by blvim()
+  expect_equal(logs$configuration, model$logs$configuration)
+  expect_equal(
+    sim_logs(model, configuration_tolerance = 1e-4)$configuration,
+    logs$configuration
+  )
+  ## a huge tolerance only separates the active sets
+  merged <- sim_logs(model, configuration_tolerance = 10)
+  active_sets <- apply(model$final_U > 1e-5, 1, paste, collapse = "")
+  expect_equal(max(merged$configuration), length(unique(active_sets)))
+  expect_equal(merged$configuration[merged$selected], 1L)
+  ## a tiny tolerance cannot merge fewer runs
+  split <- sim_logs(model, configuration_tolerance = 1e-12)
+  expect_gte(max(split$configuration), max(logs$configuration))
+  ## active tolerance
+  strict <- sim_logs(model, active_tolerance = 0.5)
+  expect_equal(strict$n_active, as.integer(rowSums(model$final_U > 0.5)))
+})
+
+test_that("sim_logs validates the tolerances", {
+  config <- create_locations(20, 25, seed = 22)
+  model <- blvim(config$costs, config$X, 1.5, 20, config$Z,
+    algorithm = "gradient"
+  )
+  expect_error(sim_logs(model, configuration_tolerance = -1), "positive")
+  expect_error(sim_logs(model, configuration_tolerance = c(1, 2)), "positive")
+  expect_error(sim_logs(model, active_tolerance = "a"), "positive")
+  ## the active tolerance applies to a single run
+  U <- attractiveness(model) / sum(attractiveness(model))
+  expect_equal(
+    sim_logs(model, active_tolerance = 0.05)$n_active,
+    sum(U > 0.05)
+  )
+})
+
 test_that("sim_logs describes a single run", {
   config <- create_locations(20, 25, seed = 22)
   for (algorithm in c("linear", "gradient")) {

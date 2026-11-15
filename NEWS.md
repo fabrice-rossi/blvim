@@ -49,6 +49,9 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
 * the logs of the runs of `blvim()` (see `sim_logs()`) identify the final
   configuration of each run (number of active destinations and identifier
   shared by the runs that reach the same configuration) and the selected run.
+  Final configurations are compared with a tolerance that defaults to the
+  square root of the convergence `precision` and can be changed afterwards
+  in `sim_logs()`, together with the activity threshold of the destinations.
   `summary()` and `autoplot()` methods for the results of `sim_logs()` and
   `sim_history()` describe the runs (distinct configurations found, share of
   the runs that reach the best one, convergence) and the iterations

@@ -6,17 +6,24 @@ rescaled_attractiveness <- function(Z, kappa) {
 }
 
 ## A destination is active in a final configuration when U_j > active_tolerance
-active_tolerance <- 1e-5
+default_active_tolerance <- 1e-5
 
-## Two final configurations are identical when they have the same active
-## destinations and their U differ by at most configuration_tolerance
-configuration_tolerance <- 1e-3
+## Default tolerance for the identification of the final configurations of the
+## runs of blvim(), as a function of the convergence precision
+default_configuration_tolerance <- function(precision) {
+  sqrt(precision)
+}
 
 ## Groups the final configurations of the runs of blvim() (one row of U per
-## run). The runs are processed by decreasing potential and compared to the
-## best run of each configuration found so far, so that the configurations are
-## numbered by decreasing best potential.
-run_configurations <- function(U, potential) {
+## run). Two final configurations are identical when they have the same active
+## destinations (U_j > active_tolerance) and their U differ by at most
+## configuration_tolerance (max norm). The runs are processed by decreasing
+## potential and compared to the best run of each configuration found so far,
+## so that the configurations are numbered by decreasing best potential.
+run_configurations <- function(U, potential,
+                               active_tolerance = default_active_tolerance,
+                               configuration_tolerance =
+                                 default_configuration_tolerance(1e-6)) {
   active <- U > active_tolerance
   configuration <- rep(NA_integer_, nrow(U))
   representatives <- integer()
@@ -39,6 +46,17 @@ run_configurations <- function(U, potential) {
     n_active = as.integer(rowSums(active)),
     configuration = configuration
   )
+}
+
+check_tolerance <- function(value, arg = rlang::caller_arg(value),
+                            call = rlang::caller_env()) {
+  if (!is.null(value) &&
+    !(is.numeric(value) && length(value) == 1L && !is.na(value) && value > 0)) {
+    cli::cli_abort(
+      "{.arg {arg}} must be {.code NULL} or a positive number",
+      call = call
+    )
+  }
 }
 
 new_blvim_logs <- function(logs) {

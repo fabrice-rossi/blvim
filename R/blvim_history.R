@@ -79,7 +79,7 @@ history_run_summary <- function(run) {
 vanishing_destination <- function(min_U) {
   last <- length(min_U)
   half <- min_U[max(1L, last %/% 2L)]
-  min_U[last] > active_tolerance && min_U[last] < half / 10
+  min_U[last] > default_active_tolerance && min_U[last] < half / 10
 }
 
 #' Summary of the iteration history of blvim
@@ -143,7 +143,7 @@ summary.blvim_history <- function(object, ...) {
   runs <- history_runs(object)
   summaries <- do.call(rbind, lapply(runs, history_run_summary))
   summaries <- cbind(sim = as.integer(names(runs)), summaries)
-  summaries$on_face <- summaries$final_min_U <= active_tolerance
+  summaries$on_face <- summaries$final_min_U <= default_active_tolerance
   rownames(summaries) <- NULL
   structure(
     list(runs = summaries, collection = "sim" %in% names(object)),

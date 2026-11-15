@@ -4,11 +4,20 @@
 \alias{sim_logs}
 \title{Extract summaries of individual algorithm runs}
 \usage{
-sim_logs(sim)
+sim_logs(sim, configuration_tolerance = NULL, active_tolerance = NULL)
 }
 \arguments{
 \item{sim}{A spatial interaction model object produced by \code{\link[=blvim]{blvim()}}, i.e. an
 object of class \code{sim} and \code{sim_blvim}}
+
+\item{configuration_tolerance}{\code{NULL} or a positive number: largest
+difference between the rescaled attractivenesses of two runs that reach
+the same final configuration (see details). The default \code{NULL} uses the
+value chosen by \code{\link[=blvim]{blvim()}}, the square root of its \code{precision}.}
+
+\item{active_tolerance}{\code{NULL} or a positive number: threshold on the
+rescaled attractivenesses above which a destination is active (see
+details). The default \code{NULL} uses \eqn{10^{-5}}.}
 }
 \value{
 A data frame of class \code{blvim_logs} with one row per starting point
@@ -40,13 +49,27 @@ The rows are in the same order as the starting points supplied to
 
 The final configuration of a run is described by its rescaled
 attractivenesses \eqn{U_j = \kappa_j Z_j / \sum_k \kappa_k Z_k}. A
-destination is active when \eqn{U_j > 10^{-5}}. Two runs reach the same
-configuration when they have the same active destinations and their
-rescaled attractivenesses differ by at most \eqn{10^{-3}}. The
-configurations are numbered by decreasing best potential, so that
-configuration 1 is the one of the selected run. The number of runs that
-reach it measures the reliability of the multiple starts: when it is
-reached by a single run, more starting points might find a better one.
+destination is active when \eqn{U_j} is larger than \code{active_tolerance}
+(\eqn{10^{-5}} by default). Two runs reach the same configuration when they
+have the same active destinations and their rescaled attractivenesses
+differ by at most \code{configuration_tolerance} (maximum of the absolute
+differences). By default, this tolerance is the square root of the
+\code{precision} used by \code{\link[=blvim]{blvim()}} (\eqn{10^{-3}} for the default precision),
+which leaves a safety margin with respect to the accuracy of the final
+configurations, in particular when the potential is flat around a maximum.
+
+The configurations are numbered by decreasing best potential, so that
+configuration 1 is the one of the selected run. They are identified
+greedily: the runs are processed by decreasing potential and each run is
+compared to the best run of each configuration found so far. With a large
+\code{configuration_tolerance}, the result can therefore depend on the order of
+the potentials. The number of runs that reach the best configuration
+measures the reliability of the multiple starts: when it is reached by a
+single run, more starting points might find a better one.
+
+The configurations are recomputed by \code{sim_logs()} from the final rescaled
+attractivenesses of the runs, which \code{\link[=blvim]{blvim()}} always retains: changing the
+tolerances does not require \code{keep_runs = TRUE}.
 
 The \code{summary()} and \code{autoplot()} methods of the result (see
 \code{\link[=summary.blvim_logs]{summary.blvim_logs()}} and \code{\link[=autoplot.blvim_logs]{autoplot.blvim_logs()}}) describe and display

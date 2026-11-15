@@ -369,7 +369,8 @@ one_blvim <- function(costs, X, alpha, beta, Z,
 #'   * `n_active`: number of active destinations of the final configuration;
 #'   * `configuration`: identifier of the final configuration, shared by the
 #'     runs that reach the same configuration and numbered by decreasing
-#'     potential;
+#'     potential (see [sim_logs()] for the tolerances used to compare the
+#'     final configurations);
 #'   * `selected`: whether the run is the returned one.
 #'
 #'   The `status`, `gap` and `evaluations` columns are `NA` for `"linear"` and
@@ -520,6 +521,8 @@ blvim <- function(costs, X, alpha, beta, Z = NULL,
   check_configuration(costs, X, alpha, beta, Z, kappa, bipartite)
   logs <- NULL
   all_sims <- NULL
+  final_U <- NULL
+  configuration_tolerance <- default_configuration_tolerance(precision)
   if (is.matrix(Z)) {
     ## multiple start
     best_potential <- -Inf
@@ -578,7 +581,9 @@ blvim <- function(costs, X, alpha, beta, Z = NULL,
     pre <- best_sim
     logs <- cbind(
       logs,
-      run_configurations(final_U, logs$potential),
+      run_configurations(final_U, logs$potential,
+        configuration_tolerance = configuration_tolerance
+      ),
       selected = seq_len(nrow(Z)) == best_run
     )
     if (keep_runs) {
@@ -600,7 +605,9 @@ blvim <- function(costs, X, alpha, beta, Z = NULL,
     diagnostic = pre$diagnostic,
     logs = logs,
     runs = all_sims,
-    initial_Z = best_init
+    initial_Z = best_init,
+    final_U = final_U,
+    configuration_tolerance = configuration_tolerance
   )
 }
 
@@ -695,6 +702,13 @@ sim_runs <- function(sim) {
 #'
 #' @param sim A spatial interaction model object produced by [blvim()], i.e. an
 #'   object of class `sim` and `sim_blvim`
+#' @param configuration_tolerance `NULL` or a positive number: largest
+#'   difference between the rescaled attractivenesses of two runs that reach
+#'   the same final configuration (see details). The default `NULL` uses the
+#'   value chosen by [blvim()], the square root of its `precision`.
+#' @param active_tolerance `NULL` or a positive number: threshold on the
+#'   rescaled attractivenesses above which a destination is active (see
+#'   details). The default `NULL` uses \eqn{10^{-5}}.
 #'
 #' @returns A data frame of class `blvim_logs` with one row per starting point
 #'   and the following columns:
@@ -720,13 +734,27 @@ sim_runs <- function(sim) {
 #'
 #' The final configuration of a run is described by its rescaled
 #' attractivenesses \eqn{U_j = \kappa_j Z_j / \sum_k \kappa_k Z_k}. A
-#' destination is active when \eqn{U_j > 10^{-5}}. Two runs reach the same
-#' configuration when they have the same active destinations and their
-#' rescaled attractivenesses differ by at most \eqn{10^{-3}}. The
-#' configurations are numbered by decreasing best potential, so that
-#' configuration 1 is the one of the selected run. The number of runs that
-#' reach it measures the reliability of the multiple starts: when it is
-#' reached by a single run, more starting points might find a better one.
+#' destination is active when \eqn{U_j} is larger than `active_tolerance`
+#' (\eqn{10^{-5}} by default). Two runs reach the same configuration when they
+#' have the same active destinations and their rescaled attractivenesses
+#' differ by at most `configuration_tolerance` (maximum of the absolute
+#' differences). By default, this tolerance is the square root of the
+#' `precision` used by [blvim()] (\eqn{10^{-3}} for the default precision),
+#' which leaves a safety margin with respect to the accuracy of the final
+#' configurations, in particular when the potential is flat around a maximum.
+#'
+#' The configurations are numbered by decreasing best potential, so that
+#' configuration 1 is the one of the selected run. They are identified
+#' greedily: the runs are processed by decreasing potential and each run is
+#' compared to the best run of each configuration found so far. With a large
+#' `configuration_tolerance`, the result can therefore depend on the order of
+#' the potentials. The number of runs that reach the best configuration
+#' measures the reliability of the multiple starts: when it is reached by a
+#' single run, more starting points might find a better one.
+#'
+#' The configurations are recomputed by `sim_logs()` from the final rescaled
+#' attractivenesses of the runs, which [blvim()] always retains: changing the
+#' tolerances does not require `keep_runs = TRUE`.
 #'
 #' The `summary()` and `autoplot()` methods of the result (see
 #' [summary.blvim_logs()] and [autoplot.blvim_logs()]) describe and display
@@ -765,9 +793,15 @@ sim_runs <- function(sim) {
 #'   [summary.blvim_logs()], [autoplot.blvim_logs()]
 #'
 #' @export
-sim_logs <- function(sim) {
+sim_logs <- function(sim, configuration_tolerance = NULL,
+                     active_tolerance = NULL) {
   if (!inherits(sim, "sim_blvim")) {
     cli::cli_abort("{.arg sim} must be an object of class {.cls sim_blvim}")
+  }
+  check_tolerance(configuration_tolerance)
+  check_tolerance(active_tolerance)
+  if (is.null(active_tolerance)) {
+    active_tolerance <- default_active_tolerance
   }
   if (is.null(sim$logs)) {
     sim_diag <- sim$diagnostic
@@ -788,6 +822,16 @@ sim_logs <- function(sim) {
     )
   } else {
     logs <- sim$logs
+    if (is.null(configuration_tolerance)) {
+      configuration_tolerance <- sim$configuration_tolerance
+    }
+    configurations <- run_configurations(
+      sim$final_U, logs$potential,
+      active_tolerance = active_tolerance,
+      configuration_tolerance = configuration_tolerance
+    )
+    logs$n_active <- configurations$n_active
+    logs$configuration <- configurations$configuration
   }
   new_blvim_logs(logs)
 }

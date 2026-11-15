@@ -103,7 +103,8 @@ run with the largest final potential. Run summaries are available through
 \item \code{n_active}: number of active destinations of the final configuration;
 \item \code{configuration}: identifier of the final configuration, shared by the
 runs that reach the same configuration and numbered by decreasing
-potential;
+potential (see \code{\link[=sim_logs]{sim_logs()}} for the tolerances used to compare the
+final configurations);
 \item \code{selected}: whether the run is the returned one.
 }
 
