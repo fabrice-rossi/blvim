@@ -618,21 +618,34 @@ blvim <- function(costs, X, alpha, beta, Z = NULL,
 #'
 #' @param sim A spatial interaction model object produced by [blvim()], i.e. an
 #'   object of class `sim` and `sim_blvim`
+#' @param unique A logical scalar. If `TRUE`, only one model is returned for
+#'   each distinct final configuration, the one with the largest potential
+#'   (see details).
+#' @inheritParams sim_logs
 #'
 #' @returns A `sim_list` containing the available spatial interaction models
 #'   produced by the algorithm runs.
 #'
 #'   For a single run, a one-element `sim_list` containing `sim` is returned. For
 #'   multiple runs retained with `keep_runs = TRUE`, the models are returned in
-#'   the same order as the starting points supplied to [blvim()].
+#'   the same order as the starting points supplied to [blvim()] when `unique`
+#'   is `FALSE`, and in the order of the final configurations when `unique` is
+#'   `TRUE`.
 #'
-#'   The function returns `NULL` when multiple runs were performed with
-#'   `keep_runs = FALSE`, because only the model associated with the largest
-#'   final potential was retained.
+#'   When multiple runs were performed with `keep_runs = FALSE`, only the
+#'   model associated with the largest final potential was retained: the
+#'   function returns `NULL` when `unique` is `FALSE` and throws an error when
+#'   `unique` is `TRUE`.
 #'
 #' @details See [blvim()] for details on how the `Z` and `keep_runs` arguments
 #' determine the number of runs and whether the resulting spatial interaction
 #' models are retained.
+#'
+#' With `unique = TRUE`, the runs are grouped by final configuration as in
+#' [sim_logs()], using `configuration_tolerance` and `active_tolerance`. The
+#' `k`-th element of the result is the best run of configuration `k`: the
+#' first element is the model returned by [blvim()] and the potentials are
+#' decreasing. The tolerances are not used when `unique` is `FALSE`.
 #'
 #' Use [sim_logs()] to extract the summary information recorded for multiple
 #' runs.
@@ -673,25 +686,51 @@ blvim <- function(costs, X, alpha, beta, Z = NULL,
 #' runs <- sim_runs(multiple)
 #' length(runs)
 #'
+#' # One model per distinct final configuration
+#' set.seed(1)
+#' many <- blvim(distances, production, 1.5, 1 / 50, blvim_initialise(n = 10),
+#'   algorithm = "gradient", bipartite = FALSE, keep_runs = TRUE
+#' )
+#' distinct <- sim_runs(many, unique = TRUE)
+#' length(distinct)
+#' grid_sim_potential(distinct)
+#'
 #' @seealso
 #' [blvim()] for computing equilibrium spatial interaction models,
 #' [sim_logs()] for summaries of the individual runs, and [sim_list()] for
 #' collections of spatial interaction models.
 #'
 #' @export
-sim_runs <- function(sim) {
+sim_runs <- function(sim, unique = FALSE, configuration_tolerance = NULL,
+                     active_tolerance = NULL) {
   if (!inherits(sim, "sim_blvim")) {
     cli::cli_abort("{.arg sim} must be an object of class {.cls sim_blvim}")
   }
-  if (!is.null(sim$runs)) {
-    sim$runs
-  } else {
-    if (is.null(sim$logs)) {
-      sim_list(list(sim), validate = FALSE)
-    } else {
-      NULL
-    }
+  if (!rlang::is_bool(unique)) {
+    cli::cli_abort("{.arg unique} must be {.code TRUE} or {.code FALSE}")
   }
+  check_tolerance(configuration_tolerance)
+  check_tolerance(active_tolerance)
+  if (is.null(sim$logs)) {
+    ## single run
+    return(sim_list(list(sim), validate = FALSE))
+  }
+  if (!unique) {
+    return(sim$runs)
+  }
+  if (is.null(sim$runs)) {
+    cli::cli_abort(c(
+      "The models of the individual runs are not available",
+      "i" = "Use {.code keep_runs = TRUE} in {.fn blvim} to keep them."
+    ))
+  }
+  logs <- sim_logs(sim,
+    configuration_tolerance = configuration_tolerance,
+    active_tolerance = active_tolerance
+  )
+  best <- order(logs$configuration, -logs$potential)
+  best <- best[!duplicated(logs$configuration[best])]
+  sim$runs[best]
 }
 
 

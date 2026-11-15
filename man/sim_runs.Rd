@@ -4,11 +4,29 @@
 \alias{sim_runs}
 \title{Extract spatial interaction models produced by individual runs}
 \usage{
-sim_runs(sim)
+sim_runs(
+  sim,
+  unique = FALSE,
+  configuration_tolerance = NULL,
+  active_tolerance = NULL
+)
 }
 \arguments{
 \item{sim}{A spatial interaction model object produced by \code{\link[=blvim]{blvim()}}, i.e. an
 object of class \code{sim} and \code{sim_blvim}}
+
+\item{unique}{A logical scalar. If \code{TRUE}, only one model is returned for
+each distinct final configuration, the one with the largest potential
+(see details).}
+
+\item{configuration_tolerance}{\code{NULL} or a positive number: largest
+difference between the rescaled attractivenesses of two runs that reach
+the same final configuration (see details). The default \code{NULL} uses the
+value chosen by \code{\link[=blvim]{blvim()}}, the square root of its \code{precision}.}
+
+\item{active_tolerance}{\code{NULL} or a positive number: threshold on the
+rescaled attractivenesses above which a destination is active (see
+details). The default \code{NULL} uses \eqn{10^{-5}}.}
 }
 \value{
 A \code{sim_list} containing the available spatial interaction models
@@ -16,11 +34,14 @@ produced by the algorithm runs.
 
 For a single run, a one-element \code{sim_list} containing \code{sim} is returned. For
 multiple runs retained with \code{keep_runs = TRUE}, the models are returned in
-the same order as the starting points supplied to \code{\link[=blvim]{blvim()}}.
+the same order as the starting points supplied to \code{\link[=blvim]{blvim()}} when \code{unique}
+is \code{FALSE}, and in the order of the final configurations when \code{unique} is
+\code{TRUE}.
 
-The function returns \code{NULL} when multiple runs were performed with
-\code{keep_runs = FALSE}, because only the model associated with the largest
-final potential was retained.
+When multiple runs were performed with \code{keep_runs = FALSE}, only the
+model associated with the largest final potential was retained: the
+function returns \code{NULL} when \code{unique} is \code{FALSE} and throws an error when
+\code{unique} is \code{TRUE}.
 }
 \description{
 Extracts the spatial interaction model objects produced by the individual
@@ -30,6 +51,12 @@ algorithm runs performed by \code{\link[=blvim]{blvim()}}.
 See \code{\link[=blvim]{blvim()}} for details on how the \code{Z} and \code{keep_runs} arguments
 determine the number of runs and whether the resulting spatial interaction
 models are retained.
+
+With \code{unique = TRUE}, the runs are grouped by final configuration as in
+\code{\link[=sim_logs]{sim_logs()}}, using \code{configuration_tolerance} and \code{active_tolerance}. The
+\code{k}-th element of the result is the best run of configuration \code{k}: the
+first element is the model returned by \code{\link[=blvim]{blvim()}} and the potentials are
+decreasing. The tolerances are not used when \code{unique} is \code{FALSE}.
 
 Use \code{\link[=sim_logs]{sim_logs()}} to extract the summary information recorded for multiple
 runs.
@@ -69,6 +96,15 @@ multiple <- blvim(
 
 runs <- sim_runs(multiple)
 length(runs)
+
+# One model per distinct final configuration
+set.seed(1)
+many <- blvim(distances, production, 1.5, 1 / 50, blvim_initialise(n = 10),
+  algorithm = "gradient", bipartite = FALSE, keep_runs = TRUE
+)
+distinct <- sim_runs(many, unique = TRUE)
+length(distinct)
+grid_sim_potential(distinct)
 
 }
 \seealso{

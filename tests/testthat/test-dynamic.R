@@ -157,6 +157,55 @@ test_that("blvim fills run information with a single starting point", {
   expect_equal(all_diags$cd$eval, sim_logs(model)$evaluation)
 })
 
+test_that("sim_runs keeps the best run of each final configuration", {
+  config <- create_locations(20, 25, seed = 21)
+  withr::local_seed(21)
+  sample <- sample_weighted_simplex(rep(1, 25), C = sum(config$X), n = 15)
+  starts <- rbind(sample$Z, sample$Z[1:3, ])
+  model <- blvim(config$costs, config$X, 1.5, 20, starts,
+    algorithm = "gradient", keep_runs = TRUE
+  )
+  logs <- sim_logs(model)
+  distinct <- sim_runs(model, unique = TRUE)
+  expect_s3_class(distinct, "sim_list")
+  expect_length(distinct, max(logs$configuration))
+  ## element k is the best run of configuration k
+  best <- tapply(logs$potential, logs$configuration, max)
+  expect_equal(grid_sim_potential(distinct), as.vector(best))
+  expect_equal(flows(distinct[[1]]), flows(model))
+  ## the tolerances are passed to sim_logs()
+  merged <- sim_runs(model, unique = TRUE, configuration_tolerance = 10)
+  expect_length(
+    merged,
+    max(sim_logs(model, configuration_tolerance = 10)$configuration)
+  )
+  ## unique = FALSE keeps all the runs
+  expect_length(sim_runs(model), nrow(starts))
+})
+
+test_that("sim_runs with unique = TRUE handles the special cases", {
+  config <- create_locations(20, 25, seed = 22)
+  single <- blvim(config$costs, config$X, 1.5, 20, config$Z,
+    algorithm = "gradient"
+  )
+  runs <- sim_runs(single, unique = TRUE)
+  expect_length(runs, 1)
+  expect_equal(flows(runs[[1]]), flows(single))
+  withr::local_seed(22)
+  sample <- sample_weighted_simplex(rep(1, 25), C = sum(config$X), n = 3)
+  model <- blvim(config$costs, config$X, 1.5, 20, sample$Z,
+    algorithm = "gradient"
+  )
+  expect_null(sim_runs(model))
+  expect_error(sim_runs(model, unique = TRUE), "keep_runs")
+  expect_error(sim_runs(model, unique = NA), "unique")
+  expect_error(sim_runs(single, unique = "yes"), "unique")
+  expect_error(
+    sim_runs(single, unique = TRUE, configuration_tolerance = 0),
+    "positive"
+  )
+})
+
 test_that("reporting error cases", {
   expect_error(sim_runs(list()))
   expect_error(sim_logs(list()))
