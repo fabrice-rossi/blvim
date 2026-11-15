@@ -1,0 +1,197 @@
+## symmetric two zone city of Osawa, Akamatsu and Kogure (2025): unit total
+## production and kappa, phi = exp(-beta) for a unit distance
+two_zone_model <- function(alpha, phi, Z = c(0.5, 0.5)) {
+  blvim(matrix(c(0, 1, 1, 0), 2), c(0.5, 0.5), alpha, -log(phi), Z,
+    bipartite = FALSE
+  )
+}
+
+## random configurations with several active and inactive destinations
+stability_test_model <- function(seed, alpha = 1.5, beta = 10) {
+  config <- create_locations(20, 25, seed = seed, kappa = TRUE)
+  blvim(config$costs, config$X, alpha, beta, config$Z, kappa = config$kappa)
+}
+
+## Jacobian of the linear dynamics on the active destinations (reference)
+linear_jacobian <- function(model) {
+  active <- sim_active(model)
+  sim_residual_jacobian(model)[active, active] /
+    sim_conversion(model)[active]
+}
+
+test_that("stability is NA when it cannot be computed", {
+  config <- create_locations(40, 50, seed = 0)
+  model <- static_blvim(config$costs, config$X, 1.5, 1, config$Z)
+  expect_true(is.na(sim_stability(model)))
+  expect_true(is.na(sim_stability_margin(model)))
+  expect_true(is.na(sim_sensitivity(model)))
+})
+
+test_that("stability matches the two zone analytical results", {
+  alpha <- 1.2
+  for (phi in c(0.2, 0.3, 0.6, 0.8)) {
+    stability <- sim_stability(two_zone_model(alpha, phi))
+    expected <- 4 * alpha * phi / (1 + phi)^2 - 1
+    expect_equal(stability$eigenvalues, expected)
+    expect_equal(stability$margin, expected)
+    expect_equal(stability$stable, expected < 0)
+    expect_equal(stability$index, as.integer(expected > 0))
+    ## the sign of the soft mode is arbitrary for this symmetric case
+    expect_equal(abs(unname(stability$soft_mode)), rep(1 / sqrt(2), 2))
+    expect_equal(sum(stability$soft_mode), 0)
+    expect_length(stability$transverse, 0)
+  }
+})
+
+test_that("concentration on a single destination is stable for alpha > 1", {
+  model <- two_zone_model(1.2, 0.3, c(1, 0))
+  expect_equal(attractiveness(model), c(1, 0))
+  stability <- sim_stability(model)
+  expect_length(stability$eigenvalues, 0)
+  expect_equal(unname(stability$transverse), -1)
+  expect_equal(stability$margin, -1)
+  expect_true(stability$stable)
+  expect_equal(stability$index, 0L)
+  expect_true(all(is.na(stability$soft_mode)))
+  expect_equal(stability$active, c(TRUE, FALSE))
+})
+
+test_that("stability eigenvalues are those of the linear dynamics", {
+  for (seed in 1:4) {
+    model <- stability_test_model(seed)
+    expect_true(sim_converged(model))
+    stability <- sim_stability(model)
+    active <- stability$active
+    kappa <- sim_conversion(model)
+    jacobian <- linear_jacobian(model)
+    ## the eigenvalue -1 of the budget direction is removed
+    reference <- sort(eigen(jacobian, only.values = TRUE)$values)
+    reference <- reference[-which.min(abs(reference + 1))]
+    expect_equal(sort(stability$eigenvalues), reference, tolerance = 1e-6)
+    expect_true(all(stability$eigenvalues >= -1 - 1e-8))
+    expect_true(all(diff(stability$eigenvalues) <= 0))
+    expect_equal(stability$margin, max(c(stability$eigenvalues, -1)))
+    ## eigenvectors are tangent eigenvectors of the Jacobian
+    vectors <- stability$eigenvectors
+    expect_equal(nrow(vectors), length(active))
+    expect_true(all(vectors[!active, ] == 0))
+    expect_equal(as.vector(crossprod(kappa, vectors)),
+      rep(0, ncol(vectors)),
+      tolerance = 1e-8
+    )
+    expect_equal(jacobian %*% vectors[active, ],
+      sweep(vectors[active, ], 2, stability$eigenvalues, "*"),
+      tolerance = 1e-6, ignore_attr = TRUE
+    )
+    expect_equal(stability$soft_mode, vectors[, 1])
+    expect_equal(sqrt(sum(stability$soft_mode^2)), 1)
+    expect_equal(unname(stability$transverse), rep(-1, sum(!active)))
+  }
+})
+
+test_that("transverse rates for alpha = 1 are the derivatives of the flows", {
+  model <- stability_test_model(1, alpha = 1, beta = 6)
+  stability <- sim_stability(model)
+  inactive <- which(!stability$active)
+  expect_true(length(inactive) > 0)
+  kappa <- sim_conversion(model)
+  h <- 1e-7
+  for (k in seq_along(inactive)) {
+    j <- inactive[k]
+    Z <- attractiveness(model)
+    Z[!stability$active] <- 0
+    Z[j] <- h
+    D <- colSums(we_oc(
+      costs(model), production(model), 1, inverse_cost(model), Z
+    ))
+    expect_equal(unname(stability$transverse[k]), D[j] / (h * kappa[j]) - 1,
+      tolerance = 1e-5
+    )
+  }
+})
+
+test_that("stability parameters are checked", {
+  model <- two_zone_model(1.2, 0.2)
+  expect_error(sim_stability(model, tolerance = -1))
+  expect_error(sim_stability(model, tolerance = NULL))
+  expect_error(sim_stability(model, active_tolerance = 0))
+})
+
+test_that("degenerate equilibria are detected", {
+  ## critical value of phi for alpha = 1.2
+  alpha <- 1.2
+  phi <- (sqrt(alpha) - sqrt(alpha - 1))^2
+  stability <- sim_stability(two_zone_model(alpha, phi))
+  expect_true(is.na(stability$stable))
+})
+
+test_that("stability is printed correctly", {
+  expect_snapshot({
+    sim_stability(two_zone_model(1.2, 0.2))
+    sim_stability(two_zone_model(1.2, 0.6))
+    sim_stability(two_zone_model(1.2, 0.3, c(1, 0)))
+    sim_stability(stability_test_model(2))
+  })
+})
+
+test_that("stability works on sim_list", {
+  config <- create_locations(10, 10, seed = 3, symmetric = TRUE)
+  models <- grid_blvim(config$costs, config$X, c(1.1, 1.5), c(1, 2, 4),
+    config$Z,
+    bipartite = FALSE
+  )
+  stabilities <- sim_stability(models)
+  expect_length(stabilities, length(models))
+  margins <- grid_sim_stability_margin(models)
+  expect_equal(margins, sapply(stabilities, function(x) x$margin))
+  for (k in seq_along(models)) {
+    expect_equal(margins[k], sim_stability_margin(models[[k]]))
+  }
+  sensitivities <- sim_sensitivity(models)
+  expect_length(sensitivities, length(models))
+  expect_equal(sensitivities[[2]], sim_sensitivity(models[[2]]))
+})
+
+## Newton refinement of an equilibrium on its active destinations: the
+## precision of the gradient ascent is not sufficient for finite differences
+refine_equilibrium <- function(config, alpha, beta, Z) {
+  active <- Z > 0
+  costs <- config$costs[, active, drop = FALSE]
+  kappa <- config$kappa[active]
+  for (k in 1:20) {
+    D <- colSums(we_oc(costs, config$X, alpha, beta, Z[active]))
+    jacobian <- residual_jacobian(
+      costs, config$X, alpha, beta, Z[active], kappa
+    )
+    Z[active] <- Z[active] - solve(jacobian, D - kappa * Z[active])
+  }
+  Z
+}
+
+test_that("sensitivity matches finite differences", {
+  h <- 1e-4
+  alpha <- 1.5
+  beta <- 10
+  for (seed in 1:3) {
+    config <- create_locations(20, 25, seed = seed, kappa = TRUE)
+    model <- blvim(config$costs, config$X, alpha, beta, config$Z,
+      kappa = config$kappa
+    )
+    Z <- refine_equilibrium(config, alpha, beta, attractiveness(model))
+    model$Z <- Z
+    sensitivity <- sim_sensitivity(model)
+    expect_equal(colnames(sensitivity), c("alpha", "beta"))
+    expect_equal(nrow(sensitivity), length(Z))
+    expect_true(any(Z == 0))
+    expect_true(all(sensitivity[Z == 0, ] == 0))
+    expect_equal(as.vector(crossprod(config$kappa, sensitivity)), c(0, 0),
+      tolerance = 1e-8
+    )
+    fd_beta <- (refine_equilibrium(config, alpha, beta + h, Z) -
+      refine_equilibrium(config, alpha, beta - h, Z)) / (2 * h)
+    fd_alpha <- (refine_equilibrium(config, alpha + h, beta, Z) -
+      refine_equilibrium(config, alpha - h, beta, Z)) / (2 * h)
+    expect_equal(sensitivity[, "beta"], fd_beta, tolerance = 1e-6)
+    expect_equal(sensitivity[, "alpha"], fd_alpha, tolerance = 1e-6)
+  }
+})

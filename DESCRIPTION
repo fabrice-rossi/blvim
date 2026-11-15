@@ -16,8 +16,8 @@ Description: Estimates Boltzmann–Lotka–Volterra (BLV) interaction model
     space of BLV models when parameters are varied. See Wilson, A. (2008)
     <doi:10.1098/rsif.2007.1288>. Equilibria are computed by a projected
     gradient ascent of the potential introduced by Osawa, Akamatsu and Kogure
-    (2025) <doi:10.48550/arXiv.2011.06778>, with multiple starting points and
-    convergence diagnostics.
+    (2025) <doi:10.48550/arXiv.2011.06778>, with multiple starting points,
+    convergence diagnostics and a stability analysis of the equilibria.
 License: GPL (>= 3)
 Encoding: UTF-8
 Language: en-GB

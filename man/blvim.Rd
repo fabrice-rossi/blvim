@@ -326,7 +326,7 @@ algorithm is much faster and more reliable.
 For \eqn{\alpha<1}, near the equilibrium, the \code{"linear"} update multiplies
 the distance to the equilibrium by about \eqn{1+\epsilon m} at each
 iteration, where \eqn{m} is the stability margin of the equilibrium (see
-\code{vignette("potential")}). As \eqn{m\leq\alpha-1}, this factor is at most
+\code{\link[=sim_stability]{sim_stability()}}). As \eqn{m\leq\alpha-1}, this factor is at most
 \eqn{1-\epsilon(1-\alpha)}, and the algorithm needs up to about
 \eqn{\log\delta/\log(1-\epsilon(1-\alpha))} iterations (where
 \eqn{\delta} is \code{precision}), more than 100,000 for \eqn{\alpha=0.99}

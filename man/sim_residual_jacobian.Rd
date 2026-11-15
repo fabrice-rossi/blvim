@@ -43,7 +43,7 @@ The equilibria of the Harris and Wilson model (see \code{\link[=blvim]{blvim()}}
 of \eqn{\mathbf{G}}.
 
 The derivatives of \eqn{\mathbf{G}} w.r.t. \eqn{\mathbf{Z}} can be used to
-analyse the stability of the solutions, among other
+analyse the stability of the solutions (see \code{\link[=sim_stability]{sim_stability()}}), among other
 applications.
 
 When the solution has inactive destinations, the stability analysis must be
@@ -67,5 +67,6 @@ sim_residual_jacobian(dyn_model)
 sim_residual_jacobian(dyn_model, active_only = TRUE)
 }
 \seealso{
-\code{\link[=sim_potential]{sim_potential()}}, \code{\link[=sim_conversion]{sim_conversion()}}, \code{\link[=destination_flow]{destination_flow()}}
+\code{\link[=sim_potential]{sim_potential()}}, \code{\link[=sim_conversion]{sim_conversion()}}, \code{\link[=destination_flow]{destination_flow()}},
+\code{\link[=sim_stability]{sim_stability()}}, \code{\link[=sim_sensitivity]{sim_sensitivity()}}
 }

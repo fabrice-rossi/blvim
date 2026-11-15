@@ -30,6 +30,9 @@ reference:
   - production
   - sim_potential
   - sim_residual_jacobian
+  - sim_stability
+  - sim_stability_margin
+  - sim_sensitivity
 - title: "Monitoring the construction of spatial interaction models"
   desc: "Functions for getting diagnostics of the algorithms used to build the models."
   contents:

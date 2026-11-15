@@ -1,0 +1,441 @@
+## Stability of the equilibria and sensitivity to the parameters (see
+## vignette("stability"))
+
+## Restricted model on the active destinations of a sim_blvim: shares P (n x m),
+## and the quantities needed by the stability and sensitivity analyses
+restricted_model <- function(sim, active_tolerance) {
+  active <- sim_active(sim, active_tolerance)
+  alpha <- return_to_scale(sim)
+  beta <- inverse_cost(sim)
+  Z <- attractiveness(sim)[active]
+  costs <- costs(sim)
+  W <- exp(-beta * costs)
+  Z_alpha <- Z^alpha
+  S <- as.vector(W[, active, drop = FALSE] %*% Z_alpha)
+  P <- sweep(W[, active, drop = FALSE], 2, Z_alpha, "*") / S
+  list(
+    active = active,
+    alpha = alpha,
+    beta = beta,
+    X = production(sim),
+    Z = Z,
+    kappa = sim_conversion(sim),
+    costs = costs,
+    W = W,
+    S = S,
+    P = P
+  )
+}
+
+## Unit Euclidean norm, largest component (in absolute value) positive
+normalise_mode <- function(v) {
+  v <- v / sqrt(sum(v^2))
+  if (v[which.max(abs(v))] < 0) {
+    v <- -v
+  }
+  v
+}
+
+## Eigenvalues and eigenvectors of the Jacobian J = diag(Z / kappa) H of the
+## linear dynamics restricted to the tangent space T = {v : kappa^T v = 0},
+## computed as the symmetric generalised problem
+## Q^T H Q y = lambda Q^T diag(kappa / Z) Q y, with Q an orthonormal basis of T
+tangent_spectrum <- function(JG, Z, kappa) {
+  m <- length(Z)
+  if (m < 2) {
+    return(list(values = numeric(0), vectors = matrix(0, m, 0)))
+  }
+  H <- JG / Z
+  H <- (H + t(H)) / 2
+  Q <- qr.Q(qr(cbind(kappa, diag(m))))[, -1, drop = FALSE]
+  A <- crossprod(Q, H %*% Q)
+  R <- chol(crossprod(Q, (kappa / Z) * Q))
+  R_inv <- backsolve(R, diag(m - 1))
+  S <- crossprod(R_inv, A %*% R_inv)
+  decomposition <- eigen((S + t(S)) / 2, symmetric = TRUE)
+  vectors <- Q %*% R_inv %*% decomposition$vectors
+  vectors <- apply(vectors, 2, normalise_mode)
+  list(
+    values = decomposition$values,
+    vectors = matrix(vectors, nrow = m)
+  )
+}
+
+## Linear rates of the inactive destinations under the linear dynamics
+transverse_rates <- function(model) {
+  inactive <- !model$active
+  if (!any(inactive)) {
+    return(stats::setNames(numeric(0), character(0)))
+  }
+  if (model$alpha > 1) {
+    rates <- rep(-1, sum(inactive))
+  } else if (model$alpha == 1) {
+    ## dD_j / dZ_j at Z_j = 0, divided by kappa_j, minus 1
+    W_inactive <- model$W[, inactive, drop = FALSE]
+    rates <- colSums(model$X * W_inactive / model$S) /
+      model$kappa[inactive] - 1
+  } else {
+    rates <- rep(Inf, sum(inactive))
+  }
+  stats::setNames(as.vector(rates), names(model$active)[inactive])
+}
+
+#' Stability of an equilibrium of the Harris and Wilson model
+#'
+#' The function analyses the linear stability of the equilibrium computed by
+#' [blvim()] under the linear Boltzmann-Lotka-Volterra dynamics. It returns `NA`
+#' when applied to spatial interaction models for which the dynamics is not
+#' defined.
+#'
+#' The stability of an equilibrium is analysed with respect to the continuous
+#' version of the `"linear"` dynamics of [blvim()],
+#'
+#' \deqn{\frac{dZ_j}{dt}=\frac{D_j}{\kappa_j}-Z_j,}
+#'
+#' with a time unit of \eqn{1/\epsilon} iterations. The equilibria that are
+#' linearly stable for this dynamics are exactly the strict local maxima of the
+#' potential ([sim_potential()]). This also holds for other dynamics, such as
+#' the `"quadratic"` one, but the speed at which an equilibrium attracts the
+#' perturbed configurations depends on the dynamics (see
+#' `vignette("stability")`).
+#'
+#' For the linear dynamics, the total budget \eqn{\sum_j \kappa_j Z_j} relaxes
+#' towards the total production at rate 1, independently of the configuration.
+#' The function therefore reports the eigenvalues of the Jacobian of the
+#' dynamics restricted to the active destinations (see
+#' [sim_residual_jacobian()]) and to the tangent space of the budget constraint,
+#' \eqn{\{\mathbf{v}:\sum_j \kappa_j v_j=0\}}. They are real and larger than or
+#' equal to \eqn{-1}. In addition, each inactive destination has a transverse
+#' rate: \eqn{-1} for \eqn{\alpha>1}, the KKT margin of the destination for
+#' \eqn{\alpha=1} and `Inf` (unstable) for \eqn{\alpha<1}.
+#'
+#' The stability margin is the largest of all these rates. When it is negative,
+#' the equilibrium is stable and \eqn{-1/\text{margin}} is its slowest
+#' relaxation time. The soft mode is the eigenvector of the largest eigenvalue
+#' on the active destinations: the redistribution of attractiveness that is the
+#' most weakly restored by the dynamics, and the one that starts when the
+#' equilibrium loses its stability.
+#'
+#' The analysis is meaningful at an equilibrium only, i.e. for a converged
+#' model (see [sim_converged()]).
+#'
+#' @param sim a spatial interaction model object (an object of class `sim`) or a
+#'   collection of spatial interaction models (an object of class `sim_list`)
+#' @param tolerance rates whose absolute value is smaller than `tolerance` are
+#'   considered as zero (default `1e-6`)
+#' @inheritParams sim_residual_jacobian
+#' @param ... additional parameters
+#'
+#' @returns an object of class `sim_stability`, a list with the following
+#'   components, or `NA` when the stability cannot be analysed. For a
+#'   `sim_list`, a list of such objects, one per model.
+#'
+#'   - `eigenvalues`: the eigenvalues of the Jacobian of the linear dynamics
+#'   restricted to the active destinations and to the tangent space of the
+#'   budget constraint, in decreasing order
+#'   - `eigenvectors`: a matrix whose columns are the corresponding
+#'   eigenvectors, normalised to a unit Euclidean norm, with one row per
+#'   destination (zero for the inactive ones)
+#'   - `transverse`: the transverse rates of the inactive destinations
+#'   - `margin`: the stability margin, the largest eigenvalue or transverse rate
+#'   - `soft_mode`: the eigenvector of the largest eigenvalue (`NA` with less
+#'   than two active destinations)
+#'   - `index`: the number of rates larger than `tolerance`
+#'   - `stable`: `TRUE` if the margin is smaller than `-tolerance`, `FALSE` if
+#'   it is larger than `tolerance` and `NA` otherwise (degenerate case)
+#'   - `active`: a logical vector identifying the active destinations
+#'
+#' @seealso [sim_stability_margin()], [sim_sensitivity()],
+#'   [sim_residual_jacobian()], [sim_potential()]
+#' @export
+#'
+#' @examples
+#' distances <- french_cities_distances[1:15, 1:15] / 1000 ## convert to km
+#' production <- rep(1, 15)
+#' attractiveness <- rep(1, 15)
+#' model <- blvim(distances, production, 1.5, 1 / 50, attractiveness,
+#'   bipartite = FALSE
+#' )
+#' stability <- sim_stability(model)
+#' stability
+#' stability$eigenvalues
+#' stability$soft_mode
+sim_stability <- function(sim, ...) {
+  UseMethod("sim_stability")
+}
+
+#' @export
+#' @rdname sim_stability
+sim_stability.sim <- function(sim, ...) {
+  NA
+}
+
+#' @export
+#' @rdname sim_stability
+sim_stability.sim_blvim <- function(sim, tolerance = 1e-6,
+                                    active_tolerance = 1e-5, ...) {
+  check_active_tolerance(active_tolerance)
+  if (is.null(tolerance)) {
+    cli::cli_abort("{.arg tolerance} must be a positive number")
+  }
+  check_tolerance(tolerance)
+  model <- restricted_model(sim, active_tolerance)
+  active <- model$active
+  JG <- residual_jacobian(
+    model$costs[, active, drop = FALSE], model$X, model$alpha,
+    model$beta, model$Z, model$kappa[active]
+  )
+  spectrum <- tangent_spectrum(JG, model$Z, model$kappa[active])
+  eigenvectors <- matrix(0,
+    nrow = length(active), ncol = length(spectrum$values),
+    dimnames = list(names(active), NULL)
+  )
+  eigenvectors[active, ] <- spectrum$vectors
+  transverse <- transverse_rates(model)
+  rates <- c(spectrum$values, transverse)
+  margin <- if (length(rates) > 0) max(rates) else NA_real_
+  if (length(spectrum$values) > 0) {
+    soft_mode <- eigenvectors[, 1]
+  } else {
+    soft_mode <- stats::setNames(rep(NA_real_, length(active)), names(active))
+  }
+  stable <- if (is.na(margin) || abs(margin) <= tolerance) {
+    NA
+  } else {
+    margin < 0
+  }
+  structure(
+    list(
+      eigenvalues = spectrum$values,
+      eigenvectors = eigenvectors,
+      transverse = transverse,
+      margin = margin,
+      soft_mode = soft_mode,
+      index = sum(rates > tolerance),
+      stable = stable,
+      active = active
+    ),
+    class = c("sim_stability", "list")
+  )
+}
+
+#' @export
+#' @rdname sim_stability
+sim_stability.sim_list <- function(sim, ...) {
+  lapply(sim, sim_stability, ...)
+}
+
+#' @export
+format.sim_stability <- function(x, ...) {
+  n_active <- sum(x$active)
+  n_dest <- length(x$active)
+  margin <- signif(x$margin, 4)
+  status <- if (is.na(x$stable)) {
+    "degenerate (a rate is numerically zero)"
+  } else if (x$stable) {
+    "stable (strict local maximum of the potential)"
+  } else {
+    paste0("unstable (", x$index, " positive rate", if (x$index > 1) "s", ")")
+  }
+  cli::cli_format_method({
+    cli::cli_h2("Stability under the linear dynamics")
+    cli::cli_ul()
+    cli::cli_li("Status: {status}.")
+    cli::cli_li("Active destinations: {.val {n_active}} out of {.val {n_dest}}.")
+    if (!is.na(x$margin)) {
+      cli::cli_li("Stability margin: {.val {margin}}.")
+      if (x$margin < 0) {
+        cli::cli_li("Slowest relaxation time: {.val {signif(-1 / x$margin, 4)}}.")
+      }
+    }
+    if (length(x$eigenvalues) > 0) {
+      shown <- paste(signif(utils::head(x$eigenvalues, 5), 4), collapse = ", ")
+      if (length(x$eigenvalues) > 5) {
+        shown <- paste0(shown, " (and ", length(x$eigenvalues) - 5, " more)")
+      }
+      cli::cli_li("Largest eigenvalues: {shown}.")
+    }
+    cli::cli_end()
+  })
+}
+
+#' @export
+print.sim_stability <- function(x, ...) {
+  cat(format(x, ...), sep = "\n")
+  invisible(x)
+}
+
+#' Stability margin of an equilibrium of the Harris and Wilson model
+#'
+#' The function returns the stability margin of the equilibrium computed by
+#' [blvim()], as defined by [sim_stability()]: a negative value means that the
+#' equilibrium is stable, and the closer to zero, the slower the return to the
+#' equilibrium after a small perturbation. The margin reaches zero when the
+#' equilibrium loses its stability. The function returns `NA` when applied to
+#' spatial interaction models for which the stability cannot be analysed.
+#'
+#' @inheritParams sim_stability
+#' @param ... additional parameters passed to [sim_stability()]
+#' @returns the stability margin of the model, or a numeric vector with one value
+#'   per model for a `sim_list`
+#' @seealso [sim_stability()], [grid_sim_stability_margin()]
+#' @export
+#' @examples
+#' distances <- french_cities_distances[1:15, 1:15] / 1000 ## convert to km
+#' production <- rep(1, 15)
+#' attractiveness <- rep(1, 15)
+#' model <- blvim(distances, production, 1.5, 1 / 50, attractiveness,
+#'   bipartite = FALSE
+#' )
+#' sim_stability_margin(model)
+sim_stability_margin <- function(sim, ...) {
+  UseMethod("sim_stability_margin")
+}
+
+#' @export
+sim_stability_margin.sim <- function(sim, ...) {
+  NA_real_
+}
+
+#' @export
+sim_stability_margin.sim_blvim <- function(sim, ...) {
+  sim_stability(sim, ...)$margin
+}
+
+#' @export
+sim_stability_margin.sim_list <- function(sim, ...) {
+  vapply(sim, sim_stability_margin, numeric(1), ...)
+}
+
+#' Compute the stability margins of a collection of spatial interaction models
+#'
+#' The function reports the stability margin of each spatial interaction model
+#' of its `sim_list` parameter (see [sim_stability_margin()]).
+#'
+#' Note that [sim_stability_margin()] is generic and can be applied directly to
+#' `sim_list` objects. The current function is provided to be explicit in R code
+#' about what is a single model and what is a collection of models (using
+#' function names that start with `"grid_"`).
+#'
+#' @param sim a collection of spatial interaction models, an object of class
+#'   `sim_list`
+#' @param ... additional parameters passed to [sim_stability()]
+#' @returns a numeric vector of stability margins, one per spatial interaction
+#'   model (`NA` for models without a stability analysis)
+#' @seealso [sim_stability_margin()], [sim_stability()], [grid_blvim()]
+#' @export
+#'
+#' @examples
+#' distances <- french_cities_distances[1:10, 1:10] / 1000 ## convert to km
+#' production <- rep(1, 10)
+#' attractiveness <- rep(1, 10)
+#' all_flows <- grid_blvim(
+#'   distances, production, c(1.1, 1.25, 1.5),
+#'   c(1, 2, 3, 4) / 500, attractiveness,
+#'   bipartite = FALSE
+#' )
+#' grid_sim_stability_margin(all_flows)
+grid_sim_stability_margin <- function(sim, ...) {
+  sim_stability_margin(sim, ...)
+}
+
+#' Sensitivity of an equilibrium of the Harris and Wilson model to its
+#' parameters
+#'
+#' The function computes the derivatives of the attractivenesses at the
+#' equilibrium computed by [blvim()] with respect to the parameters
+#' \eqn{\alpha} ([return_to_scale()]) and \eqn{\beta} ([inverse_cost()]). It
+#' returns `NA` when applied to spatial interaction models for which the
+#' equilibrium is not defined.
+#'
+#' At a strict local maximum of the potential, the equilibrium
+#' \eqn{\mathbf{Z}^*} is a smooth function of the parameters. Its derivative
+#' with respect to \eqn{\theta} (\eqn{\alpha} or \eqn{\beta}) is given by the
+#' implicit function theorem,
+#'
+#' \deqn{\frac{d\mathbf{Z}^*}{d\theta}=-J_G^{-1}\frac{\partial
+#' \mathbf{D}}{\partial\theta},}
+#'
+#' where \eqn{J_G} is the Jacobian of the residual map
+#' ([sim_residual_jacobian()]) and the partial derivatives of the destination
+#' flows \eqn{\mathbf{D}} are taken at fixed attractivenesses. The computation is
+#' done on the model restricted to the active destinations, as inactive
+#' destinations remain inactive for small changes of the parameters (for
+#' \eqn{\alpha>1}): their derivatives are zero. The derivatives satisfy
+#' \eqn{\sum_j\kappa_j dZ^*_j/d\theta=0}, as the total budget does not depend on
+#' the parameters.
+#'
+#' The derivatives become large close to a bifurcation, when the stability
+#' margin ([sim_stability_margin()]) approaches zero. If \eqn{J_G} is singular,
+#' the derivatives are `NA` with a warning. The analysis is meaningful at an
+#' equilibrium only, i.e. for a converged model (see [sim_converged()]). See
+#' `vignette("stability")` for details.
+#'
+#' @inheritParams sim_stability
+#' @inheritParams sim_residual_jacobian
+#' @returns a \eqn{p\times 2} matrix, where \eqn{p} is the number of
+#'   destinations, with columns `alpha` and `beta` containing the derivatives of
+#'   the attractivenesses with respect to the corresponding parameter, or `NA`
+#'   when the equilibrium is not defined. For a `sim_list`, a list of such
+#'   matrices, one per model.
+#' @seealso [sim_stability()], [sim_residual_jacobian()], [attractiveness()]
+#' @export
+#' @examples
+#' distances <- french_cities_distances[1:15, 1:15] / 1000 ## convert to km
+#' production <- rep(1, 15)
+#' attractiveness <- rep(1, 15)
+#' model <- blvim(distances, production, 1.5, 1 / 50, attractiveness,
+#'   bipartite = FALSE
+#' )
+#' sim_sensitivity(model)
+sim_sensitivity <- function(sim, ...) {
+  UseMethod("sim_sensitivity")
+}
+
+#' @export
+#' @rdname sim_sensitivity
+sim_sensitivity.sim <- function(sim, ...) {
+  NA
+}
+
+#' @export
+#' @rdname sim_sensitivity
+sim_sensitivity.sim_blvim <- function(sim, active_tolerance = 1e-5, ...) {
+  check_active_tolerance(active_tolerance)
+  model <- restricted_model(sim, active_tolerance)
+  active <- model$active
+  costs <- model$costs[, active, drop = FALSE]
+  XP <- model$X * model$P
+  ## partial derivatives of D at fixed Z
+  mean_cost <- rowSums(model$P * costs)
+  dD_dbeta <- -colSums(XP * (costs - mean_cost))
+  log_Z <- log(model$Z)
+  mean_log_Z <- as.vector(model$P %*% log_Z)
+  dD_dalpha <- colSums(XP * outer(-mean_log_Z, log_Z, "+"))
+  JG <- residual_jacobian(
+    costs, model$X, model$alpha, model$beta, model$Z,
+    model$kappa[active]
+  )
+  result <- matrix(0,
+    nrow = length(active), ncol = 2,
+    dimnames = list(names(active), c("alpha", "beta"))
+  )
+  derivatives <- tryCatch(
+    -solve(JG, cbind(dD_dalpha, dD_dbeta)),
+    error = function(e) {
+      cli::cli_warn(c(
+        "The Jacobian of the residual map is singular.",
+        "i" = "The derivatives are set to {.code NA}."
+      ))
+      NA_real_
+    }
+  )
+  result[active, ] <- derivatives
+  result
+}
+
+#' @export
+#' @rdname sim_sensitivity
+sim_sensitivity.sim_list <- function(sim, ...) {
+  lapply(sim, sim_sensitivity, ...)
+}

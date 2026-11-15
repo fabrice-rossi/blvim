@@ -548,7 +548,7 @@ one_blvim <- function(costs, X, alpha, beta, Z,
 #' For \eqn{\alpha<1}, near the equilibrium, the `"linear"` update multiplies
 #' the distance to the equilibrium by about \eqn{1+\epsilon m} at each
 #' iteration, where \eqn{m} is the stability margin of the equilibrium (see
-#' `vignette("potential")`). As \eqn{m\leq\alpha-1}, this factor is at most
+#' [sim_stability()]). As \eqn{m\leq\alpha-1}, this factor is at most
 #' \eqn{1-\epsilon(1-\alpha)}, and the algorithm needs up to about
 #' \eqn{\log\delta/\log(1-\epsilon(1-\alpha))} iterations (where
 #' \eqn{\delta} is `precision`), more than 100,000 for \eqn{\alpha=0.99}

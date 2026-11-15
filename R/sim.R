@@ -670,7 +670,7 @@ sim_potential.sim <- function(sim, ...) {
 #' of \eqn{\mathbf{G}}.
 #'
 #' The derivatives of \eqn{\mathbf{G}} w.r.t. \eqn{\mathbf{Z}} can be used to
-#' analyse the stability of the solutions, among other
+#' analyse the stability of the solutions (see [sim_stability()]), among other
 #' applications.
 #'
 #' When the solution has inactive destinations, the stability analysis must be
@@ -694,7 +694,8 @@ sim_potential.sim <- function(sim, ...) {
 #'   locations (or the number of active destinations when `active_only = TRUE`),
 #'   with the destination names as dimnames, or `NA` when the residual map is
 #'   not defined
-#' @seealso [sim_potential()], [sim_conversion()], [destination_flow()]
+#' @seealso [sim_potential()], [sim_conversion()], [destination_flow()],
+#'   [sim_stability()], [sim_sensitivity()]
 #' @export
 #' @examples
 #' distances <- french_cities_distances[1:10, 1:10] / 1000 ## convert to km
