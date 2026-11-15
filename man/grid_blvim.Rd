@@ -20,6 +20,7 @@ grid_blvim(
   precision = 1e-06,
   algorithm = c("gradient", "gradient_z", "linear", "quadratic"),
   control = blvim_gradient_control(),
+  shared_start = FALSE,
   progress = FALSE
 )
 }
@@ -75,6 +76,10 @@ must be one of \code{"gradient"} (default), \code{"gradient_z"}, \code{"linear"}
 by \code{\link[=blvim_gradient_control]{blvim_gradient_control()}}. Only its \code{history} parameter is used by
 \code{"linear"} and \code{"quadratic"}.}
 
+\item{shared_start}{if \code{TRUE} and \code{Z} is a generator, the generator is
+evaluated once and the same starting points are used for all the models
+(defaults to \code{FALSE}, see the Initial attractivenesses section)}
+
 \item{progress}{if \code{TRUE}, a progress bar is shown during the calculation
 (defaults to \code{FALSE})}
 }
@@ -89,6 +94,23 @@ the same costs, the same production constraints and the same initial
 attractivenesses. One model is computed for each combination of an alpha
 value from \code{alphas} and a beta value from \code{betas}. The function returns an
 object of class \code{sim_list} which contains the resulting models.
+}
+\details{
+\subsection{Initial attractivenesses}{
+
+The \code{Z} argument is handled as in \code{\link[=blvim]{blvim()}}. When \code{Z} is \code{NULL}, a numeric
+vector or a numeric matrix, all the models of the grid use the same starting
+points. When \code{Z} is a generator (a function or an object created by
+\code{\link[=blvim_initialise]{blvim_initialise()}}), it is by default evaluated anew for each pair of
+parameters, so that each model uses its own (possibly random) starting
+points. This can introduce spurious variations between neighbouring models
+of the grid, for instance when several local maxima of the potential are
+reached from different starting points. With \code{shared_start = TRUE}, the
+generator is evaluated only once and the resulting starting points are used
+for all the models. In this case, the \code{alpha} and \code{beta} components of the
+context given to the generator contain all the values of \code{alphas} and
+\code{betas} rather than a single pair of parameters.
+}
 }
 \section{Location data}{
 While models in this package do not use location data beyond \code{X} and \code{Z},
@@ -138,6 +160,13 @@ all_flows <- grid_blvim(
 all_flows
 length(all_flows)
 all_flows[[2]]
+
+# Same random starting points for all the models
+shared_flows <- grid_blvim(
+  distances, production, c(1.25, 1.5),
+  c(1, 2, 3, 4) / 500, blvim_initialise(n = 5),
+  shared_start = TRUE
+)
 }
 \seealso{
 \code{\link[=blvim]{blvim()}} for the underlying model, \code{\link[=sim_df]{sim_df()}} to turn the result

@@ -7,10 +7,28 @@
 #' value from `alphas` and a beta value from `betas`. The function returns an
 #' object of class `sim_list` which contains the resulting models.
 #'
+#' ## Initial attractivenesses
+#'
+#' The `Z` argument is handled as in [blvim()]. When `Z` is `NULL`, a numeric
+#' vector or a numeric matrix, all the models of the grid use the same starting
+#' points. When `Z` is a generator (a function or an object created by
+#' [blvim_initialise()]), it is by default evaluated anew for each pair of
+#' parameters, so that each model uses its own (possibly random) starting
+#' points. This can introduce spurious variations between neighbouring models
+#' of the grid, for instance when several local maxima of the potential are
+#' reached from different starting points. With `shared_start = TRUE`, the
+#' generator is evaluated only once and the resulting starting points are used
+#' for all the models. In this case, the `alpha` and `beta` components of the
+#' context given to the generator contain all the values of `alphas` and
+#' `betas` rather than a single pair of parameters.
+#'
 #' @inheritSection static_blvim Location data
 #' @inheritParams blvim
 #' @param alphas a vector of return to scale parameters
 #' @param betas a vector of inverse cost scale parameters
+#' @param shared_start if `TRUE` and `Z` is a generator, the generator is
+#'   evaluated once and the same starting points are used for all the models
+#'   (defaults to `FALSE`, see the Initial attractivenesses section)
 #' @param progress if `TRUE`, a progress bar is shown during the calculation
 #'   (defaults to `FALSE`)
 #' @returns an object of class `sim_list` containing one spatial interaction
@@ -30,6 +48,13 @@
 #' all_flows
 #' length(all_flows)
 #' all_flows[[2]]
+#'
+#' # Same random starting points for all the models
+#' shared_flows <- grid_blvim(
+#'   distances, production, c(1.25, 1.5),
+#'   c(1, 2, 3, 4) / 500, blvim_initialise(n = 5),
+#'   shared_start = TRUE
+#' )
 grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
                        kappa = 1,
                        bipartite = TRUE, origin_data = NULL,
@@ -42,6 +67,7 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
                          "gradient", "gradient_z", "linear", "quadratic"
                        ),
                        control = blvim_gradient_control(),
+                       shared_start = FALSE,
                        progress = FALSE) {
   if (lifecycle::is_present(conv_check)) {
     lifecycle::deprecate_soft(
@@ -50,6 +76,15 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
     )
   }
   algorithm <- match.arg(algorithm)
+  if (!rlang::is_bool(shared_start)) {
+    cli::cli_abort(
+      "{.arg shared_start} must be {.code TRUE} or {.code FALSE}."
+    )
+  }
+  if (shared_start && (inherits(Z, "blvim_initialise") || is.function(Z))) {
+    context <- blvim_context(costs, X, alphas, betas, kappa, bipartite)
+    Z <- resolve_blvim_initialise(Z, context)$Z
+  }
   params <- expand.grid(alpha = alphas, beta = betas)
   all_models <- vector(mode = "list", length = nrow(params))
   if (progress) { # nocov start

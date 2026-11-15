@@ -36,7 +36,9 @@ The \code{context} argument is a named list containing:
 \itemize{
 \item \code{costs}: the cost matrix;
 \item \code{X}: the production vector;
-\item \code{alpha} and \code{beta}: the interaction-model parameters;
+\item \code{alpha} and \code{beta}: the interaction-model parameters (all the values of
+the grid when the generator is shared by the models computed by
+\code{\link[=grid_blvim]{grid_blvim()}} with \code{shared_start = TRUE});
 \item \code{kappa}: the conversion factors expanded to one value per destination;
 \item \code{C}: total production, equal to \code{sum(X)};
 \item \code{bipartite}: whether the model is bipartite;

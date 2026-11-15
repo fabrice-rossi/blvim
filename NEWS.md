@@ -45,6 +45,10 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   the generator and its parameters. The default `blvim_simplex_initialise()`
   uses the new function `sample_weighted_simplex()` to sample, in a structured
   way, the simplex associated with the spatial interaction model.
+* `grid_blvim()` gains a `shared_start` argument: when `TRUE`, a generator
+  of initial values is evaluated only once and the same starting points are
+  used for all the pairs of parameters, avoiding spurious variations between
+  the models of the grid.
 * `blvim()` and `grid_blvim()` now support two new algorithms to find an 
   equilibrium. Both are instances of projected gradient ascent on the
   potential and differ only in the geometry used for the gradient steps:

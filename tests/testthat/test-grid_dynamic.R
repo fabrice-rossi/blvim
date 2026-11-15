@@ -44,3 +44,76 @@ test_that("grid_blvim obeys to iteration control", {
     expect_true(all(all_converged == (all_iterations <= k)))
   }
 })
+
+test_that("grid_blvim shares generated starting points when asked to", {
+  config <- create_locations(10, 8, seed = 3)
+  alphas <- c(1.25, 1.5)
+  betas <- c(2, 4)
+  n_calls <- 0L
+  contexts <- list()
+  generator <- function(context) {
+    n_calls <<- n_calls + 1L
+    contexts[[n_calls]] <<- context
+    U <- matrix(stats::runif(3 * context$n_destinations), nrow = 3)
+    U <- U / rowSums(U)
+    sweep(U * context$C, 2, context$kappa, "/")
+  }
+  withr::local_seed(42)
+  shared <- grid_blvim(config$costs, config$X, alphas, betas, generator,
+    shared_start = TRUE
+  )
+  expect_identical(n_calls, 1L)
+  expect_identical(contexts[[1]]$alpha, alphas)
+  expect_identical(contexts[[1]]$beta, betas)
+  starts <- lapply(seq_along(shared), function(k) {
+    initial_attractiveness(shared[[k]])
+  })
+  ## the selected start of each model is one of the shared ones
+  withr::local_seed(42)
+  all_starts <- generator(blvim_context(
+    config$costs, config$X, alphas, betas, 1, TRUE
+  ))
+  for (k in seq_along(shared)) {
+    expect_true(any(apply(all_starts, 1, function(z) {
+      isTRUE(all.equal(z, starts[[k]]))
+    })))
+  }
+  params <- expand.grid(alpha = alphas, beta = betas)
+  for (k in seq_len(nrow(params))) {
+    a_model <- blvim(
+      config$costs, config$X, params$alpha[k], params$beta[k],
+      all_starts
+    )
+    expect_equal(attractiveness(shared[[k]]), attractiveness(a_model))
+  }
+  n_calls <- 0L
+  not_shared <- grid_blvim(config$costs, config$X, alphas, betas, generator)
+  expect_identical(n_calls, length(not_shared))
+})
+
+test_that("grid_blvim shares starting points from blvim_initialise()", {
+  config <- create_locations(10, 8, seed = 3)
+  withr::local_seed(1)
+  shared <- grid_blvim(config$costs, config$X, c(1.25, 1.5), c(2, 4),
+    blvim_initialise(n = 4),
+    shared_start = TRUE
+  )
+  withr::local_seed(1)
+  all_starts <- blvim_simplex_initialise(
+    blvim_context(config$costs, config$X, 1, 1, 1, TRUE),
+    n = 4
+  )$Z
+  for (k in seq_along(shared)) {
+    expect_true(any(apply(all_starts, 1, function(z) {
+      isTRUE(all.equal(z, initial_attractiveness(shared[[k]])))
+    })))
+  }
+})
+
+test_that("grid_blvim validates shared_start", {
+  config <- create_locations(10, 8, seed = 3)
+  expect_error(
+    grid_blvim(config$costs, config$X, 1.5, 2, shared_start = NA),
+    "shared_start"
+  )
+})

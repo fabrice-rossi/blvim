@@ -16,7 +16,9 @@
 #'
 #' * `costs`: the cost matrix;
 #' * `X`: the production vector;
-#' * `alpha` and `beta`: the interaction-model parameters;
+#' * `alpha` and `beta`: the interaction-model parameters (all the values of
+#'   the grid when the generator is shared by the models computed by
+#'   [grid_blvim()] with `shared_start = TRUE`);
 #' * `kappa`: the conversion factors expanded to one value per destination;
 #' * `C`: total production, equal to `sum(X)`;
 #' * `bipartite`: whether the model is bipartite;
