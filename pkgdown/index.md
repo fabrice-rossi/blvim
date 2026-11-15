@@ -204,7 +204,11 @@ Ideally, we aim for the following condition to hold in the limit:
 $$Z_j =\sum_{i=1}^{n}Y_{ij}, $$
 
 where the flows are given by the equations above. The model is estimated
-using the `blvim()` function as follows.
+using the `blvim()` function as follows. By default, `blvim()` computes
+the equilibrium by maximising a potential function with a projected
+gradient ascent (see `vignette("potential")`). The historical update
+rules of the BLV model are also available (`algorithm = "linear"` and
+`algorithm = "quadratic"`).
 
 ``` r
 a_blv_model <- blvim(cost_matrix, X, alpha = 1.1, beta = 1 / 500000, Z)
@@ -213,7 +217,7 @@ a_blv_model
 #> • Model: Wilson's production constrained
 #> • Parameters: return to scale (alpha) = 1.1 and inverse cost scale (beta) =
 #> 2e-06
-#> ℹ The BLV model converged after 4800 iterations.
+#> ℹ The BLV model converged after 2 iterations.
 ```
 
 Note that we start with some initial values of the attractiveness, but
@@ -258,7 +262,7 @@ b_blv_model
 #> • Model: Wilson's production constrained
 #> • Parameters: return to scale (alpha) = 1.1 and inverse cost scale (beta) =
 #> 2e-05
-#> ℹ The BLV model converged after 5700 iterations.
+#> ℹ The BLV model converged after 42 iterations.
 ```
 
 ``` r
@@ -266,7 +270,7 @@ autoplot(b_blv_model, "attractiveness", with_names = TRUE) +
   coord_flip()
 ```
 
-<img src="man/figures/README-b_blv_Z-1.png" alt="A bar plot representation of the attractivenesses of the destination locations. Nine out of the twenty destination locations remain attractive. Vaulx-en-Velin is still the most attractive location, but Cholet and Arles are quite attractive also. They are closely followed by Saint-Ouen-sur-Seine and Saint-Quentin. Then the graph shows a set of four remaining attractive destinations but with small values (between 0.5 and 1.5, compared to 4 or more for the other locations). The cities are Albi, Cagnes-sur-Mer, Vannes and Bayonne." width="100%" />
+<img src="man/figures/README-b_blv_Z-1.png" alt="A bar plot representation of the attractivenesses of the destination locations. Eight out of the twenty destination locations remain attractive. Vaulx-en-Velin is still the most attractive location, but Cholet and Arles are quite attractive also. They are closely followed by Saint-Ouen-sur-Seine and Saint-Quentin. Then the graph shows a set of three remaining attractive destinations but with small values (about 1.3, compared to more than 3.5 for the other locations). The cities are Albi, Cagnes-sur-Mer and Vannes." width="100%" />
 
 ``` r
 autoplot(b_blv_model, with_names = TRUE) +

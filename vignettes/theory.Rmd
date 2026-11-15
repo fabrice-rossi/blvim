@@ -170,7 +170,9 @@ $$
 $$
 
 Both update rules are implemented in `blvim()` (`algorithm = "linear"` and
-`algorithm = "quadratic"`).
+`algorithm = "quadratic"`). They are kept for historical reasons: they
+converge slowly, in particular when some destinations vanish, and `blvim()`
+uses by default a projected gradient ascent algorithm (see below).
 
 ### Equilibria as Maxima of a Potential
 
@@ -180,9 +182,10 @@ function, computed by `sim_potential()`, on the set of attractivenesses
 that satisfy $\sum_j \kappa_j Z_j = \sum_i X_i$. This gives a criterion to
 compare equilibria, the most likely ones being those with the largest
 potential, and another way to compute them: `blvim()` provides projected
-gradient ascent algorithms (`algorithm = "gradient"` and
-`algorithm = "gradient_unit"`) that maximise the potential directly. Both
-aspects are described in `vignette("potential")`.
+gradient ascent algorithms (`algorithm = "gradient"`, the default, and
+`algorithm = "gradient_z"`) that maximise the potential directly. The
+potential also provides a convergence criterion shared by all the algorithms
+of `blvim()`. These aspects are described in `vignette("potential")`.
 
 ### Diversity
 

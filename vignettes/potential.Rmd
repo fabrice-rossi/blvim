@@ -17,8 +17,10 @@ knitr::opts_chunk$set(
 
 This vignette describes the potential function of the Harris and Wilson model
 introduced by Osawa, Akamatsu and Kogure (2025), and the projected gradient
-ascent algorithms of `blvim()` that maximise it (`algorithm = "gradient"` and
-`algorithm = "gradient_unit"`). The model itself and the
+ascent algorithms of `blvim()` that maximise it (`algorithm = "gradient"`, the
+default, and `algorithm = "gradient_z"`). The potential also gives the
+convergence criterion of all the algorithms of `blvim()`, including the
+Boltzmann–Lotka–Volterra ones. The model itself and the
 Boltzmann–Lotka–Volterra algorithms are presented in `vignette("theory")`.
 
 ## Notations
@@ -308,6 +310,10 @@ $\gamma\leq\delta\,(1+\max(1, X_{\rm tot},\max_j|g_j|))$, where $\delta$ is the
 when the steps become negligible (status `"stalled"`), and when the line
 search fails. The status and the final gap are reported by `sim_diagnostic()`.
 
+The same criterion is used by the Boltzmann–Lotka–Volterra algorithms of
+`blvim()` (see the [relation with these
+algorithms](#relation-with-the-boltzmannlotkavolterra-updates) below).
+
 ### Vanishing Destinations
 
 The projection sets coordinates exactly to zero: destinations can vanish in a
@@ -347,8 +353,8 @@ unit mean, which keeps the meaning of `rho_init`.
 
 The two gradient algorithms of `blvim()` differ only by their metric:
 
-- `"gradient_unit"` uses the Euclidean geometry of the $U_j$, $d_j=1$;
-- `"gradient"` uses the Euclidean geometry of the attractivenesses $Z_j$. As
+- `"gradient"` (the default) uses the Euclidean geometry of the $U_j$, $d_j=1$;
+- `"gradient_z"` uses the Euclidean geometry of the attractivenesses $Z_j$. As
   $Z_j=X_{\rm tot}U_j/\kappa_j$, the squared Euclidean norm of a variation of
   $\mathbf{Z}$ is
   $X_{\rm tot}^2\sum_j (\Delta U_j)^2/\kappa_j^2$, which corresponds to
@@ -392,6 +398,30 @@ metric is proportional to $Z_j$ (or to $Z_j^2$), a
 vanishing destination slows down as it approaches zero. Because of the
 different metrics, the four algorithms of `blvim()` can converge to different
 equilibria from the same starting point.
+
+The Boltzmann–Lotka–Volterra algorithms use the stopping criterion of the
+projected ascent. As their iterates are not necessarily on the unit simplex,
+the duality gap is evaluated at
+$U_j=\kappa_jZ_j/\sum_k\kappa_kZ_k$: the flows, hence the $D_j$, do not
+change when all the attractivenesses are multiplied by the same factor, and
+$\gamma(\mathbf{U})=0$ characterises the equilibria up to this
+normalisation. For the quadratic update, the relative budget residual
+$|\sum_j\kappa_jZ_j-X_{\rm tot}|/X_{\rm tot}$ must also be smaller than
+$\delta$. The criterion does not depend on $\epsilon$ and has the same
+meaning for the four algorithms.
+
+These updates converge linearly at best: near a strict local maximum, the
+error is multiplied at each iteration by the spectral radius of
+$I+\epsilon\,{\rm diag}(\mathbf{Z}^*/\pmb{\kappa})H$ (see the [stability of
+the dynamics](#stability-of-the-dynamics) below), which is close to one for a
+small $\epsilon$ or close to a bifurcation. Worse, a vanishing destination
+decreases geometrically with the linear update, but only as $1/(\epsilon t)$
+with the quadratic one, as $Z_j^{t+1}\approx Z_j^t-\epsilon (Z_j^t)^2$. A
+small step $\mathbf{Z}^{t+1}-\mathbf{Z}^t$ is therefore not a sign of
+convergence. `blvim()` estimates the convergence rate of the criterion over
+windows of 100 iterations, reports it in `sim_diagnostic()` and stops the
+iterations with the status `"slow convergence"` when this rate shows that the
+precision cannot be reached within `iter_max` iterations.
 
 ## Local Maxima and Stability
 
@@ -523,7 +553,7 @@ attractiveness <- rep(1, 15)
 We run the four algorithms of `blvim()` from the same starting point.
 
 ```{r}
-algorithms <- c("linear", "quadratic", "gradient", "gradient_unit")
+algorithms <- c("gradient", "gradient_z", "linear", "quadratic")
 compare_algorithms <- function(kappa = 1) {
   models <- lapply(algorithms, function(algorithm) {
     blvim(distances, production, 1.5, 1 / 50, attractiveness,
@@ -534,7 +564,7 @@ compare_algorithms <- function(kappa = 1) {
     algorithm = algorithms,
     potential = sapply(models, sim_potential),
     iterations = sapply(models, sim_iterations),
-    converged = sapply(models, sim_converged),
+    status = sapply(models, function(model) sim_diagnostic(model)$cd$status),
     active = sapply(models, function(model) sum(attractiveness(model) > 0)),
     diversity = sapply(models, diversity)
   )
@@ -545,8 +575,10 @@ compare_algorithms()
 As all the $\kappa_j$ are equal, the two gradient algorithms are identical. They
 converge in a few dozen iterations to a configuration where two destinations
 have vanished. The Boltzmann–Lotka–Volterra updates need many more iterations:
-the attractivenesses of the vanishing destinations only tend to zero, and the
-quadratic update reaches the maximal number of iterations.
+the attractivenesses of the vanishing destinations only tend to zero. The
+linear update reaches the same equilibrium, with two attractivenesses that are
+small but positive. The quadratic update is stopped for slow convergence,
+far from the requested precision.
 
 With conversion factors that vary between destinations, the geometry of the
 gradient steps matters.
@@ -555,19 +587,19 @@ gradient steps matters.
 compare_algorithms(kappa = seq(0.5, 2, length.out = 15))
 ```
 
-The `"gradient_unit"` algorithm, whose metric does not depend on the
-$\kappa_j$, converges much faster than the `"gradient"` algorithm in this
+The `"gradient"` algorithm, whose metric does not depend on the
+$\kappa_j$, converges much faster than the `"gradient_z"` algorithm in this
 example. This depends on the problem and should not be taken as a general
 rule.
 
 ### Monitoring the Ascent
 
-With `history = TRUE` in `blvim_gradient_control()`, the gradient algorithms
+With `history = TRUE` in `blvim_gradient_control()`, the algorithms
 record their iterations, which can be retrieved with `sim_history()`.
 
 ```{r}
 model <- blvim(distances, production, 1.5, 1 / 50, attractiveness,
-  bipartite = FALSE, algorithm = "gradient",
+  bipartite = FALSE,
   control = blvim_gradient_control(history = TRUE)
 )
 summary(sim_history(model))
@@ -589,6 +621,37 @@ The duality gap is not monotone: it increases while two destinations are
 vanishing, and then decreases quickly once the final set of active
 destinations has been identified.
 
+The Boltzmann–Lotka–Volterra algorithms record the same history. Their
+diagnostic includes the estimated convergence rate of the duality gap.
+
+```{r}
+linear_model <- blvim(distances, production, 1.5, 1 / 50, attractiveness,
+  bipartite = FALSE, algorithm = "linear",
+  control = blvim_gradient_control(history = TRUE)
+)
+sim_diagnostic(linear_model)
+```
+
+```{r, fig.width = 7, fig.height = 3}
+#| fig.alt: >
+#|   Two panels showing, as functions of the iteration, the duality gap and
+#|   the number of active destinations of the linear Boltzmann–Lotka–Volterra
+#|   update. The gap first drops, then increases slowly for about 6000
+#|   iterations, and finally decreases geometrically by four orders of
+#|   magnitude. The number of active destinations stays at 15 until about
+#|   iteration 6400, then drops to 14 and to 13 around iteration 7100.
+autoplot(sim_history(linear_model), c("gap", "n_active"))
+```
+
+During the first 6000 iterations, the gap increases slowly while two
+destinations are vanishing: the attractivenesses barely change from one
+iteration to the next, but the algorithm is far from an equilibrium. A test
+based on the size of the steps would stop here. The gap decreases
+geometrically only once the two destinations have (almost) vanished, below the
+activity threshold of $10^{-5}$ in rescaled attractiveness. As the
+estimated rate is larger than one during the slow phase, the algorithm does
+not stop early for slow convergence.
+
 ### Multiple Local Maxima
 
 As the potential is not concave, the result of the ascent depends on its
@@ -599,8 +662,7 @@ starting point. `blvim_initialise()` specifies several starting points, and
 ```{r}
 set.seed(1)
 model <- blvim(distances, production, 1.5, 1 / 50, blvim_initialise(n = 20),
-  bipartite = FALSE, algorithm = "gradient",
-  keep_runs = TRUE
+  bipartite = FALSE, keep_runs = TRUE
 )
 summary(sim_logs(model))
 ```

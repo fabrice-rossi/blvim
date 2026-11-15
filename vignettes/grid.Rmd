@@ -61,7 +61,8 @@ $\beta$ provided.
 
 For the $\alpha$ parameter, we generally recommend focussing on values strictly
 larger than 1 (setting $\alpha=1$ significantly slows down the convergence of
-the fixed-point algorithm used in the BLV model). For $\beta$, we aim to
+the historical Boltzmann–Lotka–Volterra algorithms of `blvim()`, but not of
+its default gradient algorithm). For $\beta$, we aim to
 cover local models (with a large $\beta$) and long-range ones (with a small
 $\beta$). Here, distances between positions range from 1 to approximately 7, so
 a typical range for $\frac{1}{\beta}$ could be $[0.5, 4]$.
@@ -77,9 +78,7 @@ models <- grid_blvim(costs,
   betas = 1 / seq(0.5, 4, length.out = 25),
   location_att,
   bipartite = FALSE,
-  epsilon = 0.1,
-  iter_max = 5000,
-  conv_check = 10
+  iter_max = 5000
 )
 ```
 
@@ -566,9 +565,7 @@ euro_models <- grid_blvim(eurodist_mat,
   betas = 1 / seq(50, 750, length.out = 30),
   rep(1, 21),
   bipartite = FALSE,
-  epsilon = 0.05,
-  iter_max = 40000,
-  conv_check = 50
+  iter_max = 40000
 )
 ```
 
@@ -983,9 +980,7 @@ fr_models <- grid_blvim(frcosts,
   alphas = seq(1.05, 1.75, length.out = 30),
   betas = 1 / seq(5, 200, length.out = 30),
   fr_attr,
-  epsilon = 0.05,
   iter_max = 40000,
-  conv_check = 50,
   origin_data = origin_data,
   destination_data = destination_data
 )
@@ -1067,9 +1062,7 @@ fr_models_direct <- grid_blvim(frcosts,
   alphas = seq(1.05, 1.75, length.out = 30),
   betas = 1 / seq(5, 200, length.out = 30),
   fr_attr,
-  epsilon = 0.05,
   iter_max = 40000,
-  conv_check = 50,
   origin_data = origin_data,
   destination_data = destination_data
 )
