@@ -1,6 +1,7 @@
 // [[Rcpp::depends(RcppArmadillo)]]
 #include <RcppArmadillo.h>
 #include <iomanip>
+#include <limits>
 #include <sstream>
 
 inline void eval_g_and_gprime(double lambda,
@@ -23,17 +24,26 @@ inline void eval_g_and_gprime(double lambda,
 
 // Projection onto the weighted simplex
 // [[Rcpp::export]]
-arma::vec project_weighted_simplex(const arma::vec& y,
+arma::vec project_weighted_simplex(const arma::vec& y_in,
                                    const arma::vec& kappa,
                                    double sum_kappa_sq,
                                    double C,
                                    double tol,
                                    int max_iter) {
-  arma::uword p = y.n_elem;
+  arma::uword p = y_in.n_elem;
   if(p == 0)
     return arma::vec();
   if(p == 1)
     return arma::vec({C / kappa[0]});
+
+  // The projection of y + c kappa is the one of y: when some values are
+  // huge, shifting y so that max(y / kappa) = 0 avoids cancellations (see
+  // project_simplex(), the criterion is relative to the total mass C).
+  const double shift =
+      y_in.max() * std::numeric_limits<double>::epsilon() > tol * std::abs(C)
+          ? arma::max(y_in / kappa)
+          : 0.0;
+  const arma::vec y = y_in - shift * kappa;
 
   // 1. Analytical bounds calculation in O(p)
   double sum_kappa_y = arma::dot(kappa, y);
@@ -80,7 +90,6 @@ arma::vec project_weighted_simplex(const arma::vec& y,
   }
 
   // Construct final Z
-  // No memory allocation
   arma::vec z(p);
   for(arma::uword i = 0; i < p; ++i) {
     z[i] = std::max(y[i] - lambda * kappa[i], 0.0);
@@ -90,16 +99,25 @@ arma::vec project_weighted_simplex(const arma::vec& y,
 
 // Projection onto the simplex
 // [[Rcpp::export]]
-arma::vec project_simplex(const arma::vec& y, double tol, int max_iter) {
-  arma::uword p = y.n_elem;
+arma::vec project_simplex(const arma::vec& y_in, double tol, int max_iter) {
+  arma::uword p = y_in.n_elem;
   if(p == 0)
     return arma::vec();
   if(p == 1)
     return arma::vec({1.0});
 
-  // 1. Initialize lambda using Armadillo's fast reduction
-  double max_y = y.max();
-  double lambda = max_y - 1.0 / static_cast<double>(p);
+  // The projection of y + c is the one of y. When max(y) is huge (huge
+  // gradients in the projected ascent), the rounding errors of y - lambda
+  // exceed the tolerance (catastrophic cancellations): we shift y so that
+  // max(y) = 0. The shift changes the rounding errors of the projection, so it
+  // is only used when needed, to keep the results unchanged otherwise.
+  const double max_y_in = y_in.max();
+  const double shift =
+      max_y_in * std::numeric_limits<double>::epsilon() > tol ? max_y_in : 0.0;
+  const arma::vec y = y_in - shift;
+
+  // 1. Initialize lambda
+  double lambda = (max_y_in - shift) - 1.0 / static_cast<double>(p);
 
   // 2. Newton Iterations
   for(int iter = 0; iter < max_iter; ++iter) {
@@ -169,15 +187,33 @@ arma::vec project_simplex(const arma::vec& y, double tol, int max_iter) {
 // zero metric are not moved (apart from clipping at zero). metric must be
 // nonnegative with at least one positive value.
 // [[Rcpp::export]]
-arma::vec project_simplex_metric(const arma::vec& y,
+arma::vec project_simplex_metric(const arma::vec& y_in,
                                  const arma::vec& metric,
                                  double tol,
                                  int max_iter) {
-  arma::uword p = y.n_elem;
+  arma::uword p = y_in.n_elem;
   if(p == 0)
     return arma::vec();
   if(p == 1)
     return arma::vec({1.0});
+
+  // The projection of y + c metric is the one of y: when some values are
+  // huge, shifting the free coordinates so that their max(y / metric) is 0
+  // avoids cancellations (see project_simplex(), same criterion).
+  arma::vec y = y_in;
+  {
+    double shift = -std::numeric_limits<double>::infinity();
+    double max_free = -std::numeric_limits<double>::infinity();
+    for(arma::uword j = 0; j < p; ++j)
+      if(metric[j] > 0.0) {
+        shift = std::max(shift, y[j] / metric[j]);
+        max_free = std::max(max_free, y[j]);
+      }
+    if(max_free * std::numeric_limits<double>::epsilon() > tol)
+      for(arma::uword j = 0; j < p; ++j)
+        if(metric[j] > 0.0)
+          y[j] -= shift * metric[j];
+  }
 
   // g(lambda) = sum_j max(y_j - lambda metric_j, 0) - 1 is convex and
   // nonincreasing. Starting with all free coordinates active gives g >= 0, and

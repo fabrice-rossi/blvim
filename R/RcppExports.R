@@ -9,16 +9,16 @@ blv_gradient <- function(costs, X, alpha, beta, Z_init, kappa, metric = NULL, rh
     .Call(`_blvim_blv_gradient`, costs, X, alpha, beta, Z_init, kappa, metric, rho_init, shrink, c, iter_max, ls_iter_max, precision, record_history)
 }
 
-project_weighted_simplex <- function(y, kappa, sum_kappa_sq, C, tol, max_iter) {
-    .Call(`_blvim_project_weighted_simplex`, y, kappa, sum_kappa_sq, C, tol, max_iter)
+project_weighted_simplex <- function(y_in, kappa, sum_kappa_sq, C, tol, max_iter) {
+    .Call(`_blvim_project_weighted_simplex`, y_in, kappa, sum_kappa_sq, C, tol, max_iter)
 }
 
-project_simplex <- function(y, tol, max_iter) {
-    .Call(`_blvim_project_simplex`, y, tol, max_iter)
+project_simplex <- function(y_in, tol, max_iter) {
+    .Call(`_blvim_project_simplex`, y_in, tol, max_iter)
 }
 
-project_simplex_metric <- function(y, metric, tol, max_iter) {
-    .Call(`_blvim_project_simplex_metric`, y, metric, tol, max_iter)
+project_simplex_metric <- function(y_in, metric, tol, max_iter) {
+    .Call(`_blvim_project_simplex_metric`, y_in, metric, tol, max_iter)
 }
 
 sample_weighted_simplex_low_codim_cpp <- function(kappa, C, n, n_face_points, n_selected_faces, points_per_face, max_partial_attempts) {

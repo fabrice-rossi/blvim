@@ -373,3 +373,33 @@ test_that("metric simplex projection keeps zero metric coordinates", {
   expect_equal(R_project_simplex_metric(numeric(), numeric()), numeric())
   expect_equal(R_project_simplex_metric(rnorm(1), 2), 1)
 })
+
+test_that("simplex projections handle huge values without cancellation", {
+  ## a huge coordinate: the projection is the corresponding vertex
+  expect_equal(R_project_simplex(c(1e22, 1, 2)), c(1, 0, 0))
+  expect_equal(R_project_simplex(c(1e22, 1e22 * (1 + 1e-15), 0)), c(0, 1, 0))
+  expect_equal(R_project_simplex_metric(c(1e22, 1, 2), c(1, 2, 3)), c(1, 0, 0))
+  expect_equal(
+    R_project_weighted_simplex(c(1e22, 1, 2), c(2, 1, 1), 4),
+    c(2, 0, 0)
+  )
+  ## huge differences between coordinates
+  withr::local_seed(140)
+  for (k in 1:20) {
+    scale <- 10^stats::runif(1, 5, 22)
+    y <- stats::rnorm(20) * scale
+    metric <- stats::runif(20, min = 0.1, max = 3)
+    kappas <- stats::runif(20, min = 0.5, max = 1.5)
+    yp <- R_project_simplex(y, tol = 10 * .Machine$double.eps)
+    expect_all_true(yp >= 0)
+    expect_equal(sum(yp), 1)
+    yp <- R_project_simplex_metric(y, metric, tol = 10 * .Machine$double.eps)
+    expect_all_true(yp >= 0)
+    expect_equal(sum(yp), 1)
+    yp <- R_project_weighted_simplex(y, kappas, 3,
+      tol = 10 * .Machine$double.eps
+    )
+    expect_all_true(yp >= 0)
+    expect_equal(sum(yp * kappas), 3)
+  }
+})

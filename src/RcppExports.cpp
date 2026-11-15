@@ -59,45 +59,45 @@ BEGIN_RCPP
 END_RCPP
 }
 // project_weighted_simplex
-arma::vec project_weighted_simplex(const arma::vec& y, const arma::vec& kappa, double sum_kappa_sq, double C, double tol, int max_iter);
-RcppExport SEXP _blvim_project_weighted_simplex(SEXP ySEXP, SEXP kappaSEXP, SEXP sum_kappa_sqSEXP, SEXP CSEXP, SEXP tolSEXP, SEXP max_iterSEXP) {
+arma::vec project_weighted_simplex(const arma::vec& y_in, const arma::vec& kappa, double sum_kappa_sq, double C, double tol, int max_iter);
+RcppExport SEXP _blvim_project_weighted_simplex(SEXP y_inSEXP, SEXP kappaSEXP, SEXP sum_kappa_sqSEXP, SEXP CSEXP, SEXP tolSEXP, SEXP max_iterSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< const arma::vec& >::type y(ySEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type y_in(y_inSEXP);
     Rcpp::traits::input_parameter< const arma::vec& >::type kappa(kappaSEXP);
     Rcpp::traits::input_parameter< double >::type sum_kappa_sq(sum_kappa_sqSEXP);
     Rcpp::traits::input_parameter< double >::type C(CSEXP);
     Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
     Rcpp::traits::input_parameter< int >::type max_iter(max_iterSEXP);
-    rcpp_result_gen = Rcpp::wrap(project_weighted_simplex(y, kappa, sum_kappa_sq, C, tol, max_iter));
+    rcpp_result_gen = Rcpp::wrap(project_weighted_simplex(y_in, kappa, sum_kappa_sq, C, tol, max_iter));
     return rcpp_result_gen;
 END_RCPP
 }
 // project_simplex
-arma::vec project_simplex(const arma::vec& y, double tol, int max_iter);
-RcppExport SEXP _blvim_project_simplex(SEXP ySEXP, SEXP tolSEXP, SEXP max_iterSEXP) {
+arma::vec project_simplex(const arma::vec& y_in, double tol, int max_iter);
+RcppExport SEXP _blvim_project_simplex(SEXP y_inSEXP, SEXP tolSEXP, SEXP max_iterSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< const arma::vec& >::type y(ySEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type y_in(y_inSEXP);
     Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
     Rcpp::traits::input_parameter< int >::type max_iter(max_iterSEXP);
-    rcpp_result_gen = Rcpp::wrap(project_simplex(y, tol, max_iter));
+    rcpp_result_gen = Rcpp::wrap(project_simplex(y_in, tol, max_iter));
     return rcpp_result_gen;
 END_RCPP
 }
 // project_simplex_metric
-arma::vec project_simplex_metric(const arma::vec& y, const arma::vec& metric, double tol, int max_iter);
-RcppExport SEXP _blvim_project_simplex_metric(SEXP ySEXP, SEXP metricSEXP, SEXP tolSEXP, SEXP max_iterSEXP) {
+arma::vec project_simplex_metric(const arma::vec& y_in, const arma::vec& metric, double tol, int max_iter);
+RcppExport SEXP _blvim_project_simplex_metric(SEXP y_inSEXP, SEXP metricSEXP, SEXP tolSEXP, SEXP max_iterSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< const arma::vec& >::type y(ySEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type y_in(y_inSEXP);
     Rcpp::traits::input_parameter< const arma::vec& >::type metric(metricSEXP);
     Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
     Rcpp::traits::input_parameter< int >::type max_iter(max_iterSEXP);
-    rcpp_result_gen = Rcpp::wrap(project_simplex_metric(y, metric, tol, max_iter));
+    rcpp_result_gen = Rcpp::wrap(project_simplex_metric(y_in, metric, tol, max_iter));
     return rcpp_result_gen;
 END_RCPP
 }
