@@ -210,3 +210,48 @@ test_that("reporting error cases", {
   expect_error(sim_runs(list()))
   expect_error(sim_logs(list()))
 })
+
+test_that("sim_runs uses the location data of the main model", {
+  config <- create_locations(20, 25, seed = 21)
+  withr::local_seed(21)
+  sample <- sample_weighted_simplex(rep(1, 25), C = sum(config$X), n = 5)
+  model <- blvim(config$costs, config$X, 1.5, 20, sample$Z,
+    algorithm = "gradient", keep_runs = TRUE
+  )
+  origin <- matrix(runif(40), ncol = 2)
+  destination <- matrix(runif(50), ncol = 2)
+  origin_positions(model) <- origin
+  destination_positions(model) <- destination
+  destination_names(model) <- paste0("d", 1:25)
+  origin_names(model) <- paste0("o", 1:20)
+  for (unique in c(FALSE, TRUE)) {
+    runs <- sim_runs(model, unique = unique)
+    expect_equal(origin_positions(runs), origin)
+    expect_equal(destination_positions(runs), destination)
+    expect_equal(origin_names(runs), paste0("o", 1:20))
+    expect_equal(destination_names(runs), paste0("d", 1:25))
+    expect_equal(destination_positions(runs[[1]]), destination)
+    expect_equal(destination_names(runs[[1]]), paste0("d", 1:25))
+  }
+  runs_df <- sim_df_runs(model, unique = TRUE)
+  expect_equal(destination_positions(sim_column(runs_df)), destination)
+})
+
+test_that("sim_runs uses the location data of a non bipartite main model", {
+  config <- create_locations(15, 15, seed = 23)
+  withr::local_seed(23)
+  sample <- sample_weighted_simplex(rep(1, 15), C = sum(config$X), n = 5)
+  model <- blvim(config$costs, config$X, 1.5, 20, sample$Z,
+    algorithm = "gradient", bipartite = FALSE, keep_runs = TRUE
+  )
+  positions <- matrix(runif(30), ncol = 2)
+  location_positions(model) <- list(
+    origin = positions, destination = positions
+  )
+  location_names(model) <- list(
+    origin = letters[1:15], destination = letters[1:15]
+  )
+  runs <- sim_runs(model, unique = TRUE)
+  expect_equal(location_positions(runs), location_positions(model))
+  expect_equal(location_names(runs), location_names(model))
+})

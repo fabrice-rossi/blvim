@@ -54,7 +54,8 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   in `sim_logs()`, together with the activity threshold of the destinations.
   `sim_runs(unique = TRUE)` returns one model per distinct final
   configuration, the best run of each. `sim_df_runs()` combines these models
-  with their summaries in a `sim_df`.
+  with their summaries in a `sim_df`. The models returned by `sim_runs()` use
+  the location data (names and positions) of the main model.
   `summary()` and `autoplot()` methods for the results of `sim_logs()` and
   `sim_history()` describe the runs (distinct configurations found, share of
   the runs that reach the best one, convergence) and the iterations

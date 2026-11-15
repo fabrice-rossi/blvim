@@ -647,6 +647,11 @@ blvim <- function(costs, X, alpha, beta, Z = NULL,
 #' first element is the model returned by [blvim()] and the potentials are
 #' decreasing. The tolerances are not used when `unique` is `FALSE`.
 #'
+#' The location data of the returned models (names and positions of the
+#' origin and destination locations) are those of `sim`, including
+#' modifications made after the call to [blvim()], for instance with
+#' [`destination_positions<-()`] or [`location_names<-()`].
+#'
 #' Use [sim_logs()] to extract the summary information recorded for multiple
 #' runs.
 #'
@@ -715,10 +720,16 @@ sim_runs <- function(sim, unique = FALSE, configuration_tolerance = NULL,
     ## single run
     return(sim_list(list(sim), validate = FALSE))
   }
-  if (!unique) {
-    return(sim$runs)
+  runs <- sim$runs
+  if (!is.null(runs)) {
+    ## location data may have been modified after the call to blvim()
+    attr(runs, "common")$origin <- sim$origin
+    attr(runs, "common")$destination <- sim$destination
   }
-  if (is.null(sim$runs)) {
+  if (!unique) {
+    return(runs)
+  }
+  if (is.null(runs)) {
     cli::cli_abort(c(
       "The models of the individual runs are not available",
       "i" = "Use {.code keep_runs = TRUE} in {.fn blvim} to keep them."
@@ -728,7 +739,7 @@ sim_runs <- function(sim, unique = FALSE, configuration_tolerance = NULL,
     configuration_tolerance = configuration_tolerance,
     active_tolerance = active_tolerance
   )
-  sim$runs[best_configuration_runs(logs)]
+  runs[best_configuration_runs(logs)]
 }
 
 
