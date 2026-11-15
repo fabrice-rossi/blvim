@@ -29,6 +29,8 @@
 Most of the new features are based on the potential introduced by Osawa, 
 Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
 
+* `sim_residual_jacobian()` gains an `active_only` argument to compute the
+  Jacobian of the model restricted to its active destinations.
 * `sim_potential()` computes the potential of a spatial interaction model using 
   the definition proposed by Osawa, Akamatsu, and Kogure. The potential is also
   included in the data frames produced by `sim_df()`.

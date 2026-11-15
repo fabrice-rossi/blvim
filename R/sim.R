@@ -644,13 +644,30 @@ sim_potential.sim <- function(sim, ...) {
 #' of \eqn{\mathbf{G}}.
 #'
 #' The derivatives of \eqn{\mathbf{G}} w.r.t. \eqn{\mathbf{Z}} can be used to
-#' analyse the stability of the solutions, among other applications.
+#' analyse the stability of the solutions, among other
+#' applications.
+#'
+#' When the solution has inactive destinations, the stability analysis must be
+#' done on the model restricted to its active destinations. With
+#' `active_only = TRUE`, the function returns the Jacobian of this restricted
+#' model, computed directly on the active destinations (this avoids non finite
+#' values for \eqn{\alpha<1}). A destination \eqn{j} is active when its
+#' rescaled attractiveness \eqn{\kappa_j Z_j/\sum_k \kappa_k Z_k} is larger
+#' than `active_tolerance`, as in [sim_logs()]. The gradient algorithms of
+#' [blvim()] produce exact zeros for the inactive destinations, while the
+#' Boltzmann-Lotka-Volterra algorithms make them only tend to zero.
 #'
 #' @param sim a spatial interaction model, an object of class `sim`
+#' @param active_only if `TRUE`, the Jacobian is computed for the model
+#'   restricted to the active destinations (default `FALSE`)
+#' @param active_tolerance threshold on the rescaled attractivenesses above which
+#'   a destination is considered active (default `1e-5`)
 #' @param ... additional parameters
 #'
 #' @returns a \eqn{p\times p} matrix, where \eqn{p} is the number of destination
-#'   locations, or `NA` when the residual map is not defined
+#'   locations (or the number of active destinations when `active_only = TRUE`),
+#'   with the destination names as dimnames, or `NA` when the residual map is
+#'   not defined
 #' @seealso [sim_potential()], [sim_conversion()], [destination_flow()]
 #' @export
 #' @examples
@@ -661,6 +678,7 @@ sim_potential.sim <- function(sim, ...) {
 #' sim_residual_jacobian(model) ## must be NA
 #' dyn_model <- blvim(distances, production, 1.5, 1 / 250, attractiveness)
 #' sim_residual_jacobian(dyn_model)
+#' sim_residual_jacobian(dyn_model, active_only = TRUE)
 sim_residual_jacobian <- function(sim, ...) {
   UseMethod("sim_residual_jacobian")
 }
