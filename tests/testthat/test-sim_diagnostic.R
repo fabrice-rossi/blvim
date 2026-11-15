@@ -4,25 +4,26 @@ test_that("sim_diagnostic objects prints as expected", {
   model <- static_blvim(config$costs, config$X, 1.5, 1, config$Z)
   expect_snapshot(sim_diagnostic(model))
   ## linear
-  model <- blvim(config$costs, config$X, 1.5, 1, config$Z, precision = .Machine$double.eps^0.5)
+  model <- blvim(config$costs, config$X, 1.5, 1, config$Z,
+    precision = .Machine$double.eps^0.5, algorithm = "linear"
+  )
   expect_snapshot(sim_diagnostic(model))
-  model_noconv <- blvim(config$costs, config$X, 1, 1, config$Z, iter_max = 1000)
+  model_noconv <- blvim(config$costs, config$X, 1, 1, config$Z,
+    iter_max = 1000, algorithm = "linear"
+  )
   expect_snapshot(sim_diagnostic(model_noconv))
   ## gradient
   skip_on_ci() ## to fragile w.r.t. duality gap reporting
   model <- blvim(config$costs, config$X, 1.1, 10, config$Z,
-    precision = .Machine$double.eps^0.5,
-    algorithm = "gradient"
+    precision = .Machine$double.eps^0.5
   )
   expect_snapshot(sim_diagnostic(model))
   model <- blvim(config$costs, config$X, 1.1, 10, config$Z,
-    precision = 1e-6,
-    algorithm = "gradient"
+    precision = 1e-6
   )
   expect_snapshot(sim_diagnostic(model))
   model_noconv <- blvim(config$costs, config$X, 1, 10, config$Z,
-    iter_max = 100,
-    algorithm = "gradient"
+    iter_max = 100
   )
   expect_snapshot(sim_diagnostic(model_noconv))
 })

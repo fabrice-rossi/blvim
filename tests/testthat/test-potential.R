@@ -31,8 +31,10 @@ test_that("Jacobian is correctly computed", {
     config <- create_locations(35 + k, 45 + k, seed = k)
     withr::local_seed(2 * k)
     kappas <- runif(45 + k, min = 0.5, max = 1.5)
+    ## the reference implementation assumes positive attractivenesses, as
+    ## obtained with the BLV algorithms
     model <- blvim(config$costs, config$X, 1.5, 25, config$Z,
-      kappa = kappas,
+      kappa = kappas, algorithm = "linear",
       precision = .Machine$double.eps^0.5
     )
     expect_equal(sim_residual_jacobian(model),

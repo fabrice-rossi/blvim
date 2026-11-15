@@ -1,8 +1,55 @@
 #include <RcppArmadillo.h>
-#include <tuple>
+
+#include <cmath>
+#include <limits>
+#include <vector>
+
+#include "iteration_history.h"
+#include "projected_ascent.h"
+#include "rcpp_conversions.h"
+#include "solver_status.h"
 // [[Rcpp::depends(RcppArmadillo)]]
 
-// Low level calculation of the BLV model
+namespace {
+
+  // Number of iterations used to estimate the convergence rate.
+  constexpr int rate_window = 100;
+  // The iterations stop early when the estimated number of iterations needed
+  // to converge exceeds this factor times the remaining budget, on two
+  // consecutive windows.
+  constexpr double slow_factor = 10.0;
+
+  struct BlvResult {
+    arma::vec Z;
+    arma::mat Y;
+    int iterations = 0;
+    int evaluations = 0;
+    double gap = R_PosInf;
+    double budget = 0.0;
+    double rate = NA_REAL;
+    blvim::SolverStatus status;
+    blvim::IterationHistory history;
+  };
+
+}  // namespace
+
+// Original Boltzmann-Lotka-Volterra iterations of the Harris and Wilson model,
+// with the linear (Harris and Wilson, 1978) or the quadratic (Wilson, 2008)
+// update rule.
+//
+// Convergence is assessed as for the projected gradient ascent, using the
+// duality gap of the potential maximisation on the unit simplex, computed at
+// U = kappa Z / sum(kappa Z) (the flows do not depend on the scale of Z). For
+// the quadratic rule, whose iterates are not on the weighted simplex, the
+// relative budget residual |sum(kappa Z) - sum(X)| / sum(X) must also be
+// small. The iterations stop when the normalised residual
+// max(gap / (1 + scale), budget) is below precision. The returned Z and Y
+// correspond to the same (last evaluated) iterate.
+//
+// The convergence rate of the normalised residual is estimated over windows of
+// rate_window iterations. When it is below one but so close to one that the
+// precision cannot be reached within the remaining iterations, the iterations
+// stop early with a "slow convergence" status.
 // [[Rcpp::export]]
 Rcpp::List blv(const arma::mat& costs,
                const arma::vec& X,
@@ -12,41 +59,132 @@ Rcpp::List blv(const arma::mat& costs,
                const arma::vec& kappa,
                double epsilon,
                int iter_max,
-               int conv_check,
                double precision,
                bool quadratic,
-               bool use_kappa) {
-  arma::mat exp_beta_costs = arma::exp(-beta * costs);
+               bool use_kappa,
+               bool record_history = false,
+               double active_tolerance = 1e-5) {
+  // exp(-beta c_ij), with each row scaled by its maximum to avoid underflows.
+  // The row scaling cancels from the flows.
+  arma::mat log_W = -beta * costs;
+  const arma::vec log_row_scale = arma::max(log_W, 1);
+  log_W.each_col() -= log_row_scale;
+  const arma::mat W = arma::exp(log_W);
+  const double X_tot = arma::sum(X);
+  const double log_X_part = X_tot * std::log(X_tot) - X_tot;
+
+  BlvResult out;
   arma::vec Z(Z_init);
-  arma::mat Y;
+  std::vector<double> log_residuals;
+  log_residuals.reserve(iter_max + 1);
+  int slow_windows = 0;
+  bool converged = false;
+  blvim::SolverCode code = blvim::SolverCode::maximum_iterations;
+  const char* message = "maximum iteration reached";
 
   int iter = 0;
-  for(; iter < iter_max; iter++) {
-    arma::vec Z_alpha = arma::pow(Z, alpha);
-    arma::vec A = exp_beta_costs * Z_alpha;
-    // one step of the output constrained model
-    Y = ((X / A) * Z_alpha.t()) % exp_beta_costs;
-    // dynamic part
-    arma::vec D = (arma::sum(Y, 0)).t();
-    if (use_kappa) {
-      D = D / kappa;
+  for(;; iter++) {
+    if((iter & 63) == 0)
+      Rcpp::checkUserInterrupt();
+    const arma::vec Z_alpha = arma::pow(Z, alpha);
+    const arma::vec A = W * Z_alpha;
+    if(!Z.is_finite() || Z.min() < 0.0 || !A.is_finite() || A.min() <= 0.0) {
+      code = blvim::SolverCode::invalid_state;
+      message = "invalid state";
+      break;
     }
-    arma::vec delta_Z;
-    if(quadratic) {
-      delta_Z = (D - Z) % Z;
-    } else {
-      delta_Z = (D - Z);
+    // one step of the production constrained model
+    out.Y = ((X / A) * Z_alpha.t()) % W;
+    ++out.evaluations;
+    const arma::vec D = (arma::sum(out.Y, 0)).t();
+    // convergence assessment on the unit simplex
+    const arma::vec kZ = kappa % Z;
+    const double total = arma::sum(kZ);
+    const arma::vec U = kZ / total;
+    arma::vec gradient(U.n_elem, arma::fill::zeros);
+    const arma::uvec positive = arma::find(U > 0.0);
+    gradient.elem(positive) = D.elem(positive) / U.elem(positive);
+    double scale;
+    blvim::simplex_gap(gradient, U, out.gap, scale);
+    out.budget = quadratic ? std::abs(total - X_tot) / X_tot : 0.0;
+    const double residual = std::max(out.gap / (1.0 + scale), out.budget);
+    log_residuals.push_back(std::log(std::max(
+        residual, std::numeric_limits<double>::min())));
+    if(iter >= rate_window) {
+      out.rate = std::exp((log_residuals[iter] -
+                           log_residuals[iter - rate_window]) / rate_window);
     }
-    Z += epsilon * delta_Z;
-    // test for convergence
-    if((iter + 1) % conv_check == 0) {
-      // relative precision
-      double delta_norm = arma::norm(delta_Z);
-      if(delta_norm < precision * (arma::norm(Z) + precision)) {
+    if(record_history) {
+      blvim::IterationRecord record;
+      record.iteration = iter;
+      record.residual = out.gap;
+      // potential f(Z) = (1 / alpha) sum_i X_i log S_i - sum_j kappa_j Z_j,
+      // stored as the merit of the projected ascent (see ascent_history())
+      const double potential =
+          arma::dot(X, arma::log(A) + log_row_scale) / alpha - total;
+      record.merit = log_X_part - potential;
+      record.line_search_reductions = 0;
+      record.minimum_U = U.min();
+      record.active = static_cast<int>(arma::accu(U > active_tolerance));
+      record.beta = beta;
+      out.history.push_back(record);
+    }
+    if(residual <= precision) {
+      converged = true;
+      break;
+    }
+    if(iter >= iter_max) {
+      break;
+    }
+    if(iter >= 2 * rate_window && iter % rate_window == 0) {
+      bool slow = false;
+      if(out.rate < 1.0) {
+        const double needed =
+            (std::log(precision) - log_residuals[iter]) / std::log(out.rate);
+        slow = needed > slow_factor * (iter_max - iter);
+      }
+      slow_windows = slow ? slow_windows + 1 : 0;
+      if(slow_windows >= 2) {
+        code = blvim::SolverCode::slow_convergence;
+        message = "slow convergence";
         break;
       }
     }
+    // dynamic part
+    arma::vec target = D;
+    if(use_kappa) {
+      target /= kappa;
+    }
+    arma::vec delta_Z = target - Z;
+    if(quadratic) {
+      delta_Z %= Z;
+    }
+    const arma::vec Z_new = Z + epsilon * delta_Z;
+    if(record_history) {
+      const arma::vec kZ_new = kappa % Z_new;
+      out.history.back().step_norm =
+          arma::norm(kZ_new / arma::sum(kZ_new) - U, 2);
+      out.history.back().accepted_scale = epsilon;
+    }
+    Z = Z_new;
   }
-  return Rcpp::List::create(Rcpp::Named("Y") = Y, Rcpp::Named("iter") = iter,
-                            Rcpp::Named("Z") = Z);
+  out.iterations = iter;
+  out.Z = Z;
+  if(converged)
+    blvim::set_solver_status(out, blvim::SolverCode::converged, "converged");
+  else
+    blvim::set_solver_status(out, code, message);
+
+  Rcpp::List output = Rcpp::List::create(
+      Rcpp::Named("Y") = out.Y, Rcpp::Named("iter") = out.iterations,
+      Rcpp::Named("Z") = out.Z, Rcpp::Named("eval") = out.evaluations,
+      Rcpp::Named("gap") = out.gap, Rcpp::Named("budget") = out.budget,
+      Rcpp::Named("rate") = out.rate,
+      Rcpp::Named("status") = out.status.message,
+      Rcpp::Named("converged") = out.status.converged);
+  if(record_history) {
+    output.push_back(blvim::solver_status_list(out.status), "solver_status");
+    output.push_back(blvim::iteration_history_frame(out.history), "history");
+  }
+  return output;
 }

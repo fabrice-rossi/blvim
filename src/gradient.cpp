@@ -6,9 +6,9 @@
 
 // Projected gradient ascent of the potential, see maximise_potential(). With a
 // NULL metric, the ascent uses the Euclidean metric in U = kappa Z / sum(X)
-// ("gradient_unit"). Otherwise metric gives a diagonal preconditioner in U
+// ("gradient"). Otherwise metric gives a diagonal preconditioner in U
 // coordinates (rescaled to a unit mean): metric = kappa^2 corresponds to the
-// Euclidean metric in Z ("gradient").
+// Euclidean metric in Z ("gradient_z").
 // [[Rcpp::export]]
 Rcpp::List blv_gradient(const arma::mat& costs,
                         const arma::vec& X,

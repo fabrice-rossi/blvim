@@ -28,9 +28,7 @@ production <- log(french_cities$population[1:10])
 attractiveness <- log(french_cities$area[1:10])
 model <- static_blvim(distances, production, 1.5, 1 / 250, attractiveness)
 sim_diagnostic(model)
-dyn_model <- blvim(distances, production, 1.5, 1 / 250, attractiveness,
-  algorithm = "gradient"
-)
+dyn_model <- blvim(distances, production, 1.5, 1 / 250, attractiveness)
 sim_diagnostic(dyn_model)
 }
 \seealso{

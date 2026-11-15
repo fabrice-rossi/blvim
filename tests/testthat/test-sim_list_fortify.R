@@ -9,7 +9,6 @@ test_that("fortify.sim_list returns the expected data frame (destination case)",
     betas,
     config$Z,
     iter_max = 5000,
-    epsilon = 0.1,
     precision = .Machine$double.eps^0.5
   )
   for (flows in c("destination", "attractiveness")) {
@@ -67,7 +66,6 @@ test_that("fortify.sim_list returns the expected data frame (full case)", {
     betas,
     config$Z,
     iter_max = 5000,
-    epsilon = 0.1,
     precision = .Machine$double.eps^0.5
   )
   models_df <- fortify.sim_list(models, flows = "full", normalisation = "none")
@@ -113,7 +111,6 @@ test_that("fortify.sim_list warns about unused parameters", {
     betas,
     config$Z,
     iter_max = 5000,
-    epsilon = 0.1,
     precision = .Machine$double.eps^0.5
   )
   expect_warning(fortify.sim_list(models,

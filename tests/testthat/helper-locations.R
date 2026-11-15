@@ -1,4 +1,10 @@
-create_locations <- function(nprod, ndest, seed = 0, symmetric = FALSE) {
+## Random locations for tests. With kappa = TRUE, random conversion factors
+## kappa are generated (after all the other random values, so that a given seed
+## gives the same locations with and without kappa) and Z is rescaled to the
+## weighted simplex sum(kappa * Z) = sum(X). Otherwise kappa is a vector of
+## ones. In both cases, config$kappa can be passed to blvim().
+create_locations <- function(nprod, ndest, seed = 0, symmetric = FALSE,
+                             kappa = FALSE) {
   if (symmetric && nprod != ndest) {
     cli::cli_abort(
       c("symmetric settings must have the same number of production and destination locations",
@@ -23,8 +29,15 @@ create_locations <- function(nprod, ndest, seed = 0, symmetric = FALSE) {
   attractiveness <- runif(nrow(pos_dest), min = 1, max = 2)
   ## make sure attractivenesses and productions align
   attractiveness <- attractiveness / sum(attractiveness) * sum(production)
+  if (kappa) {
+    kappas <- runif(ndest, min = 0.5, max = 2)
+    attractiveness <- attractiveness / sum(kappas * attractiveness) *
+      sum(production)
+  } else {
+    kappas <- rep(1, ndest)
+  }
   list(
-    costs = distances, X = production, Z = attractiveness, pp = pos_prod,
-    pd = pos_dest, scale = d_scale
+    costs = distances, X = production, Z = attractiveness, kappa = kappas,
+    pp = pos_prod, pd = pos_dest, scale = d_scale
   )
 }

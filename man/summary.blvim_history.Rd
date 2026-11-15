@@ -36,7 +36,7 @@ configuration is on a face of the simplex);
 }
 }
 \description{
-Summarises the iteration history of the gradient algorithms of \code{\link[=blvim]{blvim()}},
+Summarises the iteration history of the algorithms of \code{\link[=blvim]{blvim()}},
 as returned by \code{\link[=sim_history]{sim_history()}}, for one model or for a collection of
 models.
 }
@@ -66,7 +66,7 @@ distances <- french_cities_distances[1:15, 1:15] / 1000
 production <- rep(1, 15)
 attractiveness <- rep(1, 15)
 model <- blvim(distances, production, 1.5, 1 / 50, attractiveness,
-  algorithm = "gradient", bipartite = FALSE,
+  bipartite = FALSE,
   control = blvim_gradient_control(history = TRUE)
 )
 summary(sim_history(model))

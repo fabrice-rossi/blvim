@@ -8,7 +8,6 @@ test_that("autoplot.sim_df works as expected", {
     betas,
     config$Z,
     bipartite = FALSE,
-    epsilon = 0.1,
     iter_max = 1000,
     precision = .Machine$double.eps^0.5
   )

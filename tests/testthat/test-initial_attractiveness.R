@@ -10,8 +10,7 @@ test_that("blvim uses the documented initial values when Z=NULL", {
   config <- create_locations(40, 50, seed = 2196)
   kappas <- runif(length(config$Z), min = 0.5, max = 2)
   model <- blvim(config$costs, config$X, 1.5, 20,
-    kappa = kappas,
-    algorithm = "gradient_unit"
+    kappa = kappas
   )
   expect_equal(
     initial_attractiveness(model),
@@ -22,7 +21,7 @@ test_that("blvim uses the documented initial values when Z=NULL", {
   kappas <- runif(length(config$Z), min = 0.5, max = 2)
   model <- blvim(config$costs, config$X, 1.5, 20,
     kappa = kappas,
-    algorithm = "gradient_unit", bipartite = FALSE
+    bipartite = FALSE
   )
   expect_equal(
     initial_attractiveness(model),
@@ -32,8 +31,7 @@ test_that("blvim uses the documented initial values when Z=NULL", {
 
 test_that("blvim keeps its initial attractiveness", {
   config <- create_locations(40, 50, seed = 96)
-  model <- blvim(config$costs, config$X, 1.5, 20, config$Z,
-    algorithm = "gradient_unit"
+  model <- blvim(config$costs, config$X, 1.5, 20, config$Z
   )
   expect_equal(initial_attractiveness(model), config$Z)
 })
@@ -44,7 +42,7 @@ test_that("blvim keeps all initial attractivenesses", {
   withr::local_seed(12)
   sample <- sample_weighted_simplex(kappas, C = sum(config$X), n = 75)
   model <- blvim(config$costs, config$X, 1.5, 20, sample$Z,
-    algorithm = "gradient_unit", keep_runs = TRUE
+    keep_runs = TRUE
   )
   all_initials <- sapply(sim_runs(model), initial_attractiveness)
   expect_equal(sample$Z, t(all_initials))

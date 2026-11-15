@@ -27,16 +27,14 @@ and the following columns:
 \item \code{potential}: final value of the potential;
 \item \code{iterations}: number of iterations;
 \item \code{converged}: whether the run converged;
-\item \code{status}: stopping status reported by a gradient algorithm;
-\item \code{gap}: final duality gap reported by a gradient algorithm;
-\item \code{evaluations}: number of evaluations reported by a gradient algorithm;
+\item \code{status}: stopping status reported by the algorithm;
+\item \code{gap}: final duality gap (see the Convergence section of \code{\link[=blvim]{blvim()}});
+\item \code{evaluations}: number of evaluations of the potential (gradient
+algorithms) or of the flows (\code{"linear"} and \code{"quadratic"});
 \item \code{n_active}: number of active destinations of the final configuration;
 \item \code{configuration}: identifier of the final configuration (see details);
 \item \code{selected}: whether the run is the one returned by \code{\link[=blvim]{blvim()}}.
 }
-
-The gradient-specific columns are \code{NA} for the \code{"linear"} and
-\code{"quadratic"} algorithms.
 }
 \description{
 Extracts the summary information recorded for the individual algorithm runs
@@ -87,7 +85,7 @@ production <- rep(1, 15)
 set.seed(1)
 starts <- blvim_initialise(n = 20)
 model <- blvim(distances, production, 1.5, 1 / 50, starts,
-  algorithm = "gradient", bipartite = FALSE
+  bipartite = FALSE
 )
 logs <- sim_logs(model)
 head(logs)
@@ -100,7 +98,7 @@ table(logs$configuration)
 
 # A single run gives a one-row data frame
 single <- blvim(distances, production, 1.5, 1 / 50, rep(1, 15),
-  algorithm = "gradient", bipartite = FALSE
+  bipartite = FALSE
 )
 sim_logs(single)
 

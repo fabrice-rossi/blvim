@@ -9,20 +9,6 @@
 
 namespace blvim {
 
-  namespace {
-    // Duality gap of the simplex-constrained problem and its scale. Returns
-    // lambda = gradient' U.
-    double simplex_gap(const arma::vec& gradient,
-                       const arma::vec& U,
-                       double& gap,
-                       double& scale) {
-      const double lambda = arma::dot(gradient, U);
-      gap = gradient.max() - lambda;
-      scale = std::max({1.0, std::abs(lambda), arma::abs(gradient).max()});
-      return lambda;
-    }
-  }  // namespace
-
   arma::vec EuclideanMetric::project(const arma::vec& y,
                                      double tol,
                                      int max_iter) const {

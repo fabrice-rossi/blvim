@@ -8,7 +8,6 @@ test_that("sim_list construction works as expected", {
     betas,
     config$Z,
     iter_max = 5000,
-    epsilon = 0.1,
     precision = .Machine$double.eps^0.5
   )
   model_list <- as.list(models)
@@ -38,7 +37,6 @@ test_that("sim_list is a list", {
     alphas,
     betas,
     config$Z,
-    epsilon = 0.1,
     iter_max = 5000,
     precision = .Machine$double.eps^0.5
   )
@@ -64,7 +62,6 @@ test_that("sim_list prints as expected", {
     alphas,
     betas,
     config$Z,
-    epsilon = 0.1,
     iter_max = 5000,
     precision = .Machine$double.eps^0.5
   )
@@ -80,7 +77,6 @@ test_that("sim_list attractivenesses extraction works", {
     alphas,
     betas,
     config$Z,
-    epsilon = 0.1,
     iter_max = 5000,
     precision = .Machine$double.eps^0.5
   )
@@ -101,7 +97,6 @@ test_that("sim_list destination flows extraction works", {
     alphas,
     betas,
     config$Z,
-    epsilon = 0.1,
     iter_max = 5000,
     precision = .Machine$double.eps^0.5
   )
@@ -123,7 +118,6 @@ test_that("sim_list is_terminal extraction works", {
     betas,
     config$Z,
     bipartite = FALSE,
-    epsilon = 0.1,
     iter_max = 5000,
     precision = .Machine$double.eps^0.5
   )
@@ -144,7 +138,6 @@ test_that("sim_list grid_* redundant functions work as expected", {
     alphas,
     betas,
     config$Z,
-    epsilon = 0.1,
     iter_max = 400,
     precision = .Machine$double.eps^0.5
   )
@@ -175,7 +168,6 @@ test_that("sim_list common information restoration works", {
     betas,
     config$Z,
     iter_max = 5000,
-    epsilon = 0.1,
     precision = .Machine$double.eps^0.5
   )
   expect_equal(costs(models), config$costs)
@@ -196,7 +188,6 @@ test_that("sim_list modifications", {
     betas,
     config$Z,
     iter_max = 5000,
-    epsilon = 0.1,
     precision = .Machine$double.eps^0.5
   )
   save_one <- models[[1]]
@@ -225,7 +216,6 @@ test_that("sim_list modifications", {
     betas,
     config2$Z,
     iter_max = 5000,
-    epsilon = 0.1,
     precision = .Machine$double.eps^0.5
   )
   expect_error(models[[1]] <- models2[[1]])
@@ -242,7 +232,6 @@ test_that("sim_list out of range access tentative are detected", {
     betas,
     config$Z,
     iter_max = 5000,
-    epsilon = 0.1,
     precision = .Machine$double.eps^0.5
   )
   expect_error(models[c(1, 5, 20)], regexp = "out of range value")
@@ -259,7 +248,6 @@ test_that("sim_list c concatenates sim_lists correctly", {
     betas,
     config$Z,
     iter_max = 5000,
-    epsilon = 0.1,
     precision = .Machine$double.eps^0.5
   )
   res <- c(models, models)
@@ -276,7 +264,6 @@ test_that("sim_list c concatenates sim_lists correctly", {
     5,
     config$Z,
     iter_max = 5000,
-    epsilon = 0.1,
     precision = .Machine$double.eps^0.5
   )
   res2 <- c(models, a_model)
@@ -297,7 +284,6 @@ test_that("sim_list c detects errors", {
     betas,
     config$Z,
     iter_max = 5000,
-    epsilon = 0.1,
     precision = .Machine$double.eps^0.5
   )
   expect_error(c(models, 1L))
@@ -308,7 +294,6 @@ test_that("sim_list c detects errors", {
     betas,
     config2$Z,
     iter_max = 5000,
-    epsilon = 0.1,
     precision = .Machine$double.eps^0.5
   )
   expect_error(c(models, models2))
@@ -331,7 +316,6 @@ test_that("sim_list conversion to data frame", {
     betas,
     config$Z,
     iter_max = 5000,
-    epsilon = 0.1,
     precision = .Machine$double.eps^0.5
   )
   models_df <- as.data.frame(models, sim_column = "aname")

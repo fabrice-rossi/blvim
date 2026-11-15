@@ -8,7 +8,7 @@ test_that("blvim_gradient_control validates history", {
 
 test_that("no history is recorded by default", {
   config <- create_locations(10, 12, seed = 10)
-  for (algorithm in c("linear", "gradient", "gradient_unit")) {
+  for (algorithm in c("gradient", "gradient_z", "linear", "quadratic")) {
     model <- blvim(config$costs, config$X, 1.5, 2, config$Z,
       algorithm = algorithm
     )
@@ -18,20 +18,47 @@ test_that("no history is recorded by default", {
   expect_null(sim_history(static))
 })
 
-test_that("the linear algorithms ignore the history parameter", {
-  config <- create_locations(10, 12, seed = 11)
-  model <- blvim(config$costs, config$X, 1.5, 2, config$Z,
-    control = blvim_gradient_control(history = TRUE)
-  )
-  expect_null(sim_history(model))
+test_that("sim_history describes the iterations of the BLV algorithms", {
+  config <- create_locations(10, 12, seed = 11, kappa = TRUE)
+  control <- blvim_gradient_control(history = TRUE)
+  for (algorithm in c("linear", "quadratic")) {
+    model <- blvim(config$costs, config$X, 1.5, 2, config$Z,
+      kappa = config$kappa, algorithm = algorithm, control = control,
+      epsilon = 0.05, iter_max = 2000
+    )
+    history <- sim_history(model)
+    expect_s3_class(history, "blvim_history")
+    expect_equal(nrow(history), sim_iterations(model))
+    expect_equal(history$iteration, seq_len(nrow(history)) - 1L)
+    final <- history[nrow(history), ]
+    expect_equal(final$potential, sim_potential(model))
+    expect_equal(final$gap, sim_diagnostic(model)$cd$duality_gap)
+    expect_equal(
+      final$min_U,
+      min(config$kappa * attractiveness(model)) /
+        sum(config$kappa * attractiveness(model))
+    )
+    expect_equal(history$step, c(rep(0.05, nrow(history) - 1), 0))
+    expect_true(all(history$line_search_reductions == 0L))
+    expect_equal(
+      final$n_active,
+      sum(config$kappa * attractiveness(model) /
+        sum(config$kappa * attractiveness(model)) > 1e-5)
+    )
+    ## the history does not change the result
+    ref <- blvim(config$costs, config$X, 1.5, 2, config$Z,
+      kappa = config$kappa, algorithm = algorithm,
+      epsilon = 0.05, iter_max = 2000
+    )
+    expect_identical(attractiveness(model), attractiveness(ref))
+  }
 })
 
 test_that("sim_history describes the iterations of the gradient algorithms", {
-  config <- create_locations(20, 25, seed = 12)
-  withr::local_seed(12)
-  kappas <- runif(length(config$Z), min = 0.5, max = 2)
+  config <- create_locations(20, 25, seed = 12, kappa = TRUE)
+  kappas <- config$kappa
   control <- blvim_gradient_control(history = TRUE)
-  for (algorithm in c("gradient", "gradient_unit")) {
+  for (algorithm in c("gradient", "gradient_z")) {
     model <- blvim(config$costs, config$X, 1.5, 20, config$Z,
       kappa = kappas, algorithm = algorithm, control = control
     )
@@ -66,7 +93,6 @@ test_that("the history starts at the potential of the initial point", {
   ## initial point on the simplex, so that it is not changed by the projection
   Z <- config$Z / sum(config$Z) * sum(config$X)
   model <- blvim(config$costs, config$X, 1.5, 20, Z,
-    algorithm = "gradient_unit",
     control = blvim_gradient_control(history = TRUE)
   )
   expect_equal(
@@ -83,7 +109,7 @@ test_that("history is kept only for the retained runs", {
   starts <- t(replicate(4, config$Z * runif(length(config$Z), 0.5, 1.5)))
   control <- blvim_gradient_control(history = TRUE)
   model <- blvim(config$costs, config$X, 1.5, 20, starts,
-    algorithm = "gradient", control = control
+    control = control
   )
   history <- sim_history(model)
   expect_s3_class(history, "data.frame")
@@ -92,7 +118,7 @@ test_that("history is kept only for the retained runs", {
   expect_false("history" %in% names(sim_logs(model)))
 
   model <- blvim(config$costs, config$X, 1.5, 20, starts,
-    algorithm = "gradient", control = control, keep_runs = TRUE
+    control = control, keep_runs = TRUE
   )
   runs <- sim_runs(model)
   for (k in seq_along(runs)) {
@@ -105,7 +131,6 @@ test_that("history is kept only for the retained runs", {
 test_that("grid_blvim records histories", {
   config <- create_locations(15, 15, seed = 15)
   grid <- grid_blvim(config$costs, config$X, c(1.2, 1.5), c(5, 20), config$Z,
-    algorithm = "gradient_unit",
     control = blvim_gradient_control(history = TRUE)
   )
   for (k in seq_along(grid)) {
@@ -116,15 +141,13 @@ test_that("grid_blvim records histories", {
 test_that("sim_diagnostic reports the history", {
   config <- create_locations(10, 12, seed = 16)
   model <- blvim(config$costs, config$X, 1.5, 2, config$Z,
-    algorithm = "gradient",
     control = blvim_gradient_control(history = TRUE)
   )
   expect_match(
     format(sim_diagnostic(model)),
     "Iteration history", all = FALSE
   )
-  model <- blvim(config$costs, config$X, 1.5, 2, config$Z,
-    algorithm = "gradient"
+  model <- blvim(config$costs, config$X, 1.5, 2, config$Z
   )
   expect_no_match(format(sim_diagnostic(model)), "Iteration history")
 })
@@ -132,7 +155,6 @@ test_that("sim_diagnostic reports the history", {
 test_that("sim_history stacks the histories of a sim_list", {
   config <- create_locations(15, 15, seed = 17)
   grid <- grid_blvim(config$costs, config$X, c(1.2, 1.5), c(5, 20), config$Z,
-    algorithm = "gradient",
     control = blvim_gradient_control(history = TRUE)
   )
   histories <- sim_history(grid)
@@ -157,11 +179,9 @@ test_that("sim_history stacks the histories of a sim_list", {
 test_that("sim_history skips models without history in a sim_list", {
   config <- create_locations(15, 15, seed = 18)
   with_history <- blvim(config$costs, config$X, 1.5, 10, config$Z,
-    algorithm = "gradient_unit",
     control = blvim_gradient_control(history = TRUE)
   )
-  without <- blvim(config$costs, config$X, 1.5, 10, config$Z,
-    algorithm = "gradient_unit"
+  without <- blvim(config$costs, config$X, 1.5, 10, config$Z
   )
   sims <- sim_list(list(without, with_history, without))
   histories <- sim_history(sims)
@@ -175,7 +195,7 @@ test_that("sim_history works on the runs of a multi-start blvim", {
   withr::local_seed(19)
   starts <- t(replicate(3, config$Z * runif(length(config$Z), 0.5, 1.5)))
   model <- blvim(config$costs, config$X, 1.5, 20, starts,
-    algorithm = "gradient", keep_runs = TRUE,
+    keep_runs = TRUE,
     control = blvim_gradient_control(history = TRUE)
   )
   histories <- sim_history(sim_runs(model))

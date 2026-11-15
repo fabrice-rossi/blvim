@@ -36,11 +36,20 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
                        destination_data = NULL,
                        epsilon = 0.01,
                        iter_max = 50000,
-                       conv_check = 100,
+                       conv_check = lifecycle::deprecated(),
                        precision = 1e-6,
-                       algorithm = c("linear", "quadratic", "gradient", "gradient_unit"),
+                       algorithm = c(
+                         "gradient", "gradient_z", "linear", "quadratic"
+                       ),
                        control = blvim_gradient_control(),
                        progress = FALSE) {
+  if (lifecycle::is_present(conv_check)) {
+    lifecycle::deprecate_soft(
+      "0.2.0", "grid_blvim(conv_check)",
+      details = "Convergence is now checked at each iteration."
+    )
+  }
+  algorithm <- match.arg(algorithm)
   params <- expand.grid(alpha = alphas, beta = betas)
   all_models <- vector(mode = "list", length = nrow(params))
   if (progress) { # nocov start
@@ -58,7 +67,6 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
       destination_data,
       epsilon = epsilon,
       iter_max = iter_max,
-      conv_check = conv_check,
       precision = precision,
       algorithm = algorithm,
       control = control

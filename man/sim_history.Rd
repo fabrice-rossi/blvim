@@ -31,8 +31,8 @@ not the result of an iterative calculation. The function applies also to a
 collection of spatial interaction models as represented by a \code{sim_list}.
 }
 \details{
-Currently, only the gradient algorithms of \code{\link[=blvim]{blvim()}} can record their
-iteration history, when asked to do so with the \code{history} parameter of
+Currently, only the algorithms of \code{\link[=blvim]{blvim()}} can record their iteration
+history, when asked to do so with the \code{history} parameter of
 \code{\link[=blvim_gradient_control]{blvim_gradient_control()}}. For all other spatial interaction models, the
 function returns \code{NULL}.
 
@@ -42,13 +42,18 @@ initial point (iteration 0) and the final one, and the following columns:
 \item \code{iteration}: iteration number;
 \item \code{gap}: duality gap at the current point;
 \item \code{potential}: potential at the current point (see \code{\link[=sim_potential]{sim_potential()}});
-\item \code{step}: accepted step in the line search (0 for the final point);
+\item \code{step}: accepted step in the line search, or \code{epsilon} for the \code{"linear"}
+and \code{"quadratic"} algorithms of \code{\link[=blvim]{blvim()}} (0 for the final point);
 \item \code{step_norm}: Euclidean norm of the accepted step in the rescaled
 attractivenesses (0 for the final point);
-\item \code{line_search_reductions}: number of step reductions in the line search;
+\item \code{line_search_reductions}: number of step reductions in the line search
+(0 for the \code{"linear"} and \code{"quadratic"} algorithms);
 \item \code{n_active}: number of active destinations (with a positive rescaled
 attractiveness) at the current point, which changes when the algorithm
-moves from one face of the simplex to another;
+moves from one face of the simplex to another. As the \code{"linear"} and
+\code{"quadratic"} algorithms of \code{\link[=blvim]{blvim()}} never cancel an attractiveness
+exactly, a destination is considered active for them when its rescaled
+attractiveness is larger than \eqn{10^{-5}};
 \item \code{min_U}: smallest rescaled attractiveness at the current point.
 }
 
@@ -66,7 +71,6 @@ attractiveness <- log(french_cities$area[1:10])
 model <- static_blvim(distances, production, 1.5, 1 / 100, attractiveness)
 sim_history(model) ## must be NULL
 model <- blvim(distances, production, 1.5, 1 / 100, attractiveness,
-  algorithm = "gradient",
   control = blvim_gradient_control(history = TRUE)
 )
 sim_diagnostic(model)

@@ -7,7 +7,6 @@ test_that("sim_list handles positions correctly", {
     alphas,
     betas,
     config$Z,
-    epsilon = 0.1,
     iter_max = 5000,
     precision = .Machine$double.eps^0.5
   )
@@ -47,7 +46,6 @@ test_that("sim_list detects erros", {
     alphas,
     betas,
     config$Z,
-    epsilon = 0.1,
     iter_max = 5000,
     precision = .Machine$double.eps^0.5
   )
@@ -68,7 +66,6 @@ test_that("sim_list handles positions correctly, non bipartite case", {
     betas,
     config$Z,
     bipartite = FALSE,
-    epsilon = 0.1,
     iter_max = 5000,
     precision = .Machine$double.eps^0.5
   )

@@ -17,12 +17,12 @@ test_that("sim_history returns blvim_history objects", {
   config <- create_locations(15, 15, seed = 23)
   control <- blvim_gradient_control(history = TRUE)
   model <- blvim(config$costs, config$X, 1.5, 10, config$Z,
-    algorithm = "gradient", control = control
+    control = control
   )
   expect_s3_class(sim_history(model), "blvim_history")
   expect_s3_class(sim_history(model), "data.frame")
   grid <- grid_blvim(config$costs, config$X, c(1.2, 1.5), 10, config$Z,
-    algorithm = "gradient", control = control
+    control = control
   )
   expect_s3_class(sim_history(grid), "blvim_history")
   expect_s3_class(summary(sim_history(model)), "summary_blvim_history")

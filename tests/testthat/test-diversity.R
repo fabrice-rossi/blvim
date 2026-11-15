@@ -15,7 +15,7 @@ test_that("diversity computes what is expected", {
   D <- destination_flow(model)
   D <- D / sum(D)
   ## Shannon
-  expect_equal(-sum(D * log(D)), log(diversity(model)))
+  expect_equal(-sum(D[D > 0] * log(D[D > 0])), log(diversity(model)))
   ## Some Rényi
   orders <- c(0.5, 1.5, 3)
   for (gamma in orders) {
@@ -25,7 +25,7 @@ test_that("diversity computes what is expected", {
   }
   ## special Rényi
   ## Shannon
-  expect_equal(-sum(D * log(D)), log(diversity(model, "renyi", order = 1)))
+  expect_equal(-sum(D[D > 0] * log(D[D > 0])), log(diversity(model, "renyi", order = 1)))
   ## min
   expect_equal(-log(max(D)), log(diversity(model, "renyi", order = Inf)))
   ## max
@@ -51,7 +51,7 @@ test_that("diversity computes what is expected for attractivenesses", {
   D <- attractiveness(model)
   D <- D / sum(D)
   ## Shannon
-  expect_equal(-sum(D * log(D)), log(diversity(model, activity = "attractiveness")))
+  expect_equal(-sum(D[D > 0] * log(D[D > 0])), log(diversity(model, activity = "attractiveness")))
   ## Some Rényi
   orders <- c(0.5, 1.5, 3)
   for (gamma in orders) {
@@ -62,7 +62,7 @@ test_that("diversity computes what is expected for attractivenesses", {
   }
   ## special Rényi
   ## Shannon
-  expect_equal(-sum(D * log(D)), log(diversity(model, "renyi",
+  expect_equal(-sum(D[D > 0] * log(D[D > 0])), log(diversity(model, "renyi",
     order = 1,
     activity = "attractiveness"
   )))

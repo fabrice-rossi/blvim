@@ -80,29 +80,29 @@ sim_history.sim_blvim <- function(sim, ...) {
 #' @export
 sim_diagnostic_cli_rep.sim_blvim_diagnostic <- function(sim_d, ...) {
   cli::cli_text("BLV model obtained with the {.str {sim_d$algorithm}} algorithm.")
-  if (sim_d$algorithm %in% c("linear", "quadratic")) {
-    if (sim_d$converged) {
-      cli::cli_text("{cli::symbol$info} The algorithm converged after
-{.val {sim_d$iteration}} iterations.")
-    } else {
-      cli::cli_text("{cli::symbol$warning} The algorithm did not converged after
-{.val {sim_d$iteration-1}} iterations.")
-    }
-  } else {
-    if (sim_d$cd$status == "converged") {
-      cli::cli_text("{cli::symbol$info} The algorithm converged after
+  if (identical(sim_d$cd$status, "converged")) {
+    cli::cli_text("{cli::symbol$info} The algorithm converged after
 {.val {sim_d$iteration}} iterations:")
-    } else {
-      cli::cli_text("{cli::symbol$warning} The algorithm stopped after
+  } else {
+    cli::cli_text("{cli::symbol$warning} The algorithm stopped after
 {.val {sim_d$iteration-1}} iterations:")
-    }
-    cli::cli_ul()
+  }
+  cli::cli_ul()
+  if (sim_d$algorithm %in% c("linear", "quadratic")) {
+    cli::cli_li("Number of flow evaluations: {.val {sim_d$cd$eval}}.")
+  } else {
     cli::cli_li("Number of potential evaluations: {.val {sim_d$cd$eval}}.")
-    cli::cli_li("Duality gap: {.val {signif(sim_d$cd$duality_gap,7)}}.")
-    cli::cli_li("Return status: {.str {sim_d$cd$status}}.")
-    if (!is.null(sim_d$cd$history)) {
-      cli::cli_li("Iteration history ({.val {nrow(sim_d$cd$history)}} rows)
+  }
+  cli::cli_li("Duality gap: {.val {signif(sim_d$cd$duality_gap,7)}}.")
+  if (!is.null(sim_d$cd$budget)) {
+    cli::cli_li("Relative budget residual: {.val {signif(sim_d$cd$budget,7)}}.")
+  }
+  if (!is.null(sim_d$cd$rate) && !is.na(sim_d$cd$rate)) {
+    cli::cli_li("Estimated convergence rate: {.val {signif(sim_d$cd$rate,7)}}.")
+  }
+  cli::cli_li("Return status: {.str {sim_d$cd$status}}.")
+  if (!is.null(sim_d$cd$history)) {
+    cli::cli_li("Iteration history ({.val {nrow(sim_d$cd$history)}} rows)
 available via {.fn sim_history}.")
-    }
   }
 }

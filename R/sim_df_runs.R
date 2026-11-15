@@ -20,8 +20,7 @@
 #'   * `n_active`: number of active destinations of the final configuration;
 #'   * `selected`: whether the run is the one returned by [blvim()];
 #'   * `status`, `gap`, `evaluations`: stopping status, final duality gap and
-#'     number of evaluations reported by a gradient algorithm (`NA` for the
-#'     `"linear"` and `"quadratic"` algorithms).
+#'     number of evaluations reported by the algorithm (see [sim_logs()]).
 #'
 #'   The `potential`, `iterations` and `converged` values of [sim_logs()] are
 #'   given by the standard columns of the `sim_df`.
@@ -43,7 +42,7 @@
 #' set.seed(1)
 #' model <- blvim(distances, production, 1.5, 1 / 50,
 #'   blvim_initialise(n = 10),
-#'   algorithm = "gradient", bipartite = FALSE, keep_runs = TRUE
+#'   bipartite = FALSE, keep_runs = TRUE
 #' )
 #' sim_df_runs(model)
 #' sim_df_runs(model, unique = TRUE)

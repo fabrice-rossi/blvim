@@ -16,9 +16,9 @@ grid_blvim(
   destination_data = NULL,
   epsilon = 0.01,
   iter_max = 50000,
-  conv_check = 100,
+  conv_check = lifecycle::deprecated(),
   precision = 1e-06,
-  algorithm = c("linear", "quadratic", "gradient", "gradient_unit"),
+  algorithm = c("gradient", "gradient_z", "linear", "quadratic"),
   control = blvim_gradient_control(),
   progress = FALSE
 )
@@ -61,22 +61,19 @@ gradient algorithms.}
 \item{iter_max}{A positive integer giving the maximum number of iterations
 for each run.}
 
-\item{conv_check}{A positive integer giving the number of iterations between
-convergence checks for the \code{"linear"} and \code{"quadratic"} algorithms. It is
-not used by the gradient algorithms.}
+\item{conv_check}{Deprecated. Convergence is now checked at each iteration
+and this argument is ignored.}
 
-\item{precision}{A positive numeric scalar giving the convergence tolerance.
-It is used in the attractiveness-based convergence test for \code{"linear"} and
-\code{"quadratic"}, and in the duality-gap stopping criterion for \code{"gradient"}
-and \code{"gradient_unit"}.}
+\item{precision}{A positive numeric scalar giving the convergence
+tolerance, used by all the algorithms; see the Convergence section.}
 
 \item{algorithm}{A character string selecting the equilibrium algorithm. It
-must be one of \code{"linear"}, \code{"quadratic"}, \code{"gradient"}, or
-\code{"gradient_unit"}. Partial matching is supported.}
-
-\item{control}{A list of parameters for the gradient algorithms, normally
-produced by \code{\link[=blvim_gradient_control]{blvim_gradient_control()}}. It is not used by \code{"linear"} or
+must be one of \code{"gradient"} (default), \code{"gradient_z"}, \code{"linear"}, or
 \code{"quadratic"}.}
+
+\item{control}{A list of parameters for the algorithms, normally produced
+by \code{\link[=blvim_gradient_control]{blvim_gradient_control()}}. Only its \code{history} parameter is used by
+\code{"linear"} and \code{"quadratic"}.}
 
 \item{progress}{if \code{TRUE}, a progress bar is shown during the calculation
 (defaults to \code{FALSE})}

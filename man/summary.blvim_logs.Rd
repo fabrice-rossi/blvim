@@ -23,8 +23,7 @@ following elements:
 \itemize{
 \item \code{n_runs}: number of runs;
 \item \code{n_converged}: number of runs that converged;
-\item \code{status}: number of runs for each status reported by the gradient
-algorithms (\code{NULL} for the other algorithms);
+\item \code{status}: number of runs for each status reported by the algorithm;
 \item \code{iterations}, \code{evaluations}: minimum, median and maximum number of
 iterations and of evaluations of the runs (\code{evaluations} is \code{NULL} for
 algorithms that do not report it);
@@ -56,7 +55,7 @@ production <- rep(1, 15)
 set.seed(1)
 starts <- blvim_initialise(n = 20)
 model <- blvim(distances, production, 1.5, 1 / 50, starts,
-  algorithm = "gradient", bipartite = FALSE
+  bipartite = FALSE
 )
 summary(sim_logs(model))
 }

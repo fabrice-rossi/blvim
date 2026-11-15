@@ -8,7 +8,6 @@ test_that("grid_autoplot works as expected", {
     betas,
     config$Z,
     bipartite = FALSE,
-    epsilon = 0.1,
     iter_max = 5000,
     precision = .Machine$double.eps^0.5,
   )
@@ -141,7 +140,6 @@ test_that("grid_autoplot works as expected in the bipartite case", {
     alphas,
     betas,
     config$Z,
-    epsilon = 0.1,
     iter_max = 5000,
     precision = .Machine$double.eps^0.5,
   )
@@ -261,7 +259,6 @@ test_that("grid_autoplot works as expected in borderline cases", {
     betas,
     config$Z,
     bipartite = FALSE,
-    epsilon = 0.1,
     iter_max = 5000,
     precision = .Machine$double.eps^0.5,
   )
@@ -292,7 +289,6 @@ test_that("grid_autoplot detects errors", {
     betas,
     config$Z,
     bipartite = FALSE,
-    epsilon = 0.1,
     iter_max = 5000,
     precision = .Machine$double.eps^0.5,
   )
@@ -309,7 +305,6 @@ test_that("grid_autoplot warns about unused parameters", {
     betas,
     config$Z,
     bipartite = FALSE,
-    epsilon = 0.1,
     iter_max = 5000,
     precision = .Machine$double.eps^0.5,
   )

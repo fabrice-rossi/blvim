@@ -7,7 +7,6 @@ test_that("sim_df are supported by dplyr select, slice and pull", {
     alphas,
     betas,
     config$Z,
-    epsilon = 0.1,
     iter_max = 5000,
     precision = .Machine$double.eps^0.5
   )
@@ -56,7 +55,6 @@ test_that("sim_df are supported by dplyr joins", {
     alphas,
     betas,
     config$Z,
-    epsilon = 0.1,
     iter_max = 5000,
     precision = .Machine$double.eps^0.5
   )
@@ -84,7 +82,6 @@ test_that("sim_df are supported by dplyr mutate, distinct and group_by", {
     alphas,
     betas,
     config$Z,
-    epsilon = 0.1,
     iter_max = 5000,
     precision = .Machine$double.eps^0.5
   )
@@ -123,7 +120,6 @@ test_that("sim_df data frame modified by tidyverse functions still behave as exp
     alphas,
     betas,
     config$Z,
-    epsilon = 0.1,
     iter_max = 5000,
     precision = .Machine$double.eps^0.5
   )

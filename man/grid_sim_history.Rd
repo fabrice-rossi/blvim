@@ -38,7 +38,6 @@ all_flows <- grid_blvim(
   distances, production, c(1.1, 1.25, 1.5),
   c(1, 2, 3, 4) / 500, attractiveness,
   bipartite = FALSE,
-  algorithm = "gradient",
   control = blvim_gradient_control(history = TRUE)
 )
 histories <- grid_sim_history(all_flows)

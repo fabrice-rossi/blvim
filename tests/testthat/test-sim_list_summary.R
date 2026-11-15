@@ -8,7 +8,6 @@ test_that("summary calculation bipartite", {
     betas,
     config$Z,
     iter_max = 5000,
-    epsilon = 0.1,
     precision = .Machine$double.eps^0.5
   )
   model_summary <- summary(models)
@@ -33,7 +32,6 @@ test_that("summary calculation non bipartite", {
     config$Z,
     bipartite = FALSE,
     iter_max = 5000,
-    epsilon = 0.1,
     precision = .Machine$double.eps^0.5
   )
   model_summary <- summary(models)

@@ -7,7 +7,6 @@ test_that("sim_list are supported by basic vctrs functions", {
     alphas,
     betas,
     config$Z,
-    epsilon = 0.1,
     iter_max = 5000,
     precision = .Machine$double.eps^0.5
   )

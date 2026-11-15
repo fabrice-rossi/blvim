@@ -16,9 +16,9 @@ blvim(
   destination_data = NULL,
   epsilon = 0.01,
   iter_max = 50000,
-  conv_check = 100,
+  conv_check = lifecycle::deprecated(),
   precision = 1e-06,
-  algorithm = c("linear", "quadratic", "gradient", "gradient_unit"),
+  algorithm = c("gradient", "gradient_z", "linear", "quadratic"),
   control = blvim_gradient_control(),
   keep_runs = FALSE
 )
@@ -61,22 +61,19 @@ gradient algorithms.}
 \item{iter_max}{A positive integer giving the maximum number of iterations
 for each run.}
 
-\item{conv_check}{A positive integer giving the number of iterations between
-convergence checks for the \code{"linear"} and \code{"quadratic"} algorithms. It is
-not used by the gradient algorithms.}
+\item{conv_check}{Deprecated. Convergence is now checked at each iteration
+and this argument is ignored.}
 
-\item{precision}{A positive numeric scalar giving the convergence tolerance.
-It is used in the attractiveness-based convergence test for \code{"linear"} and
-\code{"quadratic"}, and in the duality-gap stopping criterion for \code{"gradient"}
-and \code{"gradient_unit"}.}
+\item{precision}{A positive numeric scalar giving the convergence
+tolerance, used by all the algorithms; see the Convergence section.}
 
 \item{algorithm}{A character string selecting the equilibrium algorithm. It
-must be one of \code{"linear"}, \code{"quadratic"}, \code{"gradient"}, or
-\code{"gradient_unit"}. Partial matching is supported.}
-
-\item{control}{A list of parameters for the gradient algorithms, normally
-produced by \code{\link[=blvim_gradient_control]{blvim_gradient_control()}}. It is not used by \code{"linear"} or
+must be one of \code{"gradient"} (default), \code{"gradient_z"}, \code{"linear"}, or
 \code{"quadratic"}.}
+
+\item{control}{A list of parameters for the algorithms, normally produced
+by \code{\link[=blvim_gradient_control]{blvim_gradient_control()}}. Only its \code{history} parameter is used by
+\code{"linear"} and \code{"quadratic"}.}
 
 \item{keep_runs}{A logical scalar controlling whether complete fitted models
 are retained when multiple starting points are used. If \code{FALSE}, only the
@@ -96,10 +93,11 @@ run with the largest final potential. Run summaries are available through
 \item \code{run}: index of the starting point;
 \item \code{potential}: final potential;
 \item \code{iterations}: number of reported iterations;
-\item \code{converged}: whether the run stopped before \code{iter_max};
-\item \code{status}: stopping status for a gradient algorithm;
-\item \code{gap}: final duality gap for a gradient algorithm;
-\item \code{evaluations}: number of evaluations for a gradient algorithm;
+\item \code{converged}: whether the run converged (see the Convergence section);
+\item \code{status}: stopping status of the algorithm;
+\item \code{gap}: final duality gap;
+\item \code{evaluations}: number of evaluations of the potential (gradient
+algorithms) or of the flows (\code{"linear"} and \code{"quadratic"});
 \item \code{n_active}: number of active destinations of the final configuration;
 \item \code{configuration}: identifier of the final configuration, shared by the
 runs that reach the same configuration and numbered by decreasing
@@ -108,13 +106,11 @@ final configurations);
 \item \code{selected}: whether the run is the returned one.
 }
 
-The \code{status}, \code{gap} and \code{evaluations} columns are \code{NA} for \code{"linear"} and
-\code{"quadratic"}. If
-\code{keep_runs = TRUE}, the complete fitted models are additionally available
-through \code{\link[=sim_runs]{sim_runs()}}, in the same order as the starting points.
+If \code{keep_runs = TRUE}, the complete fitted models are additionally
+available through \code{\link[=sim_runs]{sim_runs()}}, in the same order as the starting points.
 
 When the \code{history} parameter of \code{\link[=blvim_gradient_control]{blvim_gradient_control()}} is \code{TRUE}, the
-iteration history of the gradient algorithms is available through
+iteration history of the algorithm is available through
 \code{\link[=sim_history]{sim_history()}} for the returned model and, if \code{keep_runs = TRUE}, for
 each model returned by \code{\link[=sim_runs]{sim_runs()}}. It is not kept for the other runs.
 }
@@ -133,7 +129,8 @@ computed using the production-constrained entropy-maximising model
 implemented by \code{\link[=static_blvim]{static_blvim()}}.
 }
 \details{
-Several iterative algorithms are available. The model can be run from a
+Several iterative algorithms are available, the default being the projected
+gradient ascent of the potential (\code{"gradient"}). The model can be run from a
 single initial attractiveness vector or from several starting points. In
 the latter case, the solution with the largest final potential is returned
 (see \code{\link[=sim_potential]{sim_potential()}}).
@@ -179,9 +176,51 @@ with \code{\link[=sim_logs]{sim_logs()}}. If \code{keep_runs = TRUE}, the comple
 retained and can be obtained with \code{\link[=sim_runs]{sim_runs()}}.
 }
 
+\subsection{Gradient algorithms}{
+
+Computing an equilibrium is equivalent to finding a local maximum of the
+potential function; see \code{\link[=sim_potential]{sim_potential()}}. The gradient algorithms optimise
+this potential directly using projected gradient ascent. The default
+algorithm is \code{"gradient"}.
+
+Both algorithms work with rescaled variables
+\eqn{U_j = \kappa_j Z_j / \sum_{i=1}^{n} X_i} satisfying
+
+\deqn{
+  \sum_{j=1}^{p} U_j = 1,
+}
+
+and differ only by the geometry used for the gradient steps. The
+\code{"gradient"} algorithm uses the Euclidean geometry of the \eqn{U_j}.
+The \code{"gradient_z"} algorithm uses the Euclidean geometry of the
+attractivenesses \eqn{Z_j}, which amounts to preconditioning the gradient in
+\eqn{U_j} by \eqn{\kappa_j^2}. The preconditioner is rescaled to a unit mean
+so that \code{rho_init} (see \code{\link[=blvim_gradient_control]{blvim_gradient_control()}}) has a similar meaning for
+both algorithms. When all the \eqn{\kappa_j} are equal, the two algorithms
+are identical (up to rounding errors). Otherwise, as the potential is not
+concave in general, they can converge to different local maxima from the
+same starting point. They can also converge to solutions different from
+those obtained with the \code{"linear"} and \code{"quadratic"} algorithms.
+
+An arbitrary diagonal preconditioner can be specified with the
+\code{preconditioner} parameter of \code{\link[=blvim_gradient_control]{blvim_gradient_control()}}. It multiplies the
+gradient with respect to the variables of the algorithm, \eqn{U_j} for
+\code{"gradient"} and \eqn{Z_j} for \code{"gradient_z"}. For instance,
+\code{"gradient"} with a preconditioner equal to \eqn{\kappa_j^2} is
+equivalent to \code{"gradient_z"} without preconditioner.
+
+Both gradient algorithms use projected ascent with a backtracking line
+search and an Armijo sufficient-increase condition. They stop at convergence
+(see below), after \code{iter_max} iterations, when the steps become negligible
+(status \code{"stalled"}) or when the line search fails. The \code{epsilon} argument
+is not used. Line-search and other internal parameters can be modified
+through \code{control}; see \code{\link[=blvim_gradient_control]{blvim_gradient_control()}}.
+}
+
 \subsection{Boltzmann-Lotka-Volterra algorithms}{
 
-At each iteration of a Boltzmann-Lotka-Volterra (BLV) algorithm, flows are
+The \code{"linear"} and \code{"quadratic"} algorithms are the historical
+Boltzmann-Lotka-Volterra (BLV) dynamics. At each iteration, flows are
 computed with \code{\link[=static_blvim]{static_blvim()}}. The total flow received by destination
 \eqn{j} is
 
@@ -190,7 +229,7 @@ computed with \code{\link[=static_blvim]{static_blvim()}}. The total flow receiv
 }
 
 Attractivenesses are then updated to bring \eqn{\kappa_j Z_j} closer to
-\eqn{D_j}. Two BLV algorithms are available:
+\eqn{D_j}:
 \enumerate{
 \item \code{"linear"} uses the original update rule proposed by Harris and Wilson
 (1978):
@@ -220,60 +259,51 @@ Attractivenesses are then updated to bring \eqn{\kappa_j Z_j} closer to
 }
 
 For both algorithms, \eqn{\epsilon} is specified by \code{epsilon} and should
-generally be smaller than one. Convergence is checked every \code{conv_check}
-iterations and is attained when
+generally be smaller than one. These updates are gradient steps on the
+potential with a fixed step and no line search. They converge linearly at
+best, and slowly when a destination vanishes (especially with the quadratic
+rule) or when the parameters are close to a bifurcation. They are kept for
+historical reasons: the gradient algorithms are faster and more reliable.
+
+The convergence rate of the BLV algorithms is estimated from the evolution
+of the convergence criterion over windows of 100 iterations. When it shows
+that the precision cannot be reached within the remaining iterations, the
+algorithm stops early with the status \code{"slow convergence"}. The estimated
+rate is reported by \code{\link[=sim_diagnostic]{sim_diagnostic()}}: a value close to one denotes a slow
+convergence.
+}
+
+\subsection{Convergence}{
+
+All the algorithms use the same convergence criterion, the duality gap of
+the maximisation of the potential, evaluated at the rescaled
+attractivenesses \eqn{U_j = \kappa_j Z_j / \sum_k \kappa_k Z_k}:
 
 \deqn{
-  \lVert Z^{t+1} - Z^t \rVert
-  <
-  \delta
-  \left(
-    \lVert Z^{t+1} \rVert + \delta
-  \right),
+  \gamma = \max_j g_j - \sum_{j=1}^{p} g_j U_j,
+  \qquad
+  g_j = \frac{D_j}{U_j}.
 }
 
-where \eqn{\delta} is specified by \code{precision}. Iteration stops at
-convergence or after \code{iter_max} iterations.
-}
-
-\subsection{Gradient algorithms}{
-
-Computing an equilibrium is equivalent to maximising the potential
-function; see \code{\link[=sim_potential]{sim_potential()}}. The gradient algorithms optimise this
-potential directly using projected gradient ascent.
-
-Both algorithms work with rescaled variables
-\eqn{U_j = \kappa_j Z_j / \sum_{i=1}^{n} X_i} satisfying
+As \eqn{\sum_j g_j U_j = \sum_i X_i}, \eqn{\gamma / \sum_i X_i} is the
+largest relative excess \eqn{D_j / (\kappa_j Z_j) - 1} of the flow received
+by a destination over its attractiveness, up to a normalisation of the
+attractivenesses. It vanishes exactly at the equilibria, including those
+with vanishing destinations. An algorithm has converged when
 
 \deqn{
-  \sum_{j=1}^{p} U_j = 1,
+  \gamma \leq \delta\,(1 + s),
+  \qquad
+  s = \max\left(1, \sum_i X_i, \max_j |g_j|\right),
 }
 
-and differ only by the geometry used for the gradient steps. The
-\code{"gradient_unit"} algorithm uses the Euclidean geometry of the \eqn{U_j}.
-The \code{"gradient"} algorithm uses the Euclidean geometry of the
-attractivenesses \eqn{Z_j}, which amounts to preconditioning the gradient in
-\eqn{U_j} by \eqn{\kappa_j^2}. The preconditioner is rescaled to a unit mean
-so that \code{rho_init} (see \code{\link[=blvim_gradient_control]{blvim_gradient_control()}}) has a similar meaning for
-both algorithms. When all the \eqn{\kappa_j} are equal, the two algorithms
-are identical (up to rounding errors). Otherwise, as the potential is not
-concave in general, they can converge to different local maxima from the
-same starting point. They can also converge to solutions different from
-those obtained with the \code{"linear"} and \code{"quadratic"} algorithms.
-
-An arbitrary diagonal preconditioner can be specified with the
-\code{preconditioner} parameter of \code{\link[=blvim_gradient_control]{blvim_gradient_control()}}. It multiplies the
-gradient with respect to the variables of the algorithm, \eqn{Z_j} for
-\code{"gradient"} and \eqn{U_j} for \code{"gradient_unit"}. For instance,
-\code{"gradient_unit"} with a preconditioner equal to \eqn{\kappa_j^2} is
-equivalent to \code{"gradient"} without preconditioner.
-
-Both gradient algorithms use projected ascent with a backtracking line
-search and an Armijo sufficient-increase condition. Convergence is assessed
-using a duality gap with tolerance \code{precision}, and the number of iterations
-is limited by \code{iter_max}. The \code{epsilon} and \code{conv_check} arguments are not
-used. Line-search and other internal parameters can be modified through
-\code{control}; see \code{\link[=blvim_gradient_control]{blvim_gradient_control()}}.
+where \eqn{\delta} is specified by \code{precision}. As the iterates of the
+\code{"quadratic"} algorithm do not satisfy the budget constraint
+\eqn{\sum_j \kappa_j Z_j = \sum_i X_i}, this algorithm also requires the
+relative budget residual to be smaller than \eqn{\delta}. See
+\code{vignette("potential")} for details. The stopping status, the final gap and
+the number of evaluations are reported by \code{\link[=sim_diagnostic]{sim_diagnostic()}} and, for
+multiple runs, by \code{\link[=sim_logs]{sim_logs()}}.
 }
 }
 \section{Location data}{
@@ -321,12 +351,24 @@ attractiveness <- log(french_cities$area[1:10])
 # Rescale attractivenesses to total production
 attractiveness <- attractiveness / sum(attractiveness) * sum(production)
 
+# Gradient ascent on the potential (default algorithm)
+gradient_flows <- blvim(
+  distances, production, 1.5, 1 / 250, attractiveness
+)
+gradient_flows
+
+# Gradient ascent using the geometry of the attractivenesses
+z_gradient_flows <- blvim(
+  distances, production, 1.5, 1 / 250, attractiveness,
+  algorithm = "gradient_z"
+)
+
 # Original Harris-Wilson update rule
 linear_flows <- blvim(
   distances, production, 1.5, 1 / 250, attractiveness,
   algorithm = "linear"
 )
-linear_flows
+sim_diagnostic(linear_flows)
 
 # Wilson's quadratic update rule
 quadratic_flows <- blvim(
@@ -334,22 +376,9 @@ quadratic_flows <- blvim(
   algorithm = "quadratic"
 )
 
-# Gradient ascent on the potential
-gradient_flows <- blvim(
-  distances, production, 1.5, 1 / 250, attractiveness,
-  algorithm = "gradient"
-)
-
-# Gradient ascent using unit-simplex variables
-unit_gradient_flows <- blvim(
-  distances, production, 1.5, 1 / 250, attractiveness,
-  algorithm = "gradient_unit"
-)
-
 # Automatic single-point initialisation
 automatic_flows <- blvim(
-  distances, production, 1.5, 1 / 250,
-  algorithm = "gradient"
+  distances, production, 1.5, 1 / 250
 )
 
 # Multiple explicitly supplied starting points
@@ -360,15 +389,13 @@ starts <- rbind(
 multistart_flows <- blvim(
   distances, production, 1.5, 1 / 250,
   Z = starts,
-  algorithm = "gradient",
   keep_runs = TRUE
 )
 
 # Generate starting points when the model context is known
 generated_flows <- blvim(
   distances, production, 1.5, 1 / 250,
-  Z = blvim_initialise(n = 20, face_fraction = 0.5),
-  algorithm = "gradient"
+  Z = blvim_initialise(n = 20, face_fraction = 0.5)
 )
 
 }

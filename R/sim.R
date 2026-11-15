@@ -414,9 +414,7 @@ sim_converged.sim <- function(sim, ...) {
 #' attractiveness <- log(french_cities$area[1:10])
 #' model <- static_blvim(distances, production, 1.5, 1 / 250, attractiveness)
 #' sim_diagnostic(model)
-#' dyn_model <- blvim(distances, production, 1.5, 1 / 250, attractiveness,
-#'   algorithm = "gradient"
-#' )
+#' dyn_model <- blvim(distances, production, 1.5, 1 / 250, attractiveness)
 #' sim_diagnostic(dyn_model)
 sim_diagnostic <- function(sim, ...) {
   UseMethod("sim_diagnostic")
@@ -438,8 +436,8 @@ sim_diagnostic.sim <- function(sim, ...) {
 #' not the result of an iterative calculation. The function applies also to a
 #' collection of spatial interaction models as represented by a `sim_list`.
 #'
-#' Currently, only the gradient algorithms of [blvim()] can record their
-#' iteration history, when asked to do so with the `history` parameter of
+#' Currently, only the algorithms of [blvim()] can record their iteration
+#' history, when asked to do so with the `history` parameter of
 #' [blvim_gradient_control()]. For all other spatial interaction models, the
 #' function returns `NULL`.
 #'
@@ -449,13 +447,18 @@ sim_diagnostic.sim <- function(sim, ...) {
 #' * `iteration`: iteration number;
 #' * `gap`: duality gap at the current point;
 #' * `potential`: potential at the current point (see [sim_potential()]);
-#' * `step`: accepted step in the line search (0 for the final point);
+#' * `step`: accepted step in the line search, or `epsilon` for the `"linear"`
+#'   and `"quadratic"` algorithms of [blvim()] (0 for the final point);
 #' * `step_norm`: Euclidean norm of the accepted step in the rescaled
 #'   attractivenesses (0 for the final point);
-#' * `line_search_reductions`: number of step reductions in the line search;
+#' * `line_search_reductions`: number of step reductions in the line search
+#'   (0 for the `"linear"` and `"quadratic"` algorithms);
 #' * `n_active`: number of active destinations (with a positive rescaled
 #'   attractiveness) at the current point, which changes when the algorithm
-#'   moves from one face of the simplex to another;
+#'   moves from one face of the simplex to another. As the `"linear"` and
+#'   `"quadratic"` algorithms of [blvim()] never cancel an attractiveness
+#'   exactly, a destination is considered active for them when its rescaled
+#'   attractiveness is larger than \eqn{10^{-5}};
 #' * `min_U`: smallest rescaled attractiveness at the current point.
 #'
 #' When multiple starting points are used in [blvim()], the history is
@@ -486,7 +489,6 @@ sim_diagnostic.sim <- function(sim, ...) {
 #' model <- static_blvim(distances, production, 1.5, 1 / 100, attractiveness)
 #' sim_history(model) ## must be NULL
 #' model <- blvim(distances, production, 1.5, 1 / 100, attractiveness,
-#'   algorithm = "gradient",
 #'   control = blvim_gradient_control(history = TRUE)
 #' )
 #' sim_diagnostic(model)

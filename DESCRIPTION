@@ -25,6 +25,7 @@ LinkingTo:
 Imports: 
     cli,
     collapse,
+    lifecycle,
     Rcpp,
     rlang,
     stats

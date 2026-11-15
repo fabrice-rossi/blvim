@@ -85,8 +85,8 @@ check_blvim_logs <- function(object) {
   }
 }
 
-## Status of each run: the status of the gradient algorithms when available,
-## the convergence otherwise
+## Status of each run: the status reported by the algorithm when available
+## (logs created before version 0.2 may lack it), the convergence otherwise
 run_status <- function(logs) {
   status <- ifelse(logs$converged, "converged", "not converged")
   with_status <- !is.na(logs$status)
@@ -123,8 +123,7 @@ range_summary <- function(x) {
 #'
 #'   - `n_runs`: number of runs;
 #'   - `n_converged`: number of runs that converged;
-#'   - `status`: number of runs for each status reported by the gradient
-#'     algorithms (`NULL` for the other algorithms);
+#'   - `status`: number of runs for each status reported by the algorithm;
 #'   - `iterations`, `evaluations`: minimum, median and maximum number of
 #'     iterations and of evaluations of the runs (`evaluations` is `NULL` for
 #'     algorithms that do not report it);
@@ -144,7 +143,7 @@ range_summary <- function(x) {
 #' set.seed(1)
 #' starts <- blvim_initialise(n = 20)
 #' model <- blvim(distances, production, 1.5, 1 / 50, starts,
-#'   algorithm = "gradient", bipartite = FALSE
+#'   bipartite = FALSE
 #' )
 #' summary(sim_logs(model))
 summary.blvim_logs <- function(object, ...) {
@@ -278,8 +277,8 @@ print.summary_blvim_logs <- function(x, ...) {
 #' that reach it.
 #'
 #' With `type = "scatter"`, the final potential of each run is shown as a
-#' function of its number of evaluations (for the gradient algorithms) or
-#' iterations (for the other algorithms).
+#' function of its number of evaluations (of the potential for the gradient
+#' algorithms, of the flows for `"linear"` and `"quadratic"`).
 #'
 #' In both cases, the colour gives the status of the run (see [sim_logs()]).
 #'
@@ -296,7 +295,7 @@ print.summary_blvim_logs <- function(x, ...) {
 #' set.seed(1)
 #' starts <- blvim_initialise(n = 20)
 #' model <- blvim(distances, production, 1.5, 1 / 50, starts,
-#'   algorithm = "gradient", bipartite = FALSE
+#'   bipartite = FALSE
 #' )
 #' ggplot2::autoplot(sim_logs(model))
 #' ggplot2::autoplot(sim_logs(model), "scatter")

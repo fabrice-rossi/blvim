@@ -2,7 +2,7 @@
 % Please edit documentation in R/dynamic.R
 \name{blvim_gradient_control}
 \alias{blvim_gradient_control}
-\title{Control parameters for the blvim gradient algorithms}
+\title{Control parameters for the blvim algorithms}
 \usage{
 blvim_gradient_control(
   rho_init = 0.5,
@@ -16,7 +16,7 @@ blvim_gradient_control(
 \arguments{
 \item{rho_init}{Initial value of the gradient step in the line search. The
 step is applied to the rescaled attractivenesses \eqn{U_j}, which sum to
-one, and has the same meaning for the \code{"gradient"} and \code{"gradient_unit"}
+one, and has the same meaning for the \code{"gradient"} and \code{"gradient_z"}
 algorithms; see \code{\link[=blvim]{blvim()}}.}
 
 \item{shrink}{Shrink factor for the gradient step in the line search.}
@@ -28,8 +28,8 @@ algorithms; see \code{\link[=blvim]{blvim()}}.}
 \item{preconditioner}{\code{NULL} (default) or a vector of strictly positive
 values with one value per destination location. The gradient of the
 potential with respect to the variables of the algorithm (the
-attractivenesses \eqn{Z_j} for \code{"gradient"} and the rescaled
-attractivenesses \eqn{U_j} for \code{"gradient_unit"}) is multiplied
+rescaled attractivenesses \eqn{U_j} for \code{"gradient"} and the
+attractivenesses \eqn{Z_j} for \code{"gradient_z"}) is multiplied
 component-wise by this vector, and trial points are projected onto the
 simplex using the corresponding weighted Euclidean norm. The resulting
 preconditioner is rescaled to a unit mean in the \eqn{U_j} variables, so
@@ -38,8 +38,9 @@ that \code{rho_init} keeps its meaning. Only the relative values of the
 of the problem, but it changes the path followed by the algorithm, and
 therefore possibly the local maximum it converges to.}
 
-\item{history}{A logical scalar. If \code{TRUE}, the gradient algorithms record
-the history of their iterations, which can be retrieved with
+\item{history}{A logical scalar. If \code{TRUE}, all the algorithms (including
+\code{"linear"} and \code{"quadratic"}) record the history of their iterations,
+which can be retrieved with
 \code{\link[=sim_history]{sim_history()}}. When multiple starting points are used in \code{\link[=blvim]{blvim()}}, the
 history is kept only for the retained models (the selected one, or all of
 them when \code{keep_runs = TRUE}).}

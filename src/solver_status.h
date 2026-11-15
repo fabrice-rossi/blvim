@@ -13,7 +13,8 @@ enum class SolverCode {
   singular_jacobian,
   line_search_failed,
   step_too_small,
-  infeasible_step
+  infeasible_step,
+  slow_convergence
 };
 
 inline const char* solver_code_name(SolverCode code) {
@@ -28,6 +29,7 @@ inline const char* solver_code_name(SolverCode code) {
     case SolverCode::line_search_failed: return "line_search_failed";
     case SolverCode::step_too_small: return "step_too_small";
     case SolverCode::infeasible_step: return "infeasible_step";
+    case SolverCode::slow_convergence: return "slow_convergence";
   }
   return "unknown";  // # nocov
 }

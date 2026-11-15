@@ -78,8 +78,7 @@ single <- blvim(
   production,
   1.5,
   1 / 250,
-  attractiveness,
-  algorithm = "gradient"
+  attractiveness
 )
 length(sim_runs(single))
 
@@ -95,7 +94,6 @@ multiple <- blvim(
   1.5,
   1 / 250,
   starts,
-  algorithm = "gradient",
   keep_runs = TRUE
 )
 
@@ -105,7 +103,7 @@ length(runs)
 # One model per distinct final configuration
 set.seed(1)
 many <- blvim(distances, production, 1.5, 1 / 50, blvim_initialise(n = 10),
-  algorithm = "gradient", bipartite = FALSE, keep_runs = TRUE
+  bipartite = FALSE, keep_runs = TRUE
 )
 distinct <- sim_runs(many, unique = TRUE)
 length(distinct)

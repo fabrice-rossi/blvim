@@ -4,6 +4,25 @@
 
 * the `quadratic` parameter of `blvim()` and `grid_blvim()` has been replaced
   by the more flexible `algorithm` parameter.
+* the default algorithm of `blvim()` and `grid_blvim()` is now `"gradient"`, a
+  projected gradient ascent on the potential (see below). It is much faster
+  than the historical Boltzmann–Lotka–Volterra updates, which remain available
+  with `algorithm = "linear"` (the previous default) and
+  `algorithm = "quadratic"`. As the potential has in general several local
+  maxima, the new default can reach a different equilibrium from the same
+  starting point.
+* the convergence of the `"linear"` and `"quadratic"` algorithms is now
+  assessed with the duality gap used by the gradient algorithms, evaluated at
+  each iteration on the normalised attractivenesses (and, for `"quadratic"`,
+  with the relative budget residual). The previous test, based on the norm of
+  the update, depended on the scale of the attractivenesses and on `epsilon`,
+  and could be fooled by slow phases of the iterations. `precision` now has
+  the same meaning for all algorithms. The returned flows and
+  attractivenesses now correspond to the same iterate. The iterations stop
+  early, with the status `"slow convergence"`, when the estimated convergence
+  rate shows that the precision cannot be reached within `iter_max`
+  iterations. The `conv_check` argument of `blvim()` and `grid_blvim()` is
+  deprecated and ignored.
 
 ## New features
 
@@ -29,10 +48,13 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
 * `blvim()` and `grid_blvim()` now support two new algorithms to find an 
   equilibrium. Both are instances of projected gradient ascent on the
   potential and differ only in the geometry used for the gradient steps:
-  `"gradient"` uses the geometry of the attractivenesses while
-  `"gradient_unit"` uses that of rescaled attractivenesses that sum to one.
+  `"gradient"` (the new default) uses the geometry of rescaled
+  attractivenesses that sum to one, while `"gradient_z"` uses that of the
+  attractivenesses.
 * `sim_diagnostic()` gives details about the behaviour of the iterative
-  algorithms for `blvim()` while `blvim_gradient_control()` can be used to set 
+  algorithms for `blvim()` (stopping status, final duality gap, number of
+  evaluations and, for `"linear"` and `"quadratic"`, estimated convergence
+  rate) while `blvim_gradient_control()` can be used to set 
   the parameters of the line search used in the projected gradient ascent
   methods.
 * `blvim_gradient_control()` also accepts an arbitrary diagonal 
@@ -40,8 +62,8 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   value per destination location. It changes the path followed by the 
   algorithms (and therefore possibly the local maximum they reach), while the 
   initial step `rho_init` keeps the same meaning.
-* the gradient algorithms can record the history of their iterations (duality 
-  gap, potential, line search steps, etc.) using 
+* all the algorithms of `blvim()` can record the history of their iterations
+  (duality gap, potential, line search steps, etc.) using 
   `blvim_gradient_control(history = TRUE)`. The new function `sim_history()`
   returns this history for the models kept by `blvim()` and `grid_blvim()`. 
   When applied to a `sim_list` (or with `grid_sim_history()`), it returns the 
@@ -80,6 +102,10 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
 ## Minor improvements and bug fixes
 
 * improved test compatibility between different platforms
+* `sim_converged()` and the `converged` column of `sim_logs()` now report the
+  status of the algorithm: a gradient ascent that stops because its steps
+  become negligible (`"stalled"`) or because the line search fails is no
+  longer considered as converged.
 
 # blvim 0.1.1
 * Simplify examples in `grid_autoplot()` to have them run in less than 5 

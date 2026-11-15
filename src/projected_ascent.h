@@ -2,6 +2,8 @@
 
 #include <RcppArmadillo.h>
 
+#include <algorithm>
+#include <cmath>
 #include <limits>
 #include <string>
 
@@ -9,6 +11,20 @@
 #include "solver_status.h"
 
 namespace blvim {
+
+// Duality gap max(gradient) - gradient' U of the simplex-constrained problem
+// and its scale max(1, |gradient' U|, max |gradient|). Returns
+// lambda = gradient' U. Used as the stopping criterion of all the equilibrium
+// algorithms of blvim(): gap <= tolerance * (1 + scale).
+inline double simplex_gap(const arma::vec& gradient,
+                          const arma::vec& U,
+                          double& gap,
+                          double& scale) {
+  const double lambda = arma::dot(gradient, U);
+  gap = gradient.max() - lambda;
+  scale = std::max({1.0, std::abs(lambda), arma::abs(gradient).max()});
+  return lambda;
+}
 
 struct AscentControl {
   int max_iterations = 1000;

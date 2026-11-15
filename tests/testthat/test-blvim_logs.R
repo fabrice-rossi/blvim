@@ -37,7 +37,7 @@ test_that("blvim logs describe the final configurations of the runs", {
   sample <- sample_weighted_simplex(rep(1, 25), C = sum(config$X), n = 15)
   starts <- rbind(sample$Z, sample$Z[1:3, ])
   model <- blvim(config$costs, config$X, 1.5, 20, starts,
-    algorithm = "gradient", keep_runs = TRUE
+    keep_runs = TRUE
   )
   logs <- sim_logs(model)
   expect_s3_class(logs, "blvim_logs")
@@ -93,7 +93,7 @@ test_that("sim_logs recomputes the configurations with new tolerances", {
   withr::local_seed(21)
   sample <- sample_weighted_simplex(rep(1, 25), C = sum(config$X), n = 15)
   model <- blvim(config$costs, config$X, 1.5, 20, sample$Z,
-    algorithm = "gradient", precision = 1e-8
+    precision = 1e-8
   )
   expect_equal(model$configuration_tolerance, 1e-4)
   expect_equal(dim(model$final_U), c(15L, 25L))
@@ -119,8 +119,7 @@ test_that("sim_logs recomputes the configurations with new tolerances", {
 
 test_that("sim_logs validates the tolerances", {
   config <- create_locations(20, 25, seed = 22)
-  model <- blvim(config$costs, config$X, 1.5, 20, config$Z,
-    algorithm = "gradient"
+  model <- blvim(config$costs, config$X, 1.5, 20, config$Z
   )
   expect_error(sim_logs(model, configuration_tolerance = -1), "positive")
   expect_error(sim_logs(model, configuration_tolerance = c(1, 2)), "positive")

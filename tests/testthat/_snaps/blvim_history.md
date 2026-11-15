@@ -4,7 +4,7 @@
       summary(dying)
     Output
       
-      -- Iteration history of a gradient ascent --
+      -- Iteration history of a blvim run --
       
       * 30 iterations, potential from -2 to -1.
       * Final duality gap: 1.863e-09.
@@ -20,7 +20,7 @@
       summary(synthetic_history(n_active = active, min_U = 0))
     Output
       
-      -- Iteration history of a gradient ascent --
+      -- Iteration history of a blvim run --
       
       * 30 iterations, potential from -2 to -1.
       * Final duality gap: 1.863e-09.
@@ -36,7 +36,7 @@
       summary(synthetic_history(rate = 0.3))
     Output
       
-      -- Iteration history of a gradient ascent --
+      -- Iteration history of a blvim run --
       
       * 30 iterations, potential from -2 to -1.
       * Final duality gap: 6.863e-16.
@@ -50,7 +50,7 @@
       summary(synthetic_history(min_U = 0))
     Output
       
-      -- Iteration history of a gradient ascent --
+      -- Iteration history of a blvim run --
       
       * 30 iterations, potential from -2 to -1.
       * Final duality gap: 1.863e-09.
@@ -65,7 +65,7 @@
       summary(blvim:::new_blvim_history(history))
     Output
       
-      -- Iteration histories of 2 gradient ascents --
+      -- Iteration histories of 2 blvim runs --
       
       * Iterations: median 20, range [10, 30].
       * Largest final duality gap: 0.001953.
@@ -85,7 +85,7 @@
       summary(history)
     Output
       
-      -- Iteration histories of 22 gradient ascents --
+      -- Iteration histories of 22 blvim runs --
       
       * Iterations: median 10, range [10, 10].
       * Largest final duality gap: 0.001953.

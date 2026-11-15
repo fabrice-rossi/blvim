@@ -16,73 +16,186 @@ test_that("blvim detects errors", {
   ## wrong X
   expect_error(blvim(config$costs, c(1, 2, 3 - 4), 1.5, 1, config$Z))
   expect_error(blvim(config$costs, c(1, 2, Inf, 1), 1.5, 1, config$Z))
+  ## wrong algorithm
+  expect_error(blvim(config$costs, config$X, 1.5, 1, config$Z,
+    algorithm = "gradient_unit"
+  ))
+})
+
+test_that("blvim uses the gradient algorithm by default", {
+  config <- create_locations(10, 12, seed = 3)
+  model <- blvim(config$costs, config$X, 1.5, 5, config$Z)
+  expect_equal(sim_diagnostic(model)$algorithm, "gradient")
 })
 
 test_that("blvim fulfills its contracts", {
-  config <- create_locations(40, 50, seed = 0)
-  model <- blvim(config$costs, config$X, 1.5, 1, config$Z, precision = .Machine$double.eps^0.5)
-  ## correct dimensions
-  expect_equal(dim(flows(model)), c(length(config$X), length(config$Z)))
-  ## production constraints
-  expect_equal(rowSums(flows(model)), config$X)
-  expect_equal(production(model), config$X)
-  ## attractiveness should equal to the destination flows
-  ## as testthat comparison model is different from ours, we set at relatively
-  ## high value of tolerance
-  expect_equal(destination_flow(model), attractiveness(model),
-    tolerance = 10 * (.Machine$double.eps^0.5)
-  )
-})
-
-test_that("blvim fulfills its contracts with kappas", {
-  config <- create_locations(40, 50, seed = 0)
-  for (rep in 1:10) {
-    kappas <- runif(length(config$Z), min = 0.5, max = 2)
+  for (with_kappa in c(FALSE, TRUE)) {
+    config <- create_locations(40, 50, seed = 0, kappa = with_kappa)
     model <- blvim(config$costs, config$X, 1.5, 10, config$Z,
-      kappa = kappas,
-      precision = (.Machine$double.eps^0.5),
-      epsilon = 0.1,
+      kappa = config$kappa, precision = 1e-7
     )
+    expect_true(sim_converged(model))
+    ## correct dimensions
     expect_equal(dim(flows(model)), c(length(config$X), length(config$Z)))
     ## production constraints
     expect_equal(rowSums(flows(model)), config$X)
     expect_equal(production(model), config$X)
-    ## attractiveness times kappas should equal to the destination flows
-    ## as testthat comparison model is different from ours, we set at relatively
-    ## high value of tolerance
-    expect_equal(destination_flow(model), attractiveness(model) * kappas,
-      tolerance = 10 * (.Machine$double.eps^0.5)
+    ## attractiveness times kappa equal to the destination flows, up to the
+    ## precision
+    expect_equal(destination_flow(model), attractiveness(model) * config$kappa,
+      tolerance = 1e-6
     )
-    expect_equal(kappas, sim_conversion(model))
+    expect_equal(sim_conversion(model), config$kappa)
   }
 })
 
-test_that("blvim computes the BLV model", {
-  config <- create_locations(40, 50, seed = 1)
-  ## we compare the C++ implementation with a R one
-  model <- blvim(config$costs, config$X, 1.5, 1, config$Z)
-  r_model <- r_blvim(config$costs, config$X, 1.5, 1, config$Z)
-  expect_equal(flows(model), flows(r_model))
-  expect_equal(production(model), production(r_model))
-  expect_equal(attractiveness(model), attractiveness(r_model))
+test_that("blvim computes the gradient model", {
+  ## at small beta, the maximum is unique
+  for (with_kappa in c(FALSE, TRUE)) {
+    config <- create_locations(40, 50, seed = 1, kappa = with_kappa)
+    for (beta in c(1, 5)) {
+      model <- blvim(config$costs, config$X, 1.5, beta, config$Z,
+        kappa = config$kappa, precision = 1e-8
+      )
+      r_model <- r_blvim(config$costs, config$X, 1.5, beta, config$Z,
+        kappa = config$kappa, precision = 1e-8
+      )
+      expect_true(r_model$converged)
+      expect_equal(attractiveness(model), attractiveness(r_model),
+        tolerance = 1e-5
+      )
+      expect_equal(flows(model), flows(r_model), tolerance = 1e-5)
+    }
+  }
+})
+
+test_that("blvim computes the linear BLV model", {
+  for (with_kappa in c(FALSE, TRUE)) {
+    config <- create_locations(40, 50, seed = 1, kappa = with_kappa)
+    for (epsilon in c(0.01, 0.1)) {
+      model <- blvim(config$costs, config$X, 1.5, 5, config$Z,
+        kappa = config$kappa, algorithm = "linear", epsilon = epsilon
+      )
+      r_model <- r_blvim(config$costs, config$X, 1.5, 5, config$Z,
+        kappa = config$kappa, algorithm = "linear", epsilon = epsilon
+      )
+      expect_true(sim_converged(model))
+      ## same iterates
+      expect_equal(sim_iterations(model), r_model$iterations + 1L)
+      expect_equal(flows(model), flows(r_model))
+      expect_equal(attractiveness(model), attractiveness(r_model))
+      expect_equal(sim_diagnostic(model)$cd$duality_gap, r_model$gap)
+    }
+  }
 })
 
 test_that("blvim computes the quadratic BLV model", {
-  config <- create_locations(40, 50, seed = 2)
-  ## we compare the C++ implementation with a R one
-  model <- blvim(config$costs, config$X, 1.5, 1, config$Z, algorithm = "quadratic")
-  r_model <- r_blvim(config$costs, config$X, 1.5, 1, config$Z, quadratic = TRUE)
-  expect_equal(flows(model), flows(r_model))
-  expect_equal(production(model), production(r_model))
-  expect_equal(attractiveness(model), attractiveness(r_model))
+  ## the quadratic update converges in reasonable time only for interior
+  ## maxima (no vanishing destination)
+  for (with_kappa in c(FALSE, TRUE)) {
+    config <- create_locations(20, 25, seed = 3, kappa = with_kappa)
+    model <- blvim(config$costs, config$X, 0.8, 0.5, config$Z,
+      kappa = config$kappa, algorithm = "quadratic", epsilon = 0.05
+    )
+    r_model <- r_blvim(config$costs, config$X, 0.8, 0.5, config$Z,
+      kappa = config$kappa, algorithm = "quadratic", epsilon = 0.05
+    )
+    expect_true(sim_converged(model))
+    expect_equal(sim_iterations(model), r_model$iterations + 1L)
+    expect_equal(flows(model), flows(r_model))
+    expect_equal(attractiveness(model), attractiveness(r_model))
+    diagnostic <- sim_diagnostic(model)$cd
+    expect_equal(diagnostic$duality_gap, r_model$gap)
+    expect_equal(diagnostic$budget, r_model$budget)
+    expect_lte(diagnostic$budget, 1e-6)
+  }
+})
+
+test_that("the BLV algorithms stop on the duality gap", {
+  config <- create_locations(20, 25, seed = 4, kappa = TRUE)
+  X_tot <- sum(config$X)
+  for (precision in c(1e-4, 1e-6, 1e-8)) {
+    model <- blvim(config$costs, config$X, 1.5, 5, config$Z,
+      kappa = config$kappa, algorithm = "linear", epsilon = 0.1,
+      precision = precision
+    )
+    diagnostic <- sim_diagnostic(model)$cd
+    expect_true(sim_converged(model))
+    expect_equal(diagnostic$status, "converged")
+    expect_equal(diagnostic$eval, sim_iterations(model))
+    expect_true(is.finite(diagnostic$rate))
+    expect_lt(diagnostic$rate, 1)
+    ## the gap is computed at the returned point, flows included
+    D <- destination_flow(model)
+    Z <- attractiveness(model)
+    gap <- r_gap(Z, D, config$kappa)
+    ## same gap up to rounding errors (the gap is a difference of numbers of
+    ## the order of the scale)
+    expect_lt(abs(diagnostic$duality_gap - gap$gap), 1e-10 * gap$scale)
+    expect_lte(diagnostic$duality_gap, precision * (1 + gap$scale))
+    expect_equal(flows(model), r_flows(config$costs, config$X, 1.5, 5, Z))
+    ## the largest relative excess of incoming flow is bounded
+    expect_lte(
+      max(D / (config$kappa * Z)) - 1,
+      precision * (1 + gap$scale) / X_tot + 1e-12
+    )
+    ## linear iterates stay on the weighted simplex
+    expect_equal(sum(config$kappa * Z), X_tot)
+  }
+})
+
+test_that("the BLV algorithms detect slow convergence", {
+  ## with vanishing destinations, the quadratic update converges sublinearly
+  config <- create_locations(20, 25, seed = 3)
+  model <- blvim(config$costs, config$X, 1.5, 2, config$Z,
+    algorithm = "quadratic"
+  )
+  diagnostic <- sim_diagnostic(model)$cd
+  expect_false(sim_converged(model))
+  expect_equal(diagnostic$status, "slow convergence")
+  expect_lt(sim_iterations(model), 50000)
+  expect_gt(diagnostic$rate, 0.999)
+  expect_lt(diagnostic$rate, 1)
+  expect_match(format(sim_diagnostic(model)), "slow convergence", all = FALSE)
+})
+
+test_that("the quadratic BLV algorithm reports invalid states", {
+  ## a too large epsilon makes the quadratic update diverge
+  config <- create_locations(40, 50, seed = 1)
+  model <- blvim(config$costs, config$X, 1.5, 1, config$Z,
+    algorithm = "quadratic", epsilon = 0.1
+  )
+  expect_false(sim_converged(model))
+  expect_equal(sim_diagnostic(model)$cd$status, "invalid state")
+})
+
+test_that("conv_check is deprecated", {
+  config <- create_locations(10, 12, seed = 5)
+  lifecycle::expect_deprecated(
+    blvim(config$costs, config$X, 1.5, 2, config$Z, conv_check = 10)
+  )
+  lifecycle::expect_deprecated(
+    grid_blvim(config$costs, config$X, 1.5, c(1, 2), config$Z, conv_check = 10)
+  )
 })
 
 test_that("blvim obeys to iteration control", {
   config <- create_locations(40, 50, seed = 2)
-  for (k in seq(500L, 5000L, by = 500L)) {
-    model <- blvim(config$costs, config$X, 1.5, 1, config$Z, iter_max = k)
-    expect_lte(sim_iterations(model), k + 1L)
-    expect_true(sim_converged(model) == (sim_iterations(model) <= k))
+  for (algorithm in c("gradient", "linear")) {
+    for (k in c(5L, 20L, seq(500L, 5000L, by = 1500L))) {
+      model <- blvim(config$costs, config$X, 1.5, 1, config$Z,
+        iter_max = k, algorithm = algorithm
+      )
+      expect_lte(sim_iterations(model), k + 1L)
+      expect_equal(
+        sim_converged(model),
+        sim_diagnostic(model)$cd$status == "converged"
+      )
+      ## the BLV algorithm may stop early when its convergence is too slow
+      if (sim_diagnostic(model)$cd$status == "maximum iteration reached") {
+        expect_equal(sim_iterations(model), k + 1L)
+      }
+    }
   }
 })
 
@@ -92,7 +205,7 @@ test_that("blvim reports consistently the logs and the runs", {
   withr::local_seed(12)
   sample <- sample_weighted_simplex(kappas, C = sum(config$X), n = 75)
   model <- blvim(config$costs, config$X, 1.5, 20, sample$Z,
-    algorithm = "gradient_unit", keep_runs = TRUE
+    keep_runs = TRUE
   )
   all_runs <- sim_runs(model)
   expect_length(all_runs, nrow(sample$Z))
@@ -107,7 +220,7 @@ test_that("blvim reports consistently the logs and the runs", {
   expect_equal(sapply(all_diags, function(x) x$cd$eval), sim_logs(model)$evaluation)
   ## if we do not keep the runs AND have multiple of thems, sim_runs returns NULL
   model <- blvim(config$costs, config$X, 1.5, 20, sample$Z,
-    algorithm = "gradient_unit", keep_runs = FALSE
+    keep_runs = FALSE
   )
   expect_null(sim_runs(model))
 })
@@ -118,7 +231,7 @@ test_that("blvim selects the best model", {
   withr::local_seed(12)
   sample <- sample_weighted_simplex(kappas, C = sum(config$X), n = 75)
   model <- blvim(config$costs, config$X, 1.5, 20, sample$Z,
-    algorithm = "gradient_unit", keep_runs = TRUE
+    keep_runs = TRUE
   )
   all_runs <- sim_runs(model)
   expect_all_true(sim_potential(all_runs) <= sim_potential(model))
@@ -141,8 +254,7 @@ test_that("blvim fills run information with a single starting point", {
   config <- create_locations(40, 50, seed = 12)
   kappas <- runif(length(config$Z), min = 0.5, max = 2)
   withr::local_seed(12)
-  model <- blvim(config$costs, config$X, 1.5, 20, config$Z,
-    algorithm = "gradient_unit"
+  model <- blvim(config$costs, config$X, 1.5, 20, config$Z
   )
   all_runs <- sim_runs(model)
   expect_length(all_runs, 1)
@@ -163,7 +275,7 @@ test_that("sim_runs keeps the best run of each final configuration", {
   sample <- sample_weighted_simplex(rep(1, 25), C = sum(config$X), n = 15)
   starts <- rbind(sample$Z, sample$Z[1:3, ])
   model <- blvim(config$costs, config$X, 1.5, 20, starts,
-    algorithm = "gradient", keep_runs = TRUE
+    keep_runs = TRUE
   )
   logs <- sim_logs(model)
   distinct <- sim_runs(model, unique = TRUE)
@@ -185,16 +297,14 @@ test_that("sim_runs keeps the best run of each final configuration", {
 
 test_that("sim_runs with unique = TRUE handles the special cases", {
   config <- create_locations(20, 25, seed = 22)
-  single <- blvim(config$costs, config$X, 1.5, 20, config$Z,
-    algorithm = "gradient"
+  single <- blvim(config$costs, config$X, 1.5, 20, config$Z
   )
   runs <- sim_runs(single, unique = TRUE)
   expect_length(runs, 1)
   expect_equal(flows(runs[[1]]), flows(single))
   withr::local_seed(22)
   sample <- sample_weighted_simplex(rep(1, 25), C = sum(config$X), n = 3)
-  model <- blvim(config$costs, config$X, 1.5, 20, sample$Z,
-    algorithm = "gradient"
+  model <- blvim(config$costs, config$X, 1.5, 20, sample$Z
   )
   expect_null(sim_runs(model))
   expect_error(sim_runs(model, unique = TRUE), "keep_runs")
@@ -216,7 +326,7 @@ test_that("sim_runs uses the location data of the main model", {
   withr::local_seed(21)
   sample <- sample_weighted_simplex(rep(1, 25), C = sum(config$X), n = 5)
   model <- blvim(config$costs, config$X, 1.5, 20, sample$Z,
-    algorithm = "gradient", keep_runs = TRUE
+    keep_runs = TRUE
   )
   origin <- matrix(runif(40), ncol = 2)
   destination <- matrix(runif(50), ncol = 2)
@@ -242,7 +352,7 @@ test_that("sim_runs uses the location data of a non bipartite main model", {
   withr::local_seed(23)
   sample <- sample_weighted_simplex(rep(1, 15), C = sum(config$X), n = 5)
   model <- blvim(config$costs, config$X, 1.5, 20, sample$Z,
-    algorithm = "gradient", bipartite = FALSE, keep_runs = TRUE
+    bipartite = FALSE, keep_runs = TRUE
   )
   positions <- matrix(runif(30), ncol = 2)
   location_positions(model) <- list(

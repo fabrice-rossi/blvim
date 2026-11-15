@@ -130,7 +130,11 @@ test_that("sim_df modifications keep the data frame consistent", {
     ## ok
     expect_no_condition(models_df[[col]] <- models_df[[col]])
     ## ko
-    new_val <- sample(models_df[[col]][-1], nrow(models_df), replace = TRUE)
+    if (is.logical(models_df[[col]])) {
+      new_val <- !models_df[[col]]
+    } else {
+      new_val <- sample(models_df[[col]][-1], nrow(models_df), replace = TRUE)
+    }
     expect_false(identical(new_val, models_df[[col]]))
     expect_error(models_df[[col]] <- new_val)
   }

@@ -84,7 +84,7 @@ vanishing_destination <- function(min_U) {
 
 #' Summary of the iteration history of blvim
 #'
-#' Summarises the iteration history of the gradient algorithms of [blvim()],
+#' Summarises the iteration history of the algorithms of [blvim()],
 #' as returned by [sim_history()], for one model or for a collection of
 #' models.
 #'
@@ -134,7 +134,7 @@ vanishing_destination <- function(min_U) {
 #' production <- rep(1, 15)
 #' attractiveness <- rep(1, 15)
 #' model <- blvim(distances, production, 1.5, 1 / 50, attractiveness,
-#'   algorithm = "gradient", bipartite = FALSE,
+#'   bipartite = FALSE,
 #'   control = blvim_gradient_control(history = TRUE)
 #' )
 #' summary(sim_history(model))
@@ -161,7 +161,7 @@ format.summary_blvim_history <- function(x, ...) {
   shown$final_potential <- signif(runs$final_potential, 7)
   cli::cli_format_method({
     if (nrow(runs) == 1 && !x$collection) {
-      cli::cli_h2("Iteration history of a gradient ascent")
+      cli::cli_h2("Iteration history of a blvim run")
       cli::cli_ul()
       cli::cli_li(
         "{.val {runs$iterations}} iterations, potential from
@@ -206,7 +206,7 @@ last one at iteration {.val {runs$last_change}}."
       }
     } else {
       cli::cli_h2(
-        "Iteration histories of {.val {nrow(runs)}} gradient ascent{?s}"
+        "Iteration histories of {.val {nrow(runs)}} blvim run{?s}"
       )
       cli::cli_ul()
       cli_range("Iterations", range_summary(runs$iterations))
@@ -257,7 +257,7 @@ history_quantities <- c(
 
 #' Plot the iteration history of blvim
 #'
-#' Displays the iteration history of the gradient algorithms of [blvim()], as
+#' Displays the iteration history of the algorithms of [blvim()], as
 #' returned by [sim_history()], for one model or for a collection of models.
 #'
 #' Each selected quantity is shown in its own panel, on a logarithmic scale,
@@ -294,7 +294,7 @@ history_quantities <- c(
 #' production <- rep(1, 15)
 #' attractiveness <- rep(1, 15)
 #' model <- blvim(distances, production, 1.5, 1 / 50, attractiveness,
-#'   algorithm = "gradient", bipartite = FALSE,
+#'   bipartite = FALSE,
 #'   control = blvim_gradient_control(history = TRUE)
 #' )
 #' ggplot2::autoplot(sim_history(model))

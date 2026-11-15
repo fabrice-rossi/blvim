@@ -4,7 +4,7 @@ multiple_start_model <- function(keep_runs = TRUE) {
   sample <- sample_weighted_simplex(rep(1, 25), C = sum(config$X), n = 15)
   starts <- rbind(sample$Z, sample$Z[1:3, ])
   blvim(config$costs, config$X, 1.5, 20, starts,
-    algorithm = "gradient", keep_runs = keep_runs
+    keep_runs = keep_runs
   )
 }
 
@@ -59,8 +59,7 @@ test_that("sim_df_runs supports a custom sim column and a single run", {
   expect_equal(names(runs_df)[ncol(runs_df)], "model")
   expect_equal(attr(runs_df, "sim_column"), "model")
   config <- create_locations(20, 25, seed = 22)
-  single <- blvim(config$costs, config$X, 1.5, 20, config$Z,
-    algorithm = "gradient"
+  single <- blvim(config$costs, config$X, 1.5, 20, config$Z
   )
   single_df <- sim_df_runs(single, unique = TRUE)
   expect_equal(nrow(single_df), 1L)

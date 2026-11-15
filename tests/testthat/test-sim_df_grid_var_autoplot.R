@@ -8,7 +8,6 @@ test_that("grid_var_autoplot works as expected", {
     betas,
     config$Z,
     bipartite = FALSE,
-    epsilon = 0.1,
     iter_max = 750,
     precision = .Machine$double.eps^0.5,
   )
@@ -127,7 +126,6 @@ test_that("grid_var_autoplot works as expected with names (ggrepel)", {
     betas,
     config$Z,
     bipartite = FALSE,
-    epsilon = 0.1,
     iter_max = 750,
     precision = .Machine$double.eps^0.5,
   )
@@ -175,7 +173,6 @@ test_that("grid_var_autoplot works as expected with names (base ggplot)", {
     betas,
     config$Z,
     bipartite = FALSE,
-    epsilon = 0.1,
     iter_max = 750,
     precision = .Machine$double.eps^0.5,
   )
@@ -213,7 +210,6 @@ test_that("grid_var_autoplot errors are triggered", {
     betas,
     config$Z,
     bipartite = FALSE,
-    epsilon = 0.1,
     iter_max = 750,
     precision = .Machine$double.eps^0.5,
   )
@@ -238,7 +234,6 @@ test_that("grid_var_autoplot warnings are triggered", {
     betas,
     config$Z,
     bipartite = FALSE,
-    epsilon = 0.1,
     iter_max = 750,
     precision = .Machine$double.eps^0.5,
   )
