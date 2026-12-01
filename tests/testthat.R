@@ -9,4 +9,12 @@
 library(testthat)
 library(blvim)
 
+## Parallel tests (Config/testthat/parallel in DESCRIPTION) use more than two
+## cores on average, which CRAN does not allow: run them sequentially unless
+## NOT_CRAN is set (as by devtools) or TESTTHAT_PARALLEL is set explicitly.
+if (!identical(Sys.getenv("NOT_CRAN"), "true") &&
+  identical(Sys.getenv("TESTTHAT_PARALLEL"), "")) {
+  Sys.setenv(TESTTHAT_PARALLEL = "false")
+}
+
 test_check("blvim")
