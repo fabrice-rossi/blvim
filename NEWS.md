@@ -109,6 +109,8 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
 
 ## Minor improvements and bug fixes
 
+* the documentation of `french_cities_times` now gives the correct unit of
+  the travel times (seconds, not minutes).
 * improved test compatibility between different platforms
 * `sim_converged()` and the `converged` column of `sim_logs()` now report the
   status of the algorithm: a gradient ascent that stops because its steps

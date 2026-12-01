@@ -46,7 +46,7 @@ The same order is used for the rows and columns of the distance matrices
 
 The population and administrative information was collected from the INSEE
 open data in November 2025. These data are distributed under the
-\href{https://www.etalab.gouv.fr/wp-content/uploads/2014/05/Open_Licence.pdf}{French "Open Licence"}.
+\href{https://www.data.gouv.fr/pages/legal/licences/etalab-2-0}{French "Open Licence"}.
 Geographical coordinates and areas were obtained from the
 \href{https://geo.api.gouv.fr/}{Geo API} in November 2025 and are also
 available under the French "Open Licence".

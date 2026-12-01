@@ -15,7 +15,7 @@ Geo API (2025) \url{https://geo.api.gouv.fr/}
 
 OpenStreetMap \url{https://www.openstreetmap.org}
 
-GeoFabrik \url{https://download.geofabrik.de/europe/france.html}
+GeoFabrik \url{https://download.geofabrik.de/europe/france/index.html}
 
 OSRM \url{https://project-osrm.org/}
 }
@@ -32,7 +32,7 @@ Distances in metres and travel times in minutes between the French cities with a
 Both data sets are square matrices of dimension (121, 121). If \code{D} is one of
 the matrices, \code{D[i,j]} is the distance from the city with id \code{rownames(D)[i]}
 to the city with id \code{colnames(D)[j]} expressed in metres
-(\code{french_cities_distances}) or in minutes (\code{french_cities_times}). The
+(\code{french_cities_distances}) or in seconds (\code{french_cities_times}). The
 distance is measured along the fastest path from \code{i} to \code{j} on the French road
 network as computed by the \href{https://project-osrm.org/}{OSRM} engine (see
 details below). Ids in
@@ -54,7 +54,7 @@ of version 6.0.0.
 French roads are provided by
 \href{https://www.openstreetmap.org}{OpenStreetMap} under the
 \href{https://opendatacommons.org/licenses/odbl/}{Open Data Commons Open Database License (ODbL)}.
-The \href{https://download.geofabrik.de/europe/france.html}{GeoFabrik}
+The \href{https://download.geofabrik.de/europe/france/index.html}{GeoFabrik}
 export dated 2025-11-07T21:20:50Z was used.
 }
 

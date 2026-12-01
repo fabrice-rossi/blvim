@@ -26,7 +26,7 @@ french_departments
 This data set contains the list of all French departments. It can be joined
 with the \link{french_regions} or the \link{french_cities} data set. The data set was
 extracted from the INSEE open data in November 2025. These data are
-distributed under the \href{https://www.etalab.gouv.fr/wp-content/uploads/2014/05/Open_Licence.pdf}{French "Open Licence"}.
+distributed under the \href{https://www.data.gouv.fr/pages/legal/licences/etalab-2-0}{French "Open Licence"}.
 }
 \seealso{
 \link{french_cities} and \link{french_regions}

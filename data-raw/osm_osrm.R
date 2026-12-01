@@ -1,4 +1,4 @@
-## https://download.geofabrik.de/europe/france.html
+## https://download.geofabrik.de/europe/france/index.html
 ## 2025-11-07T21:20:50Z
 ## 695ac020e33d7631925b0a8ec86f0e75.
 ## OSRM v6 https://github.com/Project-OSRM/osrm-backend/releases/tag/v6.0.0

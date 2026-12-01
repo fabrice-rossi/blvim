@@ -11,7 +11,7 @@
 #'
 #' The population and administrative information was collected from the INSEE
 #' open data in November 2025. These data are distributed under the
-#' [French "Open Licence"](https://www.etalab.gouv.fr/wp-content/uploads/2014/05/Open_Licence.pdf).
+#' [French "Open Licence"](https://www.data.gouv.fr/pages/legal/licences/etalab-2-0).
 #' Geographical coordinates and areas were obtained from the
 #' [Geo API](https://geo.api.gouv.fr/) in November 2025 and are also
 #' available under the French "Open Licence".
@@ -49,7 +49,7 @@
 #' with the [french_regions] or the [french_cities] data set. The data set was
 #' extracted from the INSEE open data in November 2025. These data are
 #' distributed under the [French "Open
-#' Licence"](https://www.etalab.gouv.fr/wp-content/uploads/2014/05/Open_Licence.pdf).
+#' Licence"](https://www.data.gouv.fr/pages/legal/licences/etalab-2-0).
 #'
 #' @format A `data.frame` with 101 rows and 3 columns
 #' \describe{
@@ -72,7 +72,7 @@
 #' the [french_departments] or the [french_cities] data set. The data set was
 #' extracted from the INSEE open data in November 2025. These data are
 #' distributed under the [French "Open
-#' Licence"](https://www.etalab.gouv.fr/wp-content/uploads/2014/05/Open_Licence.pdf).
+#' Licence"](https://www.data.gouv.fr/pages/legal/licences/etalab-2-0).
 #'
 #' @format A `data.frame` with 18 rows and 2 columns
 #' \describe{
@@ -95,7 +95,7 @@
 #' Both data sets are square matrices of dimension (121, 121). If `D` is one of
 #' the matrices, `D[i,j]` is the distance from the city with id `rownames(D)[i]`
 #' to the city with id `colnames(D)[j]` expressed in metres
-#' (`french_cities_distances`) or in minutes (`french_cities_times`). The
+#' (`french_cities_distances`) or in seconds (`french_cities_times`). The
 #' distance is measured along the fastest path from `i` to `j` on the French road
 #' network as computed by the [OSRM](https://project-osrm.org/) engine (see
 #' details below). Ids in
@@ -116,7 +116,7 @@
 #'   French roads are provided by
 #'   [OpenStreetMap](https://www.openstreetmap.org) under the
 #'   [Open Data Commons Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/).
-#'   The [GeoFabrik](https://download.geofabrik.de/europe/france.html)
+#'   The [GeoFabrik](https://download.geofabrik.de/europe/france/index.html)
 #'   export dated 2025-11-07T21:20:50Z was used.
 #'
 #' @format Numeric matrices with 121 rows and 121 columns
@@ -125,7 +125,7 @@
 #'
 #'   OpenStreetMap <https://www.openstreetmap.org>
 #'
-#'   GeoFabrik <https://download.geofabrik.de/europe/france.html>
+#'   GeoFabrik <https://download.geofabrik.de/europe/france/index.html>
 #'
 #'   OSRM <https://project-osrm.org/>
 "french_cities_distances"
