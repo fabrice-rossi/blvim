@@ -135,6 +135,7 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
 * `blvim()`, `grid_blvim()` and `static_blvim()` reject costs with missing
   values or `-Inf`, as well as origins whose costs are all infinite. Infinite
   costs remain allowed.
+* new logo, also used for the favicons of the website.
 * the documentation of `french_cities_times` now gives the correct unit of
   the travel times (seconds, not minutes).
 * improved test compatibility between different platforms
