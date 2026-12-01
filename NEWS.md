@@ -113,6 +113,10 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
 
 ## Documentation
 
+* the new `vignette("tutorial")` walks through a complete analysis of the
+  retail centres of Île-de-France: choice of the cost scale, starting points
+  (including a custom generator), checks of convergence, interpretation of an
+  equilibrium, effect of the parameters and conversion factors.
 * the theoretical vignette has been split. `vignette("theory")` now focuses
   on the Harris and Wilson model, while the new `vignette("potential")`
   presents the potential introduced by Osawa et al.

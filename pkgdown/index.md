@@ -27,6 +27,9 @@ secondary goal is to facilitate the systematic assessment of how model
 parameters impact the results, again using summaries and graphical
 representations (see `vignette("grid")` for details on this aspect).
 
+The examples below introduce the main functions. `vignette("tutorial")`
+walks through a complete analysis on real data.
+
 ## Installation
 
 You can install `blvim` from CRAN with:
