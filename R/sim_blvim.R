@@ -88,7 +88,7 @@ sim_diagnostic_cli_rep.sim_blvim_diagnostic <- function(sim_d, ...) {
 {.val {sim_d$iteration-1}} iterations:")
   }
   cli::cli_ul()
-  if (sim_d$algorithm %in% c("linear", "quadratic")) {
+  if (sim_d$algorithm %in% c("linear", "quadratic", "newton")) {
     cli::cli_li("Number of flow evaluations: {.val {sim_d$cd$eval}}.")
   } else {
     cli::cli_li("Number of potential evaluations: {.val {sim_d$cd$eval}}.")

@@ -1,22 +1,25 @@
 #' Control parameters for the blvim algorithms
 #'
-#' This function returns a list of parameters used to tune the gradient
-#' algorithms of [blvim()]. Most of these parameters control the line search
-#' algorithm, which is a standard backtracking method with the Armijo stopping
-#' criterion. The `preconditioner` parameter changes the geometry used for the
-#' gradient steps.
+#' This function returns a list of parameters used to tune the projected
+#' gradient ascent of [blvim()], used by the `"automatic"` algorithm for
+#' \eqn{\alpha\geq 1} and by the `"gradient_z"` algorithm. Most of these
+#' parameters control the line search algorithm, which is a standard
+#' backtracking method with the Armijo stopping criterion. The
+#' `preconditioner` parameter changes the geometry used for the gradient steps.
+#' The other algorithms of [blvim()], including the Newton method used by
+#' `"automatic"` for \eqn{\alpha<1}, use only the `history` parameter.
 #'
 #' @param rho_init Initial value of the gradient step in the line search. The
 #'   step is applied to the rescaled attractivenesses \eqn{U_j}, which sum to
-#'   one, and has the same meaning for the `"gradient"` and `"gradient_z"`
-#'   algorithms; see [blvim()].
+#'   one, and has the same meaning for the gradient ascent of `"automatic"`
+#'   and for `"gradient_z"`; see [blvim()].
 #' @param shrink Shrink factor for the gradient step in the line search.
 #' @param sufficient_increase Relative sufficient increase in the line search.
 #' @param ls_iter_max Maximum number of iterations of the line search.
 #' @param preconditioner `NULL` (default) or a vector of strictly positive
 #'   values with one value per destination location. The gradient of the
 #'   potential with respect to the variables of the algorithm (the
-#'   rescaled attractivenesses \eqn{U_j} for `"gradient"` and the
+#'   rescaled attractivenesses \eqn{U_j} for `"automatic"` and the
 #'   attractivenesses \eqn{Z_j} for `"gradient_z"`) is multiplied
 #'   component-wise by this vector, and trial points are projected onto the
 #'   simplex using the corresponding weighted Euclidean norm. The resulting
@@ -101,6 +104,33 @@ ascent_history <- function(history, X) {
   )
 }
 
+## The algorithm actually used by blvim(): "automatic" selects the projected
+## gradient ascent for alpha >= 1 and the Newton method for alpha < 1, where
+## the potential is strictly concave (its maximum is interior and unique).
+resolve_algorithm <- function(algorithm, alpha) {
+  if (algorithm == "automatic") {
+    if (alpha < 1) "newton" else "gradient"
+  } else {
+    algorithm
+  }
+}
+
+## Errors about the choice of the algorithm of blvim() and grid_blvim() (alpha
+## can be a vector)
+check_algorithm_alpha <- function(algorithm, alpha, call = rlang::caller_env()) {
+  if (algorithm == "gradient_z" && any(alpha < 1)) {
+    cli::cli_abort(
+      c("The {.val gradient_z} algorithm requires {.code alpha >= 1}.",
+        "x" = "{.arg alpha} is {.val {min(alpha)}}.",
+        "i" = "Use the default {.val automatic} algorithm for
+        {.code alpha < 1}."
+      ),
+      call = call
+    )
+  }
+  invisible(NULL)
+}
+
 one_blvim <- function(costs, X, alpha, beta, Z,
                       all_kappa,
                       epsilon,
@@ -135,6 +165,11 @@ one_blvim <- function(costs, X, alpha, beta, Z,
       ls_iter_max = control$ls_iter_max,
       precision = precision,
       record_history = record_history
+    )
+  } else if (algorithm == "newton") {
+    pre <- blv_newton(costs, X, alpha, beta, Z, all_kappa, iter_max, precision,
+      record_history = record_history,
+      active_tolerance = default_active_tolerance
     )
   } else {
     pre <- blv(
@@ -177,8 +212,9 @@ one_blvim <- function(costs, X, alpha, beta, Z,
 #' computed using the production-constrained entropy-maximising model
 #' implemented by [static_blvim()].
 #'
-#' Several iterative algorithms are available, the default being the projected
-#' gradient ascent of the potential (`"gradient"`). The model can be run from a
+#' Several iterative algorithms are available. The default, `"automatic"`,
+#' uses a projected gradient ascent of the potential for \eqn{\alpha\geq 1}
+#' and a Newton method for \eqn{\alpha<1}. The model can be run from a
 #' single initial attractiveness vector or from several starting points. In
 #' the latter case, the solution with the largest final potential is returned
 #' (see [sim_potential()]).
@@ -223,22 +259,34 @@ one_blvim <- function(costs, X, alpha, beta, Z,
 #' with [sim_logs()]. If `keep_runs = TRUE`, the complete fitted models are
 #' retained and can be obtained with [sim_runs()].
 #'
-#' ## Gradient algorithms
+#' ## Default algorithm
 #'
 #' Computing an equilibrium is equivalent to finding a local maximum of the
-#' potential function; see [sim_potential()]. The gradient algorithms optimise
-#' this potential directly using projected gradient ascent. The default
-#' algorithm is `"gradient"`.
+#' potential function; see [sim_potential()]. The default `"automatic"`
+#' algorithm selects its method according to \eqn{\alpha}:
 #'
-#' Both algorithms work with rescaled variables
+#' * for \eqn{\alpha\geq 1}, it maximises the potential with a projected
+#'   gradient ascent, reported as `"gradient"` by [sim_diagnostic()] (see
+#'   below);
+#' * for \eqn{\alpha<1}, the potential is strictly concave: it has a unique
+#'   maximum, at which all the attractivenesses are positive (but some can be
+#'   astronomically small). The algorithm solves the equilibrium equations
+#'   with a Newton method, reported as `"newton"` by [sim_diagnostic()] (see
+#'   below). As the solution does not depend on the starting point, multiple
+#'   starting points are useless in this case.
+#'
+#' Both methods work with rescaled variables
 #' \eqn{U_j = \kappa_j Z_j / \sum_{i=1}^{n} X_i} satisfying
 #'
 #' \deqn{
-#'   \sum_{j=1}^{p} U_j = 1,
+#'   \sum_{j=1}^{p} U_j = 1.
 #' }
 #'
-#' and differ only by the geometry used for the gradient steps. The
-#' `"gradient"` algorithm uses the Euclidean geometry of the \eqn{U_j}.
+#' ## Gradient algorithms
+#'
+#' The projected gradient ascent of `"automatic"` (for \eqn{\alpha\geq 1})
+#' and the `"gradient_z"` algorithm differ only by the geometry used for the
+#' gradient steps. The former uses the Euclidean geometry of the \eqn{U_j}.
 #' The `"gradient_z"` algorithm uses the Euclidean geometry of the
 #' attractivenesses \eqn{Z_j}, which amounts to preconditioning the gradient in
 #' \eqn{U_j} by \eqn{\kappa_j^2}. The preconditioner is rescaled to a unit mean
@@ -247,14 +295,18 @@ one_blvim <- function(costs, X, alpha, beta, Z,
 #' are identical (up to rounding errors). Otherwise, as the potential is not
 #' concave in general, they can converge to different local maxima from the
 #' same starting point. They can also converge to solutions different from
-#' those obtained with the `"linear"` and `"quadratic"` algorithms.
+#' those obtained with the `"linear"` and `"quadratic"` algorithms. The
+#' `"gradient_z"` algorithm requires \eqn{\alpha\geq 1}: for
+#' \eqn{\alpha<1}, the gradient of the potential is infinite when an
+#' attractiveness vanishes.
 #'
 #' An arbitrary diagonal preconditioner can be specified with the
 #' `preconditioner` parameter of [blvim_gradient_control()]. It multiplies the
 #' gradient with respect to the variables of the algorithm, \eqn{U_j} for
-#' `"gradient"` and \eqn{Z_j} for `"gradient_z"`. For instance,
-#' `"gradient"` with a preconditioner equal to \eqn{\kappa_j^2} is
-#' equivalent to `"gradient_z"` without preconditioner.
+#' `"automatic"` and \eqn{Z_j} for `"gradient_z"`. For instance,
+#' `"automatic"` with a preconditioner equal to \eqn{\kappa_j^2} is
+#' equivalent to `"gradient_z"` without preconditioner (for
+#' \eqn{\alpha\geq 1}).
 #'
 #' Both gradient algorithms use projected ascent with a backtracking line
 #' search and an Armijo sufficient-increase condition. They stop at convergence
@@ -262,6 +314,30 @@ one_blvim <- function(costs, X, alpha, beta, Z,
 #' (status `"stalled"`) or when the line search fails. The `epsilon` argument
 #' is not used. Line-search and other internal parameters can be modified
 #' through `control`; see [blvim_gradient_control()].
+#'
+#' ## Newton method
+#'
+#' For \eqn{\alpha<1}, the `"automatic"` algorithm solves the equilibrium
+#' equations \eqn{\kappa_j Z_j = D_j} (see below for \eqn{D_j}) in the
+#' logarithms of the rescaled attractivenesses, \eqn{v_j=\log U_j}, which
+#' represent accurately the astronomically small values:
+#'
+#' \deqn{
+#'   F_j(v) = \log\frac{U_j\sum_{i=1}^{n} X_i}{D_j} = 0.
+#' }
+#'
+#' The eigenvalues of the Jacobian matrix of \eqn{F} are between
+#' \eqn{1-\alpha} and 1. The Newton steps are combined with a backtracking
+#' line search on the norm of \eqn{F}. When the line search fails, the
+#' algorithm takes instead the fixed-point step
+#' \eqn{U_j \leftarrow D_j / \sum_i X_i}, i.e. the `"linear"` update with
+#' \eqn{\epsilon=1}, which increases the potential. The method converges in
+#' a few iterations, more when \eqn{\alpha} is very close to one. A
+#' starting point with zero attractivenesses is first moved slightly into the
+#' interior of the simplex. The iterations stop at convergence, after
+#' `iter_max` iterations or when the steps become negligible (status
+#' `"stalled"`). The `epsilon` argument and the line-search parameters of
+#' [blvim_gradient_control()] are not used.
 #'
 #' ## Boltzmann-Lotka-Volterra algorithms
 #'
@@ -308,8 +384,9 @@ one_blvim <- function(costs, X, alpha, beta, Z,
 #' generally be smaller than one. These updates are gradient steps on the
 #' potential with a fixed step and no line search. They converge linearly at
 #' best, and slowly when a destination vanishes (especially with the quadratic
-#' rule) or when the parameters are close to a bifurcation. They are kept for
-#' historical reasons: the gradient algorithms are faster and more reliable.
+#' rule), when \eqn{\alpha} is close to one or when the parameters are close
+#' to a bifurcation. They are kept for historical reasons: the `"automatic"`
+#' algorithm is much faster and more reliable.
 #'
 #' For \eqn{\alpha<1}, a destination whose attractiveness is zero keeps a
 #' zero attractiveness with both update rules, while the equilibrium has
@@ -377,8 +454,8 @@ one_blvim <- function(costs, X, alpha, beta, Z,
 #'   equations without destination-specific conversion factors.
 #'
 #' @param epsilon A positive numeric scalar giving the update intensity for
-#'   the `"linear"` and `"quadratic"` algorithms. It is not used by the
-#'   gradient algorithms.
+#'   the `"linear"` and `"quadratic"` algorithms. It is not used by the other
+#'   algorithms.
 #'
 #' @param iter_max A positive integer giving the maximum number of iterations
 #'   for each run.
@@ -390,12 +467,14 @@ one_blvim <- function(costs, X, alpha, beta, Z,
 #'   tolerance, used by all the algorithms; see the Convergence section.
 #'
 #' @param algorithm A character string selecting the equilibrium algorithm. It
-#'   must be one of `"gradient"` (default), `"gradient_z"`, `"linear"`, or
-#'   `"quadratic"`.
+#'   must be one of `"automatic"` (default), `"gradient_z"` (for
+#'   \eqn{\alpha\geq 1}), `"linear"`, or `"quadratic"`; see the sections
+#'   below.
 #'
 #' @param control A list of parameters for the algorithms, normally produced
 #'   by [blvim_gradient_control()]. Only its `history` parameter is used by
-#'   `"linear"` and `"quadratic"`.
+#'   `"linear"`, `"quadratic"` and the Newton method of `"automatic"`
+#'   (\eqn{\alpha<1}).
 #'
 #' @param keep_runs A logical scalar controlling whether complete fitted models
 #'   are retained when multiple starting points are used. If `FALSE`, only the
@@ -420,7 +499,8 @@ one_blvim <- function(costs, X, alpha, beta, Z,
 #'   * `status`: stopping status of the algorithm;
 #'   * `gap`: final duality gap;
 #'   * `evaluations`: number of evaluations of the potential (gradient
-#'     algorithms) or of the flows (`"linear"` and `"quadratic"`);
+#'     algorithms) or of the flows (Newton method, `"linear"` and
+#'     `"quadratic"`);
 #'   * `n_active`: number of active destinations of the final configuration;
 #'   * `configuration`: identifier of the final configuration, shared by the
 #'     runs that reach the same configuration and numbered by decreasing
@@ -446,11 +526,17 @@ one_blvim <- function(costs, X, alpha, beta, Z,
 #' # Rescale attractivenesses to total production
 #' attractiveness <- attractiveness / sum(attractiveness) * sum(production)
 #'
-#' # Gradient ascent on the potential (default algorithm)
+#' # Default algorithm: gradient ascent on the potential for alpha >= 1
 #' gradient_flows <- blvim(
 #'   distances, production, 1.5, 1 / 250, attractiveness
 #' )
 #' gradient_flows
+#'
+#' # and Newton method for alpha < 1
+#' newton_flows <- blvim(
+#'   distances, production, 0.8, 1 / 250, attractiveness
+#' )
+#' sim_diagnostic(newton_flows)
 #'
 #' # Gradient ascent using the geometry of the attractivenesses
 #' z_gradient_flows <- blvim(
@@ -525,7 +611,7 @@ blvim <- function(costs, X, alpha, beta, Z = NULL,
                   conv_check = lifecycle::deprecated(),
                   precision = 1e-6,
                   algorithm = c(
-                    "gradient", "gradient_z", "linear", "quadratic"
+                    "automatic", "gradient_z", "linear", "quadratic"
                   ),
                   control = blvim_gradient_control(),
                   keep_runs = FALSE) {
@@ -536,6 +622,8 @@ blvim <- function(costs, X, alpha, beta, Z = NULL,
     )
   }
   algorithm <- match.arg(algorithm)
+  check_algorithm_alpha(algorithm, alpha)
+  algorithm <- resolve_algorithm(algorithm, alpha)
   if (algorithm %in% c("gradient", "gradient_z") &&
     !is.null(control$preconditioner) &&
     length(control$preconditioner) != ncol(costs)) {
@@ -809,7 +897,8 @@ sim_runs <- function(sim, unique = FALSE, configuration_tolerance = NULL,
 #'   * `status`: stopping status reported by the algorithm;
 #'   * `gap`: final duality gap (see the Convergence section of [blvim()]);
 #'   * `evaluations`: number of evaluations of the potential (gradient
-#'     algorithms) or of the flows (`"linear"` and `"quadratic"`);
+#'     algorithms) or of the flows (Newton method, `"linear"` and
+#'     `"quadratic"`);
 #'   * `n_active`: number of active destinations of the final configuration;
 #'   * `configuration`: identifier of the final configuration (see details);
 #'   * `selected`: whether the run is the one returned by [blvim()].

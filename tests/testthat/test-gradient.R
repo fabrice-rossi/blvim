@@ -49,7 +49,7 @@ test_that("blvim fulfills its contracts with kappas", {
     model <- blvim(config$costs, config$X, 1.5, 200, config$Z,
       kappa = kappas,
       precision = 1e-7,
-      algorithm = "gradient",
+      algorithm = "automatic",
     )
     expect_equal(dim(flows(model)), c(length(config$X), length(config$Z)))
     ## production constraints
@@ -70,7 +70,7 @@ test_that("blvim computes the BLV model", {
     precision = (.Machine$double.eps^0.5)
   )
   u_model <- blvim(config$costs, config$X, 1.5, 200, config$Z,
-    precision = (.Machine$double.eps^0.5), algorithm = "gradient"
+    precision = (.Machine$double.eps^0.5), algorithm = "automatic"
   )
   expect_equal(flows(g_model), flows(u_model))
   expect_equal(production(g_model), production(u_model))
@@ -90,7 +90,7 @@ test_that("blvim obeys to iteration control", {
     expect_true(sim_converged(model) == (sim_iterations(model) <= k))
   }
   for (k in seq(20L, 100L, by = 10L)) {
-    model <- blvim(config$costs, config$X, 1.5, 200, config$Z, iter_max = k, algorithm = "gradient")
+    model <- blvim(config$costs, config$X, 1.5, 200, config$Z, iter_max = k, algorithm = "automatic")
     expect_lte(sim_iterations(model), k + 1L)
     expect_true(sim_converged(model) == (sim_iterations(model) <= k))
   }
@@ -103,7 +103,7 @@ test_that("gradient and gradient_unit agree for a constant kappa", {
     kappa = kappas, algorithm = "gradient_z"
   )
   u_model <- blvim(config$costs, config$X, 1.5, 200, config$Z,
-    kappa = kappas, algorithm = "gradient"
+    kappa = kappas, algorithm = "automatic"
   )
   expect_identical(attractiveness(g_model), attractiveness(u_model))
   expect_identical(sim_iterations(g_model), sim_iterations(u_model))
@@ -144,7 +144,7 @@ test_that("blvim_gradient_control validates the preconditioner", {
 test_that("blvim checks the length of the preconditioner", {
   config <- create_locations(10, 12, seed = 4)
   control <- blvim_gradient_control(preconditioner = rep(1, 11))
-  for (algorithm in c("gradient_z", "gradient")) {
+  for (algorithm in c("gradient_z", "automatic")) {
     expect_error(
       blvim(config$costs, config$X, 1.5, 2, config$Z,
         algorithm = algorithm, control = control
@@ -165,7 +165,7 @@ test_that("a constant preconditioner has no effect", {
   withr::local_seed(5)
   kappas <- runif(length(config$Z), min = 0.5, max = 2)
   control <- blvim_gradient_control(preconditioner = rep(7, length(config$Z)))
-  for (algorithm in c("gradient_z", "gradient")) {
+  for (algorithm in c("gradient_z", "automatic")) {
     ref <- blvim(config$costs, config$X, 1.5, 20, config$Z,
       kappa = kappas, algorithm = algorithm
     )
@@ -186,7 +186,7 @@ test_that("preconditioners relate the two gradient algorithms", {
     kappa = kappas, algorithm = "gradient_z"
   )
   u_model <- blvim(config$costs, config$X, 1.5, 20, config$Z,
-    kappa = kappas, algorithm = "gradient",
+    kappa = kappas, algorithm = "automatic",
     control = blvim_gradient_control(preconditioner = kappas^2)
   )
   expect_identical(attractiveness(u_model), attractiveness(g_model))
@@ -197,7 +197,7 @@ test_that("preconditioners relate the two gradient algorithms", {
     control = blvim_gradient_control(preconditioner = 1 / kappas^2)
   )
   u_model <- blvim(config$costs, config$X, 1.5, 20, config$Z,
-    kappa = kappas, algorithm = "gradient"
+    kappa = kappas, algorithm = "automatic"
   )
   expect_equal(attractiveness(g_model), attractiveness(u_model))
 })
@@ -206,11 +206,11 @@ test_that("a preconditioner changes the path of the algorithm", {
   config <- create_locations(20, 25, seed = 7)
   ## a strong preconditioner makes high precisions hard to reach
   ref <- blvim(config$costs, config$X, 1.5, 20, config$Z,
-    algorithm = "gradient", precision = 1e-6
+    algorithm = "automatic", precision = 1e-6
   )
   withr::local_seed(7)
   pre <- blvim(config$costs, config$X, 1.5, 20, config$Z,
-    algorithm = "gradient", precision = 1e-6,
+    algorithm = "automatic", precision = 1e-6,
     control = blvim_gradient_control(
       preconditioner = runif(length(config$Z), min = 0.1, max = 10)
     )
@@ -230,11 +230,11 @@ test_that("grid_blvim uses the gradient control parameters", {
     preconditioner = runif(length(config$Z), min = 0.1, max = 10)
   )
   grid <- grid_blvim(config$costs, config$X, c(1.2, 1.5), 20, config$Z,
-    algorithm = "gradient", control = control
+    algorithm = "automatic", control = control
   )
   for (k in seq_along(grid)) {
     model <- blvim(config$costs, config$X, grid[[k]]$alpha, 20, config$Z,
-      algorithm = "gradient", control = control
+      algorithm = "automatic", control = control
     )
     expect_identical(attractiveness(grid[[k]]), attractiveness(model))
   }
@@ -249,7 +249,7 @@ test_that("gradient algorithms keep exact zeros of the starting point", {
   X <- log(french_cities$population[1:20])
   Z <- rep(sum(X) / 19, 20)
   Z[10] <- 0
-  for (algorithm in c("gradient", "gradient_z")) {
+  for (algorithm in c("automatic", "gradient_z")) {
     for (alpha in c(1.05, 1.5)) {
       for (inv_beta in c(5, 12, 50)) {
         model <- blvim(costs, X, alpha, 1 / inv_beta, Z, algorithm = algorithm)

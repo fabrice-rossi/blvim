@@ -448,17 +448,21 @@ sim_diagnostic.sim <- function(sim, ...) {
 #' * `gap`: duality gap at the current point;
 #' * `potential`: potential at the current point (see [sim_potential()]);
 #' * `step`: accepted step in the line search, or `epsilon` for the `"linear"`
-#'   and `"quadratic"` algorithms of [blvim()] (0 for the final point);
+#'   and `"quadratic"` algorithms of [blvim()] (0 for the final point). For
+#'   the Newton method (`"automatic"` algorithm with \eqn{\alpha<1}), it is
+#'   the accepted fraction of the Newton step, or 1 for a fixed-point step
+#'   taken when the line search fails;
 #' * `step_norm`: Euclidean norm of the accepted step in the rescaled
 #'   attractivenesses (0 for the final point);
 #' * `line_search_reductions`: number of step reductions in the line search
-#'   (0 for the `"linear"` and `"quadratic"` algorithms);
+#'   (0 for the `"linear"` and `"quadratic"` algorithms, 10 for a
+#'   fixed-point step of the Newton method);
 #' * `n_active`: number of active destinations (with a positive rescaled
 #'   attractiveness) at the current point, which changes when the algorithm
 #'   moves from one face of the simplex to another. As the `"linear"` and
-#'   `"quadratic"` algorithms of [blvim()] never cancel an attractiveness
-#'   exactly, a destination is considered active for them when its rescaled
-#'   attractiveness is larger than \eqn{10^{-5}};
+#'   `"quadratic"` algorithms and the Newton method of [blvim()] never cancel
+#'   an attractiveness exactly, a destination is considered active for them
+#'   when its rescaled attractiveness is larger than \eqn{10^{-5}};
 #' * `min_U`: smallest rescaled attractiveness at the current point.
 #'
 #' When multiple starting points are used in [blvim()], the history is

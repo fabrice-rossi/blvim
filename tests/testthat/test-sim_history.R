@@ -8,7 +8,7 @@ test_that("blvim_gradient_control validates history", {
 
 test_that("no history is recorded by default", {
   config <- create_locations(10, 12, seed = 10)
-  for (algorithm in c("gradient", "gradient_z", "linear", "quadratic")) {
+  for (algorithm in c("automatic", "gradient_z", "linear", "quadratic")) {
     model <- blvim(config$costs, config$X, 1.5, 2, config$Z,
       algorithm = algorithm
     )
@@ -58,7 +58,7 @@ test_that("sim_history describes the iterations of the gradient algorithms", {
   config <- create_locations(20, 25, seed = 12, kappa = TRUE)
   kappas <- config$kappa
   control <- blvim_gradient_control(history = TRUE)
-  for (algorithm in c("gradient", "gradient_z")) {
+  for (algorithm in c("automatic", "gradient_z")) {
     model <- blvim(config$costs, config$X, 1.5, 20, config$Z,
       kappa = kappas, algorithm = algorithm, control = control
     )

@@ -133,7 +133,7 @@ test_that("sim_logs validates the tolerances", {
 
 test_that("sim_logs describes a single run", {
   config <- create_locations(20, 25, seed = 22)
-  for (algorithm in c("linear", "gradient")) {
+  for (algorithm in c("linear", "automatic")) {
     model <- blvim(config$costs, config$X, 1.5, 20, config$Z,
       algorithm = algorithm
     )

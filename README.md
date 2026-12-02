@@ -213,9 +213,10 @@ Z_j =\sum_{i=1}^{n}Y_{ij},
 
 where the flows are given by the equations above. The model is estimated
 using the `blvim()` function as follows. By default, `blvim()` computes
-the equilibrium by maximising a potential function with a projected
-gradient ascent (see `vignette("potential")`). The historical update
-rules of the BLV model are also available (`algorithm = "linear"` and
+the equilibrium by maximising a potential function, with a projected
+gradient ascent for $`\alpha\geq1`$ and a Newton method for $`\alpha<1`$
+(see `vignette("potential")`). The historical update rules of the BLV
+model are also available (`algorithm = "linear"` and
 `algorithm = "quadratic"`).
 
 ``` r

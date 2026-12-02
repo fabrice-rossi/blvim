@@ -59,6 +59,26 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// blv_newton
+Rcpp::List blv_newton(const arma::mat& costs, const arma::vec& X, double alpha, double beta, const arma::vec& Z_init, const arma::vec& kappa, int iter_max, double precision, bool record_history, double active_tolerance);
+RcppExport SEXP _blvim_blv_newton(SEXP costsSEXP, SEXP XSEXP, SEXP alphaSEXP, SEXP betaSEXP, SEXP Z_initSEXP, SEXP kappaSEXP, SEXP iter_maxSEXP, SEXP precisionSEXP, SEXP record_historySEXP, SEXP active_toleranceSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::mat& >::type costs(costsSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type X(XSEXP);
+    Rcpp::traits::input_parameter< double >::type alpha(alphaSEXP);
+    Rcpp::traits::input_parameter< double >::type beta(betaSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type Z_init(Z_initSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type kappa(kappaSEXP);
+    Rcpp::traits::input_parameter< int >::type iter_max(iter_maxSEXP);
+    Rcpp::traits::input_parameter< double >::type precision(precisionSEXP);
+    Rcpp::traits::input_parameter< bool >::type record_history(record_historySEXP);
+    Rcpp::traits::input_parameter< double >::type active_tolerance(active_toleranceSEXP);
+    rcpp_result_gen = Rcpp::wrap(blv_newton(costs, X, alpha, beta, Z_init, kappa, iter_max, precision, record_history, active_tolerance));
+    return rcpp_result_gen;
+END_RCPP
+}
 // project_weighted_simplex
 arma::vec project_weighted_simplex(const arma::vec& y_in, const arma::vec& kappa, double sum_kappa_sq, double C, double tol, int max_iter);
 RcppExport SEXP _blvim_project_weighted_simplex(SEXP y_inSEXP, SEXP kappaSEXP, SEXP sum_kappa_sqSEXP, SEXP CSEXP, SEXP tolSEXP, SEXP max_iterSEXP) {
@@ -166,6 +186,7 @@ END_RCPP
 static const R_CallMethodDef CallEntries[] = {
     {"_blvim_blv", (DL_FUNC) &_blvim_blv, 13},
     {"_blvim_blv_gradient", (DL_FUNC) &_blvim_blv_gradient, 15},
+    {"_blvim_blv_newton", (DL_FUNC) &_blvim_blv_newton, 10},
     {"_blvim_project_weighted_simplex", (DL_FUNC) &_blvim_project_weighted_simplex, 6},
     {"_blvim_project_simplex", (DL_FUNC) &_blvim_project_simplex, 3},
     {"_blvim_project_simplex_metric", (DL_FUNC) &_blvim_project_simplex_metric, 4},

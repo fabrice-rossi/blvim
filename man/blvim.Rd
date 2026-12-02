@@ -18,7 +18,7 @@ blvim(
   iter_max = 50000,
   conv_check = lifecycle::deprecated(),
   precision = 1e-06,
-  algorithm = c("gradient", "gradient_z", "linear", "quadratic"),
+  algorithm = c("automatic", "gradient_z", "linear", "quadratic"),
   control = blvim_gradient_control(),
   keep_runs = FALSE
 )
@@ -57,8 +57,8 @@ locations (see details)}
 destination locations (see details)}
 
 \item{epsilon}{A positive numeric scalar giving the update intensity for
-the \code{"linear"} and \code{"quadratic"} algorithms. It is not used by the
-gradient algorithms.}
+the \code{"linear"} and \code{"quadratic"} algorithms. It is not used by the other
+algorithms.}
 
 \item{iter_max}{A positive integer giving the maximum number of iterations
 for each run.}
@@ -70,12 +70,14 @@ and this argument is ignored.}
 tolerance, used by all the algorithms; see the Convergence section.}
 
 \item{algorithm}{A character string selecting the equilibrium algorithm. It
-must be one of \code{"gradient"} (default), \code{"gradient_z"}, \code{"linear"}, or
-\code{"quadratic"}.}
+must be one of \code{"automatic"} (default), \code{"gradient_z"} (for
+\eqn{\alpha\geq 1}), \code{"linear"}, or \code{"quadratic"}; see the sections
+below.}
 
 \item{control}{A list of parameters for the algorithms, normally produced
 by \code{\link[=blvim_gradient_control]{blvim_gradient_control()}}. Only its \code{history} parameter is used by
-\code{"linear"} and \code{"quadratic"}.}
+\code{"linear"}, \code{"quadratic"} and the Newton method of \code{"automatic"}
+(\eqn{\alpha<1}).}
 
 \item{keep_runs}{A logical scalar controlling whether complete fitted models
 are retained when multiple starting points are used. If \code{FALSE}, only the
@@ -99,7 +101,8 @@ run with the largest final potential. Run summaries are available through
 \item \code{status}: stopping status of the algorithm;
 \item \code{gap}: final duality gap;
 \item \code{evaluations}: number of evaluations of the potential (gradient
-algorithms) or of the flows (\code{"linear"} and \code{"quadratic"});
+algorithms) or of the flows (Newton method, \code{"linear"} and
+\code{"quadratic"});
 \item \code{n_active}: number of active destinations of the final configuration;
 \item \code{configuration}: identifier of the final configuration, shared by the
 runs that reach the same configuration and numbered by decreasing
@@ -131,8 +134,9 @@ computed using the production-constrained entropy-maximising model
 implemented by \code{\link[=static_blvim]{static_blvim()}}.
 }
 \details{
-Several iterative algorithms are available, the default being the projected
-gradient ascent of the potential (\code{"gradient"}). The model can be run from a
+Several iterative algorithms are available. The default, \code{"automatic"},
+uses a projected gradient ascent of the potential for \eqn{\alpha\geq 1}
+and a Newton method for \eqn{\alpha<1}. The model can be run from a
 single initial attractiveness vector or from several starting points. In
 the latter case, the solution with the largest final potential is returned
 (see \code{\link[=sim_potential]{sim_potential()}}).
@@ -178,22 +182,36 @@ with \code{\link[=sim_logs]{sim_logs()}}. If \code{keep_runs = TRUE}, the comple
 retained and can be obtained with \code{\link[=sim_runs]{sim_runs()}}.
 }
 
-\subsection{Gradient algorithms}{
+\subsection{Default algorithm}{
 
 Computing an equilibrium is equivalent to finding a local maximum of the
-potential function; see \code{\link[=sim_potential]{sim_potential()}}. The gradient algorithms optimise
-this potential directly using projected gradient ascent. The default
-algorithm is \code{"gradient"}.
+potential function; see \code{\link[=sim_potential]{sim_potential()}}. The default \code{"automatic"}
+algorithm selects its method according to \eqn{\alpha}:
+\itemize{
+\item for \eqn{\alpha\geq 1}, it maximises the potential with a projected
+gradient ascent, reported as \code{"gradient"} by \code{\link[=sim_diagnostic]{sim_diagnostic()}} (see
+below);
+\item for \eqn{\alpha<1}, the potential is strictly concave: it has a unique
+maximum, at which all the attractivenesses are positive (but some can be
+astronomically small). The algorithm solves the equilibrium equations
+with a Newton method, reported as \code{"newton"} by \code{\link[=sim_diagnostic]{sim_diagnostic()}} (see
+below). As the solution does not depend on the starting point, multiple
+starting points are useless in this case.
+}
 
-Both algorithms work with rescaled variables
+Both methods work with rescaled variables
 \eqn{U_j = \kappa_j Z_j / \sum_{i=1}^{n} X_i} satisfying
 
 \deqn{
-  \sum_{j=1}^{p} U_j = 1,
+  \sum_{j=1}^{p} U_j = 1.
+}
 }
 
-and differ only by the geometry used for the gradient steps. The
-\code{"gradient"} algorithm uses the Euclidean geometry of the \eqn{U_j}.
+\subsection{Gradient algorithms}{
+
+The projected gradient ascent of \code{"automatic"} (for \eqn{\alpha\geq 1})
+and the \code{"gradient_z"} algorithm differ only by the geometry used for the
+gradient steps. The former uses the Euclidean geometry of the \eqn{U_j}.
 The \code{"gradient_z"} algorithm uses the Euclidean geometry of the
 attractivenesses \eqn{Z_j}, which amounts to preconditioning the gradient in
 \eqn{U_j} by \eqn{\kappa_j^2}. The preconditioner is rescaled to a unit mean
@@ -202,14 +220,18 @@ both algorithms. When all the \eqn{\kappa_j} are equal, the two algorithms
 are identical (up to rounding errors). Otherwise, as the potential is not
 concave in general, they can converge to different local maxima from the
 same starting point. They can also converge to solutions different from
-those obtained with the \code{"linear"} and \code{"quadratic"} algorithms.
+those obtained with the \code{"linear"} and \code{"quadratic"} algorithms. The
+\code{"gradient_z"} algorithm requires \eqn{\alpha\geq 1}: for
+\eqn{\alpha<1}, the gradient of the potential is infinite when an
+attractiveness vanishes.
 
 An arbitrary diagonal preconditioner can be specified with the
 \code{preconditioner} parameter of \code{\link[=blvim_gradient_control]{blvim_gradient_control()}}. It multiplies the
 gradient with respect to the variables of the algorithm, \eqn{U_j} for
-\code{"gradient"} and \eqn{Z_j} for \code{"gradient_z"}. For instance,
-\code{"gradient"} with a preconditioner equal to \eqn{\kappa_j^2} is
-equivalent to \code{"gradient_z"} without preconditioner.
+\code{"automatic"} and \eqn{Z_j} for \code{"gradient_z"}. For instance,
+\code{"automatic"} with a preconditioner equal to \eqn{\kappa_j^2} is
+equivalent to \code{"gradient_z"} without preconditioner (for
+\eqn{\alpha\geq 1}).
 
 Both gradient algorithms use projected ascent with a backtracking line
 search and an Armijo sufficient-increase condition. They stop at convergence
@@ -217,6 +239,31 @@ search and an Armijo sufficient-increase condition. They stop at convergence
 (status \code{"stalled"}) or when the line search fails. The \code{epsilon} argument
 is not used. Line-search and other internal parameters can be modified
 through \code{control}; see \code{\link[=blvim_gradient_control]{blvim_gradient_control()}}.
+}
+
+\subsection{Newton method}{
+
+For \eqn{\alpha<1}, the \code{"automatic"} algorithm solves the equilibrium
+equations \eqn{\kappa_j Z_j = D_j} (see below for \eqn{D_j}) in the
+logarithms of the rescaled attractivenesses, \eqn{v_j=\log U_j}, which
+represent accurately the astronomically small values:
+
+\deqn{
+  F_j(v) = \log\frac{U_j\sum_{i=1}^{n} X_i}{D_j} = 0.
+}
+
+The eigenvalues of the Jacobian matrix of \eqn{F} are between
+\eqn{1-\alpha} and 1. The Newton steps are combined with a backtracking
+line search on the norm of \eqn{F}. When the line search fails, the
+algorithm takes instead the fixed-point step
+\eqn{U_j \leftarrow D_j / \sum_i X_i}, i.e. the \code{"linear"} update with
+\eqn{\epsilon=1}, which increases the potential. The method converges in
+a few iterations, more when \eqn{\alpha} is very close to one. A
+starting point with zero attractivenesses is first moved slightly into the
+interior of the simplex. The iterations stop at convergence, after
+\code{iter_max} iterations or when the steps become negligible (status
+\code{"stalled"}). The \code{epsilon} argument and the line-search parameters of
+\code{\link[=blvim_gradient_control]{blvim_gradient_control()}} are not used.
 }
 
 \subsection{Boltzmann-Lotka-Volterra algorithms}{
@@ -264,8 +311,9 @@ For both algorithms, \eqn{\epsilon} is specified by \code{epsilon} and should
 generally be smaller than one. These updates are gradient steps on the
 potential with a fixed step and no line search. They converge linearly at
 best, and slowly when a destination vanishes (especially with the quadratic
-rule) or when the parameters are close to a bifurcation. They are kept for
-historical reasons: the gradient algorithms are faster and more reliable.
+rule), when \eqn{\alpha} is close to one or when the parameters are close
+to a bifurcation. They are kept for historical reasons: the \code{"automatic"}
+algorithm is much faster and more reliable.
 
 For \eqn{\alpha<1}, a destination whose attractiveness is zero keeps a
 zero attractiveness with both update rules, while the equilibrium has
@@ -368,11 +416,17 @@ attractiveness <- log(french_cities$area[1:10])
 # Rescale attractivenesses to total production
 attractiveness <- attractiveness / sum(attractiveness) * sum(production)
 
-# Gradient ascent on the potential (default algorithm)
+# Default algorithm: gradient ascent on the potential for alpha >= 1
 gradient_flows <- blvim(
   distances, production, 1.5, 1 / 250, attractiveness
 )
 gradient_flows
+
+# and Newton method for alpha < 1
+newton_flows <- blvim(
+  distances, production, 0.8, 1 / 250, attractiveness
+)
+sim_diagnostic(newton_flows)
 
 # Gradient ascent using the geometry of the attractivenesses
 z_gradient_flows <- blvim(

@@ -4,13 +4,14 @@
 
 * the `quadratic` parameter of `blvim()` and `grid_blvim()` has been replaced
   by the more flexible `algorithm` parameter.
-* the default algorithm of `blvim()` and `grid_blvim()` is now `"gradient"`, a
-  projected gradient ascent on the potential (see below). It is much faster
-  than the historical Boltzmann–Lotka–Volterra updates, which remain available
-  with `algorithm = "linear"` (the previous default) and
+* the default algorithm of `blvim()` and `grid_blvim()` is now
+  `"automatic"`: a projected gradient ascent on the potential for
+  `alpha >= 1` and a Newton method for `alpha < 1` (see below). It is much
+  faster than the historical Boltzmann–Lotka–Volterra updates, which remain
+  available with `algorithm = "linear"` (the previous default) and
   `algorithm = "quadratic"`. As the potential has in general several local
-  maxima, the new default can reach a different equilibrium from the same
-  starting point.
+  maxima for `alpha > 1`, the new default can reach a different equilibrium
+  from the same starting point.
 * the convergence of the `"linear"` and `"quadratic"` algorithms is now
   assessed with the duality gap used by the gradient algorithms, evaluated at
   each iteration on the normalised attractivenesses (and, for `"quadratic"`,
@@ -39,12 +40,16 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
 * `sim_potential()` computes the potential of a spatial interaction model using 
   the definition proposed by Osawa, Akamatsu, and Kogure. The potential is also
   included in the data frames produced by `sim_df()`.
-* `blvim()` and `grid_blvim()` now support two new algorithms to find an 
-  equilibrium. Both are instances of projected gradient ascent on the
-  potential and differ only in the geometry used for the gradient steps:
-  `"gradient"` (the new default) uses the geometry of rescaled
-  attractivenesses that sum to one, while `"gradient_z"` uses that of the
-  attractivenesses.
+* `blvim()` and `grid_blvim()` now support new algorithms to find an
+  equilibrium. The new default, `"automatic"`, uses a projected gradient
+  ascent on the potential for `alpha >= 1`, in the geometry of rescaled
+  attractivenesses that sum to one. For `alpha < 1`, where the potential is
+  strictly concave, it uses a Newton method in the logarithms of the
+  attractivenesses, which reaches the unique equilibrium in a few iterations,
+  even when some attractivenesses are astronomically small (the projected
+  gradient ascent cannot be used in this case). `"gradient_z"` is a projected
+  gradient ascent in the geometry of the attractivenesses (for `alpha >= 1`
+  only).
 * `sim_diagnostic()` gives details about the behaviour of the iterative
   algorithms for `blvim()` (stopping status, final duality gap, number of
   evaluations and, for `"linear"` and `"quadratic"`, estimated convergence

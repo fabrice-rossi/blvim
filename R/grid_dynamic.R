@@ -67,7 +67,7 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
                        conv_check = lifecycle::deprecated(),
                        precision = 1e-6,
                        algorithm = c(
-                         "gradient", "gradient_z", "linear", "quadratic"
+                         "automatic", "gradient_z", "linear", "quadratic"
                        ),
                        control = blvim_gradient_control(),
                        shared_start = FALSE,
@@ -80,6 +80,7 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
     )
   }
   algorithm <- match.arg(algorithm)
+  check_algorithm_alpha(algorithm, alphas)
   if (!rlang::is_bool(shared_start)) {
     cli::cli_abort(
       "{.arg shared_start} must be {.code TRUE} or {.code FALSE}."

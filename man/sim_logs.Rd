@@ -30,7 +30,8 @@ and the following columns:
 \item \code{status}: stopping status reported by the algorithm;
 \item \code{gap}: final duality gap (see the Convergence section of \code{\link[=blvim]{blvim()}});
 \item \code{evaluations}: number of evaluations of the potential (gradient
-algorithms) or of the flows (\code{"linear"} and \code{"quadratic"});
+algorithms) or of the flows (Newton method, \code{"linear"} and
+\code{"quadratic"});
 \item \code{n_active}: number of active destinations of the final configuration;
 \item \code{configuration}: identifier of the final configuration (see details);
 \item \code{selected}: whether the run is the one returned by \code{\link[=blvim]{blvim()}}.

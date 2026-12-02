@@ -9,6 +9,10 @@ blv_gradient <- function(costs, X, alpha, beta, Z_init, kappa, metric = NULL, rh
     .Call(`_blvim_blv_gradient`, costs, X, alpha, beta, Z_init, kappa, metric, rho_init, shrink, c, iter_max, ls_iter_max, precision, record_history, active_tolerance)
 }
 
+blv_newton <- function(costs, X, alpha, beta, Z_init, kappa, iter_max, precision, record_history = FALSE, active_tolerance = 1e-5) {
+    .Call(`_blvim_blv_newton`, costs, X, alpha, beta, Z_init, kappa, iter_max, precision, record_history, active_tolerance)
+}
+
 project_weighted_simplex <- function(y_in, kappa, sum_kappa_sq, C, tol, max_iter) {
     .Call(`_blvim_project_weighted_simplex`, y_in, kappa, sum_kappa_sq, C, tol, max_iter)
 }

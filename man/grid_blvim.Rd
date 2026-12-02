@@ -18,7 +18,7 @@ grid_blvim(
   iter_max = 50000,
   conv_check = lifecycle::deprecated(),
   precision = 1e-06,
-  algorithm = c("gradient", "gradient_z", "linear", "quadratic"),
+  algorithm = c("automatic", "gradient_z", "linear", "quadratic"),
   control = blvim_gradient_control(),
   shared_start = FALSE,
   keep_runs = FALSE,
@@ -59,8 +59,8 @@ locations (see details)}
 destination locations (see details)}
 
 \item{epsilon}{A positive numeric scalar giving the update intensity for
-the \code{"linear"} and \code{"quadratic"} algorithms. It is not used by the
-gradient algorithms.}
+the \code{"linear"} and \code{"quadratic"} algorithms. It is not used by the other
+algorithms.}
 
 \item{iter_max}{A positive integer giving the maximum number of iterations
 for each run.}
@@ -72,12 +72,14 @@ and this argument is ignored.}
 tolerance, used by all the algorithms; see the Convergence section.}
 
 \item{algorithm}{A character string selecting the equilibrium algorithm. It
-must be one of \code{"gradient"} (default), \code{"gradient_z"}, \code{"linear"}, or
-\code{"quadratic"}.}
+must be one of \code{"automatic"} (default), \code{"gradient_z"} (for
+\eqn{\alpha\geq 1}), \code{"linear"}, or \code{"quadratic"}; see the sections
+below.}
 
 \item{control}{A list of parameters for the algorithms, normally produced
 by \code{\link[=blvim_gradient_control]{blvim_gradient_control()}}. Only its \code{history} parameter is used by
-\code{"linear"} and \code{"quadratic"}.}
+\code{"linear"}, \code{"quadratic"} and the Newton method of \code{"automatic"}
+(\eqn{\alpha<1}).}
 
 \item{shared_start}{if \code{TRUE} and \code{Z} is a generator, the generator is
 evaluated once and the same starting points are used for all the models

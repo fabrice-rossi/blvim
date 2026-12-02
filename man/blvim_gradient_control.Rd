@@ -16,8 +16,8 @@ blvim_gradient_control(
 \arguments{
 \item{rho_init}{Initial value of the gradient step in the line search. The
 step is applied to the rescaled attractivenesses \eqn{U_j}, which sum to
-one, and has the same meaning for the \code{"gradient"} and \code{"gradient_z"}
-algorithms; see \code{\link[=blvim]{blvim()}}.}
+one, and has the same meaning for the gradient ascent of \code{"automatic"}
+and for \code{"gradient_z"}; see \code{\link[=blvim]{blvim()}}.}
 
 \item{shrink}{Shrink factor for the gradient step in the line search.}
 
@@ -28,7 +28,7 @@ algorithms; see \code{\link[=blvim]{blvim()}}.}
 \item{preconditioner}{\code{NULL} (default) or a vector of strictly positive
 values with one value per destination location. The gradient of the
 potential with respect to the variables of the algorithm (the
-rescaled attractivenesses \eqn{U_j} for \code{"gradient"} and the
+rescaled attractivenesses \eqn{U_j} for \code{"automatic"} and the
 attractivenesses \eqn{Z_j} for \code{"gradient_z"}) is multiplied
 component-wise by this vector, and trial points are projected onto the
 simplex using the corresponding weighted Euclidean norm. The resulting
@@ -50,11 +50,14 @@ a list containing the values of the parameters, to be used as the
 \code{control} argument of \code{\link[=blvim]{blvim()}} or \code{\link[=grid_blvim]{grid_blvim()}}
 }
 \description{
-This function returns a list of parameters used to tune the gradient
-algorithms of \code{\link[=blvim]{blvim()}}. Most of these parameters control the line search
-algorithm, which is a standard backtracking method with the Armijo stopping
-criterion. The \code{preconditioner} parameter changes the geometry used for the
-gradient steps.
+This function returns a list of parameters used to tune the projected
+gradient ascent of \code{\link[=blvim]{blvim()}}, used by the \code{"automatic"} algorithm for
+\eqn{\alpha\geq 1} and by the \code{"gradient_z"} algorithm. Most of these
+parameters control the line search algorithm, which is a standard
+backtracking method with the Armijo stopping criterion. The
+\code{preconditioner} parameter changes the geometry used for the gradient steps.
+The other algorithms of \code{\link[=blvim]{blvim()}}, including the Newton method used by
+\code{"automatic"} for \eqn{\alpha<1}, use only the \code{history} parameter.
 }
 \examples{
 blvim_gradient_control(0.5, 0.7, 1e-4, 25)

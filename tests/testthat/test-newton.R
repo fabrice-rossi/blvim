@@ -1,0 +1,145 @@
+## Newton method of the "automatic" algorithm of blvim() for alpha < 1
+
+## Residual log(kappa_j Z_j / D_j) of the equilibrium equations, on the
+## weighted simplex
+log_residual <- function(model) {
+  received <- sim_conversion(model) * attractiveness(model)
+  log(received / destination_flow(model))
+}
+
+test_that("blvim uses the Newton method for alpha < 1", {
+  config <- create_locations(10, 12, seed = 3)
+  model <- blvim(config$costs, config$X, 0.8, 5, config$Z)
+  expect_equal(sim_diagnostic(model)$algorithm, "newton")
+  expect_true(sim_converged(model))
+  model <- blvim(config$costs, config$X, 1, 5, config$Z)
+  expect_equal(sim_diagnostic(model)$algorithm, "gradient")
+})
+
+test_that("the Newton method computes the equilibrium for alpha < 1", {
+  for (with_kappa in c(FALSE, TRUE)) {
+    for (symmetric in c(FALSE, TRUE)) {
+      config <- create_locations(20, 20,
+        seed = 2, kappa = with_kappa, symmetric = symmetric
+      )
+      for (alpha in c(0.3, 0.8, 0.95)) {
+        for (beta in c(1, 4)) {
+          model <- blvim(config$costs, config$X, alpha, beta, config$Z,
+            kappa = config$kappa, bipartite = !symmetric, precision = 1e-10
+          )
+          expect_true(sim_converged(model))
+          expect_equal(sim_diagnostic(model)$cd$status, "converged")
+          ## the iterations are few
+          expect_lte(sim_iterations(model), 15)
+          ## all the attractivenesses are positive and solve the equilibrium
+          ## equations, including the tiny ones
+          expect_true(all(attractiveness(model) > 0))
+          expect_lt(max(abs(log_residual(model))), 1e-8)
+          expect_equal(rowSums(flows(model)), config$X)
+          expect_equal(sum(config$kappa * attractiveness(model)), sum(config$X))
+          ## same equilibrium as the linear update (unique maximum)
+          r_model <- r_blvim(config$costs, config$X, alpha, beta, config$Z,
+            kappa = config$kappa, algorithm = "linear", epsilon = 1,
+            precision = 1e-12, iter_max = 1e5
+          )
+          expect_true(r_model$converged)
+          expect_equal(attractiveness(model), attractiveness(r_model),
+            tolerance = 1e-6
+          )
+          expect_equal(sim_potential(model),
+            internal_sim_potential(
+              config$costs, config$X, alpha, beta, attractiveness(r_model),
+              config$kappa
+            ),
+            tolerance = 1e-10
+          )
+        }
+      }
+    }
+  }
+})
+
+test_that("the Newton method handles astronomically small attractivenesses", {
+  config <- create_locations(20, 25, seed = 1)
+  model <- blvim(config$costs, config$X, 0.99, 4, precision = 1e-10)
+  expect_true(sim_converged(model))
+  expect_lt(min(attractiveness(model)), 1e-50)
+  expect_true(all(attractiveness(model) > 0))
+  expect_lt(max(abs(log_residual(model))), 1e-8)
+})
+
+test_that("the result of the Newton method does not depend on the start", {
+  config <- create_locations(15, 20, seed = 5, kappa = TRUE)
+  starts <- rbind(
+    config$Z,
+    ## a face point and a vertex
+    c(rep(0, 10), config$Z[11:20] * 2),
+    c(sum(config$X) / config$kappa[1], rep(0, 19))
+  )
+  model <- blvim(config$costs, config$X, 0.7, 2, starts,
+    kappa = config$kappa, keep_runs = TRUE, precision = 1e-10
+  )
+  logs <- sim_logs(model)
+  expect_true(all(logs$converged))
+  expect_equal(max(logs$configuration), 1L)
+  runs <- sim_runs(model)
+  for (k in 2:3) {
+    expect_equal(attractiveness(runs[[k]]), attractiveness(runs[[1]]),
+      tolerance = 1e-8
+    )
+  }
+})
+
+test_that("the Newton method reports its stopping status", {
+  config <- create_locations(20, 25, seed = 1)
+  model <- blvim(config$costs, config$X, 0.95, 4, iter_max = 1)
+  expect_false(sim_converged(model))
+  expect_equal(sim_diagnostic(model)$cd$status, "maximum iteration reached")
+  ## the precision cannot be reached: the iterations stall
+  model <- blvim(config$costs, config$X, 0.5, 1, precision = 1e-20)
+  expect_false(sim_converged(model))
+  expect_equal(sim_diagnostic(model)$cd$status, "stalled")
+  ## alpha >= 1 is not supported by the C++ code
+  expect_error(blv_newton(config$costs, config$X, 1, 1, config$Z,
+    rep(1, 25), 100, 1e-6
+  ))
+})
+
+test_that("the Newton method records its history", {
+  config <- create_locations(20, 25, seed = 1)
+  model <- blvim(config$costs, config$X, 0.95, 4,
+    control = blvim_gradient_control(history = TRUE)
+  )
+  history <- sim_history(model)
+  expect_s3_class(history, "blvim_history")
+  expect_equal(nrow(history), sim_iterations(model))
+  expect_equal(history$gap[nrow(history)], sim_diagnostic(model)$cd$duality_gap)
+  expect_equal(history$potential[nrow(history)], sim_potential(model))
+  expect_gt(history$potential[nrow(history)], history$potential[1])
+  expect_true(all(history$step[-nrow(history)] > 0))
+  expect_equal(history$n_active[nrow(history)], sum(sim_active(model)))
+})
+
+test_that("grid_blvim selects the algorithm for each alpha", {
+  config <- create_locations(10, 12, seed = 3)
+  models <- grid_blvim(config$costs, config$X, c(0.5, 0.9, 1, 1.5), c(1, 5),
+    config$Z
+  )
+  algorithms <- sapply(models, function(model) sim_diagnostic(model)$algorithm)
+  alphas <- sapply(models, return_to_scale)
+  expect_equal(algorithms, ifelse(alphas < 1, "newton", "gradient"))
+  expect_true(all(grid_sim_converged(models)))
+})
+
+test_that("gradient_z is not available for alpha < 1", {
+  config <- create_locations(10, 12, seed = 3)
+  expect_snapshot(error = TRUE, {
+    blvim(config$costs, config$X, 0.8, 5, config$Z, algorithm = "gradient_z")
+    grid_blvim(config$costs, config$X, c(0.8, 1.2), 5, config$Z,
+      algorithm = "gradient_z"
+    )
+  })
+  expect_no_error(blvim(config$costs, config$X, 1, 5, config$Z,
+    algorithm = "gradient_z"
+  ))
+})
