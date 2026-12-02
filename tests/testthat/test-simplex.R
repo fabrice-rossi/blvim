@@ -55,6 +55,20 @@ test_that("Simplex projection returns the expect projection (central)", {
   }
 })
 
+test_that("Weighted simplex projection works with tiny weights", {
+  ## the derivative of the constraint is then negligible: the Newton steps are
+  ## replaced by bisection steps
+  withr::local_seed(124)
+  for (k in 1:5) {
+    kappas <- stats::runif(10, min = 0.5, max = 1.5) * 1e-7
+    y <- sample_simplex(kappas, 1)
+    shift <- sample(c(1, -1), 1) * runif(1, 0.1, 10) / mean(kappas)
+    yp <- R_project_weighted_simplex(y + shift * kappas, kappas, 1)
+    expect_equal(yp, y)
+    expect_equal(sum(yp * kappas), 1)
+  }
+})
+
 test_that("Simplex projection returns the expect projection (faces)", {
   withr::local_seed(123)
   for (k in 1:30) {

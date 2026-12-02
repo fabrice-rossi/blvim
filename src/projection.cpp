@@ -179,12 +179,14 @@ arma::vec project_simplex(const arma::vec& y_in, double tol, int max_iter) {
   // above we just need to test the sum
   double mass_error = std::abs(arma::accu(z) - 1.0);
   if(mass_error > tol) {
+    // # nocov start
     std::ostringstream message;
     message << std::scientific
             << "Cannot project within the specified precision: "
             << "mass error = " << mass_error << ", tolerance = " << tol
             << ", correction = " << correction;
     Rcpp::stop(message.str());
+    // # nocov end
   }
   return z;
 }
@@ -281,11 +283,13 @@ arma::vec project_simplex_metric(const arma::vec& y_in,
   }
   double mass_error = std::abs(arma::accu(z) - 1.0);
   if(mass_error > tol) {
+    // # nocov start
     std::ostringstream message;
     message << std::scientific
             << "Cannot project within the specified precision: "
             << "mass error = " << mass_error << ", tolerance = " << tol;
     Rcpp::stop(message.str());
+    // # nocov end
   }
   return z;
 }

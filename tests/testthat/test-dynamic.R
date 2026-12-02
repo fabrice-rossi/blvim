@@ -166,6 +166,11 @@ test_that("the BLV algorithms do not converge on a face for alpha <= 1", {
     expect_equal(sim_diagnostic(model)$cd$duality_gap, Inf)
     expect_equal(sim_iterations(model), 1L)
   }
+  result <- blv(config$costs, config$X, 0.8, 1, Z, rep(1, 25), 1, 100L, 1e-6,
+    FALSE, FALSE,
+    record_history = TRUE
+  )
+  expect_equal(result$solver_status$code, "non_interior_state")
   ## for alpha = 1, the gap of the face equilibrium is positive when the
   ## KKT conditions are not satisfied
   model <- blvim(config$costs, config$X, 1, 1, Z,

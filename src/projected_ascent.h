@@ -31,9 +31,11 @@ inline double simplex_gap(const arma::vec& gradient,
         arma::dot(gradient.elem(positive), U.elem(positive));
     const arma::vec finite = gradient.elem(arma::find_finite(gradient));
     gap = R_PosInf;
-    scale = std::max(
-        {1.0, std::isfinite(lambda) ? std::abs(lambda) : 0.0,
-         finite.is_empty() ? 0.0 : arma::abs(finite).max()});
+    scale = 1.0;
+    if(std::isfinite(lambda))
+      scale = std::max(scale, std::abs(lambda));
+    if(!finite.is_empty())
+      scale = std::max(scale, arma::abs(finite).max());
     return lambda;
   }
   const double lambda = arma::dot(gradient, U);

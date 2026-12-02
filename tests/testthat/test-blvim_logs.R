@@ -206,6 +206,17 @@ test_that("summary.blvim_logs shows only the five best configurations", {
   expect_snapshot(summary(logs))
 })
 
+test_that("summary.blvim_logs handles missing statuses and counts", {
+  logs <- synthetic_logs()
+  logs$status <- NA_character_
+  logs$evaluations <- NA_integer_
+  logs_summary <- summary(logs)
+  expect_null(logs_summary$status)
+  expect_null(logs_summary$evaluations)
+  expect_equal(logs_summary$iterations, c(min = 10, median = 22.5, max = 100))
+  expect_snapshot(logs_summary)
+})
+
 test_that("summary.blvim_logs rejects incomplete logs", {
   logs <- synthetic_logs()
   expect_error(summary(logs[, 1:4]), "configuration")

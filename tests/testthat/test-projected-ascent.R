@@ -55,6 +55,20 @@ test_that("projected ascent reports a stalled projection", {
   expect_true(any(result$Z == 0))
 })
 
+test_that("projected ascent reports a failed line search", {
+  # A huge first step jumps to a vertex of lower potential: with a single
+  # trial step, the line search cannot reduce it.
+  fixture <- fixture_ascent(alpha = 1.05, beta = 10)
+  result <- run_ascent(fixture,
+    rho_init = 1e6, ls_iter_max = 1L, record_history = TRUE
+  )
+
+  expect_false(result$converged)
+  expect_equal(result$status, "line search failed")
+  expect_equal(result$solver_status$code, "line_search_failed")
+  expect_identical(result$iter, 0L)
+})
+
 test_that("projected ascent handles a single destination", {
   fixture <- fixture_ascent(p = 1, n = 4)
   result <- run_ascent(fixture)

@@ -78,3 +78,25 @@
       ! The best configuration was reached by a single run: more starting
       points might find a better one.
 
+# summary.blvim_logs handles missing statuses and counts
+
+    Code
+      logs_summary
+    Output
+      
+      -- Summary of 6 runs of blvim --
+      
+      * 5 of 6 runs converged.
+      * Iterations: median 22.5, range [10, 100].
+      * Largest duality gap of the converged runs: 5e-07.
+      
+      -- Final configurations 
+      4 distinct configurations. The best one (potential -1, 4 active destinations)
+      was reached by 3 of 6 runs.
+      The second best potential is -1.5 (difference 0.5).
+       configuration potential n_active runs share converged
+                   1      -1.0        4    3 0.500         3
+                   2      -1.5        3    1 0.167         1
+                   3      -2.0        3    1 0.167         1
+                   4      -3.0        2    1 0.167         0
+
