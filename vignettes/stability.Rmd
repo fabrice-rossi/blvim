@@ -31,9 +31,9 @@ $w_{ij}=\exp(-\beta c_{ij})$, $S_i=\sum_{k=1}^pZ_k^{\alpha}w_{ik}$ and the
 shares $P_{ij}=Z_j^{\alpha}w_{ij}/S_i$, the flow received by destination $j$
 is $D_j=\sum_{i=1}^nX_iP_{ij}$ and the residual map is
 $G_j=D_j-\kappa_jZ_j$. An equilibrium is a vector $\mathbf{Z}^*\geq0$ such
-that $G(\mathbf{Z}^*)=\mathbf{0}$. It satisfies the budget constraint
-$\sum_j\kappa_jZ^*_j=X_{\rm tot}$, where $X_{\rm tot}=\sum_iX_i$ is the total
-production.
+that $G(\mathbf{Z}^*)=\mathbf{0}$. As $\sum_jD_j=X_{\rm tot}$, where
+$X_{\rm tot}=\sum_iX_i$ is the total production, it satisfies
+$\sum_j\kappa_jZ^*_j=X_{\rm tot}$.
 
 The potential is
 
@@ -205,14 +205,16 @@ dynamics.
 
 **The linear dynamics.** We use the linear dynamics, the original model of
 Harris and Wilson, as the reference to measure the stability of an
-equilibrium, because it handles the budget constraint in the simplest
-possible way. As $\sum_jD_j=X_{\rm tot}$,
+equilibrium, because it handles the constraint
+$\sum_j\kappa_jZ_j=X_{\rm tot}$ in the simplest possible way. As
+$\sum_jD_j=X_{\rm tot}$,
 
 $$
 \frac{d}{dt}\sum_{j=1}^p\kappa_jZ_j=X_{\rm tot}-\sum_{j=1}^p\kappa_jZ_j
 $$
-holds exactly, whatever the configuration: the total budget relaxes towards
-$X_{\rm tot}$ at rate 1, independently of the way the attractiveness is
+holds exactly, whatever the configuration: the weighted sum
+$\sum_j\kappa_jZ_j$ relaxes towards $X_{\rm tot}$ at rate 1, independently of
+the way the attractiveness is
 distributed between the destinations (this is the continuous version of the
 property of the linear update shown in `vignette("potential")`).
 The same decoupling holds for the linearised dynamics. As
@@ -223,9 +225,11 @@ J\mathbf{Z}^*={\rm diag}(\mathbf{Z}^*/\pmb{\kappa})(-\pmb{\kappa})=-\mathbf{Z}^*
 \quad\text{and}\quad
 \pmb{\kappa}^TJ\mathbf{v}=\mathbf{Z}^{*T}H\mathbf{v}=-\pmb{\kappa}^T\mathbf{v},
 $$
-so the tangent space $T=\{\mathbf{v} : \sum_j\kappa_jv_j=0\}$ is invariant by
-$J$, and the spectrum of $J$ consists of $-1$, associated to $\mathbf{Z}^*$,
-and of the $p-1$ eigenvalues of the restriction $J_T$ of $J$ to $T$. The
+so the tangent space $T=\{\mathbf{v} : \sum_j\kappa_jv_j=0\}$, i.e. the set
+of the perturbations that keep the configuration on the weighted simplex, is
+invariant by $J$, and the spectrum of $J$ consists of $-1$, associated to
+$\mathbf{Z}^*$, and of the $p-1$ eigenvalues of the restriction $J_T$ of $J$
+to $T$. The
 eigenvalue $-1$ says nothing about the equilibrium: a perturbation along
 $\mathbf{Z}^*$, which rescales all the attractivenesses, relaxes at the same
 rate for every equilibrium. Restricting the analysis to the tangent space is
@@ -251,25 +255,74 @@ those of $\alpha\,{\rm diag}(1/(\pmb{\kappa}\odot\mathbf{Z}))\,C$, which
 are non-negative. In particular, the discrete linear update, whose Jacobian is
 $I+\epsilon J$, never oscillates near an equilibrium when $\epsilon\leq1$.
 
-Let $\lambda_1\leq\cdots\leq\lambda_{p-1}$ be these eigenvalues, all negative
-at a strict local maximum. The largest one, $\lambda_{p-1}$, is the
-*stability margin* of the equilibrium: $-1/\lambda_{p-1}$ is its slowest
-relaxation time, in units of $1/\epsilon$ iterations, and the associated
-eigenvector, the *slowest direction*, is the redistribution of attractiveness between
-the destinations that is the most weakly restored. These quantities are
-computed by `sim_stability()` and `sim_stability_margin()`. When a parameter varies,
-the equilibrium loses its stability when $\lambda_{p-1}$ reaches zero, and the
-slowest direction describes the reorganisation that starts there. For the discrete
-update, a perturbation along the $k$-th eigenvector is multiplied at each
-iteration by $1+\epsilon\lambda_k$.
+**Return to equilibrium.** Let
+$\lambda_1\geq\lambda_2\geq\cdots\geq\lambda_{p-1}$ be the eigenvalues of
+$J_T$, all negative at a strict local maximum, and
+$\mathbf{v}_1,\ldots,\mathbf{v}_{p-1}$ associated eigenvectors. Consider a
+small perturbation that keeps the configuration on the weighted simplex,
+$\mathbf{Z}(0)=\mathbf{Z}^*+\mathbf{v}$ with $\sum_j\kappa_jv_j=0$: some
+destinations gain attractiveness, and the others lose the same amount,
+weighted by the conversion factors. Any such $\mathbf{v}$ decomposes on the
+eigenvectors, $\mathbf{v}=\sum_kc_k\mathbf{v}_k$, and the linearised dynamics
+acts on each term separately:
+$$
+\mathbf{Z}(t)-\mathbf{Z}^*\approx\sum_{k=1}^{p-1}c_k\,e^{\lambda_kt}\,\mathbf{v}_k.
+$$
+The eigenvectors are thus not particular perturbations, but a basis in which
+the return to equilibrium of any perturbation is simple: each term keeps its
+shape and decays at its own rate, $-\lambda_k$. The terms with the most
+negative eigenvalues vanish first, and the deviation from the equilibrium
+becomes dominated by the term of the largest eigenvalue (unless $c_1=0$), all
+the more quickly as $\lambda_1$ is separated from $\lambda_2$. After some
+time, whatever the initial perturbation, the attractivenesses differ from the
+equilibrium in the proportions given by $\mathbf{v}_1$, and this difference
+shrinks at the rate $-\lambda_1$. We call $\mathbf{v}_1$ the
+*slowest direction* of return to the equilibrium, and $\lambda_1$ its
+*stability margin*: $-1/\lambda_1$ is the slowest relaxation time, in units of
+$1/\epsilon$ iterations, as the discrete update multiplies the $k$-th term by
+$1+\epsilon\lambda_k$ at each iteration. A perturbation that changes
+$\sum_j\kappa_jZ_j$ has in addition a component along $\mathbf{Z}^*$, which
+decays at the rate 1, independently of the rest. These quantities are
+computed by `sim_stability()` and `sim_stability_margin()`.
 
-The other two dynamics do not decouple the budget. For the replicator
-dynamics, $\frac{d}{dt}\sum_j\kappa_jZ_j=\sum_j\kappa_j(D_j-\kappa_jZ_j)$ does
-not depend only on the budget unless the $\kappa_j$ are equal, and
+An eigenvector is only defined up to a non-zero factor: what matters is the
+ratios of its components, including their signs. As the components of an
+eigenvector satisfy $\sum_j\kappa_jv_j=0$, they have both signs: the
+eigenvector opposes the destinations with positive components, which gain
+attractiveness, to the destinations with negative components, which lose
+some, or the reverse when $c_k<0$. `sim_stability()` normalises the
+eigenvectors to a unit Euclidean norm, with a positive largest component.
+
+**Slow directions.** The linear dynamics $\dot Z_j=D_j/\kappa_j-Z_j$ moves
+each attractiveness towards $D_j/\kappa_j$, the level that its incoming flow
+can sustain. If the incoming flows did not depend on the attractivenesses,
+every deviation from the equilibrium would be corrected at the rate 1. But a
+destination that gains attractiveness captures customers from the destinations
+that share them with it, i.e. that attract customers from the same origins.
+The customers of an origin react when they split between several
+destinations, and hardly when they almost all go to the same one. Along an
+eigenvector $\mathbf{v}_k$, the levels sustained by the incoming
+flows follow the deviation, in the proportion $1+\lambda_k$ (as
+$J+I={\rm diag}(1/\pmb{\kappa})\,\partial\mathbf{D}/\partial\mathbf{Z}$),
+which partly sustains it and slows down its correction. The eigenvalues close
+to $-1$ thus correspond to directions that oppose destinations without shared
+customers, for which the incoming flows hardly react, and the largest
+eigenvalues to directions that oppose interdependent destinations, which share
+many customers. The equilibrium loses its stability when a deviation is fully
+sustained by the incoming flows ($\lambda_1=0$). Close to this point, the
+slowest direction is the critical direction: when the equilibrium disappears
+(generically at a fold), the attractivenesses start to move along it, the
+destinations of one sign growing at the expense of the others.
+
+For the other two dynamics, the evolution of $\sum_j\kappa_jZ_j$ depends on
+the configuration. For the replicator dynamics,
+$\frac{d}{dt}\sum_j\kappa_jZ_j=\sum_j\kappa_j(D_j-\kappa_jZ_j)$ is not a
+function of $\sum_j\kappa_jZ_j$ unless the $\kappa_j$ are equal, and
 $J\mathbf{Z}^*=-\pmb{\kappa}\odot\mathbf{Z}^*$: the tangent space is not
-invariant and the $p$ eigenvalues of $J$ mix the relaxation of the budget with
-the redistribution of the attractiveness. For the quadratic dynamics, the
-iterates satisfy the budget constraint only at equilibrium (see
+invariant, and the $p$ eigenvalues of $J$ mix the relaxation of
+$\sum_j\kappa_jZ_j$ towards $X_{\rm tot}$ with the return of the distribution
+of the attractiveness to the equilibrium. For the quadratic dynamics, the
+iterates are on the weighted simplex only at equilibrium (see
 `vignette("potential")`).
 
 **Equilibria on a face.** Let $\alpha>1$ and let $\mathbf{Z}^*$ be an
@@ -281,9 +334,9 @@ any $Z_k$. For the linear dynamics, $J$ is therefore block diagonal: the block
 of the active destinations is the Jacobian of the model restricted to them,
 and the block of the inactive destinations is $-I$, as
 $\dot Z_j=D_j/\kappa_j-Z_j\approx-Z_j$. The spectrum of $J$ consists of $-1$
-for the budget, $-1$ for each inactive destination, and the eigenvalues of the
-restricted model on its own tangent space, which carry all the information on
-the equilibrium. For the replicator dynamics, an inactive destination decays
+for the direction $\mathbf{Z}^*$, $-1$ for each inactive destination, and the
+eigenvalues of the restricted model on its own tangent space, which carry all
+the information on the equilibrium. For the replicator dynamics, an inactive destination decays
 at rate $\kappa_j$. For the quadratic dynamics, $\dot Z_j\approx-Z_j^2$: the
 corresponding eigenvalue is zero, and a vanishing destination decays only as
 $1/t$.
@@ -337,10 +390,11 @@ $$
 Increasing $\beta$ moves demand away from the destinations that are further
 than average from their origins, and increasing $\alpha$ moves it towards the
 destinations that are more attractive than average. As $\sum_jP_{ij}=1$, the
-partial derivatives of $\mathbf{D}$ sum to zero, and so do the
-$\kappa_jdZ_j^*/d\theta$, because $\kappa_jZ^*_j=D_j$ along the equilibria:
-the derivative lies in the tangent space $T$, and the second expression
-involves $J_T^{-1}$ applied to a vector of $T$. Equivalently, differentiating
+partial derivatives of $\mathbf{D}$ sum to zero: the vector
+$\partial\mathbf{D}/\partial\theta\oslash\pmb{\kappa}$ belongs to the
+tangent space $T$, on which $J_T^{-1}$ is defined. The derivative of the
+equilibrium belongs to $T$ too, as $\kappa_jZ^*_j=D_j$ along the equilibria.
+Equivalently, differentiating
 $\nabla f(\mathbf{Z}^*(\theta),\theta)=\mathbf{0}$ gives
 $H\,d\mathbf{Z}^*/d\theta=-\partial\nabla f/\partial\theta$.
 These derivatives are computed by `sim_sensitivity()`.
@@ -350,13 +404,14 @@ small changes of the parameters, as $Z_j=0$ remains an equilibrium value for
 them: their derivatives are zero, and the formula applies to the model
 restricted to the active destinations.
 
-The second expression shows the link with stability: the component of
-$d\mathbf{Z}^*/d\theta$ along the slowest direction is proportional to
-$1/\lambda_{p-1}$. Close to a bifurcation, the equilibrium becomes very
-sensitive to the parameters, and generically (at a fold) the derivative
-diverges when $\lambda_{p-1}$ reaches zero. At a symmetry breaking bifurcation,
-the projection of $\partial\mathbf{D}/\partial\theta$ on the slowest direction can
-vanish by symmetry, and the derivative remains bounded.
+The expression with $J_T^{-1}$ shows the link with stability: $J_T^{-1}$
+has the same eigenvectors as $J_T$, with the eigenvalues $1/\lambda_k$. Close
+to a loss of stability, $\lambda_1$ is close to zero and the equilibrium
+becomes very sensitive to the parameters: generically (at a fold), the
+derivative diverges along the slowest direction when $\lambda_1$ reaches
+zero. At a symmetry breaking bifurcation, the component of
+$\partial\mathbf{D}/\partial\theta\oslash\pmb{\kappa}$ along the slowest
+direction can vanish by symmetry, and the derivative remains bounded.
 
 ## In Practice
 
@@ -369,6 +424,8 @@ library(ggplot2)
 We use the example of `vignette("potential")`: the first 15 French cities of
 the `french_cities` data set, in a non-bipartite setting with unit
 productions, and the best of 20 runs of `blvim()` from random starting points.
+The names and the positions of the cities are used by the graphical
+representations.
 
 ```{r}
 distances <- french_cities_distances[1:15, 1:15] / 1000 ## convert to km
@@ -377,7 +434,61 @@ set.seed(1)
 model <- blvim(distances, production, 1.5, 1 / 50, blvim_initialise(n = 20),
   bipartite = FALSE
 )
+destination_names(model) <- french_cities$name[1:15]
+destination_positions(model) <-
+  as.matrix(french_cities[1:15, c("th_longitude", "th_latitude")])
 ```
+
+### The Equilibrium
+
+Before analysing its stability, we represent the equilibrium on a map: the
+area of each disk is proportional to the attractiveness of the city, and the
+width of each segment to the flow between two cities.
+
+```{r}
+#| fig.width: 6
+#| fig.height: 5
+#| fig.alt: >
+#|   Map of the equilibrium. Marseille and Saint-Étienne have the largest
+#|   disks and receive thick segments from the positions of Toulon and Lyon,
+#|   which have no disk. Thin segments join Nantes and Rennes, Paris and its
+#|   neighbours, and Marseille and its neighbours; the other links are barely
+#|   visible.
+autoplot(model,
+  flows = "full", with_positions = TRUE,
+  show_attractiveness = TRUE, with_names = TRUE
+) +
+  coord_sf(crs = "epsg:4326") +
+  labs(x = NULL, y = NULL)
+```
+
+Marseille and Saint-Étienne are the most attractive cities: they receive
+almost all the customers of Toulon and Lyon, the two thick segments that end
+without a disk, as these cities are inactive. Large flows do not make cities
+interdependent, though. The customers of Lyon almost all go to Saint-Étienne,
+and those of Marseille and Saint-Étienne stay there: a small change of the
+attractivenesses would hardly change their choices. The customers that can
+switch are those who split between several cities. As the productions are
+equal to 1, the flows are the shares of the destinations for each origin; the
+shares larger than 2% between distinct cities are the following.
+
+```{r}
+shares <- flows(model)
+diag(shares) <- 0
+links <- which(shares > 0.02, arr.ind = TRUE)
+links <- data.frame(
+  from = rownames(shares)[links[, 1]],
+  to = colnames(shares)[links[, 2]],
+  share = round(shares[links], 3)
+)
+links <- links[order(links$share, decreasing = TRUE), ]
+rownames(links) <- NULL
+links
+```
+
+Nantes and Rennes are the most interdependent cities: each one sends about
+10% of its customers to the other. Paris and Reims exchange about 5% of their
+customers, and Montpellier sends 11% of its customers to Marseille.
 
 ### Checking a Maximum
 
@@ -389,10 +500,31 @@ stability <- sim_stability(model)
 stability
 ```
 
+The `autoplot()` method of the result shows all the rates in decreasing
+order: the eigenvalues of the active destinations and the transverse rates of
+the inactive ones, here $-1$ as $\alpha>1$. They are all negative, and the
+stability margin is the leftmost one.
+
+```{r}
+#| fig.width: 6
+#| fig.height: 3.5
+#| fig.alt: >
+#|   Rates of the linear dynamics in decreasing order. The twelve eigenvalues
+#|   range from about -0.43 to -1 and the two transverse rates are equal to -1,
+#|   all well below the dashed zero line.
+autoplot(stability)
+```
+
+Most eigenvalues are close to $-1$, the value they would all have if the
+flows did not react to the attractivenesses: the corresponding directions
+oppose cities that share almost no customers. Three eigenvalues are
+noticeably larger, about $-0.43$, $-0.63$ and $-0.64$.
+
 The eigenvalues are those of the Jacobian of the linear dynamics, obtained
 from the Jacobian of the residual map of the restricted model by dividing its
 rows by the conversion factors, except the eigenvalue $-1$ of the direction
-$\mathbf{Z}^*$, along which the budget relaxes.
+$\mathbf{Z}^*$, along which $\sum_j\kappa_jZ_j$ relaxes towards
+$X_{\rm tot}$.
 
 ```{r}
 active <- stability$active
@@ -401,11 +533,54 @@ jacobian <- sim_residual_jacobian(model, active_only = TRUE) /
 eigen(jacobian, only.values = TRUE)$values
 ```
 
-The slowest direction shows which destinations exchange attractiveness when the
-equilibrium is the least stable.
+The slowest direction $\mathbf{v}_1$ is the eigenvector of the largest
+eigenvalue. As the conversion factors are equal to 1, its components sum to
+zero.
 
 ```{r}
 round(stability$slowest_direction, 3)
+```
+
+It can be represented on a map with `autoplot()`: the area of each disk is
+proportional to the absolute value of the component, while the colour gives
+its sign. Only the relative signs are meaningful.
+
+```{r}
+#| fig.width: 6
+#| fig.height: 5
+#| fig.alt: >
+#|   Map of the slowest direction. Two disks of similar sizes and opposite
+#|   signs, on Nantes and Rennes in western France, dominate the figure; Le
+#|   Havre has a tiny disk of the same sign as Nantes and the other cities are
+#|   not shown.
+autoplot(stability, "eigenvector", with_positions = TRUE, with_names = TRUE) +
+  coord_sf(crs = "epsg:4326") +
+  labs(x = NULL, y = NULL)
+```
+
+The slowest direction opposes Nantes and Rennes, the two most interdependent
+cities of the flow map, and not the most attractive ones. Whatever the
+perturbation of the equilibrium, the deviations along the other eigenvectors
+are corrected first, and the return to equilibrium ends with Nantes above its
+equilibrium attractiveness and Rennes below by the same amount, or the
+reverse. This last deviation is divided by $e$ every $-1/\lambda_1\approx2.3$
+time units, i.e. 230 iterations of the linear update with $\epsilon=0.01$.
+
+The next two eigenvectors also oppose interdependent cities: Paris and Reims,
+and Marseille and its neighbours Montpellier and Nice. The `which` argument
+of `autoplot()` selects them. Without positions, an eigenvector is shown as a
+bar plot, here for the third one.
+
+```{r}
+#| fig.width: 6
+#| fig.height: 4
+#| fig.alt: >
+#|   Horizontal bar plot of the components of the third eigenvector, one bar
+#|   per city. Marseille has a large positive component, Montpellier and Nice
+#|   negative ones, Toulouse a small positive one; the other cities have
+#|   negligible components.
+autoplot(stability, "eigenvector", which = 3, with_names = TRUE) +
+  coord_flip()
 ```
 
 ### Computing the Sensitivity
@@ -417,6 +592,30 @@ have zero derivatives.
 
 ```{r}
 sensitivity <- sim_sensitivity(model)
+```
+
+The `autoplot()` method of the result shows the derivatives with one panel per
+parameter, here on a map. As the derivatives with respect to $\alpha$ and
+$\beta$ have very different orders of magnitude, the area of each disk is
+proportional to the absolute value of the derivative relative to the largest
+one for the same parameter, while its colour gives the sign of the derivative.
+Increasing $\alpha$ reinforces Marseille at the expense of its neighbours
+Montpellier and Nice, while increasing $\beta$ (shorter trips) has the
+opposite effect. The other cities are much less affected.
+
+```{r}
+#| fig.width: 7
+#| fig.height: 4
+#| fig.alt: >
+#|   Two maps of the derivatives of the attractivenesses, for alpha on the
+#|   left and beta on the right. For alpha, Marseille has a large positive
+#|   disk while Montpellier and Nice have large negative ones. For beta, the
+#|   signs are reversed: Marseille is negative, Montpellier and Nice are
+#|   positive. A few small disks appear elsewhere, mainly in the north for
+#|   beta.
+autoplot(sensitivity, with_positions = TRUE, with_names = TRUE) +
+  coord_sf(crs = "epsg:4326") +
+  labs(x = NULL, y = NULL)
 ```
 
 We check the derivatives with respect to $\beta$ with centred finite
