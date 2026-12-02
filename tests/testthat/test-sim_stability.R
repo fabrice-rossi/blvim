@@ -165,6 +165,22 @@ test_that("degenerate equilibria are detected", {
   expect_true(is.na(stability$stable))
 })
 
+test_that("an exact tie gives a degenerate equilibrium for alpha = 1", {
+  ## a single origin at the same cost of two destinations: the maxima of the
+  ## potential form a segment
+  model <- blvim(matrix(c(1, 1, 2), 1), 1, 1, 1, rep(1 / 3, 3),
+    precision = 1e-10
+  )
+  expect_equal(attractiveness(model), c(0.5, 0.5, 0))
+  stability <- sim_stability(model)
+  expect_true(is.na(stability$stable))
+  expect_match(format(stability), "degenerate", all = FALSE)
+  ## the equilibrium does not depend smoothly on the parameters
+  expect_warning(sensitivity <- sim_sensitivity(model), "singular")
+  expect_true(all(is.na(sensitivity[1:2, ])))
+  expect_equal(unname(sensitivity[3, ]), c(0, 0))
+})
+
 test_that("stability is printed correctly", {
   expect_snapshot({
     sim_stability(two_zone_model(1.2, 0.2))
