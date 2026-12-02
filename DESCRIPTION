@@ -28,6 +28,7 @@ LinkingTo:
 Imports: 
     cli,
     collapse,
+    grid,
     lifecycle,
     Rcpp,
     rlang,
