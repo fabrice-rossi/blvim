@@ -265,6 +265,11 @@ best, and slowly when a destination vanishes (especially with the quadratic
 rule) or when the parameters are close to a bifurcation. They are kept for
 historical reasons: the gradient algorithms are faster and more reliable.
 
+For \eqn{\alpha<1}, a destination whose attractiveness is zero keeps a
+zero attractiveness with both update rules, while the equilibrium has
+positive attractivenesses only. Started on a face of the simplex, the
+algorithms stop immediately with the status \code{"stuck on a face"}.
+
 The convergence rate of the BLV algorithms is estimated from the evolution
 of the convergence criterion over windows of 100 iterations. When it shows
 that the precision cannot be reached within the remaining iterations, the
@@ -289,7 +294,9 @@ As \eqn{\sum_j g_j U_j = \sum_i X_i}, \eqn{\gamma / \sum_i X_i} is the
 largest relative excess \eqn{D_j / (\kappa_j Z_j) - 1} of the flow received
 by a destination over its attractiveness, up to a normalisation of the
 attractivenesses. It vanishes exactly at the equilibria, including those
-with vanishing destinations. An algorithm has converged when
+with vanishing destinations (for \eqn{\alpha<1}, \eqn{g_j} is infinite
+when \eqn{U_j=0}, and so is \eqn{\gamma}). An algorithm has converged
+when
 
 \deqn{
   \gamma \leq \delta\,(1 + s),

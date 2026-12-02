@@ -21,7 +21,11 @@
   attractivenesses now correspond to the same iterate. The iterations stop
   early, with the status `"slow convergence"`, when the estimated convergence
   rate shows that the precision cannot be reached within `iter_max`
-  iterations. The `conv_check` argument of `blvim()` and `grid_blvim()` is
+  iterations. For `alpha < 1`, a destination with a zero attractiveness keeps
+  it with both update rules, while the equilibrium has positive
+  attractivenesses only: started on a face of the simplex, the algorithms now
+  stop immediately with the status `"stuck on a face"`.
+  The `conv_check` argument of `blvim()` and `grid_blvim()` is
   deprecated and ignored.
 
 ## New features

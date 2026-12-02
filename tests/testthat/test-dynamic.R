@@ -144,6 +144,31 @@ test_that("the BLV algorithms stop on the duality gap", {
   }
 })
 
+test_that("the BLV algorithms do not converge on a face for alpha <= 1", {
+  config <- create_locations(20, 25, seed = 1)
+  Z <- c(rep(0, 5), rep(sum(config$X) / 20, 20))
+  for (algorithm in c("linear", "quadratic")) {
+    ## for alpha < 1, the iterations cannot leave the face
+    model <- blvim(config$costs, config$X, 0.8, 1, Z,
+      algorithm = algorithm, epsilon = 1
+    )
+    expect_false(sim_converged(model))
+    expect_equal(sim_diagnostic(model)$cd$status, "stuck on a face")
+    expect_equal(sim_diagnostic(model)$cd$duality_gap, Inf)
+    expect_equal(sim_iterations(model), 1L)
+  }
+  ## for alpha = 1, the gap of the face equilibrium is positive when the
+  ## KKT conditions are not satisfied
+  model <- blvim(config$costs, config$X, 1, 1, Z,
+    algorithm = "linear", epsilon = 1, iter_max = 500
+  )
+  expect_false(sim_converged(model))
+  expect_gt(sim_diagnostic(model)$cd$duality_gap, 1e-5)
+  best <- blvim(config$costs, config$X, 1, 1)
+  expect_true(sim_converged(best))
+  expect_gt(sim_potential(best), sim_potential(model))
+})
+
 test_that("the BLV algorithms detect slow convergence", {
   ## with vanishing destinations, the quadratic update converges sublinearly
   config <- create_locations(20, 25, seed = 3)

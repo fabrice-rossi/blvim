@@ -104,6 +104,19 @@ Rcpp::List blv(const arma::mat& costs,
     arma::vec gradient(U.n_elem, arma::fill::zeros);
     const arma::uvec positive = arma::find(U > 0.0);
     gradient.elem(positive) = D.elem(positive) / U.elem(positive);
+    // at a vanishing destination, g_j = D_j / U_j is replaced by its limit
+    // (total / kappa_j) Z_j^(alpha - 1) (W' (X / A))_j: 0 for alpha > 1, finite
+    // for alpha = 1 and infinite for alpha < 1
+    const arma::uvec vanishing = arma::find(U <= 0.0);
+    if(vanishing.n_elem > 0 && alpha <= 1.0) {
+      if(alpha < 1.0) {
+        gradient.elem(vanishing).fill(R_PosInf);
+      } else {
+        const arma::vec weights = W.t() * (X / A);
+        gradient.elem(vanishing) =
+            total * weights.elem(vanishing) / kappa.elem(vanishing);
+      }
+    }
     double scale;
     blvim::simplex_gap(gradient, U, out.gap, scale);
     out.budget = quadratic ? std::abs(total - X_tot) / X_tot : 0.0;
@@ -128,6 +141,13 @@ Rcpp::List blv(const arma::mat& costs,
       record.active = static_cast<int>(arma::accu(U > active_tolerance));
       record.beta = beta;
       out.history.push_back(record);
+    }
+    if(!std::isfinite(out.gap)) {
+      // for alpha < 1, a vanishing destination stays at zero with both
+      // update rules, while the maximum of the potential is interior
+      code = blvim::SolverCode::non_interior_state;
+      message = "stuck on a face";
+      break;
     }
     if(residual <= precision) {
       converged = true;

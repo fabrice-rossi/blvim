@@ -16,10 +16,26 @@ namespace blvim {
 // and its scale max(1, |gradient' U|, max |gradient|). Returns
 // lambda = gradient' U. Used as the stopping criterion of all the equilibrium
 // algorithms of blvim(): gap <= tolerance * (1 + scale).
+//
+// For alpha < 1, the gradient is infinite at a vanishing coordinate: the gap
+// is then infinite, while lambda and the scale use the positive coordinates
+// and the finite components of the gradient, so that the point is never
+// considered as converged.
 inline double simplex_gap(const arma::vec& gradient,
                           const arma::vec& U,
                           double& gap,
                           double& scale) {
+  if(!gradient.is_finite()) {
+    const arma::uvec positive = arma::find(U > 0.0);
+    const double lambda =
+        arma::dot(gradient.elem(positive), U.elem(positive));
+    const arma::vec finite = gradient.elem(arma::find_finite(gradient));
+    gap = R_PosInf;
+    scale = std::max(
+        {1.0, std::isfinite(lambda) ? std::abs(lambda) : 0.0,
+         finite.is_empty() ? 0.0 : arma::abs(finite).max()});
+    return lambda;
+  }
   const double lambda = arma::dot(gradient, U);
   gap = gradient.max() - lambda;
   scale = std::max({1.0, std::abs(lambda), arma::abs(gradient).max()});
