@@ -239,23 +239,33 @@ sim_autoplot_add_names <- function(sim_data, with_labels, current_plot,
   list(plot = current_plot, ranges = ranges)
 }
 
-sim_autoplot_destination_pos <- function(sim, sim_data, flows,
+## disks at the positions of the destinations: the first two columns of
+## sim_data are the coordinates, size_var gives the size of the disks and
+## colour_var (if not NULL) their colour. The limits of the graph are based on
+## the positions of all the destinations
+sim_autoplot_destination_pos <- function(positions, sim_data, size_var,
                                          with_names, adjust_limits,
-                                         with_labels) {
+                                         with_labels, colour_var = NULL) {
   sim_data_pos_names <- names(sim_data)
-  pre <- ggplot2::ggplot(
-    sim_data,
-    ggplot2::aes(
+  if (is.null(colour_var)) {
+    mapping <- ggplot2::aes(
       x = .data[[sim_data_pos_names[1]]],
       y = .data[[sim_data_pos_names[2]]],
-      size = .data[[flows]]
+      size = .data[[size_var]]
     )
-  ) +
+  } else {
+    mapping <- ggplot2::aes(
+      x = .data[[sim_data_pos_names[1]]],
+      y = .data[[sim_data_pos_names[2]]],
+      size = .data[[size_var]],
+      colour = .data[[colour_var]]
+    )
+  }
+  pre <- ggplot2::ggplot(sim_data, mapping) +
     ggplot2::geom_point()
-  positions <- location_positions(sim)
   ranges <- list(
-    x = range(positions[["destination"]][, 1]),
-    y = range(positions[["destination"]][, 2])
+    x = range(positions[, 1]),
+    y = range(positions[, 2])
   )
   if (with_names) {
     plot_with_names <- sim_autoplot_add_names(sim_data, with_labels, pre, ranges)
@@ -271,6 +281,51 @@ sim_autoplot_destination_pos <- function(sim, sim_data, flows,
   pre
 }
 
+## bar plot of values attached to the destinations: sim_data has a
+## destination factor and a var_name column (with possibly several rows per
+## destination, e.g. one per facet). Horizontal bars are drawn from top to
+## bottom in the order of the destinations
+destination_bar_plot <- function(sim_data, var_name, with_names, x_labels,
+                                 horizontal = FALSE) {
+  if (horizontal) {
+    pre <- ggplot2::ggplot(sim_data, ggplot2::aes(
+      y = .data[["destination"]],
+      x = .data[[var_name]]
+    )) +
+      ggplot2::geom_col()
+    breaks <- levels(sim_data$destination)
+    limits <- rev(breaks)
+    if (with_names) {
+      ## explicit breaks to match the labels to the destinations
+      return(pre + ggplot2::scale_y_discrete(
+        breaks = breaks, labels = x_labels, limits = limits
+      ))
+    } else {
+      return(pre +
+        ggplot2::scale_y_discrete(limits = limits) +
+        ggplot2::theme(
+          axis.ticks.y = ggplot2::element_blank(),
+          axis.text.y = ggplot2::element_blank()
+        ))
+    }
+  }
+  pre <- ggplot2::ggplot(sim_data, ggplot2::aes(
+    x = .data[["destination"]],
+    y = .data[[var_name]]
+  )) +
+    ggplot2::geom_col()
+  if (with_names) {
+    pre +
+      ggplot2::scale_x_discrete(labels = x_labels)
+  } else {
+    pre +
+      ggplot2::theme(
+        axis.ticks.x = ggplot2::element_blank(),
+        axis.text.x = ggplot2::element_blank()
+      )
+  }
+}
+
 sim_autoplot <- function(sim, sim_data,
                          sim_data_point,
                          show_points,
@@ -284,7 +339,7 @@ sim_autoplot <- function(sim, sim_data,
   if (with_positions) {
     if (flows == "destination" || flows == "attractiveness") {
       sim_autoplot_destination_pos(
-        sim, sim_data, flows, with_names,
+        destination_positions(sim), sim_data, flows, with_names,
         adjust_limits, with_labels
       )
     } else {
@@ -300,25 +355,11 @@ sim_autoplot <- function(sim, sim_data,
   } else {
     if (flows == "destination" || flows == "attractiveness") {
       var_name <- ifelse(flows == "destination", "flow", flows)
-      pre <- ggplot2::ggplot(sim_data, ggplot2::aes(
-        x = .data[["destination"]],
-        y = .data[[var_name]]
-      )) +
-        ggplot2::geom_col()
-      if (with_names) {
-        x_labels <- destination_names(sim)
-        if (is.null(x_labels)) {
-          x_labels <- seq_len(nrow(sim_data))
-        }
-        pre +
-          ggplot2::scale_x_discrete(labels = x_labels)
-      } else {
-        pre +
-          ggplot2::theme(
-            axis.ticks.x = ggplot2::element_blank(),
-            axis.text.x = ggplot2::element_blank()
-          )
+      x_labels <- destination_names(sim)
+      if (is.null(x_labels)) {
+        x_labels <- seq_len(nrow(sim_data))
       }
+      destination_bar_plot(sim_data, var_name, with_names, x_labels)
     } else {
       pre <- ggplot2::ggplot(sim_data, ggplot2::aes(
         y = .data[["origin"]],

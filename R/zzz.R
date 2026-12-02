@@ -11,5 +11,9 @@
   s3_register("ggplot2::autoplot", "sim_df")
   s3_register("ggplot2::autoplot", "blvim_logs")
   s3_register("ggplot2::autoplot", "blvim_history")
+  s3_register("ggplot2::autoplot", "sim_stability")
+  s3_register("ggplot2::autoplot", "sim_sensitivity")
+  s3_register("ggplot2::fortify", "sim_stability")
+  s3_register("ggplot2::fortify", "sim_sensitivity")
   invisible()
 }

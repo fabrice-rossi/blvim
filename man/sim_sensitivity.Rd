@@ -26,11 +26,13 @@ collection of spatial interaction models (an object of class \code{sim_list})}
 a destination is considered active (default \code{1e-5})}
 }
 \value{
-a \eqn{p\times 2} matrix, where \eqn{p} is the number of
-destinations, with columns \code{alpha} and \code{beta} containing the derivatives of
-the attractivenesses with respect to the corresponding parameter, or \code{NA}
-when the equilibrium is not defined. For a \code{sim_list}, a list of such
-matrices, one per model.
+an object of class \code{sim_sensitivity}: a \eqn{p\times 2} matrix,
+where \eqn{p} is the number of destinations, with columns \code{alpha} and
+\code{beta} containing the derivatives of the attractivenesses with respect to
+the corresponding parameter, or \code{NA} when the equilibrium is not defined.
+The positions of the destinations (see \code{\link[=destination_positions]{destination_positions()}}) are
+kept in the \code{positions} attribute for \code{\link[=autoplot.sim_sensitivity]{autoplot.sim_sensitivity()}}. For a
+\code{sim_list}, a list of such objects, one per model.
 }
 \description{
 The function computes the derivatives of the attractivenesses at the
@@ -74,4 +76,5 @@ sim_sensitivity(model)
 }
 \seealso{
 \code{\link[=sim_stability]{sim_stability()}}, \code{\link[=sim_residual_jacobian]{sim_residual_jacobian()}}, \code{\link[=attractiveness]{attractiveness()}}
+and \code{\link[=autoplot.sim_sensitivity]{autoplot.sim_sensitivity()}} for graphical representations
 }

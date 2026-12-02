@@ -130,6 +130,15 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   Dacey (see `nd_graph()`) are drawn, which shows the catchment areas of the
   destinations, for instance combined with their attractivenesses
   (`show_attractiveness = TRUE`). `fortify()` extracts the corresponding data.
+* `autoplot()` and `fortify()` methods for the results of `sim_stability()`
+  show the spectrum of the linear dynamics around an equilibrium (eigenvalues
+  and transverse rates) or one of its eigenvectors (the slowest direction by
+  default), with a bar plot or, with `with_positions = TRUE`, on a map of the
+  destinations.
+  Similar methods for the results of `sim_sensitivity()` (now objects of class
+  `sim_sensitivity`) show the derivatives of the attractivenesses with respect
+  to `alpha` and `beta` in two panels (or one, selected with `parameter`),
+  with bar plots or maps.
 * `autoplot()` methods for the results of `sim_logs()` and `sim_history()`
   show the final potentials of the runs (by decreasing value, or as a
   function of their number of evaluations) and the iterations (duality gap,

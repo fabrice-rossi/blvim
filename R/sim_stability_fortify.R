@@ -1,0 +1,274 @@
+## validation of the parameters of the fortify and autoplot methods of
+## sim_stability objects
+check_stability_plot_params <- function(object, type, which, with_names,
+                                        with_positions, cut_off,
+                                        call = rlang::caller_env()) {
+  if (type == "spectrum") {
+    if (with_positions) {
+      cli::cli_abort(
+        c("{.arg with_positions} cannot be {.val {TRUE}} when
+{.arg type} is {.str spectrum}",
+          "i" = "Use {.code type = \"eigenvector\"} to display an
+eigenvector on a map."
+        ),
+        call = call
+      )
+    }
+    if (with_names) {
+      cli::cli_warn("{.arg with_names} is not used when {.arg type} is
+{.str spectrum}", call = call)
+    }
+  } else {
+    n_vectors <- length(object$eigenvalues)
+    if (n_vectors == 0) {
+      cli::cli_abort(
+        c("The equilibrium has no eigenvector to display",
+          "i" = "Eigenvectors are only defined with at least two active
+destinations."
+        ),
+        call = call
+      )
+    }
+    if (!rlang::is_scalar_integerish(which) || which < 1 || which > n_vectors) {
+      cli::cli_abort(
+        c("{.arg which} must be an integer between 1 and {.val {n_vectors}}",
+          "x" = "{.arg which} is {.val {which}}"
+        ),
+        call = call
+      )
+    }
+    if (with_positions && is.null(object$positions)) {
+      cli::cli_abort("Missing destination location positions", call = call)
+    }
+  }
+}
+
+fortify_stability_internal <- function(object, type, which, with_names,
+                                       with_positions, cut_off) {
+  if (type == "spectrum") {
+    kinds <- c("eigenvalue", "transverse rate")
+    rates <- data.frame(
+      rate = c(object$eigenvalues, object$transverse),
+      kind = factor(
+        rep(kinds, c(length(object$eigenvalues), length(object$transverse))),
+        levels = kinds
+      )
+    )
+    rates <- rates[order(rates$rate, decreasing = TRUE), ]
+    rownames(rates) <- NULL
+    data.frame(rank = seq_len(nrow(rates)), rates)
+  } else {
+    values <- object$eigenvectors[, which]
+    destination_values_df(values, "component", with_names, with_positions,
+      positions = object$positions, cut_off = cut_off,
+      cut_values = abs(values)
+    )
+  }
+}
+
+#' Turn the stability analysis of an equilibrium into a data frame
+#'
+#' This function extracts from the stability analysis of an equilibrium
+#' computed by [sim_stability()] data frames that can be used to produce
+#' graphical representations. [autoplot.sim_stability()] leverages this
+#' function to produce its graphical representations.
+#'
+#' With `type = "spectrum"` (default value), the data frame has one row per
+#' rate of the linear dynamics around the equilibrium, in decreasing order, and
+#' three columns:
+#'   - `rank`: the rank of the rate, from 1 for the largest one (the stability
+#'   margin)
+#'   - `rate`: the value of the rate
+#'   - `kind`: a factor identifying eigenvalues (`"eigenvalue"`, for the
+#'   active destinations) and transverse rates (`"transverse rate"`, for the
+#'   inactive destinations)
+#'
+#' With `type = "eigenvector"`, the data frame contains the components of the
+#' eigenvector of rank `which` (the slowest direction of return to the
+#' equilibrium for `which = 1`), with one row per destination, in the same
+#' format as for [fortify.sim()] with `flows = "attractiveness"`: the
+#' components are in the `component` column. When
+#' `with_positions` is `TRUE`, the destinations whose component is smaller than
+#' `cut_off` in absolute value are excluded.
+#'
+#' @param model the stability analysis of an equilibrium, an object of class
+#'   `sim_stability` produced by [sim_stability()]
+#' @param data not used
+#' @param type `"spectrum"` (default) or `"eigenvector"`, see details
+#' @param which the rank of the eigenvector extracted when
+#'   `type = "eigenvector"` (default: 1, the slowest direction)
+#' @param with_names specifies whether the extracted data frame includes
+#'   destination names when `type = "eigenvector"` (`FALSE` by default)
+#' @param with_positions specifies whether the extracted data frame is based on
+#'   destination positions when `type = "eigenvector"` (`FALSE` by default)
+#' @param cut_off cut-off limit for inclusion of a destination in the
+#'   position-based data frame (default: 0.01). As the eigenvectors have a unit
+#'   Euclidean norm, the default value removes the negligible components.
+#' @param ... additional parameters, not used currently
+#'
+#' @exportS3Method ggplot2::fortify
+#' @seealso [sim_stability()], [autoplot.sim_stability()],
+#'   [fortify.sim_sensitivity()]
+#' @returns a data frame, see details
+#' @examplesIf requireNamespace("ggplot2", quietly = TRUE)
+#' positions <- as.matrix(french_cities[1:15, c("th_longitude", "th_latitude")])
+#' distances <- french_cities_distances[1:15, 1:15] / 1000 ## convert to km
+#' locations <- list(names = french_cities$name[1:15], positions = positions)
+#' model <- blvim(distances, rep(1, 15), 1.5, 1 / 50, rep(1, 15),
+#'   origin_data = locations, destination_data = locations,
+#'   bipartite = FALSE
+#' )
+#' stability <- sim_stability(model)
+#' ggplot2::fortify(stability)
+#' ggplot2::fortify(stability, type = "eigenvector", with_names = TRUE)
+#' ggplot2::fortify(stability, type = "eigenvector", with_positions = TRUE)
+fortify.sim_stability <- function(model, data,
+                                  type = c("spectrum", "eigenvector"),
+                                  which = 1,
+                                  with_names = FALSE,
+                                  with_positions = FALSE,
+                                  cut_off = 0.01,
+                                  ...) {
+  with_cut_off <- !missing(cut_off)
+  check_autoplot_params(
+    NULL, with_names, with_positions, FALSE, FALSE, FALSE,
+    cut_off, FALSE, FALSE
+  )
+  type <- rlang::arg_match(type)
+  check_stability_plot_params(
+    model, type, which, with_names, with_positions,
+    cut_off
+  )
+  if (type == "eigenvector") {
+    sim_autoplot_warning(
+      with_names, with_positions,
+      FALSE, FALSE, FALSE, NA, NA, NA,
+      with_cut_off, cut_off,
+      FALSE, NA, FALSE, NA
+    )
+  }
+  fortify_stability_internal(
+    model, type, which, with_names, with_positions,
+    cut_off
+  )
+}
+
+check_sensitivity <- function(object, call = rlang::caller_env()) {
+  if (anyNA(object)) {
+    cli::cli_abort(
+      c("The derivatives of the attractivenesses are not available",
+        "i" = "The Jacobian of the residual map is singular."
+      ),
+      call = call
+    )
+  }
+}
+
+## the parameters selected by the user, in the order of the columns
+match_sensitivity_parameter <- function(parameter,
+                                        call = rlang::caller_env()) {
+  parameter <- rlang::arg_match(
+    parameter, c("alpha", "beta"),
+    multiple = TRUE, error_call = call
+  )
+  intersect(c("alpha", "beta"), parameter)
+}
+
+fortify_sensitivity_internal <- function(object, parameters, with_names,
+                                         with_positions, cut_off) {
+  derivatives <- unclass_sensitivity(object)
+  parts <- lapply(parameters, function(parameter) {
+    values <- derivatives[, parameter]
+    max_value <- max(abs(values))
+    relative <- if (max_value > 0) abs(values) / max_value else abs(values)
+    part <- destination_values_df(values, "derivative",
+      with_names, with_positions,
+      positions = attr(object, "positions"), cut_off = cut_off,
+      cut_values = relative
+    )
+    part$parameter <- factor(rep(parameter, nrow(part)), levels = parameters)
+    part
+  })
+  result <- do.call(rbind, parts)
+  rownames(result) <- NULL
+  result
+}
+
+#' Turn the sensitivity of an equilibrium into a data frame
+#'
+#' This function extracts from the derivatives of the attractivenesses at
+#' equilibrium computed by [sim_sensitivity()] a data frame that can be used to
+#' produce graphical representations. [autoplot.sim_sensitivity()] leverages
+#' this function to produce its graphical representations.
+#'
+#' The data frame is in a long format, with one row per destination and per
+#' parameter selected by `parameter` (both by default). The derivatives are in
+#' the `derivative` column, while the `parameter` column is a factor
+#' identifying the parameter (`"alpha"` or `"beta"`). The other columns are
+#' the ones of [fortify.sim()] with `flows = "attractiveness"`: `destination`
+#' (the index of the destination) and optionally `name` when `with_positions`
+#' is `FALSE`, the coordinates of the destinations and optionally `name` when
+#' `with_positions` is `TRUE`.
+#'
+#' As the derivatives with respect to the two parameters can have very
+#' different orders of magnitude, `cut_off` is relative: when `with_positions`
+#' is `TRUE`, a destination is excluded for a parameter when the absolute value
+#' of its derivative is smaller than `cut_off` times the largest absolute value
+#' of the derivatives with respect to this parameter.
+#'
+#' @param model the derivatives of the attractivenesses at equilibrium, an
+#'   object of class `sim_sensitivity` produced by [sim_sensitivity()]
+#' @param data not used
+#' @param parameter the parameters with respect to which the derivatives are
+#'   extracted: `"alpha"`, `"beta"` or both (default)
+#' @param with_names specifies whether the extracted data frame includes
+#'   destination names (`FALSE` by default)
+#' @param with_positions specifies whether the extracted data frame is based on
+#'   destination positions (`FALSE` by default)
+#' @param cut_off relative cut-off limit for inclusion of a destination in the
+#'   position-based data frame (default: 0.01), see details
+#' @param ... additional parameters, not used currently
+#'
+#' @exportS3Method ggplot2::fortify
+#' @seealso [sim_sensitivity()], [autoplot.sim_sensitivity()],
+#'   [fortify.sim_stability()]
+#' @returns a data frame, see details
+#' @examplesIf requireNamespace("ggplot2", quietly = TRUE)
+#' positions <- as.matrix(french_cities[1:15, c("th_longitude", "th_latitude")])
+#' distances <- french_cities_distances[1:15, 1:15] / 1000 ## convert to km
+#' locations <- list(names = french_cities$name[1:15], positions = positions)
+#' model <- blvim(distances, rep(1, 15), 1.5, 1 / 50, rep(1, 15),
+#'   origin_data = locations, destination_data = locations,
+#'   bipartite = FALSE
+#' )
+#' sensitivity <- sim_sensitivity(model)
+#' ggplot2::fortify(sensitivity, with_names = TRUE)
+#' ggplot2::fortify(sensitivity, with_positions = TRUE)
+#' ggplot2::fortify(sensitivity, parameter = "beta", with_positions = TRUE)
+fortify.sim_sensitivity <- function(model, data,
+                                    parameter = c("alpha", "beta"),
+                                    with_names = FALSE,
+                                    with_positions = FALSE,
+                                    cut_off = 0.01,
+                                    ...) {
+  with_cut_off <- !missing(cut_off)
+  check_autoplot_params(
+    NULL, with_names, with_positions, FALSE, FALSE, FALSE,
+    cut_off, FALSE, FALSE
+  )
+  parameter <- match_sensitivity_parameter(parameter)
+  check_sensitivity(model)
+  if (with_positions && is.null(attr(model, "positions"))) {
+    cli::cli_abort("Missing destination location positions")
+  }
+  sim_autoplot_warning(
+    with_names, with_positions,
+    FALSE, FALSE, FALSE, NA, NA, NA,
+    with_cut_off, cut_off,
+    FALSE, NA, FALSE, NA
+  )
+  fortify_sensitivity_internal(
+    model, parameter, with_names, with_positions,
+    cut_off
+  )
+}

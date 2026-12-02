@@ -40,6 +40,42 @@ fortify_sim_agg <- function(sim,
   list(data = sim_data, flows = flows)
 }
 
+## data frame of values attached to the destinations, with one row per
+## destination
+## - without positions: a destination factor (indexes), the values in the
+##   value_name column and the names (row names) if with_names is TRUE
+## - with positions: the coordinates of the destinations, the values, the names
+##   (dnames or indexes) if with_names is TRUE; rows whose cut_values are
+##   below cut_off are removed
+destination_values_df <- function(values, value_name, with_names,
+                                  with_positions, positions = NULL,
+                                  dnames = names(values), cut_off = 0,
+                                  cut_values = values) {
+  if (with_positions) {
+    sim_data <- positions_as_df(positions, NULL)
+    sim_data[[value_name]] <- values
+    if (with_names) {
+      if (is.null(dnames)) {
+        dnames <- seq_len(nrow(sim_data))
+      }
+      sim_data$name <- dnames
+    }
+    sim_data[cut_values >= cut_off, ]
+  } else {
+    ## data.frame() uses the names of the values as row names (when they are
+    ## unique)
+    sim_data <- data.frame(
+      destination = factor(seq_along(values)),
+      value = values
+    )
+    names(sim_data)[2] <- value_name
+    if (with_names) {
+      sim_data$name <- rownames(sim_data)
+    }
+    sim_data
+  }
+}
+
 ## full flow matrix or its restriction to the nodal flows
 full_or_nodal_flows <- function(model, flows, call = rlang::caller_env()) {
   if (flows == "nodal") {
@@ -71,17 +107,10 @@ fortify_sim_internal <- function(model,
       } else {
         value <- attractiveness(model)
       }
-      sim_data <- positions_as_df(positions[["destination"]], NULL)
-      sim_data[[flows]] <- value
-      if (with_names) {
-        dnames <- destination_names(model)
-        if (is.null(dnames)) {
-          dnames <- seq_len(nrow(sim_data))
-        }
-        sim_data$name <- dnames
-      }
-      sim_data <- sim_data[value >= cut_off, ]
-      sim_data
+      destination_values_df(value, flows, with_names, TRUE,
+        positions = positions[["destination"]],
+        dnames = destination_names(model), cut_off = cut_off
+      )
     } else {
       if (is.null(positions) ||
         is.null(positions[["origin"]]) ||
@@ -102,22 +131,14 @@ fortify_sim_internal <- function(model,
   } else {
     if (flows == "destination" || flows == "attractiveness") {
       if (flows == "destination") {
-        dest_f <- destination_flow(model)
-        sim_data <- data.frame(
-          destination = factor(seq_along(dest_f)),
-          flow = dest_f
+        destination_values_df(
+          destination_flow(model), "flow", with_names, FALSE
         )
       } else {
-        attra <- attractiveness(model)
-        sim_data <- data.frame(
-          destination = factor(seq_along(attra)),
-          attractiveness = attra
+        destination_values_df(
+          attractiveness(model), "attractiveness", with_names, FALSE
         )
       }
-      if (with_names) {
-        sim_data$name <- rownames(sim_data)
-      }
-      sim_data
     } else {
       full_f <- full_or_nodal_flows(model, flows, call)
       sim_data <- expand.grid(

@@ -148,9 +148,12 @@ transverse_rates <- function(model) {
 #'   - `stable`: `TRUE` if the margin is smaller than `-tolerance`, `FALSE` if
 #'   it is larger than `tolerance` and `NA` otherwise (degenerate case)
 #'   - `active`: a logical vector identifying the active destinations
+#'   - `positions`: the positions of the destinations (see
+#'   [destination_positions()]), used by [autoplot.sim_stability()]
 #'
 #' @seealso [sim_stability_margin()], [sim_sensitivity()],
-#'   [sim_residual_jacobian()], [sim_potential()]
+#'   [sim_residual_jacobian()], [sim_potential()] and
+#'   [autoplot.sim_stability()] for graphical representations
 #' @export
 #'
 #' @examples
@@ -219,7 +222,8 @@ sim_stability.sim_blvim <- function(sim, tolerance = 1e-6,
       slowest_direction = slowest_direction,
       index = sum(rates > tolerance),
       stable = stable,
-      active = active
+      active = active,
+      positions = destination_positions(sim)
     ),
     class = c("sim_stability", "list")
   )
@@ -379,12 +383,15 @@ grid_sim_stability_margin <- function(sim, ...) {
 #'
 #' @inheritParams sim_stability
 #' @inheritParams sim_residual_jacobian
-#' @returns a \eqn{p\times 2} matrix, where \eqn{p} is the number of
-#'   destinations, with columns `alpha` and `beta` containing the derivatives of
-#'   the attractivenesses with respect to the corresponding parameter, or `NA`
-#'   when the equilibrium is not defined. For a `sim_list`, a list of such
-#'   matrices, one per model.
+#' @returns an object of class `sim_sensitivity`: a \eqn{p\times 2} matrix,
+#'   where \eqn{p} is the number of destinations, with columns `alpha` and
+#'   `beta` containing the derivatives of the attractivenesses with respect to
+#'   the corresponding parameter, or `NA` when the equilibrium is not defined.
+#'   The positions of the destinations (see [destination_positions()]) are
+#'   kept in the `positions` attribute for [autoplot.sim_sensitivity()]. For a
+#'   `sim_list`, a list of such objects, one per model.
 #' @seealso [sim_stability()], [sim_residual_jacobian()], [attractiveness()]
+#'   and [autoplot.sim_sensitivity()] for graphical representations
 #' @export
 #' @examples
 #' distances <- french_cities_distances[1:15, 1:15] / 1000 ## convert to km
@@ -437,7 +444,22 @@ sim_sensitivity.sim_blvim <- function(sim, active_tolerance = 1e-5, ...) {
     }
   )
   result[active, ] <- derivatives
-  result
+  structure(result,
+    class = "sim_sensitivity",
+    positions = destination_positions(sim)
+  )
+}
+
+#' @export
+print.sim_sensitivity <- function(x, ...) {
+  print(unclass_sensitivity(x), ...)
+  invisible(x)
+}
+
+## the matrix of derivatives, without class and positions
+unclass_sensitivity <- function(x) {
+  attr(x, "positions") <- NULL
+  unclass(x)
 }
 
 #' @export

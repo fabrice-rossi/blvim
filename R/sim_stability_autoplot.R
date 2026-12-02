@@ -1,0 +1,283 @@
+## sign of values, as a factor with fixed levels (for stable colours)
+value_sign <- function(values) {
+  factor(ifelse(values >= 0, "+", "-"), levels = c("+", "-"))
+}
+
+## disks at the positions of the destinations for signed values: area
+## proportional to size_var, colour given by the sign of value_var
+signed_destination_pos <- function(positions, sim_data, value_var, size_var,
+                                   with_names, adjust_limits, with_labels) {
+  sim_data$sign <- value_sign(sim_data[[value_var]])
+  sim_autoplot_destination_pos(
+    positions, sim_data, size_var, with_names,
+    adjust_limits, with_labels,
+    colour_var = "sign"
+  ) +
+    ggplot2::scale_size_area() +
+    ggplot2::scale_colour_discrete(drop = FALSE)
+}
+
+## labels of the destinations for the bar plots
+bar_labels <- function(destination_names, n) {
+  if (is.null(destination_names)) {
+    seq_len(n)
+  } else {
+    destination_names
+  }
+}
+
+#' Create a complete ggplot for the stability analysis of an equilibrium
+#'
+#' This function graphically represents the result of the stability analysis
+#' of an equilibrium computed by [sim_stability()], either its spectrum or one
+#' of its eigenvectors. It is based on the data frame representation produced by
+#' [fortify.sim_stability()].
+#'
+#' With `type = "spectrum"` (default value), the function displays all the
+#' rates of the linear dynamics around the equilibrium in decreasing order: the
+#' eigenvalues associated to the active destinations and the transverse rates of
+#' the inactive destinations, distinguished by colour. The equilibrium is
+#' stable if all of them are negative (below the dashed line), and the
+#' stability margin is the leftmost rate.
+#'
+#' With `type = "eigenvector"`, the function displays the eigenvector of rank
+#' `which`, that is the eigenvector associated to the `which`-th largest
+#' eigenvalue. The default `which = 1` corresponds to the slowest direction of
+#' return to the equilibrium: after a small perturbation, the deviation from
+#' the equilibrium ends up along this eigenvector. An eigenvector describes a
+#' transfer of attractiveness between the destinations: the eigenvectors are
+#' only defined up to their sign, so only the relative signs of their
+#' components are meaningful, the destinations with positive components gaining
+#' attractiveness when the others lose some, and vice versa. The inactive
+#' destinations have zero components. See `vignette("stability")` for an
+#' interpretation of the eigenvectors.
+#'
+#' If `with_positions` is `FALSE` (default value), the components of the
+#' eigenvector are displayed with a bar plot (one bar per destination). When
+#' `with_names` is `TRUE`, the destination names are used to label the
+#' horizontal axis (adding [ggplot2::coord_flip()] makes long names easier to
+#' read).
+#'
+#' If `with_positions` is `TRUE`, the function draws a disk at the position of
+#' each destination (see [destination_positions()]), whose area is
+#' proportional to the absolute value of the component and whose colour is its
+#' sign. Only destinations whose component is above the `cut_off` value in
+#' absolute value are included: as the eigenvectors have a unit Euclidean norm,
+#' the default value of 0.01 removes the negligible components. When
+#' `with_names` is `TRUE`, the names of those destinations are added as in
+#' [autoplot.sim()].
+#'
+#' @param object the stability analysis of an equilibrium, an object of class
+#'   `sim_stability` produced by [sim_stability()]
+#' @param type the type of graphical representation, `"spectrum"` (default) or
+#'   `"eigenvector"`, see details
+#' @param which the rank of the eigenvector displayed when
+#'   `type = "eigenvector"` (default: 1, the slowest direction)
+#' @param with_names specifies whether the graphical representation of an
+#'   eigenvector includes destination names (`FALSE` by default)
+#' @param with_positions specifies whether the graphical representation of an
+#'   eigenvector is based on destination positions (`FALSE` by default)
+#' @param cut_off cut-off limit for inclusion of a destination in the
+#'   position-based representation of an eigenvector (default: 0.01)
+#' @inheritParams autoplot.sim
+#' @param ... additional parameters (not used currently)
+#' @returns a ggplot object
+#' @seealso [sim_stability()], [fortify.sim_stability()],
+#'   [autoplot.sim_sensitivity()], [autoplot.sim()]
+#' @exportS3Method ggplot2::autoplot
+#' @examplesIf requireNamespace("ggplot2", quietly = TRUE)
+#' positions <- as.matrix(french_cities[1:15, c("th_longitude", "th_latitude")])
+#' distances <- french_cities_distances[1:15, 1:15] / 1000 ## convert to km
+#' production <- rep(1, 15)
+#' attractiveness <- rep(1, 15)
+#' locations <- list(names = french_cities$name[1:15], positions = positions)
+#' model <- blvim(distances, production, 1.5, 1 / 50, attractiveness,
+#'   origin_data = locations, destination_data = locations,
+#'   bipartite = FALSE
+#' )
+#' stability <- sim_stability(model)
+#' ggplot2::autoplot(stability)
+#' ggplot2::autoplot(stability, "eigenvector", with_names = TRUE) +
+#'   ggplot2::coord_flip()
+#' ggplot2::autoplot(stability, "eigenvector", with_positions = TRUE) +
+#'   ggplot2::coord_sf(crs = "epsg:4326")
+autoplot.sim_stability <- function(object,
+                                   type = c("spectrum", "eigenvector"),
+                                   which = 1,
+                                   with_names = FALSE,
+                                   with_positions = FALSE,
+                                   cut_off = 0.01,
+                                   adjust_limits = FALSE,
+                                   with_labels = FALSE,
+                                   ...) {
+  with_cut_off <- !missing(cut_off)
+  with_adjust_limits <- !missing(adjust_limits)
+  with_with_labels <- !missing(with_labels)
+  check_autoplot_params(
+    NULL, with_names, with_positions, FALSE, FALSE, FALSE,
+    cut_off, adjust_limits, with_labels
+  )
+  check_dots_named(list(...))
+  type <- rlang::arg_match(type)
+  check_stability_plot_params(
+    object, type, which, with_names, with_positions,
+    cut_off
+  )
+  if (type == "eigenvector") {
+    sim_autoplot_warning(
+      with_names, with_positions,
+      FALSE, FALSE, FALSE, FALSE, FALSE, FALSE,
+      with_cut_off, cut_off,
+      with_adjust_limits, adjust_limits,
+      with_with_labels, with_labels
+    )
+  }
+  sim_data <- fortify_stability_internal(
+    object, type, which, with_names,
+    with_positions, cut_off
+  )
+  if (type == "spectrum") {
+    ggplot2::ggplot(sim_data, ggplot2::aes(.data$rank, .data$rate)) +
+      ggplot2::geom_hline(
+        yintercept = 0, linetype = "dashed", colour = "grey50"
+      ) +
+      ggplot2::geom_point(ggplot2::aes(colour = .data$kind)) +
+      ggplot2::scale_colour_discrete(drop = FALSE) +
+      ggplot2::labs(x = "rank", y = "rate", colour = NULL)
+  } else if (with_positions) {
+    sim_data$abs_component <- abs(sim_data$component)
+    signed_destination_pos(
+      object$positions, sim_data, "component", "abs_component",
+      with_names, adjust_limits, with_labels
+    ) +
+      ggplot2::labs(size = "|component|")
+  } else {
+    destination_bar_plot(
+      sim_data, "component", with_names,
+      bar_labels(names(object$active), nrow(sim_data))
+    ) +
+      ggplot2::geom_hline(yintercept = 0, colour = "grey50")
+  }
+}
+
+#' Create a complete ggplot for the sensitivity of an equilibrium
+#'
+#' This function graphically represents the derivatives of the
+#' attractivenesses at equilibrium with respect to the parameters \eqn{\alpha}
+#' and \eqn{\beta}, as computed by [sim_sensitivity()], with one panel per
+#' parameter selected by `parameter` (both by default). It is based on the data
+#' frame representation produced by [fortify.sim_sensitivity()].
+#'
+#' If `with_positions` is `FALSE` (default value), the derivatives are
+#' displayed with horizontal bar plots (one bar per destination, from top to
+#' bottom in the order of the destinations), side by side with their own
+#' horizontal scales, as the two derivatives can have very different orders of
+#' magnitude. When `with_names` is `TRUE`, the destination names are used to
+#' label the vertical axis.
+#'
+#' If `with_positions` is `TRUE`, the two panels are maps, side by side. The
+#' function draws a disk at the position of each destination (see
+#' [destination_positions()]), whose colour is the sign of the derivative:
+#' positive derivatives correspond to destinations whose attractiveness
+#' increases with the parameter. The area of the disks is proportional to the
+#' absolute value of the derivative relative to the largest absolute value for
+#' the same parameter, in order to compare the two panels. Only destinations
+#' whose relative derivative is above `cut_off` are included. When `with_names`
+#' is `TRUE`, the names of those destinations are added as in [autoplot.sim()].
+#'
+#' @param object the derivatives of the attractivenesses at equilibrium, an
+#'   object of class `sim_sensitivity` produced by [sim_sensitivity()]
+#' @param parameter the parameters with respect to which the derivatives are
+#'   displayed: `"alpha"`, `"beta"` or both (default)
+#' @param with_names specifies whether the graphical representation includes
+#'   destination names (`FALSE` by default)
+#' @param with_positions specifies whether the graphical representation is
+#'   based on destination positions (`FALSE` by default)
+#' @param cut_off relative cut-off limit for inclusion of a destination in the
+#'   position-based representation (default: 0.01), see details
+#' @inheritParams autoplot.sim
+#' @param ... additional parameters (not used currently)
+#' @returns a ggplot object
+#' @seealso [sim_sensitivity()], [fortify.sim_sensitivity()],
+#'   [autoplot.sim_stability()], [autoplot.sim()]
+#' @exportS3Method ggplot2::autoplot
+#' @examplesIf requireNamespace("ggplot2", quietly = TRUE)
+#' positions <- as.matrix(french_cities[1:15, c("th_longitude", "th_latitude")])
+#' distances <- french_cities_distances[1:15, 1:15] / 1000 ## convert to km
+#' production <- rep(1, 15)
+#' attractiveness <- rep(1, 15)
+#' locations <- list(names = french_cities$name[1:15], positions = positions)
+#' model <- blvim(distances, production, 1.5, 1 / 50, attractiveness,
+#'   origin_data = locations, destination_data = locations,
+#'   bipartite = FALSE
+#' )
+#' sensitivity <- sim_sensitivity(model)
+#' ggplot2::autoplot(sensitivity, with_names = TRUE)
+#' ggplot2::autoplot(sensitivity, with_positions = TRUE, with_names = TRUE) +
+#'   ggplot2::coord_sf(crs = "epsg:4326")
+#' ## a single parameter
+#' ggplot2::autoplot(sensitivity, "beta",
+#'   with_positions = TRUE, with_names = TRUE
+#' ) +
+#'   ggplot2::coord_sf(crs = "epsg:4326")
+autoplot.sim_sensitivity <- function(object,
+                                     parameter = c("alpha", "beta"),
+                                     with_names = FALSE,
+                                     with_positions = FALSE,
+                                     cut_off = 0.01,
+                                     adjust_limits = FALSE,
+                                     with_labels = FALSE,
+                                     ...) {
+  with_cut_off <- !missing(cut_off)
+  with_adjust_limits <- !missing(adjust_limits)
+  with_with_labels <- !missing(with_labels)
+  check_autoplot_params(
+    NULL, with_names, with_positions, FALSE, FALSE, FALSE,
+    cut_off, adjust_limits, with_labels
+  )
+  check_dots_named(list(...))
+  parameter <- match_sensitivity_parameter(parameter)
+  check_sensitivity(object)
+  positions <- attr(object, "positions")
+  if (with_positions && is.null(positions)) {
+    cli::cli_abort("Missing destination location positions")
+  }
+  sim_autoplot_warning(
+    with_names, with_positions,
+    FALSE, FALSE, FALSE, FALSE, FALSE, FALSE,
+    with_cut_off, cut_off,
+    with_adjust_limits, adjust_limits,
+    with_with_labels, with_labels
+  )
+  sim_data <- fortify_sensitivity_internal(
+    object, parameter, with_names,
+    with_positions, cut_off
+  )
+  if (with_positions) {
+    abs_derivative <- abs(sim_data$derivative)
+    sim_data$relative <- abs_derivative /
+      stats::ave(abs_derivative, sim_data$parameter, FUN = max)
+    signed_destination_pos(
+      positions, sim_data, "derivative", "relative",
+      with_names, adjust_limits, with_labels
+    ) +
+      ggplot2::facet_wrap(
+        ggplot2::vars(.data$parameter),
+        nrow = 1, labeller = ggplot2::label_parsed
+      ) +
+      ggplot2::theme(panel.spacing.x = ggplot2::unit(1.5, "lines")) +
+      ggplot2::labs(size = "relative\n|derivative|")
+  } else {
+    destination_bar_plot(
+      sim_data, "derivative", with_names,
+      bar_labels(rownames(object), nrow(object)),
+      horizontal = TRUE
+    ) +
+      ggplot2::geom_vline(xintercept = 0, colour = "grey50") +
+      ggplot2::facet_wrap(
+        ggplot2::vars(.data$parameter),
+        nrow = 1, scales = "free_x", labeller = ggplot2::label_parsed
+      ) +
+      ggplot2::theme(panel.spacing.x = ggplot2::unit(1.5, "lines"))
+  }
+}

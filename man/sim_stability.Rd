@@ -47,6 +47,8 @@ destinations)
 \item \code{stable}: \code{TRUE} if the margin is smaller than \code{-tolerance}, \code{FALSE} if
 it is larger than \code{tolerance} and \code{NA} otherwise (degenerate case)
 \item \code{active}: a logical vector identifying the active destinations
+\item \code{positions}: the positions of the destinations (see
+\code{\link[=destination_positions]{destination_positions()}}), used by \code{\link[=autoplot.sim_stability]{autoplot.sim_stability()}}
 }
 }
 \description{
@@ -105,5 +107,6 @@ stability$slowest_direction
 }
 \seealso{
 \code{\link[=sim_stability_margin]{sim_stability_margin()}}, \code{\link[=sim_sensitivity]{sim_sensitivity()}},
-\code{\link[=sim_residual_jacobian]{sim_residual_jacobian()}}, \code{\link[=sim_potential]{sim_potential()}}
+\code{\link[=sim_residual_jacobian]{sim_residual_jacobian()}}, \code{\link[=sim_potential]{sim_potential()}} and
+\code{\link[=autoplot.sim_stability]{autoplot.sim_stability()}} for graphical representations
 }
