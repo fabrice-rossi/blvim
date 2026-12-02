@@ -14,7 +14,8 @@
 * the convergence of the `"linear"` and `"quadratic"` algorithms is now
   assessed with the duality gap used by the gradient algorithms, evaluated at
   each iteration on the normalised attractivenesses (and, for `"quadratic"`,
-  with the relative budget residual). The previous test, based on the norm of
+  with the relative residual of the constraint `sum(kappa * Z) = sum(X)`).
+  The previous test, based on the norm of
   the update, depended on the scale of the attractivenesses and on `epsilon`,
   and could be fooled by slow phases of the iterations. `precision` now has
   the same meaning for all algorithms. The returned flows and

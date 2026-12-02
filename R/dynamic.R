@@ -350,9 +350,11 @@ one_blvim <- function(costs, X, alpha, beta, Z,
 #' }
 #'
 #' where \eqn{\delta} is specified by `precision`. As the iterates of the
-#' `"quadratic"` algorithm do not satisfy the budget constraint
-#' \eqn{\sum_j \kappa_j Z_j = \sum_i X_i}, this algorithm also requires the
-#' relative budget residual to be smaller than \eqn{\delta}. See
+#' `"quadratic"` algorithm do not satisfy the constraint
+#' \eqn{\sum_j \kappa_j Z_j = \sum_i X_i}, this algorithm also requires its
+#' relative residual,
+#' \eqn{|\sum_j \kappa_j Z_j - \sum_i X_i|/\sum_i X_i}, to be smaller than
+#' \eqn{\delta}. See
 #' `vignette("potential")` for details. The stopping status, the final gap and
 #' the number of evaluations are reported by [sim_diagnostic()] and, for
 #' multiple runs, by [sim_logs()].

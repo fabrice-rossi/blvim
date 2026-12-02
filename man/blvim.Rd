@@ -307,9 +307,11 @@ when
 }
 
 where \eqn{\delta} is specified by \code{precision}. As the iterates of the
-\code{"quadratic"} algorithm do not satisfy the budget constraint
-\eqn{\sum_j \kappa_j Z_j = \sum_i X_i}, this algorithm also requires the
-relative budget residual to be smaller than \eqn{\delta}. See
+\code{"quadratic"} algorithm do not satisfy the constraint
+\eqn{\sum_j \kappa_j Z_j = \sum_i X_i}, this algorithm also requires its
+relative residual,
+\eqn{|\sum_j \kappa_j Z_j - \sum_i X_i|/\sum_i X_i}, to be smaller than
+\eqn{\delta}. See
 \code{vignette("potential")} for details. The stopping status, the final gap and
 the number of evaluations are reported by \code{\link[=sim_diagnostic]{sim_diagnostic()}} and, for
 multiple runs, by \code{\link[=sim_logs]{sim_logs()}}.
