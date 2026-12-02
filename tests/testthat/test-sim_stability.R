@@ -36,9 +36,9 @@ test_that("stability matches the two zone analytical results", {
     expect_equal(stability$margin, expected)
     expect_equal(stability$stable, expected < 0)
     expect_equal(stability$index, as.integer(expected > 0))
-    ## the sign of the soft mode is arbitrary for this symmetric case
-    expect_equal(abs(unname(stability$soft_mode)), rep(1 / sqrt(2), 2))
-    expect_equal(sum(stability$soft_mode), 0)
+    ## the sign of the slowest direction is arbitrary for this symmetric case
+    expect_equal(abs(unname(stability$slowest_direction)), rep(1 / sqrt(2), 2))
+    expect_equal(sum(stability$slowest_direction), 0)
     expect_length(stability$transverse, 0)
   }
 })
@@ -52,7 +52,7 @@ test_that("concentration on a single destination is stable for alpha > 1", {
   expect_equal(stability$margin, -1)
   expect_true(stability$stable)
   expect_equal(stability$index, 0L)
-  expect_true(all(is.na(stability$soft_mode)))
+  expect_true(all(is.na(stability$slowest_direction)))
   expect_equal(stability$active, c(TRUE, FALSE))
 })
 
@@ -83,8 +83,8 @@ test_that("stability eigenvalues are those of the linear dynamics", {
       sweep(vectors[active, ], 2, stability$eigenvalues, "*"),
       tolerance = 1e-6, ignore_attr = TRUE
     )
-    expect_equal(stability$soft_mode, vectors[, 1])
-    expect_equal(sqrt(sum(stability$soft_mode^2)), 1)
+    expect_equal(stability$slowest_direction, vectors[, 1])
+    expect_equal(sqrt(sum(stability$slowest_direction^2)), 1)
     expect_equal(unname(stability$transverse), rep(-1, sum(!active)))
   }
 })

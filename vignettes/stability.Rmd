@@ -255,11 +255,11 @@ Let $\lambda_1\leq\cdots\leq\lambda_{p-1}$ be these eigenvalues, all negative
 at a strict local maximum. The largest one, $\lambda_{p-1}$, is the
 *stability margin* of the equilibrium: $-1/\lambda_{p-1}$ is its slowest
 relaxation time, in units of $1/\epsilon$ iterations, and the associated
-eigenvector, the *soft mode*, is the redistribution of attractiveness between
+eigenvector, the *slowest direction*, is the redistribution of attractiveness between
 the destinations that is the most weakly restored. These quantities are
 computed by `sim_stability()` and `sim_stability_margin()`. When a parameter varies,
 the equilibrium loses its stability when $\lambda_{p-1}$ reaches zero, and the
-soft mode describes the reorganisation that starts there. For the discrete
+slowest direction describes the reorganisation that starts there. For the discrete
 update, a perturbation along the $k$-th eigenvector is multiplied at each
 iteration by $1+\epsilon\lambda_k$.
 
@@ -351,11 +351,11 @@ them: their derivatives are zero, and the formula applies to the model
 restricted to the active destinations.
 
 The second expression shows the link with stability: the component of
-$d\mathbf{Z}^*/d\theta$ along the soft mode is proportional to
+$d\mathbf{Z}^*/d\theta$ along the slowest direction is proportional to
 $1/\lambda_{p-1}$. Close to a bifurcation, the equilibrium becomes very
 sensitive to the parameters, and generically (at a fold) the derivative
 diverges when $\lambda_{p-1}$ reaches zero. At a symmetry breaking bifurcation,
-the projection of $\partial\mathbf{D}/\partial\theta$ on the soft mode can
+the projection of $\partial\mathbf{D}/\partial\theta$ on the slowest direction can
 vanish by symmetry, and the derivative remains bounded.
 
 ## In Practice
@@ -401,11 +401,11 @@ jacobian <- sim_residual_jacobian(model, active_only = TRUE) /
 eigen(jacobian, only.values = TRUE)$values
 ```
 
-The soft mode shows which destinations exchange attractiveness when the
+The slowest direction shows which destinations exchange attractiveness when the
 equilibrium is the least stable.
 
 ```{r}
-round(stability$soft_mode, 3)
+round(stability$slowest_direction, 3)
 ```
 
 ### Computing the Sensitivity

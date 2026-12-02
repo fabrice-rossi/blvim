@@ -40,8 +40,9 @@ eigenvectors, normalised to a unit Euclidean norm, with one row per
 destination (zero for the inactive ones)
 \item \code{transverse}: the transverse rates of the inactive destinations
 \item \code{margin}: the stability margin, the largest eigenvalue or transverse rate
-\item \code{soft_mode}: the eigenvector of the largest eigenvalue (\code{NA} with less
-than two active destinations)
+\item \code{slowest_direction}: the eigenvector of the largest eigenvalue, i.e. the
+first column of \code{eigenvectors} (\code{NA} with less than two active
+destinations)
 \item \code{index}: the number of rates larger than \code{tolerance}
 \item \code{stable}: \code{TRUE} if the margin is smaller than \code{-tolerance}, \code{FALSE} if
 it is larger than \code{tolerance} and \code{NA} otherwise (degenerate case)
@@ -79,10 +80,13 @@ rate: \eqn{-1} for \eqn{\alpha>1}, the KKT margin of the destination for
 
 The stability margin is the largest of all these rates. When it is negative,
 the equilibrium is stable and \eqn{-1/\text{margin}} is its slowest
-relaxation time. The soft mode is the eigenvector of the largest eigenvalue
-on the active destinations: the redistribution of attractiveness that is the
-most weakly restored by the dynamics, and the one that starts when the
-equilibrium loses its stability.
+relaxation time. After a small perturbation, the deviation from the
+equilibrium is a combination of the eigenvectors, each one decaying at the
+rate given by its eigenvalue, so that the deviation ends up along the
+eigenvector of the largest eigenvalue: the slowest direction of return to
+the equilibrium. When the equilibrium loses its stability, this eigenvector
+gives the direction in which the attractivenesses start to reorganise. See
+\code{vignette("stability")} for an interpretation of the eigenvectors.
 
 The analysis is meaningful at an equilibrium only, i.e. for a converged
 model (see \code{\link[=sim_converged]{sim_converged()}}).
@@ -97,7 +101,7 @@ model <- blvim(distances, production, 1.5, 1 / 50, attractiveness,
 stability <- sim_stability(model)
 stability
 stability$eigenvalues
-stability$soft_mode
+stability$slowest_direction
 }
 \seealso{
 \code{\link[=sim_stability_margin]{sim_stability_margin()}}, \code{\link[=sim_sensitivity]{sim_sensitivity()}},

@@ -111,10 +111,13 @@ transverse_rates <- function(model) {
 #'
 #' The stability margin is the largest of all these rates. When it is negative,
 #' the equilibrium is stable and \eqn{-1/\text{margin}} is its slowest
-#' relaxation time. The soft mode is the eigenvector of the largest eigenvalue
-#' on the active destinations: the redistribution of attractiveness that is the
-#' most weakly restored by the dynamics, and the one that starts when the
-#' equilibrium loses its stability.
+#' relaxation time. After a small perturbation, the deviation from the
+#' equilibrium is a combination of the eigenvectors, each one decaying at the
+#' rate given by its eigenvalue, so that the deviation ends up along the
+#' eigenvector of the largest eigenvalue: the slowest direction of return to
+#' the equilibrium. When the equilibrium loses its stability, this eigenvector
+#' gives the direction in which the attractivenesses start to reorganise. See
+#' `vignette("stability")` for an interpretation of the eigenvectors.
 #'
 #' The analysis is meaningful at an equilibrium only, i.e. for a converged
 #' model (see [sim_converged()]).
@@ -138,8 +141,9 @@ transverse_rates <- function(model) {
 #'   destination (zero for the inactive ones)
 #'   - `transverse`: the transverse rates of the inactive destinations
 #'   - `margin`: the stability margin, the largest eigenvalue or transverse rate
-#'   - `soft_mode`: the eigenvector of the largest eigenvalue (`NA` with less
-#'   than two active destinations)
+#'   - `slowest_direction`: the eigenvector of the largest eigenvalue, i.e. the
+#'   first column of `eigenvectors` (`NA` with less than two active
+#'   destinations)
 #'   - `index`: the number of rates larger than `tolerance`
 #'   - `stable`: `TRUE` if the margin is smaller than `-tolerance`, `FALSE` if
 #'   it is larger than `tolerance` and `NA` otherwise (degenerate case)
@@ -159,7 +163,7 @@ transverse_rates <- function(model) {
 #' stability <- sim_stability(model)
 #' stability
 #' stability$eigenvalues
-#' stability$soft_mode
+#' stability$slowest_direction
 sim_stability <- function(sim, ...) {
   UseMethod("sim_stability")
 }
@@ -195,9 +199,11 @@ sim_stability.sim_blvim <- function(sim, tolerance = 1e-6,
   rates <- c(spectrum$values, transverse)
   margin <- if (length(rates) > 0) max(rates) else NA_real_
   if (length(spectrum$values) > 0) {
-    soft_mode <- eigenvectors[, 1]
+    slowest_direction <- eigenvectors[, 1]
   } else {
-    soft_mode <- stats::setNames(rep(NA_real_, length(active)), names(active))
+    slowest_direction <- stats::setNames(
+      rep(NA_real_, length(active)), names(active)
+    )
   }
   stable <- if (is.na(margin) || abs(margin) <= tolerance) {
     NA
@@ -210,7 +216,7 @@ sim_stability.sim_blvim <- function(sim, tolerance = 1e-6,
       eigenvectors = eigenvectors,
       transverse = transverse,
       margin = margin,
-      soft_mode = soft_mode,
+      slowest_direction = slowest_direction,
       index = sum(rates > tolerance),
       stable = stable,
       active = active
