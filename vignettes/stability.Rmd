@@ -347,7 +347,13 @@ $\dot Z_j\approx(g_j/X_{\rm tot}-1)Z_j$ for an inactive destination, where
 $g_j$ is the partial derivative of $\Phi$ on the unit simplex. The transverse
 rate is negative if and only if the KKT inequality $g_j\leq X_{\rm tot}$ is
 strict. For $\alpha<1$, the potential is strictly concave (Osawa, Akamatsu
-and Kogure, 2025), and its unique maximum is an interior equilibrium.
+and Kogure, 2025), and its unique maximum is an interior equilibrium. This
+equilibrium is stable: the eigenvalues of $J$ are between $-1$ and
+$\alpha-1$, so that the stability margin is at most $\alpha-1$. Some
+attractivenesses can however be astronomically small (below $10^{-50}$ for
+$\alpha=0.99$ in some configurations). `sim_stability()` treats the
+destinations below its activity threshold separately, with the transverse rate
+$\alpha D_j/(\kappa_j Z_j)-1$, close to $\alpha-1$ at the equilibrium.
 
 **Stochastic stability.** Osawa, Akamatsu and Kogure (2025) also consider a
 stochastic version of the model, in which each of $N$ retailers revises its

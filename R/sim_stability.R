@@ -20,6 +20,8 @@ restricted_model <- function(sim, active_tolerance) {
     X = production(sim),
     Z = Z,
     kappa = sim_conversion(sim),
+    Z_all = attractiveness(sim),
+    converged = isTRUE(sim_converged(sim)),
     costs = costs,
     W = W,
     S = S,
@@ -61,7 +63,8 @@ tangent_spectrum <- function(JG, Z, kappa) {
   )
 }
 
-## Linear rates of the inactive destinations under the linear dynamics
+## Linear rates of the inactive destinations under the linear dynamics:
+## alpha D_j / (kappa_j Z_j) - 1, evaluated at Z_j = 0 for alpha >= 1
 transverse_rates <- function(model) {
   inactive <- !model$active
   if (!any(inactive)) {
@@ -75,7 +78,18 @@ transverse_rates <- function(model) {
     rates <- colSums(model$X * W_inactive / model$S) /
       model$kappa[inactive] - 1
   } else {
-    rates <- rep(Inf, sum(inactive))
+    ## the "inactive" destinations are below the activity threshold but
+    ## positive at an equilibrium: their rate is then close to alpha - 1. It is
+    ## infinite for a zero attractiveness (Z_j^(alpha - 1) = Inf), unless the
+    ## model converged: the zero is then a positive value that underflowed
+    ## (only the Newton method converges for alpha < 1 with zeros)
+    Z_inactive <- model$Z_all[inactive]
+    W_inactive <- model$W[, inactive, drop = FALSE]
+    rates <- model$alpha * Z_inactive^(model$alpha - 1) *
+      colSums(model$X * W_inactive / model$S) / model$kappa[inactive] - 1
+    if (model$converged) {
+      rates[Z_inactive == 0] <- model$alpha - 1
+    }
   }
   stats::setNames(as.vector(rates), names(model$active)[inactive])
 }
@@ -106,8 +120,15 @@ transverse_rates <- function(model) {
 #' the perturbations that leave this sum unchanged,
 #' \eqn{\{\mathbf{v}:\sum_j \kappa_j v_j=0\}}. They are real and larger than or
 #' equal to \eqn{-1}. In addition, each inactive destination has a transverse
-#' rate: \eqn{-1} for \eqn{\alpha>1}, the KKT margin of the destination for
-#' \eqn{\alpha=1} and `Inf` (unstable) for \eqn{\alpha<1}.
+#' rate: \eqn{-1} for \eqn{\alpha>1} and the KKT margin of the destination for
+#' \eqn{\alpha=1}. For \eqn{\alpha<1}, the attractivenesses are all positive
+#' at an equilibrium, but some can be astronomically small: the destinations
+#' below `active_tolerance` are analysed separately, with the rate
+#' \eqn{\alpha D_j/(\kappa_j Z_j)-1}, close to \eqn{\alpha-1} at an
+#' equilibrium. This rate is `Inf` (unstable) for a zero attractiveness,
+#' except in a converged model, where a zero is a positive value too small to be
+#' represented (for \eqn{\alpha} very close to one) and has the rate
+#' \eqn{\alpha-1}.
 #'
 #' The stability margin is the largest of all these rates. When it is negative,
 #' the equilibrium is stable and \eqn{-1/\text{margin}} is its slowest

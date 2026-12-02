@@ -77,8 +77,15 @@ restricted to the active destinations (see \code{\link[=sim_residual_jacobian]{s
 the perturbations that leave this sum unchanged,
 \eqn{\{\mathbf{v}:\sum_j \kappa_j v_j=0\}}. They are real and larger than or
 equal to \eqn{-1}. In addition, each inactive destination has a transverse
-rate: \eqn{-1} for \eqn{\alpha>1}, the KKT margin of the destination for
-\eqn{\alpha=1} and \code{Inf} (unstable) for \eqn{\alpha<1}.
+rate: \eqn{-1} for \eqn{\alpha>1} and the KKT margin of the destination for
+\eqn{\alpha=1}. For \eqn{\alpha<1}, the attractivenesses are all positive
+at an equilibrium, but some can be astronomically small: the destinations
+below \code{active_tolerance} are analysed separately, with the rate
+\eqn{\alpha D_j/(\kappa_j Z_j)-1}, close to \eqn{\alpha-1} at an
+equilibrium. This rate is \code{Inf} (unstable) for a zero attractiveness,
+except in a converged model, where a zero is a positive value too small to be
+represented (for \eqn{\alpha} very close to one) and has the rate
+\eqn{\alpha-1}.
 
 The stability margin is the largest of all these rates. When it is negative,
 the equilibrium is stable and \eqn{-1/\text{margin}} is its slowest

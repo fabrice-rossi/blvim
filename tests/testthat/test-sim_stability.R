@@ -110,6 +110,46 @@ test_that("transverse rates for alpha = 1 are the derivatives of the flows", {
   }
 })
 
+test_that("equilibria are stable for alpha < 1, including tiny destinations", {
+  config <- create_locations(20, 25, seed = 1)
+  for (alpha in c(0.5, 0.95)) {
+    model <- blvim(config$costs, config$X, alpha, 1, precision = 1e-10)
+    stability <- sim_stability(model)
+    expect_true(stability$stable)
+    ## the eigenvalues are between -1 and alpha - 1, reached here as there
+    ## are more destinations than origins (up to the destinations below the
+    ## activity threshold, left out of the restricted model)
+    expect_true(all(stability$eigenvalues >= -1 - 1e-4))
+    expect_true(all(stability$eigenvalues <= alpha - 1 + 1e-4))
+    expect_equal(stability$margin, alpha - 1, tolerance = 1e-4)
+  }
+  ## for alpha = 0.95, destinations below the activity threshold are positive:
+  ## their rate is close to alpha - 1
+  expect_gt(length(stability$transverse), 0)
+  expect_true(all(attractiveness(model) > 0))
+  expect_equal(unname(stability$transverse),
+    rep(0.95 - 1, length(stability$transverse)),
+    tolerance = 1e-4
+  )
+  ## an exact zero is unstable for alpha < 1
+  face <- blvim(config$costs, config$X, 0.95, 1,
+    c(rep(0, 5), rep(sum(config$X) / 20, 20)),
+    algorithm = "linear"
+  )
+  stability <- sim_stability(face)
+  expect_false(stability$stable)
+  expect_equal(unname(stability$transverse), rep(Inf, 5))
+  ## for alpha very close to one, some attractivenesses underflow to zero in a
+  ## converged model: they keep the rate alpha - 1
+  distances <- french_cities_distances[1:30, 1:30] / 1000
+  model <- blvim(distances, rep(1, 30), 0.9999, 1 / 200, bipartite = FALSE)
+  expect_true(sim_converged(model))
+  expect_true(any(attractiveness(model) == 0))
+  stability <- sim_stability(model)
+  expect_true(stability$stable)
+  expect_equal(stability$margin, 0.9999 - 1, tolerance = 1e-3)
+})
+
 test_that("stability parameters are checked", {
   model <- two_zone_model(1.2, 0.2)
   expect_error(sim_stability(model, tolerance = -1))

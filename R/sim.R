@@ -681,7 +681,9 @@ sim_potential.sim <- function(sim, ...) {
 #' rescaled attractiveness \eqn{\kappa_j Z_j/\sum_k \kappa_k Z_k} is larger
 #' than `active_tolerance`, as in [sim_logs()]. The gradient algorithms of
 #' [blvim()] produce exact zeros for the inactive destinations, while the
-#' Boltzmann-Lotka-Volterra algorithms make them only tend to zero.
+#' Boltzmann-Lotka-Volterra algorithms make them only tend to zero. For
+#' \eqn{\alpha<1}, the attractivenesses are positive at the equilibrium, but
+#' some can be smaller than `active_tolerance`.
 #'
 #' @param sim a spatial interaction model, an object of class `sim`
 #' @param active_only if `TRUE`, the Jacobian is computed for the model

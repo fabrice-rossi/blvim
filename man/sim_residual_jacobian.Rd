@@ -54,7 +54,9 @@ values for \eqn{\alpha<1}). A destination \eqn{j} is active when its
 rescaled attractiveness \eqn{\kappa_j Z_j/\sum_k \kappa_k Z_k} is larger
 than \code{active_tolerance}, as in \code{\link[=sim_logs]{sim_logs()}}. The gradient algorithms of
 \code{\link[=blvim]{blvim()}} produce exact zeros for the inactive destinations, while the
-Boltzmann-Lotka-Volterra algorithms make them only tend to zero.
+Boltzmann-Lotka-Volterra algorithms make them only tend to zero. For
+\eqn{\alpha<1}, the attractivenesses are positive at the equilibrium, but
+some can be smaller than \code{active_tolerance}.
 }
 \examples{
 distances <- french_cities_distances[1:10, 1:10] / 1000 ## convert to km
