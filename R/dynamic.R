@@ -115,9 +115,33 @@ resolve_algorithm <- function(algorithm, alpha) {
   }
 }
 
-## Errors about the choice of the algorithm of blvim() and grid_blvim() (alpha
-## can be a vector)
-check_algorithm_alpha <- function(algorithm, alpha, call = rlang::caller_env()) {
+## Width of the window around alpha = 1 in which the Boltzmann-Lotka-Volterra
+## algorithms can warn about their convergence (see check_algorithm_alpha()).
+blv_close_to_one <- 0.1
+
+## Estimated number of iterations of the Boltzmann-Lotka-Volterra algorithms
+## for alpha close to 1. For alpha < 1, near the equilibrium, the linear update
+## converges at best at the rate 1 - epsilon (1 - alpha), as the stability
+## margin is at most alpha - 1 (see vignette("stability")); the quadratic
+## update is in general even slower. For alpha slightly above 1, the destinations
+## that vanish at the equilibrium first decay very slowly with the linear
+## update, and the same estimate is used with |1 - alpha| (heuristic). For
+## alpha = 1, the convergence can be arbitrarily slow (Inf).
+blv_expected_iterations <- function(alpha, epsilon, precision) {
+  ifelse(alpha == 1,
+    Inf,
+    log(precision) / log1p(-pmin(epsilon * abs(1 - alpha), 1))
+  )
+}
+
+## Errors and warnings about the choice of the algorithm of blvim() and
+## grid_blvim() (alpha can be a vector). The Boltzmann-Lotka-Volterra
+## algorithms warn when alpha is so close to 1 (from below, or from both sides
+## for "linear") that they cannot converge within iter_max iterations. Far
+## from 1 (|1 - alpha| >= blv_close_to_one), they are not slower than usual and
+## never warn, whatever iter_max.
+check_algorithm_alpha <- function(algorithm, alpha, epsilon, precision,
+                                  iter_max, call = rlang::caller_env()) {
   if (algorithm == "gradient_z" && any(alpha < 1)) {
     cli::cli_abort(
       c("The {.val gradient_z} algorithm requires {.code alpha >= 1}.",
@@ -127,6 +151,39 @@ check_algorithm_alpha <- function(algorithm, alpha, call = rlang::caller_env()) 
       ),
       call = call
     )
+  }
+  if (algorithm %in% c("linear", "quadratic")) {
+    ## the quadratic update is as slow for alpha > 1 as close to 1
+    close <- alpha[abs(1 - alpha) < blv_close_to_one]
+    if (algorithm == "quadratic") {
+      close <- close[close <= 1]
+    }
+    expected <- blv_expected_iterations(close, epsilon, precision)
+    slow <- which(expected > iter_max)
+    if (length(slow) > 0) {
+      worst <- which.min(abs(close[slow] - 1))
+      worst_alpha <- close[slow][worst]
+      if (worst_alpha == 1) {
+        detail <- "For {.code alpha = 1}, its convergence can be arbitrarily
+        slow."
+      } else {
+        needed <- format(signif(expected[slow][worst], 2),
+          big.mark = ",", scientific = FALSE
+        )
+        detail <- "For {.code alpha = {worst_alpha}}, it needs about {needed}
+        iterations to reach {.arg precision}, more than {.arg iter_max}
+        ({iter_max})."
+      }
+      cli::cli_warn(
+        c("The {.val {algorithm}} algorithm converges very slowly for
+          {.code alpha} close to 1.",
+          "i" = detail,
+          "i" = "The default {.val automatic} algorithm is much faster."
+        ),
+        class = "blvim_slow_algorithm",
+        call = call
+      )
+    }
   }
   invisible(NULL)
 }
@@ -388,6 +445,20 @@ one_blvim <- function(costs, X, alpha, beta, Z,
 #' to a bifurcation. They are kept for historical reasons: the `"automatic"`
 #' algorithm is much faster and more reliable.
 #'
+#' For \eqn{\alpha<1}, they converge at best at the rate
+#' \eqn{1-\epsilon(1-\alpha)} near the equilibrium, as the stability margin
+#' is at most \eqn{\alpha-1} (see [sim_stability()]). They are as fast as for
+#' \eqn{\alpha>1} when \eqn{\alpha} is not close to one, but they need
+#' about \eqn{\log\delta/\log(1-\epsilon(1-\alpha))} iterations (where
+#' \eqn{\delta} is `precision`), more than 100,000 for \eqn{\alpha=0.99}
+#' with the default values of `epsilon` and `precision`. For \eqn{\alpha=1},
+#' their convergence can be arbitrarily slow. The `"linear"` algorithm is also
+#' slow for \eqn{\alpha} slightly above one, where the destinations that
+#' vanish at the equilibrium first decay very slowly: the same estimate is
+#' then used with \eqn{|1-\alpha|}. When \eqn{|1-\alpha|<0.1}, `blvim()`
+#' warns if the estimated number of iterations is larger than `iter_max`, and
+#' always for \eqn{\alpha=1}.
+#'
 #' For \eqn{\alpha<1}, a destination whose attractiveness is zero keeps a
 #' zero attractiveness with both update rules, while the equilibrium has
 #' positive attractivenesses only. Started on a face of the simplex, the
@@ -622,7 +693,7 @@ blvim <- function(costs, X, alpha, beta, Z = NULL,
     )
   }
   algorithm <- match.arg(algorithm)
-  check_algorithm_alpha(algorithm, alpha)
+  check_algorithm_alpha(algorithm, alpha, epsilon, precision, iter_max)
   algorithm <- resolve_algorithm(algorithm, alpha)
   if (algorithm %in% c("gradient", "gradient_z") &&
     !is.null(control$preconditioner) &&

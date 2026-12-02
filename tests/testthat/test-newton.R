@@ -143,3 +143,78 @@ test_that("gradient_z is not available for alpha < 1", {
     algorithm = "gradient_z"
   ))
 })
+
+test_that("the BLV algorithms warn when alpha is close to 1", {
+  config <- create_locations(10, 12, seed = 3)
+  for (algorithm in c("linear", "quadratic")) {
+    ## alpha = 1 and alpha < 1 too close to 1 for iter_max
+    for (alpha in c(1, 0.99)) {
+      expect_warning(
+        blvim(config$costs, config$X, alpha, 5, config$Z,
+          algorithm = algorithm, iter_max = 10
+        ),
+        class = "blvim_slow_algorithm"
+      )
+    }
+    ## slightly above 1, only the linear update warns
+    if (algorithm == "linear") {
+      expect_warning(
+        blvim(config$costs, config$X, 1.01, 5, config$Z,
+          algorithm = algorithm, iter_max = 10
+        ),
+        class = "blvim_slow_algorithm"
+      )
+    } else {
+      expect_no_warning(
+        blvim(config$costs, config$X, 1.01, 5, config$Z,
+          algorithm = algorithm, iter_max = 10
+        )
+      )
+    }
+    ## no warning away from 1 (whatever iter_max), for a larger epsilon or a
+    ## larger iter_max (about 2,800 iterations are needed for epsilon = 0.5)
+    expect_no_warning(
+      blvim(config$costs, config$X, 0.5, 5, config$Z,
+        algorithm = algorithm, iter_max = 10
+      )
+    )
+    expect_no_warning(
+      blvim(config$costs, config$X, 1.5, 5, config$Z,
+        algorithm = algorithm, iter_max = 10
+      )
+    )
+    expect_no_warning(
+      blvim(config$costs, config$X, 0.99, 5, config$Z,
+        algorithm = algorithm, epsilon = 0.5, iter_max = 1e4
+      )
+    )
+    expect_no_warning(
+      blvim(config$costs, config$X, 0.99, 5, config$Z,
+        algorithm = algorithm, iter_max = 2e5, precision = 1e-2
+      )
+    )
+    ## about 28,000 iterations are needed for alpha = 1.05
+    expect_no_warning(
+      blvim(config$costs, config$X, 1.05, 5, config$Z,
+        algorithm = algorithm, iter_max = 3e4
+      )
+    )
+    ## a single warning for a grid
+    expect_warning(
+      grid_blvim(config$costs, config$X, c(0.5, 0.99, 1, 1.5), 5, config$Z,
+        algorithm = algorithm, iter_max = 10
+      ),
+      class = "blvim_slow_algorithm"
+    )
+  }
+  expect_snapshot({
+    model <- blvim(config$costs, config$X, 0.99, 5, config$Z,
+      algorithm = "linear", iter_max = 10
+    )
+    models <- grid_blvim(config$costs, config$X, c(0.5, 1, 1.5), 5, config$Z,
+      algorithm = "linear", iter_max = 10
+    )
+  })
+  expect_no_warning(blvim(config$costs, config$X, 1, 5, config$Z))
+  expect_no_warning(blvim(config$costs, config$X, 0.99, 5, config$Z))
+})

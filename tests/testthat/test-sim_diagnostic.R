@@ -8,8 +8,11 @@ test_that("sim_diagnostic objects prints as expected", {
     precision = .Machine$double.eps^0.5, algorithm = "linear"
   )
   expect_snapshot(sim_diagnostic(model))
-  model_noconv <- blvim(config$costs, config$X, 1, 1, config$Z,
-    iter_max = 1000, algorithm = "linear"
+  expect_warning(
+    model_noconv <- blvim(config$costs, config$X, 1, 1, config$Z,
+      iter_max = 1000, algorithm = "linear"
+    ),
+    class = "blvim_slow_algorithm"
   )
   expect_snapshot(sim_diagnostic(model_noconv))
   ## gradient

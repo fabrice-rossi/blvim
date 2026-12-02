@@ -80,7 +80,7 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
     )
   }
   algorithm <- match.arg(algorithm)
-  check_algorithm_alpha(algorithm, alphas)
+  check_algorithm_alpha(algorithm, alphas, epsilon, precision, iter_max)
   if (!rlang::is_bool(shared_start)) {
     cli::cli_abort(
       "{.arg shared_start} must be {.code TRUE} or {.code FALSE}."
@@ -101,7 +101,7 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
     cli::cli_progress_bar("Computing models", total = length(all_models))
   } # nocov end
   for (k in seq_along(all_models)) {
-    all_models[[k]] <- blvim(
+    all_models[[k]] <- grid_one_blvim(
       costs, X,
       params$alpha[k],
       params$beta[k],
@@ -125,4 +125,13 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
     cli::cli_progress_done()
   } # nocov end
   new_sim_list(all_models)
+}
+
+## blvim() without its warning about the slow algorithms, which is given once
+## by grid_blvim() for all the models
+grid_one_blvim <- function(...) {
+  withCallingHandlers(
+    blvim(...),
+    blvim_slow_algorithm = function(w) invokeRestart("muffleWarning")
+  )
 }

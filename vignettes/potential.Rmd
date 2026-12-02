@@ -484,11 +484,21 @@ unique in general (for instance in bipartite models with more destinations
 than origins), and it can lie on a face of the simplex. The `"automatic"`
 algorithm therefore uses the projected gradient ascent for $\alpha=1$.
 
-Near the maximum, the Boltzmann–Lotka–Volterra updates converge at best at
-the rate $1-\epsilon(1-\alpha)$, close to one for a small $\epsilon$ or for
-$\alpha$ close to one. Moreover, a destination with a zero attractiveness
-keeps it: started on a face of the simplex, they cannot reach the maximum,
-and they stop with the status `"stuck on a face"`.
+The Boltzmann–Lotka–Volterra updates can be used for $\alpha<1$, unless
+$\alpha$ is close to one. Near the maximum, the linear update converges at
+best at the rate $1-\epsilon(1-\alpha)$, as the stability margin is at most
+$\alpha-1$ (see `vignette("stability")`); the quadratic update is in general
+even slower. They are as fast as for $\alpha>1$ when $\alpha$ is not close to
+one, but they need about $\log\delta/\log(1-\epsilon(1-\alpha))$
+iterations, more than 100,000 for $\alpha=0.99$ with the default values of
+$\epsilon$ and $\delta$, and their convergence can be arbitrarily slow for
+$\alpha=1$. The linear update is also slow for $\alpha$ slightly above one,
+where the destinations that vanish at the equilibrium first decay very
+slowly. For $|1-\alpha|<0.1$, `blvim()` warns when this number of
+iterations is larger than `iter_max` (with $|1-\alpha|$ instead of
+$1-\alpha$ for the linear update above one, and always for $\alpha=1$). Moreover, a destination
+with a zero attractiveness keeps it: started on a face of the simplex, they
+cannot reach the maximum, and they stop with the status `"stuck on a face"`.
 
 ## Local Maxima and Stability
 

@@ -9,9 +9,11 @@
   `alpha >= 1` and a Newton method for `alpha < 1` (see below). It is much
   faster than the historical Boltzmann–Lotka–Volterra updates, which remain
   available with `algorithm = "linear"` (the previous default) and
-  `algorithm = "quadratic"`. As the potential has in general several local
-  maxima for `alpha > 1`, the new default can reach a different equilibrium
-  from the same starting point.
+  `algorithm = "quadratic"`. These now warn when `alpha` is so close to 1
+  (from below, or from both sides for `"linear"`) that they cannot converge
+  within `iter_max` iterations. As the
+  potential has in general several local maxima for `alpha > 1`, the new
+  default can reach a different equilibrium from the same starting point.
 * the convergence of the `"linear"` and `"quadratic"` algorithms is now
   assessed with the duality gap used by the gradient algorithms, evaluated at
   each iteration on the normalised attractivenesses (and, for `"quadratic"`,

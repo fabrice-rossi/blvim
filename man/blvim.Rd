@@ -315,6 +315,20 @@ rule), when \eqn{\alpha} is close to one or when the parameters are close
 to a bifurcation. They are kept for historical reasons: the \code{"automatic"}
 algorithm is much faster and more reliable.
 
+For \eqn{\alpha<1}, they converge at best at the rate
+\eqn{1-\epsilon(1-\alpha)} near the equilibrium, as the stability margin
+is at most \eqn{\alpha-1} (see \code{\link[=sim_stability]{sim_stability()}}). They are as fast as for
+\eqn{\alpha>1} when \eqn{\alpha} is not close to one, but they need
+about \eqn{\log\delta/\log(1-\epsilon(1-\alpha))} iterations (where
+\eqn{\delta} is \code{precision}), more than 100,000 for \eqn{\alpha=0.99}
+with the default values of \code{epsilon} and \code{precision}. For \eqn{\alpha=1},
+their convergence can be arbitrarily slow. The \code{"linear"} algorithm is also
+slow for \eqn{\alpha} slightly above one, where the destinations that
+vanish at the equilibrium first decay very slowly: the same estimate is
+then used with \eqn{|1-\alpha|}. When \eqn{|1-\alpha|<0.1}, \code{blvim()}
+warns if the estimated number of iterations is larger than \code{iter_max}, and
+always for \eqn{\alpha=1}.
+
 For \eqn{\alpha<1}, a destination whose attractiveness is zero keeps a
 zero attractiveness with both update rules, while the equilibrium has
 positive attractivenesses only. Started on a face of the simplex, the
