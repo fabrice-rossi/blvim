@@ -159,6 +159,9 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   values or `-Inf`, as well as origins whose costs are all infinite. Infinite
   costs remain allowed.
 * new logo, also used for the favicons of the website.
+* the position-based representations of the flows of `autoplot()` and
+  `grid_autoplot()` use thinner lines by default, from 0 for the smallest flow
+  to 1.5 for the largest one.
 * in the matrix representations of the flows of `autoplot()` and
   `grid_autoplot()`, the names of the destinations are displayed vertically
   when they would overlap otherwise.

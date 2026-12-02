@@ -109,8 +109,10 @@ following representations:
 represented. Positions for both origin and destination locations are needed.
 The representation uses arrows from origin location positions to destination
 location positions. The thickness of the lines (\code{linewidth} aesthetic) is
-proportional to the flows. Only segments that carry a flow above the
-\code{cut_off} value are included. When the spatial interaction model is not
+proportional to the flows, from 0 for the smallest flow to 1.5 for the
+largest one (this can be changed with
+\code{\link[ggplot2:scale_linewidth_continuous]{ggplot2::scale_linewidth_continuous()}}). Only segments that carry a flow
+above the \code{cut_off} value are included. When the spatial interaction model is not
 bipartite (see \code{\link[=sim_is_bipartite]{sim_is_bipartite()}}), zero-length segments corresponding to
 self-exchanges are removed. Additional parameters in \code{...} are passed to
 \code{\link[ggplot2:geom_segment]{ggplot2::geom_segment()}}. This can be used to override default parameters
@@ -191,13 +193,11 @@ ggplot2::autoplot(flows, "destination",
   ggplot2::scale_size_continuous(range = c(0, 6)) +
   ggplot2::coord_sf(crs = "epsg:4326")
 ggplot2::autoplot(flows, with_positions = TRUE) +
-  ggplot2::scale_linewidth_continuous(range = c(0, 2)) +
   ggplot2::coord_sf(crs = "epsg:4326")
 ggplot2::autoplot(flows,
   with_positions = TRUE,
   arrow = ggplot2::arrow(length = ggplot2::unit(0.025, "npc"))
 ) +
-  ggplot2::scale_linewidth_continuous(range = c(0, 2)) +
   ggplot2::coord_sf(crs = "epsg:4326")
 ## individual flows combined with destination flows
 ## no arrows
@@ -205,7 +205,6 @@ ggplot2::autoplot(flows,
   with_positions = TRUE,
   show_destination = TRUE
 ) +
-  ggplot2::scale_linewidth_continuous(range = c(0, 2)) +
   ggplot2::coord_sf(crs = "epsg:4326")
 ## adding arrows back
 ggplot2::autoplot(flows,
@@ -213,7 +212,6 @@ ggplot2::autoplot(flows,
   show_destination = TRUE,
   arrow = ggplot2::arrow(length = ggplot2::unit(0.025, "npc"))
 ) +
-  ggplot2::scale_linewidth_continuous(range = c(0, 2)) +
   ggplot2::coord_sf(crs = "epsg:4326")
 \dontshow{\}) # examplesIf}
 }

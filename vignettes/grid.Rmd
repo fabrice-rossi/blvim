@@ -116,6 +116,7 @@ autoplot(models[[1]]) +
 ```
 
 ```{r regular_grid_model_10_position_flows}
+#| message: false
 #| fig.alt: >
 #|   Dot and arrow representation of the flows on the five by five grid. Four
 #|   internal locations, at (2,2), (2,4), (4,2) and (4,4), act as hubs: the other
@@ -416,6 +417,7 @@ The function supports all the individual representations, for instance flows
 with positions. 
 
 ```{r regular_grid_model_centres_flows_positions}
+#| message: false
 #| fig.height: 8
 #| fig.width: 8.5
 #| fig.align: center
@@ -840,6 +842,7 @@ grid_autoplot(euro_models_centre_df,
 ```
 
 ```{r euro_cities_cluster_medoid_flow_geo}
+#| message: false
 #| fig.height: 6
 #| fig.width: 8.5
 #| fig.align: center
@@ -877,7 +880,6 @@ autoplot(euro_models_centre[[1]],
   flows = "full", with_positions = TRUE,
   arrow = arrow(length = unit(0.015, "npc"))
 ) +
-  scale_linewidth_continuous(range = c(0, 2)) +
   coord_sf(crs = "epsg:4326")
 ```
 
@@ -896,7 +898,6 @@ autoplot(euro_models_centre[[5]],
   flows = "full", with_positions = TRUE,
   arrow = arrow(length = unit(0.015, "npc"))
 ) +
-  scale_linewidth_continuous(range = c(0, 2)) +
   coord_sf(crs = "epsg:4326")
 ```
 
@@ -909,6 +910,7 @@ Stockholm), which are present in some configurations only (compare 4 to 8, for
 instance). 
 
 ```{r euro_cities_cluster_four_content}
+#| message: false
 #| fig.height: 6
 #| fig.width: 8.5
 #| fig.align: center

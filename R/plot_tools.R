@@ -58,3 +58,9 @@ rotate_x_names <- function(labels, max_chars = 60) {
     NULL
   }
 }
+
+## default range of the linewidth scale for flows represented by segments:
+## the smallest flows vanish
+flow_linewidth_scale <- function() {
+  ggplot2::scale_linewidth_continuous(range = c(0, 1.5))
+}

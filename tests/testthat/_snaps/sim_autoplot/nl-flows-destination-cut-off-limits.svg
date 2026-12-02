@@ -42,16 +42,16 @@
 <polyline points='149.43,545.11 149.43,5.48 ' style='stroke-width: 1.07; stroke: #FFFFFF; stroke-linecap: butt;' />
 <polyline points='355.94,545.11 355.94,5.48 ' style='stroke-width: 1.07; stroke: #FFFFFF; stroke-linecap: butt;' />
 <polyline points='562.46,545.11 562.46,5.48 ' style='stroke-width: 1.07; stroke: #FFFFFF; stroke-linecap: butt;' />
-<line x1='605.24' y1='414.59' x2='683.44' y2='302.23' style='stroke-width: 12.52; stroke: #000000; stroke-opacity: 0.75;' />
-<line x1='553.95' y1='350.18' x2='683.44' y2='302.23' style='stroke-width: 12.80; stroke: #000000; stroke-opacity: 0.75;' />
-<line x1='545.54' y1='247.44' x2='683.44' y2='302.23' style='stroke-width: 6.98; stroke: #000000; stroke-opacity: 0.75;' />
-<line x1='272.28' y1='271.46' x2='330.87' y2='279.51' style='stroke-width: 2.79; stroke: #000000; stroke-opacity: 0.75;' />
-<line x1='308.58' y1='389.83' x2='260.52' y2='371.41' style='stroke-width: 6.46; stroke: #000000; stroke-opacity: 0.75;' />
-<line x1='61.91' y1='520.58' x2='260.52' y2='371.41' style='stroke-width: 11.70; stroke: #000000; stroke-opacity: 0.75;' />
-<line x1='176.52' y1='418.10' x2='260.52' y2='371.41' style='stroke-width: 7.58; stroke: #000000; stroke-opacity: 0.75;' />
-<line x1='140.65' y1='361.60' x2='260.52' y2='371.41' style='stroke-width: 2.13; stroke: #000000; stroke-opacity: 0.75;' />
-<line x1='399.79' y1='65.06' x2='371.03' y2='198.73' style='stroke-width: 4.77; stroke: #000000; stroke-opacity: 0.75;' />
-<line x1='324.76' y1='174.82' x2='371.03' y2='198.73' style='stroke-width: 9.26; stroke: #000000; stroke-opacity: 0.75;' />
+<line x1='605.24' y1='414.59' x2='683.44' y2='302.23' style='stroke-width: 3.11; stroke: #000000; stroke-opacity: 0.75;' />
+<line x1='553.95' y1='350.18' x2='683.44' y2='302.23' style='stroke-width: 3.20; stroke: #000000; stroke-opacity: 0.75;' />
+<line x1='545.54' y1='247.44' x2='683.44' y2='302.23' style='stroke-width: 1.45; stroke: #000000; stroke-opacity: 0.75;' />
+<line x1='272.28' y1='271.46' x2='330.87' y2='279.51' style='stroke-width: 0.20; stroke: #000000; stroke-opacity: 0.75;' />
+<line x1='308.58' y1='389.83' x2='260.52' y2='371.41' style='stroke-width: 1.30; stroke: #000000; stroke-opacity: 0.75;' />
+<line x1='61.91' y1='520.58' x2='260.52' y2='371.41' style='stroke-width: 2.87; stroke: #000000; stroke-opacity: 0.75;' />
+<line x1='176.52' y1='418.10' x2='260.52' y2='371.41' style='stroke-width: 1.63; stroke: #000000; stroke-opacity: 0.75;' />
+<line x1='140.65' y1='361.60' x2='260.52' y2='371.41' style='stroke-width: 0.00; stroke: #000000; stroke-opacity: 0.75;' />
+<line x1='399.79' y1='65.06' x2='371.03' y2='198.73' style='stroke-width: 0.79; stroke: #000000; stroke-opacity: 0.75;' />
+<line x1='324.76' y1='174.82' x2='371.03' y2='198.73' style='stroke-width: 2.14; stroke: #000000; stroke-opacity: 0.75;' />
 <circle cx='683.44' cy='302.23' r='5.51' style='stroke-width: 0.71; stroke: #000000; stroke-opacity: 0.75; fill: #000000; fill-opacity: 0.75;' />
 <circle cx='330.87' cy='279.51' r='1.42' style='stroke-width: 0.71; stroke: #000000; stroke-opacity: 0.75; fill: #000000; fill-opacity: 0.75;' />
 <circle cx='260.52' cy='371.41' r='6.76' style='stroke-width: 0.71; stroke: #000000; stroke-opacity: 0.75; fill: #000000; fill-opacity: 0.75;' />

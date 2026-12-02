@@ -673,8 +673,7 @@ destination_positions(model) <-
 grid_autoplot(sim_df_runs(model, unique = TRUE), round(potential, 4),
   with_positions = TRUE
 ) +
-  coord_sf(crs = "epsg:4326") +
-  scale_linewidth_continuous(range = c(0, 1.5))
+  coord_sf(crs = "epsg:4326")
 ```
 
 

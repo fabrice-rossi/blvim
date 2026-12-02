@@ -230,7 +230,6 @@ autoplot(model,
   cut_off = 1
 ) +
   coord_sf(crs = "epsg:4326") +
-  scale_linewidth(range = c(0, 1.5)) +
   labs(x = NULL, y = NULL)
 ```
 
