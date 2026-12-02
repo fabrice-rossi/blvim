@@ -76,7 +76,7 @@ is {.val {FALSE}}",
   }
 }
 
-sim_autoplot_flow_pos <- function(sim, sim_data,
+sim_autoplot_flow_pos <- function(sim, sim_data, flows,
                                   sim_data_point,
                                   show_points,
                                   with_names,
@@ -116,7 +116,7 @@ sim_autoplot_flow_pos <- function(sim, sim_data,
     )
   ) +
     do.call(ggplot2::geom_segment, segment_parameters) +
-    flow_linewidth_scale()
+    flow_linewidth_scale(flows)
   positions <- location_positions(sim)
   ranges <- list(
     x = range(
@@ -289,7 +289,7 @@ sim_autoplot <- function(sim, sim_data,
       )
     } else {
       sim_autoplot_flow_pos(
-        sim, sim_data, sim_data_point,
+        sim, sim_data, flows, sim_data_point,
         show_points,
         with_names,
         adjust_limits,
@@ -390,6 +390,11 @@ sim_autoplot <- function(sim, sim_data,
 #' values are updated during the iterations (see [blvim()] for details). When
 #' the calculation has converged (see [sim_converged()]), both `"destination"`
 #' and `"attractiveness"` graphics should be almost identical.
+#' -  `"nodal"`: as for `"full"`, the flow matrix is represented, but only
+#' with the nodal flows, the other flows being set to zero. The nodal flows are
+#' the largest flows of the locations that are not terminals, according to
+#' Nystuen and Dacey's definition (see [nd_graph()] and [terminals()]). They
+#' are only defined for non bipartite models.
 #'
 #' When the `with_names` parameter is `TRUE`, the location names
 #' ([location_names()]) are used to label the axes of the graphical
@@ -428,6 +433,13 @@ sim_autoplot <- function(sim, sim_data,
 #' `show_attractiveness` for bipartite models only (see [sim_is_bipartite()]).
 #' When disks are used, segments are drawn without arrows, while the default
 #' drawing uses arrows. This can be modified with the additional parameters.
+#' -  `"nodal"`: the representation is the one of `"full"` (including the
+#' optional disks), restricted to the nodal flows (see above). Each location
+#' that is not a terminal is linked to the location to which it sends its
+#' largest flow: in a model where the terminals are the active destinations,
+#' this shows the catchment areas of the destinations. As all the
+#' nodal flows are significant, the thickness of the lines starts at 0.25
+#' instead of 0.
 #' -  `"destination"`: the function draws a disk at each destination location
 #' using for the `size` aesthetic the incoming flow at this destination
 #' location (using [destination_flow()]). Only destinations with an incoming
@@ -449,20 +461,21 @@ sim_autoplot <- function(sim, sim_data,
 #' model is bipartite).
 #'
 #' @param object a spatial interaction model object
-#' @param flows `"full"` (default), `"destination"` or `"attractiveness"`, see
-#'   details.
+#' @param flows `"full"` (default), `"destination"`, `"attractiveness"` or
+#'   `"nodal"` (non bipartite models only), see details.
 #' @param with_names specifies whether the graphical representation includes
 #'   location names (`FALSE` by default)
 #' @param with_positions specifies whether the graphical representation is based
 #'   on location positions (`FALSE` by default)
-#' @param show_destination specifies whether the position-based `"full"` flow
-#'   figure includes a representation of the destination flows (`FALSE` by
-#'   default)
-#' @param show_attractiveness specifies whether the position-based `"full"` flow
-#'   figure includes a representation of the attractivenesses (`FALSE` by
-#'   default)
-#' @param show_production specifies whether the position-based `"full"` flow
-#'   figure includes a representation of the productions (`FALSE` by default)
+#' @param show_destination specifies whether the position-based `"full"` or
+#'   `"nodal"` flow figure includes a representation of the destination flows
+#'   (`FALSE` by default)
+#' @param show_attractiveness specifies whether the position-based `"full"` or
+#'   `"nodal"` flow figure includes a representation of the attractivenesses
+#'   (`FALSE` by default)
+#' @param show_production specifies whether the position-based `"full"` or
+#'   `"nodal"` flow figure includes a representation of the productions
+#'   (`FALSE` by default)
 #' @param cut_off cut-off limit for inclusion of a graphical primitive when
 #'   `with_positions = TRUE`. In the full flow matrix representation, segments
 #'   are removed when their flow is smaller than the cut-off. In the
@@ -477,7 +490,8 @@ sim_autoplot <- function(sim, sim_data,
 #'   text. If `TRUE`, names are shown using labels.
 #' @param ... additional parameters, see details
 #' @seealso [fortify.sim()] for the underlying data, [autoplot.sim_list()] for
-#'   collections of models, and [grid_autoplot()] for models in a data frame.
+#'   collections of models, [grid_autoplot()] for models in a data frame, and
+#'   [nd_graph()] for the nodal flows.
 #' @exportS3Method ggplot2::autoplot
 #' @returns a ggplot object
 #' @examplesIf requireNamespace("ggplot2", quietly = TRUE)
@@ -542,9 +556,19 @@ sim_autoplot <- function(sim, sim_data,
 #'   arrow = ggplot2::arrow(length = ggplot2::unit(0.025, "npc"))
 #' ) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
+#' ## nodal flows (largest flows of the non terminal locations) combined with
+#' ## the attractivenesses
+#' ggplot2::autoplot(flows, "nodal",
+#'   with_positions = TRUE,
+#'   show_attractiveness = TRUE, with_names = TRUE
+#' ) +
+#'   ggplot2::coord_sf(crs = "epsg:4326")
 #'
 autoplot.sim <- function(object,
-                         flows = c("full", "destination", "attractiveness"),
+                         flows = c(
+                           "full", "destination", "attractiveness",
+                           "nodal"
+                         ),
                          with_names = FALSE,
                          with_positions = FALSE,
                          show_destination = FALSE,
@@ -590,7 +614,7 @@ autoplot.sim <- function(object,
     cut_off = cut_off
   )
   show_points <- show_destination || show_attractiveness || show_production
-  if (with_positions && flows == "full" &&
+  if (with_positions && flows %in% c("full", "nodal") &&
     (show_points || with_names)) {
     if (!show_points) {
       ## show destination names by default

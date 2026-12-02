@@ -6,7 +6,7 @@
 \usage{
 \method{autoplot}{sim}(
   object,
-  flows = c("full", "destination", "attractiveness"),
+  flows = c("full", "destination", "attractiveness", "nodal"),
   with_names = FALSE,
   with_positions = FALSE,
   show_destination = FALSE,
@@ -21,8 +21,8 @@
 \arguments{
 \item{object}{a spatial interaction model object}
 
-\item{flows}{\code{"full"} (default), \code{"destination"} or \code{"attractiveness"}, see
-details.}
+\item{flows}{\code{"full"} (default), \code{"destination"}, \code{"attractiveness"} or
+\code{"nodal"} (non bipartite models only), see details.}
 
 \item{with_names}{specifies whether the graphical representation includes
 location names (\code{FALSE} by default)}
@@ -30,16 +30,17 @@ location names (\code{FALSE} by default)}
 \item{with_positions}{specifies whether the graphical representation is based
 on location positions (\code{FALSE} by default)}
 
-\item{show_destination}{specifies whether the position-based \code{"full"} flow
-figure includes a representation of the destination flows (\code{FALSE} by
-default)}
+\item{show_destination}{specifies whether the position-based \code{"full"} or
+\code{"nodal"} flow figure includes a representation of the destination flows
+(\code{FALSE} by default)}
 
-\item{show_attractiveness}{specifies whether the position-based \code{"full"} flow
-figure includes a representation of the attractivenesses (\code{FALSE} by
-default)}
+\item{show_attractiveness}{specifies whether the position-based \code{"full"} or
+\code{"nodal"} flow figure includes a representation of the attractivenesses
+(\code{FALSE} by default)}
 
-\item{show_production}{specifies whether the position-based \code{"full"} flow
-figure includes a representation of the productions (\code{FALSE} by default)}
+\item{show_production}{specifies whether the position-based \code{"full"} or
+\code{"nodal"} flow figure includes a representation of the productions
+(\code{FALSE} by default)}
 
 \item{cut_off}{cut-off limit for inclusion of a graphical primitive when
 \code{with_positions = TRUE}. In the full flow matrix representation, segments
@@ -90,6 +91,11 @@ attractivenesses of the destination locations (as given by
 values are updated during the iterations (see \code{\link[=blvim]{blvim()}} for details). When
 the calculation has converged (see \code{\link[=sim_converged]{sim_converged()}}), both \code{"destination"}
 and \code{"attractiveness"} graphics should be almost identical.
+\item \code{"nodal"}: as for \code{"full"}, the flow matrix is represented, but only
+with the nodal flows, the other flows being set to zero. The nodal flows are
+the largest flows of the locations that are not terminals, according to
+Nystuen and Dacey's definition (see \code{\link[=nd_graph]{nd_graph()}} and \code{\link[=terminals]{terminals()}}). They
+are only defined for non bipartite models.
 }
 
 When the \code{with_names} parameter is \code{TRUE}, the location names
@@ -129,6 +135,13 @@ be \code{TRUE}). \code{show_production} is compatible with \code{show_destinatio
 \code{show_attractiveness} for bipartite models only (see \code{\link[=sim_is_bipartite]{sim_is_bipartite()}}).
 When disks are used, segments are drawn without arrows, while the default
 drawing uses arrows. This can be modified with the additional parameters.
+\item \code{"nodal"}: the representation is the one of \code{"full"} (including the
+optional disks), restricted to the nodal flows (see above). Each location
+that is not a terminal is linked to the location to which it sends its
+largest flow: in a model where the terminals are the active destinations,
+this shows the catchment areas of the destinations. As all the
+nodal flows are significant, the thickness of the lines starts at 0.25
+instead of 0.
 \item \code{"destination"}: the function draws a disk at each destination location
 using for the \code{size} aesthetic the incoming flow at this destination
 location (using \code{\link[=destination_flow]{destination_flow()}}). Only destinations with an incoming
@@ -213,9 +226,17 @@ ggplot2::autoplot(flows,
   arrow = ggplot2::arrow(length = ggplot2::unit(0.025, "npc"))
 ) +
   ggplot2::coord_sf(crs = "epsg:4326")
+## nodal flows (largest flows of the non terminal locations) combined with
+## the attractivenesses
+ggplot2::autoplot(flows, "nodal",
+  with_positions = TRUE,
+  show_attractiveness = TRUE, with_names = TRUE
+) +
+  ggplot2::coord_sf(crs = "epsg:4326")
 \dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=fortify.sim]{fortify.sim()}} for the underlying data, \code{\link[=autoplot.sim_list]{autoplot.sim_list()}} for
-collections of models, and \code{\link[=grid_autoplot]{grid_autoplot()}} for models in a data frame.
+collections of models, \code{\link[=grid_autoplot]{grid_autoplot()}} for models in a data frame, and
+\code{\link[=nd_graph]{nd_graph()}} for the nodal flows.
 }

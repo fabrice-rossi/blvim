@@ -77,5 +77,6 @@ Ancient World, Vol. 3, Edited by J. Rich and A. Wallace-Hadrill, 58-95.
 London: Routledge.
 }
 \seealso{
-\code{\link[=terminals]{terminals()}}, \code{\link[=is_terminal]{is_terminal()}}, \code{\link[=diversity]{diversity()}}, \code{\link[=sim_is_bipartite]{sim_is_bipartite()}}
+\code{\link[=terminals]{terminals()}}, \code{\link[=is_terminal]{is_terminal()}}, \code{\link[=diversity]{diversity()}}, \code{\link[=sim_is_bipartite]{sim_is_bipartite()}},
+and \code{\link[=autoplot.sim]{autoplot.sim()}} with \code{flows = "nodal"} for a graphical representation
 }

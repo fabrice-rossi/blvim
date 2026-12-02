@@ -131,6 +131,40 @@ test_that("grid_autoplot works as expected", {
   )
 })
 
+test_that("grid_autoplot represents nodal flows", {
+  config <- create_locations(25, 25, seed = 2828, symmetric = TRUE)
+  models <- grid_blvim(config$costs,
+    config$X,
+    c(1.25, 1.5),
+    1 / c(0.2, 0.4),
+    config$Z,
+    bipartite = FALSE,
+    iter_max = 5000,
+    precision = .Machine$double.eps^0.5,
+  )
+  destination_positions(models) <- config$pd
+  models_df <- sim_df(models)
+  ## without legend (the legend order is different on github CI)
+  vdiffr::expect_doppelganger(
+    "NL Nodal flows with destination flows",
+    \() print(grid_autoplot(models_df,
+      flows = "nodal",
+      with_positions = TRUE, show_destination = TRUE
+    ) +
+      ggplot2::scale_linewidth(range = c(0.5, 2)) +
+      ggplot2::theme(legend.position = "none"))
+  )
+})
+
+test_that("grid_autoplot rejects nodal flows for bipartite models", {
+  config <- create_locations(20, 15, seed = 12)
+  models <- grid_blvim(config$costs, config$X, c(1.25, 1.5), 1 / c(0.2, 0.4),
+    config$Z,
+    iter_max = 5000
+  )
+  expect_error(grid_autoplot(sim_df(models), flows = "nodal"), "non bipartite")
+})
+
 test_that("grid_autoplot works as expected in the bipartite case", {
   config <- create_locations(10, 15, seed = 82)
   alphas <- seq(1.25, 1.5, by = 0.125)

@@ -62,3 +62,31 @@ test_that("fortify.sim warns about unused parameters", {
   ## with names
   expect_warning(ggplot2::fortify(model, with_names = TRUE, cut_off = 1))
 })
+
+test_that("fortify.sim extracts the nodal flows", {
+  config <- create_locations(20, 20, seed = 124, symmetric = TRUE)
+  model <- blvim(config$costs, config$X, 1.2, 5, config$Z, bipartite = FALSE)
+  origin_positions(model) <- config$pp
+  links <- nd_graph(model)
+  ## without positions: the flow matrix restricted to the nodal flows
+  m_nodal <- ggplot2::fortify(model, flows = "nodal")
+  m_full <- ggplot2::fortify(model)
+  expect_named(m_nodal, names(m_full))
+  od <- c("origin", "destination")
+  expect_equal(m_nodal[od], m_full[od])
+  nodal_mat <- matrix(0, 20, 20)
+  nodal_mat[cbind(links$from, links$to)] <- links$flow
+  expect_equal(m_nodal$flow, as.vector(nodal_mat))
+  ## with positions: one segment per nodal flow
+  m_nodal_pos <- ggplot2::fortify(model, flows = "nodal", with_positions = TRUE)
+  m_full_pos <- ggplot2::fortify(model, with_positions = TRUE)
+  expect_named(m_nodal_pos, names(m_full_pos))
+  expect_equal(nrow(m_nodal_pos), nrow(links))
+  expect_setequal(m_nodal_pos$flow, links$flow)
+})
+
+test_that("fortify.sim rejects nodal flows for bipartite models", {
+  config <- create_locations(20, 15, seed = 412)
+  model <- blvim(config$costs, config$X, 1.2, 5, config$Z)
+  expect_error(ggplot2::fortify(model, flows = "nodal"), "non bipartite")
+})

@@ -125,6 +125,11 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
 
 ### Graphical representations
 
+* `autoplot()` and `grid_autoplot()` represent the nodal structure of non
+  bipartite models with `flows = "nodal"`: only the nodal flows of Nystuen and
+  Dacey (see `nd_graph()`) are drawn, which shows the catchment areas of the
+  destinations, for instance combined with their attractivenesses
+  (`show_attractiveness = TRUE`). `fortify()` extracts the corresponding data.
 * `autoplot()` methods for the results of `sim_logs()` and `sim_history()`
   show the final potentials of the runs (by decreasing value, or as a
   function of their number of evaluations) and the iterations (duality gap,
@@ -161,7 +166,7 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
 * new logo, also used for the favicons of the website.
 * the position-based representations of the flows of `autoplot()` and
   `grid_autoplot()` use thinner lines by default, from 0 for the smallest flow
-  to 1.5 for the largest one.
+  to 1.5 for the largest one (from 0.25 for nodal flows).
 * in the matrix representations of the flows of `autoplot()` and
   `grid_autoplot()`, the names of the destinations are displayed vertically
   when they would overlap otherwise.

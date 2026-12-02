@@ -209,6 +209,51 @@ test_that("autoplot.sim works as expected (with positions, non bipartite)", {
   )
 })
 
+test_that("autoplot.sim represents nodal flows", {
+  config <- create_locations(20, 20, seed = 124, symmetric = TRUE)
+  model <- blvim(config$costs, config$X, 1.2, 5, config$Z, bipartite = FALSE)
+  origin_positions(model) <- config$pp
+  vdiffr::expect_doppelganger(
+    "Nodal flow matrix",
+    \() print(ggplot2::autoplot(model, "nodal"))
+  )
+  vdiffr::expect_doppelganger(
+    "Nodal flow graph",
+    \() print(ggplot2::autoplot(model, "nodal", with_positions = TRUE) +
+      ggplot2::scale_linewidth(range = c(0.5, 2)))
+  )
+  vdiffr::expect_doppelganger(
+    "NL Nodal flow graph with attractivenesses",
+    \() print(ggplot2::autoplot(model, "nodal",
+      with_positions = TRUE,
+      show_attractiveness = TRUE
+    ) +
+      ggplot2::scale_linewidth(range = c(0.5, 2)) +
+      ggplot2::theme(legend.position = "none"))
+  )
+  withr::local_seed(12)
+  destination_names(model) <- sample(letters, 20, replace = FALSE)
+  skip_on_os("mac")
+  ## subtle differences appear between linux figures and mac os figures, and
+  ## the ggrepel labels move slightly with R-devel on github CI.
+  skip_on_ci()
+  vdiffr::expect_doppelganger(
+    "Nodal flow graph with attractivenesses and names",
+    \() print(ggplot2::autoplot(model, "nodal",
+      with_positions = TRUE,
+      show_attractiveness = TRUE, with_names = TRUE
+    ) +
+      ggplot2::scale_linewidth(range = c(0.5, 2)) +
+      ggplot2::theme(legend.position = "none"))
+  )
+})
+
+test_that("autoplot.sim rejects nodal flows for bipartite models", {
+  config <- create_locations(20, 15, seed = 12)
+  model <- blvim(config$costs, config$X, 1.2, 5, config$Z)
+  expect_error(ggplot2::autoplot(model, "nodal"), "non bipartite")
+})
+
 test_that("autoplot.sim tolerates duplicate names", {
   config <- create_locations(20, 15, seed = 12)
   model <- blvim(config$costs, config$X, 1.2, 5, config$Z)

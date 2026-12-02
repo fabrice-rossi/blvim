@@ -38,7 +38,8 @@
 #'   London: Routledge.
 #' @export
 #'
-#' @seealso [terminals()], [is_terminal()], [diversity()], [sim_is_bipartite()]
+#' @seealso [terminals()], [is_terminal()], [diversity()], [sim_is_bipartite()],
+#'   and [autoplot.sim()] with `flows = "nodal"` for a graphical representation
 #' @examples
 #' distances <- french_cities_distances[1:10, 1:10] / 1000 ## convert to km
 #' production <- rep(1, 10)
@@ -78,4 +79,26 @@ nd_graph.sim <- function(sim, definition = c("ND", "RW"), ...) {
   links <- data.frame(from = seq_len(nrow(Y))[is_dominated], to = to_max_flow[is_dominated])
   links$flow <- Y[as.matrix(links)]
   links
+}
+
+## flow matrix restricted to the nodal flows of a non bipartite model (all the
+## other flows are set to zero), used by the "nodal" graphical representations
+nodal_flows <- function(sim, call = rlang::caller_env()) {
+  check_nodal(sim, call)
+  Y <- flows(sim)
+  links <- nd_graph(sim)
+  nodal <- matrix(0, nrow = nrow(Y), ncol = ncol(Y), dimnames = dimnames(Y))
+  nodal[cbind(links$from, links$to)] <- links$flow
+  nodal
+}
+
+check_nodal <- function(sim, call = rlang::caller_env()) {
+  if (sim_is_bipartite(sim)) {
+    cli::cli_abort(
+      c("{.code flows = \"nodal\"} is only available for non bipartite models",
+        "i" = "The nodal structure is based on terminals, see {.fn terminals}."
+      ),
+      call = call
+    )
+  }
 }

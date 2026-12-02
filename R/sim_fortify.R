@@ -40,8 +40,20 @@ fortify_sim_agg <- function(sim,
   list(data = sim_data, flows = flows)
 }
 
+## full flow matrix or its restriction to the nodal flows
+full_or_nodal_flows <- function(model, flows, call = rlang::caller_env()) {
+  if (flows == "nodal") {
+    nodal_flows(model, call = call)
+  } else {
+    flows(model)
+  }
+}
+
 fortify_sim_internal <- function(model,
-                                 flows = c("full", "destination", "attractiveness"),
+                                 flows = c(
+                                   "full", "destination", "attractiveness",
+                                   "nodal"
+                                 ),
                                  with_names = FALSE,
                                  with_positions = FALSE,
                                  cut_off = 100 * .Machine$double.eps^0.5,
@@ -81,7 +93,7 @@ fortify_sim_internal <- function(model,
       sim_data <- flow_to_lines(
         positions$origin,
         positions$destination,
-        flows(model),
+        full_or_nodal_flows(model, flows, call),
         cut_off,
         use_names = TRUE
       )
@@ -107,7 +119,7 @@ fortify_sim_internal <- function(model,
       }
       sim_data
     } else {
-      full_f <- flows(model)
+      full_f <- full_or_nodal_flows(model, flows, call)
       sim_data <- expand.grid(
         origin = factor(seq_len(nrow(full_f)),
           levels = seq_len(nrow(full_f))
@@ -156,6 +168,11 @@ fortify_sim_internal <- function(model,
 #' -  `"attractiveness"`: the data frame also has two or three columns,
 #' `destination` and `name` as in the previous case and `attractiveness` which
 #' contains the attractivenesses of the destinations (see [attractiveness()]).
+#' -  `"nodal"`: the data frame has the same structure as for `"full"`, but
+#' only the nodal flows are kept, the other flows being set to zero. The nodal
+#' flows are the largest flows of the locations that are not terminals,
+#' according to Nystuen and Dacey's definition (see [nd_graph()] and
+#' [terminals()]). They are only defined for non bipartite models.
 #'
 #' When the  `with_positions` parameter is `TRUE`, the location positions
 #' ([location_positions()]) are used to produce more "geographically informed"
@@ -170,6 +187,9 @@ fortify_sim_internal <- function(model,
 #'    locations (see below for the names of the columns)
 #'    - `xend` and `yend` are used for the coordinates of the destination locations
 #'    - `flow` is used for the flows
+#' -  `"nodal"`: the data frame has the same structure as for `"full"`, but
+#' contains only the nodal flows (see above). As the other flows are zero,
+#' they are excluded by the `cut_off`.
 #' - `"destination"` and `"attractiveness"` both produce a data frame with three
 #' or four columns. As when `with_positions` is `FALSE`, one column is dedicated either
 #' to the incoming flows ([destination_flow()]) for `flows="destination"` (the
@@ -187,8 +207,8 @@ fortify_sim_internal <- function(model,
 #'
 #' @param model a spatial interaction model object
 #' @param data not used
-#' @param flows `"full"` (default), `"destination"` or `"attractiveness"`, see
-#'   details.
+#' @param flows `"full"` (default), `"destination"`, `"attractiveness"` or
+#'   `"nodal"`, see details.
 #' @param with_names specifies whether the extracted data frame includes
 #'   location names (`FALSE` by default)
 #' @param with_positions specifies whether the extracted data frame is based on
@@ -198,7 +218,8 @@ fortify_sim_internal <- function(model,
 #' @param ... additional parameters, not used currently
 #'
 #' @exportS3Method ggplot2::fortify
-#' @seealso [autoplot.sim()], [flows_df()], [fortify.sim_list()]
+#' @seealso [autoplot.sim()], [flows_df()], [fortify.sim_list()],
+#'   [nd_graph()]
 #' @returns a data frame, see details
 #' @examplesIf requireNamespace("ggplot2", quietly = TRUE)
 #' positions <- matrix(rnorm(10 * 2), ncol = 2)
@@ -224,7 +245,10 @@ fortify_sim_internal <- function(model,
 #' )
 #' ggplot2::fortify(flows, with_positions = TRUE, cut_off = 0.1)
 fortify.sim <- function(model, data,
-                        flows = c("full", "destination", "attractiveness"),
+                        flows = c(
+                          "full", "destination", "attractiveness",
+                          "nodal"
+                        ),
                         with_names = FALSE,
                         with_positions = FALSE,
                         cut_off = 100 * .Machine$double.eps^0.5,

@@ -70,7 +70,10 @@
 #'   ggplot2::scale_size_continuous(range = c(0, 2)) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
 grid_autoplot <- function(sim_df, key,
-                          flows = c("full", "destination", "attractiveness"),
+                          flows = c(
+                            "full", "destination", "attractiveness",
+                            "nodal"
+                          ),
                           with_names = FALSE,
                           with_positions = FALSE,
                           show_destination = FALSE,
@@ -116,6 +119,9 @@ grid_autoplot <- function(sim_df, key,
   }
   check_dots_named(list(...))
   flows <- rlang::arg_match(flows)
+  if (flows == "nodal") {
+    check_nodal(sim_column(sim_df)[[1]])
+  }
   sim_autoplot_warning(
     with_names, with_positions,
     with_show_dest, with_show_att, with_show_prod,
@@ -142,7 +148,7 @@ grid_autoplot <- function(sim_df, key,
   )
   final_df <- combine_df(pre_data, val, val_name)
   show_points <- show_destination || show_attractiveness || show_production
-  if (with_positions && flows == "full" &&
+  if (with_positions && flows %in% c("full", "nodal") &&
     (show_points || with_names)) {
     pre_data_point <- lapply(
       sim_column(sim_df),

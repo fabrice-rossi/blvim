@@ -60,7 +60,11 @@ rotate_x_names <- function(labels, max_chars = 60) {
 }
 
 ## default range of the linewidth scale for flows represented by segments:
-## the smallest flows vanish
-flow_linewidth_scale <- function() {
-  ggplot2::scale_linewidth_continuous(range = c(0, 1.5))
+## the smallest flows vanish, except for nodal flows which are all significant
+flow_linewidth_scale <- function(flows) {
+  if (flows == "nodal") {
+    ggplot2::scale_linewidth_continuous(range = c(0.25, 1.5))
+  } else {
+    ggplot2::scale_linewidth_continuous(range = c(0, 1.5))
+  }
 }

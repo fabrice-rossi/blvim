@@ -7,7 +7,7 @@
 \method{fortify}{sim}(
   model,
   data,
-  flows = c("full", "destination", "attractiveness"),
+  flows = c("full", "destination", "attractiveness", "nodal"),
   with_names = FALSE,
   with_positions = FALSE,
   cut_off = 100 * .Machine$double.eps^0.5,
@@ -19,8 +19,8 @@
 
 \item{data}{not used}
 
-\item{flows}{\code{"full"} (default), \code{"destination"} or \code{"attractiveness"}, see
-details.}
+\item{flows}{\code{"full"} (default), \code{"destination"}, \code{"attractiveness"} or
+\code{"nodal"}, see details.}
 
 \item{with_names}{specifies whether the extracted data frame includes
 location names (\code{FALSE} by default)}
@@ -74,6 +74,11 @@ to the number of destination locations
 \item \code{"attractiveness"}: the data frame also has two or three columns,
 \code{destination} and \code{name} as in the previous case and \code{attractiveness} which
 contains the attractivenesses of the destinations (see \code{\link[=attractiveness]{attractiveness()}}).
+\item \code{"nodal"}: the data frame has the same structure as for \code{"full"}, but
+only the nodal flows are kept, the other flows being set to zero. The nodal
+flows are the largest flows of the locations that are not terminals,
+according to Nystuen and Dacey's definition (see \code{\link[=nd_graph]{nd_graph()}} and
+\code{\link[=terminals]{terminals()}}). They are only defined for non bipartite models.
 }
 
 When the  \code{with_positions} parameter is \code{TRUE}, the location positions
@@ -91,6 +96,9 @@ locations (see below for the names of the columns)
 \item \code{xend} and \code{yend} are used for the coordinates of the destination locations
 \item \code{flow} is used for the flows
 }
+\item \code{"nodal"}: the data frame has the same structure as for \code{"full"}, but
+contains only the nodal flows (see above). As the other flows are zero,
+they are excluded by the \code{cut_off}.
 \item \code{"destination"} and \code{"attractiveness"} both produce a data frame with three
 or four columns. As when \code{with_positions} is \code{FALSE}, one column is dedicated either
 to the incoming flows (\code{\link[=destination_flow]{destination_flow()}}) for \code{flows="destination"} (the
@@ -134,5 +142,6 @@ ggplot2::fortify(flows, with_positions = TRUE, cut_off = 0.1)
 \dontshow{\}) # examplesIf}
 }
 \seealso{
-\code{\link[=autoplot.sim]{autoplot.sim()}}, \code{\link[=flows_df]{flows_df()}}, \code{\link[=fortify.sim_list]{fortify.sim_list()}}
+\code{\link[=autoplot.sim]{autoplot.sim()}}, \code{\link[=flows_df]{flows_df()}}, \code{\link[=fortify.sim_list]{fortify.sim_list()}},
+\code{\link[=nd_graph]{nd_graph()}}
 }
