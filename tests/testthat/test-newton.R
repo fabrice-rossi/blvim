@@ -244,6 +244,14 @@ test_that("the Newton method handles unreachable destinations", {
   )
   expect_true(sim_converged(vertex))
   expect_equal(attractiveness(vertex), attractiveness(model), tolerance = 1e-8)
+  ## it relaxes at rate -1 (no flow), the other ones at about alpha - 1
+  stability <- sim_stability(model)
+  expect_true(stability$stable)
+  expect_equal(unname(stability$transverse[1]), -1)
+  expect_equal(unname(stability$transverse[-1]),
+    rep(0.9 - 1, length(stability$transverse) - 1),
+    tolerance = 1e-3
+  )
 })
 
 test_that("the Newton method records its history", {

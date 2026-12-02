@@ -82,14 +82,17 @@ transverse_rates <- function(model) {
     ## positive at an equilibrium: their rate is then close to alpha - 1. It is
     ## infinite for a zero attractiveness (Z_j^(alpha - 1) = Inf), unless the
     ## model converged: the zero is then a positive value that underflowed
-    ## (only the Newton method converges for alpha < 1 with zeros)
+    ## (only the Newton method converges for alpha < 1 with zeros). A
+    ## destination that no origin reaches receives no flow: its rate is -1
     Z_inactive <- model$Z_all[inactive]
     W_inactive <- model$W[, inactive, drop = FALSE]
-    rates <- model$alpha * Z_inactive^(model$alpha - 1) *
-      colSums(model$X * W_inactive / model$S) / model$kappa[inactive] - 1
+    inflow <- colSums(model$X * W_inactive / model$S)
+    rates <- model$alpha * Z_inactive^(model$alpha - 1) * inflow /
+      model$kappa[inactive] - 1
     if (model$converged) {
       rates[Z_inactive == 0] <- model$alpha - 1
     }
+    rates[inflow == 0] <- -1
   }
   stats::setNames(as.vector(rates), names(model$active)[inactive])
 }
