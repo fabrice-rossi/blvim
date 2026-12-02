@@ -95,8 +95,13 @@ namespace {
 
     // Duality gap max_j g_j - sum_j g_j U_j, with g_j = D_j / U_j: as
     // sum_j g_j U_j = X_tot, the gap is X_tot (exp(-min F) - 1). Its scale is
-    // max(1, X_tot, max g), as in simplex_gap().
+    // max(1, X_tot, max g), as in simplex_gap(). F is finite for valid data
+    // (all the quantities are computed in logs): the gap is NaN otherwise.
     double gap(const LogState& s, double& scale) const {
+      if(!s.F.is_finite()) {
+        scale = 1.0;
+        return R_NaN;
+      }
       const double excess = -s.F.min();
       scale = std::max({1.0, X_tot_, X_tot_ * std::exp(excess)});
       return X_tot_ * std::expm1(excess);
@@ -146,6 +151,9 @@ namespace {
 // on the norm of F; when the line search fails, a fixed-point step (linear BLV
 // update with epsilon = 1) is taken instead. Convergence is assessed with the
 // duality gap of the potential maximisation, as for the other algorithms.
+// Destinations that no origin can reach (infinite costs) receive no flow:
+// their attractiveness is zero at the maximum, which is the one of the model
+// restricted to the other destinations.
 // [[Rcpp::export]]
 Rcpp::List blv_newton(const arma::mat& costs,
                       const arma::vec& X,
@@ -159,14 +167,25 @@ Rcpp::List blv_newton(const arma::mat& costs,
                       double active_tolerance = 1e-5) {
   if(!(alpha > 0.0 && alpha < 1.0))
     Rcpp::stop("The Newton method requires 0 < alpha < 1.");
-  const LogModel model(costs, X, alpha, beta, kappa);
+  const arma::vec U_init = kappa % Z_init;
+  if(!U_init.is_finite() || U_init.min() < 0.0 || arma::accu(U_init) <= 0.0)
+    Rcpp::stop("Invalid starting point.");
+  const arma::uvec reachable =
+      arma::find(arma::any(costs < R_PosInf, 0).t());
+  if(reachable.is_empty())
+    Rcpp::stop("No destination can be reached.");
+  const bool restricted = reachable.n_elem < costs.n_cols;
+  const arma::vec kappa_reachable = kappa.elem(reachable);
+  const LogModel model(costs.cols(reachable), X, alpha, beta,
+                       kappa_reachable);
   const double eps = std::numeric_limits<double>::epsilon();
   const double log_active = std::log(active_tolerance);
 
-  // starting point in the interior of the simplex
-  arma::vec U = kappa % Z_init;
-  if(!U.is_finite() || U.min() < 0.0 || arma::accu(U) <= 0.0)
-    Rcpp::stop("Invalid starting point.");
+  // starting point in the interior of the simplex (uniform when its mass is
+  // on unreachable destinations only)
+  arma::vec U = U_init.elem(reachable);
+  if(arma::accu(U) <= 0.0)
+    U.ones();
   U /= arma::accu(U);
   if(U.min() <= 0.0)
     U = (1.0 - interior_lift) * U + interior_lift / U.n_elem;
@@ -190,7 +209,7 @@ Rcpp::List blv_newton(const arma::mat& costs,
       record.iteration = iter;
       record.residual = out.gap;
       record.merit = model.merit(state);
-      record.minimum_U = std::exp(state.v.min());
+      record.minimum_U = restricted ? 0.0 : std::exp(state.v.min());
       record.active = static_cast<int>(arma::accu(state.v > log_active));
       record.beta = beta;
       out.history.push_back(record);
@@ -255,10 +274,13 @@ Rcpp::List blv_newton(const arma::mat& costs,
   else
     blvim::set_solver_status(out, code, message);
 
-  // Z = X_tot U / kappa
-  arma::vec Z = model.X_tot() * arma::exp(state.v) / kappa;
+  // Z = X_tot U / kappa, zero for the unreachable destinations
+  arma::vec Z(costs.n_cols, arma::fill::zeros);
+  Z.elem(reachable) = model.X_tot() * arma::exp(state.v) / kappa_reachable;
+  arma::mat Y(costs.n_rows, costs.n_cols, arma::fill::zeros);
+  Y.cols(reachable) = model.flows(state);
   Rcpp::List output = Rcpp::List::create(
-      Rcpp::Named("Z") = Z, Rcpp::Named("Y") = model.flows(state),
+      Rcpp::Named("Z") = Z, Rcpp::Named("Y") = Y,
       Rcpp::Named("iter") = out.iterations,
       Rcpp::Named("eval") = out.evaluations,
       Rcpp::Named("gap") = out.gap,

@@ -391,10 +391,12 @@ one_blvim <- function(costs, X, alpha, beta, Z,
 #' \eqn{\epsilon=1}, which increases the potential. The method converges in
 #' a few iterations, more when \eqn{\alpha} is very close to one. A
 #' starting point with zero attractivenesses is first moved slightly into the
-#' interior of the simplex. The iterations stop at convergence, after
-#' `iter_max` iterations or when the steps become negligible (status
-#' `"stalled"`). The `epsilon` argument and the line-search parameters of
-#' [blvim_gradient_control()] are not used.
+#' interior of the simplex. A destination that no origin can reach (infinite
+#' costs) receives no flow: its attractiveness is zero at the equilibrium and
+#' the method solves the equations of the other destinations. The iterations
+#' stop at convergence, after `iter_max` iterations or when the steps become
+#' negligible (status `"stalled"`). The `epsilon` argument and the line-search
+#' parameters of [blvim_gradient_control()] are not used.
 #'
 #' ## Boltzmann-Lotka-Volterra algorithms
 #'

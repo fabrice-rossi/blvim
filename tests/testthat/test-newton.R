@@ -103,6 +103,48 @@ test_that("the Newton method reports its stopping status", {
   expect_error(blv_newton(config$costs, config$X, 1, 1, config$Z,
     rep(1, 25), 100, 1e-6
   ))
+  ## structured codes of the C++ code, including invalid data (missing costs
+  ## are rejected by blvim())
+  newton <- function(costs, Z = config$Z, precision = 1e-6) {
+    blv_newton(costs, config$X, 0.5, 1, Z, rep(1, 25), 100, precision,
+      record_history = TRUE
+    )
+  }
+  expect_equal(newton(config$costs)$solver_status$code, "converged")
+  expect_equal(
+    newton(config$costs, precision = 1e-20)$solver_status$code,
+    "step_too_small"
+  )
+  costs <- config$costs
+  costs[1, 1] <- NaN
+  result <- newton(costs)
+  expect_false(result$converged)
+  expect_equal(result$status, "invalid state")
+  expect_equal(result$solver_status$code, "invalid_state")
+  expect_error(newton(config$costs, -config$Z), "starting point")
+  expect_error(newton(matrix(Inf, 20, 25)), "reached")
+})
+
+test_that("the Newton method handles unreachable destinations", {
+  ## the first destination receives no flow: its attractiveness vanishes and
+  ## the other ones are those of the model without it
+  config <- create_locations(20, 25, seed = 1)
+  costs <- config$costs
+  costs[, 1] <- Inf
+  model <- blvim(costs, config$X, 0.9, 1, config$Z, precision = 1e-10)
+  expect_true(sim_converged(model))
+  expect_equal(attractiveness(model)[1], 0)
+  expect_true(all(flows(model)[, 1] == 0))
+  reduced <- blvim(config$costs[, -1], config$X, 0.9, 1, config$Z[-1],
+    precision = 1e-10
+  )
+  expect_equal(attractiveness(model)[-1], attractiveness(reduced))
+  ## even when starting from the unreachable destination
+  vertex <- blvim(costs, config$X, 0.9, 1, c(sum(config$X), rep(0, 24)),
+    precision = 1e-10
+  )
+  expect_true(sim_converged(vertex))
+  expect_equal(attractiveness(vertex), attractiveness(model), tolerance = 1e-8)
 })
 
 test_that("the Newton method records its history", {

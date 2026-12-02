@@ -260,10 +260,12 @@ algorithm takes instead the fixed-point step
 \eqn{\epsilon=1}, which increases the potential. The method converges in
 a few iterations, more when \eqn{\alpha} is very close to one. A
 starting point with zero attractivenesses is first moved slightly into the
-interior of the simplex. The iterations stop at convergence, after
-\code{iter_max} iterations or when the steps become negligible (status
-\code{"stalled"}). The \code{epsilon} argument and the line-search parameters of
-\code{\link[=blvim_gradient_control]{blvim_gradient_control()}} are not used.
+interior of the simplex. A destination that no origin can reach (infinite
+costs) receives no flow: its attractiveness is zero at the equilibrium and
+the method solves the equations of the other destinations. The iterations
+stop at convergence, after \code{iter_max} iterations or when the steps become
+negligible (status \code{"stalled"}). The \code{epsilon} argument and the line-search
+parameters of \code{\link[=blvim_gradient_control]{blvim_gradient_control()}} are not used.
 }
 
 \subsection{Boltzmann-Lotka-Volterra algorithms}{
