@@ -16,6 +16,15 @@ test_that("blvim detects errors", {
   ## wrong X
   expect_error(blvim(config$costs, c(1, 2, 3 - 4), 1.5, 1, config$Z))
   expect_error(blvim(config$costs, c(1, 2, Inf, 1), 1.5, 1, config$Z))
+  ## wrong costs: missing values, -Inf, an origin that reaches no destination
+  costs <- config$costs
+  costs[1, 2] <- NA
+  expect_error(blvim(costs, config$X, 1.5, 1, config$Z), "missing")
+  costs[1, 2] <- -Inf
+  expect_error(blvim(costs, config$X, 1.5, 1, config$Z), "missing")
+  costs <- config$costs
+  costs[2, ] <- Inf
+  expect_snapshot(error = TRUE, blvim(costs, config$X, 1.5, 1, config$Z))
   ## wrong algorithm
   expect_error(blvim(config$costs, config$X, 1.5, 1, config$Z,
     algorithm = "gradient_unit"

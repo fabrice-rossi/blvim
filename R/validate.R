@@ -48,6 +48,27 @@ check_configuration <- function(costs, X, alpha, beta, Z, kappa, bipartite,
       call = call
     )
   }
+  if (!is.numeric(costs) || anyNA(costs) || any(costs == -Inf)) {
+    cli::cli_abort(
+      paste(
+        "{.arg costs} must contain numbers or {.code Inf},",
+        "without missing values"
+      ),
+      call = call
+    )
+  }
+  unreachable <- which(rowSums(is.finite(costs)) == 0)
+  if (length(unreachable) > 0) {
+    cli::cli_abort(
+      c("Each origin must reach at least one destination",
+        "x" = paste(
+          "all the costs of {cli::qty(length(unreachable))}origin{?s}",
+          "{.val {unreachable}} are infinite"
+        )
+      ),
+      call = call
+    )
+  }
   if (!is.numeric(alpha) || length(alpha) != 1 || is.na(alpha) || !is.finite(alpha) || alpha <= 0) {
     cli::cli_abort(
       c("{.arg alpha} must be a finite positive number",

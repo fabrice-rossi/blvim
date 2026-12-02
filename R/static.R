@@ -63,7 +63,9 @@
 #' to follow the restrictions documented in [`origin_positions<-()`] and
 #' [`destination_positions<-()`]
 #'
-#' @param costs a cost matrix
+#' @param costs a cost matrix, without missing values. Infinite costs are
+#'   allowed (an origin does not reach a destination) but each origin must
+#'   reach at least one destination.
 #' @param X a vector of production constraints
 #' @param alpha the return to scale parameter
 #' @param beta the inverse cost scale parameter

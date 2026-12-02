@@ -24,7 +24,9 @@ blvim(
 )
 }
 \arguments{
-\item{costs}{a cost matrix}
+\item{costs}{a cost matrix, without missing values. Infinite costs are
+allowed (an origin does not reach a destination) but each origin must
+reach at least one destination.}
 
 \item{X}{a vector of production constraints}
 
