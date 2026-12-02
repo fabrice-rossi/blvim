@@ -316,8 +316,7 @@ autoplot(b_blv_model, "attractiveness", with_names = TRUE) +
 #|   main exception is the pair Saint-Ouen-sur-Seine and Saint-Quentin who
 #|   share incoming flows.
 autoplot(b_blv_model, with_names = TRUE) +
-  scale_fill_gradient(low = "white", high = "black") +
-  theme(axis.text.x = element_text(angle = 90))
+  scale_fill_gradient(low = "white", high = "black")
 ```
 
 `blvim` offers a collection of graphical representations that can leverage

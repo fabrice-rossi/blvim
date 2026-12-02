@@ -607,8 +607,7 @@ sole recipients of their own flow, probably owing to their isolated positions.
 #|   (self flows exist in some models only), except for Athens and Stockholm
 #|   which have thick diagonal squares. Most other cities receive little to no
 #|   incoming flow across the models.
-autoplot(euro_models, with_names = TRUE) +
-  theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1))
+autoplot(euro_models, with_names = TRUE)
 ```
 
 

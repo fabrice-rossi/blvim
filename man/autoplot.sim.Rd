@@ -95,6 +95,9 @@ and \code{"attractiveness"} graphics should be almost identical.
 When the \code{with_names} parameter is \code{TRUE}, the location names
 (\code{\link[=location_names]{location_names()}}) are used to label the axes of the graphical
 representation. If names are not specified, they are replaced by indexes.
+In the matrix representations of the flows, the names of the destinations
+are displayed vertically when they would overlap otherwise (adding a
+complete theme such as \code{\link[ggplot2:theme_light]{ggplot2::theme_light()}} cancels this setting).
 
 When the  \code{with_positions} parameter is \code{TRUE}, the location positions
 (\code{\link[=location_positions]{location_positions()}}) are used to produce more "geographically informed"
@@ -170,8 +173,7 @@ ggplot2::autoplot(flows, "attractiveness")
 ## names inclusion
 ggplot2::autoplot(flows, "destination", with_names = TRUE) +
   ggplot2::coord_flip()
-ggplot2::autoplot(flows, with_names = TRUE) +
-  ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 90))
+ggplot2::autoplot(flows, with_names = TRUE)
 ## positions
 ggplot2::autoplot(flows, "attractiveness", with_positions = TRUE) +
   ggplot2::scale_size_continuous(range = c(0, 6)) +

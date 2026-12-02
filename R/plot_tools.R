@@ -45,3 +45,16 @@ flow_to_lines <- function(op, dp, Y, cut_off, use_names = FALSE) {
 has_ggrepel <- function() {
   rlang::is_installed("ggrepel")
 }
+
+## vertical names on the horizontal axis when they would overlap if displayed
+## horizontally (estimated from the number and the length of the names)
+rotate_x_names <- function(labels, max_chars = 60) {
+  labels <- as.character(labels)
+  if (length(labels) * max(nchar(labels), 0L) > max_chars) {
+    ggplot2::theme(axis.text.x = ggplot2::element_text(
+      angle = 90, hjust = 1, vjust = 0.5
+    ))
+  } else {
+    NULL
+  }
+}

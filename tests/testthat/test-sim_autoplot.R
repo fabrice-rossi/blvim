@@ -507,3 +507,9 @@ test_that("autoplot.sim works as expected (with positions and mixed graphs)", {
     ))
   )
 })
+
+test_that("long axis names are displayed vertically", {
+  skip_if_not_installed("ggplot2")
+  expect_null(rotate_x_names(1:20))
+  expect_s3_class(rotate_x_names(paste0("location ", 1:10)), "theme")
+})

@@ -159,6 +159,9 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   values or `-Inf`, as well as origins whose costs are all infinite. Infinite
   costs remain allowed.
 * new logo, also used for the favicons of the website.
+* in the matrix representations of the flows of `autoplot()` and
+  `grid_autoplot()`, the names of the destinations are displayed vertically
+  when they would overlap otherwise.
 * the documentation of `french_cities_times` now gives the correct unit of
   the travel times (seconds, not minutes).
 * improved test compatibility between different platforms

@@ -283,8 +283,7 @@ autoplot(b_blv_model, "attractiveness", with_names = TRUE) +
 
 ``` r
 autoplot(b_blv_model, with_names = TRUE) +
-  scale_fill_gradient(low = "white", high = "black") +
-  theme(axis.text.x = element_text(angle = 90))
+  scale_fill_gradient(low = "white", high = "black")
 ```
 
 <img src="man/figures/README-b_blv_flow-1.png" alt="A matrix representation of the flows. The figure shows essentially the same things as the previous bar plot. In most of the cases, the flow outgoing from an origin location goes to a unique destination location. The main exception is the pair Saint-Ouen-sur-Seine and Saint-Quentin who share incoming flows." width="80%" style="display: block; margin: auto;" />

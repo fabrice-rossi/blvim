@@ -345,7 +345,8 @@ sim_autoplot <- function(sim, sim_data,
             breaks = seq_along(y_labels),
             labels = y_labels,
             limits = rev(levels(sim_data$origin))
-          )
+          ) +
+          rotate_x_names(x_labels)
       } else {
         pre +
           ggplot2::theme(
@@ -392,6 +393,9 @@ sim_autoplot <- function(sim, sim_data,
 #' When the `with_names` parameter is `TRUE`, the location names
 #' ([location_names()]) are used to label the axes of the graphical
 #' representation. If names are not specified, they are replaced by indexes.
+#' In the matrix representations of the flows, the names of the destinations
+#' are displayed vertically when they would overlap otherwise (adding a
+#' complete theme such as [ggplot2::theme_light()] cancels this setting).
 #'
 #' When the  `with_positions` parameter is `TRUE`, the location positions
 #' ([location_positions()]) are used to produce more "geographically informed"
@@ -497,8 +501,7 @@ sim_autoplot <- function(sim, sim_data,
 #' ## names inclusion
 #' ggplot2::autoplot(flows, "destination", with_names = TRUE) +
 #'   ggplot2::coord_flip()
-#' ggplot2::autoplot(flows, with_names = TRUE) +
-#'   ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 90))
+#' ggplot2::autoplot(flows, with_names = TRUE)
 #' ## positions
 #' ggplot2::autoplot(flows, "attractiveness", with_positions = TRUE) +
 #'   ggplot2::scale_size_continuous(range = c(0, 6)) +
