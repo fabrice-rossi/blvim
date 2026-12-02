@@ -33,8 +33,8 @@ components, or \code{NA} when the stability cannot be analysed. For a
 \code{sim_list}, a list of such objects, one per model.
 \itemize{
 \item \code{eigenvalues}: the eigenvalues of the Jacobian of the linear dynamics
-restricted to the active destinations and to the tangent space of the
-budget constraint, in decreasing order
+restricted to the active destinations and to the perturbations that leave
+\eqn{\sum_j \kappa_j Z_j} unchanged, in decreasing order
 \item \code{eigenvectors}: a matrix whose columns are the corresponding
 eigenvectors, normalised to a unit Euclidean norm, with one row per
 destination (zero for the inactive ones)
@@ -67,11 +67,11 @@ the \code{"quadratic"} one, but the speed at which an equilibrium attracts the
 perturbed configurations depends on the dynamics (see
 \code{vignette("stability")}).
 
-For the linear dynamics, the total budget \eqn{\sum_j \kappa_j Z_j} relaxes
-towards the total production at rate 1, independently of the configuration.
-The function therefore reports the eigenvalues of the Jacobian of the
-dynamics restricted to the active destinations (see
-\code{\link[=sim_residual_jacobian]{sim_residual_jacobian()}}) and to the tangent space of the budget constraint,
+For the linear dynamics, the weighted sum \eqn{\sum_j \kappa_j Z_j} relaxes
+towards the total production at rate 1, whatever the configuration. The
+function therefore reports the eigenvalues of the Jacobian of the dynamics
+restricted to the active destinations (see \code{\link[=sim_residual_jacobian]{sim_residual_jacobian()}}) and to
+the perturbations that leave this sum unchanged,
 \eqn{\{\mathbf{v}:\sum_j \kappa_j v_j=0\}}. They are real and larger than or
 equal to \eqn{-1}. In addition, each inactive destination has a transverse
 rate: \eqn{-1} for \eqn{\alpha>1}, the KKT margin of the destination for

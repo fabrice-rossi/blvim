@@ -64,7 +64,7 @@ test_that("stability eigenvalues are those of the linear dynamics", {
     active <- stability$active
     kappa <- sim_conversion(model)
     jacobian <- linear_jacobian(model)
-    ## the eigenvalue -1 of the budget direction is removed
+    ## the eigenvalue -1 of the direction Z* is removed
     reference <- sort(eigen(jacobian, only.values = TRUE)$values)
     reference <- reference[-which.min(abs(reference + 1))]
     expect_equal(sort(stability$eigenvalues), reference, tolerance = 1e-6)

@@ -99,11 +99,11 @@ transverse_rates <- function(model) {
 #' perturbed configurations depends on the dynamics (see
 #' `vignette("stability")`).
 #'
-#' For the linear dynamics, the total budget \eqn{\sum_j \kappa_j Z_j} relaxes
-#' towards the total production at rate 1, independently of the configuration.
-#' The function therefore reports the eigenvalues of the Jacobian of the
-#' dynamics restricted to the active destinations (see
-#' [sim_residual_jacobian()]) and to the tangent space of the budget constraint,
+#' For the linear dynamics, the weighted sum \eqn{\sum_j \kappa_j Z_j} relaxes
+#' towards the total production at rate 1, whatever the configuration. The
+#' function therefore reports the eigenvalues of the Jacobian of the dynamics
+#' restricted to the active destinations (see [sim_residual_jacobian()]) and to
+#' the perturbations that leave this sum unchanged,
 #' \eqn{\{\mathbf{v}:\sum_j \kappa_j v_j=0\}}. They are real and larger than or
 #' equal to \eqn{-1}. In addition, each inactive destination has a transverse
 #' rate: \eqn{-1} for \eqn{\alpha>1}, the KKT margin of the destination for
@@ -131,8 +131,8 @@ transverse_rates <- function(model) {
 #'   `sim_list`, a list of such objects, one per model.
 #'
 #'   - `eigenvalues`: the eigenvalues of the Jacobian of the linear dynamics
-#'   restricted to the active destinations and to the tangent space of the
-#'   budget constraint, in decreasing order
+#'   restricted to the active destinations and to the perturbations that leave
+#'   \eqn{\sum_j \kappa_j Z_j} unchanged, in decreasing order
 #'   - `eigenvectors`: a matrix whose columns are the corresponding
 #'   eigenvectors, normalised to a unit Euclidean norm, with one row per
 #'   destination (zero for the inactive ones)
@@ -362,8 +362,8 @@ grid_sim_stability_margin <- function(sim, ...) {
 #' done on the model restricted to the active destinations, as inactive
 #' destinations remain inactive for small changes of the parameters (for
 #' \eqn{\alpha>1}): their derivatives are zero. The derivatives satisfy
-#' \eqn{\sum_j\kappa_j dZ^*_j/d\theta=0}, as the total budget does not depend on
-#' the parameters.
+#' \eqn{\sum_j\kappa_j dZ^*_j/d\theta=0}, as \eqn{\sum_j\kappa_j Z^*_j} is equal
+#' to the total production whatever the parameters.
 #'
 #' The derivatives become large close to a bifurcation, when the stability
 #' margin ([sim_stability_margin()]) approaches zero. If \eqn{J_G} is singular,

@@ -115,9 +115,9 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
 * `sim_residual_jacobian()` gains an `active_only` argument to compute the
   Jacobian of the model restricted to its active destinations.
 * `sim_stability()` analyses the linear stability of an equilibrium under the
-  linear Boltzmann–Lotka–Volterra dynamics: eigenvalues on the tangent space of
-  the budget constraint, transverse rates of the inactive destinations,
-  stability margin and soft mode. `sim_stability_margin()` and
+  linear Boltzmann–Lotka–Volterra dynamics: eigenvalues for the perturbations
+  that leave `sum(kappa * Z)` unchanged, transverse rates of the inactive
+  destinations, stability margin and soft mode. `sim_stability_margin()` and
   `grid_sim_stability_margin()` return the stability margin of one or several
   models. `sim_sensitivity()` computes the derivatives of the attractivenesses
   at equilibrium with respect to `alpha` and `beta` (#29).

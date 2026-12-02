@@ -54,8 +54,8 @@ flows \eqn{\mathbf{D}} are taken at fixed attractivenesses. The computation is
 done on the model restricted to the active destinations, as inactive
 destinations remain inactive for small changes of the parameters (for
 \eqn{\alpha>1}): their derivatives are zero. The derivatives satisfy
-\eqn{\sum_j\kappa_j dZ^*_j/d\theta=0}, as the total budget does not depend on
-the parameters.
+\eqn{\sum_j\kappa_j dZ^*_j/d\theta=0}, as \eqn{\sum_j\kappa_j Z^*_j} is equal
+to the total production whatever the parameters.
 
 The derivatives become large close to a bifurcation, when the stability
 margin (\code{\link[=sim_stability_margin]{sim_stability_margin()}}) approaches zero. If \eqn{J_G} is singular,
