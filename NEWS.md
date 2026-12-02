@@ -136,6 +136,13 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   Dacey (see `nd_graph()`) are drawn, which shows the catchment areas of the
   destinations, for instance combined with their attractivenesses
   (`show_attractiveness = TRUE`). `fortify()` extracts the corresponding data.
+* in the position-based representations of the flows of `autoplot()` and
+  `grid_autoplot()`, the segments stop at the border of the disks drawn with
+  `show_destination`, `show_attractiveness` or `show_production`, whatever
+  the size scale: the flows keep their arrowheads when disks are shown. The two
+  directions of a two-way flow are drawn side by side, and the arrowheads grow
+  with the width of the lines. The new parameters `gap` and `separation` (in
+  `...`) set the space left around the disks and between the two directions.
 * `autoplot()` and `fortify()` methods for the results of `sim_stability()`
   show the spectrum of the linear dynamics around an equilibrium (eigenvalues
   and transverse rates) or one of its eigenvectors (the slowest direction by

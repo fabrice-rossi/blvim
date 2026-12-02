@@ -276,6 +276,20 @@ test_that("autoplot.sim works pass parameters to geom_segment as expected", {
     ) +
       ggplot2::scale_linewidth(range = c(0, 2)))
   )
+  vdiffr::expect_doppelganger(
+    "NL Flows and attractivenesses closed arrows",
+    \() print(ggplot2::autoplot(model,
+      with_positions = TRUE, cut_off = 0.05,
+      show_attractiveness = TRUE,
+      arrow = ggplot2::arrow(
+        length = ggplot2::unit(2, "mm"),
+        type = "closed"
+      ),
+      arrow.fill = "white", gap = 2, separation = NULL
+    ) +
+      ggplot2::scale_size_continuous(range = c(2, 10)) +
+      ggplot2::theme(legend.position = "none"))
+  )
   ## ... params must be named
   expect_error(ggplot2::autoplot(model,
     flows = "full",

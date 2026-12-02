@@ -82,19 +82,18 @@ sim_autoplot_flow_pos <- function(sim, sim_data, flows,
                                   with_names,
                                   adjust_limits,
                                   with_labels,
-                                  segment_parameters) {
+                                  segment_parameters,
+                                  facet_var = NULL) {
   sim_data_names <- names(sim_data)[c(1, 3)]
   if (!sim_is_bipartite(sim)) {
     ## we remove zero length segments
     sim_data <- sim_data[sim_data[[sim_data_names[1]]] != sim_data$xend |
       sim_data[[sim_data_names[2]]] != sim_data$yend, ]
   }
-  if (!rlang::has_name(segment_parameters, "arrow") &&
-    (!show_points || sim_data_point$flows == "production")) {
-    ## do not use arrow when showing destination values unless asked by the
-    ## user
+  if (!rlang::has_name(segment_parameters, "arrow")) {
+    ## heads of the thinnest lines, they grow with the line width
     segment_parameters$arrow <-
-      ggplot2::arrow(length = ggplot2::unit(0.025, "npc"))
+      ggplot2::arrow(length = ggplot2::unit(1.5, "mm"))
   }
   if (!rlang::has_name(segment_parameters, "lineend")) {
     segment_parameters$lineend <- "round"
@@ -105,17 +104,30 @@ sim_autoplot_flow_pos <- function(sim, sim_data, flows,
   if (!rlang::has_name(segment_parameters, "alpha")) {
     segment_parameters$alpha <- ifelse(!show_points, 1, 0.75)
   }
+  if (show_points) {
+    ## the segments stop at the border of the disks: their ends are mapped to
+    ## the values of the disks, through the same size scale
+    segment_data <- flow_segment_data(
+      sim_data, sim_data_point$data, sim_data_point$flows, facet_var
+    )
+    segment_parameters$mapping <-
+      ggplot2::aes(size = .data[[sim_data_point$flows]])
+    if (!rlang::has_name(segment_parameters, "show.legend")) {
+      segment_parameters$show.legend <- c(size = FALSE)
+    }
+  } else {
+    segment_data <- flow_segment_data(sim_data, facet_var = facet_var)
+  }
   pre <- ggplot2::ggplot(
-    sim_data,
+    segment_data,
     ggplot2::aes(
       x = .data[[sim_data_names[1]]],
-      xend = .data[["xend"]],
       y = .data[[sim_data_names[2]]],
-      yend = .data[["yend"]],
+      group = .data[[".segment"]],
       linewidth = .data[["flow"]]
     )
   ) +
-    do.call(ggplot2::geom_segment, segment_parameters) +
+    do.call(geom_flow, segment_parameters) +
     flow_linewidth_scale(flows)
   positions <- location_positions(sim)
   ranges <- list(
@@ -335,6 +347,7 @@ sim_autoplot <- function(sim, sim_data,
                          cut_off,
                          adjust_limits,
                          with_labels,
+                         facet_var = NULL,
                          ...) {
   if (with_positions) {
     if (flows == "destination" || flows == "attractiveness") {
@@ -349,7 +362,8 @@ sim_autoplot <- function(sim, sim_data,
         with_names,
         adjust_limits,
         with_labels,
-        list(...)
+        list(...),
+        facet_var
       )
     }
   } else {
@@ -459,10 +473,18 @@ sim_autoplot <- function(sim, sim_data,
 #' [ggplot2::scale_linewidth_continuous()]). Only segments that carry a flow
 #' above the `cut_off` value are included. When the spatial interaction model is not
 #' bipartite (see [sim_is_bipartite()]), zero-length segments corresponding to
-#' self-exchanges are removed. Additional parameters in `...` are passed to
-#' [ggplot2::geom_segment()]. This can be used to override default parameters
-#' used for the arrow shapes, for instance. Those parameters must be named. In
-#' addition to the individual flows, the representation can include
+#' self-exchanges are removed. The segments are drawn by a layer similar to
+#' [ggplot2::geom_segment()], to which the additional parameters in `...` are
+#' passed (they must be named): `arrow` (see [ggplot2::arrow()], `NULL` to
+#' remove the arrowheads), `arrow.fill`, `lineend`, `linejoin` and fixed
+#' aesthetics such as `colour` or `alpha`. The length of the arrowheads given
+#' by `arrow` (1.5 mm by default) is the one of the thinnest lines: the
+#' arrowheads grow with the width of the lines (by this width), but take at
+#' most half of the visible length of the segments. When the
+#' flows in both directions between two locations are drawn (in non bipartite
+#' models), the two segments are drawn side by side, separated by
+#' `separation` mm (0.5 by default, `NULL` to draw them on top of each other).
+#' In addition to the individual flows, the representation can include
 #' location-based information. If `show_production` is `TRUE`, the production constraints
 #' (obtained by [production()]) are shown as disks centred on the origin
 #' locations. If `show_destination` is `TRUE`, incoming flows (obtained by
@@ -472,8 +494,12 @@ sim_autoplot <- function(sim, sim_data,
 #' `show_destination` and `show_attractiveness` are not compatible (only one can
 #' be `TRUE`). `show_production` is compatible with `show_destination` or
 #' `show_attractiveness` for bipartite models only (see [sim_is_bipartite()]).
-#' When disks are used, segments are drawn without arrows, while the default
-#' drawing uses arrows. This can be modified with the additional parameters.
+#' When disks are used, the segments stop at `gap` mm (0.75 by default) from
+#' their border, so that the arrowheads remain visible. The radii of the disks
+#' are given by the size scale, which can be replaced (e.g. with
+#' [ggplot2::scale_size_continuous()]), assuming the default shape and stroke
+#' of [ggplot2::geom_point()]. The names of the locations
+#' (`with_names = TRUE`) can overlap the disks.
 #' -  `"nodal"`: the representation is the one of `"full"` (including the
 #' optional disks), restricted to the nodal flows (see above). Each location
 #' that is not a terminal is linked to the location to which it sends its
@@ -578,23 +604,25 @@ sim_autoplot <- function(sim, sim_data,
 #'   ggplot2::coord_sf(crs = "epsg:4326")
 #' ggplot2::autoplot(flows, with_positions = TRUE) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
+#' ## longer and closed arrowheads
 #' ggplot2::autoplot(flows,
 #'   with_positions = TRUE,
-#'   arrow = ggplot2::arrow(length = ggplot2::unit(0.025, "npc"))
+#'   arrow = ggplot2::arrow(length = ggplot2::unit(2.5, "mm"), type = "closed")
 #' ) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
-#' ## individual flows combined with destination flows
-#' ## no arrows
+#' ## individual flows combined with destination flows: the segments stop at
+#' ## the border of the disks, whatever the size scale
 #' ggplot2::autoplot(flows,
 #'   with_positions = TRUE,
 #'   show_destination = TRUE
 #' ) +
+#'   ggplot2::scale_size_continuous(range = c(2, 10)) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
-#' ## adding arrows back
+#' ## no arrowheads, two-way flows on top of each other
 #' ggplot2::autoplot(flows,
 #'   with_positions = TRUE,
 #'   show_destination = TRUE,
-#'   arrow = ggplot2::arrow(length = ggplot2::unit(0.025, "npc"))
+#'   arrow = NULL, separation = NULL
 #' ) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
 #' ## nodal flows (largest flows of the non terminal locations) combined with

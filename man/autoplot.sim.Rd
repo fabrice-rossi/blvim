@@ -120,10 +120,18 @@ largest one (this can be changed with
 \code{\link[ggplot2:scale_linewidth_continuous]{ggplot2::scale_linewidth_continuous()}}). Only segments that carry a flow
 above the \code{cut_off} value are included. When the spatial interaction model is not
 bipartite (see \code{\link[=sim_is_bipartite]{sim_is_bipartite()}}), zero-length segments corresponding to
-self-exchanges are removed. Additional parameters in \code{...} are passed to
-\code{\link[ggplot2:geom_segment]{ggplot2::geom_segment()}}. This can be used to override default parameters
-used for the arrow shapes, for instance. Those parameters must be named. In
-addition to the individual flows, the representation can include
+self-exchanges are removed. The segments are drawn by a layer similar to
+\code{\link[ggplot2:geom_segment]{ggplot2::geom_segment()}}, to which the additional parameters in \code{...} are
+passed (they must be named): \code{arrow} (see \code{\link[ggplot2:arrow]{ggplot2::arrow()}}, \code{NULL} to
+remove the arrowheads), \code{arrow.fill}, \code{lineend}, \code{linejoin} and fixed
+aesthetics such as \code{colour} or \code{alpha}. The length of the arrowheads given
+by \code{arrow} (1.5 mm by default) is the one of the thinnest lines: the
+arrowheads grow with the width of the lines (by this width), but take at
+most half of the visible length of the segments. When the
+flows in both directions between two locations are drawn (in non bipartite
+models), the two segments are drawn side by side, separated by
+\code{separation} mm (0.5 by default, \code{NULL} to draw them on top of each other).
+In addition to the individual flows, the representation can include
 location-based information. If \code{show_production} is \code{TRUE}, the production constraints
 (obtained by \code{\link[=production]{production()}}) are shown as disks centred on the origin
 locations. If \code{show_destination} is \code{TRUE}, incoming flows (obtained by
@@ -133,8 +141,12 @@ locations. If \code{show_attractiveness} is \code{TRUE}, attractivenesses (obtai
 \code{show_destination} and \code{show_attractiveness} are not compatible (only one can
 be \code{TRUE}). \code{show_production} is compatible with \code{show_destination} or
 \code{show_attractiveness} for bipartite models only (see \code{\link[=sim_is_bipartite]{sim_is_bipartite()}}).
-When disks are used, segments are drawn without arrows, while the default
-drawing uses arrows. This can be modified with the additional parameters.
+When disks are used, the segments stop at \code{gap} mm (0.75 by default) from
+their border, so that the arrowheads remain visible. The radii of the disks
+are given by the size scale, which can be replaced (e.g. with
+\code{\link[ggplot2:scale_size_continuous]{ggplot2::scale_size_continuous()}}), assuming the default shape and stroke
+of \code{\link[ggplot2:geom_point]{ggplot2::geom_point()}}. The names of the locations
+(\code{with_names = TRUE}) can overlap the disks.
 \item \code{"nodal"}: the representation is the one of \code{"full"} (including the
 optional disks), restricted to the nodal flows (see above). Each location
 that is not a terminal is linked to the location to which it sends its
@@ -207,23 +219,25 @@ ggplot2::autoplot(flows, "destination",
   ggplot2::coord_sf(crs = "epsg:4326")
 ggplot2::autoplot(flows, with_positions = TRUE) +
   ggplot2::coord_sf(crs = "epsg:4326")
+## longer and closed arrowheads
 ggplot2::autoplot(flows,
   with_positions = TRUE,
-  arrow = ggplot2::arrow(length = ggplot2::unit(0.025, "npc"))
+  arrow = ggplot2::arrow(length = ggplot2::unit(2.5, "mm"), type = "closed")
 ) +
   ggplot2::coord_sf(crs = "epsg:4326")
-## individual flows combined with destination flows
-## no arrows
+## individual flows combined with destination flows: the segments stop at
+## the border of the disks, whatever the size scale
 ggplot2::autoplot(flows,
   with_positions = TRUE,
   show_destination = TRUE
 ) +
+  ggplot2::scale_size_continuous(range = c(2, 10)) +
   ggplot2::coord_sf(crs = "epsg:4326")
-## adding arrows back
+## no arrowheads, two-way flows on top of each other
 ggplot2::autoplot(flows,
   with_positions = TRUE,
   show_destination = TRUE,
-  arrow = ggplot2::arrow(length = ggplot2::unit(0.025, "npc"))
+  arrow = NULL, separation = NULL
 ) +
   ggplot2::coord_sf(crs = "epsg:4326")
 ## nodal flows (largest flows of the non terminal locations) combined with

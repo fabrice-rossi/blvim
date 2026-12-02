@@ -173,7 +173,8 @@ grid_autoplot <- function(sim_df, key,
   pre <- sim_autoplot(
     sim_column(sim_df)[[1]], final_df, final_point, show_points, flows, with_names,
     with_positions, cut_off, adjust_limits,
-    with_labels, ...
+    with_labels,
+    facet_var = val_name, ...
   )
   fw_parameters <- list(facets = ggplot2::vars(.data[[val_name]]))
   if (!is.null(fw_params)) {

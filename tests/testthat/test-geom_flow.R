@@ -132,3 +132,31 @@ test_that("the flow geom is created once", {
   expect_true("size" %in% geom$aesthetics())
   expect_true(all(c("gap", "separation", "arrow") %in% geom$parameters()))
 })
+
+test_that("autoplot.sim maps the ends of the segments to the disks", {
+  skip_if_not_installed("ggplot2")
+  ## bipartite: disks at the destinations only
+  config <- create_locations(20, 15, seed = 124)
+  model <- blvim(config$costs, config$X, 1.2, 5, config$Z)
+  origin_positions(model) <- config$pp
+  destination_positions(model) <- config$pd
+  plot <- ggplot2::autoplot(model,
+    with_positions = TRUE,
+    show_destination = TRUE
+  )
+  segments <- ggplot2::layer_data(plot, 1)
+  starts <- segments[!duplicated(segments$group), ]
+  ends <- segments[duplicated(segments$group), ]
+  expect_true(all(is.na(starts$size)))
+  expect_false(anyNA(ends$size))
+  ## the ends use the size scale of the disks, including a custom one
+  disks <- ggplot2::layer_data(plot, 2)
+  expect_true(all(ends$size >= min(disks$size) & ends$size <= max(disks$size)))
+  plot <- plot + ggplot2::scale_size_continuous(range = c(2, 12))
+  ends <- ggplot2::layer_data(plot, 1)
+  ends <- ends[!is.na(ends$size), ]
+  expect_true(all(ends$size >= 2 & ends$size <= 12))
+  ## no size mapping without disks
+  plot <- ggplot2::autoplot(model, with_positions = TRUE)
+  expect_null(ggplot2::layer_data(plot, 1)$size)
+})
