@@ -143,6 +143,11 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   directions of a two-way flow are drawn side by side, and the arrowheads grow
   with the width of the lines. The new parameters `gap` and `separation` (in
   `...`) set the space left around the disks and between the two directions.
+* the new `flow_transform` parameter of `autoplot()` and `grid_autoplot()`
+  transforms the scale that represents the individual flows (width of the
+  lines on the maps, colour of the cells of the matrices), e.g.
+  `flow_transform = "sqrt"` to reveal the smaller flows when the flows are
+  concentrated on a few destinations.
 * `autoplot()` and `fortify()` methods for the results of `sim_stability()`
   show the spectrum of the linear dynamics around an equilibrium (eigenvalues
   and transverse rates) or one of its eigenvectors (the slowest direction by

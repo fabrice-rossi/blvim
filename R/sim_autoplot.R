@@ -83,7 +83,8 @@ sim_autoplot_flow_pos <- function(sim, sim_data, flows,
                                   adjust_limits,
                                   with_labels,
                                   segment_parameters,
-                                  facet_var = NULL) {
+                                  facet_var = NULL,
+                                  flow_transform = "identity") {
   sim_data_names <- names(sim_data)[c(1, 3)]
   if (!sim_is_bipartite(sim)) {
     ## we remove zero length segments
@@ -128,7 +129,7 @@ sim_autoplot_flow_pos <- function(sim, sim_data, flows,
     )
   ) +
     do.call(geom_flow, segment_parameters) +
-    flow_linewidth_scale(flows)
+    flow_linewidth_scale(flows, flow_transform)
   positions <- location_positions(sim)
   ranges <- list(
     x = range(
@@ -348,6 +349,7 @@ sim_autoplot <- function(sim, sim_data,
                          adjust_limits,
                          with_labels,
                          facet_var = NULL,
+                         flow_transform = "identity",
                          ...) {
   if (with_positions) {
     if (flows == "destination" || flows == "attractiveness") {
@@ -363,7 +365,8 @@ sim_autoplot <- function(sim, sim_data,
         adjust_limits,
         with_labels,
         list(...),
-        facet_var
+        facet_var,
+        flow_transform
       )
     }
   } else {
@@ -380,7 +383,8 @@ sim_autoplot <- function(sim, sim_data,
         x = .data[["destination"]],
         fill = .data[["flow"]]
       )) +
-        ggplot2::geom_raster()
+        ggplot2::geom_raster() +
+        flow_fill_scale(flow_transform)
       full_f <- flows(sim)
       if (with_names) {
         x_labels <- destination_names(sim)
@@ -555,6 +559,16 @@ sim_autoplot <- function(sim, sim_data,
 #'   ggplot2 behaviour.
 #' @param with_labels if `FALSE` (default value) names are displayed using plain
 #'   text. If `TRUE`, names are shown using labels.
+#' @param flow_transform transformation of the scale that represents the
+#'   individual flows (`flows = "full"` or `"nodal"`): the width of the lines
+#'   when `with_positions` is `TRUE`, the colour of the cells otherwise. It is
+#'   the name of a transformation (e.g. `"sqrt"`, or `"log10"` for which zero
+#'   flows are missing values) or a transformation object, as for the
+#'   `transform` parameter of
+#'   [ggplot2::scale_linewidth_continuous()]. The default `"identity"` makes the
+#'   representation proportional to the flows. As the flows of the BLV models
+#'   are often concentrated on a few destinations, `"sqrt"` can reveal the
+#'   smaller flows, which are hardly visible otherwise.
 #' @param ... additional parameters, see details
 #' @seealso [fortify.sim()] for the underlying data, [autoplot.sim_list()] for
 #'   collections of models, [grid_autoplot()] for models in a data frame, and
@@ -604,6 +618,9 @@ sim_autoplot <- function(sim, sim_data,
 #'   ggplot2::coord_sf(crs = "epsg:4326")
 #' ggplot2::autoplot(flows, with_positions = TRUE) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
+#' ## line widths proportional to the square root of the flows
+#' ggplot2::autoplot(flows, with_positions = TRUE, flow_transform = "sqrt") +
+#'   ggplot2::coord_sf(crs = "epsg:4326")
 #' ## longer and closed arrowheads
 #' ggplot2::autoplot(flows,
 #'   with_positions = TRUE,
@@ -646,7 +663,8 @@ autoplot.sim <- function(object,
                          cut_off = 100 * .Machine$double.eps^0.5,
                          adjust_limits = FALSE,
                          with_labels = FALSE,
-                         ...) {
+                         ...,
+                         flow_transform = "identity") {
   with_cut_off <- !missing(cut_off)
   with_adjust_limits <- !missing(adjust_limits)
   with_with_labels <- !missing(with_labels)
@@ -666,6 +684,7 @@ autoplot.sim <- function(object,
   )
   check_dots_named(list(...))
   flows <- rlang::arg_match(flows)
+  check_flow_transform(flow_transform, !missing(flow_transform), flows)
   sim_autoplot_warning(
     with_names, with_positions,
     with_show_dest, with_show_att, with_show_prod,
@@ -705,6 +724,7 @@ autoplot.sim <- function(object,
   sim_autoplot(
     object, sim_data, sim_data_point, show_points, flows, with_names, with_positions,
     cut_off,
-    adjust_limits, with_labels, ...
+    adjust_limits, with_labels,
+    flow_transform = flow_transform, ...
   )
 }

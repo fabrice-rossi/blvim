@@ -84,7 +84,8 @@ grid_autoplot <- function(sim_df, key,
                           with_labels = FALSE,
                           max_sims = 25,
                           fw_params = NULL,
-                          ...) {
+                          ...,
+                          flow_transform = "identity") {
   rlang::check_installed("ggplot2", reason = "to use `grid_autoplot()`")
   with_cut_off <- !missing(cut_off)
   with_adjust_limits <- !missing(adjust_limits)
@@ -119,6 +120,7 @@ grid_autoplot <- function(sim_df, key,
   }
   check_dots_named(list(...))
   flows <- rlang::arg_match(flows)
+  check_flow_transform(flow_transform, !missing(flow_transform), flows)
   if (flows == "nodal") {
     check_nodal(sim_column(sim_df)[[1]])
   }
@@ -174,7 +176,7 @@ grid_autoplot <- function(sim_df, key,
     sim_column(sim_df)[[1]], final_df, final_point, show_points, flows, with_names,
     with_positions, cut_off, adjust_limits,
     with_labels,
-    facet_var = val_name, ...
+    facet_var = val_name, flow_transform = flow_transform, ...
   )
   fw_parameters <- list(facets = ggplot2::vars(.data[[val_name]]))
   if (!is.null(fw_params)) {

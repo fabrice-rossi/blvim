@@ -379,3 +379,31 @@ test_that("grid_autoplot warns about unused parameters", {
     with_labels = TRUE
   ))
 })
+
+test_that("grid_autoplot transforms the scale of the flows", {
+  config <- create_locations(10, 10, seed = 28, symmetric = TRUE)
+  models <- grid_blvim(config$costs,
+    config$X,
+    c(1.25, 1.5),
+    1 / c(0.1, 0.5),
+    config$Z,
+    bipartite = FALSE
+  )
+  destination_positions(models) <- config$pd
+  models_df <- sim_df(models)
+  plot <- grid_autoplot(models_df,
+    with_positions = TRUE,
+    show_destination = TRUE,
+    flow_transform = "sqrt"
+  )
+  root <- sqrt(plot$data$flow)
+  expect_equal(
+    sort(ggplot2::layer_data(plot, 1)$linewidth),
+    sort(1.5 * (root - min(root)) / (max(root) - min(root)))
+  )
+  expect_error(grid_autoplot(models_df, flow_transform = TRUE), "flow_transform")
+  expect_warning(
+    grid_autoplot(models_df, flows = "attractiveness", flow_transform = "sqrt"),
+    "not used"
+  )
+})

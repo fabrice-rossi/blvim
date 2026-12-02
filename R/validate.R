@@ -175,6 +175,30 @@ check_preconditioner <- function(algorithm, control, costs,
   }
 }
 
+## flow_transform must name a transformation or be a transformation object of
+## the scales package. It is only used by the representations of the
+## individual flows ("full" and "nodal"): a warning is issued when it is
+## given (with_flow_transform) for another representation
+check_flow_transform <- function(flow_transform, with_flow_transform, flows,
+                                 call = rlang::caller_env()) {
+  is_transform <- inherits(flow_transform, c("transform", "trans"))
+  if (!rlang::is_string(flow_transform) && !is_transform) {
+    cli::cli_abort(
+      c("{.arg flow_transform} must be the name of a transformation or a
+transformation object",
+        "x" = "{.arg flow_transform} is {.obj_type_friendly {flow_transform}}"
+      ),
+      call = call
+    )
+  }
+  if (with_flow_transform && !flows %in% c("full", "nodal")) {
+    cli::cli_warn(
+      "{.arg flow_transform} is not used when {.arg flows} is {.val {flows}}",
+      call = call
+    )
+  }
+}
+
 check_autoplot_params <- function(sim,
                                   with_names, with_positions,
                                   show_destination,

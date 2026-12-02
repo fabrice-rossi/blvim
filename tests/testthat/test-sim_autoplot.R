@@ -572,3 +572,65 @@ test_that("long axis names are displayed vertically", {
   expect_null(rotate_x_names(1:20))
   expect_s3_class(rotate_x_names(paste0("location ", 1:10)), "theme")
 })
+
+test_that("autoplot.sim transforms the scale of the flows", {
+  skip_if_not_installed("ggplot2")
+  config <- create_locations(20, 15, seed = 124)
+  model <- blvim(config$costs, config$X, 1.2, 5, config$Z)
+  origin_positions(model) <- config$pp
+  destination_positions(model) <- config$pd
+  ## line widths proportional to the square root of the flows
+  plot <- ggplot2::autoplot(model,
+    with_positions = TRUE,
+    flow_transform = "sqrt"
+  )
+  root <- sqrt(plot$data$flow)
+  expect_equal(
+    sort(ggplot2::layer_data(plot, 1)$linewidth),
+    sort(1.5 * (root - min(root)) / (max(root) - min(root)))
+  )
+  ## transformation objects are accepted (nodal flows start at 0.25)
+  skip_if_not_installed("scales", "1.3.0")
+  config <- create_locations(20, 20, seed = 124, symmetric = TRUE)
+  nl_model <- blvim(config$costs, config$X, 1.2, 5, config$Z, bipartite = FALSE)
+  origin_positions(nl_model) <- config$pp
+  plot <- ggplot2::autoplot(nl_model, "nodal",
+    with_positions = TRUE,
+    flow_transform = scales::transform_log10()
+  )
+  logs <- log10(plot$data$flow)
+  expect_equal(
+    sort(ggplot2::layer_data(plot, 1)$linewidth),
+    sort(0.25 + 1.25 * (logs - min(logs)) / (max(logs) - min(logs)))
+  )
+  ## colours of the matrix representation
+  identity_fill <- ggplot2::layer_data(ggplot2::autoplot(model), 1)$fill
+  sqrt_fill <- ggplot2::layer_data(
+    ggplot2::autoplot(model, flow_transform = "sqrt"), 1
+  )$fill
+  expect_false(identical(identity_fill, sqrt_fill))
+  expect_null(flow_fill_scale("identity"))
+  expect_null(flow_fill_scale(scales::transform_identity()))
+  ## errors and unused parameter
+  expect_error(ggplot2::autoplot(model, flow_transform = 2), "flow_transform")
+  expect_error(
+    ggplot2::autoplot(model, flow_transform = c("sqrt", "log10")),
+    "flow_transform"
+  )
+  expect_warning(
+    ggplot2::autoplot(model, "destination", flow_transform = "sqrt"),
+    "not used"
+  )
+  expect_no_warning(ggplot2::autoplot(model, "destination"))
+  vdiffr::expect_doppelganger(
+    "Full flow graph sqrt",
+    \() print(ggplot2::autoplot(model,
+      with_positions = TRUE,
+      flow_transform = "sqrt"
+    ))
+  )
+  vdiffr::expect_doppelganger(
+    "Flow matrix sqrt",
+    \() print(ggplot2::autoplot(model, flow_transform = "sqrt"))
+  )
+})

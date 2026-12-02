@@ -59,12 +59,48 @@ rotate_x_names <- function(labels, max_chars = 60) {
   }
 }
 
-## default range of the linewidth scale for flows represented by segments:
-## the smallest flows vanish, except for nodal flows which are all significant
-flow_linewidth_scale <- function(flows) {
-  if (flows == "nodal") {
-    ggplot2::scale_linewidth_continuous(range = c(0.25, 1.5))
+## transformation argument of the continuous scales of ggplot2 (`trans` before
+## ggplot2 3.5.0)
+transform_arg <- function(transform) {
+  if (rlang::is_installed("ggplot2", version = "3.5.0")) {
+    list(transform = transform)
   } else {
-    ggplot2::scale_linewidth_continuous(range = c(0, 1.5))
+    list(trans = transform)
+  }
+}
+
+## TRUE for the identity transformation, given by name or as a transformation
+## object of the scales package
+is_identity_transform <- function(transform) {
+  if (is.character(transform)) {
+    identical(transform, "identity")
+  } else {
+    identical(transform$name, "identity")
+  }
+}
+
+## linewidth scale for flows represented by segments, with the transformation
+## flow_transform: by default, the smallest flows vanish, except for nodal
+## flows which are all significant
+flow_linewidth_scale <- function(flows, flow_transform = "identity") {
+  if (flows == "nodal") {
+    linewidth_range <- c(0.25, 1.5)
+  } else {
+    linewidth_range <- c(0, 1.5)
+  }
+  do.call(
+    ggplot2::scale_linewidth_continuous,
+    c(list(range = linewidth_range), transform_arg(flow_transform))
+  )
+}
+
+## fill scale for flows represented by a matrix, with the transformation
+## flow_transform (NULL for the identity, to keep the default scale of
+## ggplot2)
+flow_fill_scale <- function(flow_transform = "identity") {
+  if (is_identity_transform(flow_transform)) {
+    NULL
+  } else {
+    do.call(ggplot2::scale_fill_continuous, transform_arg(flow_transform))
   }
 }

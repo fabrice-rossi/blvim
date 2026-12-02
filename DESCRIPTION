@@ -42,6 +42,7 @@ Suggests:
     knitr,
     pkgload,
     rmarkdown,
+    scales (>= 1.3.0),
     sf,
     sloop,
     testthat (>= 3.0.0),

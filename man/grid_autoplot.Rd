@@ -18,7 +18,8 @@ grid_autoplot(
   with_labels = FALSE,
   max_sims = 25,
   fw_params = NULL,
-  ...
+  ...,
+  flow_transform = "identity"
 )
 }
 \arguments{
@@ -71,6 +72,17 @@ the \code{sim_df} data frame}
 non-\code{NULL})}
 
 \item{...}{additional (named) parameters passed to \code{\link[=autoplot.sim]{autoplot.sim()}}}
+
+\item{flow_transform}{transformation of the scale that represents the
+individual flows (\code{flows = "full"} or \code{"nodal"}): the width of the lines
+when \code{with_positions} is \code{TRUE}, the colour of the cells otherwise. It is
+the name of a transformation (e.g. \code{"sqrt"}, or \code{"log10"} for which zero
+flows are missing values) or a transformation object, as for the
+\code{transform} parameter of
+\code{\link[ggplot2:scale_linewidth_continuous]{ggplot2::scale_linewidth_continuous()}}. The default \code{"identity"} makes the
+representation proportional to the flows. As the flows of the BLV models
+are often concentrated on a few destinations, \code{"sqrt"} can reveal the
+smaller flows, which are hardly visible otherwise.}
 }
 \value{
 a ggplot object

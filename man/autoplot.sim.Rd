@@ -15,7 +15,8 @@
   cut_off = 100 * .Machine$double.eps^0.5,
   adjust_limits = FALSE,
   with_labels = FALSE,
-  ...
+  ...,
+  flow_transform = "identity"
 )
 }
 \arguments{
@@ -58,6 +59,17 @@ ggplot2 behaviour.}
 text. If \code{TRUE}, names are shown using labels.}
 
 \item{...}{additional parameters, see details}
+
+\item{flow_transform}{transformation of the scale that represents the
+individual flows (\code{flows = "full"} or \code{"nodal"}): the width of the lines
+when \code{with_positions} is \code{TRUE}, the colour of the cells otherwise. It is
+the name of a transformation (e.g. \code{"sqrt"}, or \code{"log10"} for which zero
+flows are missing values) or a transformation object, as for the
+\code{transform} parameter of
+\code{\link[ggplot2:scale_linewidth_continuous]{ggplot2::scale_linewidth_continuous()}}. The default \code{"identity"} makes the
+representation proportional to the flows. As the flows of the BLV models
+are often concentrated on a few destinations, \code{"sqrt"} can reveal the
+smaller flows, which are hardly visible otherwise.}
 }
 \value{
 a ggplot object
@@ -218,6 +230,9 @@ ggplot2::autoplot(flows, "destination",
   ggplot2::scale_size_continuous(range = c(0, 6)) +
   ggplot2::coord_sf(crs = "epsg:4326")
 ggplot2::autoplot(flows, with_positions = TRUE) +
+  ggplot2::coord_sf(crs = "epsg:4326")
+## line widths proportional to the square root of the flows
+ggplot2::autoplot(flows, with_positions = TRUE, flow_transform = "sqrt") +
   ggplot2::coord_sf(crs = "epsg:4326")
 ## longer and closed arrowheads
 ggplot2::autoplot(flows,
