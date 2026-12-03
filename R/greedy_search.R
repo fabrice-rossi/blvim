@@ -585,8 +585,10 @@ greedy_large_beta_z <- function(costs, X, kappa) {
 #' Runs the greedy search for one `alpha` over the betas, in decreasing order
 #' (see the Greedy search section of `grid_blvim()`): at the largest `beta`,
 #' the ascents start from the large `beta` configuration
-#' (`greedy_large_beta_z()`) and from the starting points of `Z`; at each
-#' smaller `beta`, from the maximum found at the previous `beta`. When the
+#' (`greedy_large_beta_z()`) and from the starting points of `Z`, or, with the
+#' Newton method (`alpha < 1`), only from the first starting point of `Z`
+#' (with a message of class `blvim_single_start` when `Z` has several); at
+#' each smaller `beta`, from the maximum found at the previous `beta`. When the
 #' potential has local maxima (`alpha > 1`), the best maximum of each `beta`
 #' is improved by `greedy_local_search()`. Returns the settings of the search
 #' and the recorders of the models in the order of `betas`.
@@ -651,13 +653,21 @@ greedy_alpha <- function(costs, X, alpha, betas, Z, kappa, bipartite,
       ## largest beta: large beta configuration and starting points of Z
       starts <- resolve_greedy_starts(Z, X, kappa, bipartite, context)
       check_configuration(costs, X, alpha, beta, starts, kappa, bipartite)
-      seed <- greedy_large_beta_z(costs, X, all_kappa)
-      runs <- c(
-        list(list(Z = seed, move = "large beta")),
-        lapply(seq_len(nrow(starts)), function(r) {
-          list(Z = starts[r, ], move = "start")
-        })
-      )
+      if (algorithm == "newton") {
+        ## unique maximum, reached from any starting point (as in blvim())
+        if (nrow(starts) > 1) {
+          signal_single_start(alpha, nrow(starts))
+        }
+        runs <- list(list(Z = starts[1, ], move = "start"))
+      } else {
+        seed <- greedy_large_beta_z(costs, X, all_kappa)
+        runs <- c(
+          list(list(Z = seed, move = "large beta")),
+          lapply(seq_len(nrow(starts)), function(r) {
+            list(Z = starts[r, ], move = "start")
+          })
+        )
+      }
     } else {
       runs <- list(list(Z = previous, move = "warm start"))
     }

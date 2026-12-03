@@ -152,7 +152,8 @@ the previous value of \code{beta}:
 \item for the largest \code{beta}, where the exchanges are local, the ascents start
 from the large \code{beta} configuration, in which each origin sends its
 production to its cheapest destination, and from the starting points
-given by \code{Z};
+given by \code{Z} (for \eqn{\alpha < 1}, with the default algorithm, a single
+ascent starts from the first starting point);
 \item for each smaller \code{beta}, the ascent starts from the attractivenesses of
 the model of the previous \code{beta} (warm start);
 \item from the best maximum, a local search tries to kill an active
@@ -177,8 +178,9 @@ against 12 \% to 16 \% with 100 random starts.
 The moves and their number are set by \code{greedy_control} (see
 \code{\link[=blvim_greedy_control]{blvim_greedy_control()}}): with many destinations, only a part of the
 possible moves is tried, partly at random. The local search is only used for
-\eqn{\alpha > 1}: for \eqn{\alpha \leq 1}, the maximum is unique and the
-warm start only speeds up the calculation. Each ascent is recorded as a run
+\eqn{\alpha > 1}: for \eqn{\alpha \leq 1}, the potential is concave and
+all its local maxima are global, so that the warm start only speeds up the
+calculation. Each ascent is recorded as a run
 of the model: \code{\link[=sim_logs]{sim_logs()}} gives them in order, with the kind of \code{move}
 (\code{"large beta"}, \code{"start"}, \code{"warm start"}, \code{"kill"}, \code{"activate"},
 \code{"swap"} or \code{"neighbour"}), the \code{destinations} concerned and whether the

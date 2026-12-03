@@ -83,11 +83,15 @@ test_that("grid_blvim greedy search follows beta and records the moves", {
   expect_equal(sapply(greedy, return_to_scale), params$alpha)
   expect_equal(sapply(greedy, inverse_cost), params$beta)
   expect_true(all(grid_sim_converged(greedy)))
-  ## not worse than 20 random starts per model
+  ## not worse than 20 random starts per model (only the first one is used
+  ## for alpha < 1)
   withr::local_seed(1)
-  independent <- grid_blvim(distances, production, alphas, betas,
-    blvim_initialise(n = 20),
-    bipartite = FALSE
+  expect_message(
+    independent <- grid_blvim(distances, production, alphas, betas,
+      blvim_initialise(n = 20),
+      bipartite = FALSE
+    ),
+    class = "blvim_single_start"
   )
   expect_true(all(
     grid_sim_potential(greedy) >= grid_sim_potential(independent) - 1e-6

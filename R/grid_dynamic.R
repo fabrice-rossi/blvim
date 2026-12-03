@@ -42,7 +42,8 @@
 #' - for the largest `beta`, where the exchanges are local, the ascents start
 #'   from the large `beta` configuration, in which each origin sends its
 #'   production to its cheapest destination, and from the starting points
-#'   given by `Z`;
+#'   given by `Z` (for \eqn{\alpha < 1}, with the default algorithm, a single
+#'   ascent starts from the first starting point);
 #' - for each smaller `beta`, the ascent starts from the attractivenesses of
 #'   the model of the previous `beta` (warm start);
 #' - from the best maximum, a local search tries to kill an active
@@ -66,8 +67,9 @@
 #' The moves and their number are set by `greedy_control` (see
 #' [blvim_greedy_control()]): with many destinations, only a part of the
 #' possible moves is tried, partly at random. The local search is only used for
-#' \eqn{\alpha > 1}: for \eqn{\alpha \leq 1}, the maximum is unique and the
-#' warm start only speeds up the calculation. Each ascent is recorded as a run
+#' \eqn{\alpha > 1}: for \eqn{\alpha \leq 1}, the potential is concave and
+#' all its local maxima are global, so that the warm start only speeds up the
+#' calculation. Each ascent is recorded as a run
 #' of the model: [sim_logs()] gives them in order, with the kind of `move`
 #' (`"large beta"`, `"start"`, `"warm start"`, `"kill"`, `"activate"`,
 #' `"swap"` or `"neighbour"`), the `destinations` concerned and whether the
@@ -171,15 +173,18 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
   if (search == "greedy") {
     check_preconditioner(algorithm, control, costs)
     grid_env <- environment()
-    all_models <- greedy_grid(
-      costs, X, alphas, betas, Z, kappa, bipartite,
-      origin_data, destination_data, epsilon, iter_max, precision,
-      algorithm, control, greedy_control, keep_runs,
-      progress_update = function() {
-        if (progress) { # nocov start
-          cli::cli_progress_update(.envir = grid_env)
-        } # nocov end
-      }
+    all_models <- with_grid_conditions(
+      greedy_grid(
+        costs, X, alphas, betas, Z, kappa, bipartite,
+        origin_data, destination_data, epsilon, iter_max, precision,
+        algorithm, control, greedy_control, keep_runs,
+        progress_update = function() {
+          if (progress) { # nocov start
+            cli::cli_progress_update(.envir = grid_env)
+          } # nocov end
+        }
+      ),
+      single_starts
     )
   } else {
     for (k in seq_along(all_models)) {
@@ -230,7 +235,7 @@ grid_one_blvim <- function(..., single_starts) {
 
 #' Evaluate an expression with the conditions of grid_blvim() muted
 #'
-#' Evaluates `expr` (calls to `blvim()`) and mutes the
+#' Evaluates `expr` (calls to `blvim()` or the greedy search) and mutes the
 #' conditions of class `blvim_grid_condition` that it signals: they concern
 #' a single model while `grid_blvim()` gives a single condition for the whole
 #' grid. The warning about the slow algorithms (class `blvim_slow_algorithm`)
