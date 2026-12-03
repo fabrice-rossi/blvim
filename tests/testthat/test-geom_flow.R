@@ -100,8 +100,8 @@ test_that("flow_segments_mm fits the heads and hides covered segments", {
 
 test_that("flow_segment_data has two rows per segment and the disk values", {
   sim_data <- data.frame(
-    X = c(0, 0, 1), xend = c(1, 2, 2),
-    Y = c(0, 0, 1), yend = c(1, 2, 2),
+    X = c(0, 0, 1), Y = c(0, 0, 1),
+    xend = c(1, 2, 2), yend = c(1, 2, 2),
     flow = c(1, 2, 3)
   )
   long <- flow_segment_data(sim_data)

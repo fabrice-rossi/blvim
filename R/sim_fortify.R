@@ -90,6 +90,65 @@ full_or_nodal_flows <- function(model, flows, call = rlang::caller_env()) {
   }
 }
 
+## data frame of the individual flows (full flow matrix or its restriction to
+## the nodal flows), one row per pair of locations in the order of the flow
+## matrix (as.vector()), with the origin_idx, destination_idx and flow
+## columns, as flows_df(), and, if with_names is TRUE, origin_name and
+## destination_name (indexes for locations without names). With positions,
+## the coordinates of the origins (named after the columns of their
+## positions, "x" and "y" by default) and of the destinations (xend and yend)
+## come first, in the first four columns, and the rows whose flow is below
+## cut_off are removed
+individual_flows_df <- function(model, flows, with_names, with_positions,
+                                cut_off, call = rlang::caller_env()) {
+  full_f <- full_or_nodal_flows(model, flows, call)
+  sim_data <- expand.grid(
+    origin_idx = seq_len(nrow(full_f)),
+    destination_idx = seq_len(ncol(full_f))
+  )
+  attr(sim_data, "out.attrs") <- NULL
+  sim_data$flow <- as.vector(full_f)
+  if (with_names) {
+    sim_data$origin_name <-
+      location_labels(origin_names(model), nrow(full_f))[sim_data$origin_idx]
+    sim_data$destination_name <- location_labels(
+      destination_names(model), ncol(full_f)
+    )[sim_data$destination_idx]
+  }
+  if (!with_positions) {
+    return(sim_data)
+  }
+  positions <- location_positions(model)
+  op <- positions[["origin"]]
+  dp <- positions[["destination"]]
+  if (is.null(op) || is.null(dp)) {
+    cli::cli_abort("Missing location positions",
+      call = call
+    )
+  }
+  coordinates <- data.frame(
+    op[sim_data$origin_idx, 1], op[sim_data$origin_idx, 2],
+    xend = dp[sim_data$destination_idx, 1],
+    yend = dp[sim_data$destination_idx, 2]
+  )
+  coordinate_names <- colnames(op)
+  if (is.null(coordinate_names)) {
+    coordinate_names <- c("x", "y")
+  }
+  names(coordinates)[1:2] <- coordinate_names[1:2]
+  sim_data <- cbind(coordinates, sim_data)
+  sim_data[sim_data$flow >= cut_off, ]
+}
+
+## names of the locations, or their indexes when they have no name
+location_labels <- function(location_names, n) {
+  if (is.null(location_names)) {
+    seq_len(n)
+  } else {
+    location_names
+  }
+}
+
 fortify_sim_internal <- function(model,
                                  flows = c(
                                    "full", "destination", "attractiveness",
@@ -117,21 +176,7 @@ fortify_sim_internal <- function(model,
         dnames = destination_names(model), cut_off = cut_off
       )
     } else {
-      if (is.null(positions) ||
-        is.null(positions[["origin"]]) ||
-        is.null(positions[["destination"]])) {
-        cli::cli_abort("Missing location positions",
-          call = call
-        )
-      }
-      sim_data <- flow_to_lines(
-        positions$origin,
-        positions$destination,
-        full_or_nodal_flows(model, flows, call),
-        cut_off,
-        use_names = TRUE
-      )
-      sim_data
+      individual_flows_df(model, flows, with_names, TRUE, cut_off, call)
     }
   } else {
     if (flows == "destination" || flows == "attractiveness") {
@@ -145,17 +190,7 @@ fortify_sim_internal <- function(model,
         )
       }
     } else {
-      full_f <- full_or_nodal_flows(model, flows, call)
-      sim_data <- expand.grid(
-        origin = factor(seq_len(nrow(full_f)),
-          levels = seq_len(nrow(full_f))
-        ),
-        destination = factor(seq_len(ncol(full_f)),
-          levels = seq_len(ncol(full_f))
-        )
-      )
-      sim_data$flow <- as.vector(full_f)
-      sim_data
+      individual_flows_df(model, flows, with_names, FALSE, cut_off, call)
     }
   }
 }
@@ -177,15 +212,22 @@ fortify_sim_internal <- function(model,
 #' If `with_positions` is `FALSE` (default value), data frames are simple.
 #' Depending on `flows`, the function extracts different data frames:
 #'
-#' -  `"full"`: this is the default case for which the full flow matrix is extracted.
-#' The data frame has three variables:
-#'    - `origin`: identifies the origin location by its index from 1 to the number
-#' of origin locations
-#'    - `destination`: identifies the destination location by its index from 1
-#' to the number of destination locations
+#' -  `"full"`: this is the default case for which the full flow matrix is
+#' extracted, with one row per pair of locations (including the flows of the
+#' locations to themselves in non bipartite models), in the order of the
+#' flow matrix (origins varying first). The data frame has three or five
+#' columns, as the data frame produced by [flows_df()]:
+#'    - `origin_idx`: identifies the origin location by its index from 1 to the
+#' number of origin locations
+#'    - `destination_idx`: identifies the destination location by its index
+#' from 1 to the number of destination locations
 #'    - `flow`: the flow between the corresponding locations
-#' It is recommended to use [flows_df()] for more control over the extraction
-#' outside of simple graphical representations.
+#'    - `origin_name` and `destination_name`: the names of the origin and of
+#' the destination locations if `with_names` is `TRUE` (their indexes when
+#' the locations have no names)
+#'
+#'    [flows_df()] gives more control over the extraction outside of simple
+#'    graphical representations.
 #' -  `"destination"`: the data frame has only two or three columns:
 #'    - `destination`: identifies the destination location by its index from 1
 #' to the number of destination locations
@@ -206,13 +248,21 @@ fortify_sim_internal <- function(model,
 #' `with_positions = TRUE` is an error. Depending on `flows` we have the
 #' following representations:
 #'
-#' -  `"full"`: this is the default case for which the full flow matrix is extracted.
-#' Positions for both origin and destination locations are needed. The data
-#' frame contains five columns:
-#'    - the first two columns are used for the coordinates of the origin
-#'    locations (see below for the names of the columns)
-#'    - `xend` and `yend` are used for the coordinates of the destination locations
-#'    - `flow` is used for the flows
+#' -  `"full"`: this is the default case for which the full flow matrix is
+#' extracted. Positions for both origin and destination locations are needed.
+#' The data frame contains the coordinates of the locations followed by the
+#' columns of the case without positions, in seven or nine columns:
+#'    - the first two columns are the coordinates of the origin locations.
+#'    Their names are the names of the columns of the positions
+#'    (`colnames(origin_positions(model))`) or `"x"` and `"y"`, when such
+#'    names are not specified
+#'    - `xend` and `yend` are the coordinates of the destination locations
+#'    - `origin_idx`, `destination_idx`, `flow` and, if `with_names` is `TRUE`,
+#'    `origin_name` and `destination_name`, as without positions
+#'
+#'    The flows of the locations to themselves are kept (as zero length
+#'    segments) in non bipartite models, while [autoplot.sim()] does not draw
+#'    them.
 #' -  `"nodal"`: the data frame has the same structure as for `"full"`, but
 #' contains only the nodal flows (see above). As the other flows are zero,
 #' they are excluded by the `cut_off`.
@@ -236,7 +286,9 @@ fortify_sim_internal <- function(model,
 #' @param flows `"full"` (default), `"destination"`, `"attractiveness"` or
 #'   `"nodal"`, see details.
 #' @param with_names specifies whether the extracted data frame includes
-#'   location names (`FALSE` by default)
+#'   location names (`FALSE` by default): the names of the destination
+#'   locations for `"destination"` and `"attractiveness"`, the names of the
+#'   origin and of the destination locations for `"full"` and `"nodal"`
 #' @param with_positions specifies whether the extracted data frame is based on
 #'   location positions (`FALSE` by default)
 #' @param cut_off cut-off limit for inclusion of a flow row in the final data
@@ -270,6 +322,10 @@ fortify_sim_internal <- function(model,
 #'   with_names = TRUE
 #' )
 #' ggplot2::fortify(flows, with_positions = TRUE, cut_off = 0.1)
+#' ggplot2::fortify(flows,
+#'   with_positions = TRUE, with_names = TRUE,
+#'   cut_off = 0.1
+#' )
 fortify.sim <- function(model, data,
                         flows = c(
                           "full", "destination", "attractiveness",

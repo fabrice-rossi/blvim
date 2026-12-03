@@ -9,12 +9,20 @@ test_that("fortify.sim remove values before the cut off", {
   ### everything
   m_flows <- ggplot2::fortify(model, with_positions = TRUE, cut_off = 0)
   expect_s3_class(m_flows, "data.frame")
-  ### dimension 20*15 rows (all the flows) and 5 columns
-  expect_equal(dim(m_flows), c(nrow(config$pp) * nrow(config$pd), 5))
+  ### dimension 20*15 rows (all the flows) and 7 columns
+  expect_equal(dim(m_flows), c(nrow(config$pp) * nrow(config$pd), 7))
   ### column names
-  expect_named(m_flows, c("from_X", "xend", "from_Y", "yend", "flow"))
+  expect_named(m_flows, c(
+    "from_X", "from_Y", "xend", "yend",
+    "origin_idx", "destination_idx", "flow"
+  ))
   ### values (we rely on flows_df which is tested in test-sim)
-  expect_equal(m_flows$flow, flows_df(model)$flow)
+  idx <- c("origin_idx", "destination_idx", "flow")
+  expect_equal(m_flows[idx], flows_df(model)[idx], ignore_attr = TRUE)
+  expect_equal(m_flows$from_X, config$pp[m_flows$origin_idx, 1])
+  expect_equal(m_flows$from_Y, config$pp[m_flows$origin_idx, 2])
+  expect_equal(m_flows$xend, config$pd[m_flows$destination_idx, 1])
+  expect_equal(m_flows$yend, config$pd[m_flows$destination_idx, 2])
   ### filtering
   for (co in 10^(-5:0)) {
     sub_m_flows <- ggplot2::fortify(model, with_positions = TRUE, cut_off = co)
@@ -51,6 +59,44 @@ test_that("fortify.sim remove values before the cut off", {
 })
 
 
+test_that("fortify.sim identifies the individual flows", {
+  config <- create_locations(6, 5, seed = 5)
+  model <- blvim(config$costs, config$X, 1.2, 5, config$Z)
+  idx <- c("origin_idx", "destination_idx", "flow")
+  ## without positions
+  m_flows <- ggplot2::fortify(model)
+  expect_named(m_flows, idx)
+  expect_type(m_flows$origin_idx, "integer")
+  expect_type(m_flows$destination_idx, "integer")
+  expect_equal(m_flows, flows_df(model)[idx], ignore_attr = TRUE)
+  ## names: indexes without names
+  m_names <- ggplot2::fortify(model, with_names = TRUE)
+  expect_named(m_names, c(idx, "origin_name", "destination_name"))
+  expect_equal(m_names$origin_name, m_names$origin_idx)
+  expect_equal(m_names$destination_name, m_names$destination_idx)
+  origin_names(model) <- LETTERS[1:6]
+  destination_names(model) <- letters[1:5]
+  m_names <- ggplot2::fortify(model, with_names = TRUE)
+  expect_equal(m_names[idx], m_flows)
+  expect_equal(m_names$origin_name, LETTERS[m_names$origin_idx])
+  expect_equal(m_names$destination_name, letters[m_names$destination_idx])
+  ## with positions (default coordinate names)
+  origin_positions(model) <- unname(config$pp)
+  destination_positions(model) <- unname(config$pd)
+  m_pos <- ggplot2::fortify(model,
+    with_positions = TRUE, with_names = TRUE,
+    cut_off = 0.1
+  )
+  expect_named(m_pos, c(
+    "x", "y", "xend", "yend", idx,
+    "origin_name", "destination_name"
+  ))
+  expect_true(all(m_pos$flow >= 0.1))
+  expect_equal(m_pos[-(1:4)], m_names[m_names$flow >= 0.1, ])
+  expect_equal(m_pos$x, config$pp[m_pos$origin_idx, 1])
+  expect_equal(m_pos$yend, config$pd[m_pos$destination_idx, 2])
+})
+
 test_that("fortify.sim warns about unused parameters", {
   config <- create_locations(20, 15, seed = 412)
   model <- blvim(config$costs, config$X, 1.2, 5, config$Z)
@@ -72,7 +118,7 @@ test_that("fortify.sim extracts the nodal flows", {
   m_nodal <- ggplot2::fortify(model, flows = "nodal")
   m_full <- ggplot2::fortify(model)
   expect_named(m_nodal, names(m_full))
-  od <- c("origin", "destination")
+  od <- c("origin_idx", "destination_idx")
   expect_equal(m_nodal[od], m_full[od])
   nodal_mat <- matrix(0, 20, 20)
   nodal_mat[cbind(links$from, links$to)] <- links$flow

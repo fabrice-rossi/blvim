@@ -86,7 +86,8 @@ sim_autoplot_flow_pos <- function(sim, sim_data, flows,
                                   facet_var = NULL,
                                   flow_transform = "identity",
                                   flow_linewidth = NULL) {
-  sim_data_names <- names(sim_data)[c(1, 3)]
+  ## coordinates of the origins (see individual_flows_df())
+  sim_data_names <- names(sim_data)[1:2]
   if (!sim_is_bipartite(sim)) {
     ## we remove zero length segments
     sim_data <- sim_data[sim_data[[sim_data_names[1]]] != sim_data$xend |
@@ -368,6 +369,14 @@ sim_autoplot <- function(sim, sim_data,
       }
       destination_bar_plot(sim_data, var_name, with_names, x_labels)
     } else {
+      full_f <- flows(sim)
+      ## discrete axes, in the order of the locations
+      sim_data$origin <- factor(sim_data$origin_idx,
+        levels = seq_len(nrow(full_f))
+      )
+      sim_data$destination <- factor(sim_data$destination_idx,
+        levels = seq_len(ncol(full_f))
+      )
       pre <- ggplot2::ggplot(sim_data, ggplot2::aes(
         y = .data[["origin"]],
         x = .data[["destination"]],
@@ -375,7 +384,6 @@ sim_autoplot <- function(sim, sim_data,
       )) +
         ggplot2::geom_raster() +
         flow_fill_scale(flow_transform)
-      full_f <- flows(sim)
       if (with_names) {
         x_labels <- destination_names(sim)
         if (is.null(x_labels)) {

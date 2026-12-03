@@ -259,8 +259,10 @@ geom_flow <- function(mapping = NULL, data = NULL, stat = "identity",
 }
 # nolint end
 
-## layer data of the flow segments: two rows per segment of sim_data (start
-## then end), linked by a ".segment" column, keeping the "flow" column and the
+## layer data of the flow segments: two rows per segment of sim_data (start,
+## given by the first two columns, then end, given by xend and yend, see
+## individual_flows_df()), linked by a ".segment" column, keeping the "flow"
+## column and the
 ## facet_var column (if any). When disks is not NULL, the size_name column
 ## gives the value of the largest disk drawn at each end (NA without disk):
 ## disks is a data frame whose first two columns are the positions of the
@@ -268,11 +270,11 @@ geom_flow <- function(mapping = NULL, data = NULL, stat = "identity",
 ## when facet_var is not NULL)
 flow_segment_data <- function(sim_data, disks = NULL, size_name = NULL,
                               facet_var = NULL) {
-  coord_names <- names(sim_data)[c(1, 3)]
+  coord_names <- names(sim_data)[1:2]
   n <- nrow(sim_data)
   long <- data.frame(
     c(sim_data[[1]], sim_data[["xend"]]),
-    c(sim_data[[3]], sim_data[["yend"]])
+    c(sim_data[[2]], sim_data[["yend"]])
   )
   names(long) <- coord_names
   long$flow <- rep(sim_data$flow, 2)

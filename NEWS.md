@@ -31,6 +31,15 @@
   stop immediately with the status `"stuck on a face"`.
   The `conv_check` argument of `blvim()` and `grid_blvim()` is
   deprecated and ignored.
+* the data frames of the individual flows produced by `fortify()` for a model
+  (`flows = "full"` or `"nodal"`) identify the locations as `flows_df()`,
+  `fortify()` and `quantile()` for collections of models do: the `origin` and
+  `destination` factors are replaced by the integer columns `origin_idx` and
+  `destination_idx`, which are also included with `with_positions = TRUE`,
+  after the coordinates, now in the order `x`, `y`, `xend`, `yend`. With
+  `with_names = TRUE`, the names of the locations are included in the
+  `origin_name` and `destination_name` columns (`with_names` was ignored for
+  the individual flows).
 
 ## New features
 

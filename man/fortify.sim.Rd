@@ -23,7 +23,9 @@
 \code{"nodal"}, see details.}
 
 \item{with_names}{specifies whether the extracted data frame includes
-location names (\code{FALSE} by default)}
+location names (\code{FALSE} by default): the names of the destination
+locations for \code{"destination"} and \code{"attractiveness"}, the names of the
+origin and of the destination locations for \code{"full"} and \code{"nodal"}}
 
 \item{with_positions}{specifies whether the extracted data frame is based on
 location positions (\code{FALSE} by default)}
@@ -53,17 +55,24 @@ destination.
 If \code{with_positions} is \code{FALSE} (default value), data frames are simple.
 Depending on \code{flows}, the function extracts different data frames:
 \itemize{
-\item \code{"full"}: this is the default case for which the full flow matrix is extracted.
-The data frame has three variables:
+\item \code{"full"}: this is the default case for which the full flow matrix is
+extracted, with one row per pair of locations (including the flows of the
+locations to themselves in non bipartite models), in the order of the
+flow matrix (origins varying first). The data frame has three or five
+columns, as the data frame produced by \code{\link[=flows_df]{flows_df()}}:
 \itemize{
-\item \code{origin}: identifies the origin location by its index from 1 to the number
-of origin locations
-\item \code{destination}: identifies the destination location by its index from 1
-to the number of destination locations
+\item \code{origin_idx}: identifies the origin location by its index from 1 to the
+number of origin locations
+\item \code{destination_idx}: identifies the destination location by its index
+from 1 to the number of destination locations
 \item \code{flow}: the flow between the corresponding locations
-It is recommended to use \code{\link[=flows_df]{flows_df()}} for more control over the extraction
-outside of simple graphical representations.
+\item \code{origin_name} and \code{destination_name}: the names of the origin and of
+the destination locations if \code{with_names} is \code{TRUE} (their indexes when
+the locations have no names)
 }
+
+\code{\link[=flows_df]{flows_df()}} gives more control over the extraction outside of simple
+graphical representations.
 \item \code{"destination"}: the data frame has only two or three columns:
 \itemize{
 \item \code{destination}: identifies the destination location by its index from 1
@@ -87,15 +96,23 @@ extractions. Note that if no positions are known for the locations, using
 \code{with_positions = TRUE} is an error. Depending on \code{flows} we have the
 following representations:
 \itemize{
-\item \code{"full"}: this is the default case for which the full flow matrix is extracted.
-Positions for both origin and destination locations are needed. The data
-frame contains five columns:
+\item \code{"full"}: this is the default case for which the full flow matrix is
+extracted. Positions for both origin and destination locations are needed.
+The data frame contains the coordinates of the locations followed by the
+columns of the case without positions, in seven or nine columns:
 \itemize{
-\item the first two columns are used for the coordinates of the origin
-locations (see below for the names of the columns)
-\item \code{xend} and \code{yend} are used for the coordinates of the destination locations
-\item \code{flow} is used for the flows
+\item the first two columns are the coordinates of the origin locations.
+Their names are the names of the columns of the positions
+(\code{colnames(origin_positions(model))}) or \code{"x"} and \code{"y"}, when such
+names are not specified
+\item \code{xend} and \code{yend} are the coordinates of the destination locations
+\item \code{origin_idx}, \code{destination_idx}, \code{flow} and, if \code{with_names} is \code{TRUE},
+\code{origin_name} and \code{destination_name}, as without positions
 }
+
+The flows of the locations to themselves are kept (as zero length
+segments) in non bipartite models, while \code{\link[=autoplot.sim]{autoplot.sim()}} does not draw
+them.
 \item \code{"nodal"}: the data frame has the same structure as for \code{"full"}, but
 contains only the nodal flows (see above). As the other flows are zero,
 they are excluded by the \code{cut_off}.
@@ -139,6 +156,10 @@ ggplot2::fortify(flows,
   with_names = TRUE
 )
 ggplot2::fortify(flows, with_positions = TRUE, cut_off = 0.1)
+ggplot2::fortify(flows,
+  with_positions = TRUE, with_names = TRUE,
+  cut_off = 0.1
+)
 \dontshow{\}) # examplesIf}
 }
 \seealso{
