@@ -235,6 +235,9 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   the Rényi diversity when the order tends to 0.
 * `grid_diversity()` ignored its `activity` argument and always used the
   destination flows.
+* `grid_autoplot()` failed for the position-based representations of the
+  flows with `with_names = TRUE` when no disks were shown. It now shows the
+  names of the destinations, as `autoplot()`.
 * `grid_var_autoplot()` did not normalise the flows by origin by default, as
   documented (`normalisation = "origin"`), but only when `normalisation` was
   given: with unequal productions, the squares of its flow matrices could

@@ -1,11 +1,16 @@
 ## build a data frame version of aggregated flows specifically designed
 ## for mixed representation (individual flows + aggregated ones)
-## it is assumed that validation of the parameters has already been done
+## it is assumed that validation of the parameters has already been done.
+## When no aggregated flow is requested, the destination flows are used: they
+## position the names of the destinations (with_names = TRUE without disks)
 fortify_sim_agg <- function(sim,
                             show_destination,
                             show_attractiveness,
                             show_production,
                             cut_off) {
+  if (!show_destination && !show_attractiveness && !show_production) {
+    show_destination <- TRUE
+  }
   if (show_destination || show_attractiveness) {
     flows <- ifelse(show_destination, "destination", "attractiveness")
     dest <- fortify_sim_internal(sim,

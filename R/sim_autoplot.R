@@ -734,20 +734,12 @@ autoplot.sim <- function(object,
   show_points <- show_destination || show_attractiveness || show_production
   if (with_positions && flows %in% c("full", "nodal") &&
     (show_points || with_names)) {
-    if (!show_points) {
-      ## show destination names by default
-      sim_data_point <- fortify_sim_agg(
-        object, TRUE,
-        FALSE, FALSE,
-        cut_off
-      )
-    } else {
-      sim_data_point <- fortify_sim_agg(
-        object, show_destination,
-        show_attractiveness, show_production,
-        cut_off
-      )
-    }
+    ## without disks, the names of the destinations are shown
+    sim_data_point <- fortify_sim_agg(
+      object, show_destination,
+      show_attractiveness, show_production,
+      cut_off
+    )
   } else {
     sim_data_point <- NULL
   }

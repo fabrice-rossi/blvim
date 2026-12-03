@@ -316,6 +316,30 @@ test_that("grid_autoplot works as expected in borderline cases", {
 })
 
 
+test_that("grid_autoplot shows the names of the destinations without disks", {
+  config <- create_locations(25, 25, seed = 2828, symmetric = TRUE)
+  models <- grid_blvim(config$costs,
+    config$X,
+    c(1.25, 1.5),
+    1 / c(0.1, 0.3),
+    config$Z,
+    bipartite = FALSE,
+    iter_max = 5000,
+    precision = .Machine$double.eps^0.5,
+  )
+  destination_positions(models) <- config$pd
+  destination_names(models) <- letters[1:25]
+  models_df <- sim_df(models)
+  local_mocked_bindings(has_ggrepel = function() FALSE)
+  vdiffr::expect_doppelganger(
+    "Flow graphs with names",
+    \() print(grid_autoplot(models_df,
+      with_positions = TRUE, with_names = TRUE,
+      flow_linewidth = c(0, 2)
+    ))
+  )
+})
+
 test_that("grid_autoplot reports the problems of max_sims", {
   config <- create_locations(10, 10, seed = 12, symmetric = TRUE)
   models <- grid_blvim(config$costs,
