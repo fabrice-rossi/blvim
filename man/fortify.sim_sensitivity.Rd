@@ -11,6 +11,7 @@
   with_names = FALSE,
   with_positions = FALSE,
   cut_off = 0.01,
+  with_variables = FALSE,
   ...
 )
 }
@@ -32,6 +33,9 @@ destination positions (\code{FALSE} by default)}
 \item{cut_off}{relative cut-off limit for inclusion of a destination in the
 position-based data frame (default: 0.01), see details}
 
+\item{with_variables}{specifies whether the extracted data frame includes
+the variables of the destinations (\code{FALSE} by default)}
+
 \item{...}{additional parameters, not used currently}
 }
 \value{
@@ -51,7 +55,9 @@ identifying the parameter (\code{"alpha"} or \code{"beta"}). The other columns a
 the ones of \code{\link[=fortify.sim]{fortify.sim()}} with \code{flows = "attractiveness"}: \code{destination}
 (the index of the destination) and optionally \code{name} when \code{with_positions}
 is \code{FALSE}, the coordinates of the destinations and optionally \code{name} when
-\code{with_positions} is \code{TRUE}.
+\code{with_positions} is \code{TRUE}. When \code{with_variables} is \code{TRUE}, the variables
+of the destinations (see \code{\link[=destination_variables]{destination_variables()}}) are added as the last
+columns, prefixed by \code{destination_}, as in \code{\link[=fortify.sim]{fortify.sim()}}.
 
 As the derivatives with respect to the two parameters can have very
 different orders of magnitude, \code{cut_off} is relative: when \code{with_positions}

@@ -31,7 +31,9 @@ origin locations, its columns for the destination locations), and columns
 with unique non empty names. They can contain any kind of data about the
 locations (e.g. their population or their region). The models do not use
 them, but they are kept in collections of models (\code{\link[=sim_list]{sim_list()}},
-\code{\link[=grid_blvim]{grid_blvim()}}).
+\code{\link[=grid_blvim]{grid_blvim()}}) and they can be included in the data frames used to build
+graphical representations (see the \code{with_variables} parameter of
+\code{\link[=fortify.sim]{fortify.sim()}}).
 }
 
 \examples{

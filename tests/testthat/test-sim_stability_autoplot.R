@@ -337,3 +337,61 @@ test_that("the equilibrium maps set the size and transparency of the disks", {
   )
   expect_warning(ggplot2::autoplot(sensitivity, disk_size = 3), "only used")
 })
+
+test_that("the fortify methods of the equilibria include the variables", {
+  model <- stability_plot_model()
+  dv <- data.frame(group = rep(c("a", "b", "c", "d", "e"), 5), size = 1:25)
+  ## no variables by default
+  stability <- sim_stability(model)
+  expect_null(stability$variables)
+  expect_error(
+    ggplot2::fortify(stability, type = "eigenvector", with_variables = TRUE),
+    "Missing destination location variables"
+  )
+  destination_variables(model) <- dv
+  stability <- sim_stability(model)
+  expect_equal(stability$variables, dv)
+  vector <- ggplot2::fortify(stability, type = "eigenvector", with_names = TRUE)
+  vector_vars <- ggplot2::fortify(stability,
+    type = "eigenvector", with_names = TRUE, with_variables = TRUE
+  )
+  expect_named(
+    vector_vars,
+    c(names(vector), "destination_group", "destination_size")
+  )
+  expect_equal(vector_vars[names(vector)], vector)
+  expect_equal(vector_vars$destination_size, dv$size)
+  vector_pos <- ggplot2::fortify(stability,
+    type = "eigenvector", with_positions = TRUE, with_variables = TRUE
+  )
+  kept <- abs(stability$eigenvectors[, 1]) >= 0.01
+  expect_equal(vector_pos$destination_size, dv$size[kept])
+  expect_warning(
+    ggplot2::fortify(stability, with_variables = TRUE),
+    "not used"
+  )
+  expect_error(
+    ggplot2::fortify(stability, type = "eigenvector", with_variables = 1),
+    "TRUE"
+  )
+  ## sensitivity
+  sensitivity <- sim_sensitivity(model)
+  expect_equal(attr(sensitivity, "variables"), dv)
+  expect_no_match(capture.output(print(sensitivity)), "attr|group")
+  derivatives <- ggplot2::fortify(sensitivity, with_variables = TRUE)
+  expect_named(derivatives, c(
+    "destination", "derivative", "destination_group",
+    "destination_size", "parameter"
+  ))
+  expect_equal(derivatives$destination_size, rep(dv$size, 2))
+  derivatives_pos <- ggplot2::fortify(sensitivity,
+    parameter = "beta", with_positions = TRUE, with_variables = TRUE
+  )
+  beta <- sensitivity[, "beta"]
+  kept <- abs(beta) >= 0.01 * max(abs(beta))
+  expect_equal(derivatives_pos$destination_size, dv$size[kept])
+  expect_error(
+    ggplot2::fortify(sensitivity, with_variables = NA),
+    "TRUE"
+  )
+})

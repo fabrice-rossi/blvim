@@ -11,6 +11,7 @@
   with_names = FALSE,
   with_positions = FALSE,
   cut_off = 100 * .Machine$double.eps^0.5,
+  with_variables = FALSE,
   ...
 )
 }
@@ -32,6 +33,9 @@ location positions (\code{FALSE} by default)}
 
 \item{cut_off}{cut-off limit for inclusion of a flow row in the final data
 frame.}
+
+\item{with_variables}{specifies whether the extracted data frame includes
+the variables of the locations (\code{FALSE} by default), see details}
 
 \item{...}{additional parameters, not used currently}
 }
@@ -131,6 +135,18 @@ and contains the names of the destination locations.
 In the position-based data frames, rows are excluded from the returned data
 frames when the flows they represent are small, i.e. when they are smaller
 than the \code{cut_off} value.
+
+When \code{with_variables} is \code{TRUE}, the variables of the locations (see
+\code{\link[=location_variables]{location_variables()}}) are added as the last columns of the data frame,
+named after the variables prefixed by \code{origin_} or \code{destination_}: for
+\code{"full"} and \code{"nodal"}, the variables of the origin and of the destination
+of each flow (e.g. \code{origin_region} and \code{destination_region} for a \code{region}
+variable), for \code{"destination"} and \code{"attractiveness"}, the variables of the
+destination (e.g. \code{destination_region}). The function aborts when the
+locations have no variables (for \code{"full"} and \code{"nodal"}, when neither the
+origins nor the destinations have variables), and when the column of a
+variable would replace another column, for instance a \code{name} variable with
+\code{with_names = TRUE} for \code{"full"} (\code{origin_name} and \code{destination_name}).
 }
 \examples{
 \dontshow{if (requireNamespace("ggplot2", quietly = TRUE)) withAutoprint(\{ # examplesIf}
@@ -160,9 +176,16 @@ ggplot2::fortify(flows,
   with_positions = TRUE, with_names = TRUE,
   cut_off = 0.1
 )
+## variables
+destination_variables(flows) <- data.frame(
+  group = rep(c("a", "b"), each = 5),
+  size = 1:10
+)
+ggplot2::fortify(flows, flows = "destination", with_variables = TRUE)
+ggplot2::fortify(flows, with_variables = TRUE)
 \dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=autoplot.sim]{autoplot.sim()}}, \code{\link[=flows_df]{flows_df()}}, \code{\link[=fortify.sim_list]{fortify.sim_list()}},
-\code{\link[=nd_graph]{nd_graph()}}
+\code{\link[=nd_graph]{nd_graph()}}, \code{\link[=location_variables]{location_variables()}}
 }

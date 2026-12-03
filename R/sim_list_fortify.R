@@ -42,6 +42,13 @@
 #' of the graphical representation proposed in [autoplot.sim_list()] when the
 #' production constraints differ significantly from one origin location to another.
 #'
+#' When `with_variables` is `TRUE`, the variables of the locations (see
+#' [location_variables()]) are added as the last columns of the data frame,
+#' as in [fortify.sim()]: the variables of the origin and of the destination of
+#' each flow, prefixed by `origin_` and `destination_`, for `flows="full"`, the
+#' variables of the destination, prefixed by `destination_`, for
+#' `flows="destination"` and `flows="attractiveness"`.
+#'
 #' @param model a collection of spatial interaction models, a `sim_list`
 #' @param data not used
 #' @param flows `"full"` (default), `"destination"` or `"attractiveness"`, see
@@ -53,6 +60,8 @@
 #'   normalised, either to sum to one for each origin location
 #'   (`normalisation="origin"`) or to sum to one globally
 #'   (`normalisation="full"`).
+#' @param with_variables specifies whether the extracted data frame includes
+#'   the variables of the locations (`FALSE` by default), see details.
 #' @param ... additional parameters, not used currently
 #' @exportS3Method ggplot2::fortify
 #' @returns a data frame, see details
@@ -69,14 +78,18 @@
 #' ggplot2::fortify(all_flows, flows = "destination")
 #' destination_names(all_flows) <- letters[1:10]
 #' ggplot2::fortify(all_flows, flows = "attractiveness", with_names = TRUE)
+#' destination_variables(all_flows) <- data.frame(group = rep(1:2, each = 5))
+#' ggplot2::fortify(all_flows, flows = "destination", with_variables = TRUE)
 fortify.sim_list <- function(model, data,
                              flows = c("full", "destination", "attractiveness"),
                              with_names = FALSE,
                              normalisation = c("none", "origin", "full"),
+                             with_variables = FALSE,
                              ...) {
   flows <- rlang::arg_match(flows)
   with_normalisation <- !missing(normalisation)
   normalisation <- rlang::arg_match(normalisation)
+  check_with_variables(with_variables)
   sim_list_autoplot_warning(
     flows,
     with_names, FALSE, FALSE, NA_real_, FALSE, NA, FALSE, NA,
@@ -107,8 +120,14 @@ fortify.sim_list <- function(model, data,
       sim_data$flow[(pos + 1):(pos + nrow(indexes))] <- as.vector(the_flow)
       pos <- pos + nrow(indexes)
     }
+    if (with_variables) {
+      sim_data <- add_flow_variables(sim_data, location_variables(model))
+    }
     sim_data
   } else {
+    variables <- requested_variables(
+      destination_variables(model), with_variables
+    )
     if (flows == "destination") {
       sim_data <- grid_destination_flow(model)
     } else {
@@ -133,6 +152,8 @@ fortify.sim_list <- function(model, data,
       }
       sim_data_long$name <- sim_names[sim_data_long$destination]
     }
-    sim_data_long
+    add_location_variables(
+      sim_data_long, variables, sim_data_long$destination, "destination"
+    )
   }
 }

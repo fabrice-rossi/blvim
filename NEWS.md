@@ -147,7 +147,10 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   functions `origin_variables()`, `destination_variables()` and
   `location_variables()` (and their replacement versions). Like the names and
   the positions, they are shared by the models of a `sim_list` (e.g. built by
-  `grid_blvim()`).
+  `grid_blvim()`). The `fortify()` methods (for a model, a `sim_list`, a
+  stability analysis and a sensitivity) include them as columns prefixed by
+  `origin_` and `destination_` with the new `with_variables = TRUE`
+  parameter, for instance to add custom layers to the plots.
 
 ### Graphical representations
 

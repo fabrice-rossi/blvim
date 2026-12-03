@@ -10,6 +10,7 @@
   flows = c("full", "destination", "attractiveness"),
   with_names = FALSE,
   normalisation = c("none", "origin", "full"),
+  with_variables = FALSE,
   ...
 )
 }
@@ -29,6 +30,9 @@ normalisation (\code{normalisation="none"}, the default value) or they can be
 normalised, either to sum to one for each origin location
 (\code{normalisation="origin"}) or to sum to one globally
 (\code{normalisation="full"}).}
+
+\item{with_variables}{specifies whether the extracted data frame includes
+the variables of the locations (\code{FALSE} by default), see details.}
 
 \item{...}{additional parameters, not used currently}
 }
@@ -83,6 +87,13 @@ not present if \code{with_names=FALSE})
 The normalisation applied when \code{flows="full"} can improve the readability
 of the graphical representation proposed in \code{\link[=autoplot.sim_list]{autoplot.sim_list()}} when the
 production constraints differ significantly from one origin location to another.
+
+When \code{with_variables} is \code{TRUE}, the variables of the locations (see
+\code{\link[=location_variables]{location_variables()}}) are added as the last columns of the data frame,
+as in \code{\link[=fortify.sim]{fortify.sim()}}: the variables of the origin and of the destination of
+each flow, prefixed by \code{origin_} and \code{destination_}, for \code{flows="full"}, the
+variables of the destination, prefixed by \code{destination_}, for
+\code{flows="destination"} and \code{flows="attractiveness"}.
 }
 \examples{
 \dontshow{if (requireNamespace("ggplot2", quietly = TRUE)) withAutoprint(\{ # examplesIf}
@@ -97,6 +108,8 @@ ggplot2::fortify(all_flows) ## somewhat similar to row-binding flows_df() result
 ggplot2::fortify(all_flows, flows = "destination")
 destination_names(all_flows) <- letters[1:10]
 ggplot2::fortify(all_flows, flows = "attractiveness", with_names = TRUE)
+destination_variables(all_flows) <- data.frame(group = rep(1:2, each = 5))
+ggplot2::fortify(all_flows, flows = "destination", with_variables = TRUE)
 \dontshow{\}) # examplesIf}
 }
 \seealso{

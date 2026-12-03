@@ -103,6 +103,25 @@ check_configuration <- function(costs, X, alpha, beta, Z, kappa, bipartite,
   }
 }
 
+#' Validate the with_variables parameter of the fortify methods
+#'
+#' @param with_variables the value to validate, which must be `TRUE` or
+#'   `FALSE`
+#' @param call caller environment for proper error reporting
+#' @returns `NULL`, invisibly, when `with_variables` is valid
+#' @noRd
+check_with_variables <- function(with_variables, call = rlang::caller_env()) {
+  if (!rlang::is_bool(with_variables)) {
+    cli::cli_abort(
+      c("{.arg with_variables} must be {.code TRUE} or {.code FALSE}",
+        "x" = "{.arg with_variables} is {.obj_type_friendly {with_variables}}"
+      ),
+      call = call
+    )
+  }
+  invisible(NULL)
+}
+
 #' Validate quantile specification
 #'
 #' The function verifies that qmin and qmax are numerical values such that

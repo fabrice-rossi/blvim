@@ -136,3 +136,113 @@ test_that("fortify.sim rejects nodal flows for bipartite models", {
   model <- blvim(config$costs, config$X, 1.2, 5, config$Z)
   expect_error(ggplot2::fortify(model, flows = "nodal"), "non bipartite")
 })
+
+test_that("fortify.sim includes the location variables", {
+  config <- create_locations(6, 5, seed = 5)
+  ov <- data.frame(group = c("a", "b", "a", "b", "a", "b"), size = 1:6)
+  dv <- data.frame(kind = factor(c("x", "y", "x", "y", "z")))
+  model <- blvim(config$costs, config$X, 1.2, 5, config$Z,
+    origin_data = list(positions = config$pp),
+    destination_data = list(positions = config$pd, variables = dv)
+  )
+  idx <- c("origin_idx", "destination_idx", "flow")
+  ## individual flows: destination variables only
+  m_flows <- ggplot2::fortify(model)
+  m_vars <- ggplot2::fortify(model, with_variables = TRUE)
+  expect_named(m_vars, c(idx, "destination_kind"))
+  expect_equal(m_vars[idx], m_flows)
+  expect_equal(m_vars$destination_kind, dv$kind[m_vars$destination_idx])
+  ## and origin variables
+  origin_variables(model) <- ov
+  m_vars <- ggplot2::fortify(model, with_variables = TRUE, with_names = TRUE)
+  expect_named(m_vars, c(
+    idx, "origin_name", "destination_name",
+    "origin_group", "origin_size", "destination_kind"
+  ))
+  expect_equal(m_vars$origin_group, ov$group[m_vars$origin_idx])
+  expect_equal(m_vars$origin_size, ov$size[m_vars$origin_idx])
+  ## with positions, the variables follow the removal of the small flows
+  m_pos <- ggplot2::fortify(model,
+    with_positions = TRUE, with_variables = TRUE,
+    cut_off = 0.1
+  )
+  expect_named(m_pos, c(
+    "x", "y", "xend", "yend", idx,
+    "origin_group", "origin_size", "destination_kind"
+  ))
+  expect_true(all(m_pos$flow >= 0.1))
+  expect_equal(m_pos$origin_size, ov$size[m_pos$origin_idx])
+  expect_equal(m_pos$destination_kind, dv$kind[m_pos$destination_idx])
+  ## destination values
+  for (flows in c("destination", "attractiveness")) {
+    d_plain <- ggplot2::fortify(model, flows = flows, with_names = TRUE)
+    d_vars <- ggplot2::fortify(model,
+      flows = flows, with_names = TRUE,
+      with_variables = TRUE
+    )
+    expect_equal(d_vars[names(d_plain)], d_plain)
+    expect_named(d_vars, c(names(d_plain), "destination_kind"))
+    expect_equal(d_vars$destination_kind, dv$kind)
+    d_plain <- ggplot2::fortify(model,
+      flows = flows, with_positions = TRUE,
+      cut_off = 1
+    )
+    d_vars <- ggplot2::fortify(model,
+      flows = flows, with_positions = TRUE,
+      cut_off = 1, with_variables = TRUE
+    )
+    expect_equal(d_vars[names(d_plain)], d_plain)
+    expect_equal(
+      d_vars$destination_kind,
+      dv$kind[as.integer(rownames(d_vars))]
+    )
+  }
+})
+
+test_that("fortify.sim includes the variables of the nodal flows", {
+  config <- create_locations(10, 10, seed = 3, symmetric = TRUE)
+  lv <- data.frame(group = rep(c("a", "b"), 5))
+  model <- blvim(config$costs, config$X, 1.5, 3, config$Z,
+    bipartite = FALSE,
+    origin_data = list(variables = lv)
+  )
+  nodal <- ggplot2::fortify(model, flows = "nodal", with_variables = TRUE)
+  expect_named(nodal, c(
+    "origin_idx", "destination_idx", "flow",
+    "origin_group", "destination_group"
+  ))
+  expect_equal(nodal$origin_group, lv$group[nodal$origin_idx])
+  expect_equal(nodal$destination_group, lv$group[nodal$destination_idx])
+})
+
+test_that("fortify.sim detects errors with the location variables", {
+  config <- create_locations(6, 5, seed = 5)
+  model <- blvim(config$costs, config$X, 1.2, 5, config$Z)
+  expect_error(
+    ggplot2::fortify(model, with_variables = TRUE),
+    "Missing location variables"
+  )
+  expect_error(
+    ggplot2::fortify(model, flows = "destination", with_variables = TRUE),
+    "Missing destination location variables"
+  )
+  origin_variables(model) <- data.frame(size = 1:6)
+  expect_error(
+    ggplot2::fortify(model, flows = "attractiveness", with_variables = TRUE),
+    "Missing destination location variables"
+  )
+  expect_error(ggplot2::fortify(model, with_variables = NA), "TRUE")
+  expect_error(ggplot2::fortify(model, with_variables = c(TRUE, TRUE)), "TRUE")
+  ## a variable cannot replace a column of the data frame
+  origin_variables(model) <- data.frame(name = letters[1:6], idx = 1:6)
+  expect_snapshot(
+    ggplot2::fortify(model, with_names = TRUE, with_variables = TRUE),
+    error = TRUE
+  )
+  destination_variables(model) <- data.frame(idx = 1:5)
+  origin_variables(model) <- NULL
+  expect_error(
+    ggplot2::fortify(model, with_variables = TRUE),
+    "destination_idx"
+  )
+})

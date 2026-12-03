@@ -30,8 +30,10 @@ an object of class \code{sim_sensitivity}: a \eqn{p\times 2} matrix,
 where \eqn{p} is the number of destinations, with columns \code{alpha} and
 \code{beta} containing the derivatives of the attractivenesses with respect to
 the corresponding parameter, or \code{NA} when the equilibrium is not defined.
-The positions of the destinations (see \code{\link[=destination_positions]{destination_positions()}}) are
-kept in the \code{positions} attribute for \code{\link[=autoplot.sim_sensitivity]{autoplot.sim_sensitivity()}}. For a
+The positions and the variables of the destinations (see
+\code{\link[=destination_positions]{destination_positions()}} and \code{\link[=destination_variables]{destination_variables()}}) are kept in the
+\code{positions} and \code{variables} attributes for \code{\link[=autoplot.sim_sensitivity]{autoplot.sim_sensitivity()}}
+and \code{\link[=fortify.sim_sensitivity]{fortify.sim_sensitivity()}}. For a
 \code{sim_list}, a list of such objects, one per model.
 }
 \description{

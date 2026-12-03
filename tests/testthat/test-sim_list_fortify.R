@@ -122,3 +122,54 @@ test_that("fortify.sim_list warns about unused parameters", {
     normalisation = "none"
   ))
 })
+
+test_that("fortify.sim_list includes the location variables", {
+  config <- create_locations(8, 6, seed = 7)
+  ov <- data.frame(group = rep(c("a", "b"), 4))
+  dv <- data.frame(kind = c("x", "y", "z", "x", "y", "z"), size = 6:1)
+  models <- grid_blvim(config$costs, config$X,
+    alphas = c(1.1, 1.3), betas = c(1, 2),
+    config$Z,
+    destination_data = list(variables = dv)
+  )
+  ## individual flows
+  full <- ggplot2::fortify(models, normalisation = "origin")
+  full_vars <- ggplot2::fortify(models,
+    normalisation = "origin",
+    with_variables = TRUE
+  )
+  expect_equal(full_vars[names(full)], full)
+  expect_named(
+    full_vars,
+    c(names(full), "destination_kind", "destination_size")
+  )
+  expect_equal(full_vars$destination_size, dv$size[full_vars$destination_idx])
+  origin_variables(models) <- ov
+  full_vars <- ggplot2::fortify(models, with_variables = TRUE)
+  expect_named(full_vars, c(
+    names(full), "origin_group", "destination_kind",
+    "destination_size"
+  ))
+  expect_equal(full_vars$origin_group, ov$group[full_vars$origin_idx])
+  ## destination values
+  for (flows in c("destination", "attractiveness")) {
+    dest <- ggplot2::fortify(models, flows = flows, with_names = TRUE)
+    dest_vars <- ggplot2::fortify(models,
+      flows = flows, with_names = TRUE,
+      with_variables = TRUE
+    )
+    expect_equal(dest_vars[names(dest)], dest, ignore_attr = "reshapeLong")
+    expect_equal(dest_vars$destination_kind, dv$kind[dest_vars$destination])
+  }
+  ## errors
+  location_variables(models) <- NULL
+  expect_error(
+    ggplot2::fortify(models, with_variables = TRUE),
+    "Missing location variables"
+  )
+  expect_error(
+    ggplot2::fortify(models, flows = "destination", with_variables = TRUE),
+    "Missing destination location variables"
+  )
+  expect_error(ggplot2::fortify(models, with_variables = "yes"), "TRUE")
+})

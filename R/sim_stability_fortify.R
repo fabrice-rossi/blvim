@@ -65,7 +65,8 @@ destinations."
 }
 
 fortify_stability_internal <- function(object, type, which, with_names,
-                                       with_positions, cut_off) {
+                                       with_positions, cut_off,
+                                       with_variables = FALSE) {
   if (type == "spectrum") {
     kinds <- c("eigenvalue", "transverse rate")
     rates <- data.frame(
@@ -82,7 +83,8 @@ fortify_stability_internal <- function(object, type, which, with_names,
     values <- object$eigenvectors[, which]
     destination_values_df(values, "component", with_names, with_positions,
       positions = object$positions, cut_off = cut_off,
-      cut_values = abs(values)
+      cut_values = abs(values),
+      variables = requested_variables(object$variables, with_variables)
     )
   }
 }
@@ -110,7 +112,9 @@ fortify_stability_internal <- function(object, type, which, with_names,
 #' format as for [fortify.sim()] with `flows = "attractiveness"`: the
 #' components are in the `component` column. When
 #' `with_positions` is `TRUE`, the destinations whose component is smaller than
-#' `cut_off` in absolute value are excluded.
+#' `cut_off` in absolute value are excluded. When `with_variables` is `TRUE`,
+#' the variables of the destinations (see [destination_variables()]) are added
+#' as the last columns, prefixed by `destination_`, as in [fortify.sim()].
 #'
 #' @param model the stability analysis of an equilibrium, an object of class
 #'   `sim_stability` produced by [sim_stability()]
@@ -125,6 +129,9 @@ fortify_stability_internal <- function(object, type, which, with_names,
 #' @param cut_off cut-off limit for inclusion of a destination in the
 #'   position-based data frame (default: 0.01). As the eigenvectors have a unit
 #'   Euclidean norm, the default value removes the negligible components.
+#' @param with_variables specifies whether the extracted data frame includes
+#'   the variables of the destinations when `type = "eigenvector"` (`FALSE` by
+#'   default)
 #' @param ... additional parameters, not used currently
 #'
 #' @exportS3Method ggplot2::fortify
@@ -149,6 +156,7 @@ fortify.sim_stability <- function(model, data,
                                   with_names = FALSE,
                                   with_positions = FALSE,
                                   cut_off = 0.01,
+                                  with_variables = FALSE,
                                   ...) {
   with_cut_off <- !missing(cut_off)
   check_autoplot_params(
@@ -156,10 +164,15 @@ fortify.sim_stability <- function(model, data,
     cut_off, FALSE, FALSE
   )
   type <- rlang::arg_match(type)
+  check_with_variables(with_variables)
   check_stability_plot_params(
     model, type, which, with_names, with_positions,
     cut_off
   )
+  if (type == "spectrum" && with_variables) {
+    cli::cli_warn("{.arg with_variables} is not used when {.arg type} is
+{.str spectrum}")
+  }
   if (type == "eigenvector") {
     sim_autoplot_warning(
       with_names, with_positions,
@@ -170,7 +183,7 @@ fortify.sim_stability <- function(model, data,
   }
   fortify_stability_internal(
     model, type, which, with_names, with_positions,
-    cut_off
+    cut_off, with_variables
   )
 }
 
@@ -207,8 +220,10 @@ match_sensitivity_parameter <- function(parameter,
 }
 
 fortify_sensitivity_internal <- function(object, parameters, with_names,
-                                         with_positions, cut_off) {
+                                         with_positions, cut_off,
+                                         with_variables = FALSE) {
   derivatives <- unclass_sensitivity(object)
+  variables <- requested_variables(attr(object, "variables"), with_variables)
   parts <- lapply(parameters, function(parameter) {
     values <- derivatives[, parameter]
     max_value <- max(abs(values))
@@ -216,7 +231,7 @@ fortify_sensitivity_internal <- function(object, parameters, with_names,
     part <- destination_values_df(values, "derivative",
       with_names, with_positions,
       positions = attr(object, "positions"), cut_off = cut_off,
-      cut_values = relative
+      cut_values = relative, variables = variables
     )
     part$parameter <- factor(rep(parameter, nrow(part)), levels = parameters)
     part
@@ -240,7 +255,9 @@ fortify_sensitivity_internal <- function(object, parameters, with_names,
 #' the ones of [fortify.sim()] with `flows = "attractiveness"`: `destination`
 #' (the index of the destination) and optionally `name` when `with_positions`
 #' is `FALSE`, the coordinates of the destinations and optionally `name` when
-#' `with_positions` is `TRUE`.
+#' `with_positions` is `TRUE`. When `with_variables` is `TRUE`, the variables
+#' of the destinations (see [destination_variables()]) are added as the last
+#' columns, prefixed by `destination_`, as in [fortify.sim()].
 #'
 #' As the derivatives with respect to the two parameters can have very
 #' different orders of magnitude, `cut_off` is relative: when `with_positions`
@@ -259,6 +276,8 @@ fortify_sensitivity_internal <- function(object, parameters, with_names,
 #'   destination positions (`FALSE` by default)
 #' @param cut_off relative cut-off limit for inclusion of a destination in the
 #'   position-based data frame (default: 0.01), see details
+#' @param with_variables specifies whether the extracted data frame includes
+#'   the variables of the destinations (`FALSE` by default)
 #' @param ... additional parameters, not used currently
 #'
 #' @exportS3Method ggplot2::fortify
@@ -282,6 +301,7 @@ fortify.sim_sensitivity <- function(model, data,
                                     with_names = FALSE,
                                     with_positions = FALSE,
                                     cut_off = 0.01,
+                                    with_variables = FALSE,
                                     ...) {
   with_cut_off <- !missing(cut_off)
   check_autoplot_params(
@@ -289,6 +309,7 @@ fortify.sim_sensitivity <- function(model, data,
     cut_off, FALSE, FALSE
   )
   parameter <- match_sensitivity_parameter(parameter)
+  check_with_variables(with_variables)
   check_sensitivity(model)
   if (with_positions && is.null(attr(model, "positions"))) {
     cli::cli_abort("Missing destination location positions")
@@ -301,6 +322,6 @@ fortify.sim_sensitivity <- function(model, data,
   )
   fortify_sensitivity_internal(
     model, parameter, with_names, with_positions,
-    cut_off
+    cut_off, with_variables
   )
 }

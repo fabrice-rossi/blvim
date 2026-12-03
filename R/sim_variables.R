@@ -95,7 +95,9 @@ location variables differ.",
 #' with unique non empty names. They can contain any kind of data about the
 #' locations (e.g. their population or their region). The models do not use
 #' them, but they are kept in collections of models ([sim_list()],
-#' [grid_blvim()]).
+#' [grid_blvim()]) and they can be included in the data frames used to build
+#' graphical representations (see the `with_variables` parameter of
+#' [fortify.sim()]).
 #'
 #' @param sim a spatial interaction model object (an object of class `sim`) or a
 #'   collection of spatial interaction models (an object of class `sim_list`)

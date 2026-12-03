@@ -241,6 +241,8 @@ transverse_rates <- function(model) {
 #'   - `active`: a logical vector identifying the active destinations
 #'   - `positions`: the positions of the destinations (see
 #'   [destination_positions()]), used by [autoplot.sim_stability()]
+#'   - `variables`: the variables of the destinations (see
+#'   [destination_variables()]), used by [fortify.sim_stability()]
 #'
 #' @seealso [sim_stability_margin()], [sim_sensitivity()],
 #'   [sim_residual_jacobian()], [sim_potential()] and
@@ -314,7 +316,8 @@ sim_stability.sim_blvim <- function(sim, tolerance = 1e-6,
       index = sum(rates > tolerance),
       stable = stable,
       active = active,
-      positions = destination_positions(sim)
+      positions = destination_positions(sim),
+      variables = destination_variables(sim)
     ),
     class = c("sim_stability", "list")
   )
@@ -478,8 +481,10 @@ grid_sim_stability_margin <- function(sim, ...) {
 #'   where \eqn{p} is the number of destinations, with columns `alpha` and
 #'   `beta` containing the derivatives of the attractivenesses with respect to
 #'   the corresponding parameter, or `NA` when the equilibrium is not defined.
-#'   The positions of the destinations (see [destination_positions()]) are
-#'   kept in the `positions` attribute for [autoplot.sim_sensitivity()]. For a
+#'   The positions and the variables of the destinations (see
+#'   [destination_positions()] and [destination_variables()]) are kept in the
+#'   `positions` and `variables` attributes for [autoplot.sim_sensitivity()]
+#'   and [fortify.sim_sensitivity()]. For a
 #'   `sim_list`, a list of such objects, one per model.
 #' @seealso [sim_stability()], [sim_residual_jacobian()], [attractiveness()]
 #'   and [autoplot.sim_sensitivity()] for graphical representations
@@ -537,7 +542,8 @@ sim_sensitivity.sim_blvim <- function(sim, active_tolerance = 1e-5, ...) {
   result[active, ] <- derivatives
   structure(result,
     class = "sim_sensitivity",
-    positions = destination_positions(sim)
+    positions = destination_positions(sim),
+    variables = destination_variables(sim)
   )
 }
 
@@ -550,7 +556,7 @@ print.sim_sensitivity <- function(x, ...) {
 #' Matrix of derivatives of a sim_sensitivity object
 #'
 #' Returns the matrix of derivatives of a `sim_sensitivity` object, without
-#' its class and its `positions` attribute.
+#' its class and its `positions` and `variables` attributes.
 #'
 #' @param x an object of class `sim_sensitivity` produced by
 #'   `sim_sensitivity()`
@@ -559,6 +565,7 @@ print.sim_sensitivity <- function(x, ...) {
 #' @noRd
 unclass_sensitivity <- function(x) {
   attr(x, "positions") <- NULL
+  attr(x, "variables") <- NULL
   unclass(x)
 }
 

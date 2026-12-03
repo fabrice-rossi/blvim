@@ -87,12 +87,16 @@ fortify_sim_agg <- function(sim,
 #' @param cut_off cut-off limit applied to `cut_values` when `with_positions`
 #'   is `TRUE` (0 by default)
 #' @param cut_values values compared to `cut_off`, `values` by default
-#' @returns a data frame, as described above
+#' @param variables `NULL` or a data frame of variables of the destinations,
+#'   added as columns prefixed by `destination_` (see
+#'   `add_location_variables()`)
+#' @returns a data frame, as described above, with the variables of the
+#'   destinations as last columns
 #' @noRd
 destination_values_df <- function(values, value_name, with_names,
                                   with_positions, positions = NULL,
                                   dnames = names(values), cut_off = 0,
-                                  cut_values = values) {
+                                  cut_values = values, variables = NULL) {
   if (with_positions) {
     sim_data <- positions_as_df(positions, NULL)
     sim_data[[value_name]] <- values
@@ -102,6 +106,9 @@ destination_values_df <- function(values, value_name, with_names,
       }
       sim_data$name <- dnames
     }
+    sim_data <- add_location_variables(
+      sim_data, variables, seq_len(nrow(sim_data)), "destination"
+    )
     sim_data[cut_values >= cut_off, ]
   } else {
     ## data.frame() uses the names of the values as row names (when they are
@@ -114,8 +121,107 @@ destination_values_df <- function(values, value_name, with_names,
     if (with_names) {
       sim_data$name <- rownames(sim_data)
     }
-    sim_data
+    add_location_variables(
+      sim_data, variables, seq_len(nrow(sim_data)), "destination"
+    )
   }
+}
+
+#' Add location variables to a data frame
+#'
+#' Adds to `sim_data` one column per location variable, named after the
+#' variable prefixed by `prefix` and an underscore (e.g. `destination_region`
+#' for the `region` variable of the destinations): the values of row `k` are
+#' those of location `idx[k]`. The function aborts when a new column would
+#' replace an existing one.
+#'
+#' @param sim_data a data frame
+#' @param variables `NULL` or a data frame of location variables, with one row
+#'   per location
+#' @param idx the indexes of the locations of the rows of `sim_data`
+#' @param prefix `"origin"` or `"destination"`
+#' @param call caller environment for proper error reporting
+#' @returns `sim_data` with the new columns (unchanged when `variables` is
+#'   `NULL`)
+#' @noRd
+add_location_variables <- function(sim_data, variables, idx, prefix,
+                                   call = rlang::caller_env()) {
+  if (is.null(variables) || ncol(variables) == 0) {
+    return(sim_data)
+  }
+  new_names <- paste(prefix, names(variables), sep = "_")
+  clash <- new_names %in% names(sim_data)
+  if (any(clash)) {
+    vars <- names(variables)[clash]
+    cols <- new_names[clash]
+    setter <- paste0(prefix, "_variables<-")
+    n_vars <- length(vars)
+    cli::cli_abort(
+      c(
+        "Cannot add the {prefix} variable{cli::qty(n_vars)}{?s}
+{.field {vars}}",
+        "x" = "The data frame already contains {.field {cols}}.",
+        "i" = "Rename the variable{cli::qty(n_vars)}{?s} with {.fn {setter}}."
+      ),
+      call = call
+    )
+  }
+  values <- as.data.frame(variables)[idx, , drop = FALSE]
+  for (k in seq_along(new_names)) {
+    sim_data[[new_names[k]]] <- values[[k]]
+  }
+  sim_data
+}
+
+#' Location variables requested for a data frame
+#'
+#' Returns the location variables to include in a data frame when they are
+#' requested, aborting when they are missing.
+#'
+#' @param variables `NULL` or a data frame of location variables
+#' @param with_variables whether the variables are requested
+#' @param what the locations concerned, for the error message
+#' @param call caller environment for proper error reporting
+#' @returns `variables` when `with_variables` is `TRUE`, `NULL` otherwise
+#' @noRd
+requested_variables <- function(variables, with_variables,
+                                what = "destination",
+                                call = rlang::caller_env()) {
+  if (!with_variables) {
+    return(NULL)
+  }
+  if (is.null(variables)) {
+    cli::cli_abort("Missing {what} location variables", call = call)
+  }
+  variables
+}
+
+#' Add the variables of the origins and of the destinations of flows
+#'
+#' Adds to a data frame of individual flows (with `origin_idx` and
+#' `destination_idx` columns) the variables of their origins and of their
+#' destinations (see `add_location_variables()`). The function aborts when
+#' neither the origins nor the destinations have variables.
+#'
+#' @param sim_data a data frame of individual flows
+#' @param variables the location variables, a list with `origin` and
+#'   `destination` components (see [location_variables()])
+#' @param call caller environment for proper error reporting
+#' @returns `sim_data` with the variables of the origins (columns prefixed by
+#'   `origin_`) and of the destinations (prefixed by `destination_`)
+#' @noRd
+add_flow_variables <- function(sim_data, variables,
+                               call = rlang::caller_env()) {
+  if (is.null(variables$origin) && is.null(variables$destination)) {
+    cli::cli_abort("Missing location variables", call = call)
+  }
+  sim_data <- add_location_variables(
+    sim_data, variables$origin, sim_data$origin_idx, "origin", call
+  )
+  add_location_variables(
+    sim_data, variables$destination, sim_data$destination_idx,
+    "destination", call
+  )
 }
 
 #' Full flow matrix or its restriction to the nodal flows
@@ -150,7 +256,9 @@ full_or_nodal_flows <- function(model, flows, call = rlang::caller_env()) {
 #' and of the destinations (`xend` and `yend`) come first, in the first four
 #' columns, and the rows whose flow is below `cut_off` are removed. The
 #' function aborts when positions are requested and the positions of the
-#' origins or of the destinations are missing.
+#' origins or of the destinations are missing. If `with_variables` is `TRUE`,
+#' the variables of the origins and of the destinations come last (see
+#' `add_flow_variables()`).
 #'
 #' @param model a spatial interaction model
 #' @param flows `"full"` or `"nodal"` (non bipartite models only)
@@ -159,11 +267,14 @@ full_or_nodal_flows <- function(model, flows, call = rlang::caller_env()) {
 #'   included and the small flows are removed
 #' @param cut_off cut-off limit for inclusion of a flow when `with_positions`
 #'   is `TRUE`
+#' @param with_variables if `TRUE`, the variables of the locations are
+#'   included
 #' @param call caller environment for proper error reporting
 #' @returns a data frame, as described above
 #' @noRd
 individual_flows_df <- function(model, flows, with_names, with_positions,
-                                cut_off, call = rlang::caller_env()) {
+                                cut_off, with_variables = FALSE,
+                                call = rlang::caller_env()) {
   full_f <- full_or_nodal_flows(model, flows, call)
   sim_data <- expand.grid(
     origin_idx = seq_len(nrow(full_f)),
@@ -177,6 +288,9 @@ individual_flows_df <- function(model, flows, with_names, with_positions,
     sim_data$destination_name <- location_labels(
       destination_names(model), ncol(full_f)
     )[sim_data$destination_idx]
+  }
+  if (with_variables) {
+    sim_data <- add_flow_variables(sim_data, location_variables(model), call)
   }
   if (!with_positions) {
     return(sim_data)
@@ -225,7 +339,14 @@ fortify_sim_internal <- function(model,
                                  with_names = FALSE,
                                  with_positions = FALSE,
                                  cut_off = 100 * .Machine$double.eps^0.5,
+                                 with_variables = FALSE,
                                  call = rlang::caller_env()) {
+  if (flows == "destination" || flows == "attractiveness") {
+    variables <- requested_variables(
+      destination_variables(model), with_variables,
+      call = call
+    )
+  }
   if (with_positions) {
     positions <- location_positions(model)
     if (flows == "destination" || flows == "attractiveness") {
@@ -241,24 +362,33 @@ fortify_sim_internal <- function(model,
       }
       destination_values_df(value, flows, with_names, TRUE,
         positions = positions[["destination"]],
-        dnames = destination_names(model), cut_off = cut_off
+        dnames = destination_names(model), cut_off = cut_off,
+        variables = variables
       )
     } else {
-      individual_flows_df(model, flows, with_names, TRUE, cut_off, call)
+      individual_flows_df(
+        model, flows, with_names, TRUE, cut_off, with_variables,
+        call
+      )
     }
   } else {
     if (flows == "destination" || flows == "attractiveness") {
       if (flows == "destination") {
         destination_values_df(
-          destination_flow(model), "flow", with_names, FALSE
+          destination_flow(model), "flow", with_names, FALSE,
+          variables = variables
         )
       } else {
         destination_values_df(
-          attractiveness(model), "attractiveness", with_names, FALSE
+          attractiveness(model), "attractiveness", with_names, FALSE,
+          variables = variables
         )
       }
     } else {
-      individual_flows_df(model, flows, with_names, FALSE, cut_off, call)
+      individual_flows_df(
+        model, flows, with_names, FALSE, cut_off, with_variables,
+        call
+      )
     }
   }
 }
@@ -349,6 +479,18 @@ fortify_sim_internal <- function(model,
 #' frames when the flows they represent are small, i.e. when they are smaller
 #' than the `cut_off` value.
 #'
+#' When `with_variables` is `TRUE`, the variables of the locations (see
+#' [location_variables()]) are added as the last columns of the data frame,
+#' named after the variables prefixed by `origin_` or `destination_`: for
+#' `"full"` and `"nodal"`, the variables of the origin and of the destination
+#' of each flow (e.g. `origin_region` and `destination_region` for a `region`
+#' variable), for `"destination"` and `"attractiveness"`, the variables of the
+#' destination (e.g. `destination_region`). The function aborts when the
+#' locations have no variables (for `"full"` and `"nodal"`, when neither the
+#' origins nor the destinations have variables), and when the column of a
+#' variable would replace another column, for instance a `name` variable with
+#' `with_names = TRUE` for `"full"` (`origin_name` and `destination_name`).
+#'
 #' @param model a spatial interaction model object
 #' @param data not used
 #' @param flows `"full"` (default), `"destination"`, `"attractiveness"` or
@@ -361,11 +503,13 @@ fortify_sim_internal <- function(model,
 #'   location positions (`FALSE` by default)
 #' @param cut_off cut-off limit for inclusion of a flow row in the final data
 #'   frame.
+#' @param with_variables specifies whether the extracted data frame includes
+#'   the variables of the locations (`FALSE` by default), see details
 #' @param ... additional parameters, not used currently
 #'
 #' @exportS3Method ggplot2::fortify
 #' @seealso [autoplot.sim()], [flows_df()], [fortify.sim_list()],
-#'   [nd_graph()]
+#'   [nd_graph()], [location_variables()]
 #' @returns a data frame, see details
 #' @examplesIf requireNamespace("ggplot2", quietly = TRUE)
 #' positions <- matrix(rnorm(10 * 2), ncol = 2)
@@ -394,6 +538,13 @@ fortify_sim_internal <- function(model,
 #'   with_positions = TRUE, with_names = TRUE,
 #'   cut_off = 0.1
 #' )
+#' ## variables
+#' destination_variables(flows) <- data.frame(
+#'   group = rep(c("a", "b"), each = 5),
+#'   size = 1:10
+#' )
+#' ggplot2::fortify(flows, flows = "destination", with_variables = TRUE)
+#' ggplot2::fortify(flows, with_variables = TRUE)
 fortify.sim <- function(model, data,
                         flows = c(
                           "full", "destination", "attractiveness",
@@ -402,14 +553,19 @@ fortify.sim <- function(model, data,
                         with_names = FALSE,
                         with_positions = FALSE,
                         cut_off = 100 * .Machine$double.eps^0.5,
+                        with_variables = FALSE,
                         ...) {
   with_cut_off <- !missing(cut_off)
   flows <- rlang::arg_match(flows)
+  check_with_variables(with_variables)
   sim_autoplot_warning(
     with_names, with_positions,
     FALSE, FALSE, FALSE, NA, NA, NA,
     with_cut_off, cut_off,
     FALSE, NA, FALSE, NA
   )
-  fortify_sim_internal(model, flows, with_names, with_positions, cut_off)
+  fortify_sim_internal(
+    model, flows, with_names, with_positions, cut_off,
+    with_variables
+  )
 }

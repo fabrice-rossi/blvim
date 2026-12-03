@@ -49,6 +49,8 @@ it is larger than \code{tolerance} and \code{NA} otherwise (degenerate case)
 \item \code{active}: a logical vector identifying the active destinations
 \item \code{positions}: the positions of the destinations (see
 \code{\link[=destination_positions]{destination_positions()}}), used by \code{\link[=autoplot.sim_stability]{autoplot.sim_stability()}}
+\item \code{variables}: the variables of the destinations (see
+\code{\link[=destination_variables]{destination_variables()}}), used by \code{\link[=fortify.sim_stability]{fortify.sim_stability()}}
 }
 }
 \description{
