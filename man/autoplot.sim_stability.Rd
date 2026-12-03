@@ -13,7 +13,9 @@
   cut_off = 0.01,
   adjust_limits = FALSE,
   with_labels = FALSE,
-  ...
+  ...,
+  disk_alpha = 1,
+  disk_size = 6
 )
 }
 \arguments{
@@ -45,6 +47,14 @@ ggplot2 behaviour.}
 text. If \code{TRUE}, names are shown using labels.}
 
 \item{...}{additional parameters (not used currently)}
+
+\item{disk_alpha}{transparency of the disks of the position-based
+representation of an eigenvector, a value between 0 (transparent) and 1
+(opaque, the default)}
+
+\item{disk_size}{size of the largest disk of the position-based
+representation of an eigenvector, a positive number (6 by default), as
+with the \code{max_size} parameter of \code{\link[ggplot2:scale_size_area]{ggplot2::scale_size_area()}}}
 }
 \value{
 a ggplot object
@@ -89,7 +99,8 @@ sign. Only destinations whose component is above the \code{cut_off} value in
 absolute value are included: as the eigenvectors have a unit Euclidean norm,
 the default value of 0.01 removes the negligible components. When
 \code{with_names} is \code{TRUE}, the names of those destinations are added as in
-\code{\link[=autoplot.sim]{autoplot.sim()}}.
+\code{\link[=autoplot.sim]{autoplot.sim()}}. The largest component gives a disk of size \code{disk_size},
+and \code{disk_alpha} sets the transparency of the disks.
 }
 \examples{
 \dontshow{if (requireNamespace("ggplot2", quietly = TRUE)) withAutoprint(\{ # examplesIf}

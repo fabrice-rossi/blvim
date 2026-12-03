@@ -47,16 +47,16 @@
 <polyline points='448.87,545.11 448.87,5.48 ' style='stroke-width: 1.07; stroke: #FFFFFF; stroke-linecap: butt;' />
 <polyline points='550.03,545.11 550.03,5.48 ' style='stroke-width: 1.07; stroke: #FFFFFF; stroke-linecap: butt;' />
 <polyline points='651.19,545.11 651.19,5.48 ' style='stroke-width: 1.07; stroke: #FFFFFF; stroke-linecap: butt;' />
-<circle cx='67.49' cy='442.29' r='2.99' style='stroke-width: 0.71; fill: #000000;' />
-<circle cx='193.34' cy='308.98' r='3.82' style='stroke-width: 0.71; fill: #000000;' />
-<circle cx='390.67' cy='30.01' r='1.42' style='stroke-width: 0.71; fill: #000000;' />
-<circle cx='636.13' cy='298.06' r='2.20' style='stroke-width: 0.71; fill: #000000;' />
+<circle cx='67.49' cy='442.29' r='2.28' style='stroke-width: 0.71; fill: #000000;' />
+<circle cx='193.34' cy='308.98' r='3.26' style='stroke-width: 0.71; fill: #000000;' />
+<circle cx='390.67' cy='30.01' r='0.78' style='stroke-width: 0.71; fill: #000000;' />
+<circle cx='636.13' cy='298.06' r='1.37' style='stroke-width: 0.71; fill: #000000;' />
 <circle cx='498.33' cy='308.23' r='6.76' style='stroke-width: 0.71; fill: #000000;' />
-<circle cx='387.59' cy='386.52' r='2.38' style='stroke-width: 0.71; fill: #000000;' />
-<circle cx='317.17' cy='148.22' r='2.59' style='stroke-width: 0.71; fill: #000000;' />
-<circle cx='100.26' cy='248.22' r='1.88' style='stroke-width: 0.71; fill: #000000;' />
-<circle cx='171.93' cy='410.21' r='3.07' style='stroke-width: 0.71; fill: #000000;' />
-<circle cx='136.80' cy='349.37' r='2.39' style='stroke-width: 0.71; fill: #000000;' />
+<circle cx='387.59' cy='386.52' r='1.58' style='stroke-width: 0.71; fill: #000000;' />
+<circle cx='317.17' cy='148.22' r='1.82' style='stroke-width: 0.71; fill: #000000;' />
+<circle cx='100.26' cy='248.22' r='1.05' style='stroke-width: 0.71; fill: #000000;' />
+<circle cx='171.93' cy='410.21' r='2.37' style='stroke-width: 0.71; fill: #000000;' />
+<circle cx='136.80' cy='349.37' r='1.59' style='stroke-width: 0.71; fill: #000000;' />
 </g>
 <g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
 <text x='25.90' y='429.95' text-anchor='end' style='font-size: 8.80px; fill: #4D4D4D; font-family: sans;' textLength='7.82px' lengthAdjust='spacingAndGlyphs'>-1</text>
@@ -84,15 +84,15 @@
 <rect x='675.91' y='218.95' width='38.61' height='112.69' style='stroke-width: 1.07; stroke: none; fill: #FFFFFF;' />
 <text x='681.39' y='233.14' style='font-size: 11.00px; font-family: sans;' textLength='26.30px' lengthAdjust='spacingAndGlyphs'>value</text>
 <rect x='681.39' y='239.76' width='17.28' height='17.28' style='stroke-width: 1.07; stroke: none; fill: #EBEBEB;' />
-<circle cx='690.03' cy='248.40' r='3.66' style='stroke-width: 0.71; fill: #000000;' />
+<circle cx='690.03' cy='248.40' r='3.07' style='stroke-width: 0.71; fill: #000000;' />
 <rect x='681.39' y='257.04' width='17.28' height='17.28' style='stroke-width: 1.07; stroke: none; fill: #EBEBEB;' />
-<circle cx='690.03' cy='265.68' r='4.61' style='stroke-width: 0.71; fill: #000000;' />
+<circle cx='690.03' cy='265.68' r='4.19' style='stroke-width: 0.71; fill: #000000;' />
 <rect x='681.39' y='274.32' width='17.28' height='17.28' style='stroke-width: 1.07; stroke: none; fill: #EBEBEB;' />
-<circle cx='690.03' cy='282.96' r='5.33' style='stroke-width: 0.71; fill: #000000;' />
+<circle cx='690.03' cy='282.96' r='5.05' style='stroke-width: 0.71; fill: #000000;' />
 <rect x='681.39' y='291.60' width='17.28' height='17.28' style='stroke-width: 1.07; stroke: none; fill: #EBEBEB;' />
-<circle cx='690.03' cy='300.24' r='5.94' style='stroke-width: 0.71; fill: #000000;' />
+<circle cx='690.03' cy='300.24' r='5.78' style='stroke-width: 0.71; fill: #000000;' />
 <rect x='681.39' y='308.88' width='17.28' height='17.28' style='stroke-width: 1.07; stroke: none; fill: #EBEBEB;' />
-<circle cx='690.03' cy='317.52' r='6.47' style='stroke-width: 0.71; fill: #000000;' />
+<circle cx='690.03' cy='317.52' r='6.42' style='stroke-width: 0.71; fill: #000000;' />
 <text x='704.15' y='251.43' style='font-size: 8.80px; font-family: sans;' textLength='4.89px' lengthAdjust='spacingAndGlyphs'>1</text>
 <text x='704.15' y='268.71' style='font-size: 8.80px; font-family: sans;' textLength='4.89px' lengthAdjust='spacingAndGlyphs'>2</text>
 <text x='704.15' y='285.99' style='font-size: 8.80px; font-family: sans;' textLength='4.89px' lengthAdjust='spacingAndGlyphs'>3</text>

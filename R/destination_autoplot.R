@@ -15,15 +15,17 @@
 #' vertically when they would overlap otherwise.
 #'
 #' If `with_positions` is `TRUE`, the function draws a disk at each destination
-#' location. When all the values are non negative, the size of a disk is
-#' given by the value of its destination (the `size` aesthetic), as in the
-#' `"destination"` and `"attractiveness"` maps of [autoplot.sim()]. When some
+#' location. When all the values are non negative, the area of a disk is
+#' proportional to the value of its destination, as in the `"destination"`
+#' and `"attractiveness"` maps of [autoplot.sim()]. When some
 #' values are negative, the area of a disk is proportional to the absolute
 #' value of its destination and its colour gives the sign of the value, as in
 #' the maps of [autoplot.sim_stability()]. Only destinations whose absolute
 #' value is above `cut_off` are drawn. When `with_names` is `TRUE`, the names
 #' of the destinations are added to the map (as labels if `with_labels` is
-#' `TRUE`, see [autoplot.sim()]).
+#' `TRUE`, see [autoplot.sim()]). The largest value (in absolute value) gives
+#' a disk of size `disk_size`, and `disk_alpha` sets the transparency of the
+#' disks.
 #'
 #' @param sim a spatial interaction model object, which gives the names and
 #'   the positions of the destinations
@@ -35,6 +37,12 @@
 #' @param cut_off destinations whose absolute value is below `cut_off` are not
 #'   drawn on the map (`with_positions = TRUE`)
 #' @inheritParams autoplot.sim
+#' @param disk_alpha transparency of the disks of the map
+#'   (`with_positions = TRUE`), a value between 0 (transparent) and 1 (opaque,
+#'   the default)
+#' @param disk_size size of the largest disk of the map
+#'   (`with_positions = TRUE`), a positive number (6 by default), as with the
+#'   `max_size` parameter of [ggplot2::scale_size_area()]
 #' @returns a ggplot object
 #' @seealso [autoplot.sim()] for the incoming flows and the attractivenesses,
 #'   [destination_flow()], [attractiveness()]
@@ -73,7 +81,9 @@ destination_autoplot <- function(sim, value,
                                  with_positions = FALSE,
                                  cut_off = 100 * .Machine$double.eps^0.5,
                                  adjust_limits = FALSE,
-                                 with_labels = FALSE) {
+                                 with_labels = FALSE,
+                                 disk_alpha = 1,
+                                 disk_size = 6) {
   rlang::check_installed("ggplot2", reason = "to use `destination_autoplot()`")
   with_cut_off <- !missing(cut_off)
   with_adjust_limits <- !missing(adjust_limits)
@@ -90,6 +100,10 @@ destination_autoplot <- function(sim, value,
     cut_off, adjust_limits, with_labels
   )
   check_destination_value(sim, value)
+  check_disk_params(
+    disk_alpha, !missing(disk_alpha), disk_size, !missing(disk_size),
+    with_positions
+  )
   sim_autoplot_warning(
     with_names, with_positions,
     FALSE, FALSE, FALSE, FALSE, FALSE, FALSE,
@@ -113,13 +127,14 @@ destination_autoplot <- function(sim, value,
       sim_data$abs_value <- abs(sim_data$value)
       signed_destination_pos(
         positions, sim_data, "value", "abs_value",
-        with_names, adjust_limits, with_labels
+        with_names, adjust_limits, with_labels, disk_alpha, disk_size
       ) +
         ggplot2::labs(size = "|value|")
     } else {
       sim_autoplot_destination_pos(
         positions, sim_data, "value", with_names, adjust_limits,
-        with_labels
+        with_labels,
+        disk_alpha = disk_alpha, disk_size = disk_size
       )
     }
   } else {

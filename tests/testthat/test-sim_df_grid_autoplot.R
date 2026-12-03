@@ -54,27 +54,27 @@ test_that("grid_autoplot works as expected", {
   )
   vdiffr::expect_doppelganger(
     "Default destination dots",
-    \() print(grid_autoplot(models_df, flows = "destination", with_positions = TRUE) +
-      ggplot2::scale_size_continuous(range = c(0, 5)))
+    \() print(grid_autoplot(models_df,
+      flows = "destination", with_positions = TRUE, disk_size = 5
+    ))
   )
   vdiffr::expect_doppelganger(
     "Default attractiveness dots",
-    \() print(grid_autoplot(models_df, flows = "attractiveness", with_positions = TRUE) +
-      ggplot2::scale_size_continuous(range = c(0, 5)))
+    \() print(grid_autoplot(models_df,
+      flows = "attractiveness", with_positions = TRUE, disk_size = 5
+    ))
   )
   vdiffr::expect_doppelganger(
     "Destination dots with alpha and beta",
     \() print(grid_autoplot(models_df, paste(alpha, "~", round(beta, 3)),
-      flows = "destination", with_positions = TRUE
-    ) +
-      ggplot2::scale_size_continuous(range = c(0, 5)))
+      flows = "destination", with_positions = TRUE, disk_size = 5
+    ))
   )
   vdiffr::expect_doppelganger(
     "Destination bars with free scales",
     \() print(grid_autoplot(models_df, paste(alpha, "~", round(beta, 3)),
       flows = "destination", fw_params = list(scale = "free_y")
-    ) +
-      ggplot2::scale_size_continuous(range = c(0, 5)))
+    ))
   )
   ## first without legend
   vdiffr::expect_doppelganger(
@@ -91,9 +91,8 @@ test_that("grid_autoplot works as expected", {
     \() print(grid_autoplot(models_df,
       with_positions = TRUE,
       show_production = TRUE,
-      flow_linewidth = c(0, 2)
+      flow_linewidth = c(0, 2), disk_size = 1.5
     ) +
-      ggplot2::scale_size_continuous(range = c(0.5, 1.5)) +
       ggplot2::theme(legend.position = "none"))
   )
   vdiffr::expect_doppelganger(
@@ -121,9 +120,8 @@ test_that("grid_autoplot works as expected", {
     \() print(grid_autoplot(models_df,
       with_positions = TRUE,
       show_production = TRUE,
-      flow_linewidth = c(0, 2)
-    ) +
-      ggplot2::scale_size_continuous(range = c(0.5, 1.5)))
+      flow_linewidth = c(0, 2), disk_size = 1.5
+    ))
   )
   vdiffr::expect_doppelganger(
     "Default flow graphs with dest",
@@ -209,9 +207,8 @@ test_that("grid_autoplot works as expected in the bipartite case", {
     \() print(grid_autoplot(models_df,
       with_positions = TRUE,
       show_production = TRUE,
-      flow_linewidth = c(0, 2)
+      flow_linewidth = c(0, 2), disk_size = 1.5
     ) +
-      ggplot2::scale_size_continuous(range = c(0.5, 1.5)) +
       ggplot2::theme(legend.position = "none"))
   )
   vdiffr::expect_doppelganger(
@@ -220,9 +217,8 @@ test_that("grid_autoplot works as expected in the bipartite case", {
       with_positions = TRUE,
       show_destination = TRUE,
       show_production = TRUE,
-      flow_linewidth = c(0, 2)
+      flow_linewidth = c(0, 2), disk_size = 5
     ) +
-      ggplot2::scale_size_continuous(range = c(0, 5)) +
       ggplot2::theme(legend.position = "none"))
   )
   vdiffr::expect_doppelganger(
@@ -231,9 +227,8 @@ test_that("grid_autoplot works as expected in the bipartite case", {
       with_positions = TRUE,
       show_attractiveness = TRUE,
       show_production = TRUE,
-      flow_linewidth = c(0, 2)
+      flow_linewidth = c(0, 2), disk_size = 5
     ) +
-      ggplot2::scale_size_continuous(range = c(0, 5)) +
       ggplot2::theme(legend.position = "none"))
   )
 
@@ -261,9 +256,8 @@ test_that("grid_autoplot works as expected in the bipartite case", {
     \() print(grid_autoplot(models_df,
       with_positions = TRUE,
       show_production = TRUE,
-      flow_linewidth = c(0, 2)
-    ) +
-      ggplot2::scale_size_continuous(range = c(0.5, 1.5)))
+      flow_linewidth = c(0, 2), disk_size = 1.5
+    ))
   )
   vdiffr::expect_doppelganger(
     "Default biflow graphs with prod and dest",
@@ -271,9 +265,8 @@ test_that("grid_autoplot works as expected in the bipartite case", {
       with_positions = TRUE,
       show_destination = TRUE,
       show_production = TRUE,
-      flow_linewidth = c(0, 2)
-    ) +
-      ggplot2::scale_size_continuous(range = c(0, 5)))
+      flow_linewidth = c(0, 2), disk_size = 5
+    ))
   )
   vdiffr::expect_doppelganger(
     "Default biflow graphs with prod and att",
@@ -281,9 +274,8 @@ test_that("grid_autoplot works as expected in the bipartite case", {
       with_positions = TRUE,
       show_attractiveness = TRUE,
       show_production = TRUE,
-      flow_linewidth = c(0, 2)
-    ) +
-      ggplot2::scale_size_continuous(range = c(0, 5)))
+      flow_linewidth = c(0, 2), disk_size = 5
+    ))
   )
 })
 
@@ -452,4 +444,52 @@ test_that("grid_autoplot transforms the scale of the flows", {
     grid_autoplot(models_df, flows = "attractiveness", flow_transform = "sqrt"),
     "not used"
   )
+})
+
+test_that("grid_autoplot sets the transparency of the segments and disks", {
+  skip_if_not_installed("ggplot2")
+  config <- create_locations(15, 15, seed = 8, symmetric = TRUE)
+  models <- grid_blvim(config$costs, config$X, c(1.1, 1.5), c(2, 5), config$Z,
+    bipartite = FALSE,
+    origin_data = list(positions = config$pp)
+  )
+  models_df <- sim_df(models)
+  layer_alpha <- function(plot, i) unique(ggplot2::layer_data(plot, i)$alpha)
+  plot <- grid_autoplot(models_df,
+    with_positions = TRUE, show_destination = TRUE
+  )
+  expect_equal(layer_alpha(plot, 1), 1)
+  expect_equal(layer_alpha(plot, 2), 1)
+  plot <- grid_autoplot(models_df,
+    with_positions = TRUE, show_destination = TRUE,
+    flow_alpha = 0.4, disk_alpha = 0.6
+  )
+  expect_equal(layer_alpha(plot, 1), 0.4)
+  expect_equal(layer_alpha(plot, 2), 0.6)
+  plot <- grid_autoplot(models_df,
+    flows = "destination",
+    with_positions = TRUE, disk_alpha = 0.3
+  )
+  expect_equal(layer_alpha(plot, 1), 0.3)
+  rlang::local_options(lifecycle_verbosity = "warning")
+  expect_warning(
+    plot <- grid_autoplot(models_df, with_positions = TRUE, alpha = 0.5),
+    class = "lifecycle_warning_deprecated"
+  )
+  expect_equal(layer_alpha(plot, 1), 0.5)
+  expect_error(
+    grid_autoplot(models_df, with_positions = TRUE, disk_alpha = 2),
+    "disk_alpha"
+  )
+  expect_warning(grid_autoplot(models_df, flow_alpha = 0.5), "only used")
+  ## size of the largest disk
+  plot <- grid_autoplot(models_df,
+    with_positions = TRUE, show_destination = TRUE, disk_size = 3
+  )
+  expect_equal(max(ggplot2::layer_data(plot, 2)$size), 3)
+  expect_error(
+    grid_autoplot(models_df, with_positions = TRUE, disk_size = 0),
+    "disk_size"
+  )
+  expect_warning(grid_autoplot(models_df, disk_size = 3), "only used")
 })

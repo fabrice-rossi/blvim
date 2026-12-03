@@ -67,9 +67,8 @@
 #' ## with positions
 #' grid_autoplot(all_flows_df,
 #'   with_positions = TRUE, show_destination = TRUE,
-#'   flow_linewidth = c(0, 1)
+#'   flow_linewidth = c(0, 1), disk_size = 2
 #' ) +
-#'   ggplot2::scale_size_continuous(range = c(0, 2)) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
 grid_autoplot <- function(sim_df, key,
                           flows = c(
@@ -88,7 +87,10 @@ grid_autoplot <- function(sim_df, key,
                           fw_params = NULL,
                           ...,
                           flow_transform = "identity",
-                          flow_linewidth = NULL) {
+                          flow_linewidth = NULL,
+                          flow_alpha = 1,
+                          disk_alpha = 1,
+                          disk_size = 6) {
   rlang::check_installed("ggplot2", reason = "to use `grid_autoplot()`")
   with_cut_off <- !missing(cut_off)
   with_adjust_limits <- !missing(adjust_limits)
@@ -127,6 +129,20 @@ grid_autoplot <- function(sim_df, key,
   check_flow_linewidth(
     flow_linewidth, !is.null(flow_linewidth), flows, with_positions
   )
+  with_flow_alpha <- !missing(flow_alpha)
+  flow_alpha <- dots_flow_alpha(
+    list(...), flow_alpha, with_flow_alpha, "grid_autoplot"
+  )
+  show_points <- show_destination || show_attractiveness || show_production
+  flow_lines <- with_positions && flows %in% c("full", "nodal")
+  check_flow_alpha(
+    flow_alpha, with_flow_alpha || rlang::has_name(list(...), "alpha"),
+    flow_lines
+  )
+  check_disk_params(
+    disk_alpha, !missing(disk_alpha), disk_size, !missing(disk_size),
+    with_positions && (!flow_lines || show_points)
+  )
   if (flows == "nodal") {
     check_nodal(sim_column(sim_df)[[1]])
   }
@@ -155,7 +171,6 @@ grid_autoplot <- function(sim_df, key,
     with_positions, cut_off
   )
   final_df <- combine_df(pre_data, val, val_name)
-  show_points <- show_destination || show_attractiveness || show_production
   if (with_positions && flows %in% c("full", "nodal") &&
     (show_points || with_names)) {
     pre_data_point <- lapply(
@@ -183,7 +198,8 @@ grid_autoplot <- function(sim_df, key,
     with_positions, cut_off, adjust_limits,
     with_labels,
     facet_var = val_name, flow_transform = flow_transform,
-    flow_linewidth = flow_linewidth, ...
+    flow_linewidth = flow_linewidth, flow_alpha = flow_alpha,
+    disk_alpha = disk_alpha, disk_size = disk_size, ...
   )
   fw_parameters <- list(facets = ggplot2::vars(.data[[val_name]]))
   if (!is.null(fw_params)) {

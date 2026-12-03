@@ -78,3 +78,26 @@ test_that("destination_autoplot detects wrong parameters", {
   expect_warning(destination_autoplot(model, value, adjust_limits = TRUE))
   expect_warning(destination_autoplot(model, value, with_labels = TRUE))
 })
+
+test_that("destination_autoplot sets the size and transparency of the disks", {
+  skip_if_not_installed("ggplot2")
+  config <- create_locations(10, 10, seed = 2, symmetric = TRUE)
+  model <- blvim(config$costs, config$X, 1.2, 5, config$Z, bipartite = FALSE)
+  origin_positions(model) <- config$pp
+  for (value in list(seq_len(10), seq_len(10) - 5)) {
+    plot <- destination_autoplot(model, value,
+      with_positions = TRUE, disk_size = 3, disk_alpha = 0.5
+    )
+    disks <- ggplot2::layer_data(plot, 1)
+    expect_equal(max(disks$size), 3)
+    expect_true(all(disks$alpha == 0.5))
+  }
+  expect_error(
+    destination_autoplot(model, seq_len(10),
+      with_positions = TRUE, disk_alpha = -1
+    ),
+    "disk_alpha"
+  )
+  expect_warning(destination_autoplot(model, seq_len(10), disk_size = 3))
+  expect_warning(destination_autoplot(model, seq_len(10), disk_alpha = 0.5))
+})

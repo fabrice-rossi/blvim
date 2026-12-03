@@ -301,6 +301,152 @@ flows with {.code with_positions = TRUE}",
   }
 }
 
+#' Validate a transparency parameter
+#'
+#' `value` must be a single value between 0 (transparent) and 1 (opaque): the
+#' function aborts otherwise.
+#'
+#' @param value the value of the transparency parameter
+#' @param arg the name of the parameter, for the error message
+#' @param call caller environment for proper error reporting
+#' @returns `NULL`, invisibly, when the check passes
+#' @noRd
+check_alpha_value <- function(value, arg, call = rlang::caller_env()) {
+  is_number <- rlang::is_scalar_double(value) ||
+    rlang::is_scalar_integer(value)
+  if (!is_number || is.na(value) || value < 0 || value > 1) {
+    problem <- if (is_number) {
+      "{.arg {arg}} is {.val {value}}"
+    } else {
+      "{.arg {arg}} is {.obj_type_friendly {value}}"
+    }
+    cli::cli_abort(
+      c("{.arg {arg}} must be a single value between 0 and 1",
+        "x" = problem
+      ),
+      call = call
+    )
+  }
+  invisible(NULL)
+}
+
+#' Validate the transparency of the flow segments
+#'
+#' `flow_alpha` (transparency of the segments of the individual flows) must
+#' be a single value between 0 and 1: the function aborts otherwise. It is
+#' only used by the flow maps (individual flows drawn as segments, with
+#' positions): a warning is issued when it is given for another
+#' representation.
+#'
+#' @param flow_alpha the transparency of the segments
+#' @param with_flow_alpha `TRUE` when `flow_alpha` (or the deprecated `alpha`
+#'   of `...`) was given in the call of the calling function
+#' @param with_flow_lines `TRUE` when the representation is a flow map
+#' @param call caller environment for proper error reporting
+#' @returns `NULL`, invisibly, when the check passes without a warning
+#' @noRd
+check_flow_alpha <- function(flow_alpha, with_flow_alpha, with_flow_lines,
+                             call = rlang::caller_env()) {
+  check_alpha_value(flow_alpha, "flow_alpha", call = call)
+  if (with_flow_alpha && !with_flow_lines) {
+    cli::cli_warn(
+      "{.arg flow_alpha} is only used when the individual flows are drawn as
+arrows, with {.code with_positions = TRUE}",
+      call = call
+    )
+  }
+  invisible(NULL)
+}
+
+#' Validate the parameters of the disks
+#'
+#' `disk_alpha` (transparency of the disks) must be a single value between 0
+#' and 1, and `disk_size` (size of the largest disk, the `max_size` parameter
+#' of `ggplot2::scale_size_area()`) a single positive number: the function
+#' aborts otherwise. They are only used by the representations with disks: a
+#' warning is issued when they are given for another representation.
+#'
+#' @param disk_alpha the transparency of the disks
+#' @param with_disk_alpha `TRUE` when `disk_alpha` was given (not missing) in
+#'   the call of the calling function
+#' @param disk_size the size of the largest disk
+#' @param with_disk_size `TRUE` when `disk_size` was given (not missing) in
+#'   the call of the calling function
+#' @param with_disks `TRUE` when the representation includes disks
+#' @param call caller environment for proper error reporting
+#' @returns `NULL`, invisibly, when the check passes without a warning
+#' @noRd
+check_disk_params <- function(disk_alpha, with_disk_alpha,
+                              disk_size, with_disk_size,
+                              with_disks, call = rlang::caller_env()) {
+  check_alpha_value(disk_alpha, "disk_alpha", call = call)
+  is_number <- rlang::is_scalar_double(disk_size) ||
+    rlang::is_scalar_integer(disk_size)
+  if (!is_number || !is.finite(disk_size) || disk_size <= 0) {
+    problem <- if (is_number) {
+      "{.arg disk_size} is {.val {disk_size}}"
+    } else {
+      "{.arg disk_size} is {.obj_type_friendly {disk_size}}"
+    }
+    cli::cli_abort(
+      c("{.arg disk_size} must be a single positive number",
+        "x" = problem
+      ),
+      call = call
+    )
+  }
+  given <- c(disk_alpha = with_disk_alpha, disk_size = with_disk_size)
+  if (!with_disks) {
+    for (arg in names(given)[given]) {
+      cli::cli_warn(
+        "{.arg {arg}} is only used when disks are shown, with
+{.code with_positions = TRUE}",
+        call = call
+      )
+    }
+  }
+  invisible(NULL)
+}
+
+#' Transparency of the segments given by the deprecated alpha in ...
+#'
+#' Before `flow_alpha`, the transparency of the segments of the flow maps of
+#' `autoplot.sim()` and `grid_autoplot()` was given by an `alpha` parameter in
+#' `...`, passed to the segment layer. This alias is deprecated (soft
+#' deprecation, see `lifecycle::deprecate_soft()`): it gives the value of
+#' `flow_alpha` when the latter is missing. The function aborts when both are
+#' given.
+#'
+#' @param dots the list of the additional parameters of the calling function
+#' @param flow_alpha the `flow_alpha` parameter of the calling function
+#' @param with_flow_alpha `TRUE` when `flow_alpha` was given (not missing)
+#' @param fn the name of the calling function, for the deprecation message
+#' @param call caller environment for proper error reporting
+#' @param user_env environment of the code that called the calling function,
+#'   see `lifecycle::deprecate_soft()`
+#' @returns the transparency of the segments
+#' @noRd
+dots_flow_alpha <- function(dots, flow_alpha, with_flow_alpha, fn,
+                            call = rlang::caller_env(),
+                            user_env = rlang::caller_env(2)) {
+  if (!rlang::has_name(dots, "alpha")) {
+    return(flow_alpha)
+  }
+  if (with_flow_alpha) {
+    cli::cli_abort(
+      c("{.arg flow_alpha} and {.arg alpha} cannot be both given",
+        "i" = "{.arg alpha} is deprecated: use only {.arg flow_alpha}."
+      ),
+      call = call
+    )
+  }
+  lifecycle::deprecate_soft(
+    "0.2.0", paste0(fn, "(alpha)"), paste0(fn, "(flow_alpha)"),
+    env = call, user_env = user_env
+  )
+  dots$alpha
+}
+
 check_autoplot_params <- function(sim,
                                   with_names, with_positions,
                                   show_destination,

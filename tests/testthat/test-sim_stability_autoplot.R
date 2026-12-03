@@ -308,3 +308,32 @@ test_that("the sensitivity methods select the parameters", {
       ggplot2::theme(legend.position = "none"))
   )
 })
+
+test_that("the equilibrium maps set the size and transparency of the disks", {
+  skip_if_not_installed("ggplot2")
+  model <- stability_plot_model()
+  stability <- sim_stability(model)
+  plot <- ggplot2::autoplot(stability, "eigenvector",
+    with_positions = TRUE, disk_size = 3, disk_alpha = 0.5
+  )
+  disks <- ggplot2::layer_data(plot, 1)
+  expect_equal(max(disks$size), 3)
+  expect_true(all(disks$alpha == 0.5))
+  expect_warning(ggplot2::autoplot(stability, disk_size = 3), "only used")
+  expect_warning(
+    ggplot2::autoplot(stability, "eigenvector", disk_alpha = 0.5),
+    "only used"
+  )
+  sensitivity <- sim_sensitivity(model)
+  plot <- ggplot2::autoplot(sensitivity,
+    with_positions = TRUE, disk_size = 3, disk_alpha = 0.5
+  )
+  disks <- ggplot2::layer_data(plot, 1)
+  expect_equal(max(disks$size), 3)
+  expect_true(all(disks$alpha == 0.5))
+  expect_error(
+    ggplot2::autoplot(sensitivity, with_positions = TRUE, disk_size = "a"),
+    "disk_size"
+  )
+  expect_warning(ggplot2::autoplot(sensitivity, disk_size = 3), "only used")
+})

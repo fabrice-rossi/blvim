@@ -292,8 +292,9 @@ test_that("autoplot.sim works pass parameters to geom_segment as expected", {
         type = "closed"
       ),
       arrow.fill = "white", gap = 2, separation = NULL
-    ) +
-      ggplot2::scale_size_continuous(range = c(2, 10)) +
+    ) |>
+      ## the segments follow any size scale
+      replace_size_scale(ggplot2::scale_size_continuous(range = c(2, 10))) +
       ggplot2::theme(legend.position = "none"))
   )
   ## ... params must be named
@@ -736,4 +737,152 @@ test_that("autoplot.sim sets the range of the widths of the flows", {
     "only used"
   )
   expect_no_warning(ggplot2::autoplot(model, flow_linewidth = NULL))
+})
+
+test_that("autoplot.sim sets the transparency of the segments and disks", {
+  skip_if_not_installed("ggplot2")
+  config <- create_locations(20, 15, seed = 124)
+  model <- blvim(config$costs, config$X, 1.2, 5, config$Z)
+  origin_positions(model) <- config$pp
+  destination_positions(model) <- config$pd
+  layer_alpha <- function(plot, i) unique(ggplot2::layer_data(plot, i)$alpha)
+  ## opaque by default, with or without disks
+  plot <- ggplot2::autoplot(model, with_positions = TRUE)
+  expect_equal(layer_alpha(plot, 1), 1)
+  plot <- ggplot2::autoplot(model,
+    with_positions = TRUE, show_destination = TRUE
+  )
+  expect_equal(layer_alpha(plot, 1), 1)
+  expect_equal(layer_alpha(plot, 2), 1)
+  plot <- ggplot2::autoplot(model, "destination", with_positions = TRUE)
+  expect_equal(layer_alpha(plot, 1), 1)
+  ## custom values
+  plot <- ggplot2::autoplot(model,
+    with_positions = TRUE, show_production = TRUE, show_destination = TRUE,
+    flow_alpha = 0.4, disk_alpha = 0.6
+  )
+  expect_equal(layer_alpha(plot, 1), 0.4)
+  expect_equal(layer_alpha(plot, 2), 0.6)
+  plot <- ggplot2::autoplot(model, "attractiveness",
+    with_positions = TRUE, disk_alpha = 0.3
+  )
+  expect_equal(layer_alpha(plot, 1), 0.3)
+  ## the deprecated alpha in ...
+  rlang::local_options(lifecycle_verbosity = "warning")
+  expect_warning(
+    plot <- ggplot2::autoplot(model, with_positions = TRUE, alpha = 0.5),
+    class = "lifecycle_warning_deprecated"
+  )
+  expect_equal(layer_alpha(plot, 1), 0.5)
+  expect_error(
+    ggplot2::autoplot(model,
+      with_positions = TRUE, alpha = 0.5, flow_alpha = 0.5
+    ),
+    "cannot be both given"
+  )
+  ## errors and unused parameters
+  for (bad in list("light", c(0.5, 0.5), NA_real_, -0.1, 1.5, NULL)) {
+    expect_error(
+      ggplot2::autoplot(model, with_positions = TRUE, flow_alpha = bad),
+      "flow_alpha"
+    )
+    expect_error(
+      ggplot2::autoplot(model, with_positions = TRUE, disk_alpha = bad),
+      "disk_alpha"
+    )
+  }
+  expect_snapshot(
+    ggplot2::autoplot(model, with_positions = TRUE, flow_alpha = 2),
+    error = TRUE
+  )
+  expect_warning(ggplot2::autoplot(model, flow_alpha = 0.5), "only used")
+  expect_warning(
+    ggplot2::autoplot(model, "destination",
+      with_positions = TRUE, flow_alpha = 0.5
+    ),
+    "only used"
+  )
+  expect_warning(
+    ggplot2::autoplot(model, with_positions = TRUE, disk_alpha = 0.5),
+    "only used"
+  )
+  expect_warning(
+    ggplot2::autoplot(model, "destination", disk_alpha = 0.5),
+    "only used"
+  )
+  expect_no_warning(
+    ggplot2::autoplot(model, "destination",
+      with_positions = TRUE, disk_alpha = 0.5
+    )
+  )
+})
+
+test_that("the areas of the disks are proportional to the values", {
+  skip_if_not_installed("ggplot2")
+  config <- create_locations(20, 15, seed = 124)
+  model <- blvim(config$costs, config$X, 1.5, 5, config$Z)
+  origin_positions(model) <- config$pp
+  destination_positions(model) <- config$pd
+  ## a zero value has no disk and the areas are proportional to the values
+  check_area <- function(plot, layer, values) {
+    sizes <- ggplot2::layer_data(plot, layer)$size
+    expect_equal(sizes^2 / max(sizes)^2, values / max(values))
+  }
+  plot <- ggplot2::autoplot(model, "attractiveness",
+    with_positions = TRUE, cut_off = 0
+  )
+  check_area(plot, 1, attractiveness(model))
+  expect_true(any(ggplot2::layer_data(plot, 1)$size == 0))
+  plot <- ggplot2::autoplot(model,
+    with_positions = TRUE, show_production = TRUE
+  )
+  check_area(plot, 2, production(model))
+  ## the scale can be replaced
+  expect_message(
+    plot <- plot + ggplot2::scale_size_area(max_size = 10),
+    "already present"
+  )
+  expect_equal(max(ggplot2::layer_data(plot, 2)$size), 10)
+})
+
+test_that("autoplot.sim sets the size of the largest disk", {
+  skip_if_not_installed("ggplot2")
+  config <- create_locations(20, 15, seed = 124)
+  model <- blvim(config$costs, config$X, 1.5, 5, config$Z)
+  origin_positions(model) <- config$pp
+  destination_positions(model) <- config$pd
+  plot <- ggplot2::autoplot(model, "destination",
+    with_positions = TRUE, disk_size = 10
+  )
+  expect_equal(max(ggplot2::layer_data(plot, 1)$size), 10)
+  ## the segments stop at the border of the larger disks
+  plot <- ggplot2::autoplot(model,
+    with_positions = TRUE, show_attractiveness = TRUE, disk_size = 10
+  )
+  disks <- ggplot2::layer_data(plot, 2)
+  segments <- ggplot2::layer_data(plot, 1)
+  expect_equal(max(disks$size), 10)
+  expect_equal(max(segments$size, na.rm = TRUE), 10)
+  for (bad in list(0, -1, Inf, NA_real_, "big", c(2, 3))) {
+    expect_error(
+      ggplot2::autoplot(model, "destination",
+        with_positions = TRUE, disk_size = bad
+      ),
+      "disk_size"
+    )
+  }
+  expect_snapshot(
+    error = TRUE,
+    ggplot2::autoplot(model, "destination", with_positions = TRUE,
+      disk_size = -1
+    )
+  )
+  expect_warning(
+    ggplot2::autoplot(model, "destination", disk_size = 3),
+    "only used"
+  )
+  expect_warning(
+    ggplot2::autoplot(model, with_positions = TRUE, disk_size = 3),
+    "only used"
+  )
 })

@@ -20,7 +20,10 @@ grid_autoplot(
   fw_params = NULL,
   ...,
   flow_transform = "identity",
-  flow_linewidth = NULL
+  flow_linewidth = NULL,
+  flow_alpha = 1,
+  disk_alpha = 1,
+  disk_size = 6
 )
 }
 \arguments{
@@ -93,6 +96,22 @@ largest flows, as for the \code{range} parameter of
 \code{c(0, 1.5)} for \code{"full"} and \code{c(0.25, 1.5)} for \code{"nodal"}. Use this
 parameter rather than adding a linewidth scale to the plot, which would
 replace the scale built from \code{flow_transform} and \code{flow_linewidth}.}
+
+\item{flow_alpha}{transparency of the lines that represent the individual
+flows when \code{with_positions} is \code{TRUE} (\code{flows = "full"} or \code{"nodal"}), a
+value between 0 (transparent) and 1 (opaque, the default). It replaces
+the deprecated \code{alpha} parameter in \code{...}.}
+
+\item{disk_alpha}{transparency of the disks when \code{with_positions} is \code{TRUE}
+(\code{flows = "destination"} or \code{"attractiveness"}, or disks added with
+\code{show_destination}, \code{show_attractiveness} or \code{show_production}), a value
+between 0 (transparent) and 1 (opaque, the default)}
+
+\item{disk_size}{size of the largest disk when \code{with_positions} is \code{TRUE}
+(same cases as \code{disk_alpha}), a positive number (6 by default): the area
+of each disk is proportional to its value, the largest value giving a
+disk of this size, as with the \code{max_size} parameter of
+\code{\link[ggplot2:scale_size_area]{ggplot2::scale_size_area()}}}
 }
 \value{
 a ggplot object
@@ -153,9 +172,8 @@ grid_autoplot(all_flows_df, flows = "attractiveness")
 ## with positions
 grid_autoplot(all_flows_df,
   with_positions = TRUE, show_destination = TRUE,
-  flow_linewidth = c(0, 1)
+  flow_linewidth = c(0, 1), disk_size = 2
 ) +
-  ggplot2::scale_size_continuous(range = c(0, 2)) +
   ggplot2::coord_sf(crs = "epsg:4326")
 \dontshow{\}) # examplesIf}
 }

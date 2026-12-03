@@ -85,7 +85,10 @@ sim_autoplot_flow_pos <- function(sim, sim_data, flows,
                                   segment_parameters,
                                   facet_var = NULL,
                                   flow_transform = "identity",
-                                  flow_linewidth = NULL) {
+                                  flow_linewidth = NULL,
+                                  flow_alpha = 1,
+                                  disk_alpha = 1,
+                                  disk_size = 6) {
   ## coordinates of the origins (see individual_flows_df())
   sim_data_names <- names(sim_data)[1:2]
   if (!sim_is_bipartite(sim)) {
@@ -104,9 +107,8 @@ sim_autoplot_flow_pos <- function(sim, sim_data, flows,
   if (!rlang::has_name(segment_parameters, "linejoin")) {
     segment_parameters$linejoin <- "round"
   }
-  if (!rlang::has_name(segment_parameters, "alpha")) {
-    segment_parameters$alpha <- ifelse(!show_points, 1, 0.75)
-  }
+  ## replaces the deprecated alpha of ... (see dots_flow_alpha())
+  segment_parameters$alpha <- flow_alpha
   if (show_points) {
     ## the segments stop at the border of the disks: their ends are mapped to
     ## the values of the disks, through the same size scale
@@ -156,7 +158,7 @@ sim_autoplot_flow_pos <- function(sim, sim_data, flows,
             color = .data[["type"]]
           ),
           inherit.aes = FALSE,
-          alpha = 0.75
+          alpha = disk_alpha
         )
     } else {
       pre <- pre + ggplot2::geom_point(
@@ -167,9 +169,11 @@ sim_autoplot_flow_pos <- function(sim, sim_data, flows,
           size = .data[[sim_data_point$flows]],
         ),
         inherit.aes = FALSE,
-        alpha = 0.75
+        alpha = disk_alpha
       )
     }
+    ## areas proportional to the values (the segments use the same scale)
+    pre <- pre + ggplot2::scale_size_area(max_size = disk_size)
   }
   if (with_names) {
     plot_with_names <- sim_autoplot_add_names(
@@ -258,7 +262,8 @@ sim_autoplot_add_names <- function(sim_data, with_labels, current_plot,
 #' Disks at the positions of the destinations
 #'
 #' Draws disks at the positions of the destinations: the first two columns of
-#' `sim_data` are the coordinates, `size_var` gives the size of the disks and
+#' `sim_data` are the coordinates, `size_var` gives the size of the disks (their
+#' area is proportional to `size_var`, see `ggplot2::scale_size_area()`) and
 #' `colour_var` (if not `NULL`) their colour. The limits of the graph are
 #' based on the positions of all the destinations (unless `adjust_limits` is
 #' `TRUE`).
@@ -280,11 +285,21 @@ sim_autoplot_add_names <- function(sim_data, with_labels, current_plot,
 #'   plain text
 #' @param colour_var name of the column of `sim_data` mapped to the colour of
 #'   the disks, `NULL` (default) for no colour mapping
+#' @param disk_alpha transparency of the disks (default 1, opaque disks)
+#' @param disk_size size of the largest disk (default 6), the `max_size`
+#'   parameter of `ggplot2::scale_size_area()`
+#' @param size_limits limits of the size scale, `NULL` (default) for the
+#'   range of the values: the largest disk corresponds to the upper limit
+#' @param size_breaks breaks of the size scale, `NULL` (default) for the
+#'   default breaks of ggplot2
 #' @returns a ggplot object
 #' @noRd
 sim_autoplot_destination_pos <- function(positions, sim_data, size_var,
                                          with_names, adjust_limits,
-                                         with_labels, colour_var = NULL) {
+                                         with_labels, colour_var = NULL,
+                                         disk_alpha = 1, disk_size = 6,
+                                         size_limits = NULL,
+                                         size_breaks = NULL) {
   sim_data_pos_names <- names(sim_data)
   if (is.null(colour_var)) {
     mapping <- ggplot2::aes(
@@ -300,8 +315,14 @@ sim_autoplot_destination_pos <- function(positions, sim_data, size_var,
       colour = .data[[colour_var]]
     )
   }
+  if (is.null(size_breaks)) {
+    size_breaks <- ggplot2::waiver()
+  }
   pre <- ggplot2::ggplot(sim_data, mapping) +
-    ggplot2::geom_point()
+    ggplot2::geom_point(alpha = disk_alpha) +
+    ggplot2::scale_size_area(
+      max_size = disk_size, limits = size_limits, breaks = size_breaks
+    )
   ranges <- list(
     x = range(positions[, 1]),
     y = range(positions[, 2])
@@ -372,12 +393,16 @@ sim_autoplot <- function(sim, sim_data,
                          facet_var = NULL,
                          flow_transform = "identity",
                          flow_linewidth = NULL,
+                         flow_alpha = 1,
+                         disk_alpha = 1,
+                         disk_size = 6,
                          ...) {
   if (with_positions) {
     if (flows == "destination" || flows == "attractiveness") {
       sim_autoplot_destination_pos(
         destination_positions(sim), sim_data, flows, with_names,
-        adjust_limits, with_labels
+        adjust_limits, with_labels,
+        disk_alpha = disk_alpha, disk_size = disk_size
       )
     } else {
       sim_autoplot_flow_pos(
@@ -389,7 +414,10 @@ sim_autoplot <- function(sim, sim_data,
         list(...),
         facet_var,
         flow_transform,
-        flow_linewidth
+        flow_linewidth,
+        flow_alpha,
+        disk_alpha,
+        disk_size
       )
     }
   } else {
@@ -511,7 +539,9 @@ sim_autoplot <- function(sim, sim_data,
 #' by a layer similar to [ggplot2::geom_segment()], to which the additional
 #' parameters in `...` are passed (they must be named): `arrow` (see
 #' [ggplot2::arrow()], `NULL` to remove the arrowheads), `arrow.fill`,
-#' `lineend`, `linejoin` and fixed aesthetics such as `colour` or `alpha`. The
+#' `lineend`, `linejoin` and fixed aesthetics such as `colour`. The segments
+#' are opaque by default: `flow_alpha` sets their transparency (e.g. to keep
+#' the names readable where they overlap the arrows). The
 #' length of the arrowheads given by `arrow` (1.5 mm by default) is the one of
 #' the thinnest lines: the arrowheads grow with the width of the lines (by this
 #' width), but take at most half of the visible length of the segments. When the
@@ -528,10 +558,16 @@ sim_autoplot <- function(sim, sim_data,
 #' `show_destination` and `show_attractiveness` are not compatible (only one can
 #' be `TRUE`). `show_production` is compatible with `show_destination` or
 #' `show_attractiveness` for bipartite models only (see [sim_is_bipartite()]).
-#' When disks are used, the segments stop at `gap` mm (0.75 by default) from
-#' their border, so that the arrowheads remain visible. The radii of the disks
-#' are given by the size scale, which can be replaced (e.g. with
-#' [ggplot2::scale_size_continuous()]), assuming the default shape and stroke of
+#' The areas of the disks are proportional to the values they represent
+#' ([ggplot2::scale_size_area()]), the largest value giving a disk of size
+#' `disk_size` (6 by default). The disks are opaque and black (coloured by
+#' kind of location when both productions and destination values are shown)
+#' by default: `disk_alpha` sets their transparency. When disks are used, the
+#' segments stop at `gap` mm (0.75 by default) from their border, so that the
+#' arrowheads remain visible. Use `disk_size` rather than adding a size scale
+#' to the plot, which would replace the scale built by the function (ggplot2
+#' reports it): the segments still stop at the border of the disks with
+#' another size scale, assuming the default shape and stroke of
 #' [ggplot2::geom_point()]. With or without disks, the segments are kept at
 #' `exclusion_radius` mm (another parameter in `...`, 1.5 by default, 0 to
 #' draw the segments up to the locations) from the locations, so that the
@@ -545,12 +581,15 @@ sim_autoplot <- function(sim, sim_data,
 #' this shows the catchment areas of the destinations. As all the
 #' nodal flows are significant, the thickness of the lines starts by default
 #' at 0.25 instead of 0.
-#' -  `"destination"`: the function draws a disk at each destination location
-#' using for the `size` aesthetic the incoming flow at this destination
+#' -  `"destination"`: the function draws a disk at each destination location,
+#' with an area proportional to the incoming flow at this destination
 #' location (using [destination_flow()]). Only destinations with an incoming
-#' flow above the `cut_off` value are included.
-#' -  `"attractiveness"`: the function draws a disk at each destination location
-#' using for the `size` aesthetic the attractiveness of the destination. When
+#' flow above the `cut_off` value are included. As above, the disks are opaque
+#' and black by default (see `disk_alpha`), and the size of the largest disk
+#' is given by `disk_size`.
+#' -  `"attractiveness"`: the function draws a disk at each destination
+#' location, with an area proportional to the attractiveness of the
+#' destination. When
 #' the calculation has converged (see [sim_converged()]), both `"destination"`
 #' and `"attractiveness"` graphics should be almost identical. Only destinations
 #' with an attractiveness above the `cut_off` value are included.
@@ -560,7 +599,7 @@ sim_autoplot <- function(sim, sim_data,
 #' `with_labels` is `TRUE` the names are represented as labels instead of plain
 #' text (see [ggplot2::geom_label()]). If the `ggrepel` package is installed,
 #' its functions are used instead of `ggplot2` native functions, and the names
-#' are kept away from the disks, whatever the size scale. When disks are
+#' are kept away from the disks, whatever their size. When disks are
 #' used to show aggregated flows, the names match the chosen locations: for
 #' destination flow and attractiveness, destination locations are named, while
 #' for production, origin locations are named (they can be both named when the
@@ -612,6 +651,19 @@ sim_autoplot <- function(sim, sim_data,
 #'   `c(0, 1.5)` for `"full"` and `c(0.25, 1.5)` for `"nodal"`. Use this
 #'   parameter rather than adding a linewidth scale to the plot, which would
 #'   replace the scale built from `flow_transform` and `flow_linewidth`.
+#' @param flow_alpha transparency of the lines that represent the individual
+#'   flows when `with_positions` is `TRUE` (`flows = "full"` or `"nodal"`), a
+#'   value between 0 (transparent) and 1 (opaque, the default). It replaces
+#'   the deprecated `alpha` parameter in `...`.
+#' @param disk_alpha transparency of the disks when `with_positions` is `TRUE`
+#'   (`flows = "destination"` or `"attractiveness"`, or disks added with
+#'   `show_destination`, `show_attractiveness` or `show_production`), a value
+#'   between 0 (transparent) and 1 (opaque, the default)
+#' @param disk_size size of the largest disk when `with_positions` is `TRUE`
+#'   (same cases as `disk_alpha`), a positive number (6 by default): the area
+#'   of each disk is proportional to its value, the largest value giving a
+#'   disk of this size, as with the `max_size` parameter of
+#'   [ggplot2::scale_size_area()]
 #' @param ... additional parameters, see details
 #' @seealso [fortify.sim()] for the underlying data, [autoplot.sim_list()] for
 #'   collections of models, [grid_autoplot()] for models in a data frame, and
@@ -644,19 +696,16 @@ sim_autoplot <- function(sim, sim_data,
 #' ggplot2::autoplot(flows, with_names = TRUE)
 #' ## positions
 #' ggplot2::autoplot(flows, "attractiveness", with_positions = TRUE) +
-#'   ggplot2::scale_size_continuous(range = c(0, 6)) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
 #' ggplot2::autoplot(flows, "destination",
 #'   with_positions = TRUE,
 #'   with_names = TRUE
 #' ) +
-#'   ggplot2::scale_size_continuous(range = c(0, 6)) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
 #' ggplot2::autoplot(flows, "destination",
 #'   with_positions = TRUE,
 #'   with_names = TRUE, with_labels = TRUE
 #' ) +
-#'   ggplot2::scale_size_continuous(range = c(0, 6)) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
 #' ggplot2::autoplot(flows, with_positions = TRUE) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
@@ -673,12 +722,17 @@ sim_autoplot <- function(sim, sim_data,
 #' ) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
 #' ## individual flows combined with destination flows: the segments stop at
-#' ## the border of the disks, whatever the size scale
+#' ## the border of the disks, whatever their size (here larger disks)
 #' ggplot2::autoplot(flows,
 #'   with_positions = TRUE,
-#'   show_destination = TRUE
+#'   show_destination = TRUE, disk_size = 10
 #' ) +
-#'   ggplot2::scale_size_continuous(range = c(2, 10)) +
+#'   ggplot2::coord_sf(crs = "epsg:4326")
+#' ## semi-transparent arrows and disks, under the names
+#' ggplot2::autoplot(flows,
+#'   with_positions = TRUE, show_destination = TRUE, with_names = TRUE,
+#'   flow_alpha = 0.5, disk_alpha = 0.5
+#' ) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
 #' ## more space around the locations for the arrowheads
 #' ggplot2::autoplot(flows, with_positions = TRUE, exclusion_radius = 3) +
@@ -731,7 +785,10 @@ autoplot.sim <- function(object,
                          with_labels = FALSE,
                          ...,
                          flow_transform = "identity",
-                         flow_linewidth = NULL) {
+                         flow_linewidth = NULL,
+                         flow_alpha = 1,
+                         disk_alpha = 1,
+                         disk_size = 6) {
   with_cut_off <- !missing(cut_off)
   with_adjust_limits <- !missing(adjust_limits)
   with_with_labels <- !missing(with_labels)
@@ -755,6 +812,20 @@ autoplot.sim <- function(object,
   check_flow_linewidth(
     flow_linewidth, !is.null(flow_linewidth), flows, with_positions
   )
+  with_flow_alpha <- !missing(flow_alpha)
+  flow_alpha <- dots_flow_alpha(
+    list(...), flow_alpha, with_flow_alpha, "autoplot.sim"
+  )
+  show_points <- show_destination || show_attractiveness || show_production
+  flow_lines <- with_positions && flows %in% c("full", "nodal")
+  check_flow_alpha(
+    flow_alpha, with_flow_alpha || rlang::has_name(list(...), "alpha"),
+    flow_lines
+  )
+  check_disk_params(
+    disk_alpha, !missing(disk_alpha), disk_size, !missing(disk_size),
+    with_positions && (!flow_lines || show_points)
+  )
   sim_autoplot_warning(
     with_names, with_positions,
     with_show_dest, with_show_att, with_show_prod,
@@ -771,7 +842,6 @@ autoplot.sim <- function(object,
     with_positions = with_positions,
     cut_off = cut_off
   )
-  show_points <- show_destination || show_attractiveness || show_production
   if (with_positions && flows %in% c("full", "nodal") &&
     (show_points || with_names)) {
     ## without disks, the names of the destinations are shown
@@ -787,6 +857,8 @@ autoplot.sim <- function(object,
     object, sim_data, sim_data_point, show_points, flows, with_names, with_positions,
     cut_off,
     adjust_limits, with_labels,
-    flow_transform = flow_transform, flow_linewidth = flow_linewidth, ...
+    flow_transform = flow_transform, flow_linewidth = flow_linewidth,
+    flow_alpha = flow_alpha, disk_alpha = disk_alpha, disk_size = disk_size,
+    ...
   )
 }

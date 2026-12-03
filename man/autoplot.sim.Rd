@@ -17,7 +17,10 @@
   with_labels = FALSE,
   ...,
   flow_transform = "identity",
-  flow_linewidth = NULL
+  flow_linewidth = NULL,
+  flow_alpha = 1,
+  disk_alpha = 1,
+  disk_size = 6
 )
 }
 \arguments{
@@ -80,6 +83,22 @@ largest flows, as for the \code{range} parameter of
 \code{c(0, 1.5)} for \code{"full"} and \code{c(0.25, 1.5)} for \code{"nodal"}. Use this
 parameter rather than adding a linewidth scale to the plot, which would
 replace the scale built from \code{flow_transform} and \code{flow_linewidth}.}
+
+\item{flow_alpha}{transparency of the lines that represent the individual
+flows when \code{with_positions} is \code{TRUE} (\code{flows = "full"} or \code{"nodal"}), a
+value between 0 (transparent) and 1 (opaque, the default). It replaces
+the deprecated \code{alpha} parameter in \code{...}.}
+
+\item{disk_alpha}{transparency of the disks when \code{with_positions} is \code{TRUE}
+(\code{flows = "destination"} or \code{"attractiveness"}, or disks added with
+\code{show_destination}, \code{show_attractiveness} or \code{show_production}), a value
+between 0 (transparent) and 1 (opaque, the default)}
+
+\item{disk_size}{size of the largest disk when \code{with_positions} is \code{TRUE}
+(same cases as \code{disk_alpha}), a positive number (6 by default): the area
+of each disk is proportional to its value, the largest value giving a
+disk of this size, as with the \code{max_size} parameter of
+\code{\link[ggplot2:scale_size_area]{ggplot2::scale_size_area()}}}
 }
 \value{
 a ggplot object
@@ -146,7 +165,9 @@ segments corresponding to self-exchanges are removed. The segments are drawn
 by a layer similar to \code{\link[ggplot2:geom_segment]{ggplot2::geom_segment()}}, to which the additional
 parameters in \code{...} are passed (they must be named): \code{arrow} (see
 \code{\link[ggplot2:arrow]{ggplot2::arrow()}}, \code{NULL} to remove the arrowheads), \code{arrow.fill},
-\code{lineend}, \code{linejoin} and fixed aesthetics such as \code{colour} or \code{alpha}. The
+\code{lineend}, \code{linejoin} and fixed aesthetics such as \code{colour}. The segments
+are opaque by default: \code{flow_alpha} sets their transparency (e.g. to keep
+the names readable where they overlap the arrows). The
 length of the arrowheads given by \code{arrow} (1.5 mm by default) is the one of
 the thinnest lines: the arrowheads grow with the width of the lines (by this
 width), but take at most half of the visible length of the segments. When the
@@ -163,10 +184,16 @@ locations. If \code{show_attractiveness} is \code{TRUE}, attractivenesses (obtai
 \code{show_destination} and \code{show_attractiveness} are not compatible (only one can
 be \code{TRUE}). \code{show_production} is compatible with \code{show_destination} or
 \code{show_attractiveness} for bipartite models only (see \code{\link[=sim_is_bipartite]{sim_is_bipartite()}}).
-When disks are used, the segments stop at \code{gap} mm (0.75 by default) from
-their border, so that the arrowheads remain visible. The radii of the disks
-are given by the size scale, which can be replaced (e.g. with
-\code{\link[ggplot2:scale_size_continuous]{ggplot2::scale_size_continuous()}}), assuming the default shape and stroke of
+The areas of the disks are proportional to the values they represent
+(\code{\link[ggplot2:scale_size_area]{ggplot2::scale_size_area()}}), the largest value giving a disk of size
+\code{disk_size} (6 by default). The disks are opaque and black (coloured by
+kind of location when both productions and destination values are shown)
+by default: \code{disk_alpha} sets their transparency. When disks are used, the
+segments stop at \code{gap} mm (0.75 by default) from their border, so that the
+arrowheads remain visible. Use \code{disk_size} rather than adding a size scale
+to the plot, which would replace the scale built by the function (ggplot2
+reports it): the segments still stop at the border of the disks with
+another size scale, assuming the default shape and stroke of
 \code{\link[ggplot2:geom_point]{ggplot2::geom_point()}}. With or without disks, the segments are kept at
 \code{exclusion_radius} mm (another parameter in \code{...}, 1.5 by default, 0 to
 draw the segments up to the locations) from the locations, so that the
@@ -180,12 +207,15 @@ largest flow: in a model where the terminals are the active destinations,
 this shows the catchment areas of the destinations. As all the
 nodal flows are significant, the thickness of the lines starts by default
 at 0.25 instead of 0.
-\item \code{"destination"}: the function draws a disk at each destination location
-using for the \code{size} aesthetic the incoming flow at this destination
+\item \code{"destination"}: the function draws a disk at each destination location,
+with an area proportional to the incoming flow at this destination
 location (using \code{\link[=destination_flow]{destination_flow()}}). Only destinations with an incoming
-flow above the \code{cut_off} value are included.
-\item \code{"attractiveness"}: the function draws a disk at each destination location
-using for the \code{size} aesthetic the attractiveness of the destination. When
+flow above the \code{cut_off} value are included. As above, the disks are opaque
+and black by default (see \code{disk_alpha}), and the size of the largest disk
+is given by \code{disk_size}.
+\item \code{"attractiveness"}: the function draws a disk at each destination
+location, with an area proportional to the attractiveness of the
+destination. When
 the calculation has converged (see \code{\link[=sim_converged]{sim_converged()}}), both \code{"destination"}
 and \code{"attractiveness"} graphics should be almost identical. Only destinations
 with an attractiveness above the \code{cut_off} value are included.
@@ -196,7 +226,7 @@ names of the destinations are added to the graphical representation. If
 \code{with_labels} is \code{TRUE} the names are represented as labels instead of plain
 text (see \code{\link[ggplot2:geom_label]{ggplot2::geom_label()}}). If the \code{ggrepel} package is installed,
 its functions are used instead of \code{ggplot2} native functions, and the names
-are kept away from the disks, whatever the size scale. When disks are
+are kept away from the disks, whatever their size. When disks are
 used to show aggregated flows, the names match the chosen locations: for
 destination flow and attractiveness, destination locations are named, while
 for production, origin locations are named (they can be both named when the
@@ -229,19 +259,16 @@ ggplot2::autoplot(flows, "destination", with_names = TRUE)
 ggplot2::autoplot(flows, with_names = TRUE)
 ## positions
 ggplot2::autoplot(flows, "attractiveness", with_positions = TRUE) +
-  ggplot2::scale_size_continuous(range = c(0, 6)) +
   ggplot2::coord_sf(crs = "epsg:4326")
 ggplot2::autoplot(flows, "destination",
   with_positions = TRUE,
   with_names = TRUE
 ) +
-  ggplot2::scale_size_continuous(range = c(0, 6)) +
   ggplot2::coord_sf(crs = "epsg:4326")
 ggplot2::autoplot(flows, "destination",
   with_positions = TRUE,
   with_names = TRUE, with_labels = TRUE
 ) +
-  ggplot2::scale_size_continuous(range = c(0, 6)) +
   ggplot2::coord_sf(crs = "epsg:4326")
 ggplot2::autoplot(flows, with_positions = TRUE) +
   ggplot2::coord_sf(crs = "epsg:4326")
@@ -258,12 +285,17 @@ ggplot2::autoplot(flows,
 ) +
   ggplot2::coord_sf(crs = "epsg:4326")
 ## individual flows combined with destination flows: the segments stop at
-## the border of the disks, whatever the size scale
+## the border of the disks, whatever their size (here larger disks)
 ggplot2::autoplot(flows,
   with_positions = TRUE,
-  show_destination = TRUE
+  show_destination = TRUE, disk_size = 10
 ) +
-  ggplot2::scale_size_continuous(range = c(2, 10)) +
+  ggplot2::coord_sf(crs = "epsg:4326")
+## semi-transparent arrows and disks, under the names
+ggplot2::autoplot(flows,
+  with_positions = TRUE, show_destination = TRUE, with_names = TRUE,
+  flow_alpha = 0.5, disk_alpha = 0.5
+) +
   ggplot2::coord_sf(crs = "epsg:4326")
 ## more space around the locations for the arrowheads
 ggplot2::autoplot(flows, with_positions = TRUE, exclusion_radius = 3) +

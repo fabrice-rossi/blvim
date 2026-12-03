@@ -189,7 +189,10 @@ test_that("autoplot.sim maps the ends of the segments to the disks", {
   ## the ends use the size scale of the disks, including a custom one
   disks <- ggplot2::layer_data(plot, 2)
   expect_true(all(ends$size >= min(disks$size) & ends$size <= max(disks$size)))
-  plot <- plot + ggplot2::scale_size_continuous(range = c(2, 12))
+  expect_message(
+    plot <- plot + ggplot2::scale_size_continuous(range = c(2, 12)),
+    "already present"
+  )
   ends <- ggplot2::layer_data(plot, 1)
   ends <- ends[!is.na(ends$size), ]
   expect_true(all(ends$size >= 2 & ends$size <= 12))

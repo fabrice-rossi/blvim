@@ -14,7 +14,8 @@ value_sign <- function(values) {
 #' Disks at the positions of the destinations for signed values
 #'
 #' Draws disks at the positions of the destinations for signed values: their
-#' area is proportional to `size_var` (`ggplot2::scale_size_area()`) and their
+#' area is proportional to `size_var` (`ggplot2::scale_size_area()`, as for all
+#' the disks, see `sim_autoplot_destination_pos()`) and their
 #' colour is given by the sign of `value_var` (see `value_sign()`), the colour
 #' legend keeping both signs.
 #'
@@ -28,19 +29,19 @@ value_sign <- function(values) {
 #' @param size_var name of the column of `sim_data` to which the area of the
 #'   disks is proportional (non negative values, e.g. the absolute values of
 #'   the `value_var` column)
-#' @param with_names,adjust_limits,with_labels as in
+#' @param with_names,adjust_limits,with_labels,disk_alpha,disk_size as in
 #'   `sim_autoplot_destination_pos()`
 #' @returns a ggplot object
 #' @noRd
 signed_destination_pos <- function(positions, sim_data, value_var, size_var,
-                                   with_names, adjust_limits, with_labels) {
+                                   with_names, adjust_limits, with_labels,
+                                   disk_alpha = 1, disk_size = 6) {
   sim_data$sign <- value_sign(sim_data[[value_var]])
   sim_autoplot_destination_pos(
     positions, sim_data, size_var, with_names,
     adjust_limits, with_labels,
-    colour_var = "sign"
+    colour_var = "sign", disk_alpha = disk_alpha, disk_size = disk_size
   ) +
-    ggplot2::scale_size_area() +
     ggplot2::scale_colour_discrete(drop = FALSE)
 }
 
@@ -98,7 +99,8 @@ bar_labels <- function(destination_names, n) {
 #' absolute value are included: as the eigenvectors have a unit Euclidean norm,
 #' the default value of 0.01 removes the negligible components. When
 #' `with_names` is `TRUE`, the names of those destinations are added as in
-#' [autoplot.sim()].
+#' [autoplot.sim()]. The largest component gives a disk of size `disk_size`,
+#' and `disk_alpha` sets the transparency of the disks.
 #'
 #' @param object the stability analysis of an equilibrium, an object of class
 #'   `sim_stability` produced by [sim_stability()]
@@ -113,6 +115,12 @@ bar_labels <- function(destination_names, n) {
 #' @param cut_off cut-off limit for inclusion of a destination in the
 #'   position-based representation of an eigenvector (default: 0.01)
 #' @inheritParams autoplot.sim
+#' @param disk_alpha transparency of the disks of the position-based
+#'   representation of an eigenvector, a value between 0 (transparent) and 1
+#'   (opaque, the default)
+#' @param disk_size size of the largest disk of the position-based
+#'   representation of an eigenvector, a positive number (6 by default), as
+#'   with the `max_size` parameter of [ggplot2::scale_size_area()]
 #' @param ... additional parameters (not used currently)
 #' @returns a ggplot object
 #' @seealso [sim_stability()], [fortify.sim_stability()],
@@ -141,7 +149,9 @@ autoplot.sim_stability <- function(object,
                                    cut_off = 0.01,
                                    adjust_limits = FALSE,
                                    with_labels = FALSE,
-                                   ...) {
+                                   ...,
+                                   disk_alpha = 1,
+                                   disk_size = 6) {
   with_cut_off <- !missing(cut_off)
   with_adjust_limits <- !missing(adjust_limits)
   with_with_labels <- !missing(with_labels)
@@ -151,6 +161,10 @@ autoplot.sim_stability <- function(object,
   )
   check_dots_named(list(...))
   type <- rlang::arg_match(type)
+  check_disk_params(
+    disk_alpha, !missing(disk_alpha), disk_size, !missing(disk_size),
+    with_positions && type == "eigenvector"
+  )
   check_stability_plot_params(
     object, type, which, with_names, with_positions,
     cut_off
@@ -180,7 +194,7 @@ autoplot.sim_stability <- function(object,
     sim_data$abs_component <- abs(sim_data$component)
     signed_destination_pos(
       object$positions, sim_data, "component", "abs_component",
-      with_names, adjust_limits, with_labels
+      with_names, adjust_limits, with_labels, disk_alpha, disk_size
     ) +
       ggplot2::labs(size = "|component|")
   } else {
@@ -217,6 +231,8 @@ autoplot.sim_stability <- function(object,
 #' the same parameter, in order to compare the two panels. Only destinations
 #' whose relative derivative is above `cut_off` are included. When `with_names`
 #' is `TRUE`, the names of those destinations are added as in [autoplot.sim()].
+#' The largest relative derivative (1) gives a disk of size `disk_size`, and
+#' `disk_alpha` sets the transparency of the disks.
 #'
 #' @param object the derivatives of the attractivenesses at equilibrium, an
 #'   object of class `sim_sensitivity` produced by [sim_sensitivity()]
@@ -229,6 +245,12 @@ autoplot.sim_stability <- function(object,
 #' @param cut_off relative cut-off limit for inclusion of a destination in the
 #'   position-based representation (default: 0.01), see details
 #' @inheritParams autoplot.sim
+#' @param disk_alpha transparency of the disks of the position-based
+#'   representation, a value between 0 (transparent) and 1 (opaque, the
+#'   default)
+#' @param disk_size size of the largest disk of the position-based
+#'   representation, a positive number (6 by default), as with the `max_size`
+#'   parameter of [ggplot2::scale_size_area()]
 #' @param ... additional parameters (not used currently)
 #' @returns a ggplot object
 #' @seealso [sim_sensitivity()], [fortify.sim_sensitivity()],
@@ -260,7 +282,9 @@ autoplot.sim_sensitivity <- function(object,
                                      cut_off = 0.01,
                                      adjust_limits = FALSE,
                                      with_labels = FALSE,
-                                     ...) {
+                                     ...,
+                                     disk_alpha = 1,
+                                     disk_size = 6) {
   with_cut_off <- !missing(cut_off)
   with_adjust_limits <- !missing(adjust_limits)
   with_with_labels <- !missing(with_labels)
@@ -269,6 +293,10 @@ autoplot.sim_sensitivity <- function(object,
     cut_off, adjust_limits, with_labels
   )
   check_dots_named(list(...))
+  check_disk_params(
+    disk_alpha, !missing(disk_alpha), disk_size, !missing(disk_size),
+    with_positions
+  )
   parameter <- match_sensitivity_parameter(parameter)
   check_sensitivity(object)
   positions <- attr(object, "positions")
@@ -292,7 +320,7 @@ autoplot.sim_sensitivity <- function(object,
       stats::ave(abs_derivative, sim_data$parameter, FUN = max)
     signed_destination_pos(
       positions, sim_data, "derivative", "relative",
-      with_names, adjust_limits, with_labels
+      with_names, adjust_limits, with_labels, disk_alpha, disk_size
     ) +
       ggplot2::facet_wrap(
         ggplot2::vars(.data$parameter),

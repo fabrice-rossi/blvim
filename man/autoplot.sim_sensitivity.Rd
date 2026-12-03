@@ -12,7 +12,9 @@
   cut_off = 0.01,
   adjust_limits = FALSE,
   with_labels = FALSE,
-  ...
+  ...,
+  disk_alpha = 1,
+  disk_size = 6
 )
 }
 \arguments{
@@ -41,6 +43,14 @@ ggplot2 behaviour.}
 text. If \code{TRUE}, names are shown using labels.}
 
 \item{...}{additional parameters (not used currently)}
+
+\item{disk_alpha}{transparency of the disks of the position-based
+representation, a value between 0 (transparent) and 1 (opaque, the
+default)}
+
+\item{disk_size}{size of the largest disk of the position-based
+representation, a positive number (6 by default), as with the \code{max_size}
+parameter of \code{\link[ggplot2:scale_size_area]{ggplot2::scale_size_area()}}}
 }
 \value{
 a ggplot object
@@ -70,6 +80,8 @@ absolute value of the derivative relative to the largest absolute value for
 the same parameter, in order to compare the two panels. Only destinations
 whose relative derivative is above \code{cut_off} are included. When \code{with_names}
 is \code{TRUE}, the names of those destinations are added as in \code{\link[=autoplot.sim]{autoplot.sim()}}.
+The largest relative derivative (1) gives a disk of size \code{disk_size}, and
+\code{disk_alpha} sets the transparency of the disks.
 }
 \examples{
 \dontshow{if (requireNamespace("ggplot2", quietly = TRUE)) withAutoprint(\{ # examplesIf}

@@ -11,7 +11,9 @@ destination_autoplot(
   with_positions = FALSE,
   cut_off = 100 * .Machine$double.eps^0.5,
   adjust_limits = FALSE,
-  with_labels = FALSE
+  with_labels = FALSE,
+  disk_alpha = 1,
+  disk_size = 6
 )
 }
 \arguments{
@@ -37,6 +39,14 @@ ggplot2 behaviour.}
 
 \item{with_labels}{if \code{FALSE} (default value) names are displayed using plain
 text. If \code{TRUE}, names are shown using labels.}
+
+\item{disk_alpha}{transparency of the disks of the map
+(\code{with_positions = TRUE}), a value between 0 (transparent) and 1 (opaque,
+the default)}
+
+\item{disk_size}{size of the largest disk of the map
+(\code{with_positions = TRUE}), a positive number (6 by default), as with the
+\code{max_size} parameter of \code{\link[ggplot2:scale_size_area]{ggplot2::scale_size_area()}}}
 }
 \value{
 a ggplot object
@@ -58,15 +68,17 @@ destinations, as the columns of the flow matrix. When \code{with_names} is
 vertically when they would overlap otherwise.
 
 If \code{with_positions} is \code{TRUE}, the function draws a disk at each destination
-location. When all the values are non negative, the size of a disk is
-given by the value of its destination (the \code{size} aesthetic), as in the
-\code{"destination"} and \code{"attractiveness"} maps of \code{\link[=autoplot.sim]{autoplot.sim()}}. When some
+location. When all the values are non negative, the area of a disk is
+proportional to the value of its destination, as in the \code{"destination"}
+and \code{"attractiveness"} maps of \code{\link[=autoplot.sim]{autoplot.sim()}}. When some
 values are negative, the area of a disk is proportional to the absolute
 value of its destination and its colour gives the sign of the value, as in
 the maps of \code{\link[=autoplot.sim_stability]{autoplot.sim_stability()}}. Only destinations whose absolute
 value is above \code{cut_off} are drawn. When \code{with_names} is \code{TRUE}, the names
 of the destinations are added to the map (as labels if \code{with_labels} is
-\code{TRUE}, see \code{\link[=autoplot.sim]{autoplot.sim()}}).
+\code{TRUE}, see \code{\link[=autoplot.sim]{autoplot.sim()}}). The largest value (in absolute value) gives
+a disk of size \code{disk_size}, and \code{disk_alpha} sets the transparency of the
+disks.
 }
 \examples{
 \dontshow{if (requireNamespace("ggplot2", quietly = TRUE)) withAutoprint(\{ # examplesIf}

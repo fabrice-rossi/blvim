@@ -15,3 +15,16 @@ make_blvim_test_result <- function(Z, iter = 2L, diagnostic = NULL,
     diagnostic = diagnostic
   )
 }
+
+#' Replace the size scale of a plot without the message of ggplot2
+#'
+#' The disk maps use `ggplot2::scale_size_area()`: adding another size scale
+#' replaces it, with a message from ggplot2, which is muted here.
+#'
+#' @param plot a ggplot object with disks
+#' @param scale the new size scale
+#' @returns the plot with the new scale
+#' @noRd
+replace_size_scale <- function(plot, scale) {
+  suppressMessages(plot + scale)
+}

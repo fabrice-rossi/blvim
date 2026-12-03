@@ -172,6 +172,20 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   flows on the maps (`c(0, 1.5)` by default, `c(0.25, 1.5)` for the nodal
   flows). It replaces the addition of a linewidth scale to the plot, which
   now replaces the default scale of the flows with a message.
+* the new `flow_alpha` parameter of `autoplot()` and `grid_autoplot()` sets
+  the transparency of the segments of the maps, for instance to keep the
+  names readable where they cross the arrows. It is 1 by default: the
+  segments drawn with disks are no longer semi-transparent. It replaces the
+  `alpha` parameter in `...`, which is deprecated.
+* the areas of the disks of the maps are proportional to the values they
+  represent (`ggplot2::scale_size_area()`), as were those of the maps of
+  signed values: a zero value no longer gets a small disk. This applies to
+  all the maps of `autoplot()`, `grid_autoplot()` and
+  `destination_autoplot()`. All the functions that draw disks have two new
+  parameters: `disk_size`, the size of the largest disk (6 by default), and
+  `disk_alpha`, their transparency (1 by default: the disks of the flow maps
+  are no longer grey and semi-transparent). Use `disk_size` rather than
+  adding a size scale, which replaces the area scale with a message.
 * `autoplot()` and `fortify()` methods for the results of `sim_stability()`
   show the spectrum of the linear dynamics around an equilibrium (eigenvalues
   and transverse rates) or one of its eigenvectors (the slowest direction by
