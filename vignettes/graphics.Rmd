@@ -43,7 +43,7 @@ that produce them and the functions that represent them.
 | `blvim_history` | `sim_history()` | `autoplot()` | iterations of the runs of `blvim()` |
 | `sim_stability` | `sim_stability()` | `autoplot()` | rates and eigenvectors of the linear dynamics |
 | `sim_sensitivity` | `sim_sensitivity()` | `autoplot()` | derivatives of the attractivenesses |
-| `sim_list` | `grid_blvim()`, `sim_list()` | `autoplot()` | variability of the flows, destination flows or attractivenesses |
+| `sim_list` | `grid_blvim()`, `sim_list()` | `autoplot()` | variability of the flows, destination flows or attractivenesses, activity of the destinations |
 | `sim_df` | `sim_df()` | `autoplot()` | one value per model on the parameter grid |
 | `sim_df` | `sim_df()` | `grid_autoplot()` | one model per panel |
 | `sim_df` | `sim_df()` | `grid_var_autoplot()` | variability of a group of models per panel |
@@ -60,8 +60,9 @@ below.
 | `cut_off` | smallest value represented on the maps | same |
 | `adjust_limits` | limits of the maps after the cut-off | same |
 | `show_destination`, `show_attractiveness`, `show_production` | disks on the flow maps | `autoplot()` for `sim`, `grid_autoplot()` |
-| `flow_transform`, `flow_linewidth` | scales of the individual flows | same |
+| `flow_transform`, `flow_linewidth`, `flow_alpha` | scale and transparency of the individual flows | `autoplot()` for `sim` and `sim_list`, `grid_autoplot()`, `grid_var_autoplot()` |
 | `...` | parameters of the layer of the flow maps | same |
+| `disk_size`, `disk_alpha` | size of the largest disk and transparency of the disks | all the functions that draw maps with disks |
 | `qmin`, `qmax`, `normalisation` | quantiles of the variability | `autoplot()` for `sim_list`, `grid_var_autoplot()` |
 | `key`, `fw_params` | panels | `grid_autoplot()`, `grid_var_autoplot()` |
 
@@ -186,7 +187,9 @@ autoplot(model, with_positions = TRUE) +
 The map can show the attractivenesses (`show_attractiveness = TRUE`) or the
 destination flows (`show_destination = TRUE`) as disks centred on the
 destinations, and the productions of the origins (`show_production = TRUE`).
-The arrows stop before the disks, so that their heads remain visible. With
+The areas of the disks are proportional to the values, the largest one
+having the size `disk_size` (6 by default), and the arrows stop before the
+disks, so that their heads remain visible. With
 `with_names = TRUE`, the names of the destinations are added (of the origins
 when only the productions are shown), limited, as the disks, to the values
 above the cut-off (see below): here, only the active cities are named.
@@ -207,7 +210,7 @@ autoplot(model,
 ```
 
 The destination flows and the attractivenesses alone are shown as disks
-whose size gives the value.
+whose area is proportional to the value: a zero value gives no disk.
 
 ```{r destination_map}
 #| fig.width: 6
@@ -313,7 +316,12 @@ given in the `...` argument of `autoplot()`:
 - `exclusion_radius` is the smallest distance in mm between the end of the
   arrows and the locations (1.5 by default), so that the arrowheads that
   converge on a location without disk do not overlap;
-- fixed aesthetics such as `colour` and `alpha` apply to all the arrows.
+- fixed aesthetics such as `colour` apply to all the arrows.
+
+The arrows and the disks are opaque by default. The `flow_alpha` and
+`disk_alpha` arguments set their transparency, from 0 (transparent) to 1
+(opaque): semi-transparent arrows keep the names readable where they cross
+them.
 
 For instance, the following map shows only the flows above 0.02, with a
 larger separation of the two-way flows, longer and narrower arrowheads, a
@@ -330,7 +338,7 @@ larger exclusion radius and a semi-transparent colour.
 autoplot(model,
   with_positions = TRUE, show_attractiveness = TRUE, with_names = TRUE,
   cut_off = 0.02, arrow = arrow(length = unit(2, "mm"), angle = 20),
-  separation = 1, exclusion_radius = 3, colour = "darkblue", alpha = 0.6
+  separation = 1, exclusion_radius = 3, colour = "darkblue", flow_alpha = 0.6
 ) +
   coord_sf(crs = "epsg:4326") +
   labs(x = NULL, y = NULL)
@@ -543,35 +551,111 @@ The `autoplot()` method of a `sim_list` shows the variability of the models
 of the collection, with quantiles of their flows (the median and the
 quantiles of levels `qmin` and `qmax`, 0.05 and 0.95 by default). The flow
 matrix shows them as nested squares, here for the models with $1/\beta$
-equal to 75 or 100 km. When the productions are very different, the
-`normalisation` argument normalises the flows by origin or globally.
+equal to 75 or 100 km: a light blue square for the upper quantile, a dark
+blue one for the lower quantile and the black outline of the median, their
+areas being proportional to the quantiles. A zero quantile gives no square:
+a cell without dark square corresponds to a flow that vanishes in some
+models, and a cell with only a light square to a flow that vanishes in most
+of them. When the productions are very different, the `normalisation`
+argument normalises the flows by origin or globally.
 
 ```{r sim_list_full}
 #| fig.width: 6
 #| fig.height: 5
 #| fig.alt: >
 #|   Matrix of nested squares, origins in rows and destinations in columns, for
-#|   the 20 models with 1/beta equal to 75 or 100 km. Large squares on the
-#|   diagonal show that most cities keep most of their customers. Nested squares
-#|   of various sizes, in the columns of Paris, Marseille, Lyon, Nantes and
-#|   Saint-Étienne, show the flows that change from one model to another.
+#|   the 20 models with 1/beta equal to 75 or 100 km. On the diagonal, Paris,
+#|   Marseille, Toulouse, Strasbourg and Bordeaux have large dark blue squares:
+#|   they keep their customers in all the models. The other cities have light
+#|   blue squares, outlined when their median is large, and Montpellier and
+#|   Saint-Étienne only light squares. Toulon always sends its customers to
+#|   Marseille (a large dark square), Nice and Montpellier in most models;
+#|   Lille, Reims and Le Havre send a part of their flow to Paris,
+#|   Saint-Étienne to Lyon, and Nantes and Rennes exchange flows in some
+#|   models.
 intermediate <- models[round(1 / models_df$beta) %in% c(75, 100)]
 autoplot(intermediate, with_names = TRUE)
 ```
 
-The destination flows and the attractivenesses are shown as crossbars, or on
-maps as nested circles. The flow maps are not available for collections.
+The destination flows and the attractivenesses are shown as crossbars: each
+box spans the destination from its lower quantile to its upper quantile, and
+its middle bar is the median.
+
+```{r sim_list_destination_bars}
+#| fig.width: 6
+#| fig.height: 4
+#| fig.alt: >
+#|   Crossbars of the destination flows of the same models, one per city, with
+#|   vertical names. Marseille receives from 2.1 to 4.4 (median 3.7) and Paris
+#|   from 1 to 4.4 (median 1.3). Lyon, Nantes, Rennes and Saint-Étienne range
+#|   from 0 to about 2, with medians of about 1.9, 1, 1 and 0. Toulouse,
+#|   Strasbourg and Bordeaux receive about 1 in all the models, Nice, Lille,
+#|   Reims and Le Havre between 0 and 1, Montpellier between 0 and 0.8 (median
+#|   0), and Toulon almost nothing.
+autoplot(intermediate, "destination", with_names = TRUE)
+```
+
+On maps, they are shown with nested disks, with the same encoding as the
+nested squares. The names avoid the largest disks, as on the maps of a model.
 
 ```{r sim_list_destination_map}
 #| fig.width: 6
 #| fig.height: 5
 #| fig.alt: >
-#|   Map of the quantiles of the destination flows of the same models, as
-#|   nested circles on each city. Paris and Marseille have the largest circles,
-#|   the other cities smaller ones, and Toulon and Montpellier tiny ones.
+#|   Map of the quantiles of the destination flows of the same models, as nested
+#|   disks on each city, with the names of the cities. Marseille and Paris have
+#|   the largest disks, with a dark core, as Toulouse, Bordeaux and Strasbourg.
+#|   Lyon, Nantes, Rennes, Nice, Lille, Reims and Le Havre have light disks with
+#|   a black outline but no dark core, Saint-Étienne and Montpellier only a
+#|   light disk, and Toulon a tiny light disk.
 autoplot(intermediate, "destination",
   with_positions = TRUE, with_names = TRUE
 ) +
+  coord_sf(crs = "epsg:4326") +
+  labs(x = NULL, y = NULL)
+```
+
+The map of the flows draws the median flows as black arrows, over light blue
+lines whose widths give the upper quantiles: the light lines without black
+arrow correspond to flows that exist in some models only. The arrows have the
+arguments of the maps of a model (`cut_off`, `flow_transform`,
+`flow_linewidth`, `flow_alpha` and the parameters of the arrows in `...`).
+
+```{r sim_list_flow_map}
+#| fig.width: 6
+#| fig.height: 5
+#| fig.alt: >
+#|   Map of the flows of the same models above 0.02: black arrows for the
+#|   median flows over light blue lines for their 95% quantiles. Thick arrows
+#|   converge on Marseille from Toulon, Nice and Montpellier, and on Lyon from
+#|   Saint-Étienne. Thinner arrows join Lille, Reims and Le Havre to Paris over
+#|   wide light lines, and Nantes and Rennes in both directions. Light lines
+#|   without black arrow, for instance from Lyon to Saint-Étienne, show flows
+#|   that exist in some models only.
+autoplot(intermediate,
+  with_positions = TRUE, with_names = TRUE, cut_off = 0.02
+) +
+  coord_sf(crs = "epsg:4326") +
+  labs(x = NULL, y = NULL)
+```
+
+In the collections of models of the Boltzmann-Lotka-Volterra model, the main
+variation of the destinations is often whether they are active at all.
+`flows = "activity"` shows the share of the models in which each destination
+is active (see `sim_active()`), with a bar plot or, here, a map, whose
+largest disk corresponds to a destination active in all the models.
+
+```{r sim_list_activity_map}
+#| fig.width: 6
+#| fig.height: 5
+#| fig.alt: >
+#|   Map of the share of the 20 models in which each city is active, as black
+#|   disks. Paris, Marseille, Toulouse, Strasbourg and Bordeaux, active in all
+#|   the models, have the largest disks, followed by Rennes (0.9) and Lyon
+#|   (0.8). Lille, Nantes, Reims, Le Havre and Nice are active in about half of
+#|   the models, Montpellier and Saint-Étienne in about a third, and Toulon in
+#|   one model.
+autoplot(intermediate, "activity", with_positions = TRUE, with_names = TRUE) +
   coord_sf(crs = "epsg:4326") +
   labs(x = NULL, y = NULL)
 ```
@@ -612,22 +696,25 @@ grid_autoplot(some_models, 1 / beta,
 `key` argument, and shows the variability of each group in its own panel,
 with the representations of `autoplot()` for a collection (its
 `normalisation` argument is `"origin"` by default, instead of `"none"`).
-Here, we group the models by ranges of the cost scale.
+Here, we group the models by ranges of the cost scale, and show the share of
+the models of each group in which each destination is active.
 
 ```{r grid_var_autoplot}
 #| fig.width: 7
 #| fig.height: 3.5
 #| fig.alt: >
-#|   Three maps of the quantiles of the destination flows as nested circles,
-#|   for the short, medium and long cost scales. Short: circles on all the
-#|   cities. Medium: large circles on Paris and Marseille, smaller ones on most
-#|   other cities. Long: large circles on Paris and Marseille, smaller ones on
-#|   Lyon, Nantes and Bordeaux.
+#|   Three maps of the share of the models in which each city is active, for the
+#|   short, medium and long cost scales. Short: disks on all the cities, the
+#|   largest on Paris, Marseille, Toulouse, Strasbourg and Bordeaux. Medium:
+#|   large disks on Paris and Marseille, medium ones on Bordeaux, Strasbourg,
+#|   Lyon, Nantes and Toulouse, tiny or no disks on the other cities. Long:
+#|   large disks on Paris and Marseille, small ones on Bordeaux, Lyon and
+#|   Nantes, and a tiny one on Strasbourg.
 models_df$scale <- cut(1 / models_df$beta, c(0, 100, 175, 250),
   labels = c("short", "medium", "long")
 )
 grid_var_autoplot(models_df, scale,
-  flows = "destination", with_positions = TRUE
+  flows = "activity", with_positions = TRUE, disk_size = 4
 ) +
   coord_sf(crs = "epsg:4326") +
   labs(x = NULL, y = NULL) +
@@ -669,8 +756,9 @@ following map uses larger disks, a title and another theme.
 #|   Map of the attractivenesses on a light theme, with the title
 #|   Attractiveness: large black disks on Paris and Marseille, medium ones on
 #|   Nantes and Lyon, small ones on Bordeaux, Strasbourg and Toulouse.
-autoplot(model, "attractiveness", with_positions = TRUE, with_names = TRUE) +
-  scale_size_continuous(range = c(1, 10)) +
+autoplot(model, "attractiveness",
+  with_positions = TRUE, with_names = TRUE, disk_size = 10
+) +
   coord_sf(crs = "epsg:4326") +
   labs(x = NULL, y = NULL, title = "Attractiveness") +
   theme_light()
@@ -686,7 +774,11 @@ scale is added for the same aesthetic, and their settings are lost:
   not the identity;
 - the discrete position scales of the abstract representations order the
   locations and give their names;
+- all the disks use an area scale (`ggplot2::scale_size_area()`): use
+  `disk_size` to change the size of the largest disk, as in the previous
+  figure;
+- the variability plots of the collections use manual fill and colour scales
+  for the quantiles;
 - the maps of signed values (eigenvectors, derivatives,
-  `destination_autoplot()`) use an area scale for the disks
-  (`ggplot2::scale_size_area()`) and a colour scale that shows both signs even
+  `destination_autoplot()`) use a colour scale that shows both signs even
   when only one is present.
