@@ -9,6 +9,7 @@ reference:
   - static_blvim
   - blvim
   - blvim_gradient_control
+  - blvim_greedy_control
   - blvim_initialise
   - costs
   - inverse_cost

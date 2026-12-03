@@ -158,6 +158,16 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   reach the best one, convergence) and the iterations (convergence rate of
   the duality gap, line search, changes of the number of active destinations,
   now recorded in the history).
+* `grid_blvim()` gains a greedy search of the global maximum of the
+  potential, with `search = "greedy"`: for each `alpha`, the models are
+  computed in decreasing order of `beta`, from the large `beta` configuration
+  and then each one from the maximum of the previous `beta`, and a local
+  search kills, reactivates or swaps destinations as long as the potential
+  increases. Each model is then restarted from the maxima of its neighbours
+  on the grid. On the grids of `vignette("grid")`, it finds better maxima
+  than 100 random starts in less than half the time. Its options are set
+  with the new function
+  `blvim_greedy_control()`.
 * `blvim()` and `grid_blvim()` now support conversion factors between 
   attractivenesses and incoming flows, together with the new function 
   `sim_conversion()`.

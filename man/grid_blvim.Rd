@@ -22,7 +22,9 @@ grid_blvim(
   control = blvim_gradient_control(),
   shared_start = FALSE,
   keep_runs = FALSE,
-  progress = FALSE
+  progress = FALSE,
+  search = c("independent", "greedy"),
+  greedy_control = blvim_greedy_control()
 )
 }
 \arguments{
@@ -92,6 +94,14 @@ complete fitted models of all the runs are kept in each model of the grid
 
 \item{progress}{if \code{TRUE}, a progress bar is shown during the calculation
 (defaults to \code{FALSE})}
+
+\item{search}{\code{"independent"} (default) to compute each model from the
+starting points given by \code{Z}, or \code{"greedy"} to follow the values of
+\code{beta} in decreasing order for each \code{alpha}, with warm starts and a local
+search over the active destinations (see the Greedy search section)}
+
+\item{greedy_control}{the options of the greedy search, see
+\code{\link[=blvim_greedy_control]{blvim_greedy_control()}}}
 }
 \value{
 an object of class \code{sim_list} containing one spatial interaction
@@ -128,6 +138,51 @@ gives a single message (of class \code{blvim_single_start}) for the whole grid,
 after the calculation. Similarly, the warning about the slow convergence of
 the \code{"linear"} and \code{"quadratic"} algorithms for \eqn{\alpha} close to 1
 (of class \code{blvim_slow_algorithm}) is given once, before the calculation.
+}
+
+\subsection{Greedy search}{
+
+For \eqn{\alpha > 1}, the potential maximised by \code{\link[=blvim]{blvim()}} has in general
+many local maxima, which differ by their set of active destinations (see
+\code{vignette("potential")}), and the starting points can miss the global
+maximum. With \code{search = "greedy"}, the models of each value of \code{alpha} are
+computed in decreasing order of \code{beta}, each one from the maximum found for
+the previous value of \code{beta}:
+\itemize{
+\item for the largest \code{beta}, where the exchanges are local, the ascents start
+from the large \code{beta} configuration, in which each origin sends its
+production to its cheapest destination, and from the starting points
+given by \code{Z};
+\item for each smaller \code{beta}, the ascent starts from the attractivenesses of
+the model of the previous \code{beta} (warm start);
+\item from the best maximum, a local search tries to kill an active
+destination or to reactivate an inactive one, with an ascent from the
+modified configuration, and accepts the first move that increases the
+potential. After an accepted move, the moves in the same direction are
+tried first. When neither kind of move improves the potential, swaps of
+an active and an inactive destination are tried, a destination being
+preferably moved to a nearby one. The search stops when no move improves
+the potential;
+\item once all the values of \code{alpha} are done, each model is restarted from the
+maxima of its neighbours on the grid (previous and next values of \code{alpha}
+and of \code{beta}), with a local search after each improvement, until no
+restart improves a model.
+}
+
+This search finds better maxima than many random starts, at a lower cost:
+on the grids of \code{vignette("grid")}, it uses fewer than 50 ascents per
+model and misses the best known maximum for less than 1 \% of the models,
+against 12 \% to 16 \% with 100 random starts.
+
+The moves and their number are set by \code{greedy_control} (see
+\code{\link[=blvim_greedy_control]{blvim_greedy_control()}}): with many destinations, only a part of the
+possible moves is tried, partly at random. The local search is only used for
+\eqn{\alpha > 1}: for \eqn{\alpha \leq 1}, the maximum is unique and the
+warm start only speeds up the calculation. Each ascent is recorded as a run
+of the model: \code{\link[=sim_logs]{sim_logs()}} gives them in order, with the kind of \code{move}
+(\code{"large beta"}, \code{"start"}, \code{"warm start"}, \code{"kill"}, \code{"activate"},
+\code{"swap"} or \code{"neighbour"}), the \code{destinations} concerned and whether the
+move was \code{accepted}, and \code{keep_runs = TRUE} keeps the corresponding models.
 }
 }
 \section{Location data}{

@@ -1,0 +1,247 @@
+test_that("blvim_greedy_control validates its parameters", {
+  control <- blvim_greedy_control()
+  expect_s3_class(control, "blvim_greedy_control")
+  expect_equal(control$max_trials, 20L)
+  expect_null(control$tolerance)
+  expect_error(blvim_greedy_control(max_trials = 0), "max_trials")
+  expect_error(blvim_greedy_control(max_trials = 1.5), "max_trials")
+  expect_error(blvim_greedy_control(activation_weight = 1), "activation_weight")
+  expect_error(
+    blvim_greedy_control(activation_weight = "a"), "activation_weight"
+  )
+  expect_error(blvim_greedy_control(swaps = NA), "swaps")
+  expect_error(blvim_greedy_control(max_moves = -1), "max_moves")
+  expect_error(blvim_greedy_control(neighbours = 1), "neighbours")
+  expect_error(blvim_greedy_control(tolerance = -1), "tolerance")
+  expect_error(blvim_greedy_control(tolerance = c(1, 2)), "tolerance")
+})
+
+test_that("greedy_potential is a stable version of the potential", {
+  config <- create_locations(10, 15, seed = 3)
+  Z <- config$Z
+  Z[c(2, 5)] <- 0
+  for (beta in c(1, 5)) {
+    expect_equal(
+      greedy_potential(config$costs, config$X, 1.3, beta, Z, rep(1, 15)),
+      internal_sim_potential(config$costs, config$X, 1.3, beta, Z, rep(1, 15))
+    )
+  }
+  ## no underflow at large beta
+  expect_true(is.finite(
+    greedy_potential(config$costs, config$X, 1.3, 1e4, Z, rep(1, 15))
+  ))
+})
+
+test_that("greedy_activation_scores give the flow per unit of Z^alpha", {
+  config <- create_locations(10, 15, seed = 3)
+  Z <- config$Z
+  kappa <- seq(1, 2, length.out = 15)
+  W <- exp(-2 * config$costs)
+  S <- W %*% (Z^1.3)
+  expected <- colSums(config$X / as.vector(S) * W) / kappa
+  expect_equal(
+    exp(greedy_activation_scores(config$costs, config$X, 1.3, 2, Z, kappa)),
+    expected
+  )
+})
+
+test_that("greedy_large_beta_z sends productions to the cheapest destination", {
+  costs <- rbind(c(1, 2, 3), c(3, 1, 2), c(1, 0, 4), c(0, 5, 5))
+  expect_equal(
+    greedy_large_beta_z(costs, c(1, 2, 3, 4), c(1, 2, 1)),
+    c(5, 2.5, 0)
+  )
+})
+
+test_that("greedy_candidates keeps the first candidates and samples the rest", {
+  expect_equal(greedy_candidates(c(5, 3, 1), 4), c(5, 3, 1))
+  withr::local_seed(1)
+  chosen <- greedy_candidates(101:120, 5)
+  expect_length(chosen, 5)
+  expect_equal(chosen[1:3], 101:103)
+  expect_true(all(chosen[4:5] %in% 104:120))
+  expect_false(anyDuplicated(chosen) > 0)
+  ## a single random candidate
+  chosen <- greedy_candidates(c(7, 9, 20), 2)
+  expect_equal(chosen[1], 7)
+  expect_true(chosen[2] %in% c(9, 20))
+})
+
+test_that("grid_blvim greedy search follows beta and records the moves", {
+  distances <- french_cities_distances[1:15, 1:15] / 1000
+  production <- rep(1, 15)
+  attractiveness <- log(french_cities$area[1:15])
+  alphas <- c(0.9, 1.5)
+  betas <- c(2, 8, 1, 4) / 400
+  withr::local_seed(1)
+  greedy <- grid_blvim(distances, production, alphas, betas,
+    attractiveness,
+    bipartite = FALSE, search = "greedy"
+  )
+  expect_s3_class(greedy, "sim_list")
+  params <- expand.grid(alpha = alphas, beta = betas)
+  expect_equal(sapply(greedy, return_to_scale), params$alpha)
+  expect_equal(sapply(greedy, inverse_cost), params$beta)
+  expect_true(all(grid_sim_converged(greedy)))
+  ## not worse than 20 random starts per model
+  withr::local_seed(1)
+  independent <- grid_blvim(distances, production, alphas, betas,
+    blvim_initialise(n = 20),
+    bipartite = FALSE
+  )
+  expect_true(all(
+    grid_sim_potential(greedy) >= grid_sim_potential(independent) - 1e-6
+  ))
+  ## logs: the largest beta starts from the large beta configuration and Z,
+  ## the other ones from the previous maximum
+  logs <- sim_logs(greedy[[4]]) ## alpha = 1.5, largest beta
+  expect_equal(logs$move[1:2], c("large beta", "start"))
+  expect_true(all(
+    c("move", "destinations", "accepted", "selected") %in% names(logs)
+  ))
+  expect_equal(sum(logs$selected), 1L)
+  expect_equal(
+    logs$potential[logs$selected], sim_potential(greedy[[4]]),
+    tolerance = 1e-8
+  )
+  for (k in c(2, 6, 8)) {
+    logs <- sim_logs(greedy[[k]])
+    expect_equal(logs$move[1], "warm start")
+    expect_true(all(
+      logs$move[-1] %in% c("kill", "activate", "swap", "neighbour")
+    ))
+    ## the selected run is the last accepted move (or the warm start)
+    accepted <- which(logs$accepted)
+    expect_equal(
+      which(logs$selected),
+      if (length(accepted) == 0) 1L else max(accepted)
+    )
+  }
+  ## alpha < 1: no local search
+  expect_equal(nrow(sim_logs(greedy[[1]])), 1L)
+  expect_equal(sim_logs(greedy[[1]])$move, "warm start")
+  ## without neighbour restarts
+  withr::local_seed(1)
+  no_neighbours <- grid_blvim(distances, production, alphas, betas,
+    attractiveness,
+    bipartite = FALSE, search = "greedy",
+    greedy_control = blvim_greedy_control(neighbours = FALSE)
+  )
+  all_moves <- unlist(lapply(no_neighbours, function(s) sim_logs(s)$move))
+  expect_false(any(all_moves == "neighbour"))
+  expect_true(all(
+    grid_sim_potential(greedy) >= grid_sim_potential(no_neighbours) - 1e-8
+  ))
+})
+
+test_that("grid_blvim greedy search options", {
+  config <- create_locations(12, 10, seed = 5)
+  withr::local_seed(2)
+  greedy <- grid_blvim(config$costs, config$X, 1.3, c(2, 5),
+    blvim_initialise(n = 3),
+    search = "greedy", keep_runs = TRUE,
+    greedy_control = blvim_greedy_control(max_trials = 2, swaps = FALSE)
+  )
+  logs <- sim_logs(greedy[[2]])
+  expect_equal(logs$move[1:4], c("large beta", rep("start", 3)))
+  expect_false(any(logs$move == "swap"))
+  expect_true(all(table(logs$move[logs$move != "start"]) <= 4))
+  expect_length(sim_runs(greedy[[2]]), nrow(logs))
+  ## no moves at all
+  greedy <- grid_blvim(config$costs, config$X, 1.3, c(2, 5), config$Z,
+    search = "greedy",
+    greedy_control = blvim_greedy_control(max_moves = 0, swaps = FALSE)
+  )
+  expect_false(any(sim_logs(greedy[[1]])$accepted))
+  ## errors
+  expect_error(
+    grid_blvim(config$costs, config$X, 1.3, 2, config$Z,
+      search = "greedy", greedy_control = list()
+    ),
+    "blvim_greedy_control"
+  )
+  expect_error(
+    grid_blvim(config$costs, config$X, 1.3, 2, config$Z, search = "bla")
+  )
+})
+
+test_that("grid_blvim greedy search without starting points or moves", {
+  config <- create_locations(12, 10, seed = 5)
+  ## default starting points
+  for (bipartite in c(TRUE, FALSE)) {
+    costs <- if (bipartite) config$costs else config$costs[1:10, ]
+    X <- if (bipartite) config$X else config$X[1:10]
+    greedy <- grid_blvim(costs, X, 1.3, c(2, 5),
+      bipartite = bipartite, search = "greedy", keep_runs = TRUE
+    )
+    logs <- sim_logs(greedy[[2]])
+    expect_equal(logs$move[1:2], c("large beta", "start"))
+    expect_equal(
+      initial_attractiveness(sim_runs(greedy[[2]])[[2]]),
+      if (bipartite) rep(sum(X) / 10, 10) else X,
+      ignore_attr = TRUE
+    )
+  }
+  ## a huge tolerance rejects all the moves
+  greedy <- grid_blvim(config$costs, config$X, 1.3, c(2, 5), config$Z,
+    search = "greedy",
+    greedy_control = blvim_greedy_control(tolerance = 1e6)
+  )
+  expect_false(any(sim_logs(greedy[[1]])$accepted))
+  expect_false(any(sim_logs(greedy[[2]])$accepted))
+})
+
+test_that("greedy_try_moves does nothing without candidates", {
+  recorder <- greedy_recorder()
+  greedy_record(recorder, list(U = rep(0.25, 4)), "start", NA_character_)
+  recorder$best <- 1L
+  setup <- list(greedy = blvim_greedy_control())
+  expect_identical(
+    greedy_try_moves(setup, 1, recorder, "activate"), NA_integer_
+  )
+  expect_identical(greedy_try_moves(setup, 1, recorder, "swap"), NA_integer_)
+  recorder$runs[[1]]$U <- c(1, 0, 0, 0)
+  expect_identical(greedy_try_moves(setup, 1, recorder, "kill"), NA_integer_)
+})
+
+test_that("greedy_destination_distances compares the costs of destinations", {
+  costs <- rbind(c(0, 1, Inf), c(2, 4, 3))
+  distances <- greedy_destination_distances(costs)
+  expect_equal(diag(distances), c(0, 0, 0))
+  expect_equal(distances[1, 2], 1.5)
+  expect_equal(distances[1, 3], 1)
+  expect_equal(distances, t(distances))
+  costs <- rbind(c(0, Inf), c(Inf, 1))
+  expect_equal(greedy_destination_distances(costs)[1, 2], Inf)
+})
+
+test_that("greedy neighbour restarts improve a model from its neighbours", {
+  ## two models of the same parameters (as neighbours on the grid): the
+  ## second one is restarted from the better maximum of the first one
+  config <- create_locations(12, 10, seed = 5)
+  setup <- greedy_alpha(config$costs, config$X, 1.3, c(2, 2), config$Z,
+    1, TRUE, NULL, NULL, 0.01, 5000, 1e-6, "automatic",
+    blvim_gradient_control(), blvim_greedy_control(swaps = FALSE)
+  )$setup
+  ## a vertex (strict local maximum) of low potential
+  vertices <- lapply(1:10, function(j) {
+    greedy_ascent(setup, 2, replace(rep(0, 10), j, sum(config$X)))
+  })
+  worst <- which.min(vapply(vertices, function(r) r$potential, 1))
+  low <- greedy_recorder()
+  greedy_record(low, vertices[[worst]], "start", NA)
+  low$best <- 1L
+  high <- greedy_recorder()
+  greedy_record(high, greedy_ascent(setup, 2, config$Z), "start", NA)
+  high$best <- 1L
+  expect_gt(high$runs[[1]]$potential, low$runs[[1]]$potential)
+  greedy_neighbour_restarts(list(setup), c(2, 2), list(low, high))
+  expect_equal(low$runs[[2]]$move, "neighbour")
+  expect_true(low$runs[[2]]$accepted)
+  expect_gte(low$runs[[low$best]]$potential, high$runs[[1]]$potential)
+  ## both models end at the same maximum
+  expect_equal(
+    low$runs[[low$best]]$potential, high$runs[[high$best]]$potential,
+    tolerance = 1e-6
+  )
+})

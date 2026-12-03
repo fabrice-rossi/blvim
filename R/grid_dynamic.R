@@ -30,6 +30,49 @@
 #' the `"linear"` and `"quadratic"` algorithms for \eqn{\alpha} close to 1
 #' (of class `blvim_slow_algorithm`) is given once, before the calculation.
 #'
+#' ## Greedy search
+#'
+#' For \eqn{\alpha > 1}, the potential maximised by [blvim()] has in general
+#' many local maxima, which differ by their set of active destinations (see
+#' `vignette("potential")`), and the starting points can miss the global
+#' maximum. With `search = "greedy"`, the models of each value of `alpha` are
+#' computed in decreasing order of `beta`, each one from the maximum found for
+#' the previous value of `beta`:
+#'
+#' - for the largest `beta`, where the exchanges are local, the ascents start
+#'   from the large `beta` configuration, in which each origin sends its
+#'   production to its cheapest destination, and from the starting points
+#'   given by `Z`;
+#' - for each smaller `beta`, the ascent starts from the attractivenesses of
+#'   the model of the previous `beta` (warm start);
+#' - from the best maximum, a local search tries to kill an active
+#'   destination or to reactivate an inactive one, with an ascent from the
+#'   modified configuration, and accepts the first move that increases the
+#'   potential. After an accepted move, the moves in the same direction are
+#'   tried first. When neither kind of move improves the potential, swaps of
+#'   an active and an inactive destination are tried, a destination being
+#'   preferably moved to a nearby one. The search stops when no move improves
+#'   the potential;
+#' - once all the values of `alpha` are done, each model is restarted from the
+#'   maxima of its neighbours on the grid (previous and next values of `alpha`
+#'   and of `beta`), with a local search after each improvement, until no
+#'   restart improves a model.
+#'
+#' This search finds better maxima than many random starts, at a lower cost:
+#' on the grids of `vignette("grid")`, it uses fewer than 50 ascents per
+#' model and misses the best known maximum for less than 1 % of the models,
+#' against 12 % to 16 % with 100 random starts.
+#'
+#' The moves and their number are set by `greedy_control` (see
+#' [blvim_greedy_control()]): with many destinations, only a part of the
+#' possible moves is tried, partly at random. The local search is only used for
+#' \eqn{\alpha > 1}: for \eqn{\alpha \leq 1}, the maximum is unique and the
+#' warm start only speeds up the calculation. Each ascent is recorded as a run
+#' of the model: [sim_logs()] gives them in order, with the kind of `move`
+#' (`"large beta"`, `"start"`, `"warm start"`, `"kill"`, `"activate"`,
+#' `"swap"` or `"neighbour"`), the `destinations` concerned and whether the
+#' move was `accepted`, and `keep_runs = TRUE` keeps the corresponding models.
+#'
 #' @inheritSection static_blvim Location data
 #' @inheritParams blvim
 #' @param alphas a vector of return to scale parameters
@@ -42,6 +85,12 @@
 #'   (see [blvim()] and [sim_runs()], defaults to `FALSE`)
 #' @param progress if `TRUE`, a progress bar is shown during the calculation
 #'   (defaults to `FALSE`)
+#' @param search `"independent"` (default) to compute each model from the
+#'   starting points given by `Z`, or `"greedy"` to follow the values of
+#'   `beta` in decreasing order for each `alpha`, with warm starts and a local
+#'   search over the active destinations (see the Greedy search section)
+#' @param greedy_control the options of the greedy search, see
+#'   [blvim_greedy_control()]
 #' @returns an object of class `sim_list` containing one spatial interaction
 #'   model per pair of parameters
 #' @seealso [blvim()] for the underlying model, [sim_df()] to turn the result
@@ -80,7 +129,9 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
                        control = blvim_gradient_control(),
                        shared_start = FALSE,
                        keep_runs = FALSE,
-                       progress = FALSE) {
+                       progress = FALSE,
+                       search = c("independent", "greedy"),
+                       greedy_control = blvim_greedy_control()) {
   if (lifecycle::is_present(conv_check)) {
     lifecycle::deprecate_soft(
       "0.2.0", "grid_blvim(conv_check)",
@@ -88,7 +139,13 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
     )
   }
   algorithm <- match.arg(algorithm)
+  search <- match.arg(search)
   check_algorithm_alpha(algorithm, alphas, epsilon, precision, iter_max)
+  if (!inherits(greedy_control, "blvim_greedy_control")) {
+    cli::cli_abort(
+      "{.arg greedy_control} must be created by {.fn blvim_greedy_control}."
+    )
+  }
   if (!rlang::is_bool(shared_start)) {
     cli::cli_abort(
       "{.arg shared_start} must be {.code TRUE} or {.code FALSE}."
@@ -111,27 +168,42 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
   if (progress) { # nocov start
     cli::cli_progress_bar("Computing models", total = length(all_models))
   } # nocov end
-  for (k in seq_along(all_models)) {
-    all_models[[k]] <- grid_one_blvim(
-      costs, X,
-      params$alpha[k],
-      params$beta[k],
-      Z,
-      kappa,
-      bipartite,
-      origin_data,
-      destination_data,
-      epsilon = epsilon,
-      iter_max = iter_max,
-      precision = precision,
-      algorithm = algorithm,
-      control = control,
-      keep_runs = keep_runs,
-      single_starts = single_starts
+  if (search == "greedy") {
+    check_preconditioner(algorithm, control, costs)
+    grid_env <- environment()
+    all_models <- greedy_grid(
+      costs, X, alphas, betas, Z, kappa, bipartite,
+      origin_data, destination_data, epsilon, iter_max, precision,
+      algorithm, control, greedy_control, keep_runs,
+      progress_update = function() {
+        if (progress) { # nocov start
+          cli::cli_progress_update(.envir = grid_env)
+        } # nocov end
+      }
     )
-    if (progress) { # nocov start
-      cli::cli_progress_update()
-    } # nocov end
+  } else {
+    for (k in seq_along(all_models)) {
+      all_models[[k]] <- grid_one_blvim(
+        costs, X,
+        params$alpha[k],
+        params$beta[k],
+        Z,
+        kappa,
+        bipartite,
+        origin_data,
+        destination_data,
+        epsilon = epsilon,
+        iter_max = iter_max,
+        precision = precision,
+        algorithm = algorithm,
+        control = control,
+        keep_runs = keep_runs,
+        single_starts = single_starts
+      )
+      if (progress) { # nocov start
+        cli::cli_progress_update()
+      } # nocov end
+    }
   }
   if (progress) { # nocov start
     cli::cli_progress_done()
