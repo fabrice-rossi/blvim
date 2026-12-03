@@ -268,6 +268,24 @@ ggplot2::autoplot(flows,
 ## more space around the locations for the arrowheads
 ggplot2::autoplot(flows, with_positions = TRUE, exclusion_radius = 3) +
   ggplot2::coord_sf(crs = "epsg:4326")
+## two-way flows, drawn side by side: a model with more active destinations,
+## without the smallest flows, with thicker lines and a wider separation
+two_way <- blvim(distances, production, 1.2, 1 / 150, attractiveness,
+  origin_data = list(
+    names = french_cities$name[1:10],
+    positions = positions
+  ),
+  destination_data = list(
+    names = french_cities$name[1:10],
+    positions = positions
+  ),
+  bipartite = FALSE
+)
+ggplot2::autoplot(two_way,
+  with_positions = TRUE, show_destination = TRUE, cut_off = 0.05,
+  flow_linewidth = c(0.5, 2.5), separation = 1
+) +
+  ggplot2::coord_sf(crs = "epsg:4326")
 ## no arrowheads, two-way flows on top of each other
 ggplot2::autoplot(flows,
   with_positions = TRUE,
