@@ -598,8 +598,8 @@ sim_autoplot <- function(sim, sim_data,
 #' kind of location when both productions and destination values are shown)
 #' by default: `disk_alpha` sets their transparency. Their colour is their
 #' fill (they are drawn with shape 21): change it with a fill scale such as
-#' [ggplot2::scale_fill_manual()], while a colour scale applies to the
-#' segments (e.g. `colour` mapped in `...`). When disks are used, the
+#' [ggplot2::scale_fill_manual()], while the colour of the segments is set
+#' with `colour` in `...`. When disks are used, the
 #' segments stop at `gap` mm (0.75 by default) from their border, so that the
 #' arrowheads remain visible. Use `disk_size` rather than adding a size scale
 #' to the plot, which would replace the scale built by the function (ggplot2

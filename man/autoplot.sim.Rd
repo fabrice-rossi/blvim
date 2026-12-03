@@ -190,8 +190,8 @@ The areas of the disks are proportional to the values they represent
 kind of location when both productions and destination values are shown)
 by default: \code{disk_alpha} sets their transparency. Their colour is their
 fill (they are drawn with shape 21): change it with a fill scale such as
-\code{\link[ggplot2:scale_fill_manual]{ggplot2::scale_fill_manual()}}, while a colour scale applies to the
-segments (e.g. \code{colour} mapped in \code{...}). When disks are used, the
+\code{\link[ggplot2:scale_fill_manual]{ggplot2::scale_fill_manual()}}, while the colour of the segments is set
+with \code{colour} in \code{...}. When disks are used, the
 segments stop at \code{gap} mm (0.75 by default) from their border, so that the
 arrowheads remain visible. Use \code{disk_size} rather than adding a size scale
 to the plot, which would replace the scale built by the function (ggplot2
