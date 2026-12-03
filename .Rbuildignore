@@ -18,3 +18,4 @@ vignettes/grid_cache
 ^\.claude$
 ^CLAUDE\.md$
 ^staging$
+^benchmarks$
