@@ -182,7 +182,9 @@ blv_expected_iterations <- function(alpha, epsilon, precision) {
 #' Gives the errors and warnings about the choice of the algorithm of
 #' `blvim()` and `grid_blvim()` (`alpha` can be a vector). The `"gradient_z"`
 #' algorithm requires `alpha >= 1` (error). The Boltzmann-Lotka-Volterra
-#' algorithms warn (with a warning of class `blvim_slow_algorithm`) when
+#' algorithms warn (with a warning of classes `blvim_slow_algorithm` and
+#' `blvim_grid_condition`, the latter letting `grid_blvim()` mute it in the
+#' calls to `blvim()`) when
 #' `alpha` is so close to 1 (from below, or from both sides for `"linear"`)
 #' that they may not converge within `iter_max` iterations, according to
 #' `blv_expected_iterations()`. Far from 1
@@ -242,12 +244,41 @@ check_algorithm_alpha <- function(algorithm, alpha, epsilon, precision,
           "i" = detail,
           "i" = "The default {.val automatic} algorithm is much faster."
         ),
-        class = "blvim_slow_algorithm",
+        class = c("blvim_slow_algorithm", "blvim_grid_condition"),
         call = call
       )
     }
   }
   invisible(NULL)
+}
+
+#' Signal that a single starting point is used
+#'
+#' For \eqn{\alpha < 1}, the potential is strictly concave and the Newton
+#' method reaches its unique maximum from any starting point: `blvim()` and
+#' the greedy search of `grid_blvim()` use only the first of several starting
+#' points. This function informs the user with a message of classes
+#' `blvim_single_start` and `blvim_grid_condition`. `grid_blvim()` mutes the
+#' messages of its calls to `blvim()` (see `with_grid_conditions()`) and gives
+#' instead a single message for the whole grid (see
+#' `report_single_starts()`).
+#'
+#' @param alpha the return to scale parameter of the model (smaller than 1)
+#' @param n_starts the number of starting points given by the user
+#' @returns `NULL`, invisibly; called for its side effect of signalling the
+#'   message
+#' @noRd
+signal_single_start <- function(alpha, n_starts) {
+  cli::cli_inform(
+    c("For {.code alpha < 1}, the equilibrium does not depend on the starting
+      point.",
+      "i" = "Only the first of the {n_starts} starting points is used (for
+      {.code alpha = {alpha}})."
+    ),
+    class = c("blvim_single_start", "blvim_grid_condition"),
+    alpha = alpha,
+    n_starts = n_starts
+  )
 }
 
 one_blvim <- function(costs, X, alpha, beta, Z,
@@ -345,7 +376,8 @@ one_blvim <- function(costs, X, alpha, beta, Z,
 #' * If `Z` is `NULL`, one starting point is constructed automatically.
 #' * If `Z` is a numeric vector, the algorithm is run once from that vector.
 #' * If `Z` is a numeric matrix, each row is used as an independent starting
-#'   point.
+#'   point (only the first row for \eqn{\alpha<1} with the default
+#'   algorithm, see below).
 #' * If `Z` is an object created by [blvim_initialise()], its initialiser is
 #'   evaluated using the model context. The resulting vector or matrix is then
 #'   handled in the same way as an explicitly supplied `Z`.
@@ -391,8 +423,12 @@ one_blvim <- function(costs, X, alpha, beta, Z,
 #'   maximum, at which all the attractivenesses are positive (but some can be
 #'   astronomically small). The algorithm solves the equilibrium equations
 #'   with a Newton method, reported as `"newton"` by [sim_diagnostic()] (see
-#'   below). As the solution does not depend on the starting point, multiple
-#'   starting points are useless in this case.
+#'   below). As the solution does not depend on the starting point, only the
+#'   first of multiple starting points is used, with a message of class
+#'   `blvim_single_start`: [sim_logs()] reports a single run. When `Z` is
+#'   created by [blvim_initialise()], all its starting points are still
+#'   generated, so that the random numbers drawn do not depend on
+#'   \eqn{\alpha}.
 #'
 #' Both methods work with rescaled variables
 #' \eqn{U_j = \kappa_j Z_j / \sum_{i=1}^{n} X_i} satisfying
@@ -592,7 +628,8 @@ one_blvim <- function(costs, X, alpha, beta, Z,
 #'   automatic single-point initialisation, a numeric vector with one value per
 #'   destination, a numeric matrix with one starting point per row, or an
 #'   object created by [blvim_initialise()]. The number of columns of a matrix
-#'   must equal `ncol(costs)`.
+#'   must equal `ncol(costs)`. For \eqn{\alpha<1}, the default algorithm uses
+#'   only the first starting point (see the Default algorithm section).
 #'
 #' @param kappa A strictly positive numeric vector of conversion factors
 #'   between destination attractivenesses and incoming flows. A scalar is
@@ -788,6 +825,12 @@ blvim <- function(costs, X, alpha, beta, Z = NULL,
     Z <- resolved$Z
   }
   check_configuration(costs, X, alpha, beta, Z, kappa, bipartite)
+  if (algorithm == "newton" && is.matrix(Z) && nrow(Z) > 1) {
+    ## the unique equilibrium is reached from any starting point: keep a
+    ## single run (as a one row matrix, to keep its logs)
+    signal_single_start(alpha, nrow(Z))
+    Z <- Z[1, , drop = FALSE]
+  }
   logs <- NULL
   all_sims <- NULL
   final_U <- NULL

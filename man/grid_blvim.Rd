@@ -40,7 +40,8 @@ reach at least one destination.}
 automatic single-point initialisation, a numeric vector with one value per
 destination, a numeric matrix with one starting point per row, or an
 object created by \code{\link[=blvim_initialise]{blvim_initialise()}}. The number of columns of a matrix
-must equal \code{ncol(costs)}.}
+must equal \code{ncol(costs)}. For \eqn{\alpha<1}, the default algorithm uses
+only the first starting point (see the Default algorithm section).}
 
 \item{kappa}{A strictly positive numeric vector of conversion factors
 between destination attractivenesses and incoming flows. A scalar is
@@ -119,6 +120,14 @@ generator is evaluated only once and the resulting starting points are used
 for all the models. In this case, the \code{alpha} and \code{beta} components of the
 context given to the generator contain all the values of \code{alphas} and
 \code{betas} rather than a single pair of parameters.
+
+For \eqn{\alpha < 1}, the default algorithm uses only the first of
+several starting points, as the equilibrium does not depend on the starting
+point (see \code{\link[=blvim]{blvim()}}). Rather than one message per model, \code{grid_blvim()}
+gives a single message (of class \code{blvim_single_start}) for the whole grid,
+after the calculation. Similarly, the warning about the slow convergence of
+the \code{"linear"} and \code{"quadratic"} algorithms for \eqn{\alpha} close to 1
+(of class \code{blvim_slow_algorithm}) is given once, before the calculation.
 }
 }
 \section{Location data}{

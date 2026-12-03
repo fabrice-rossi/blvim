@@ -810,17 +810,35 @@ newton_model <- blvim(distances, production, 0.99, 1 / 500, attractiveness,
   bipartite = FALSE
 )
 sim_diagnostic(newton_model)
+```
+
+Starting for instance from a vertex of the simplex, where the first city
+attracts all the production, gives the same equilibrium (up to the
+precision of the algorithm).
+
+```{r}
+vertex_model <- blvim(distances, production, 0.99, 1 / 500,
+  c(15, rep(0, 14)),
+  bipartite = FALSE
+)
+max(abs(attractiveness(vertex_model) / attractiveness(newton_model) - 1))
+```
+
+Multiple starting points are therefore useless: `blvim()` uses only the
+first one and says so in a message.
+
+```{r}
 set.seed(2)
 newton_runs <- blvim(distances, production, 0.99, 1 / 500,
   blvim_initialise(n = 20),
   bipartite = FALSE
 )
-summary(sim_logs(newton_runs))
+nrow(sim_logs(newton_runs))
 ```
 
 All the attractivenesses are positive, but some of them are very small: the
 destinations below the activity threshold of $10^{-5}$ in rescaled
-attractiveness are not counted as active in the summary.
+attractiveness are not counted as active by `sim_logs()`.
 
 ```{r}
 signif(sort(attractiveness(newton_model)), 3)

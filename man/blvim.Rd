@@ -38,7 +38,8 @@ reach at least one destination.}
 automatic single-point initialisation, a numeric vector with one value per
 destination, a numeric matrix with one starting point per row, or an
 object created by \code{\link[=blvim_initialise]{blvim_initialise()}}. The number of columns of a matrix
-must equal \code{ncol(costs)}.}
+must equal \code{ncol(costs)}. For \eqn{\alpha<1}, the default algorithm uses
+only the first starting point (see the Default algorithm section).}
 
 \item{kappa}{A strictly positive numeric vector of conversion factors
 between destination attractivenesses and incoming flows. A scalar is
@@ -147,7 +148,8 @@ Initial destination attractivenesses are specified through \code{Z}:
 \item If \code{Z} is \code{NULL}, one starting point is constructed automatically.
 \item If \code{Z} is a numeric vector, the algorithm is run once from that vector.
 \item If \code{Z} is a numeric matrix, each row is used as an independent starting
-point.
+point (only the first row for \eqn{\alpha<1} with the default
+algorithm, see below).
 \item If \code{Z} is an object created by \code{\link[=blvim_initialise]{blvim_initialise()}}, its initialiser is
 evaluated using the model context. The resulting vector or matrix is then
 handled in the same way as an explicitly supplied \code{Z}.
@@ -195,8 +197,12 @@ below);
 maximum, at which all the attractivenesses are positive (but some can be
 astronomically small). The algorithm solves the equilibrium equations
 with a Newton method, reported as \code{"newton"} by \code{\link[=sim_diagnostic]{sim_diagnostic()}} (see
-below). As the solution does not depend on the starting point, multiple
-starting points are useless in this case.
+below). As the solution does not depend on the starting point, only the
+first of multiple starting points is used, with a message of class
+\code{blvim_single_start}: \code{\link[=sim_logs]{sim_logs()}} reports a single run. When \code{Z} is
+created by \code{\link[=blvim_initialise]{blvim_initialise()}}, all its starting points are still
+generated, so that the random numbers drawn do not depend on
+\eqn{\alpha}.
 }
 
 Both methods work with rescaled variables

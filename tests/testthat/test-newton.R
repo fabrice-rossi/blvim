@@ -76,18 +76,117 @@ test_that("the result of the Newton method does not depend on the start", {
     c(rep(0, 10), config$Z[11:20] * 2),
     c(sum(config$X) / config$kappa[1], rep(0, 19))
   )
-  model <- blvim(config$costs, config$X, 0.7, 2, starts,
-    kappa = config$kappa, keep_runs = TRUE, precision = 1e-10
-  )
-  logs <- sim_logs(model)
-  expect_true(all(logs$converged))
-  expect_equal(max(logs$configuration), 1L)
-  runs <- sim_runs(model)
+  ## blvim() uses only the first of several starting points: one call per
+  ## starting point
+  models <- lapply(seq_len(nrow(starts)), function(k) {
+    blvim(config$costs, config$X, 0.7, 2, starts[k, ],
+      kappa = config$kappa, precision = 1e-10
+    )
+  })
+  expect_true(all(vapply(models, sim_converged, logical(1))))
   for (k in 2:3) {
-    expect_equal(attractiveness(runs[[k]]), attractiveness(runs[[1]]),
+    expect_equal(attractiveness(models[[k]]), attractiveness(models[[1]]),
       tolerance = 1e-8
     )
   }
+})
+
+test_that("blvim uses only the first starting point for the Newton method", {
+  config <- create_locations(15, 20, seed = 5, kappa = TRUE)
+  starts <- rbind(config$Z, config$Z[20:1], rev(config$Z) * 2)
+  expect_message(
+    model <- blvim(config$costs, config$X, 0.7, 2, starts,
+      kappa = config$kappa, keep_runs = TRUE
+    ),
+    class = "blvim_single_start"
+  )
+  single <- blvim(config$costs, config$X, 0.7, 2, config$Z,
+    kappa = config$kappa
+  )
+  expect_equal(attractiveness(model), attractiveness(single))
+  expect_equal(initial_attractiveness(model), config$Z)
+  logs <- sim_logs(model)
+  expect_equal(nrow(logs), 1L)
+  expect_true(logs$selected)
+  expect_length(sim_runs(model), 1L)
+  ## the fields of the message
+  cnd <- rlang::catch_cnd(
+    blvim(config$costs, config$X, 0.7, 2, starts, kappa = config$kappa),
+    classes = "blvim_single_start"
+  )
+  expect_s3_class(cnd, "message")
+  expect_equal(cnd$alpha, 0.7)
+  expect_equal(cnd$n_starts, 3L)
+  expect_snapshot(
+    model <- blvim(config$costs, config$X, 0.7, 2, starts,
+      kappa = config$kappa
+    )
+  )
+  ## no message for a single starting point, for alpha >= 1 or for the BLV
+  ## algorithms
+  expect_no_message(
+    blvim(config$costs, config$X, 0.7, 2, starts[1, , drop = FALSE],
+      kappa = config$kappa
+    )
+  )
+  expect_no_message(
+    model <- blvim(config$costs, config$X, 1.2, 2, starts,
+      kappa = config$kappa
+    )
+  )
+  expect_equal(nrow(sim_logs(model)), 3L)
+  expect_no_message(
+    model <- blvim(config$costs, config$X, 0.7, 2, starts,
+      kappa = config$kappa, algorithm = "linear"
+    )
+  )
+  expect_equal(nrow(sim_logs(model)), 3L)
+})
+
+test_that("a generator is evaluated in full for the Newton method", {
+  config <- create_locations(10, 12, seed = 2)
+  context <- blvim_context(config$costs, config$X, 0.7, 2, 1, TRUE)
+  withr::local_seed(3)
+  starts <- resolve_blvim_initialise(blvim_initialise(n = 4), context)$Z
+  after <- stats::runif(1)
+  withr::local_seed(3)
+  expect_message(
+    model <- blvim(config$costs, config$X, 0.7, 2, blvim_initialise(n = 4)),
+    class = "blvim_single_start"
+  )
+  expect_equal(stats::runif(1), after)
+  expect_equal(initial_attractiveness(model), starts[1, ])
+})
+
+test_that("grid_blvim gives a single message about the starting points", {
+  config <- create_locations(10, 12, seed = 2)
+  starts <- rbind(config$Z, rev(config$Z), config$Z * 2)
+  messages <- 0L
+  models <- withCallingHandlers(
+    grid_blvim(config$costs, config$X, c(0.5, 0.8, 1.5), c(1, 3), starts),
+    blvim_single_start = function(cnd) {
+      messages <<- messages + 1L
+      expect_equal(cnd$alpha, c(0.5, 0.8))
+      expect_equal(cnd$n_models, 4L)
+      rlang::cnd_muffle(cnd)
+    }
+  )
+  expect_equal(messages, 1L)
+  n_runs <- vapply(models, function(s) nrow(sim_logs(s)), integer(1))
+  expect_equal(n_runs, c(1L, 1L, 3L, 1L, 1L, 3L))
+  ## with a generator evaluated for each model
+  expect_snapshot(
+    models <- grid_blvim(config$costs, config$X, c(0.5, 1.5), c(1, 3),
+      blvim_initialise(n = 3)
+    )
+  )
+  ## no message for a single starting point or alpha >= 1
+  expect_no_message(
+    grid_blvim(config$costs, config$X, c(0.5, 1.5), c(1, 3), config$Z)
+  )
+  expect_no_message(
+    grid_blvim(config$costs, config$X, c(1, 1.5), c(1, 3), starts)
+  )
 })
 
 test_that("the Newton method reports its stopping status", {

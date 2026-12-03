@@ -1,3 +1,20 @@
+# blvim uses only the first starting point for the Newton method
+
+    Code
+      model <- blvim(config$costs, config$X, 0.7, 2, starts, kappa = config$kappa)
+    Message
+      For `alpha < 1`, the equilibrium does not depend on the starting point.
+      i Only the first of the 3 starting points is used (for `alpha = 0.7`).
+
+# grid_blvim gives a single message about the starting points
+
+    Code
+      models <- grid_blvim(config$costs, config$X, c(0.5, 1.5), c(1, 3),
+      blvim_initialise(n = 3))
+    Message
+      For `alpha < 1`, the equilibrium does not depend on the starting point.
+      i Only the first starting point is used for 2 models with `alpha < 1` (`alpha` value 0.5).
+
 # gradient_z is not available for alpha < 1
 
     Code
