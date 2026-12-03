@@ -79,6 +79,8 @@ of the destinations are added to the map (as labels if \code{with_labels} is
 \code{TRUE}, see \code{\link[=autoplot.sim]{autoplot.sim()}}). The largest value (in absolute value) gives
 a disk of size \code{disk_size}, and \code{disk_alpha} sets the transparency of the
 disks.
+The colour of the disks is their fill: change the colours of the signs
+with a fill scale, such as \code{\link[ggplot2:scale_fill_manual]{ggplot2::scale_fill_manual()}}.
 }
 \examples{
 \dontshow{if (requireNamespace("ggplot2", quietly = TRUE)) withAutoprint(\{ # examplesIf}

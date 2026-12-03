@@ -40,6 +40,13 @@
   `with_names = TRUE`, the names of the locations are included in the
   `origin_name` and `destination_name` columns (`with_names` was ignored for
   the individual flows).
+* the disks of the maps are drawn with the shape 21 of `ggplot2::geom_point()`
+  and their colour is now their fill: the colours of the productions and of
+  the destinations of the flow maps (`show_production` with
+  `show_destination` or `show_attractiveness`) and the colours of the signs
+  of the maps of signed values are changed with a fill scale, such as
+  `ggplot2::scale_fill_manual()`, instead of a colour scale, which now
+  applies to the segments only.
 
 ## New features
 

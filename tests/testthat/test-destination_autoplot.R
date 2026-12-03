@@ -56,6 +56,40 @@ test_that("destination_autoplot represents values attached to destinations", {
   expect_null(plot$data$sign)
 })
 
+test_that("the colour of the disks of signed values is their fill", {
+  skip_if_not_installed("ggplot2")
+  config <- create_locations(20, 20, seed = 124, symmetric = TRUE)
+  short_range <- blvim(config$costs, config$X, 1.2, 10, config$Z,
+    bipartite = FALSE
+  )
+  long_range <- blvim(config$costs, config$X, 1.2, 5, config$Z,
+    bipartite = FALSE
+  )
+  origin_positions(long_range) <- config$pp
+  gain <- destination_flow(long_range) - destination_flow(short_range)
+  plot <- destination_autoplot(long_range, gain, with_positions = TRUE)
+  disks <- ggplot2::layer_data(plot, 1)
+  expect_true(all(disks$shape == 21))
+  expect_length(unique(disks$fill), 2)
+  expect_equal(disks$colour, disks$fill)
+  ## the colours of the signs are set with a fill scale
+  expect_message(
+    plot <- plot + ggplot2::scale_fill_manual(
+      values = c("+" = "darkgreen", "-" = "purple")
+    ),
+    "already present"
+  )
+  disks <- ggplot2::layer_data(plot, 1)
+  expect_equal(
+    disks$fill,
+    ifelse(gain[abs(gain) >= 100 * sqrt(.Machine$double.eps)] >= 0,
+      "darkgreen", "purple"
+    ),
+    ignore_attr = TRUE
+  )
+  expect_equal(disks$colour, disks$fill)
+})
+
 test_that("destination_autoplot detects wrong parameters", {
   skip_if_not_installed("ggplot2")
   config <- create_locations(10, 10, seed = 2, symmetric = TRUE)

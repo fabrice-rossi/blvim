@@ -780,5 +780,11 @@ scale is added for the same aesthetic, and their settings are lost:
 - the variability plots of the collections use manual fill and colour scales
   for the quantiles;
 - the maps of signed values (eigenvectors, derivatives,
-  `destination_autoplot()`) use a colour scale that shows both signs even
+  `destination_autoplot()`) use a fill scale that shows both signs even
   when only one is present.
+
+The disks of the maps are drawn with the shape 21 of `geom_point()`, and their
+colour is their fill: a fill scale, such as `scale_fill_manual()`, changes the
+colours of the productions and of the destinations, or of the signs, while a
+colour scale applies to the arrows, for instance when `colour` is mapped to a
+variable in the `...` argument of `autoplot()`.

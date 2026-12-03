@@ -101,6 +101,8 @@ the default value of 0.01 removes the negligible components. When
 \code{with_names} is \code{TRUE}, the names of those destinations are added as in
 \code{\link[=autoplot.sim]{autoplot.sim()}}. The largest component gives a disk of size \code{disk_size},
 and \code{disk_alpha} sets the transparency of the disks.
+The colour of the disks is their fill: change the colours of the signs
+with a fill scale, such as \code{\link[ggplot2:scale_fill_manual]{ggplot2::scale_fill_manual()}}.
 }
 \examples{
 \dontshow{if (requireNamespace("ggplot2", quietly = TRUE)) withAutoprint(\{ # examplesIf}

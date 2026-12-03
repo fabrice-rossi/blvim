@@ -817,6 +817,49 @@ test_that("autoplot.sim sets the transparency of the segments and disks", {
   )
 })
 
+test_that("the colour of the disks is their fill", {
+  skip_if_not_installed("ggplot2")
+  config <- create_locations(20, 15, seed = 124)
+  model <- blvim(config$costs, config$X, 1.5, 5, config$Z)
+  origin_positions(model) <- config$pp
+  destination_positions(model) <- config$pd
+  ## black disks drawn with shape 21
+  plot <- ggplot2::autoplot(model, "destination", with_positions = TRUE)
+  disks <- ggplot2::layer_data(plot, 1)
+  expect_true(all(disks$shape == 21))
+  expect_true(all(disks$fill == "black"))
+  expect_true(all(disks$colour == "black"))
+  ## the segments keep their own colour
+  plot <- ggplot2::autoplot(model,
+    with_positions = TRUE, show_destination = TRUE, colour = "darkblue"
+  )
+  expect_true(all(ggplot2::layer_data(plot, 1)$colour == "darkblue"))
+  disks <- ggplot2::layer_data(plot, 2)
+  expect_true(all(disks$fill == "black"))
+  ## kinds of locations: fill mapped, border of the same colour
+  plot <- ggplot2::autoplot(model,
+    with_positions = TRUE, show_production = TRUE, show_destination = TRUE,
+    colour = "darkblue"
+  )
+  disks <- ggplot2::layer_data(plot, 2)
+  expect_true(all(disks$shape == 21))
+  expect_length(unique(disks$fill), 2)
+  expect_equal(disks$colour, disks$fill)
+  expect_true(all(ggplot2::layer_data(plot, 1)$colour == "darkblue"))
+  ## a fill scale sets the colours of the disks, not those of the segments
+  plot <- plot + ggplot2::scale_fill_manual(
+    values = c(destination = "red", production = "blue")
+  )
+  disks <- ggplot2::layer_data(plot, 2)
+  expect_setequal(unique(disks$fill), c("red", "blue"))
+  expect_equal(disks$colour, disks$fill)
+  expect_true(all(ggplot2::layer_data(plot, 1)$colour == "darkblue"))
+  ## black keys in the size legend
+  size_keys <- ggplot2::get_guide_data(plot, "size")
+  expect_true(all(size_keys$fill == "black"))
+  expect_true(all(size_keys$colour == "black"))
+})
+
 test_that("the areas of the disks are proportional to the values", {
   skip_if_not_installed("ggplot2")
   config <- create_locations(20, 15, seed = 124)

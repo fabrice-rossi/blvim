@@ -16,8 +16,8 @@ value_sign <- function(values) {
 #' Draws disks at the positions of the destinations for signed values: their
 #' area is proportional to `size_var` (`ggplot2::scale_size_area()`, as for all
 #' the disks, see `sim_autoplot_destination_pos()`) and their
-#' colour is given by the sign of `value_var` (see `value_sign()`), the colour
-#' legend keeping both signs.
+#' colour (their fill, see `disk_layer()`) is given by the sign of `value_var`
+#' (see `value_sign()`), the legend keeping both signs.
 #'
 #' @param positions matrix of the positions of all the destinations, see
 #'   `sim_autoplot_destination_pos()`
@@ -40,9 +40,9 @@ signed_destination_pos <- function(positions, sim_data, value_var, size_var,
   sim_autoplot_destination_pos(
     positions, sim_data, size_var, with_names,
     adjust_limits, with_labels,
-    colour_var = "sign", disk_alpha = disk_alpha, disk_size = disk_size
+    fill_var = "sign", disk_alpha = disk_alpha, disk_size = disk_size
   ) +
-    ggplot2::scale_colour_discrete(drop = FALSE)
+    ggplot2::scale_fill_discrete(drop = FALSE)
 }
 
 #' Labels of the destinations for the bar plots
@@ -101,6 +101,8 @@ bar_labels <- function(destination_names, n) {
 #' `with_names` is `TRUE`, the names of those destinations are added as in
 #' [autoplot.sim()]. The largest component gives a disk of size `disk_size`,
 #' and `disk_alpha` sets the transparency of the disks.
+#' The colour of the disks is their fill: change the colours of the signs
+#' with a fill scale, such as [ggplot2::scale_fill_manual()].
 #'
 #' @param object the stability analysis of an equilibrium, an object of class
 #'   `sim_stability` produced by [sim_stability()]
@@ -233,6 +235,8 @@ autoplot.sim_stability <- function(object,
 #' is `TRUE`, the names of those destinations are added as in [autoplot.sim()].
 #' The largest relative derivative (1) gives a disk of size `disk_size`, and
 #' `disk_alpha` sets the transparency of the disks.
+#' The colour of the disks is their fill: change the colours of the signs
+#' with a fill scale, such as [ggplot2::scale_fill_manual()].
 #'
 #' @param object the derivatives of the attractivenesses at equilibrium, an
 #'   object of class `sim_sensitivity` produced by [sim_sensitivity()]

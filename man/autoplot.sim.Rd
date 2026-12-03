@@ -188,12 +188,15 @@ The areas of the disks are proportional to the values they represent
 (\code{\link[ggplot2:scale_size_area]{ggplot2::scale_size_area()}}), the largest value giving a disk of size
 \code{disk_size} (6 by default). The disks are opaque and black (coloured by
 kind of location when both productions and destination values are shown)
-by default: \code{disk_alpha} sets their transparency. When disks are used, the
+by default: \code{disk_alpha} sets their transparency. Their colour is their
+fill (they are drawn with shape 21): change it with a fill scale such as
+\code{\link[ggplot2:scale_fill_manual]{ggplot2::scale_fill_manual()}}, while a colour scale applies to the
+segments (e.g. \code{colour} mapped in \code{...}). When disks are used, the
 segments stop at \code{gap} mm (0.75 by default) from their border, so that the
 arrowheads remain visible. Use \code{disk_size} rather than adding a size scale
 to the plot, which would replace the scale built by the function (ggplot2
 reports it): the segments still stop at the border of the disks with
-another size scale, assuming the default shape and stroke of
+another size scale, assuming the default stroke of
 \code{\link[ggplot2:geom_point]{ggplot2::geom_point()}}. With or without disks, the segments are kept at
 \code{exclusion_radius} mm (another parameter in \code{...}, 1.5 by default, 0 to
 draw the segments up to the locations) from the locations, so that the

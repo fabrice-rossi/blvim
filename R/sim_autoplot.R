@@ -148,30 +148,22 @@ sim_autoplot_flow_pos <- function(sim, sim_data, flows,
   if (show_points) {
     sim_data_pos_names <- names(sim_data_point$data)
     if (!is.null(sim_data_point$data[["type"]])) {
-      pre <- pre +
-        ggplot2::geom_point(
-          data = sim_data_point$data,
-          ggplot2::aes(
-            x = .data[[sim_data_pos_names[1]]],
-            y = .data[[sim_data_pos_names[2]]],
-            size = .data[[sim_data_point$flows]],
-            color = .data[["type"]]
-          ),
-          inherit.aes = FALSE,
-          alpha = disk_alpha
-        )
+      disk_mapping <- ggplot2::aes(
+        x = .data[[sim_data_pos_names[1]]],
+        y = .data[[sim_data_pos_names[2]]],
+        size = .data[[sim_data_point$flows]],
+        fill = .data[["type"]]
+      )
     } else {
-      pre <- pre + ggplot2::geom_point(
-        data = sim_data_point$data,
-        ggplot2::aes(
-          x = .data[[sim_data_pos_names[1]]],
-          y = .data[[sim_data_pos_names[2]]],
-          size = .data[[sim_data_point$flows]],
-        ),
-        inherit.aes = FALSE,
-        alpha = disk_alpha
+      disk_mapping <- ggplot2::aes(
+        x = .data[[sim_data_pos_names[1]]],
+        y = .data[[sim_data_pos_names[2]]],
+        size = .data[[sim_data_point$flows]]
       )
     }
+    pre <- pre + disk_layer(disk_mapping, disk_alpha,
+      data = sim_data_point$data, inherit.aes = FALSE
+    )
     ## areas proportional to the values (the segments use the same scale)
     pre <- pre + ggplot2::scale_size_area(max_size = disk_size)
   }
@@ -259,20 +251,62 @@ sim_autoplot_add_names <- function(sim_data, with_labels, current_plot,
   list(plot = current_plot, ranges = ranges)
 }
 
+#' Layer of the disks of the maps
+#'
+#' Draws the disks of the position-based maps with `ggplot2::geom_point()` and
+#' shape 21, a circle filled with the `fill` aesthetic and bordered with the
+#' `colour` aesthetic. The colour of the disks is their fill, black unless
+#' `mapping` maps `fill`, and their border has the same colour
+#' (`ggplot2::after_scale()`), so that the disks look as with the default
+#' shape (19) while the colour scale remains available for the segments of the
+#' flow maps. When `mapping` maps `fill`, the keys of the size legend are
+#' black. With the default stroke (0.5), the disks have the size of the
+#' default shape, which `flow_point_radius()` uses to stop the segments at
+#' their border.
+#'
+#' @param mapping the aesthetic mapping of the layer, created by
+#'   `ggplot2::aes()`
+#' @param disk_alpha transparency of the disks (1 for opaque disks)
+#' @param ... other parameters of `ggplot2::geom_point()`, e.g. `data` and
+#'   `inherit.aes`
+#' @returns a ggplot2 layer, or a list of a layer and of the guide of the size
+#'   legend when `mapping` maps `fill`
+#' @noRd
+disk_layer <- function(mapping, disk_alpha = 1, ...) {
+  if (rlang::has_name(mapping, "fill")) {
+    mapping$colour <- ggplot2::aes(
+      colour = ggplot2::after_scale(.data$fill)
+    )$colour
+    list(
+      ggplot2::geom_point(mapping, shape = 21, alpha = disk_alpha, ...),
+      ggplot2::guides(
+        size = ggplot2::guide_legend(
+          override.aes = list(fill = "black", colour = "black")
+        )
+      )
+    )
+  } else {
+    ggplot2::geom_point(mapping,
+      shape = 21, fill = "black", colour = "black",
+      alpha = disk_alpha, ...
+    )
+  }
+}
+
 #' Disks at the positions of the destinations
 #'
 #' Draws disks at the positions of the destinations: the first two columns of
 #' `sim_data` are the coordinates, `size_var` gives the size of the disks (their
 #' area is proportional to `size_var`, see `ggplot2::scale_size_area()`) and
-#' `colour_var` (if not `NULL`) their colour. The limits of the graph are
-#' based on the positions of all the destinations (unless `adjust_limits` is
-#' `TRUE`).
+#' `fill_var` (if not `NULL`) their colour, the `fill` aesthetic of the disks
+#' (see `disk_layer()`). The limits of the graph are based on the positions of
+#' all the destinations (unless `adjust_limits` is `TRUE`).
 #'
 #' @param positions matrix of the positions of all the destinations (one row
 #'   per destination, coordinates in the first two columns)
 #' @param sim_data data frame of the destinations to draw, with their
 #'   coordinates in the first two columns, the `size_var` column, the
-#'   `colour_var` column (if any) and, when `with_names` is `TRUE`, their
+#'   `fill_var` column (if any) and, when `with_names` is `TRUE`, their
 #'   names in the `name` column
 #' @param size_var name of the column of `sim_data` mapped to the size of the
 #'   disks
@@ -283,8 +317,8 @@ sim_autoplot_add_names <- function(sim_data, with_labels, current_plot,
 #'   they are adjusted to the data by ggplot2
 #' @param with_labels if `TRUE`, the names are shown as labels instead of
 #'   plain text
-#' @param colour_var name of the column of `sim_data` mapped to the colour of
-#'   the disks, `NULL` (default) for no colour mapping
+#' @param fill_var name of the column of `sim_data` mapped to the colour of
+#'   the disks (their `fill`), `NULL` (default) for black disks
 #' @param disk_alpha transparency of the disks (default 1, opaque disks)
 #' @param disk_size size of the largest disk (default 6), the `max_size`
 #'   parameter of `ggplot2::scale_size_area()`
@@ -296,12 +330,12 @@ sim_autoplot_add_names <- function(sim_data, with_labels, current_plot,
 #' @noRd
 sim_autoplot_destination_pos <- function(positions, sim_data, size_var,
                                          with_names, adjust_limits,
-                                         with_labels, colour_var = NULL,
+                                         with_labels, fill_var = NULL,
                                          disk_alpha = 1, disk_size = 6,
                                          size_limits = NULL,
                                          size_breaks = NULL) {
   sim_data_pos_names <- names(sim_data)
-  if (is.null(colour_var)) {
+  if (is.null(fill_var)) {
     mapping <- ggplot2::aes(
       x = .data[[sim_data_pos_names[1]]],
       y = .data[[sim_data_pos_names[2]]],
@@ -312,14 +346,14 @@ sim_autoplot_destination_pos <- function(positions, sim_data, size_var,
       x = .data[[sim_data_pos_names[1]]],
       y = .data[[sim_data_pos_names[2]]],
       size = .data[[size_var]],
-      colour = .data[[colour_var]]
+      fill = .data[[fill_var]]
     )
   }
   if (is.null(size_breaks)) {
     size_breaks <- ggplot2::waiver()
   }
   pre <- ggplot2::ggplot(sim_data, mapping) +
-    ggplot2::geom_point(alpha = disk_alpha) +
+    disk_layer(mapping, disk_alpha) +
     ggplot2::scale_size_area(
       max_size = disk_size, limits = size_limits, breaks = size_breaks
     )
@@ -562,12 +596,15 @@ sim_autoplot <- function(sim, sim_data,
 #' ([ggplot2::scale_size_area()]), the largest value giving a disk of size
 #' `disk_size` (6 by default). The disks are opaque and black (coloured by
 #' kind of location when both productions and destination values are shown)
-#' by default: `disk_alpha` sets their transparency. When disks are used, the
+#' by default: `disk_alpha` sets their transparency. Their colour is their
+#' fill (they are drawn with shape 21): change it with a fill scale such as
+#' [ggplot2::scale_fill_manual()], while a colour scale applies to the
+#' segments (e.g. `colour` mapped in `...`). When disks are used, the
 #' segments stop at `gap` mm (0.75 by default) from their border, so that the
 #' arrowheads remain visible. Use `disk_size` rather than adding a size scale
 #' to the plot, which would replace the scale built by the function (ggplot2
 #' reports it): the segments still stop at the border of the disks with
-#' another size scale, assuming the default shape and stroke of
+#' another size scale, assuming the default stroke of
 #' [ggplot2::geom_point()]. With or without disks, the segments are kept at
 #' `exclusion_radius` mm (another parameter in `...`, 1.5 by default, 0 to
 #' draw the segments up to the locations) from the locations, so that the

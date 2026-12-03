@@ -26,6 +26,8 @@
 #' `TRUE`, see [autoplot.sim()]). The largest value (in absolute value) gives
 #' a disk of size `disk_size`, and `disk_alpha` sets the transparency of the
 #' disks.
+#' The colour of the disks is their fill: change the colours of the signs
+#' with a fill scale, such as [ggplot2::scale_fill_manual()].
 #'
 #' @param sim a spatial interaction model object, which gives the names and
 #'   the positions of the destinations

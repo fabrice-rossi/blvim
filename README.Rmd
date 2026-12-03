@@ -343,5 +343,5 @@ autoplot(b_blv_model,
   cut_off = 0
 ) +
   coord_sf(crs = "epsg:4326") +
-  scale_color_discrete(type = c("darkorange", "blueviolet"))
+  scale_fill_discrete(type = c("darkorange", "blueviolet"))
 ```

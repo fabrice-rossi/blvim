@@ -82,6 +82,8 @@ whose relative derivative is above \code{cut_off} are included. When \code{with_
 is \code{TRUE}, the names of those destinations are added as in \code{\link[=autoplot.sim]{autoplot.sim()}}.
 The largest relative derivative (1) gives a disk of size \code{disk_size}, and
 \code{disk_alpha} sets the transparency of the disks.
+The colour of the disks is their fill: change the colours of the signs
+with a fill scale, such as \code{\link[ggplot2:scale_fill_manual]{ggplot2::scale_fill_manual()}}.
 }
 \examples{
 \dontshow{if (requireNamespace("ggplot2", quietly = TRUE)) withAutoprint(\{ # examplesIf}

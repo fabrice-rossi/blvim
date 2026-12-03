@@ -30,10 +30,11 @@ flow_head_growth <- 1
 #' Radius in mm of a disk drawn by `ggplot2::geom_point()`
 #'
 #' Computes the radius in mm of the disk drawn by `ggplot2::geom_point()` with
-#' the default shape (19) for a given size (as mapped by the size scale) and
-#' stroke (stroke 0.5 by default). The symbol is a circle of radius 0.375
-#' times the font size (in big points) drawn with a border of width
-#' stroke / 2 mm, half of which lies outside the circle.
+#' the default shape (19) or with shape 21 (used by `disk_layer()`), which is
+#' the same circle with a separate fill, for a given size (as mapped by the
+#' size scale) and stroke (stroke 0.5 by default). The symbol is a circle of
+#' radius 0.375 times the font size (in big points) drawn with a border of
+#' width stroke / 2 mm, half of which lies outside the circle.
 #'
 #' @param size sizes of the points, as mapped by the size scale (`size`
 #'   aesthetic of ggplot2)

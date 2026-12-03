@@ -296,7 +296,7 @@ autoplot(b_blv_model,
   cut_off = 0
 ) +
   coord_sf(crs = "epsg:4326") +
-  scale_color_discrete(type = c("darkorange", "blueviolet"))
+  scale_fill_discrete(type = c("darkorange", "blueviolet"))
 ```
 
 <img src="man/figures/README-b_blv_france-1.png" alt="A geographical representation of the flows with dots showing the locations and arrows between them representation the flows. The figure tells the same story of the previous ones. It shows in particular star patterns with a central destination location that receives flows for all the surrounding origin locations. The figure confirms that flows are organised in a geographical way as most of the flow goes from one origin to its closests destination. However, the figure shows also destination locations that do not receive any flow, emphasizing the concentration effects associated to the return to scale parameter." width="100%" />
