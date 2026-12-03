@@ -159,6 +159,22 @@ check_dots_named <- function(dot_list, call = rlang::caller_env()) {
   }
 }
 
+## the preconditioner of the gradient algorithms must have one value per
+## destination ("automatic" uses the gradient ascent for alpha >= 1)
+check_preconditioner <- function(algorithm, control, costs,
+                                 call = rlang::caller_env()) {
+  if (algorithm %in% c("automatic", "gradient", "gradient_z") &&
+    !is.null(control$preconditioner) &&
+    length(control$preconditioner) != ncol(costs)) {
+    cli::cli_abort(
+      c("The {.arg preconditioner} must have one value per destination location",
+        "x" = "{.arg preconditioner} has {.val {length(control$preconditioner)}} values for {.val {ncol(costs)}} destinations"
+      ),
+      call = call
+    )
+  }
+}
+
 check_autoplot_params <- function(sim,
                                   with_names, with_positions,
                                   show_destination,

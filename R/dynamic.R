@@ -697,15 +697,7 @@ blvim <- function(costs, X, alpha, beta, Z = NULL,
   algorithm <- match.arg(algorithm)
   check_algorithm_alpha(algorithm, alpha, epsilon, precision, iter_max)
   algorithm <- resolve_algorithm(algorithm, alpha)
-  if (algorithm %in% c("gradient", "gradient_z") &&
-    !is.null(control$preconditioner) &&
-    length(control$preconditioner) != ncol(costs)) {
-    cli::cli_abort(
-      c("The {.arg preconditioner} must have one value per destination location",
-        "x" = "{.arg preconditioner} has {.val {length(control$preconditioner)}} values for {.val {ncol(costs)}} destinations"
-      )
-    )
-  }
+  check_preconditioner(algorithm, control, costs)
   ## no real kappa when kappa == 1
   with_kappa <- !isTRUE(kappa == 1)
   context <- blvim_context(costs, X, alpha, beta, kappa, bipartite)
