@@ -36,10 +36,32 @@ check_location_data <- function(bipartite, origin_data, destination_data, Y) {
   list(origin = origin_data, destination = destination_data)
 }
 
-## we make sure that the origin and destination members of a sim are lists which
-## can be empty if no data has been provided for the corresponding locations
-## if the sim is not bipartite, origin and location lists are identical and
-## should remain like this.
+#' Create a sim object
+#'
+#' Low level constructor of the `sim` class. We make sure that the origin and
+#' destination members of a sim are lists which can be empty if no data has
+#' been provided for the corresponding locations. If the sim is not
+#' bipartite, the origin and destination lists are identical and should
+#' remain like this. The location data are checked and made consistent by
+#' `check_location_data()`.
+#'
+#' @param Y the flow matrix, with one row per origin and one column per
+#'   destination
+#' @param Z the vector of destination attractivenesses
+#' @param bipartite whether the origin and destination locations are distinct
+#'   (if `FALSE`, origins and destinations are the same locations)
+#' @param origin_data,destination_data `NULL` or lists of data about the
+#'   origin and destination locations, with optional components `names` (a
+#'   vector with one name per location) and `positions` (a matrix with one row
+#'   per location and 2 or 3 columns). When `bipartite` is `FALSE`, they must
+#'   be identical if both are given, and the one given is used for both
+#' @param ... additional named components of the object (e.g. `costs`,
+#'   `alpha` and `beta` for the subclasses)
+#' @param class the subclasses of the object, placed before `"sim"`
+#' @returns an object of class `c(class, "sim")`: a list with components `Y`,
+#'   `Z`, `bipartite`, `origin`, `destination` and the components given in
+#'   `...`
+#' @noRd
 new_sim <- function(Y,
                     Z,
                     bipartite,

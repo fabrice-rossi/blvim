@@ -1,5 +1,14 @@
-## Rescaled attractivenesses U_j = kappa_j Z_j / sum_k kappa_k Z_k of a final
-## configuration
+#' Rescaled attractivenesses of a final configuration
+#'
+#' Computes the rescaled attractivenesses
+#' U_j = kappa_j Z_j / sum_k kappa_k Z_k of a final configuration.
+#'
+#' @param Z a numeric vector of attractivenesses, one per destination
+#' @param kappa the conversion factors of the destinations, a numeric vector
+#'   with one value per destination (or a single value)
+#' @returns a numeric vector of rescaled attractivenesses, one per destination,
+#'   which sum to one
+#' @noRd
 rescaled_attractiveness <- function(Z, kappa) {
   U <- kappa * Z
   U / sum(U)
@@ -8,18 +17,41 @@ rescaled_attractiveness <- function(Z, kappa) {
 ## A destination is active in a final configuration when U_j > active_tolerance
 default_active_tolerance <- 1e-5
 
-## Default tolerance for the identification of the final configurations of the
-## runs of blvim(), as a function of the convergence precision
+#' Default tolerance for the identification of the final configurations
+#'
+#' Default tolerance for the identification of the final configurations of the
+#' runs of `blvim()`, as a function of the convergence precision.
+#'
+#' @param precision the convergence precision of the algorithm (the
+#'   `precision` parameter of `blvim()`)
+#' @returns the tolerance, `sqrt(precision)`
+#' @noRd
 default_configuration_tolerance <- function(precision) {
   sqrt(precision)
 }
 
-## Groups the final configurations of the runs of blvim() (one row of U per
-## run). Two final configurations are identical when they have the same active
-## destinations (U_j > active_tolerance) and their U differ by at most
-## configuration_tolerance (max norm). The runs are processed by decreasing
-## potential and compared to the best run of each configuration found so far,
-## so that the configurations are numbered by decreasing best potential.
+#' Group the final configurations of the runs of `blvim()`
+#'
+#' Groups the final configurations of the runs of `blvim()` (one row of `U` per
+#' run). Two final configurations are identical when they have the same active
+#' destinations (U_j > `active_tolerance`) and their U differ by at most
+#' `configuration_tolerance` (max norm). The runs are processed by decreasing
+#' potential and compared to the best run of each configuration found so far,
+#' so that the configurations are numbered by decreasing best potential.
+#'
+#' @param U a numeric matrix of the rescaled attractivenesses of the final
+#'   configurations (see `rescaled_attractiveness()`), with one row per run
+#'   and one column per destination
+#' @param potential a numeric vector of the final potentials of the runs
+#' @param active_tolerance a destination is active in a final configuration
+#'   when its rescaled attractiveness is larger than `active_tolerance`
+#' @param configuration_tolerance largest difference (max norm) between the
+#'   rescaled attractivenesses of two identical final configurations (defaults
+#'   to the tolerance for the default precision `1e-6` of `blvim()`)
+#' @returns a data frame with one row per run, in the order of the rows of `U`,
+#'   and two integer columns: `n_active`, the number of active destinations of
+#'   the run, and `configuration`, the number of its final configuration
+#' @noRd
 run_configurations <- function(U, potential,
                                active_tolerance = default_active_tolerance,
                                configuration_tolerance =
@@ -48,8 +80,17 @@ run_configurations <- function(U, potential,
   )
 }
 
-## Index of the best run of each final configuration, in the order of the
-## configurations
+#' Best run of each final configuration
+#'
+#' Finds the index of the best run (largest potential) of each final
+#' configuration, in the order of the configurations.
+#'
+#' @param logs a data frame with one row per run and (at least) the columns
+#'   `configuration` and `potential`, such as the `blvim_logs` data frame
+#'   produced by `sim_logs()`
+#' @returns an integer vector of row indices of `logs`, one per final
+#'   configuration, by increasing configuration number
+#' @noRd
 best_configuration_runs <- function(logs) {
   best <- order(logs$configuration, -logs$potential)
   best[!duplicated(logs$configuration[best])]
@@ -85,8 +126,17 @@ check_blvim_logs <- function(object) {
   }
 }
 
-## Status of each run: the status reported by the algorithm when available
-## (logs created before version 0.2 may lack it), the convergence otherwise
+#' Status of each run of `blvim()`
+#'
+#' Determines the status of each run: the status reported by the algorithm
+#' when available (logs created before version 0.2 may lack it), the
+#' convergence otherwise.
+#'
+#' @param logs a data frame of class `blvim_logs` produced by `sim_logs()`,
+#'   with the columns `converged` and `status`
+#' @returns a character vector with one value per run: the `status` of the run
+#'   when it is not missing, `"converged"` or `"not converged"` otherwise
+#' @noRd
 run_status <- function(logs) {
   status <- ifelse(logs$converged, "converged", "not converged")
   with_status <- !is.na(logs$status)

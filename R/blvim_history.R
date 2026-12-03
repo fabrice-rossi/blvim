@@ -14,8 +14,19 @@ check_blvim_history <- function(object) {
   }
 }
 
-## Splits a history into the histories of its runs (identified by the sim
-## column of the history of a sim_list)
+#' Split an iteration history into the histories of its runs
+#'
+#' Splits a history into the histories of its runs, identified by the `sim`
+#' column of the history of a `sim_list`. A history without a `sim` column is
+#' the history of a single run.
+#'
+#' @param history a data frame of class `blvim_history` produced by
+#'   `sim_history()`, for one model or for a collection of models
+#' @returns a named list of plain data frames, one per run. For a collection
+#'   of models, the names are the values of the `sim` column (index of the
+#'   model in the collection), in increasing order, and each data frame keeps
+#'   this column; otherwise, a list with a single element named `"1"`
+#' @noRd
 history_runs <- function(history) {
   if ("sim" %in% names(history)) {
     split(as.data.frame(history), history$sim)
@@ -24,9 +35,19 @@ history_runs <- function(history) {
   }
 }
 
-## Convergence rate of the duality gap: geometric mean of the ratio of
-## successive gaps, estimated by a least squares fit of log(gap) on the last
-## iterations (at most half of them, at most 20)
+#' Convergence rate of the duality gap
+#'
+#' Estimates the convergence rate of the duality gap, the geometric mean of the
+#' ratio of successive gaps, by a least squares fit of `log(gap)` on the last
+#' iterations (at most half of them, at most 20). Only the iterations with a
+#' finite and positive gap are taken into account.
+#'
+#' @param iteration a numeric vector of iteration numbers
+#' @param gap a numeric vector of duality gaps, one per iteration
+#' @returns the estimated rate, a single number: the exponential of the slope
+#'   of the fit, i.e. the factor by which the gap is multiplied at each
+#'   iteration. `NA_real_` when fewer than three iterations can be used
+#' @noRd
 gap_rate <- function(iteration, gap) {
   keep <- is.finite(gap) & gap > 0
   iteration <- iteration[keep]
@@ -73,9 +94,18 @@ history_run_summary <- function(run) {
   )
 }
 
-## An interior run whose smallest rescaled attractiveness decreased by more
-## than a factor 10 over the last half of its iterations: a destination may be
-## vanishing, which slows down the convergence
+#' Detect a possibly vanishing destination
+#'
+#' Detects an interior run whose smallest rescaled attractiveness decreased by
+#' more than a factor 10 over the last half of its iterations: a destination
+#' may be vanishing, which slows down the convergence. A run is interior when
+#' its final smallest rescaled attractiveness is larger than
+#' `default_active_tolerance`.
+#'
+#' @param min_U a numeric vector of the smallest rescaled attractiveness at
+#'   each iteration of the run (the `min_U` column of its history)
+#' @returns a single logical value, `TRUE` when a destination may be vanishing
+#' @noRd
 vanishing_destination <- function(min_U) {
   last <- length(min_U)
   half <- min_U[max(1L, last %/% 2L)]

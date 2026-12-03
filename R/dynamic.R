@@ -87,9 +87,26 @@ blvim_gradient_control <- function(rho_init = 0.5,
   )
 }
 
-## Converts the iteration history of the projected ascent into the user facing
-## data frame. The merit of the ascent is minus the potential up to a constant:
-## on the simplex sum(kappa Z) = sum(X) and S = sum(X)^alpha A * row_scale.
+#' User facing data frame of an iteration history
+#'
+#' Converts the iteration history of the projected ascent into the user facing
+#' data frame (the one of `sim_history()`, before the addition of the
+#' `blvim_history` class). The merit of the ascent is minus the potential up
+#' to a constant: on the simplex `sum(kappa Z) = sum(X)` and
+#' `S = sum(X)^alpha A * row_scale`. The histories of the Newton method and of
+#' the Boltzmann-Lotka-Volterra algorithms have the same format and are
+#' converted in the same way.
+#'
+#' @param history the iteration history recorded by the C++ code (component
+#'   `history` of the result of `blv_gradient()`, `blv_newton()` or `blv()`),
+#'   a data frame with one row per iteration, of which the columns
+#'   `iteration`, `residual`, `merit`, `accepted_scale`, `step_norm`,
+#'   `line_search_reductions`, `active` and `minimum_U` are used
+#' @param X a vector of origin productions
+#' @returns a data frame with one row per iteration and the columns
+#'   `iteration`, `gap`, `potential`, `step`, `step_norm`,
+#'   `line_search_reductions`, `n_active` and `min_U` (see `sim_history()`)
+#' @noRd
 ascent_history <- function(history, X) {
   X_tot <- sum(X)
   data.frame(
@@ -104,9 +121,19 @@ ascent_history <- function(history, X) {
   )
 }
 
-## The algorithm actually used by blvim(): "automatic" selects the projected
-## gradient ascent for alpha >= 1 and the Newton method for alpha < 1, where
-## the potential is strictly concave (its maximum is interior and unique).
+#' Algorithm actually used by blvim()
+#'
+#' Returns the algorithm actually used by `blvim()`: `"automatic"` selects the
+#' projected gradient ascent for `alpha >= 1` and the Newton method for
+#' `alpha < 1`, where the potential is strictly concave (its maximum is
+#' interior and unique). The other algorithms are used as is.
+#'
+#' @param algorithm the algorithm selected by the user, one of `"automatic"`,
+#'   `"gradient_z"`, `"linear"` or `"quadratic"`
+#' @param alpha the return to scale parameter (a single value)
+#' @returns a character string: `"gradient"` or `"newton"` for
+#'   `"automatic"`, `algorithm` otherwise
+#' @noRd
 resolve_algorithm <- function(algorithm, alpha) {
   if (algorithm == "automatic") {
     if (alpha < 1) "newton" else "gradient"
@@ -119,19 +146,30 @@ resolve_algorithm <- function(algorithm, alpha) {
 ## algorithms can warn about their convergence (see check_algorithm_alpha()).
 blv_close_to_one <- 0.1
 
-## Estimated number of iterations of the Boltzmann-Lotka-Volterra algorithms
-## for alpha close to 1. For alpha < 1, near the equilibrium, the linear update
-## multiplies the error by about 1 + epsilon m at each iteration, where m is
-## the stability margin (see vignette("stability")). As m <= alpha - 1, the
-## factor is at most 1 - epsilon (1 - alpha): this is an upper estimate, close
-## to the actual number of iterations when m is close to alpha - 1 (long range
-## of interaction, or destinations close to each other). The quadratic update
-## multiplies the corrections by the attractivenesses: the same estimate is a
-## rough indication of its speed, which is much lower when some
-## attractivenesses are small. For alpha slightly above 1, the destinations
-## that vanish at the equilibrium first decay very slowly with the linear
-## update, and the same estimate is used with |1 - alpha| (heuristic, not a
-## bound). For alpha = 1, the convergence can be arbitrarily slow (Inf).
+#' Estimated number of iterations of the Boltzmann-Lotka-Volterra algorithms
+#'
+#' Estimates the number of iterations of the Boltzmann-Lotka-Volterra
+#' algorithms for `alpha` close to 1, as
+#' `log(precision) / log(1 - min(epsilon |1 - alpha|, 1))`. For `alpha < 1`,
+#' near the equilibrium, the linear update multiplies the error by about
+#' `1 + epsilon m` at each iteration, where `m` is the stability margin (see
+#' `vignette("stability")`). As `m <= alpha - 1`, the factor is at most
+#' `1 - epsilon (1 - alpha)`: this is an upper estimate, close to the actual
+#' number of iterations when `m` is close to `alpha - 1` (long range of
+#' interaction, or destinations close to each other). The quadratic update
+#' multiplies the corrections by the attractivenesses: the same estimate is a
+#' rough indication of its speed, which is much lower when some
+#' attractivenesses are small. For `alpha` slightly above 1, the destinations
+#' that vanish at the equilibrium first decay very slowly with the linear
+#' update, and the same estimate is used with `|1 - alpha|` (heuristic, not a
+#' bound). For `alpha = 1`, the convergence can be arbitrarily slow (`Inf`).
+#'
+#' @param alpha a vector of return to scale parameters
+#' @param epsilon the update intensity of the algorithms
+#' @param precision the convergence tolerance of the algorithms
+#' @returns a numeric vector with the estimated number of iterations for each
+#'   value of `alpha` (`Inf` for `alpha = 1`)
+#' @noRd
 blv_expected_iterations <- function(alpha, epsilon, precision) {
   ifelse(alpha == 1,
     Inf,
@@ -139,12 +177,31 @@ blv_expected_iterations <- function(alpha, epsilon, precision) {
   )
 }
 
-## Errors and warnings about the choice of the algorithm of blvim() and
-## grid_blvim() (alpha can be a vector). The Boltzmann-Lotka-Volterra
-## algorithms warn when alpha is so close to 1 (from below, or from both sides
-## for "linear") that they may not converge within iter_max iterations. Far
-## from 1 (|1 - alpha| >= blv_close_to_one), they are not slower than usual and
-## never warn, whatever iter_max.
+#' Check the choice of the algorithm for alpha
+#'
+#' Gives the errors and warnings about the choice of the algorithm of
+#' `blvim()` and `grid_blvim()` (`alpha` can be a vector). The `"gradient_z"`
+#' algorithm requires `alpha >= 1` (error). The Boltzmann-Lotka-Volterra
+#' algorithms warn (with a warning of class `blvim_slow_algorithm`) when
+#' `alpha` is so close to 1 (from below, or from both sides for `"linear"`)
+#' that they may not converge within `iter_max` iterations, according to
+#' `blv_expected_iterations()`. Far from 1
+#' (`|1 - alpha| >= blv_close_to_one`), they are not slower than usual and
+#' never warn, whatever `iter_max`.
+#'
+#' @param algorithm the algorithm selected by the user, one of `"automatic"`,
+#'   `"gradient_z"`, `"linear"` or `"quadratic"` (before its resolution by
+#'   `resolve_algorithm()`)
+#' @param alpha a return to scale parameter or a vector of such parameters
+#' @param epsilon the update intensity of the Boltzmann-Lotka-Volterra
+#'   algorithms
+#' @param precision the convergence tolerance of the algorithms
+#' @param iter_max the maximum number of iterations of each run
+#' @param call caller environment for proper error and warning reporting
+#' @returns `NULL`, invisibly; called for its side effects of aborting when
+#'   `"gradient_z"` is used with `alpha < 1` and of warning about the slow
+#'   algorithms
+#' @noRd
 check_algorithm_alpha <- function(algorithm, alpha, epsilon, precision,
                                   iter_max, call = rlang::caller_env()) {
   if (algorithm == "gradient_z" && any(alpha < 1)) {

@@ -1,4 +1,16 @@
-## only exported for testing purposes
+#' Euclidean projection onto the unit simplex
+#'
+#' R wrapper of the C++ function `project_simplex()`, only exported for
+#' testing purposes: computes the Euclidean projection of `Y` onto the unit
+#' simplex `{u : u_j >= 0, sum_j u_j = 1}`.
+#'
+#' @param Y a numeric vector, coerced to double
+#' @param tol the tolerance of the Newton iterations on the threshold of the
+#'   projection, also used to check the sum of the result (the C++ code
+#'   aborts when it differs from 1 by more than `tol`)
+#' @param max_iter the maximum number of Newton iterations
+#' @returns a numeric vector of the same length as `Y`
+#' @noRd
 R_project_simplex <- function(Y, tol = 1e-9, max_iter = 50L) {
   project_simplex(as.double(Y), tol, max_iter)[, 1]
 }

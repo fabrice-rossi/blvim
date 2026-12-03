@@ -127,8 +127,15 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
   new_sim_list(all_models)
 }
 
-## blvim() without its warning about the slow algorithms, which is given once
-## by grid_blvim() for all the models
+#' Compute a model with blvim() without its warning about the slow algorithms
+#'
+#' Calls `blvim()` without its warning about the slow algorithms (of class
+#' `blvim_slow_algorithm`), which is given once by `grid_blvim()` for all the
+#' models.
+#'
+#' @param ... arguments passed to `blvim()`
+#' @returns the model computed by `blvim()`, an object of class `sim_blvim`
+#' @noRd
 grid_one_blvim <- function(...) {
   withCallingHandlers(
     blvim(...),

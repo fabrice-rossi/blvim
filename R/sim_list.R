@@ -77,8 +77,18 @@ validate_sim_list <- function(sims, call = rlang::caller_env()) {
   }
 }
 
-## remove from the sims common content
-## the first sim is assumed to contain the common content
+#' Remove the common content from a list of sims
+#'
+#' Removes from the sims their common content: the cost matrix and the origin
+#' and destination location data. The first sim is assumed to contain the
+#' common content.
+#'
+#' @param sims a non empty list of `sim` objects sharing the same costs and
+#'   location data
+#' @returns a list with two elements: `sims`, the list of the sims without
+#'   their `costs`, `origin` and `destination` elements, and `common`, a list
+#'   with the `costs`, `origin` and `destination` of the first sim
+#' @noRd
 sims_compress <- function(sims) {
   costs <- sims[[1]]$costs
   origin <- sims[[1]]$origin
@@ -95,7 +105,17 @@ sims_compress <- function(sims) {
   ))
 }
 
-## reverse of compression for one sim
+#' Restore the common content of a sim
+#'
+#' Reverse of the compression done by `sims_compress()`, for one sim.
+#'
+#' @param sim a `sim` object without its common content, such as an element of
+#'   a `sim_list`
+#' @param common a list with the common content, `costs`, `origin` and
+#'   `destination` (the `common` attribute of a `sim_list`)
+#' @returns the `sim` object with its `costs`, `origin` and `destination`
+#'   elements taken from `common`
+#' @noRd
 sim_restore <- function(sim, common) {
   sim$costs <- common$costs
   sim$origin <- common$origin
@@ -103,10 +123,28 @@ sim_restore <- function(sim, common) {
   sim
 }
 
-## All sim in a sim list must have a collection of common elements:
-## - the cost matrix
-## - location data
-## This is not verified for efficiency reasons
+#' Create a sim_list object without validation
+#'
+#' All the sims in a sim list must have a collection of common elements:
+#'
+#' - the cost matrix;
+#' - the location data.
+#'
+#' This is not verified for efficiency reasons.
+#'
+#' @param sims a list of `sim` objects (without their common elements when
+#'   `common` is not `NULL`)
+#' @param common `NULL` (default) or a list of the common elements, `costs`,
+#'   `origin` and `destination`. When `common` is `NULL`, the common elements
+#'   are extracted from the first sim and removed from all the sims (see
+#'   `sims_compress()`). Otherwise, the common elements are assumed to have
+#'   been removed from the sims.
+#' @param ... additional attributes of the `sim_list` object
+#' @param class additional classes, placed before `"sim_list"`
+#' @returns an object of class `sim_list` and `list`, preceded by `class`: the
+#'   list of the sims without their common elements, which are stored in its
+#'   `common` attribute
+#' @noRd
 new_sim_list <- function(sims, common = NULL, ..., class = character()) {
   ## if common is NULL, we extract the common parameters from the first
   ## sim and the sims are "compressed"
