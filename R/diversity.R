@@ -52,9 +52,10 @@
 #' extensions to the limit cases are straightforward:
 #'
 #'  - \eqn{\gamma=1} is Shannon's entropy/diversity
-#'  - \eqn{\gamma=0} is the max-entropy, here \eqn{\ln(p)} (when all
-#' \eqn{p_k} are positive) and thus the corresponding diversity is the number of
-#' destination locations
+#'  - \eqn{\gamma=0} is the max-entropy (or Hartley entropy), the logarithm of
+#' the number of positive \eqn{p_k}, and thus the corresponding diversity is the
+#' number of destination locations with a positive activity (all the
+#' destination locations when all \eqn{p_k} are positive)
 #'  - \eqn{\gamma=\infty} is the min-entropy, here \eqn{-\ln \max_{k}p_k} and
 #' the corresponding diversity is \eqn{\frac{1}{\max_{k}p_k}}
 #'
@@ -147,8 +148,11 @@ with terminal based diversity definition",
       D <- attractiveness(sim)
     }
     D <- D / sum(D)
+    ## the destinations with a zero activity do not contribute to the
+    ## entropies, including for order 0 (where 0^0 would count them)
+    D <- D[D > 0]
     if (definition == "shannon" || (definition == "renyi" && order == 1L)) {
-      exp(-sum(ifelse(D > 0, D * log(D), 0)))
+      exp(-sum(D * log(D)))
     } else {
       D_sum <- sum(D^order)
       if (D_sum == 0) {

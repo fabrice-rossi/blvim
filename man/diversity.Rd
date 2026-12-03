@@ -103,9 +103,10 @@ This is defined directly only for \eqn{\gamma\in]0,1[\cup ]1,\infty[}, but
 extensions to the limit cases are straightforward:
 \itemize{
 \item \eqn{\gamma=1} is Shannon's entropy/diversity
-\item \eqn{\gamma=0} is the max-entropy, here \eqn{\ln(p)} (when all
-\eqn{p_k} are positive) and thus the corresponding diversity is the number of
-destination locations
+\item \eqn{\gamma=0} is the max-entropy (or Hartley entropy), the logarithm of
+the number of positive \eqn{p_k}, and thus the corresponding diversity is the
+number of destination locations with a positive activity (all the
+destination locations when all \eqn{p_k} are positive)
 \item \eqn{\gamma=\infty} is the min-entropy, here \eqn{-\ln \max_{k}p_k} and
 the corresponding diversity is \eqn{\frac{1}{\max_{k}p_k}}
 }

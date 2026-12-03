@@ -128,6 +128,10 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   to huge gradients. Starting points on a face of the simplex now stay on that
   face, and the simplex projections avoid catastrophic cancellations for huge
   values.
+* `diversity()` with `definition = "renyi"` and `order = 0` returned the
+  number of destinations, including those with a zero activity. It now
+  returns the number of destinations with a positive activity, the limit of
+  the Rényi diversity when the order tends to 0.
 
 # blvim 0.1.1
 * Simplify examples in `grid_autoplot()` to have them run in less than 5 

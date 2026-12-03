@@ -28,8 +28,9 @@ test_that("diversity computes what is expected", {
   expect_equal(-sum(D[D > 0] * log(D[D > 0])), log(diversity(model, "renyi", order = 1)))
   ## min
   expect_equal(-log(max(D)), log(diversity(model, "renyi", order = Inf)))
-  ## max
-  expect_equal(length(D), diversity(model, "renyi", order = 0))
+  ## max: the number of destinations with a positive flow (some are zero)
+  expect_true(any(D == 0))
+  expect_equal(sum(D > 0), diversity(model, "renyi", order = 0))
   ## terminals (error because non squared)
   expect_error(diversity(model, "RW"))
   expect_error(diversity(model, "ND"))
@@ -71,8 +72,10 @@ test_that("diversity computes what is expected for attractivenesses", {
     order = Inf,
     activity = "attractiveness"
   )))
-  ## max
-  expect_equal(length(D), diversity(model, "renyi",
+  ## max: the number of destinations with a positive attractiveness (some
+  ## are zero)
+  expect_true(any(D == 0))
+  expect_equal(sum(D > 0), diversity(model, "renyi",
     order = 0,
     activity = "attractiveness"
   ))
