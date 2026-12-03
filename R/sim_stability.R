@@ -1,8 +1,33 @@
 ## Stability of the equilibria and sensitivity to the parameters (see
 ## vignette("stability"))
 
-## Restricted model on the active destinations of a sim_blvim: shares P (n x m),
-## and the quantities needed by the stability and sensitivity analyses
+#' Restricted model on the active destinations of a sim_blvim
+#'
+#' Computes the model restricted to the active destinations of a `sim_blvim`
+#' object: the shares P (n x m) and the quantities needed by the stability and
+#' sensitivity analyses. Here n is the number of origins, p the number of
+#' destinations and m the number of active destinations.
+#'
+#' @param sim a `sim_blvim` object
+#' @param active_tolerance a destination is active when its rescaled
+#'   attractiveness is larger than `active_tolerance` (see `sim_active()`)
+#' @returns a list with the following elements:
+#'
+#'   - `active`: a logical vector of length p identifying the active
+#'     destinations, named after the destinations (see `sim_active()`);
+#'   - `alpha`, `beta`: the parameters of the model;
+#'   - `X`: the productions of the origins (length n);
+#'   - `Z`: the attractivenesses of the active destinations (length m);
+#'   - `kappa`: the conversion factors of all the destinations (length p);
+#'   - `Z_all`: the attractivenesses of all the destinations (length p);
+#'   - `converged`: `TRUE` when the model converged, `FALSE` otherwise;
+#'   - `costs`: the cost matrix (n x p);
+#'   - `W`: the matrix `exp(-beta * costs)` (n x p);
+#'   - `S`: the vector of the sums over the active destinations
+#'     S_i = sum_j W_ij Z_j^alpha (length n);
+#'   - `P`: the shares P_ij = W_ij Z_j^alpha / S_i of the active destinations
+#'     (n x m).
+#' @noRd
 restricted_model <- function(sim, active_tolerance) {
   active <- sim_active(sim, active_tolerance = active_tolerance)
   alpha <- return_to_scale(sim)
@@ -29,7 +54,16 @@ restricted_model <- function(sim, active_tolerance) {
   )
 }
 
-## Unit Euclidean norm, largest component (in absolute value) positive
+#' Normalise an eigenvector
+#'
+#' Normalises a vector to a unit Euclidean norm, with its largest component (in
+#' absolute value) positive.
+#'
+#' @param v a non zero numeric vector
+#' @returns the normalised vector: `v` divided by its Euclidean norm, and
+#'   multiplied by -1 when its largest component (in absolute value) is
+#'   negative
+#' @noRd
 normalise_mode <- function(v) {
   v <- v / sqrt(sum(v^2))
   if (v[which.max(abs(v))] < 0) {
@@ -38,10 +72,25 @@ normalise_mode <- function(v) {
   v
 }
 
-## Eigenvalues and eigenvectors of the Jacobian J = diag(Z / kappa) H of the
-## linear dynamics restricted to the tangent space T = {v : kappa^T v = 0},
-## computed as the symmetric generalised problem
-## Q^T H Q y = lambda Q^T diag(kappa / Z) Q y, with Q an orthonormal basis of T
+#' Spectrum of the linear dynamics on the tangent space
+#'
+#' Computes the eigenvalues and eigenvectors of the Jacobian
+#' J = diag(Z / kappa) H of the linear dynamics restricted to the tangent space
+#' T = {v : kappa^T v = 0}, as the symmetric generalised problem
+#' Q^T H Q y = lambda Q^T diag(kappa / Z) Q y, with Q an orthonormal basis of
+#' T. Here H = diag(1 / Z) JG, symmetrised to remove rounding errors.
+#'
+#' @param JG the Jacobian of the residual map G = D - kappa Z of the model
+#'   restricted to the active destinations (m x m, where m is the number of
+#'   active destinations), as computed by `residual_jacobian()`
+#' @param Z the attractivenesses of the active destinations (length m)
+#' @param kappa the conversion factors of the active destinations (length m)
+#' @returns a list with two elements: `values`, the m - 1 eigenvalues in
+#'   decreasing order, and `vectors`, an m x (m - 1) matrix whose columns are
+#'   the corresponding eigenvectors (in the coordinates of the active
+#'   destinations), normalised by `normalise_mode()`. With fewer than two
+#'   active destinations, `values` is empty and `vectors` has no column
+#' @noRd
 tangent_spectrum <- function(JG, Z, kappa) {
   m <- length(Z)
   if (m < 2) {
@@ -63,8 +112,23 @@ tangent_spectrum <- function(JG, Z, kappa) {
   )
 }
 
-## Linear rates of the inactive destinations under the linear dynamics:
-## alpha D_j / (kappa_j Z_j) - 1, evaluated at Z_j = 0 for alpha >= 1
+#' Transverse rates of the inactive destinations
+#'
+#' Computes the linear rates of the inactive destinations under the linear
+#' dynamics: alpha D_j / (kappa_j Z_j) - 1, evaluated at Z_j = 0 for
+#' alpha >= 1. The rates are then -1 for alpha > 1 and, for alpha = 1, the
+#' derivative dD_j / dZ_j at Z_j = 0 divided by kappa_j, minus 1. For
+#' alpha < 1, the rate is evaluated at the attractiveness of the destination,
+#' below the activity threshold but positive at an equilibrium. It is `Inf`
+#' for a zero attractiveness, unless the model converged (the rate is then
+#' alpha - 1), and -1 for a destination that no origin reaches.
+#'
+#' @param model the restricted model of a `sim_blvim` object, as returned by
+#'   `restricted_model()`
+#' @returns a numeric vector of rates, one per inactive destination, named
+#'   after the destinations when they have names (empty when all the
+#'   destinations are active)
+#' @noRd
 transverse_rates <- function(model) {
   inactive <- !model$active
   if (!any(inactive)) {
@@ -481,7 +545,16 @@ print.sim_sensitivity <- function(x, ...) {
   invisible(x)
 }
 
-## the matrix of derivatives, without class and positions
+#' Matrix of derivatives of a sim_sensitivity object
+#'
+#' Returns the matrix of derivatives of a `sim_sensitivity` object, without
+#' its class and its `positions` attribute.
+#'
+#' @param x an object of class `sim_sensitivity` produced by
+#'   `sim_sensitivity()`
+#' @returns a numeric matrix with one row per destination and two columns,
+#'   `alpha` and `beta`
+#' @noRd
 unclass_sensitivity <- function(x) {
   attr(x, "positions") <- NULL
   unclass(x)

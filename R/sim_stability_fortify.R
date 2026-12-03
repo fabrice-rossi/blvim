@@ -1,5 +1,26 @@
-## validation of the parameters of the fortify and autoplot methods of
-## sim_stability objects
+#' Validate the parameters of the plots of a stability analysis
+#'
+#' Validates the parameters of the fortify and autoplot methods of
+#' `sim_stability` objects. The function aborts when `with_positions` is
+#' `TRUE` for the spectrum and, for an eigenvector, when the equilibrium has
+#' no eigenvector, when `which` is not an integer between 1 and the number of
+#' eigenvectors, or when `with_positions` is `TRUE` and the positions of the
+#' destinations are missing. It warns when `with_names` is `TRUE` for the
+#' spectrum.
+#'
+#' @param object the stability analysis of an equilibrium, an object of class
+#'   `sim_stability`
+#' @param type `"spectrum"` or `"eigenvector"` (already matched)
+#' @param which the rank of the eigenvector, used when `type` is
+#'   `"eigenvector"`
+#' @param with_names whether the names of the destinations are requested
+#' @param with_positions whether the representation is based on the positions
+#'   of the destinations
+#' @param cut_off cut-off limit, not used (it is validated by
+#'   `check_autoplot_params()`)
+#' @param call caller environment for proper error reporting
+#' @returns nothing useful (an invisible value) when the parameters are valid
+#' @noRd
 check_stability_plot_params <- function(object, type, which, with_names,
                                         with_positions, cut_off,
                                         call = rlang::caller_env()) {
@@ -164,7 +185,18 @@ check_sensitivity <- function(object, call = rlang::caller_env()) {
   }
 }
 
-## the parameters selected by the user, in the order of the columns
+#' Match the parameters selected for a sensitivity
+#'
+#' Returns the parameters selected by the user, in the order of the columns
+#' of the `sim_sensitivity` object (`"alpha"` then `"beta"`), without
+#' duplicates. The function aborts when a value is neither `"alpha"` nor
+#' `"beta"`.
+#'
+#' @param parameter character vector of the parameters selected by the user,
+#'   among `"alpha"` and `"beta"`
+#' @param call caller environment for proper error reporting
+#' @returns a character vector, `"alpha"`, `"beta"` or both, in this order
+#' @noRd
 match_sensitivity_parameter <- function(parameter,
                                         call = rlang::caller_env()) {
   parameter <- rlang::arg_match(
