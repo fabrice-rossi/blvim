@@ -382,9 +382,10 @@ grid_is_terminal <- function(sim_list, definition = c("ND", "RW"), ...) {
 #' Compute diversities for a collection of spatial interaction models
 #'
 #' The function computes for each spatial interaction model of its `sim_list`
-#' parameter the [diversity()] of the corresponding destination flows and
-#' returns the values as a vector. The type of diversity and the associated
-#' parameters are identical for all models.
+#' parameter the [diversity()] of the corresponding destination activities
+#' (destination flows or attractivenesses) and returns the values as a vector.
+#' The type of diversity and the associated parameters are identical for all
+#' models.
 #'
 #' See [diversity()] for the definition of the diversities. Note that
 #' [diversity()] is generic and can be applied directly to `sim_list` objects.
@@ -416,7 +417,7 @@ grid_is_terminal <- function(sim_list, definition = c("ND", "RW"), ...) {
 grid_diversity <- function(sim, definition = c("shannon", "renyi", "ND", "RW"),
                            order = 1L,
                            activity = c("destination", "attractiveness"), ...) {
-  diversity(sim, definition, order, ...)
+  diversity(sim, definition, order, activity, ...)
 }
 
 #' @export

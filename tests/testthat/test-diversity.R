@@ -111,6 +111,35 @@ test_that("diversity computes what is expected on sim lists", {
       expect_equal(divs[k], diversity(models[[k]], "renyi", order = gamma))
     }
   }
+  ## with conversion factors that differ between destinations, the
+  ## attractivenesses and the destination flows have different distributions
+  kappa <- seq(0.5, 2, length.out = 25)
+  kappa_models <- grid_blvim(config$costs,
+    config$X,
+    alphas,
+    betas,
+    config$Z,
+    kappa = kappa,
+    bipartite = FALSE,
+    precision = .Machine$double.eps^0.5
+  )
+  for (gamma in orders) {
+    divs <- grid_diversity(kappa_models, "renyi",
+      order = gamma, activity = "attractiveness"
+    )
+    expect_equal(divs, diversity(kappa_models, "renyi",
+      order = gamma, activity = "attractiveness"
+    ))
+    for (k in seq_along(kappa_models)) {
+      expect_equal(divs[k], diversity(kappa_models[[k]], "renyi",
+        order = gamma, activity = "attractiveness"
+      ))
+    }
+  }
+  expect_false(isTRUE(all.equal(
+    grid_diversity(kappa_models, activity = "attractiveness"),
+    grid_diversity(kappa_models)
+  )))
   for (term_def in c("ND", "RW")) {
     divs <- grid_diversity(models, term_def)
     ddivs <- diversity(models, term_def)

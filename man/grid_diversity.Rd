@@ -32,9 +32,10 @@ a vector of diversities, one per spatial interaction model
 }
 \description{
 The function computes for each spatial interaction model of its \code{sim_list}
-parameter the \code{\link[=diversity]{diversity()}} of the corresponding destination flows and
-returns the values as a vector. The type of diversity and the associated
-parameters are identical for all models.
+parameter the \code{\link[=diversity]{diversity()}} of the corresponding destination activities
+(destination flows or attractivenesses) and returns the values as a vector.
+The type of diversity and the associated parameters are identical for all
+models.
 }
 \details{
 See \code{\link[=diversity]{diversity()}} for the definition of the diversities. Note that

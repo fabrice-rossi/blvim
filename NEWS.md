@@ -132,6 +132,8 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   number of destinations, including those with a zero activity. It now
   returns the number of destinations with a positive activity, the limit of
   the Rényi diversity when the order tends to 0.
+* `grid_diversity()` ignored its `activity` argument and always used the
+  destination flows.
 
 # blvim 0.1.1
 * Simplify examples in `grid_autoplot()` to have them run in less than 5 
