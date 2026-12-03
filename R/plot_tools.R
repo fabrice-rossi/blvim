@@ -1,8 +1,19 @@
 ## tools for graphical representations
 
-## turns a collection of values into a collection of intervals. If the sorted
-## values in x are a, b, c, the output is x_0, (a+b)/2, (b+c)/2, x_1
-## with x_0=a-(b-a)/2 and x_1=c+(b+c)/2
+#' Turn a collection of values into a collection of intervals
+#'
+#' If the sorted unique values in `x` are a, b, c, the bounds of the
+#' intervals are x_0, (a+b)/2, (b+c)/2, x_1 with x_0=a-(b-a)/2 and
+#' x_1=c+(c-b)/2. When `x` contains a single unique value a, its interval
+#' goes from a-|a|/2 to a+|a|/2.
+#'
+#' @param x a numeric vector, possibly with repeated values
+#' @param inverse if `TRUE`, the intervals are computed for `1 / x` instead of
+#'   `x` (`FALSE` by default)
+#' @returns a list with `min` and `max`, the lower and upper bounds of the
+#'   interval of each element of `x` (or of `1 / x`), two vectors of the same
+#'   length as `x`
+#' @noRd
 to_rect <- function(x, inverse = FALSE) {
   if (inverse) {
     x <- 1 / x
@@ -25,8 +36,20 @@ has_ggrepel <- function() {
   rlang::is_installed("ggrepel")
 }
 
-## vertical names on the horizontal axis when they would overlap if displayed
-## horizontally (estimated from the number and the length of the names)
+#' Vertical names on the horizontal axis when needed
+#'
+#' Displays the names vertically on the horizontal axis when they would
+#' overlap if displayed horizontally (estimated from the number and the length
+#' of the names: they are rotated when the number of names times the length of
+#' the longest one exceeds `max_chars`).
+#'
+#' @param labels the names displayed on the horizontal axis (converted to
+#'   character)
+#' @param max_chars maximal number of names times the length of the longest
+#'   one for a horizontal display (60 by default)
+#' @returns a ggplot2 theme that displays the texts of the horizontal axis
+#'   vertically, or `NULL` when the names can be displayed horizontally
+#' @noRd
 rotate_x_names <- function(labels, max_chars = 60) {
   labels <- as.character(labels)
   if (length(labels) * max(nchar(labels), 0L) > max_chars) {
@@ -38,8 +61,17 @@ rotate_x_names <- function(labels, max_chars = 60) {
   }
 }
 
-## transformation argument of the continuous scales of ggplot2 (`trans` before
-## ggplot2 3.5.0)
+#' Transformation argument of the continuous scales of ggplot2
+#'
+#' Builds the transformation argument of the continuous scales of ggplot2,
+#' named `transform` since ggplot2 3.5.0 (`trans` before ggplot2 3.5.0).
+#'
+#' @param transform a transformation, given by name or as a transformation
+#'   object of the scales package
+#' @returns a list with a single element, `transform`, named `transform` or
+#'   `trans` according to the installed version of ggplot2, to be added to the
+#'   arguments of a scale function called with `do.call()`
+#' @noRd
 transform_arg <- function(transform) {
   if (rlang::is_installed("ggplot2", version = "3.5.0")) {
     list(transform = transform)
@@ -48,8 +80,16 @@ transform_arg <- function(transform) {
   }
 }
 
-## TRUE for the identity transformation, given by name or as a transformation
-## object of the scales package
+#' Test whether a transformation is the identity
+#'
+#' Returns `TRUE` for the identity transformation, given by name or as a
+#' transformation object of the scales package.
+#'
+#' @param transform a transformation, given by name or as a transformation
+#'   object of the scales package
+#' @returns `TRUE` if `transform` is the identity transformation, `FALSE`
+#'   otherwise
+#' @noRd
 is_identity_transform <- function(transform) {
   if (is.character(transform)) {
     identical(transform, "identity")
@@ -58,9 +98,21 @@ is_identity_transform <- function(transform) {
   }
 }
 
-## linewidth scale for flows represented by segments, with the transformation
-## flow_transform and the range of widths flow_linewidth: by default, the
-## smallest flows vanish, except for nodal flows which are all significant
+#' Linewidth scale for flows represented by segments
+#'
+#' Builds the linewidth scale for flows represented by segments, with the
+#' transformation `flow_transform` and the range of widths `flow_linewidth`:
+#' by default, the smallest flows vanish (widths from 0 to 1.5), except for
+#' nodal flows which are all significant (widths from 0.25 to 1.5).
+#'
+#' @param flows type of the individual flows, `"full"` or `"nodal"`
+#' @param flow_transform transformation of the scale, given by name or as a
+#'   transformation object of the scales package (`"identity"` by default)
+#' @param flow_linewidth range of the widths of the lines, two non negative
+#'   values, or `NULL` (default) for the default range of `flows`
+#' @returns a continuous linewidth scale of ggplot2
+#'   (`ggplot2::scale_linewidth_continuous()`)
+#' @noRd
 flow_linewidth_scale <- function(flows, flow_transform = "identity",
                                  flow_linewidth = NULL) {
   if (!is.null(flow_linewidth)) {
@@ -76,9 +128,18 @@ flow_linewidth_scale <- function(flows, flow_transform = "identity",
   )
 }
 
-## fill scale for flows represented by a matrix, with the transformation
-## flow_transform (NULL for the identity, to keep the default scale of
-## ggplot2)
+#' Fill scale for flows represented by a matrix
+#'
+#' Builds the fill scale for flows represented by a matrix, with the
+#' transformation `flow_transform`. For the identity transformation, the
+#' function returns `NULL`, to keep the default scale of ggplot2.
+#'
+#' @param flow_transform transformation of the scale, given by name or as a
+#'   transformation object of the scales package (`"identity"` by default)
+#' @returns `NULL` for the identity transformation, otherwise a continuous
+#'   fill scale of ggplot2 (`ggplot2::scale_fill_continuous()`) with this
+#'   transformation
+#' @noRd
 flow_fill_scale <- function(flow_transform = "identity") {
   if (is_identity_transform(flow_transform)) {
     NULL

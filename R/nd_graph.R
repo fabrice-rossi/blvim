@@ -81,8 +81,20 @@ nd_graph.sim <- function(sim, definition = c("ND", "RW"), ...) {
   links
 }
 
-## flow matrix restricted to the nodal flows of a non bipartite model (all the
-## other flows are set to zero), used by the "nodal" graphical representations
+#' Flow matrix restricted to the nodal flows
+#'
+#' Computes the flow matrix restricted to the nodal flows of a non bipartite
+#' model (all the other flows are set to zero), used by the `"nodal"`
+#' graphical representations. The nodal flows are those of `nd_graph()` with
+#' its default definition of the terminals (`"ND"`). The function aborts
+#' (via `check_nodal()`) when `sim` is bipartite.
+#'
+#' @param sim a non bipartite spatial interaction model (an object of class
+#'   `sim`)
+#' @param call caller environment for proper error reporting
+#' @returns a matrix with the dimensions and the dimension names of
+#'   `flows(sim)`, whose only non zero entries are the nodal flows
+#' @noRd
 nodal_flows <- function(sim, call = rlang::caller_env()) {
   check_nodal(sim, call)
   Y <- flows(sim)

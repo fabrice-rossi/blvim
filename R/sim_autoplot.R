@@ -190,12 +190,29 @@ sim_autoplot_flow_pos <- function(sim, sim_data, flows,
   pre
 }
 
-## names of the locations: with ggrepel, the names are repelled from each
-## other and, when size_var is not NULL, from the disks whose values are in
-## the size_var column. The values go through the size scale of the plot, as
-## for the disks, and the scaled size gives the size of the points avoided by
-## ggrepel (point.size), the names keeping the default font size. Without
-## ggrepel, the names are nudged to the top right of the locations
+#' Add the names of the locations to a position-based plot
+#'
+#' With ggrepel, the names are repelled from each other and, when `size_var`
+#' is not `NULL`, from the disks whose values are in the `size_var` column.
+#' The values go through the size scale of the plot, as for the disks, and the
+#' scaled size gives the size of the points avoided by ggrepel (`point.size`),
+#' the names keeping the default font size. Without ggrepel, the names are
+#' nudged to the top right of the locations (by 1/25 of the ranges), and the
+#' upper limits of the ranges are extended accordingly.
+#'
+#' @param sim_data data frame whose first two columns are the coordinates of
+#'   the locations, with their names in the `name` column (and the values of
+#'   the disks in the `size_var` column)
+#' @param with_labels if `TRUE`, the names are shown as labels instead of
+#'   plain text
+#' @param current_plot the ggplot object to which the names are added
+#' @param ranges list with the ranges `x` and `y` of the coordinates of the
+#'   plot, used for the nudges
+#' @param size_var name of the column of `sim_data` that contains the values
+#'   of the disks, `NULL` (default) without disks
+#' @returns a list with `plot`, the plot with the names, and `ranges`, the
+#'   ranges extended to include the nudged names (unchanged with ggrepel)
+#' @noRd
 sim_autoplot_add_names <- function(sim_data, with_labels, current_plot,
                                    ranges, size_var = NULL) {
   sim_data_pos_names <- names(sim_data)
@@ -238,10 +255,33 @@ sim_autoplot_add_names <- function(sim_data, with_labels, current_plot,
   list(plot = current_plot, ranges = ranges)
 }
 
-## disks at the positions of the destinations: the first two columns of
-## sim_data are the coordinates, size_var gives the size of the disks and
-## colour_var (if not NULL) their colour. The limits of the graph are based on
-## the positions of all the destinations
+#' Disks at the positions of the destinations
+#'
+#' Draws disks at the positions of the destinations: the first two columns of
+#' `sim_data` are the coordinates, `size_var` gives the size of the disks and
+#' `colour_var` (if not `NULL`) their colour. The limits of the graph are
+#' based on the positions of all the destinations (unless `adjust_limits` is
+#' `TRUE`).
+#'
+#' @param positions matrix of the positions of all the destinations (one row
+#'   per destination, coordinates in the first two columns)
+#' @param sim_data data frame of the destinations to draw, with their
+#'   coordinates in the first two columns, the `size_var` column, the
+#'   `colour_var` column (if any) and, when `with_names` is `TRUE`, their
+#'   names in the `name` column
+#' @param size_var name of the column of `sim_data` mapped to the size of the
+#'   disks
+#' @param with_names if `TRUE`, the names of the destinations are added (see
+#'   `sim_autoplot_add_names()`)
+#' @param adjust_limits if `FALSE`, the limits of the graph are the ranges of
+#'   `positions` (extended for the nudged names without ggrepel), if `TRUE`,
+#'   they are adjusted to the data by ggplot2
+#' @param with_labels if `TRUE`, the names are shown as labels instead of
+#'   plain text
+#' @param colour_var name of the column of `sim_data` mapped to the colour of
+#'   the disks, `NULL` (default) for no colour mapping
+#' @returns a ggplot object
+#' @noRd
 sim_autoplot_destination_pos <- function(positions, sim_data, size_var,
                                          with_names, adjust_limits,
                                          with_labels, colour_var = NULL) {
@@ -283,11 +323,24 @@ sim_autoplot_destination_pos <- function(positions, sim_data, size_var,
   pre
 }
 
-## bar plot of values attached to the destinations: sim_data has a
-## destination factor and a var_name column (with possibly several rows per
-## destination, e.g. one per facet). The bars are vertical, from left to right
-## in the order of the destinations, as the columns of the flow matrix, and
-## the names of the destinations are vertical when they would overlap
+#' Bar plot of values attached to the destinations
+#'
+#' `sim_data` has a `destination` factor and a `var_name` column (with
+#' possibly several rows per destination, e.g. one per facet). The bars are
+#' vertical, from left to right in the order of the destinations, as the
+#' columns of the flow matrix, and the names of the destinations are vertical
+#' when they would overlap.
+#'
+#' @param sim_data data frame with a `destination` factor and a `var_name`
+#'   column
+#' @param var_name name of the column of `sim_data` that gives the heights of
+#'   the bars
+#' @param with_names if `TRUE`, the horizontal axis is labelled with
+#'   `x_labels`, otherwise it has neither ticks nor labels
+#' @param x_labels labels of the destinations (names or indexes), used when
+#'   `with_names` is `TRUE`
+#' @returns a ggplot object
+#' @noRd
 destination_bar_plot <- function(sim_data, var_name, with_names, x_labels) {
   pre <- ggplot2::ggplot(sim_data, ggplot2::aes(
     x = .data[["destination"]],

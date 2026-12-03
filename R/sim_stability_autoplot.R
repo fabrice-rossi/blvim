@@ -1,10 +1,37 @@
-## sign of values, as a factor with fixed levels (for stable colours)
+#' Sign of values, as a factor with fixed levels
+#'
+#' Returns the sign of values, as a factor with fixed levels (for stable
+#' colours). Zero values are counted as positive.
+#'
+#' @param values a numeric vector
+#' @returns a factor with levels `"+"` and `"-"`, `"+"` for the non negative
+#'   values and `"-"` for the negative ones
+#' @noRd
 value_sign <- function(values) {
   factor(ifelse(values >= 0, "+", "-"), levels = c("+", "-"))
 }
 
-## disks at the positions of the destinations for signed values: area
-## proportional to size_var, colour given by the sign of value_var
+#' Disks at the positions of the destinations for signed values
+#'
+#' Draws disks at the positions of the destinations for signed values: their
+#' area is proportional to `size_var` (`ggplot2::scale_size_area()`) and their
+#' colour is given by the sign of `value_var` (see `value_sign()`), the colour
+#' legend keeping both signs.
+#'
+#' @param positions matrix of the positions of all the destinations, see
+#'   `sim_autoplot_destination_pos()`
+#' @param sim_data data frame of the destinations to draw, as for
+#'   `sim_autoplot_destination_pos()`, with the `value_var` and `size_var`
+#'   columns
+#' @param value_var name of the column of `sim_data` whose sign gives the
+#'   colour of the disks
+#' @param size_var name of the column of `sim_data` to which the area of the
+#'   disks is proportional (non negative values, e.g. the absolute values of
+#'   the `value_var` column)
+#' @param with_names,adjust_limits,with_labels as in
+#'   `sim_autoplot_destination_pos()`
+#' @returns a ggplot object
+#' @noRd
 signed_destination_pos <- function(positions, sim_data, value_var, size_var,
                                    with_names, adjust_limits, with_labels) {
   sim_data$sign <- value_sign(sim_data[[value_var]])
@@ -17,7 +44,12 @@ signed_destination_pos <- function(positions, sim_data, value_var, size_var,
     ggplot2::scale_colour_discrete(drop = FALSE)
 }
 
-## labels of the destinations for the bar plots
+#' Labels of the destinations for the bar plots
+#'
+#' @param destination_names names of the destinations, or `NULL`
+#' @param n number of destinations
+#' @returns `destination_names` if it is not `NULL`, `seq_len(n)` otherwise
+#' @noRd
 bar_labels <- function(destination_names, n) {
   if (is.null(destination_names)) {
     seq_len(n)

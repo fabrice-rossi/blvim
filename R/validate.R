@@ -159,8 +159,23 @@ check_dots_named <- function(dot_list, call = rlang::caller_env()) {
   }
 }
 
-## the preconditioner of the gradient algorithms must have one value per
-## destination ("automatic" uses the gradient ascent for alpha >= 1)
+#' Validate the preconditioner of the gradient algorithms
+#'
+#' The preconditioner of the gradient algorithms must have one value per
+#' destination (`"automatic"` uses the gradient ascent for alpha >= 1). The
+#' function aborts when `algorithm` is `"automatic"`, `"gradient"` or
+#' `"gradient_z"` and the preconditioner of `control` is not `NULL` and does
+#' not have one value per column of `costs`.
+#'
+#' @param algorithm the name of the algorithm (the `algorithm` parameter of
+#'   `blvim()` or `grid_blvim()`)
+#' @param control a list of options of the gradient algorithms, as produced by
+#'   `blvim_gradient_control()`, whose `preconditioner` element is `NULL` or a
+#'   numeric vector
+#' @param costs a cost matrix with one column per destination
+#' @param call caller environment for proper error reporting
+#' @returns `NULL`, invisibly, when the check passes
+#' @noRd
 check_preconditioner <- function(algorithm, control, costs,
                                  call = rlang::caller_env()) {
   if (algorithm %in% c("automatic", "gradient", "gradient_z") &&
@@ -175,8 +190,16 @@ check_preconditioner <- function(algorithm, control, costs,
   }
 }
 
-## value must be a numeric vector of finite values with one value per
-## destination of sim
+#' Validate values of the destinations
+#'
+#' The function verifies that `value` is a numeric vector of finite values with
+#' one value per destination of `sim`. It aborts in case of problem.
+#'
+#' @param sim a spatial interaction model object (an object of class `sim`)
+#' @param value the values to validate
+#' @param call caller environment for proper error reporting
+#' @returns `NULL`, invisibly, when the check passes
+#' @noRd
 check_destination_value <- function(sim, value, call = rlang::caller_env()) {
   n_dest <- length(attractiveness(sim))
   if (!is.numeric(value) || length(value) != n_dest) {
@@ -196,10 +219,23 @@ check_destination_value <- function(sim, value, call = rlang::caller_env()) {
   }
 }
 
-## flow_transform must name a transformation or be a transformation object of
-## the scales package. It is only used by the representations of the
-## individual flows ("full" and "nodal"): a warning is issued when it is
-## given (with_flow_transform) for another representation
+#' Validate the transformation of the scale of the individual flows
+#'
+#' `flow_transform` must name a transformation or be a transformation object of
+#' the scales package: the function aborts otherwise. It is only used by the
+#' representations of the individual flows (`"full"` and `"nodal"`): a warning
+#' is issued when it is given (`with_flow_transform`) for another
+#' representation.
+#'
+#' @param flow_transform the name of a transformation (a string) or a
+#'   transformation object (of class `transform` or `trans`)
+#' @param with_flow_transform `TRUE` when `flow_transform` was given (not
+#'   missing) in the call of the calling function
+#' @param flows the type of representation of the flows (the `flows` parameter
+#'   of `autoplot.sim()` or `grid_autoplot()`)
+#' @param call caller environment for proper error reporting
+#' @returns `NULL`, invisibly, when the check passes without a warning
+#' @noRd
 check_flow_transform <- function(flow_transform, with_flow_transform, flows,
                                  call = rlang::caller_env()) {
   is_transform <- inherits(flow_transform, c("transform", "trans"))
@@ -220,11 +256,27 @@ transformation object",
   }
 }
 
-## flow_linewidth must be NULL or the range of the widths of the lines that
-## represent the individual flows (two finite non negative values in
-## increasing order). It is only used by the position-based representations of
-## the individual flows: a warning is issued when it is given
-## (with_flow_linewidth, a non NULL value) for another representation
+#' Validate the range of the widths of the lines of the individual flows
+#'
+#' `flow_linewidth` must be `NULL` or the range of the widths of the lines that
+#' represent the individual flows (two finite non negative values in
+#' increasing order, equal values being accepted): the function aborts
+#' otherwise. It is only used by the position-based representations of the
+#' individual flows: a warning is issued when it is given
+#' (`with_flow_linewidth`, a non `NULL` value) for another representation.
+#'
+#' @param flow_linewidth `NULL` or a numeric vector of length two, the widths
+#'   of the lines of the smallest and of the largest flows
+#' @param with_flow_linewidth `TRUE` when `flow_linewidth` was given, i.e. is
+#'   not `NULL`
+#' @param flows the type of representation of the flows (the `flows` parameter
+#'   of `autoplot.sim()` or `grid_autoplot()`): the individual flows are
+#'   represented by `"full"` and `"nodal"`
+#' @param with_positions whether the representation is based on the positions
+#'   of the locations (the `with_positions` parameter of the calling function)
+#' @param call caller environment for proper error reporting
+#' @returns `NULL`, invisibly, when the check passes without a warning
+#' @noRd
 check_flow_linewidth <- function(flow_linewidth, with_flow_linewidth, flows,
                                  with_positions, call = rlang::caller_env()) {
   if (!is.null(flow_linewidth) &&

@@ -1,8 +1,26 @@
-## build a data frame version of aggregated flows specifically designed
-## for mixed representation (individual flows + aggregated ones)
-## it is assumed that validation of the parameters has already been done.
-## When no aggregated flow is requested, the destination flows are used: they
-## position the names of the destinations (with_names = TRUE without disks)
+#' Data frame of aggregated flows for mixed representations
+#'
+#' Builds a data frame version of aggregated flows specifically designed for
+#' mixed representations (individual flows + aggregated ones). It is assumed
+#' that validation of the parameters has already been done. When no
+#' aggregated flow is requested, the destination flows are used: they position
+#' the names of the destinations (`with_names = TRUE` without disks).
+#'
+#' @param sim a spatial interaction model with location positions
+#' @param show_destination if `TRUE`, the destination flows are included
+#' @param show_attractiveness if `TRUE`, the attractivenesses are included
+#' @param show_production if `TRUE`, the productions are included
+#' @param cut_off cut-off limit: the destinations whose destination flow or
+#'   attractiveness is below it are removed (not used for the productions)
+#' @returns a list with `data` and `flows`. `data` is a data frame whose first
+#'   two columns are the coordinates of the locations and the third one their
+#'   values, followed by a `name` column (names or indexes) and, when the
+#'   productions are combined with destination values (bipartite models), a
+#'   `type` column. `flows` is the name of the column of the values:
+#'   `"destination"`, `"attractiveness"`, `"production"` or, in the combined
+#'   case, `"production"` and the type of the destination values separated by
+#'   a newline.
+#' @noRd
 fortify_sim_agg <- function(sim,
                             show_destination,
                             show_attractiveness,
@@ -45,13 +63,32 @@ fortify_sim_agg <- function(sim,
   list(data = sim_data, flows = flows)
 }
 
-## data frame of values attached to the destinations, with one row per
-## destination
-## - without positions: a destination factor (indexes), the values in the
-##   value_name column and the names (row names) if with_names is TRUE
-## - with positions: the coordinates of the destinations, the values, the names
-##   (dnames or indexes) if with_names is TRUE; rows whose cut_values are
-##   below cut_off are removed
+#' Data frame of values attached to the destinations
+#'
+#' Builds a data frame of values attached to the destinations, with one row
+#' per destination:
+#' - without positions: a `destination` factor (indexes), the values in the
+#'   `value_name` column and the names (row names, i.e. the names of `values`
+#'   when they are unique, the indexes otherwise) if `with_names` is `TRUE`;
+#' - with positions: the coordinates of the destinations (named after the
+#'   columns of `positions`, `"x"` and `"y"` by default), the values, the
+#'   names (`dnames` or indexes) if `with_names` is `TRUE`; rows whose
+#'   `cut_values` are below `cut_off` are removed.
+#'
+#' @param values numeric vector of the values, one per destination
+#' @param value_name name of the column of the values
+#' @param with_names if `TRUE`, a `name` column is added
+#' @param with_positions if `TRUE`, the data frame is based on the positions
+#'   of the destinations
+#' @param positions matrix of the positions of the destinations, used when
+#'   `with_positions` is `TRUE`
+#' @param dnames names of the destinations, used when `with_positions` is
+#'   `TRUE` (indexes when `NULL`), `names(values)` by default
+#' @param cut_off cut-off limit applied to `cut_values` when `with_positions`
+#'   is `TRUE` (0 by default)
+#' @param cut_values values compared to `cut_off`, `values` by default
+#' @returns a data frame, as described above
+#' @noRd
 destination_values_df <- function(values, value_name, with_names,
                                   with_positions, positions = NULL,
                                   dnames = names(values), cut_off = 0,
@@ -81,7 +118,18 @@ destination_values_df <- function(values, value_name, with_names,
   }
 }
 
-## full flow matrix or its restriction to the nodal flows
+#' Full flow matrix or its restriction to the nodal flows
+#'
+#' The nodal flows are only defined for non bipartite models: the function
+#' aborts for a bipartite model when `flows` is `"nodal"`.
+#'
+#' @param model a spatial interaction model
+#' @param flows `"nodal"` for the nodal flows, `"full"` for the full flow
+#'   matrix (any value other than `"nodal"` gives the full flow matrix)
+#' @param call caller environment for proper error reporting
+#' @returns the flow matrix (origins in rows, destinations in columns), with
+#'   all the flows but the nodal ones set to zero when `flows` is `"nodal"`
+#' @noRd
 full_or_nodal_flows <- function(model, flows, call = rlang::caller_env()) {
   if (flows == "nodal") {
     nodal_flows(model, call = call)
@@ -90,15 +138,30 @@ full_or_nodal_flows <- function(model, flows, call = rlang::caller_env()) {
   }
 }
 
-## data frame of the individual flows (full flow matrix or its restriction to
-## the nodal flows), one row per pair of locations in the order of the flow
-## matrix (as.vector()), with the origin_idx, destination_idx and flow
-## columns, as flows_df(), and, if with_names is TRUE, origin_name and
-## destination_name (indexes for locations without names). With positions,
-## the coordinates of the origins (named after the columns of their
-## positions, "x" and "y" by default) and of the destinations (xend and yend)
-## come first, in the first four columns, and the rows whose flow is below
-## cut_off are removed
+#' Data frame of the individual flows
+#'
+#' Builds the data frame of the individual flows (full flow matrix or its
+#' restriction to the nodal flows), one row per pair of locations in the
+#' order of the flow matrix (`as.vector()`), with the `origin_idx`,
+#' `destination_idx` and `flow` columns, as `flows_df()`, and, if
+#' `with_names` is `TRUE`, `origin_name` and `destination_name` (indexes for
+#' locations without names). With positions, the coordinates of the origins
+#' (named after the columns of their positions, `"x"` and `"y"` by default)
+#' and of the destinations (`xend` and `yend`) come first, in the first four
+#' columns, and the rows whose flow is below `cut_off` are removed. The
+#' function aborts when positions are requested and the positions of the
+#' origins or of the destinations are missing.
+#'
+#' @param model a spatial interaction model
+#' @param flows `"full"` or `"nodal"` (non bipartite models only)
+#' @param with_names if `TRUE`, the names of the locations are included
+#' @param with_positions if `TRUE`, the coordinates of the locations are
+#'   included and the small flows are removed
+#' @param cut_off cut-off limit for inclusion of a flow when `with_positions`
+#'   is `TRUE`
+#' @param call caller environment for proper error reporting
+#' @returns a data frame, as described above
+#' @noRd
 individual_flows_df <- function(model, flows, with_names, with_positions,
                                 cut_off, call = rlang::caller_env()) {
   full_f <- full_or_nodal_flows(model, flows, call)
@@ -140,7 +203,12 @@ individual_flows_df <- function(model, flows, with_names, with_positions,
   sim_data[sim_data$flow >= cut_off, ]
 }
 
-## names of the locations, or their indexes when they have no name
+#' Names of the locations, or their indexes when they have no name
+#'
+#' @param location_names names of the locations, or `NULL`
+#' @param n number of locations
+#' @returns `location_names` if it is not `NULL`, `seq_len(n)` otherwise
+#' @noRd
 location_labels <- function(location_names, n) {
   if (is.null(location_names)) {
     seq_len(n)
