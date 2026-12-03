@@ -1092,11 +1092,12 @@ sim_runs <- function(sim, unique = FALSE, configuration_tolerance = NULL,
 #' The final configuration of a run is described by its rescaled
 #' attractivenesses \eqn{U_j = \kappa_j Z_j / \sum_k \kappa_k Z_k}. A
 #' destination is active when \eqn{U_j} is larger than `active_tolerance`
-#' (\eqn{10^{-5}} by default). Two runs reach the same configuration when they
-#' have the same active destinations and their rescaled attractivenesses
-#' differ by at most `configuration_tolerance` (maximum of the absolute
-#' differences). By default, this tolerance is the square root of the
-#' `precision` used by [blvim()] (\eqn{10^{-3}} for the default precision),
+#' (\eqn{10^{-5}} by default, see [sim_active()]). Two runs reach the same
+#' configuration when they have the same active destinations and their
+#' rescaled attractivenesses differ by at most `configuration_tolerance`
+#' (maximum of the absolute differences). By default, this tolerance is the
+#' square root of the `precision` used by [blvim()] (\eqn{10^{-3}} for the
+#' default precision),
 #' which leaves a safety margin with respect to the accuracy of the final
 #' configurations, in particular when the potential is flat around a maximum.
 #'

@@ -484,7 +484,8 @@ sim_diagnostic.sim <- function(sim, ...) {
 #'   moves from one face of the simplex to another. As the `"linear"` and
 #'   `"quadratic"` algorithms and the Newton method of [blvim()] never cancel
 #'   an attractiveness exactly, a destination is considered active for them
-#'   when its rescaled attractiveness is larger than \eqn{10^{-5}};
+#'   when its rescaled attractiveness is larger than \eqn{10^{-5}} (see
+#'   [sim_active()]);
 #' * `min_U`: smallest rescaled attractiveness at the current point.
 #'
 #' When multiple starting points are used in [blvim()], the history is
@@ -679,7 +680,7 @@ sim_potential.sim <- function(sim, ...) {
 #' model, computed directly on the active destinations (this avoids non finite
 #' values for \eqn{\alpha<1}). A destination \eqn{j} is active when its
 #' rescaled attractiveness \eqn{\kappa_j Z_j/\sum_k \kappa_k Z_k} is larger
-#' than `active_tolerance`, as in [sim_logs()]. The gradient algorithms of
+#' than `active_tolerance` (see [sim_active()]). The gradient algorithms of
 #' [blvim()] produce exact zeros for the inactive destinations, while the
 #' Boltzmann-Lotka-Volterra algorithms make them only tend to zero. For
 #' \eqn{\alpha<1}, the attractivenesses are positive at the equilibrium, but

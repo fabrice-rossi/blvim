@@ -723,10 +723,12 @@ nrow(sim_logs(newton_runs))
 
 All the attractivenesses are positive, but some of them are very small: the
 destinations below the activity threshold of $10^{-5}$ in rescaled
-attractiveness are not counted as active by `sim_logs()`.
+attractiveness are not active according to `sim_active()`, which is also
+the definition used by `sim_logs()`.
 
 ```{r}
 signif(sort(attractiveness(newton_model)), 3)
+sum(sim_active(newton_model))
 ```
 
 ## References

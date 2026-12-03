@@ -120,15 +120,6 @@ residual_jacobian <- function(costs, X, alpha, beta, Z, kappa) {
   unname(JG)
 }
 
-## Active destinations of a model: U_j = kappa_j Z_j / sum_k kappa_k Z_k larger
-## than active_tolerance (as in sim_logs())
-sim_active <- function(sim, active_tolerance = default_active_tolerance) {
-  U <- rescaled_attractiveness(attractiveness(sim), sim_conversion(sim))
-  active <- U > active_tolerance
-  names(active) <- destination_names(sim)
-  active
-}
-
 check_active_tolerance <- function(active_tolerance,
                                    call = rlang::caller_env()) {
   if (is.null(active_tolerance)) {
@@ -152,7 +143,7 @@ sim_residual_jacobian.sim_blvim <- function(sim, active_only = FALSE,
   C <- costs(sim)
   dnames <- destination_names(sim)
   if (active_only) {
-    active <- sim_active(sim, active_tolerance)
+    active <- sim_active(sim, active_tolerance = active_tolerance)
     kappa <- kappa[active]
     Z <- Z[active]
     C <- C[, active, drop = FALSE]

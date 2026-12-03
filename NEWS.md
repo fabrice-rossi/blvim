@@ -114,6 +114,12 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   to the attractivenesses.
 * `sim_residual_jacobian()` gains an `active_only` argument to compute the
   Jacobian of the model restricted to its active destinations.
+* `sim_active()` and `grid_sim_active()` identify the active destinations of
+  a model or of a collection of models, those whose rescaled attractiveness
+  is larger than a threshold (`1e-5` by default). This is the definition used
+  by `sim_logs()`, `sim_history()`, `sim_stability()`, `sim_sensitivity()`
+  and `sim_residual_jacobian()`. It is needed for `alpha < 1`, where all the
+  attractivenesses are positive but some are astronomically small.
 * `sim_stability()` analyses the linear stability of an equilibrium under the
   linear Boltzmann–Lotka–Volterra dynamics: eigenvalues and eigenvectors for
   the perturbations that leave `sum(kappa * Z)` unchanged, transverse rates of

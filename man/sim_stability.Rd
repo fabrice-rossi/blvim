@@ -80,7 +80,8 @@ equal to \eqn{-1}. In addition, each inactive destination has a transverse
 rate: \eqn{-1} for \eqn{\alpha>1} and the KKT margin of the destination for
 \eqn{\alpha=1}. For \eqn{\alpha<1}, the attractivenesses are all positive
 at an equilibrium, but some can be astronomically small: the destinations
-below \code{active_tolerance} are analysed separately, with the rate
+below \code{active_tolerance} (see \code{\link[=sim_active]{sim_active()}}) are analysed separately, with
+the rate
 \eqn{\alpha D_j/(\kappa_j Z_j)-1}, close to \eqn{\alpha-1} at an
 equilibrium. This rate is \code{Inf} (unstable) for a zero attractiveness,
 except in a converged model, where a zero is a positive value too small to be

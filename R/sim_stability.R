@@ -4,7 +4,7 @@
 ## Restricted model on the active destinations of a sim_blvim: shares P (n x m),
 ## and the quantities needed by the stability and sensitivity analyses
 restricted_model <- function(sim, active_tolerance) {
-  active <- sim_active(sim, active_tolerance)
+  active <- sim_active(sim, active_tolerance = active_tolerance)
   alpha <- return_to_scale(sim)
   beta <- inverse_cost(sim)
   Z <- attractiveness(sim)[active]
@@ -126,7 +126,8 @@ transverse_rates <- function(model) {
 #' rate: \eqn{-1} for \eqn{\alpha>1} and the KKT margin of the destination for
 #' \eqn{\alpha=1}. For \eqn{\alpha<1}, the attractivenesses are all positive
 #' at an equilibrium, but some can be astronomically small: the destinations
-#' below `active_tolerance` are analysed separately, with the rate
+#' below `active_tolerance` (see [sim_active()]) are analysed separately, with
+#' the rate
 #' \eqn{\alpha D_j/(\kappa_j Z_j)-1}, close to \eqn{\alpha-1} at an
 #' equilibrium. This rate is `Inf` (unstable) for a zero attractiveness,
 #' except in a converged model, where a zero is a positive value too small to be

@@ -57,7 +57,8 @@ attractiveness) at the current point, which changes when the algorithm
 moves from one face of the simplex to another. As the \code{"linear"} and
 \code{"quadratic"} algorithms and the Newton method of \code{\link[=blvim]{blvim()}} never cancel
 an attractiveness exactly, a destination is considered active for them
-when its rescaled attractiveness is larger than \eqn{10^{-5}};
+when its rescaled attractiveness is larger than \eqn{10^{-5}} (see
+\code{\link[=sim_active]{sim_active()}});
 \item \code{min_U}: smallest rescaled attractiveness at the current point.
 }
 
