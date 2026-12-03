@@ -278,6 +278,20 @@ test_that("grid_autoplot works as expected in borderline cases", {
 })
 
 
+test_that("grid_autoplot reports the problems of max_sims", {
+  config <- create_locations(10, 10, seed = 12, symmetric = TRUE)
+  models <- grid_blvim(config$costs,
+    config$X,
+    c(1.25, 1.5),
+    1 / c(0.1, 0.3),
+    config$Z,
+    bipartite = FALSE
+  )
+  models_df <- sim_df(models)
+  expect_snapshot(error = TRUE, grid_autoplot(models_df, max_sims = 0))
+  expect_snapshot(error = TRUE, grid_autoplot(models_df, max_sims = 3))
+})
+
 test_that("grid_autoplot detects errors", {
   expect_error(grid_autoplot(list()))
   config <- create_locations(25, 25, seed = 666, symmetric = TRUE)

@@ -102,7 +102,7 @@ grid_autoplot <- function(sim_df, key,
   )
   if (!is.numeric(max_sims) || max_sims <= 0) {
     cli::cli_abort(
-      c("{.arg max_sims} must be non negative number",
+      c("{.arg max_sims} must be a positive number",
         "x" = "{.arg max_sims} is {.val {max_sims}}"
       )
     )
@@ -112,7 +112,7 @@ grid_autoplot <- function(sim_df, key,
   }
   if (nrow(sim_df) > max_sims) {
     cli::cli_abort("Too many spatial interaction models
-({.val {nrow(sim_df)}} > {.arf max_sims} = {.val {max_sims}})")
+({.val {nrow(sim_df)}} > {.arg max_sims} = {.val {max_sims}})")
   }
   check_dots_named(list(...))
   flows <- rlang::arg_match(flows)
