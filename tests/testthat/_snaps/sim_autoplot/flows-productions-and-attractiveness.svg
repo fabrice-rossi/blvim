@@ -50,7 +50,7 @@
 <polyline points='576.98,304.99 580.55,302.67 576.76,300.74 ' style='stroke-width: 0.000013; stroke: #000000; stroke-opacity: 0.75;' />
 <line x1='350.48' y1='69.07' x2='582.94' y2='296.34' style='stroke-width: 0.0067; stroke: #000000; stroke-opacity: 0.75;' />
 <polyline points='578.81,295.28 582.94,296.34 581.79,292.24 ' style='stroke-width: 0.0067; stroke: #000000; stroke-opacity: 0.75;' />
-<line x1='564.42' y1='312.39' x2='581.01' y2='305.52' style='stroke-width: 0.36; stroke: #000000; stroke-opacity: 0.75;' />
+<line x1='564.74' y1='312.26' x2='581.01' y2='305.52' style='stroke-width: 0.36; stroke: #000000; stroke-opacity: 0.75;' />
 <polyline points='578.21,309.18 581.01,305.52 576.44,304.92 ' style='stroke-width: 0.36; stroke: #000000; stroke-opacity: 0.75;' />
 <line x1='444.95' y1='322.74' x2='580.46' y2='303.44' style='stroke-width: 0.32; stroke: #000000; stroke-opacity: 0.75;' />
 <polyline points='576.86,306.26 580.46,303.44 576.22,301.73 ' style='stroke-width: 0.32; stroke: #000000; stroke-opacity: 0.75;' />
@@ -90,7 +90,7 @@
 <polyline points='278.30,285.42 280.98,282.05 276.72,281.41 ' style='stroke-width: 0.055; stroke: #000000; stroke-opacity: 0.75;' />
 <line x1='344.84' y1='70.62' x2='289.27' y2='272.82' style='stroke-width: 0.056; stroke: #000000; stroke-opacity: 0.75;' />
 <polyline points='288.18,268.65 289.27,272.82 292.34,269.80 ' style='stroke-width: 0.056; stroke: #000000; stroke-opacity: 0.75;' />
-<line x1='556.77' y1='313.47' x2='294.29' y2='280.37' style='stroke-width: 0.00011; stroke: #000000; stroke-opacity: 0.75;' />
+<line x1='556.43' y1='313.42' x2='294.29' y2='280.37' style='stroke-width: 0.00011; stroke: #000000; stroke-opacity: 0.75;' />
 <polyline points='298.21,278.73 294.29,280.37 297.68,282.94 ' style='stroke-width: 0.00011; stroke: #000000; stroke-opacity: 0.75;' />
 <line x1='436.02' y1='322.15' x2='294.12' y2='281.43' style='stroke-width: 0.091; stroke: #000000; stroke-opacity: 0.75;' />
 <polyline points='298.33,280.38 294.12,281.43 297.13,284.55 ' style='stroke-width: 0.091; stroke: #000000; stroke-opacity: 0.75;' />
@@ -130,7 +130,7 @@
 <polyline points='215.17,364.00 220.08,365.02 218.50,360.25 ' style='stroke-width: 0.76; stroke: #000000; stroke-opacity: 0.75;' />
 <line x1='344.29' y1='70.41' x2='230.61' y2='362.80' style='stroke-width: 0.0054; stroke: #000000; stroke-opacity: 0.75;' />
 <polyline points='229.97,358.59 230.61,362.80 233.93,360.14 ' style='stroke-width: 0.0054; stroke: #000000; stroke-opacity: 0.75;' />
-<line x1='556.80' y1='314.62' x2='236.37' y2='369.84' style='stroke-width: 0.000056; stroke: #000000; stroke-opacity: 0.75;' />
+<line x1='556.46' y1='314.68' x2='236.37' y2='369.84' style='stroke-width: 0.000056; stroke: #000000; stroke-opacity: 0.75;' />
 <polyline points='239.64,367.12 236.37,369.84 240.36,371.31 ' style='stroke-width: 0.000056; stroke: #000000; stroke-opacity: 0.75;' />
 <line x1='435.97' y1='324.39' x2='236.31' y2='369.37' style='stroke-width: 0.064; stroke: #000000; stroke-opacity: 0.75;' />
 <polyline points='239.48,366.45 236.31,369.37 240.43,370.66 ' style='stroke-width: 0.064; stroke: #000000; stroke-opacity: 0.75;' />
@@ -170,7 +170,7 @@
 <polyline points='314.39,207.79 315.82,203.78 311.63,204.55 ' style='stroke-width: 0.0075; stroke: #000000; stroke-opacity: 0.75;' />
 <line x1='345.13' y1='71.77' x2='323.38' y2='189.98' style='stroke-width: 2.17; stroke: #000000; stroke-opacity: 0.75;' />
 <polyline points='321.23,183.93 323.38,189.98 327.55,185.10 ' style='stroke-width: 2.17; stroke: #000000; stroke-opacity: 0.75;' />
-<line x1='557.13' y1='312.26' x2='328.80' y2='202.12' style='stroke-width: 0.00020; stroke: #000000; stroke-opacity: 0.75;' />
+<line x1='556.82' y1='312.11' x2='328.80' y2='202.12' style='stroke-width: 0.00020; stroke: #000000; stroke-opacity: 0.75;' />
 <polyline points='333.05,201.81 328.80,202.12 331.20,205.63 ' style='stroke-width: 0.00020; stroke: #000000; stroke-opacity: 0.75;' />
 <line x1='437.26' y1='320.14' x2='327.17' y2='204.41' style='stroke-width: 0.059; stroke: #000000; stroke-opacity: 0.75;' />
 <polyline points='331.31,205.63 327.17,204.41 328.19,208.60 ' style='stroke-width: 0.059; stroke: #000000; stroke-opacity: 0.75;' />

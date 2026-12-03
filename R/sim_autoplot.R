@@ -505,7 +505,12 @@ sim_autoplot <- function(sim, sim_data,
 #' are given by the size scale, which can be replaced (e.g. with
 #' [ggplot2::scale_size_continuous()]), assuming the default shape and stroke of
 #' [ggplot2::geom_point()]. The names of the locations (`with_names = TRUE`) can
-#' overlap the disks.
+#' overlap the disks. With or without disks, the segments are kept at
+#' `exclusion_radius` mm (another parameter in `...`, 1.5 by default, 0 to
+#' draw the segments up to the locations) from the locations, so that the
+#' arrowheads that converge on a location without disk do not overlap: the
+#' segments stop at the furthest of this distance and of `gap` mm from the
+#' disk.
 #' -  `"nodal"`: the representation is the one of `"full"` (including the
 #' optional disks), restricted to the nodal flows (see above). Each location
 #' that is not a terminal is linked to the location to which it sends its
@@ -647,6 +652,9 @@ sim_autoplot <- function(sim, sim_data,
 #'   show_destination = TRUE
 #' ) +
 #'   ggplot2::scale_size_continuous(range = c(2, 10)) +
+#'   ggplot2::coord_sf(crs = "epsg:4326")
+#' ## more space around the locations for the arrowheads
+#' ggplot2::autoplot(flows, with_positions = TRUE, exclusion_radius = 3) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
 #' ## no arrowheads, two-way flows on top of each other
 #' ggplot2::autoplot(flows,

@@ -51,6 +51,35 @@ test_that("flow_segments_mm separates the two directions of a flow", {
   expect_equal(c(geo$y0, geo$y1), c(0, 0))
 })
 
+test_that("flow_segments_mm keeps the segments away from the locations", {
+  ## no disk: the segment stops at exclusion_radius from both locations
+  geo <- flow_segments_mm(0, 0, 100, 0,
+    r0 = 0, r1 = 0, width = 1, two_way = FALSE,
+    head = 3, n_heads = 1, gap = 1, separation = 0.5, exclusion_radius = 3
+  )
+  expect_equal(c(geo$x0, geo$x1), c(3.5, 100 - 3.5))
+  ## with a disk, the furthest of the two limits is used
+  geo <- flow_segments_mm(c(0, 0), c(0, 0), c(100, 100), c(0, 0),
+    r0 = 0, r1 = c(5, 1), width = 0, two_way = FALSE,
+    head = 0, n_heads = 1, gap = 1, separation = 0.5, exclusion_radius = 3
+  )
+  expect_equal(geo$x1, c(100 - 6, 100 - 3))
+  ## shifted two-way segments end on the circle of radius exclusion_radius
+  geo <- flow_segments_mm(c(0, 100), c(0, 0), c(100, 0), c(0, 0),
+    r0 = 0, r1 = 0, width = 1, two_way = TRUE,
+    head = 0, n_heads = 1, gap = 1, separation = 0.5, exclusion_radius = 3
+  )
+  offset <- 0.75
+  expect_equal(geo$x1[1], 100 - sqrt(9 - offset^2) - 0.5)
+  ## without exclusion radius, the segments go up to the locations without
+  ## disk
+  geo <- flow_segments_mm(0, 0, 100, 0,
+    r0 = 0, r1 = 0, width = 1, two_way = FALSE,
+    head = 0, n_heads = 1, gap = 1, separation = 0.5
+  )
+  expect_equal(c(geo$x0, geo$x1), c(0, 100))
+})
+
 test_that("flow_segments_mm fits the heads and hides covered segments", {
   ## 10 mm segment, 3 mm left between the disks: the heads take at most half
   ## of it
@@ -117,6 +146,14 @@ test_that("the flow grob shortens the segments at draw time", {
     grid::convertWidth(segments$arrow$length, "mm", valueOnly = TRUE),
     c(2 + flow_head_growth, 0)
   )
+  ## exclusion radius around the locations without disk
+  grob$exclusion_radius <- 3
+  segments <- grid::makeContent(grob)$children[[1]]
+  expect_equal(
+    grid::convertX(segments$x0, "mm", valueOnly = TRUE),
+    c(10 + 3.5, NA)
+  )
+  grob$exclusion_radius <- 0
   ## without arrowheads
   grob$arrow <- NULL
   segments <- grid::makeContent(grob)$children[[1]]

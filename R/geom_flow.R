@@ -50,17 +50,21 @@ flow_line_width <- function(linewidth) {
 ## - head: lengths of the arrowheads (0 without arrow), n_heads: number of
 ##   heads of each segment (1 or 2)
 ## - gap: space between the border of a disk and the visible end of a segment
+## - exclusion_radius: radius of the space around each location that the
+##   segments do not enter (with or without disk)
 ## - separation: space between the two directions of a two-way flow, NULL to
 ##   draw them on top of each other
 ##
 ## Two-way segments are shifted to their right by half their width plus half
-## the separation. The ends on a disk are then moved back to `gap` mm from its
-## border, accounting for the round caps and joins of the lines which extend
-## them by half their width. The heads take at most half of the remaining
+## the separation. The ends are then moved back to `gap` mm from the border of
+## the disk, or to `exclusion_radius` mm from the location when it is further,
+## accounting for the round caps and joins of the lines which extend them by
+## half their width. The heads take at most half of the remaining
 ## length (shared between the heads when there are two), and segments with no
 ## remaining length are not visible.
 flow_segments_mm <- function(x0, y0, x1, y1, r0, r1, width, two_way,
-                             head, n_heads, gap, separation) {
+                             head, n_heads, gap, separation,
+                             exclusion_radius = 0) {
   dx <- x1 - x0
   dy <- y1 - y0
   len <- sqrt(dx^2 + dy^2)
@@ -76,10 +80,12 @@ flow_segments_mm <- function(x0, y0, x1, y1, r0, r1, width, two_way,
   y0 <- y0 - offset * ux
   x1 <- x1 + offset * uy
   y1 <- y1 - offset * ux
-  ## a shifted segment crosses the circle of radius r + gap around the
-  ## location at sqrt((r + gap)^2 - offset^2) from the projection of its centre
+  ## a shifted segment crosses the circle of radius R around the location at
+  ## sqrt(R^2 - offset^2) from the projection of its centre, with R = r + gap
+  ## for a disk of radius r, at least exclusion_radius
   cut_end <- function(r) {
-    (r > 0) * (sqrt(pmax((r + gap)^2 - offset^2, 0)) + width / 2)
+    free <- pmax((r > 0) * (r + gap), exclusion_radius)
+    (free > 0) * (sqrt(pmax(free^2 - offset^2, 0)) + width / 2)
   }
   cut0 <- cut_end(r0)
   cut1 <- cut_end(r1)
@@ -97,11 +103,12 @@ flow_segments_mm <- function(x0, y0, x1, y1, r0, r1, width, two_way,
 ## grob of the flow segments: the coordinates are in native units of the panel
 ## and converted to mm at draw time by makeContent.blvim_flow_grob()
 flow_grob <- function(x0, y0, x1, y1, r0, r1, width, two_way, arrow, gap,
-                      separation, segment_gp) {
+                      separation, segment_gp, exclusion_radius = 0) {
   grid::gTree(
     x0 = x0, y0 = y0, x1 = x1, y1 = y1, r0 = r0, r1 = r1,
     width = width, two_way = two_way, arrow = arrow, gap = gap,
-    separation = separation, segment_gp = segment_gp,
+    separation = separation, exclusion_radius = exclusion_radius,
+    segment_gp = segment_gp,
     name = grid::grobName(prefix = "blvim_flow"),
     cl = "blvim_flow_grob"
   )
@@ -128,7 +135,8 @@ makeContent.blvim_flow_grob <- function(x) {
   }
   geometry <- flow_segments_mm(
     to_mm_x(x$x0), to_mm_y(x$y0), to_mm_x(x$x1), to_mm_y(x$y1),
-    x$r0, x$r1, x$width, x$two_way, head, n_heads, x$gap, x$separation
+    x$r0, x$r1, x$width, x$two_way, head, n_heads, x$gap, x$separation,
+    x$exclusion_radius
   )
   ## hidden segments get missing coordinates (not drawn by grid), which keeps
   ## the graphical parameters aligned with the segments
@@ -157,7 +165,8 @@ makeContent.blvim_flow_grob <- function(x) {
 flow_draw_panel <- function(self, data, panel_params, coord, arrow = NULL,
                             arrow.fill = NULL, lineend = "butt",
                             linejoin = "round", gap = 0.75,
-                            separation = 0.5, na.rm = FALSE) {
+                            separation = 0.5, exclusion_radius = 1.5,
+                            na.rm = FALSE) {
   data <- data[order(data$group), , drop = FALSE]
   first <- !duplicated(data$group)
   last <- !duplicated(data$group, fromLast = TRUE)
@@ -191,6 +200,7 @@ flow_draw_panel <- function(self, data, panel_params, coord, arrow = NULL,
     arrow = arrow,
     gap = gap,
     separation = separation,
+    exclusion_radius = exclusion_radius,
     segment_gp = grid::gpar(
       col = ggplot2::alpha(colour, segment_data$alpha),
       fill = ggplot2::alpha(fill, segment_data$alpha),
@@ -221,13 +231,14 @@ flow_geom <- function() {
 # nolint end
 
 ## layer of flow segments (same interface as ggplot2::geom_segment(), plus
-## gap and separation, see flow_segments_mm())
+## gap, separation and exclusion_radius, see flow_segments_mm())
 # nolint start: object_name_linter.
 geom_flow <- function(mapping = NULL, data = NULL, stat = "identity",
                       position = "identity", ..., arrow = NULL,
                       arrow.fill = NULL, lineend = "butt",
                       linejoin = "round", gap = 0.75, separation = 0.5,
-                      na.rm = FALSE, show.legend = NA, inherit.aes = TRUE) {
+                      exclusion_radius = 1.5, na.rm = FALSE, show.legend = NA,
+                      inherit.aes = TRUE) {
   ggplot2::layer(
     data = data,
     mapping = mapping,
@@ -240,7 +251,7 @@ geom_flow <- function(mapping = NULL, data = NULL, stat = "identity",
       list(
         arrow = arrow, arrow.fill = arrow.fill, lineend = lineend,
         linejoin = linejoin, gap = gap, separation = separation,
-        na.rm = na.rm
+        exclusion_radius = exclusion_radius, na.rm = na.rm
       ),
       list(...)
     )

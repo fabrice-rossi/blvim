@@ -142,7 +142,10 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   the size scale: the flows keep their arrowheads when disks are shown. The two
   directions of a two-way flow are drawn side by side, and the arrowheads grow
   with the width of the lines. The new parameters `gap` and `separation` (in
-  `...`) set the space left around the disks and between the two directions.
+  `...`) set the space left around the disks and between the two directions,
+  and `exclusion_radius` (1.5 mm by default) keeps the segments away from the
+  locations, with or without disks, so that the arrowheads that converge on a
+  location do not overlap.
 * `destination_autoplot()` represents any value attached to the destinations
   of a model with a bar plot or a map, for instance the difference between
   the incoming flows of two models: on the map, the area of the disks is
