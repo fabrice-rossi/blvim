@@ -463,6 +463,27 @@ grid_autoplot(kappa_df, paris,
   theme(axis.text = element_blank(), axis.ticks = element_blank())
 ```
 
+`destination_autoplot()` maps any value attached to the destinations. The
+difference of the incoming flows of the two models shows in a single map the
+customers that the suburban centres take from Paris: the total spending is
+the same in both models, so the gains balance the loss of Paris.
+
+```{r idf_kappa_difference, fig.width = 6, fig.height = 5}
+#| fig.alt: >
+#|   Map of Île-de-France with one disc per destination whose incoming flow
+#|   changes by more than 1 between the two models. Paris has the largest
+#|   disc, coloured as a loss. Eight suburban centres around it, the largest
+#|   being Vitry-sur-Seine and Boulogne-Billancourt, have smaller discs
+#|   coloured as gains.
+destination_autoplot(expensive_paris,
+  destination_flow(expensive_paris) - destination_flow(cheap_paris),
+  with_positions = TRUE, with_names = TRUE, cut_off = 1
+) +
+  coord_sf(crs = "epsg:4326") +
+  labs(x = NULL, y = NULL) +
+  theme(axis.text = element_blank(), axis.ticks = element_blank())
+```
+
 Note that the generator of starting points takes the conversion factors into
 account: the default generator samples attractivenesses that satisfy
 $\sum_j \kappa_j Z_j = \sum_i X_i$, and `with_spending()` divides the spending

@@ -175,6 +175,27 @@ check_preconditioner <- function(algorithm, control, costs,
   }
 }
 
+## value must be a numeric vector of finite values with one value per
+## destination of sim
+check_destination_value <- function(sim, value, call = rlang::caller_env()) {
+  n_dest <- length(attractiveness(sim))
+  if (!is.numeric(value) || length(value) != n_dest) {
+    cli::cli_abort(
+      c("{.arg value} must be a numeric vector with one value per destination
+({.val {n_dest}})",
+        "x" = "{.arg value} is {.obj_type_friendly {value}} of length
+{.val {length(value)}}"
+      ),
+      call = call
+    )
+  }
+  if (!all(is.finite(value))) {
+    cli::cli_abort("{.arg value} must not contain missing or infinite values",
+      call = call
+    )
+  }
+}
+
 ## flow_transform must name a transformation or be a transformation object of
 ## the scales package. It is only used by the representations of the
 ## individual flows ("full" and "nodal"): a warning is issued when it is
