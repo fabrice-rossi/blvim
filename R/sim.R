@@ -1,3 +1,17 @@
+#' Validate the location data of a spatial interaction model
+#'
+#' Checks the components of the location data that are interpreted (`names`,
+#' `positions` and `variables`), converting the names to a character vector,
+#' and, for a non bipartite model, that the origin and destination data are
+#' identical (only one of them can be given).
+#'
+#' @param bipartite whether the model is bipartite
+#' @param origin_data,destination_data `NULL` or lists of data about the
+#'   origin and destination locations
+#' @param Y the flow matrix (origins in rows, destinations in columns)
+#' @returns a list with two components, `origin` and `destination`, the
+#'   validated location data (empty lists for `NULL`)
+#' @noRd
 check_location_data <- function(bipartite, origin_data, destination_data, Y) {
   if (is.null(origin_data)) {
     origin_data <- list()
@@ -8,6 +22,9 @@ check_location_data <- function(bipartite, origin_data, destination_data, Y) {
     if (rlang::has_name(origin_data, "positions")) {
       check_positions(origin_data$positions, nrow(Y))
     }
+    if (rlang::has_name(origin_data, "variables")) {
+      check_variables(origin_data$variables, nrow(Y), "origin_data$variables")
+    }
   }
   if (is.null(destination_data)) {
     destination_data <- list()
@@ -17,6 +34,12 @@ check_location_data <- function(bipartite, origin_data, destination_data, Y) {
     }
     if (rlang::has_name(destination_data, "positions")) {
       check_positions(destination_data$positions, ncol(Y))
+    }
+    if (rlang::has_name(destination_data, "variables")) {
+      check_variables(
+        destination_data$variables, ncol(Y),
+        "destination_data$variables"
+      )
     }
   }
   if (!bipartite) {

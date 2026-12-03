@@ -50,6 +50,13 @@
 #' destination locations, using [`origin_positions<-()`] and
 #' [`destination_positions<-()`].
 #'
+#' ## Origin and destination location variables
+#'
+#' Spatial interaction models can store any other data about the origin and
+#' destination locations (e.g. their population or their region) as data
+#' frames with one row per location, using [`origin_variables<-()`] and
+#' [`destination_variables<-()`].
+#'
 #' ## Specifying location data
 #'
 #' In addition to the functions mentioned above, location data can be specified
@@ -62,6 +69,9 @@
 #'   - `positions` is used to specify location positions and its content has
 #' to follow the restrictions documented in [`origin_positions<-()`] and
 #' [`destination_positions<-()`]
+#'   - `variables` is used to specify location variables and its content has
+#' to follow the restrictions documented in [`origin_variables<-()`] and
+#' [`destination_variables<-()`]
 #'
 #' @param costs a cost matrix, without missing values. Infinite costs are
 #'   allowed (an origin does not reach a destination) but each origin must

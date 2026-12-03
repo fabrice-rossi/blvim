@@ -959,8 +959,8 @@ blvim <- function(costs, X, alpha, beta, Z = NULL,
 #' first element is the model returned by [blvim()] and the potentials are
 #' decreasing. The tolerances are not used when `unique` is `FALSE`.
 #'
-#' The location data of the returned models (names and positions of the
-#' origin and destination locations) are those of `sim`, including
+#' The location data of the returned models (names, positions and variables
+#' of the origin and destination locations) are those of `sim`, including
 #' modifications made after the call to [blvim()], for instance with
 #' [`destination_positions<-()`] or [`location_names<-()`].
 #'

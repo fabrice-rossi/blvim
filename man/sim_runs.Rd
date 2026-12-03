@@ -58,8 +58,8 @@ With \code{unique = TRUE}, the runs are grouped by final configuration as in
 first element is the model returned by \code{\link[=blvim]{blvim()}} and the potentials are
 decreasing. The tolerances are not used when \code{unique} is \code{FALSE}.
 
-The location data of the returned models (names and positions of the
-origin and destination locations) are those of \code{sim}, including
+The location data of the returned models (names, positions and variables
+of the origin and destination locations) are those of \code{sim}, including
 modifications made after the call to \code{\link[=blvim]{blvim()}}, for instance with
 \code{\link[=destination_positions<-]{destination_positions<-()}} or \code{\link[=location_names<-]{location_names<-()}}.
 

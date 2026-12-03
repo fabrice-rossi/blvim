@@ -150,6 +150,14 @@ destination locations, using \code{\link[=origin_positions<-]{origin_positions<-
 \code{\link[=destination_positions<-]{destination_positions<-()}}.
 }
 
+\subsection{Origin and destination location variables}{
+
+Spatial interaction models can store any other data about the origin and
+destination locations (e.g. their population or their region) as data
+frames with one row per location, using \code{\link[=origin_variables<-]{origin_variables<-()}} and
+\code{\link[=destination_variables<-]{destination_variables<-()}}.
+}
+
 \subsection{Specifying location data}{
 
 In addition to the functions mentioned above, location data can be specified
@@ -163,6 +171,9 @@ the restrictions documented in \code{\link[=origin_names<-]{origin_names<-()}} a
 \item \code{positions} is used to specify location positions and its content has
 to follow the restrictions documented in \code{\link[=origin_positions<-]{origin_positions<-()}} and
 \code{\link[=destination_positions<-]{destination_positions<-()}}
+\item \code{variables} is used to specify location variables and its content has
+to follow the restrictions documented in \code{\link[=origin_variables<-]{origin_variables<-()}} and
+\code{\link[=destination_variables<-]{destination_variables<-()}}
 }
 }
 }

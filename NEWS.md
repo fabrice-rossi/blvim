@@ -110,7 +110,7 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   `sim_runs(unique = TRUE)` returns one model per distinct final
   configuration, the best run of each. `sim_df_runs()` combines these models
   with their summaries in a `sim_df`. The models returned by `sim_runs()` use
-  the location data (names and positions) of the main model.
+  the location data (names, positions and variables) of the main model.
   `summary()` methods for the results of `sim_logs()` and `sim_history()`
   describe the runs (distinct configurations found, share of the runs that
   reach the best one, convergence) and the iterations (convergence rate of
@@ -137,6 +137,17 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   `grid_sim_stability_margin()` return the stability margin of one or several
   models. `sim_sensitivity()` computes the derivatives of the attractivenesses
   at equilibrium with respect to `alpha` and `beta` (#29).
+
+### Location data
+
+* spatial interaction models can store variables of their origin and
+  destination locations (e.g. their population or their region), as data
+  frames with one row per location, given by the `variables` component of
+  `origin_data` and `destination_data` or set afterwards with the new
+  functions `origin_variables()`, `destination_variables()` and
+  `location_variables()` (and their replacement versions). Like the names and
+  the positions, they are shared by the models of a `sim_list` (e.g. built by
+  `grid_blvim()`).
 
 ### Graphical representations
 
