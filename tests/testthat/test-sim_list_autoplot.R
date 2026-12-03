@@ -497,7 +497,11 @@ test_that("autoplot.sim_list warnings are triggered", {
   )
   destination_positions(models) <- config$pd
   destination_names(models) <- letters[1:18]
-  expect_warning(ggplot2::autoplot(models, with_positions = TRUE))
+  ## the flow maps need the positions of the origins
+  expect_error(
+    ggplot2::autoplot(models, with_positions = TRUE),
+    "Missing location positions"
+  )
   ## no position
   expect_warning(ggplot2::autoplot(models, adjust_limits = FALSE))
   expect_warning(ggplot2::autoplot(models, with_labels = FALSE))
@@ -553,4 +557,262 @@ test_that("autoplot.sim_list tolerates duplicate names", {
     flow = "destination",
     with_names = TRUE
   ))
+})
+
+## a small non bipartite collection with positions and names
+sim_list_test_models <- function() {
+  config <- create_locations(12, 12, seed = 1203, symmetric = TRUE)
+  locations <- list(names = LETTERS[1:12], positions = config$pp)
+  grid_blvim(config$costs, config$X,
+    alphas = c(1.1, 1.3, 1.5),
+    betas = 1 / c(0.25, 0.5, 1),
+    config$Z,
+    bipartite = FALSE,
+    origin_data = locations, destination_data = locations
+  )
+}
+
+test_that("autoplot.sim_list encodes the quantiles with nested disks", {
+  models <- sim_list_test_models()
+  plot <- ggplot2::autoplot(models,
+    flows = "destination", with_positions = TRUE,
+    qmin = 0.3, qmax = 0.9
+  )
+  disks <- ggplot2::layer_data(plot, 1)
+  stats <- quantile(models, flows = "destination", probs = c(0.3, 0.5, 0.9))
+  ## the upper quantiles, then the lower quantiles, then the medians
+  quantile_order <- plot$data$quantile
+  expect_equal(
+    rle(as.character(quantile_order))$values,
+    c("upper", "lower", "median")
+  )
+  values <- c(stats[["90%"]], stats[["30%"]], stats[["50%"]])
+  ## zero quantiles are not drawn
+  expect_equal(plot$data$value, values[values >= 100 * .Machine$double.eps^0.5])
+  ## areas proportional to the values
+  expect_equal(
+    disks$size^2 / max(disks$size)^2,
+    plot$data$value / max(plot$data$value)
+  )
+  expect_equal(max(disks$size), 6)
+  ## light upper quantiles, dark lower quantiles, black outline for the median
+  upper <- quantile_order == "upper"
+  median <- quantile_order == "median"
+  lower <- quantile_order == "lower"
+  expect_true(all(disks$fill[upper] == "#9ecae1"))
+  expect_true(all(disks$fill[lower] == "#3182bd"))
+  expect_true(all(is.na(disks$fill[median])))
+  expect_true(all(disks$colour[median] == "black"))
+  ## a single legend explains the encoding
+  legend <- ggplot2::get_guide_data(plot, "fill")
+  expect_equal(legend$.label, c("90%", "median", "30%"))
+  expect_equal(ggplot2::get_guide_data(plot, "colour")$.label, legend$.label)
+  ## the legend keeps the quantiles that are not drawn (here, all the lower
+  ## quantiles are zero)
+  no_lower <- ggplot2::autoplot(models,
+    flows = "destination", with_positions = TRUE, qmin = 0.1
+  )
+  expect_false("lower" %in% no_lower$data$quantile)
+  expect_equal(
+    ggplot2::get_guide_data(no_lower, "fill")$.label,
+    c("95%", "median", "10%")
+  )
+  vdiffr::expect_doppelganger(
+    "Destination quantile disks",
+    \() print(plot)
+  )
+})
+
+test_that("autoplot.sim_list keeps the names away from the disks", {
+  withr::local_seed(42)
+  skip_if_not_installed("ggrepel")
+  models <- sim_list_test_models()
+  plot <- ggplot2::autoplot(models,
+    flows = "attractiveness", with_positions = TRUE, with_names = TRUE
+  )
+  names_layer <- plot$layers[[2]]
+  expect_s3_class(names_layer$geom, "GeomTextRepel")
+  expect_true("point.size" %in% names(names_layer$mapping))
+  ## the names are repelled from the largest disks (upper quantiles)
+  names_data <- ggplot2::layer_data(plot, 2)
+  disks <- ggplot2::layer_data(plot, 1)
+  expect_equal(
+    sort(names_data$point.size),
+    sort(disks$size[plot$data$quantile == "upper"])
+  )
+})
+
+test_that("autoplot.sim_list draws the flows of a collection on a map", {
+  withr::local_seed(42)
+  models <- sim_list_test_models()
+  plot <- ggplot2::autoplot(models, with_positions = TRUE, cut_off = 0.01)
+  upper <- ggplot2::layer_data(plot, 1)
+  median <- ggplot2::layer_data(plot, 2)
+  stats <- quantile(models, probs = c(0.05, 0.5, 0.95))
+  kept <- stats[["95%"]] >= 0.01 & stats$origin_idx != stats$destination_idx
+  ## the same segments, with the upper quantiles and the medians
+  expect_equal(nrow(upper), 2 * sum(kept))
+  expect_equal(upper$group, median$group)
+  expect_equal(
+    sort(unique(plot$layers[[1]]$data$flow)),
+    sort(unique(stats[["95%"]][kept]))
+  )
+  expect_equal(
+    sort(unique(plot$layers[[2]]$data$flow)),
+    sort(unique(stats[["50%"]][kept]))
+  )
+  ## the medians below the cut-off are transparent
+  hidden <- plot$layers[[2]]$data$flow < 0.01
+  expect_true(any(hidden))
+  expect_true(all(median$alpha[hidden] == 0))
+  expect_true(all(median$alpha[!hidden] == 1))
+  expect_true(all(upper$colour == "#9ecae1"))
+  expect_true(all(median$colour == "black"))
+  expect_equal(
+    ggplot2::get_guide_data(plot, "colour")$.label,
+    c("95%", "median")
+  )
+  vdiffr::expect_doppelganger(
+    "Full pos cut off",
+    \() print(plot)
+  )
+  vdiffr::expect_doppelganger(
+    "Full pos names",
+    \() print(ggplot2::autoplot(models,
+      with_positions = TRUE, with_names = TRUE, cut_off = 0.05,
+      normalisation = "origin"
+    ))
+  )
+  custom <- ggplot2::autoplot(models,
+    with_positions = TRUE, cut_off = 0.05,
+    flow_transform = "sqrt", flow_linewidth = c(0.5, 3), flow_alpha = 0.5,
+    colour = "darkred", arrow = NULL, separation = 1
+  )
+  median <- ggplot2::layer_data(custom, 2)
+  expect_true(all(median$colour == "darkred"))
+  expect_true(all(median$alpha %in% c(0, 0.5)))
+  expect_true(all(ggplot2::layer_data(custom, 1)$alpha == 0.5))
+  expect_null(custom$layers[[1]]$geom_params$arrow)
+  expect_equal(custom$layers[[2]]$geom_params$separation, 1)
+  widths <- c(
+    ggplot2::layer_data(custom, 1)$linewidth,
+    ggplot2::layer_data(custom, 2)$linewidth
+  )
+  expect_equal(range(widths), c(0.5, 3))
+  vdiffr::expect_doppelganger(
+    "Full pos custom",
+    \() print(custom)
+  )
+  ## names of the destinations of the drawn flows only
+  bipartite <- grid_blvim(
+    create_locations(8, 5, seed = 12)$costs, rep(1, 8), c(1.2, 1.4),
+    c(2, 4), rep(1, 5),
+    origin_data = list(positions = create_locations(8, 5, seed = 12)$pp),
+    destination_data = list(
+      names = letters[1:5],
+      positions = create_locations(8, 5, seed = 12)$pd
+    )
+  )
+  named <- ggplot2::autoplot(bipartite,
+    with_positions = TRUE, with_names = TRUE
+  )
+  bipartite_stats <- quantile(bipartite, probs = c(0.05, 0.5, 0.95))
+  received <- bipartite_stats[["95%"]] >= 100 * .Machine$double.eps^0.5
+  expect_setequal(
+    named$layers[[3]]$data$name,
+    letters[unique(bipartite_stats$destination_idx[received])]
+  )
+})
+
+test_that("autoplot.sim_list shows the activity of the destinations", {
+  withr::local_seed(42)
+  models <- sim_list_test_models()
+  activity <- colMeans(grid_sim_active(models))
+  bars <- ggplot2::autoplot(models, flows = "activity", with_names = TRUE)
+  expect_equal(bars$data$activity, unname(activity))
+  vdiffr::expect_doppelganger(
+    "Activity bars",
+    \() print(bars)
+  )
+  map <- ggplot2::autoplot(models,
+    flows = "activity", with_positions = TRUE, with_names = TRUE
+  )
+  expect_equal(map$data$activity, unname(activity[activity > 0]))
+  expect_equal(map$data$name, LETTERS[1:12][activity > 0])
+  ## the largest disk corresponds to an activity of 1
+  expect_equal(map$scales$get_scales("size")$limits, c(0, 1))
+  vdiffr::expect_doppelganger(
+    "Activity map",
+    \() print(map)
+  )
+  expect_warning(
+    ggplot2::autoplot(models, flows = "activity", qmin = 0.1),
+    "not used"
+  )
+  ## static models have no activity
+  config <- create_locations(5, 5, seed = 1)
+  static <- sim_list(list(
+    static_blvim(config$costs, config$X, 1.5, 1, config$Z),
+    static_blvim(config$costs, config$X, 1.5, 2, config$Z)
+  ))
+  expect_snapshot(error = TRUE, ggplot2::autoplot(static, flows = "activity"))
+})
+
+test_that("autoplot.sim_list sets the size and the transparency of the disks", {
+  models <- sim_list_test_models()
+  for (flows in c("destination", "attractiveness", "activity")) {
+    plot <- ggplot2::autoplot(models,
+      flows = flows, with_positions = TRUE, disk_size = 3, disk_alpha = 0.4
+    )
+    disks <- ggplot2::layer_data(plot, 1)
+    expect_lte(max(disks$size), 3)
+    expect_true(all(disks$alpha == 0.4))
+  }
+  expect_warning(
+    ggplot2::autoplot(models, flows = "destination", disk_size = 3),
+    "only used"
+  )
+  expect_warning(
+    ggplot2::autoplot(models, with_positions = TRUE, disk_alpha = 0.5),
+    "only used"
+  )
+  expect_error(
+    ggplot2::autoplot(models,
+      flows = "destination", with_positions = TRUE, disk_size = -1
+    ),
+    "disk_size"
+  )
+  expect_error(
+    ggplot2::autoplot(models,
+      flows = "destination", with_positions = TRUE, disk_alpha = 2
+    ),
+    "disk_alpha"
+  )
+})
+
+test_that("autoplot.sim_list checks the parameters of the flow maps", {
+  models <- sim_list_test_models()
+  expect_warning(ggplot2::autoplot(models, flow_alpha = 0.5), "only used")
+  expect_warning(
+    ggplot2::autoplot(models, flow_transform = "sqrt"),
+    "only used"
+  )
+  expect_warning(
+    ggplot2::autoplot(models,
+      flows = "destination", with_positions = TRUE, flow_linewidth = c(0, 2)
+    ),
+    "only used"
+  )
+  expect_error(
+    ggplot2::autoplot(models, with_positions = TRUE, flow_linewidth = 2),
+    "flow_linewidth"
+  )
+  expect_error(
+    ggplot2::autoplot(models, with_positions = TRUE, flow_alpha = -1),
+    "flow_alpha"
+  )
+  expect_error(
+    ggplot2::autoplot(models, with_positions = TRUE, alpha = 0.5),
+    "flow_alpha"
+  )
 })

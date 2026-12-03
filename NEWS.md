@@ -155,13 +155,6 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   and `exclusion_radius` (1.5 mm by default) keeps the segments away from the
   locations, with or without disks, so that the arrowheads that converge on a
   location do not overlap.
-* with ggrepel, the names of the locations on the maps of `autoplot()`,
-  `grid_autoplot()`, `destination_autoplot()` and of the stability analysis
-  are kept away from the disks, whatever the size scale.
-* `destination_autoplot()` represents any value attached to the destinations
-  of a model with a bar plot or a map, for instance the difference between
-  the incoming flows of two models: on the map, the area of the disks is
-  proportional to the absolute values and their colour gives the sign.
 * the new `flow_transform` parameter of `autoplot()` and `grid_autoplot()`
   transforms the scale that represents the individual flows (width of the
   lines on the maps, colour of the cells of the matrices), e.g.
@@ -180,12 +173,37 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
 * the areas of the disks of the maps are proportional to the values they
   represent (`ggplot2::scale_size_area()`), as were those of the maps of
   signed values: a zero value no longer gets a small disk. This applies to
-  all the maps of `autoplot()`, `grid_autoplot()` and
-  `destination_autoplot()`. All the functions that draw disks have two new
-  parameters: `disk_size`, the size of the largest disk (6 by default), and
-  `disk_alpha`, their transparency (1 by default: the disks of the flow maps
-  are no longer grey and semi-transparent). Use `disk_size` rather than
-  adding a size scale, which replaces the area scale with a message.
+  all the maps of `autoplot()`, `grid_autoplot()`, `grid_var_autoplot()` and
+  `destination_autoplot()`, including the nested circles of the collections,
+  whose documentation wrongly said that their diameters were proportional to
+  the values. All the functions that draw disks have two new parameters:
+  `disk_size`, the size of the largest disk (6 by default), and `disk_alpha`,
+  their transparency (1 by default: the disks of the flow maps are no longer
+  grey and semi-transparent). Use `disk_size` rather than adding a size
+  scale, which replaces the area scale with a message.
+* with ggrepel, the names of the locations on all the maps are kept away from
+  the disks, whatever their size, including the nested disks of the
+  collections (`autoplot()` for a `sim_list` and `grid_var_autoplot()`).
+* the variability plots of the collections of models (`autoplot()` for a
+  `sim_list` and `grid_var_autoplot()`) have been revised:
+  - the quantiles are encoded by nested squares (flow matrices) or disks
+    (maps): a light blue square or disk for the upper quantile, a dark blue
+    one for the lower quantile and the black outline of the median, instead
+    of three outlines, with a legend that explains the encoding;
+  - the flows can be drawn on a map (`flows = "full"` with
+    `with_positions = TRUE`), which previously fell back to the matrix with a
+    warning: arrows whose width is proportional to the median of the flows,
+    over light blue lines whose width is proportional to their upper
+    quantile. The arrows have the parameters of the maps of `autoplot()`
+    (`flow_transform`, `flow_linewidth`, `flow_alpha` and the layer
+    parameters in `...`);
+  - the new `flows = "activity"` shows the share of the models in which each
+    destination is active (see `sim_active()`), with a bar plot or a map,
+    often the main variation of the destinations in a collection of models.
+* `destination_autoplot()` represents any value attached to the destinations
+  of a model with a bar plot or a map, for instance the difference between
+  the incoming flows of two models: on the map, the area of the disks is
+  proportional to the absolute values and their colour gives the sign.
 * `autoplot()` and `fortify()` methods for the results of `sim_stability()`
   show the spectrum of the linear dynamics around an equilibrium (eigenvalues
   and transverse rates) or one of its eigenvectors (the slowest direction by

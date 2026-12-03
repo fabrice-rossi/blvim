@@ -8,7 +8,7 @@ frame}
 grid_var_autoplot(
   sim_df,
   key,
-  flows = c("full", "destination", "attractiveness"),
+  flows = c("full", "destination", "attractiveness", "activity"),
   with_names = FALSE,
   with_positions = FALSE,
   cut_off = 100 * .Machine$double.eps^0.5,
@@ -18,7 +18,12 @@ grid_var_autoplot(
   qmax = 0.95,
   normalisation = c("origin", "full", "none"),
   fw_params = NULL,
-  ...
+  ...,
+  flow_transform = "identity",
+  flow_linewidth = NULL,
+  flow_alpha = 1,
+  disk_alpha = 1,
+  disk_size = 6
 )
 }
 \arguments{
@@ -28,8 +33,8 @@ grid_var_autoplot(
 \item{key}{the wrapping variable which acts as a group identifier for spatial
 interaction models}
 
-\item{flows}{\code{"full"} (default), \code{"destination"} or \code{"attractiveness"}, see
-details.}
+\item{flows}{\code{"full"} (default), \code{"destination"}, \code{"attractiveness"} or
+\code{"activity"}, see details.}
 
 \item{with_names}{specifies whether the graphical representation includes
 location names (\code{FALSE} by default)}
@@ -37,10 +42,13 @@ location names (\code{FALSE} by default)}
 \item{with_positions}{specifies whether the graphical representation is based
 on location positions (\code{FALSE} by default)}
 
-\item{cut_off}{cut-off limit for inclusion of a graphical primitive when
-\code{with_positions = TRUE}. In the attractiveness or destination
-representation, circles are removed when the corresponding upper quantile
-value is below the cut-off.}
+\item{cut_off}{cut-off limit for inclusion of a graphical primitive, see
+details. In the flow representations, the flows are removed when their
+upper quantile is below the cut-off (after normalisation in the matrix
+representation). In the destination flow or attractiveness maps, the
+disks are removed when the corresponding upper quantile is below the
+cut-off, and in the activity map when the share of the models in which
+the destination is active is below it.}
 
 \item{adjust_limits}{if \code{FALSE} (default value), the limits of the
 position-based graph are not adjusted after removing graphical primitives.
@@ -63,7 +71,28 @@ reported without normalisation (\code{normalisation="none"}).}
 \item{fw_params}{parameters for the \code{\link[ggplot2:facet_wrap]{ggplot2::facet_wrap()}} call (if
 non-\code{NULL})}
 
-\item{...}{additional parameters passed to \code{\link[=autoplot.sim_list]{autoplot.sim_list()}}}
+\item{...}{additional (named) parameters of the layer of the arrows, for
+\code{flows = "full"} with positions, see \code{\link[=autoplot.sim_list]{autoplot.sim_list()}}}
+
+\item{flow_transform}{transformation of the scale of the widths of the
+lines that represent the individual flows (\code{flows = "full"} with
+positions), see \code{\link[=autoplot.sim]{autoplot.sim()}}}
+
+\item{flow_linewidth}{range of the widths of the lines that represent the
+individual flows (\code{flows = "full"} with positions), see \code{\link[=autoplot.sim]{autoplot.sim()}}:
+two non negative values, \code{NULL} (default) for \code{c(0, 1.5)}}
+
+\item{flow_alpha}{transparency of the lines that represent the individual
+flows (\code{flows = "full"} with positions), a value between 0 (transparent)
+and 1 (opaque, the default)}
+
+\item{disk_alpha}{transparency of the disks of the maps (all the values of
+\code{flows} but \code{"full"}, with positions), a value between 0 (transparent)
+and 1 (opaque, the default)}
+
+\item{disk_size}{size of the largest disk of the maps (same cases as
+\code{disk_alpha}), a positive number (6 by default), as with the \code{max_size}
+parameter of \code{\link[ggplot2:scale_size_area]{ggplot2::scale_size_area()}}}
 }
 \value{
 a ggplot object
@@ -92,6 +121,13 @@ SIMs in \code{sim_df} that match the corresponding value of \code{key}.
 
 Parameters of \code{\link[ggplot2:facet_wrap]{ggplot2::facet_wrap()}} can be set using the \code{fw_params}
 parameter (in a list).
+
+The representations and their parameters are those of
+\code{\link[=autoplot.sim_list]{autoplot.sim_list()}}: in particular, \code{flows = "activity"} shows the share
+of the models of each group in which each destination is active, and the
+flows can be drawn as arrows on a map (\code{flows = "full"} with
+\code{with_positions = TRUE}). Unlike \code{\link[=autoplot.sim_list]{autoplot.sim_list()}}, the flows are
+normalised by origin by default (\code{normalisation = "origin"}).
 }
 \examples{
 \dontshow{if (requireNamespace("ggplot2", quietly = TRUE)) withAutoprint(\{ # examplesIf}
@@ -124,9 +160,15 @@ grid_var_autoplot(all_flows_df, converged,
 ## using positions
 grid_var_autoplot(all_flows_df, iterations,
   flows = "destination",
-  with_positions = TRUE
+  with_positions = TRUE, disk_size = 3
 ) +
-  ggplot2::scale_size_continuous(range = c(0, 3)) +
+  ggplot2::coord_sf(crs = "epsg:4326")
+## share of the models in which each destination is active, by value of
+## alpha
+grid_var_autoplot(all_flows_df, alpha,
+  flows = "activity",
+  with_positions = TRUE, disk_size = 3
+) +
   ggplot2::coord_sf(crs = "epsg:4326")
 \dontshow{\}) # examplesIf}
 }

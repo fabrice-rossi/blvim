@@ -24,6 +24,13 @@
 #' Parameters of [ggplot2::facet_wrap()] can be set using the `fw_params`
 #' parameter (in a list).
 #'
+#' The representations and their parameters are those of
+#' [autoplot.sim_list()]: in particular, `flows = "activity"` shows the share
+#' of the models of each group in which each destination is active, and the
+#' flows can be drawn as arrows on a map (`flows = "full"` with
+#' `with_positions = TRUE`). Unlike [autoplot.sim_list()], the flows are
+#' normalised by origin by default (`normalisation = "origin"`).
+#'
 #' @param sim_df a data frame of spatial interaction models, an object of class
 #'   `sim_df`
 #' @param key the wrapping variable which acts as a group identifier for spatial
@@ -35,7 +42,8 @@
 #'   reported without normalisation (`normalisation="none"`).
 #' @param fw_params parameters for the [ggplot2::facet_wrap()] call (if
 #'   non-`NULL`)
-#' @param ... additional parameters passed to [autoplot.sim_list()]
+#' @param ... additional (named) parameters of the layer of the arrows, for
+#'   `flows = "full"` with positions, see [autoplot.sim_list()]
 #'
 #' @returns a ggplot object
 #' @seealso [autoplot.sim_list()], [grid_autoplot()], [autoplot.sim_df()],
@@ -72,15 +80,21 @@
 #' ## using positions
 #' grid_var_autoplot(all_flows_df, iterations,
 #'   flows = "destination",
-#'   with_positions = TRUE
+#'   with_positions = TRUE, disk_size = 3
 #' ) +
-#'   ggplot2::scale_size_continuous(range = c(0, 3)) +
+#'   ggplot2::coord_sf(crs = "epsg:4326")
+#' ## share of the models in which each destination is active, by value of
+#' ## alpha
+#' grid_var_autoplot(all_flows_df, alpha,
+#'   flows = "activity",
+#'   with_positions = TRUE, disk_size = 3
+#' ) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
 grid_var_autoplot <- function(sim_df,
                               key,
                               flows = c(
                                 "full", "destination",
-                                "attractiveness"
+                                "attractiveness", "activity"
                               ),
                               with_names = FALSE,
                               with_positions = FALSE,
@@ -91,7 +105,12 @@ grid_var_autoplot <- function(sim_df,
                               qmax = 0.95,
                               normalisation = c("origin", "full", "none"),
                               fw_params = NULL,
-                              ...) {
+                              ...,
+                              flow_transform = "identity",
+                              flow_linewidth = NULL,
+                              flow_alpha = 1,
+                              disk_alpha = 1,
+                              disk_size = 6) {
   rlang::check_installed("ggplot2", reason = "to use `grid_var_autoplot()`")
   with_cut_off <- !missing(cut_off)
   with_adjust_limits <- !missing(adjust_limits)
@@ -112,69 +131,35 @@ grid_var_autoplot <- function(sim_df,
   flows <- rlang::arg_match(flows)
   normalisation <- rlang::arg_match(normalisation)
   if (with_positions) {
-    if (flows == "destination" || flows == "attractiveness") {
-      if (is.null(destination_positions(sim_column(sim_df)))) {
-        cli::cli_abort("Missing destination location positions")
-      }
-    }
-    if (flows == "full") {
-      cli::cli_warn(c("{.arg flows} = {.str full} cannot be combined with
-{.arg with_positions} = {.val {TRUE}}",
-        "!" = "proceeding with {.arg with_positions} set to {.val {FALSE}}"
-      ))
-      with_positions <- FALSE
-    }
+    check_sim_list_positions(location_positions(sim_column(sim_df)), flows)
   }
+  check_sim_list_flow_params(
+    list(...),
+    flow_transform, !missing(flow_transform),
+    flow_linewidth, !is.null(flow_linewidth),
+    flow_alpha, !missing(flow_alpha),
+    with_positions && flows == "full"
+  )
+  check_disk_params(
+    disk_alpha, !missing(disk_alpha), disk_size, !missing(disk_size),
+    with_positions && flows != "full"
+  )
   sim_list_autoplot_warning(
     flows,
     with_names, with_positions, with_cut_off, cut_off,
     with_adjust_limits, adjust_limits, with_with_labels,
-    with_labels, with_normalisation, normalisation
+    with_labels, with_normalisation, normalisation,
+    with_quantiles = !missing(qmin) || !missing(qmax)
   )
   expr <- rlang::enquo(key)
   val <- rlang::eval_tidy({{ expr }}, sim_df)
   val_name <- rlang::as_label(expr)
-  flow_name <- ifelse(flows == "attractiveness", "attractiveness", "flow")
-  col_names <- c("min", "Q_min", flow_name, "Q_max", "max")
-  probs <- c(0, qmin, 0.5, qmax, 1)
-  if (flows == "full") {
-    the_cols <- 1:2
-  } else {
-    the_cols <- 1
-  }
-  if (flows == "full") {
-    pre_data <- tapply(
-      sim_column(sim_df),
-      val,
-      function(a_sim) {
-        sim_data <- fortify.sim_list(a_sim,
-          data = NULL, flows = flows,
-          with_names = FALSE, normalisation = normalisation
-        )
-        sim_data_stat <- quantile_sim_data(sim_data, flows, probs = probs)
-        names(sim_data_stat) <- c(
-          names(sim_data_stat)[the_cols], col_names
-        )
-        sim_data_stat
-      }
-    )
-  } else {
-    pre_data <- tapply(
-      sim_column(sim_df),
-      val,
-      function(a_sim) {
-        sim_data <- fortify.sim_list(a_sim,
-          data = NULL, flows = flows,
-          with_names = FALSE
-        )
-        sim_data_stat <- quantile_sim_data(sim_data, flows, probs = probs)
-        names(sim_data_stat) <- c(
-          names(sim_data_stat)[the_cols], col_names
-        )
-        sim_data_stat
-      }
-    )
-  }
+  pre_data <- tapply(
+    sim_column(sim_df),
+    val,
+    sim_list_plot_data,
+    flows = flows, normalisation = normalisation, qmin = qmin, qmax = qmax
+  )
   if (is.factor(val)) {
     final_data <- combine_df(
       pre_data, factor(levels(val), levels(val)),
@@ -193,6 +178,14 @@ grid_var_autoplot <- function(sim_df,
     adjust_limits,
     with_labels,
     normalisation,
+    qmin = qmin,
+    qmax = qmax,
+    facet_var = val_name,
+    flow_transform = flow_transform,
+    flow_linewidth = flow_linewidth,
+    flow_alpha = flow_alpha,
+    disk_alpha = disk_alpha,
+    disk_size = disk_size,
     ...
   )
   fw_parameters <- list(facets = ggplot2::vars(.data[[val_name]]))

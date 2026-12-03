@@ -245,9 +245,10 @@ test_that("grid_var_autoplot warnings are triggered", {
   destination_positions(models) <- config$pd
   destination_names(models) <- LETTERS[1:15]
   models_df <- sim_df(models)
-  expect_warning(grid_var_autoplot(models_df, iterations,
-    with_positions = TRUE
-  ))
+  ## flow maps (non bipartite models share the positions of their locations)
+  expect_no_warning(
+    grid_var_autoplot(models_df, iterations, with_positions = TRUE)
+  )
   ## no position
   expect_warning(grid_var_autoplot(models_df, iterations,
     adjust_limits = FALSE
@@ -308,8 +309,60 @@ test_that("grid_var_autoplot normalises the flows by origin by default", {
   by_default <- grid_var_autoplot(models_df, range)
   by_origin <- grid_var_autoplot(models_df, range, normalisation = "origin")
   expect_equal(by_default$data, by_origin$data)
+  ## normalised flows: the largest square almost fills its cell
+  expect_lte(max(by_default$data$side), 0.9)
   unnormalised <- grid_var_autoplot(models_df, range, normalisation = "none")
-  expect_false(identical(by_default$data$flow, unnormalised$data$flow))
+  expect_false(identical(by_default$data$value, unnormalised$data$value))
+})
+
+test_that("grid_var_autoplot shows the activity of the destinations", {
+  withr::local_seed(42)
+  models_df <- grid_var_test_models()
+  bars <- grid_var_autoplot(models_df, range,
+    flows = "activity", with_names = TRUE
+  )
+  short <- models_df$range == "short"
+  expect_equal(
+    bars$data$activity,
+    unname(c(
+      colMeans(grid_sim_active(models_df$sim[short])),
+      colMeans(grid_sim_active(models_df$sim[!short]))
+    ))
+  )
+  vdiffr::expect_doppelganger(
+    "Activity bars by range",
+    \() print(bars)
+  )
+  vdiffr::expect_doppelganger(
+    "Activity map by range",
+    \() print(grid_var_autoplot(models_df, range,
+      flows = "activity", with_positions = TRUE, with_names = TRUE,
+      disk_size = 4
+    ))
+  )
+})
+
+test_that("grid_var_autoplot draws the flows of the groups on maps", {
+  withr::local_seed(42)
+  models_df <- grid_var_test_models()
+  plot <- grid_var_autoplot(models_df, range,
+    with_positions = TRUE, with_names = TRUE, cut_off = 0.02,
+    flow_transform = "sqrt", flow_alpha = 0.8, separation = 1
+  )
+  ## the segments are in the panels of their group
+  expect_setequal(unique(plot$layers[[1]]$data$range), c("short", "long"))
+  expect_true(all(ggplot2::layer_data(plot, 1)$alpha == 0.8))
+  vdiffr::expect_doppelganger(
+    "Flow maps by range",
+    \() print(plot)
+  )
+  vdiffr::expect_doppelganger(
+    "Destination disks by range",
+    \() print(grid_var_autoplot(models_df, range,
+      flows = "destination", with_positions = TRUE, with_names = TRUE,
+      disk_size = 4, disk_alpha = 0.7
+    ))
+  )
 })
 
 test_that("grid_var_autoplot checks its parameters", {
@@ -318,5 +371,21 @@ test_that("grid_var_autoplot checks its parameters", {
   expect_error(
     grid_var_autoplot(models_df, range, with_names = 1),
     "with_names"
+  )
+  expect_warning(
+    grid_var_autoplot(models_df, range, flows = "activity", qmax = 0.9),
+    "not used"
+  )
+  expect_warning(
+    grid_var_autoplot(models_df, range, flow_linewidth = c(0, 2)),
+    "only used"
+  )
+  expect_warning(
+    grid_var_autoplot(models_df, range, flows = "destination", disk_size = 2),
+    "only used"
+  )
+  expect_error(
+    grid_var_autoplot(models_df, range, with_positions = TRUE, alpha = 0.5),
+    "flow_alpha"
   )
 })

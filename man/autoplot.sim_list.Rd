@@ -7,7 +7,7 @@ models}
 \usage{
 \method{autoplot}{sim_list}(
   object,
-  flows = c("full", "destination", "attractiveness"),
+  flows = c("full", "destination", "attractiveness", "activity"),
   with_names = FALSE,
   with_positions = FALSE,
   cut_off = 100 * .Machine$double.eps^0.5,
@@ -16,14 +16,19 @@ models}
   qmin = 0.05,
   qmax = 0.95,
   normalisation = c("none", "origin", "full"),
-  ...
+  ...,
+  flow_transform = "identity",
+  flow_linewidth = NULL,
+  flow_alpha = 1,
+  disk_alpha = 1,
+  disk_size = 6
 )
 }
 \arguments{
 \item{object}{a collection of spatial interaction models, a \code{sim_list}}
 
-\item{flows}{\code{"full"} (default), \code{"destination"} or \code{"attractiveness"}, see
-details.}
+\item{flows}{\code{"full"} (default), \code{"destination"}, \code{"attractiveness"} or
+\code{"activity"}, see details.}
 
 \item{with_names}{specifies whether the graphical representation includes
 location names (\code{FALSE} by default)}
@@ -31,10 +36,13 @@ location names (\code{FALSE} by default)}
 \item{with_positions}{specifies whether the graphical representation is based
 on location positions (\code{FALSE} by default)}
 
-\item{cut_off}{cut-off limit for inclusion of a graphical primitive when
-\code{with_positions = TRUE}. In the attractiveness or destination
-representation, circles are removed when the corresponding upper quantile
-value is below the cut-off.}
+\item{cut_off}{cut-off limit for inclusion of a graphical primitive, see
+details. In the flow representations, the flows are removed when their
+upper quantile is below the cut-off (after normalisation in the matrix
+representation). In the destination flow or attractiveness maps, the
+disks are removed when the corresponding upper quantile is below the
+cut-off, and in the activity map when the share of the models in which
+the destination is active is below it.}
 
 \item{adjust_limits}{if \code{FALSE} (default value), the limits of the
 position-based graph are not adjusted after removing graphical primitives.
@@ -55,7 +63,28 @@ normalised, either to sum to one for each origin location
 (\code{normalisation="origin"}) or to sum to one globally
 (\code{normalisation="full"}).}
 
-\item{...}{additional parameters, not used currently}
+\item{...}{additional (named) parameters of the layer of the arrows, for
+\code{flows = "full"} with positions, see details}
+
+\item{flow_transform}{transformation of the scale of the widths of the
+lines that represent the individual flows (\code{flows = "full"} with
+positions), see \code{\link[=autoplot.sim]{autoplot.sim()}}}
+
+\item{flow_linewidth}{range of the widths of the lines that represent the
+individual flows (\code{flows = "full"} with positions), see \code{\link[=autoplot.sim]{autoplot.sim()}}:
+two non negative values, \code{NULL} (default) for \code{c(0, 1.5)}}
+
+\item{flow_alpha}{transparency of the lines that represent the individual
+flows (\code{flows = "full"} with positions), a value between 0 (transparent)
+and 1 (opaque, the default)}
+
+\item{disk_alpha}{transparency of the disks of the maps (all the values of
+\code{flows} but \code{"full"}, with positions), a value between 0 (transparent)
+and 1 (opaque, the default)}
+
+\item{disk_size}{size of the largest disk of the maps (same cases as
+\code{disk_alpha}), a positive number (6 by default), as with the \code{max_size}
+parameter of \code{\link[ggplot2:scale_size_area]{ggplot2::scale_size_area()}}}
 }
 \value{
 a ggplot object
@@ -67,17 +96,28 @@ object).
 }
 \details{
 The graphical representation depends on the values of \code{flows} and
-\code{with_positions}. It is based on the data frame representation produced by
-\code{\link[=fortify.sim_list]{fortify.sim_list()}}. In all cases, the variations of the flows are
-represented via quantiles of their distribution over the collection of models
-(computed with \code{\link[=quantile.sim_list]{quantile.sim_list()}}). For instance, when \code{flows} is
-\code{"destination"}, the function computes the quantiles of the incoming flows
-observed in the collection at each destination. We consider three quantiles:
+\code{with_positions}. Except for \code{flows = "activity"}, it is based on the data
+frame representation produced by \code{\link[=fortify.sim_list]{fortify.sim_list()}}: the variations of
+the flows are represented via quantiles of their distribution over the
+collection of models (computed with \code{\link[=quantile.sim_list]{quantile.sim_list()}}). For instance,
+when \code{flows} is \code{"destination"}, the function computes the quantiles of the
+incoming flows observed in the collection at each destination. We consider
+three quantiles:
 \itemize{
 \item a lower quantile \code{qmin} defaulting to 0.05;
 \item the median;
 \item an upper quantile \code{qmax} defaulting to 0.95.
 }
+
+The nested squares and disks described below use the same encoding of the
+three quantiles: a light blue square or disk for the upper quantile, a dark
+blue one for the lower quantile, and the black outline of a square or disk
+for the median. Their areas are proportional to the represented values,
+and a zero quantile gives no square or disk: a destination with no dark
+disk receives no flow in some of the models, and a destination with only a
+light disk in most of them. A legend explains the encoding, whose colours
+are given by manual fill and colour scales (adding another fill or colour
+scale replaces them, ggplot2 reports it).
 
 If \code{with_positions} is \code{FALSE} (default value), the graphical representations
 are "abstract". Depending on \code{flows} we have the following representations:
@@ -88,9 +128,9 @@ as a matrix with origin locations on rows and destination locations on columns.
 At each row and column intersection, three nested squares represent
 respectively the lower quantile, the median and the upper quantile of the
 distribution of the flows between the corresponding origin and destination
-locations over the collection of models. The median square borders are
-thicker than the other two squares. The area of each square is proportional
-to the represented value.
+locations over the collection of models, as described above. The quantiles
+are divided by their maximal value (unless \code{normalisation = "origin"}), so
+that the largest square almost fills its cell.
 \item \code{"destination"}: the function displays the quantiles over the collection
 of models of the incoming flows for each destination location (using
 \code{\link[=destination_flow]{destination_flow()}}). Quantiles are represented using
@@ -104,37 +144,72 @@ given by \code{\link[=attractiveness]{attractiveness()}}). The graphical represe
 are updated during the iterations (see \code{\link[=blvim]{blvim()}} for details). When the
 calculation has converged (see \code{\link[=sim_converged]{sim_converged()}}), both \code{"destination"} and
 \code{"attractiveness"} graphics should be almost identical.
+\item \code{"activity"}: the function displays with a bar plot the share of the
+models of the collection in which each destination is active (see
+\code{\link[=sim_active]{sim_active()}}, the share is computed with \code{\link[=grid_sim_active]{grid_sim_active()}}), from 0 to
+}
+\enumerate{
+\item The activity of the destinations is only defined for models computed
+by \code{\link[=blvim]{blvim()}}. In the collections of models of the
+Boltzmann-Lotka-Volterra model, the main variation of the destinations is
+often whether they are active: this representation shows it directly.
 }
 
 When the \code{with_names} parameter is \code{TRUE}, the location names
 (\code{\link[=location_names]{location_names()}}) are used to label the axes of the graphical
 representation. If names are not specified, they are replaced by indexes.
-In the matrix representations of the flows and with the crossbars, the
-destinations are shown from left to right in their order, and their names
-are displayed vertically when they would overlap otherwise (adding a
-complete theme such as \code{\link[ggplot2:theme_light]{ggplot2::theme_light()}} cancels this setting).
+In the matrix representations of the flows, with the crossbars and in the
+bar plots, the destinations are shown from left to right in their order,
+and their names are displayed vertically when they would overlap otherwise
+(adding a complete theme such as \code{\link[ggplot2:theme_light]{ggplot2::theme_light()}} cancels this
+setting).
 
 When the \code{with_positions} parameter is \code{TRUE}, the location positions
 (\code{\link[=location_positions]{location_positions()}}) are used to produce more "geographically informed"
 representations. Note that if no positions are known for the locations,
-using \code{with_positions = TRUE} is an error. Moreover, \code{flows = "full"} is not
-supported: the function will issue a warning and revert to the position-free
-representation if this value is used.
+using \code{with_positions = TRUE} is an error. Depending on \code{flows} we have the
+following representations:
+\itemize{
+\item \code{"full"}: the individual flows are drawn as arrows from the origin
+locations to the destination locations, as in \code{\link[=autoplot.sim]{autoplot.sim()}}. The width
+of each arrow is proportional to the median of the flow (from 0 to 1.5 by
+default, see \code{flow_linewidth}), and the arrow is drawn over a light blue
+line whose width is proportional to the upper quantile of the flow: this
+line shows how large the flow can be in the collection. Only the flows
+whose upper quantile is above \code{cut_off} are drawn (without their arrow when
+their median is below \code{cut_off}). The arrows are drawn by the layer used by
+\code{\link[=autoplot.sim]{autoplot.sim()}}, with the same parameters: \code{flow_transform},
+\code{flow_linewidth} and \code{flow_alpha}, and the parameters in \code{...} (they must
+be named), such as \code{arrow}, \code{separation}, \code{gap} or \code{exclusion_radius}, and
+\code{colour}, the colour of the medians (black by default). The flows can be
+normalised as in the matrix representation (\code{normalisation}).
+\item \code{"destination"} and \code{"attractiveness"}: each destination location is
+represented by three nested disks centred on its position, representing
+respectively the lower quantile, the median and the upper quantile of the
+incoming flows or of the attractivenesses, as described above. Only the
+destinations whose upper quantile is above \code{cut_off} are drawn, and the
+quantiles below \code{cut_off} give no disk.
+\item \code{"activity"}: the function draws at each destination location a black
+disk whose area is proportional to the share of the models in which the
+destination is active. The scale goes from 0 to 1, so that a destination
+active in all the models has the largest disk, and the maps of different
+collections can be compared. Only the destinations whose share is above
+\code{cut_off} are drawn.
+}
 
-The representations for \code{flows="destination"} and \code{flows="attractiveness"}
-are based on the same principle. Each destination location is represented by
-a collection of three nested circles centred on the corresponding location
-position, representing respectively the lower quantile, the median and the
-upper quantile of the incoming flows or of the attractivenesses. The
-diameters of the circles are proportional to the quantities they represent.
-The border of the median circle is thicker than those of the other
-circles.
+The size of the largest disk is given by \code{disk_size} (6 by default), and
+their transparency by \code{disk_alpha} (1, opaque disks, by default): use these
+parameters rather than adding a size scale, which would replace the area
+scale built by the function (\code{\link[ggplot2:scale_size_area]{ggplot2::scale_size_area()}}, ggplot2 reports
+it).
 
 When both \code{with_positions} and \code{with_names} are \code{TRUE}, the names of the
-destinations are added to the graphical representation. If \code{with_labels} is
-\code{TRUE} the names are represented as labels instead of plain text (see
+destinations are added to the graphical representation (the destinations
+of the drawn flows for \code{flows = "full"}). If \code{with_labels} is \code{TRUE} the
+names are represented as labels instead of plain text (see
 \code{\link[ggplot2:geom_label]{ggplot2::geom_label()}}). If the \code{ggrepel} package is installed, its
-functions are used instead of \code{ggplot2} native functions.
+functions are used instead of \code{ggplot2} native functions, and the names are
+kept away from the disks, whatever their size.
 }
 \examples{
 \dontshow{if (requireNamespace("ggplot2", quietly = TRUE)) withAutoprint(\{ # examplesIf}
@@ -157,15 +232,17 @@ all_flows <- grid_blvim(distances, production, seq(1.05, 1.45, by = 0.1),
   )
 )
 ggplot2::autoplot(all_flows, with_names = TRUE)
-ggplot2::autoplot(all_flows, with_names = TRUE, normalisation = "none")
+ggplot2::autoplot(all_flows, with_names = TRUE, normalisation = "origin")
 ggplot2::autoplot(all_flows,
   flows = "destination", with_names = TRUE,
   qmin = 0, qmax = 1
 )
+## share of the models in which each destination is active
+ggplot2::autoplot(all_flows, flows = "activity", with_names = TRUE)
 ggplot2::autoplot(all_flows,
   flows = "destination", with_positions = TRUE,
   qmin = 0, qmax = 1
-) + ggplot2::scale_size_continuous(range = c(0, 6)) +
+) +
   ggplot2::coord_sf(crs = "epsg:4326")
 ggplot2::autoplot(all_flows,
   flows = "destination", with_positions = TRUE,
@@ -181,9 +258,21 @@ ggplot2::autoplot(all_flows,
   cut_off = 1.1
 ) +
   ggplot2::coord_sf(crs = "epsg:4326")
+## median flows over their 95\% quantile
+ggplot2::autoplot(all_flows,
+  with_positions = TRUE, with_names = TRUE,
+  cut_off = 0.05
+) +
+  ggplot2::coord_sf(crs = "epsg:4326")
+## activity map, with smaller disks
+ggplot2::autoplot(all_flows,
+  flows = "activity", with_positions = TRUE,
+  with_names = TRUE, disk_size = 4
+) +
+  ggplot2::coord_sf(crs = "epsg:4326")
 \dontshow{\}) # examplesIf}
 }
 \seealso{
-\code{\link[=fortify.sim_list]{fortify.sim_list()}}, \code{\link[=quantile.sim_list]{quantile.sim_list()}}, \code{\link[=autoplot.sim]{autoplot.sim()}},
-\code{\link[=grid_var_autoplot]{grid_var_autoplot()}}
+\code{\link[=fortify.sim_list]{fortify.sim_list()}}, \code{\link[=quantile.sim_list]{quantile.sim_list()}}, \code{\link[=grid_sim_active]{grid_sim_active()}},
+\code{\link[=autoplot.sim]{autoplot.sim()}}, \code{\link[=grid_var_autoplot]{grid_var_autoplot()}}
 }
