@@ -485,18 +485,30 @@ than origins), and it can lie on a face of the simplex. The `"automatic"`
 algorithm therefore uses the projected gradient ascent for $\alpha=1$.
 
 The Boltzmann–Lotka–Volterra updates can be used for $\alpha<1$, unless
-$\alpha$ is close to one. Near the maximum, the linear update converges at
-best at the rate $1-\epsilon(1-\alpha)$, as the stability margin is at most
-$\alpha-1$ (see `vignette("stability")`); the quadratic update is in general
-even slower. They are as fast as for $\alpha>1$ when $\alpha$ is not close to
-one, but they need about $\log\delta/\log(1-\epsilon(1-\alpha))$
+$\alpha$ is close to one. Near the maximum, the linear update multiplies the
+error at each iteration by about $1+\epsilon m$, where $m$ is the stability
+margin of the maximum. At the maximum, the
+linearised dynamics is similar to $-J$, so that, when all the destinations
+are active, $m=\alpha-1-\alpha s$, where $s\geq0$ is the smallest eigenvalue
+of $M$. The factor is therefore at most $1-\epsilon(1-\alpha)$, and the
+linear update needs up to about $\log\delta/\log(1-\epsilon(1-\alpha))$
 iterations, more than 100,000 for $\alpha=0.99$ with the default values of
-$\epsilon$ and $\delta$, and their convergence can be arbitrarily slow for
-$\alpha=1$. The linear update is also slow for $\alpha$ slightly above one,
-where the destinations that vanish at the equilibrium first decay very
-slowly. For $|1-\alpha|<0.1$, `blvim()` warns when this number of
-iterations is larger than `iter_max` (with $|1-\alpha|$ instead of
-$1-\alpha$ for the linear update above one, and always for $\alpha=1$). Moreover, a destination
+$\epsilon$ and $\delta$. This upper estimate is close to the actual number
+of iterations when $M$ is close to singular: when the rows of $P$ are
+similar, i.e. for a long range of interaction compared to the distances
+between the destinations, or when two of its columns are almost
+proportional, i.e. for two destinations close to each other. With a short
+range of interaction, $s$ can be close to one and the convergence much
+faster. The quadratic update multiplies the corrections by the
+attractivenesses: its speed depends on their scale, and it is much slower
+when some of them are small, as is common for $\alpha$ close to one. The
+convergence of both updates can be arbitrarily slow for $\alpha=1$. The
+linear update is also slow for $\alpha$ slightly above one, where the
+destinations that vanish at the equilibrium first decay very slowly. For
+$|1-\alpha|<0.1$, `blvim()` warns when the estimated number of iterations
+is larger than `iter_max` (with $|1-\alpha|$ instead of $1-\alpha$ for the
+linear update above one, a rough heuristic rather than a bound, and always
+for $\alpha=1$). Moreover, a destination
 with a zero attractiveness keeps it: started on a face of the simplex, they
 cannot reach the maximum, and they stop with the status `"stuck on a face"`.
 

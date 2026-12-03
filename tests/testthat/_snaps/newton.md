@@ -23,7 +23,7 @@
     Condition
       Warning in `blvim()`:
       The "linear" algorithm converges very slowly for `alpha` close to 1.
-      i For `alpha = 0.99`, it needs about 140,000 iterations to reach `precision`, more than `iter_max` (10).
+      i For `alpha = 0.99`, it can need about 140,000 iterations to reach `precision`, more than `iter_max` (10).
       i The default "automatic" algorithm is much faster.
     Code
       models <- grid_blvim(config$costs, config$X, c(0.5, 1, 1.5), 5, config$Z,

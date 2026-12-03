@@ -10,7 +10,7 @@
   faster than the historical Boltzmann–Lotka–Volterra updates, which remain
   available with `algorithm = "linear"` (the previous default) and
   `algorithm = "quadratic"`. These now warn when `alpha` is so close to 1
-  (from below, or from both sides for `"linear"`) that they cannot converge
+  (from below, or from both sides for `"linear"`) that they may not converge
   within `iter_max` iterations. As the
   potential has in general several local maxima for `alpha > 1`, the new
   default can reach a different equilibrium from the same starting point.
