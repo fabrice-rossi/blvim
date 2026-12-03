@@ -101,6 +101,14 @@ grid_var_autoplot <- function(sim_df,
     cli::cli_abort("{.arg sim_df} must be a {.cls sim_df} object")
   }
   rlang::check_required(key)
+  check_autoplot_params(
+    sim_column(sim_df),
+    with_names, with_positions,
+    FALSE, FALSE, FALSE,
+    cut_off, adjust_limits,
+    with_labels
+  )
+  check_quantiles(qmin, qmax)
   flows <- rlang::arg_match(flows)
   normalisation <- rlang::arg_match(normalisation)
   if (with_positions) {
@@ -134,7 +142,7 @@ grid_var_autoplot <- function(sim_df,
   } else {
     the_cols <- 1
   }
-  if (with_normalisation && flows == "full") {
+  if (flows == "full") {
     pre_data <- tapply(
       sim_column(sim_df),
       val,

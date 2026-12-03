@@ -278,3 +278,40 @@ test_that("grid_var_autoplot warnings are triggered", {
     normalisation = "full"
   ))
 })
+
+## a small non bipartite collection with positions and names, in groups
+grid_var_test_models <- function() {
+  config <- create_locations(12, 12, seed = 1203, symmetric = TRUE)
+  config$X <- config$X * 5
+  locations <- list(names = LETTERS[1:12], positions = config$pp)
+  models <- grid_blvim(config$costs, config$X,
+    alphas = c(1.1, 1.3, 1.5),
+    betas = 1 / c(0.25, 0.5, 1),
+    config$Z * 5,
+    bipartite = FALSE,
+    origin_data = locations, destination_data = locations
+  )
+  models_df <- sim_df(models)
+  models_df$range <- factor(ifelse(models_df$beta > 2, "short", "long"),
+    levels = c("short", "long")
+  )
+  models_df
+}
+
+test_that("grid_var_autoplot normalises the flows by origin by default", {
+  models_df <- grid_var_test_models()
+  by_default <- grid_var_autoplot(models_df, range)
+  by_origin <- grid_var_autoplot(models_df, range, normalisation = "origin")
+  expect_equal(by_default$data, by_origin$data)
+  unnormalised <- grid_var_autoplot(models_df, range, normalisation = "none")
+  expect_false(identical(by_default$data$flow, unnormalised$data$flow))
+})
+
+test_that("grid_var_autoplot checks its parameters", {
+  models_df <- grid_var_test_models()
+  expect_error(grid_var_autoplot(models_df, range, qmin = 2), "qmin")
+  expect_error(
+    grid_var_autoplot(models_df, range, with_names = 1),
+    "with_names"
+  )
+})

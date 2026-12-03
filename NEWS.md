@@ -137,6 +137,11 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   the Rényi diversity when the order tends to 0.
 * `grid_diversity()` ignored its `activity` argument and always used the
   destination flows.
+* `grid_var_autoplot()` did not normalise the flows by origin by default, as
+  documented (`normalisation = "origin"`), but only when `normalisation` was
+  given: with unequal productions, the squares of its flow matrices could
+  exceed their cells. It now checks `qmin`, `qmax` and the common parameters
+  of the plots as `autoplot()` does for a `sim_list`.
 
 # blvim 0.1.1
 * Simplify examples in `grid_autoplot()` to have them run in less than 5 
