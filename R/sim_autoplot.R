@@ -173,7 +173,8 @@ sim_autoplot_flow_pos <- function(sim, sim_data, flows,
   if (with_names) {
     plot_with_names <- sim_autoplot_add_names(
       sim_data_point$data, with_labels,
-      pre, ranges
+      pre, ranges,
+      size_var = if (show_points) sim_data_point$flows
     )
     pre <- plot_with_names$plot
     ranges <- plot_with_names$ranges
@@ -188,65 +189,48 @@ sim_autoplot_flow_pos <- function(sim, sim_data, flows,
   pre
 }
 
+## names of the locations: with ggrepel, the names are repelled from each
+## other and, when size_var is not NULL, from the disks whose values are in
+## the size_var column. The values go through the size scale of the plot, as
+## for the disks, and the scaled size gives the size of the points avoided by
+## ggrepel (point.size), the names keeping the default font size. Without
+## ggrepel, the names are nudged to the top right of the locations
 sim_autoplot_add_names <- function(sim_data, with_labels, current_plot,
-                                   ranges) {
+                                   ranges, size_var = NULL) {
   sim_data_pos_names <- names(sim_data)
+  mapping <- ggplot2::aes(
+    x = .data[[sim_data_pos_names[1]]],
+    y = .data[[sim_data_pos_names[2]]],
+    label = .data[["name"]]
+  )
   if (has_ggrepel()) {
-    if (with_labels) {
-      current_plot <- current_plot +
-        ggrepel::geom_label_repel(
-          data = sim_data,
-          mapping = ggplot2::aes(
-            x = .data[[sim_data_pos_names[1]]],
-            y = .data[[sim_data_pos_names[2]]],
-            label = .data[["name"]]
-          ),
-          inherit.aes = FALSE,
-          show.legend = FALSE
-        )
-    } else {
-      current_plot <- current_plot +
-        ggrepel::geom_text_repel(
-          data = sim_data,
-          mapping = ggplot2::aes(
-            x = .data[[sim_data_pos_names[1]]],
-            y = .data[[sim_data_pos_names[2]]],
-            label = .data[["name"]]
-          ),
-          inherit.aes = FALSE,
-          show.legend = FALSE
-        )
+    if (!is.null(size_var)) {
+      mapping$size <- rlang::quo(ggplot2::stage(
+        .data[[!!size_var]],
+        after_scale = 3.88
+      ))
+      mapping$point.size <- rlang::quo(ggplot2::after_scale(.data[["size"]]))
     }
+    geom <- if (with_labels) {
+      ggrepel::geom_label_repel
+    } else {
+      ggrepel::geom_text_repel
+    }
+    current_plot <- current_plot +
+      geom(
+        data = sim_data, mapping = mapping,
+        inherit.aes = FALSE, show.legend = FALSE
+      )
   } else {
     xnudge <- diff(ranges$x) / 25
     ynudge <- diff(ranges$y) / 25
-    if (with_labels) {
-      current_plot <- current_plot +
-        ggplot2::geom_label(
-          data = sim_data,
-          mapping = ggplot2::aes(
-            x = .data[[sim_data_pos_names[1]]],
-            y = .data[[sim_data_pos_names[2]]],
-            label = .data[["name"]]
-          ),
-          inherit.aes = FALSE,
-          show.legend = FALSE,
-          position = ggplot2::position_nudge(x = xnudge, y = ynudge)
-        )
-    } else {
-      current_plot <- current_plot +
-        ggplot2::geom_text(
-          data = sim_data,
-          mapping = ggplot2::aes(
-            x = .data[[sim_data_pos_names[1]]],
-            y = .data[[sim_data_pos_names[2]]],
-            label = .data[["name"]]
-          ),
-          inherit.aes = FALSE,
-          show.legend = FALSE,
-          position = ggplot2::position_nudge(x = xnudge, y = ynudge)
-        )
-    }
+    geom <- if (with_labels) ggplot2::geom_label else ggplot2::geom_text
+    current_plot <- current_plot +
+      geom(
+        data = sim_data, mapping = mapping,
+        inherit.aes = FALSE, show.legend = FALSE,
+        position = ggplot2::position_nudge(x = xnudge, y = ynudge)
+      )
     ranges$x[2] <- ranges$x[2] + xnudge
     ranges$y[2] <- ranges$y[2] + ynudge
   }
@@ -282,7 +266,10 @@ sim_autoplot_destination_pos <- function(positions, sim_data, size_var,
     y = range(positions[, 2])
   )
   if (with_names) {
-    plot_with_names <- sim_autoplot_add_names(sim_data, with_labels, pre, ranges)
+    plot_with_names <- sim_autoplot_add_names(
+      sim_data, with_labels, pre, ranges,
+      size_var = size_var
+    )
     pre <- plot_with_names$plot
     ranges <- plot_with_names$ranges
   }
@@ -504,8 +491,7 @@ sim_autoplot <- function(sim, sim_data,
 #' their border, so that the arrowheads remain visible. The radii of the disks
 #' are given by the size scale, which can be replaced (e.g. with
 #' [ggplot2::scale_size_continuous()]), assuming the default shape and stroke of
-#' [ggplot2::geom_point()]. The names of the locations (`with_names = TRUE`) can
-#' overlap the disks. With or without disks, the segments are kept at
+#' [ggplot2::geom_point()]. With or without disks, the segments are kept at
 #' `exclusion_radius` mm (another parameter in `...`, 1.5 by default, 0 to
 #' draw the segments up to the locations) from the locations, so that the
 #' arrowheads that converge on a location without disk do not overlap: the
@@ -532,7 +518,8 @@ sim_autoplot <- function(sim, sim_data,
 #' names of the destinations are added to the graphical representation. If
 #' `with_labels` is `TRUE` the names are represented as labels instead of plain
 #' text (see [ggplot2::geom_label()]). If the `ggrepel` package is installed,
-#' its functions are used instead of `ggplot2` native functions. When disks are
+#' its functions are used instead of `ggplot2` native functions, and the names
+#' are kept away from the disks, whatever the size scale. When disks are
 #' used to show aggregated flows, the names match the chosen locations: for
 #' destination flow and attractiveness, destination locations are named, while
 #' for production, origin locations are named (they can be both named when the

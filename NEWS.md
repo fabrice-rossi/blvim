@@ -146,6 +146,9 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   and `exclusion_radius` (1.5 mm by default) keeps the segments away from the
   locations, with or without disks, so that the arrowheads that converge on a
   location do not overlap.
+* with ggrepel, the names of the locations on the maps of `autoplot()`,
+  `grid_autoplot()`, `destination_autoplot()` and of the stability analysis
+  are kept away from the disks, whatever the size scale.
 * `destination_autoplot()` represents any value attached to the destinations
   of a model with a bar plot or a map, for instance the difference between
   the incoming flows of two models: on the map, the area of the disks is

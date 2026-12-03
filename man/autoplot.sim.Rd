@@ -166,8 +166,7 @@ When disks are used, the segments stop at \code{gap} mm (0.75 by default) from
 their border, so that the arrowheads remain visible. The radii of the disks
 are given by the size scale, which can be replaced (e.g. with
 \code{\link[ggplot2:scale_size_continuous]{ggplot2::scale_size_continuous()}}), assuming the default shape and stroke of
-\code{\link[ggplot2:geom_point]{ggplot2::geom_point()}}. The names of the locations (\code{with_names = TRUE}) can
-overlap the disks. With or without disks, the segments are kept at
+\code{\link[ggplot2:geom_point]{ggplot2::geom_point()}}. With or without disks, the segments are kept at
 \code{exclusion_radius} mm (another parameter in \code{...}, 1.5 by default, 0 to
 draw the segments up to the locations) from the locations, so that the
 arrowheads that converge on a location without disk do not overlap: the
@@ -195,7 +194,8 @@ For the position-based representations and when \code{with_names} is \code{TRUE}
 names of the destinations are added to the graphical representation. If
 \code{with_labels} is \code{TRUE} the names are represented as labels instead of plain
 text (see \code{\link[ggplot2:geom_label]{ggplot2::geom_label()}}). If the \code{ggrepel} package is installed,
-its functions are used instead of \code{ggplot2} native functions. When disks are
+its functions are used instead of \code{ggplot2} native functions, and the names
+are kept away from the disks, whatever the size scale. When disks are
 used to show aggregated flows, the names match the chosen locations: for
 destination flow and attractiveness, destination locations are named, while
 for production, origin locations are named (they can be both named when the
