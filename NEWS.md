@@ -152,6 +152,11 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   lines on the maps, colour of the cells of the matrices), e.g.
   `flow_transform = "sqrt"` to reveal the smaller flows when the flows are
   concentrated on a few destinations.
+* the new `flow_linewidth` parameter of `autoplot()` and `grid_autoplot()`
+  sets the range of the widths of the lines that represent the individual
+  flows on the maps (`c(0, 1.5)` by default, `c(0.25, 1.5)` for the nodal
+  flows). It replaces the addition of a linewidth scale to the plot, which
+  now replaces the default scale of the flows with a message.
 * `autoplot()` and `fortify()` methods for the results of `sim_stability()`
   show the spectrum of the linear dynamics around an equilibrium (eigenvalues
   and transverse rates) or one of its eigenvectors (the slowest direction by

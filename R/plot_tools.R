@@ -80,10 +80,13 @@ is_identity_transform <- function(transform) {
 }
 
 ## linewidth scale for flows represented by segments, with the transformation
-## flow_transform: by default, the smallest flows vanish, except for nodal
-## flows which are all significant
-flow_linewidth_scale <- function(flows, flow_transform = "identity") {
-  if (flows == "nodal") {
+## flow_transform and the range of widths flow_linewidth: by default, the
+## smallest flows vanish, except for nodal flows which are all significant
+flow_linewidth_scale <- function(flows, flow_transform = "identity",
+                                 flow_linewidth = NULL) {
+  if (!is.null(flow_linewidth)) {
+    linewidth_range <- flow_linewidth
+  } else if (flows == "nodal") {
     linewidth_range <- c(0.25, 1.5)
   } else {
     linewidth_range <- c(0, 1.5)

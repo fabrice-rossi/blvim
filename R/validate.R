@@ -220,6 +220,35 @@ transformation object",
   }
 }
 
+## flow_linewidth must be NULL or the range of the widths of the lines that
+## represent the individual flows (two finite non negative values in
+## increasing order). It is only used by the position-based representations of
+## the individual flows: a warning is issued when it is given
+## (with_flow_linewidth, a non NULL value) for another representation
+check_flow_linewidth <- function(flow_linewidth, with_flow_linewidth, flows,
+                                 with_positions, call = rlang::caller_env()) {
+  if (!is.null(flow_linewidth) &&
+    (!is.numeric(flow_linewidth) || length(flow_linewidth) != 2 ||
+      !all(is.finite(flow_linewidth)) || any(flow_linewidth < 0) ||
+      flow_linewidth[1] > flow_linewidth[2])) {
+    cli::cli_abort(
+      c("{.arg flow_linewidth} must be {.code NULL} or two non negative values
+in increasing order",
+        "x" = "{.arg flow_linewidth} is {.obj_type_friendly {flow_linewidth}}"
+      ),
+      call = call
+    )
+  }
+  if (with_flow_linewidth &&
+    (!with_positions || !flows %in% c("full", "nodal"))) {
+    cli::cli_warn(
+      "{.arg flow_linewidth} is only used for the {.val full} and {.val nodal}
+flows with {.code with_positions = TRUE}",
+      call = call
+    )
+  }
+}
+
 check_autoplot_params <- function(sim,
                                   with_names, with_positions,
                                   show_destination,

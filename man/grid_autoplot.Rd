@@ -19,7 +19,8 @@ grid_autoplot(
   max_sims = 25,
   fw_params = NULL,
   ...,
-  flow_transform = "identity"
+  flow_transform = "identity",
+  flow_linewidth = NULL
 )
 }
 \arguments{
@@ -83,6 +84,15 @@ flows are missing values) or a transformation object, as for the
 representation proportional to the flows. As the flows of the BLV models
 are often concentrated on a few destinations, \code{"sqrt"} can reveal the
 smaller flows, which are hardly visible otherwise.}
+
+\item{flow_linewidth}{range of the widths of the lines that represent the
+individual flows when \code{with_positions} is \code{TRUE} (\code{flows = "full"} or
+\code{"nodal"}): two non negative values, the widths of the smallest and of the
+largest flows, as for the \code{range} parameter of
+\code{\link[ggplot2:scale_linewidth_continuous]{ggplot2::scale_linewidth_continuous()}}. The default \code{NULL} uses
+\code{c(0, 1.5)} for \code{"full"} and \code{c(0.25, 1.5)} for \code{"nodal"}. Use this
+parameter rather than adding a linewidth scale to the plot, which would
+replace the scale built from \code{flow_transform} and \code{flow_linewidth}.}
 }
 \value{
 a ggplot object
@@ -141,8 +151,10 @@ grid_autoplot(all_flows_df, paste(alpha, "~", beta))
 ## bar plots
 grid_autoplot(all_flows_df, flows = "attractiveness")
 ## with positions
-grid_autoplot(all_flows_df, with_positions = TRUE, show_destination = TRUE) +
-  ggplot2::scale_linewidth_continuous(range = c(0, 1)) +
+grid_autoplot(all_flows_df,
+  with_positions = TRUE, show_destination = TRUE,
+  flow_linewidth = c(0, 1)
+) +
   ggplot2::scale_size_continuous(range = c(0, 2)) +
   ggplot2::coord_sf(crs = "epsg:4326")
 \dontshow{\}) # examplesIf}

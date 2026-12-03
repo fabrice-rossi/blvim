@@ -186,8 +186,10 @@ test_that("autoplot.sim works as expected (with positions)", {
   )
   vdiffr::expect_doppelganger(
     "Full flow graph no arrow",
-    \() print(ggplot2::autoplot(model, with_positions = TRUE, cut_off = 0.01, arrow = NULL) +
-      ggplot2::scale_linewidth_continuous(range = c(0, 2)))
+    \() print(ggplot2::autoplot(model,
+      with_positions = TRUE, cut_off = 0.01, arrow = NULL,
+      flow_linewidth = c(0, 2)
+    ))
   )
   ## error cases
   origin_positions(model) <- NULL
@@ -204,8 +206,10 @@ test_that("autoplot.sim works as expected (with positions, non bipartite)", {
   origin_positions(model) <- config$pp
   vdiffr::expect_doppelganger(
     "Full flow graph non bipartite",
-    \() print(ggplot2::autoplot(model, with_positions = TRUE, cut_off = 0.05) +
-      ggplot2::scale_linewidth(range = c(0, 2)))
+    \() print(ggplot2::autoplot(model,
+      with_positions = TRUE, cut_off = 0.05,
+      flow_linewidth = c(0, 2)
+    ))
   )
 })
 
@@ -219,16 +223,18 @@ test_that("autoplot.sim represents nodal flows", {
   )
   vdiffr::expect_doppelganger(
     "Nodal flow graph",
-    \() print(ggplot2::autoplot(model, "nodal", with_positions = TRUE) +
-      ggplot2::scale_linewidth(range = c(0.5, 2)))
+    \() print(ggplot2::autoplot(model, "nodal",
+      with_positions = TRUE,
+      flow_linewidth = c(0.5, 2)
+    ))
   )
   vdiffr::expect_doppelganger(
     "NL Nodal flow graph with attractivenesses",
     \() print(ggplot2::autoplot(model, "nodal",
       with_positions = TRUE,
-      show_attractiveness = TRUE
+      show_attractiveness = TRUE,
+      flow_linewidth = c(0.5, 2)
     ) +
-      ggplot2::scale_linewidth(range = c(0.5, 2)) +
       ggplot2::theme(legend.position = "none"))
   )
   withr::local_seed(12)
@@ -241,9 +247,9 @@ test_that("autoplot.sim represents nodal flows", {
     "Nodal flow graph with attractivenesses and names",
     \() print(ggplot2::autoplot(model, "nodal",
       with_positions = TRUE,
-      show_attractiveness = TRUE, with_names = TRUE
+      show_attractiveness = TRUE, with_names = TRUE,
+      flow_linewidth = c(0.5, 2)
     ) +
-      ggplot2::scale_linewidth(range = c(0.5, 2)) +
       ggplot2::theme(legend.position = "none"))
   )
 })
@@ -272,9 +278,9 @@ test_that("autoplot.sim works pass parameters to geom_segment as expected", {
     "Full flow graph non bipartite arrow",
     \() print(ggplot2::autoplot(model,
       with_positions = TRUE, cut_off = 0.05,
-      arrow = ggplot2::arrow(length = ggplot2::unit(0.01, "npc"))
-    ) +
-      ggplot2::scale_linewidth(range = c(0, 2)))
+      arrow = ggplot2::arrow(length = ggplot2::unit(0.01, "npc")),
+      flow_linewidth = c(0, 2)
+    ))
   )
   vdiffr::expect_doppelganger(
     "NL Flows and attractivenesses closed arrows",
@@ -325,15 +331,17 @@ test_that("autoplot.sim works as expected (with positions and names) ggrepel", {
     \() print(ggplot2::autoplot(model, "full",
       with_positions = TRUE,
       with_names = TRUE, cut_off = 0,
-      with_labels = TRUE
-    ) + ggplot2::scale_linewidth(range = c(0, 2)))
+      with_labels = TRUE,
+      flow_linewidth = c(0, 2)
+    ))
   )
   vdiffr::expect_doppelganger(
     "Full flow no label",
     \() print(ggplot2::autoplot(model, "full",
       with_positions = TRUE,
       with_names = TRUE, cut_off = 0,
-    ) + ggplot2::scale_linewidth(range = c(0, 2)))
+      flow_linewidth = c(0, 2)
+    ))
   )
   vdiffr::expect_doppelganger(
     "Destination dotplot text",
@@ -381,15 +389,17 @@ test_that("autoplot.sim works as expected (with positions and names) base ggplot
     \() print(ggplot2::autoplot(model, "full",
       with_positions = TRUE,
       with_names = TRUE, cut_off = 0,
-      with_labels = TRUE
-    ) + ggplot2::scale_linewidth(range = c(0, 2)))
+      with_labels = TRUE,
+      flow_linewidth = c(0, 2)
+    ))
   )
   vdiffr::expect_doppelganger(
     "Full flow no label base",
     \() print(ggplot2::autoplot(model, "full",
       with_positions = TRUE,
       with_names = TRUE, cut_off = 0,
-    ) + ggplot2::scale_linewidth(range = c(0, 2)))
+      flow_linewidth = c(0, 2)
+    ))
   )
   vdiffr::expect_doppelganger(
     "Destination dotplot text base",
@@ -633,4 +643,64 @@ test_that("autoplot.sim transforms the scale of the flows", {
     "Flow matrix sqrt",
     \() print(ggplot2::autoplot(model, flow_transform = "sqrt"))
   )
+})
+
+test_that("autoplot.sim sets the range of the widths of the flows", {
+  skip_if_not_installed("ggplot2")
+  config <- create_locations(20, 15, seed = 124)
+  model <- blvim(config$costs, config$X, 1.2, 5, config$Z)
+  origin_positions(model) <- config$pp
+  destination_positions(model) <- config$pd
+  ## default ranges, then a custom range, with or without transformation
+  default_widths <- ggplot2::layer_data(
+    ggplot2::autoplot(model, with_positions = TRUE), 1
+  )$linewidth
+  expect_equal(range(default_widths), c(0, 1.5))
+  expect_no_message(
+    plot <- ggplot2::autoplot(model,
+      with_positions = TRUE,
+      flow_linewidth = c(0.5, 3)
+    )
+  )
+  widths <- ggplot2::layer_data(plot, 1)$linewidth
+  expect_equal(widths, 0.5 + 2.5 * default_widths / 1.5)
+  plot <- ggplot2::autoplot(model,
+    with_positions = TRUE,
+    flow_transform = "sqrt", flow_linewidth = c(0, 3)
+  )
+  root <- sqrt(plot$data$flow)
+  expect_equal(
+    sort(ggplot2::layer_data(plot, 1)$linewidth),
+    sort(3 * (root - min(root)) / (max(root) - min(root)))
+  )
+  ## nodal flows
+  config <- create_locations(20, 20, seed = 124, symmetric = TRUE)
+  nl_model <- blvim(config$costs, config$X, 1.2, 5, config$Z, bipartite = FALSE)
+  origin_positions(nl_model) <- config$pp
+  nodal_widths <- function(...) {
+    range(ggplot2::layer_data(
+      ggplot2::autoplot(nl_model, "nodal", with_positions = TRUE, ...), 1
+    )$linewidth)
+  }
+  expect_equal(nodal_widths(), c(0.25, 1.5))
+  expect_equal(nodal_widths(flow_linewidth = c(1, 2)), c(1, 2))
+  ## errors and unused parameter
+  for (bad in list("thin", 1, c(1, 2, 3), c(-1, 1), c(2, 1), c(0, Inf))) {
+    expect_error(
+      ggplot2::autoplot(model, with_positions = TRUE, flow_linewidth = bad),
+      "flow_linewidth"
+    )
+  }
+  expect_warning(
+    ggplot2::autoplot(model, flow_linewidth = c(0, 2)),
+    "only used"
+  )
+  expect_warning(
+    ggplot2::autoplot(model, "destination",
+      with_positions = TRUE,
+      flow_linewidth = c(0, 2)
+    ),
+    "only used"
+  )
+  expect_no_warning(ggplot2::autoplot(model, flow_linewidth = NULL))
 })

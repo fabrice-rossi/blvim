@@ -84,7 +84,8 @@ sim_autoplot_flow_pos <- function(sim, sim_data, flows,
                                   with_labels,
                                   segment_parameters,
                                   facet_var = NULL,
-                                  flow_transform = "identity") {
+                                  flow_transform = "identity",
+                                  flow_linewidth = NULL) {
   sim_data_names <- names(sim_data)[c(1, 3)]
   if (!sim_is_bipartite(sim)) {
     ## we remove zero length segments
@@ -129,7 +130,7 @@ sim_autoplot_flow_pos <- function(sim, sim_data, flows,
     )
   ) +
     do.call(geom_flow, segment_parameters) +
-    flow_linewidth_scale(flows, flow_transform)
+    flow_linewidth_scale(flows, flow_transform, flow_linewidth)
   positions <- location_positions(sim)
   ranges <- list(
     x = range(
@@ -350,6 +351,7 @@ sim_autoplot <- function(sim, sim_data,
                          with_labels,
                          facet_var = NULL,
                          flow_transform = "identity",
+                         flow_linewidth = NULL,
                          ...) {
   if (with_positions) {
     if (flows == "destination" || flows == "attractiveness") {
@@ -366,7 +368,8 @@ sim_autoplot <- function(sim, sim_data,
         with_labels,
         list(...),
         facet_var,
-        flow_transform
+        flow_transform,
+        flow_linewidth
       )
     }
   } else {
@@ -473,23 +476,22 @@ sim_autoplot <- function(sim, sim_data,
 #' The representation uses arrows from origin location positions to destination
 #' location positions. The thickness of the lines (`linewidth` aesthetic) is
 #' proportional to the flows, from 0 for the smallest flow to 1.5 for the
-#' largest one (this can be changed with
-#' [ggplot2::scale_linewidth_continuous()]). Only segments that carry a flow
-#' above the `cut_off` value are included. When the spatial interaction model is not
-#' bipartite (see [sim_is_bipartite()]), zero-length segments corresponding to
-#' self-exchanges are removed. The segments are drawn by a layer similar to
-#' [ggplot2::geom_segment()], to which the additional parameters in `...` are
-#' passed (they must be named): `arrow` (see [ggplot2::arrow()], `NULL` to
-#' remove the arrowheads), `arrow.fill`, `lineend`, `linejoin` and fixed
-#' aesthetics such as `colour` or `alpha`. The length of the arrowheads given
-#' by `arrow` (1.5 mm by default) is the one of the thinnest lines: the
-#' arrowheads grow with the width of the lines (by this width), but take at
-#' most half of the visible length of the segments. When the
+#' largest one (this can be changed with `flow_linewidth`). Only segments that
+#' carry a flow above the `cut_off` value are included. When the spatial
+#' interaction model is not bipartite (see [sim_is_bipartite()]), zero-length
+#' segments corresponding to self-exchanges are removed. The segments are drawn
+#' by a layer similar to [ggplot2::geom_segment()], to which the additional
+#' parameters in `...` are passed (they must be named): `arrow` (see
+#' [ggplot2::arrow()], `NULL` to remove the arrowheads), `arrow.fill`,
+#' `lineend`, `linejoin` and fixed aesthetics such as `colour` or `alpha`. The
+#' length of the arrowheads given by `arrow` (1.5 mm by default) is the one of
+#' the thinnest lines: the arrowheads grow with the width of the lines (by this
+#' width), but take at most half of the visible length of the segments. When the
 #' flows in both directions between two locations are drawn (in non bipartite
-#' models), the two segments are drawn side by side, separated by
-#' `separation` mm (0.5 by default, `NULL` to draw them on top of each other).
-#' In addition to the individual flows, the representation can include
-#' location-based information. If `show_production` is `TRUE`, the production constraints
+#' models), the two segments are drawn side by side, separated by `separation`
+#' mm (0.5 by default, `NULL` to draw them on top of each other). In addition to
+#' the individual flows, the representation can include location-based
+#' information. If `show_production` is `TRUE`, the production constraints
 #' (obtained by [production()]) are shown as disks centred on the origin
 #' locations. If `show_destination` is `TRUE`, incoming flows (obtained by
 #' [destination_flow()]) are shown as disks centred on the destination
@@ -501,16 +503,16 @@ sim_autoplot <- function(sim, sim_data,
 #' When disks are used, the segments stop at `gap` mm (0.75 by default) from
 #' their border, so that the arrowheads remain visible. The radii of the disks
 #' are given by the size scale, which can be replaced (e.g. with
-#' [ggplot2::scale_size_continuous()]), assuming the default shape and stroke
-#' of [ggplot2::geom_point()]. The names of the locations
-#' (`with_names = TRUE`) can overlap the disks.
+#' [ggplot2::scale_size_continuous()]), assuming the default shape and stroke of
+#' [ggplot2::geom_point()]. The names of the locations (`with_names = TRUE`) can
+#' overlap the disks.
 #' -  `"nodal"`: the representation is the one of `"full"` (including the
 #' optional disks), restricted to the nodal flows (see above). Each location
 #' that is not a terminal is linked to the location to which it sends its
 #' largest flow: in a model where the terminals are the active destinations,
 #' this shows the catchment areas of the destinations. As all the
-#' nodal flows are significant, the thickness of the lines starts at 0.25
-#' instead of 0.
+#' nodal flows are significant, the thickness of the lines starts by default
+#' at 0.25 instead of 0.
 #' -  `"destination"`: the function draws a disk at each destination location
 #' using for the `size` aesthetic the incoming flow at this destination
 #' location (using [destination_flow()]). Only destinations with an incoming
@@ -569,6 +571,14 @@ sim_autoplot <- function(sim, sim_data,
 #'   representation proportional to the flows. As the flows of the BLV models
 #'   are often concentrated on a few destinations, `"sqrt"` can reveal the
 #'   smaller flows, which are hardly visible otherwise.
+#' @param flow_linewidth range of the widths of the lines that represent the
+#'   individual flows when `with_positions` is `TRUE` (`flows = "full"` or
+#'   `"nodal"`): two non negative values, the widths of the smallest and of the
+#'   largest flows, as for the `range` parameter of
+#'   [ggplot2::scale_linewidth_continuous()]. The default `NULL` uses
+#'   `c(0, 1.5)` for `"full"` and `c(0.25, 1.5)` for `"nodal"`. Use this
+#'   parameter rather than adding a linewidth scale to the plot, which would
+#'   replace the scale built from `flow_transform` and `flow_linewidth`.
 #' @param ... additional parameters, see details
 #' @seealso [fortify.sim()] for the underlying data, [autoplot.sim_list()] for
 #'   collections of models, [grid_autoplot()] for models in a data frame, and
@@ -621,6 +631,9 @@ sim_autoplot <- function(sim, sim_data,
 #' ## line widths proportional to the square root of the flows
 #' ggplot2::autoplot(flows, with_positions = TRUE, flow_transform = "sqrt") +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
+#' ## thicker lines
+#' ggplot2::autoplot(flows, with_positions = TRUE, flow_linewidth = c(0, 3)) +
+#'   ggplot2::coord_sf(crs = "epsg:4326")
 #' ## longer and closed arrowheads
 #' ggplot2::autoplot(flows,
 #'   with_positions = TRUE,
@@ -664,7 +677,8 @@ autoplot.sim <- function(object,
                          adjust_limits = FALSE,
                          with_labels = FALSE,
                          ...,
-                         flow_transform = "identity") {
+                         flow_transform = "identity",
+                         flow_linewidth = NULL) {
   with_cut_off <- !missing(cut_off)
   with_adjust_limits <- !missing(adjust_limits)
   with_with_labels <- !missing(with_labels)
@@ -685,6 +699,9 @@ autoplot.sim <- function(object,
   check_dots_named(list(...))
   flows <- rlang::arg_match(flows)
   check_flow_transform(flow_transform, !missing(flow_transform), flows)
+  check_flow_linewidth(
+    flow_linewidth, !is.null(flow_linewidth), flows, with_positions
+  )
   sim_autoplot_warning(
     with_names, with_positions,
     with_show_dest, with_show_att, with_show_prod,
@@ -725,6 +742,6 @@ autoplot.sim <- function(object,
     object, sim_data, sim_data_point, show_points, flows, with_names, with_positions,
     cut_off,
     adjust_limits, with_labels,
-    flow_transform = flow_transform, ...
+    flow_transform = flow_transform, flow_linewidth = flow_linewidth, ...
   )
 }

@@ -32,21 +32,25 @@ test_that("grid_autoplot works as expected", {
   ## with positions
   vdiffr::expect_doppelganger(
     "Default flow graphs",
-    \() print(grid_autoplot(models_df, with_positions = TRUE) +
-      ggplot2::scale_linewidth_continuous(range = c(0, 2)))
+    \() print(grid_autoplot(models_df,
+      with_positions = TRUE,
+      flow_linewidth = c(0, 2)
+    ))
   )
   vdiffr::expect_doppelganger(
     "Flow graphs cut off",
-    \() print(grid_autoplot(models_df, with_positions = TRUE, cut_off = 0.5) +
-      ggplot2::scale_linewidth_continuous(range = c(0, 2)))
+    \() print(grid_autoplot(models_df,
+      with_positions = TRUE, cut_off = 0.5,
+      flow_linewidth = c(0, 2)
+    ))
   )
   vdiffr::expect_doppelganger(
     "Flow graphs cut off arrow",
     \() print(grid_autoplot(models_df,
       with_positions = TRUE, cut_off = 0.5,
-      arrow = ggplot2::arrow(length = ggplot2::unit(0.05, "npc"))
-    ) +
-      ggplot2::scale_linewidth_continuous(range = c(0, 2)))
+      arrow = ggplot2::arrow(length = ggplot2::unit(0.05, "npc")),
+      flow_linewidth = c(0, 2)
+    ))
   )
   vdiffr::expect_doppelganger(
     "Default destination dots",
@@ -77,18 +81,18 @@ test_that("grid_autoplot works as expected", {
     "NL Default flow graphs with att",
     \() print(grid_autoplot(models_df,
       with_positions = TRUE,
-      show_attractiveness = TRUE
+      show_attractiveness = TRUE,
+      flow_linewidth = c(0, 2)
     ) +
-      ggplot2::scale_linewidth_continuous(range = c(0, 2)) +
       ggplot2::theme(legend.position = "none"))
   )
   vdiffr::expect_doppelganger(
     "NL Default flow graphs with prod",
     \() print(grid_autoplot(models_df,
       with_positions = TRUE,
-      show_production = TRUE
+      show_production = TRUE,
+      flow_linewidth = c(0, 2)
     ) +
-      ggplot2::scale_linewidth_continuous(range = c(0, 2)) +
       ggplot2::scale_size_continuous(range = c(0.5, 1.5)) +
       ggplot2::theme(legend.position = "none"))
   )
@@ -96,9 +100,9 @@ test_that("grid_autoplot works as expected", {
     "NL Default flow graphs with dest",
     \() print(grid_autoplot(models_df,
       with_positions = TRUE,
-      show_destination = TRUE
+      show_destination = TRUE,
+      flow_linewidth = c(0, 2)
     ) +
-      ggplot2::scale_linewidth_continuous(range = c(0, 2)) +
       ggplot2::theme(legend.position = "none"))
   )
   ## then with legend
@@ -108,26 +112,26 @@ test_that("grid_autoplot works as expected", {
     "Default flow graphs with att",
     \() print(grid_autoplot(models_df,
       with_positions = TRUE,
-      show_attractiveness = TRUE
-    ) +
-      ggplot2::scale_linewidth_continuous(range = c(0, 2)))
+      show_attractiveness = TRUE,
+      flow_linewidth = c(0, 2)
+    ))
   )
   vdiffr::expect_doppelganger(
     "Default flow graphs with prod",
     \() print(grid_autoplot(models_df,
       with_positions = TRUE,
-      show_production = TRUE
+      show_production = TRUE,
+      flow_linewidth = c(0, 2)
     ) +
-      ggplot2::scale_linewidth_continuous(range = c(0, 2)) +
       ggplot2::scale_size_continuous(range = c(0.5, 1.5)))
   )
   vdiffr::expect_doppelganger(
     "Default flow graphs with dest",
     \() print(grid_autoplot(models_df,
       with_positions = TRUE,
-      show_destination = TRUE
-    ) +
-      ggplot2::scale_linewidth_continuous(range = c(0, 2)))
+      show_destination = TRUE,
+      flow_linewidth = c(0, 2)
+    ))
   )
 })
 
@@ -149,9 +153,9 @@ test_that("grid_autoplot represents nodal flows", {
     "NL Nodal flows with destination flows",
     \() print(grid_autoplot(models_df,
       flows = "nodal",
-      with_positions = TRUE, show_destination = TRUE
+      with_positions = TRUE, show_destination = TRUE,
+      flow_linewidth = c(0.5, 2)
     ) +
-      ggplot2::scale_linewidth(range = c(0.5, 2)) +
       ggplot2::theme(legend.position = "none"))
   )
 })
@@ -186,27 +190,27 @@ test_that("grid_autoplot works as expected in the bipartite case", {
     "NL Default biflow graphs with dest",
     \() print(grid_autoplot(models_df,
       with_positions = TRUE,
-      show_destination = TRUE
+      show_destination = TRUE,
+      flow_linewidth = c(0, 2)
     ) +
-      ggplot2::scale_linewidth_continuous(range = c(0, 2)) +
       ggplot2::theme(legend.position = "none"))
   )
   vdiffr::expect_doppelganger(
     "NL Default biflow graphs with att",
     \() print(grid_autoplot(models_df,
       with_positions = TRUE,
-      show_attractiveness = TRUE
+      show_attractiveness = TRUE,
+      flow_linewidth = c(0, 2)
     ) +
-      ggplot2::scale_linewidth_continuous(range = c(0, 2)) +
       ggplot2::theme(legend.position = "none"))
   )
   vdiffr::expect_doppelganger(
     "NL Default biflow graphs with prod",
     \() print(grid_autoplot(models_df,
       with_positions = TRUE,
-      show_production = TRUE
+      show_production = TRUE,
+      flow_linewidth = c(0, 2)
     ) +
-      ggplot2::scale_linewidth_continuous(range = c(0, 2)) +
       ggplot2::scale_size_continuous(range = c(0.5, 1.5)) +
       ggplot2::theme(legend.position = "none"))
   )
@@ -215,9 +219,9 @@ test_that("grid_autoplot works as expected in the bipartite case", {
     \() print(grid_autoplot(models_df,
       with_positions = TRUE,
       show_destination = TRUE,
-      show_production = TRUE
+      show_production = TRUE,
+      flow_linewidth = c(0, 2)
     ) +
-      ggplot2::scale_linewidth_continuous(range = c(0, 2)) +
       ggplot2::scale_size_continuous(range = c(0, 5)) +
       ggplot2::theme(legend.position = "none"))
   )
@@ -226,9 +230,9 @@ test_that("grid_autoplot works as expected in the bipartite case", {
     \() print(grid_autoplot(models_df,
       with_positions = TRUE,
       show_attractiveness = TRUE,
-      show_production = TRUE
+      show_production = TRUE,
+      flow_linewidth = c(0, 2)
     ) +
-      ggplot2::scale_linewidth_continuous(range = c(0, 2)) +
       ggplot2::scale_size_continuous(range = c(0, 5)) +
       ggplot2::theme(legend.position = "none"))
   )
@@ -240,25 +244,25 @@ test_that("grid_autoplot works as expected in the bipartite case", {
     "Default biflow graphs with dest",
     \() print(grid_autoplot(models_df,
       with_positions = TRUE,
-      show_destination = TRUE
-    ) +
-      ggplot2::scale_linewidth_continuous(range = c(0, 2)))
+      show_destination = TRUE,
+      flow_linewidth = c(0, 2)
+    ))
   )
   vdiffr::expect_doppelganger(
     "Default biflow graphs with att",
     \() print(grid_autoplot(models_df,
       with_positions = TRUE,
-      show_attractiveness = TRUE
-    ) +
-      ggplot2::scale_linewidth_continuous(range = c(0, 2)))
+      show_attractiveness = TRUE,
+      flow_linewidth = c(0, 2)
+    ))
   )
   vdiffr::expect_doppelganger(
     "Default biflow graphs with prod",
     \() print(grid_autoplot(models_df,
       with_positions = TRUE,
-      show_production = TRUE
+      show_production = TRUE,
+      flow_linewidth = c(0, 2)
     ) +
-      ggplot2::scale_linewidth_continuous(range = c(0, 2)) +
       ggplot2::scale_size_continuous(range = c(0.5, 1.5)))
   )
   vdiffr::expect_doppelganger(
@@ -266,9 +270,9 @@ test_that("grid_autoplot works as expected in the bipartite case", {
     \() print(grid_autoplot(models_df,
       with_positions = TRUE,
       show_destination = TRUE,
-      show_production = TRUE
+      show_production = TRUE,
+      flow_linewidth = c(0, 2)
     ) +
-      ggplot2::scale_linewidth_continuous(range = c(0, 2)) +
       ggplot2::scale_size_continuous(range = c(0, 5)))
   )
   vdiffr::expect_doppelganger(
@@ -276,9 +280,9 @@ test_that("grid_autoplot works as expected in the bipartite case", {
     \() print(grid_autoplot(models_df,
       with_positions = TRUE,
       show_attractiveness = TRUE,
-      show_production = TRUE
+      show_production = TRUE,
+      flow_linewidth = c(0, 2)
     ) +
-      ggplot2::scale_linewidth_continuous(range = c(0, 2)) +
       ggplot2::scale_size_continuous(range = c(0, 5)))
   )
 })
@@ -402,6 +406,24 @@ test_that("grid_autoplot transforms the scale of the flows", {
     sort(1.5 * (root - min(root)) / (max(root) - min(root)))
   )
   expect_error(grid_autoplot(models_df, flow_transform = TRUE), "flow_transform")
+  ## range of the widths of the lines
+  plot <- grid_autoplot(models_df,
+    with_positions = TRUE,
+    show_destination = TRUE,
+    flow_transform = "sqrt", flow_linewidth = c(0, 3)
+  )
+  expect_equal(
+    sort(ggplot2::layer_data(plot, 1)$linewidth),
+    sort(3 * (root - min(root)) / (max(root) - min(root)))
+  )
+  expect_error(
+    grid_autoplot(models_df, with_positions = TRUE, flow_linewidth = 2),
+    "flow_linewidth"
+  )
+  expect_warning(
+    grid_autoplot(models_df, flow_linewidth = c(0, 2)),
+    "only used"
+  )
   expect_warning(
     grid_autoplot(models_df, flows = "attractiveness", flow_transform = "sqrt"),
     "not used"

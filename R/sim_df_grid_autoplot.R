@@ -65,8 +65,10 @@
 #' ## bar plots
 #' grid_autoplot(all_flows_df, flows = "attractiveness")
 #' ## with positions
-#' grid_autoplot(all_flows_df, with_positions = TRUE, show_destination = TRUE) +
-#'   ggplot2::scale_linewidth_continuous(range = c(0, 1)) +
+#' grid_autoplot(all_flows_df,
+#'   with_positions = TRUE, show_destination = TRUE,
+#'   flow_linewidth = c(0, 1)
+#' ) +
 #'   ggplot2::scale_size_continuous(range = c(0, 2)) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
 grid_autoplot <- function(sim_df, key,
@@ -85,7 +87,8 @@ grid_autoplot <- function(sim_df, key,
                           max_sims = 25,
                           fw_params = NULL,
                           ...,
-                          flow_transform = "identity") {
+                          flow_transform = "identity",
+                          flow_linewidth = NULL) {
   rlang::check_installed("ggplot2", reason = "to use `grid_autoplot()`")
   with_cut_off <- !missing(cut_off)
   with_adjust_limits <- !missing(adjust_limits)
@@ -121,6 +124,9 @@ grid_autoplot <- function(sim_df, key,
   check_dots_named(list(...))
   flows <- rlang::arg_match(flows)
   check_flow_transform(flow_transform, !missing(flow_transform), flows)
+  check_flow_linewidth(
+    flow_linewidth, !is.null(flow_linewidth), flows, with_positions
+  )
   if (flows == "nodal") {
     check_nodal(sim_column(sim_df)[[1]])
   }
@@ -176,7 +182,8 @@ grid_autoplot <- function(sim_df, key,
     sim_column(sim_df)[[1]], final_df, final_point, show_points, flows, with_names,
     with_positions, cut_off, adjust_limits,
     with_labels,
-    facet_var = val_name, flow_transform = flow_transform, ...
+    facet_var = val_name, flow_transform = flow_transform,
+    flow_linewidth = flow_linewidth, ...
   )
   fw_parameters <- list(facets = ggplot2::vars(.data[[val_name]]))
   if (!is.null(fw_params)) {

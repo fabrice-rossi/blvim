@@ -16,7 +16,8 @@
   adjust_limits = FALSE,
   with_labels = FALSE,
   ...,
-  flow_transform = "identity"
+  flow_transform = "identity",
+  flow_linewidth = NULL
 )
 }
 \arguments{
@@ -70,6 +71,15 @@ flows are missing values) or a transformation object, as for the
 representation proportional to the flows. As the flows of the BLV models
 are often concentrated on a few destinations, \code{"sqrt"} can reveal the
 smaller flows, which are hardly visible otherwise.}
+
+\item{flow_linewidth}{range of the widths of the lines that represent the
+individual flows when \code{with_positions} is \code{TRUE} (\code{flows = "full"} or
+\code{"nodal"}): two non negative values, the widths of the smallest and of the
+largest flows, as for the \code{range} parameter of
+\code{\link[ggplot2:scale_linewidth_continuous]{ggplot2::scale_linewidth_continuous()}}. The default \code{NULL} uses
+\code{c(0, 1.5)} for \code{"full"} and \code{c(0.25, 1.5)} for \code{"nodal"}. Use this
+parameter rather than adding a linewidth scale to the plot, which would
+replace the scale built from \code{flow_transform} and \code{flow_linewidth}.}
 }
 \value{
 a ggplot object
@@ -128,23 +138,22 @@ represented. Positions for both origin and destination locations are needed.
 The representation uses arrows from origin location positions to destination
 location positions. The thickness of the lines (\code{linewidth} aesthetic) is
 proportional to the flows, from 0 for the smallest flow to 1.5 for the
-largest one (this can be changed with
-\code{\link[ggplot2:scale_linewidth_continuous]{ggplot2::scale_linewidth_continuous()}}). Only segments that carry a flow
-above the \code{cut_off} value are included. When the spatial interaction model is not
-bipartite (see \code{\link[=sim_is_bipartite]{sim_is_bipartite()}}), zero-length segments corresponding to
-self-exchanges are removed. The segments are drawn by a layer similar to
-\code{\link[ggplot2:geom_segment]{ggplot2::geom_segment()}}, to which the additional parameters in \code{...} are
-passed (they must be named): \code{arrow} (see \code{\link[ggplot2:arrow]{ggplot2::arrow()}}, \code{NULL} to
-remove the arrowheads), \code{arrow.fill}, \code{lineend}, \code{linejoin} and fixed
-aesthetics such as \code{colour} or \code{alpha}. The length of the arrowheads given
-by \code{arrow} (1.5 mm by default) is the one of the thinnest lines: the
-arrowheads grow with the width of the lines (by this width), but take at
-most half of the visible length of the segments. When the
+largest one (this can be changed with \code{flow_linewidth}). Only segments that
+carry a flow above the \code{cut_off} value are included. When the spatial
+interaction model is not bipartite (see \code{\link[=sim_is_bipartite]{sim_is_bipartite()}}), zero-length
+segments corresponding to self-exchanges are removed. The segments are drawn
+by a layer similar to \code{\link[ggplot2:geom_segment]{ggplot2::geom_segment()}}, to which the additional
+parameters in \code{...} are passed (they must be named): \code{arrow} (see
+\code{\link[ggplot2:arrow]{ggplot2::arrow()}}, \code{NULL} to remove the arrowheads), \code{arrow.fill},
+\code{lineend}, \code{linejoin} and fixed aesthetics such as \code{colour} or \code{alpha}. The
+length of the arrowheads given by \code{arrow} (1.5 mm by default) is the one of
+the thinnest lines: the arrowheads grow with the width of the lines (by this
+width), but take at most half of the visible length of the segments. When the
 flows in both directions between two locations are drawn (in non bipartite
-models), the two segments are drawn side by side, separated by
-\code{separation} mm (0.5 by default, \code{NULL} to draw them on top of each other).
-In addition to the individual flows, the representation can include
-location-based information. If \code{show_production} is \code{TRUE}, the production constraints
+models), the two segments are drawn side by side, separated by \code{separation}
+mm (0.5 by default, \code{NULL} to draw them on top of each other). In addition to
+the individual flows, the representation can include location-based
+information. If \code{show_production} is \code{TRUE}, the production constraints
 (obtained by \code{\link[=production]{production()}}) are shown as disks centred on the origin
 locations. If \code{show_destination} is \code{TRUE}, incoming flows (obtained by
 \code{\link[=destination_flow]{destination_flow()}}) are shown as disks centred on the destination
@@ -156,16 +165,16 @@ be \code{TRUE}). \code{show_production} is compatible with \code{show_destinatio
 When disks are used, the segments stop at \code{gap} mm (0.75 by default) from
 their border, so that the arrowheads remain visible. The radii of the disks
 are given by the size scale, which can be replaced (e.g. with
-\code{\link[ggplot2:scale_size_continuous]{ggplot2::scale_size_continuous()}}), assuming the default shape and stroke
-of \code{\link[ggplot2:geom_point]{ggplot2::geom_point()}}. The names of the locations
-(\code{with_names = TRUE}) can overlap the disks.
+\code{\link[ggplot2:scale_size_continuous]{ggplot2::scale_size_continuous()}}), assuming the default shape and stroke of
+\code{\link[ggplot2:geom_point]{ggplot2::geom_point()}}. The names of the locations (\code{with_names = TRUE}) can
+overlap the disks.
 \item \code{"nodal"}: the representation is the one of \code{"full"} (including the
 optional disks), restricted to the nodal flows (see above). Each location
 that is not a terminal is linked to the location to which it sends its
 largest flow: in a model where the terminals are the active destinations,
 this shows the catchment areas of the destinations. As all the
-nodal flows are significant, the thickness of the lines starts at 0.25
-instead of 0.
+nodal flows are significant, the thickness of the lines starts by default
+at 0.25 instead of 0.
 \item \code{"destination"}: the function draws a disk at each destination location
 using for the \code{size} aesthetic the incoming flow at this destination
 location (using \code{\link[=destination_flow]{destination_flow()}}). Only destinations with an incoming
@@ -233,6 +242,9 @@ ggplot2::autoplot(flows, with_positions = TRUE) +
   ggplot2::coord_sf(crs = "epsg:4326")
 ## line widths proportional to the square root of the flows
 ggplot2::autoplot(flows, with_positions = TRUE, flow_transform = "sqrt") +
+  ggplot2::coord_sf(crs = "epsg:4326")
+## thicker lines
+ggplot2::autoplot(flows, with_positions = TRUE, flow_linewidth = c(0, 3)) +
   ggplot2::coord_sf(crs = "epsg:4326")
 ## longer and closed arrowheads
 ggplot2::autoplot(flows,

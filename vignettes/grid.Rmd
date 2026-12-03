@@ -116,17 +116,16 @@ autoplot(models[[1]]) +
 ```
 
 ```{r regular_grid_model_10_position_flows}
-#| message: false
 #| fig.alt: >
 #|   Dot and arrow representation of the flows on the five by five grid. Four
 #|   internal locations, at (2,2), (2,4), (4,2) and (4,4), act as hubs: the other
 #|   locations send most of their flows to the nearest hub or hubs.
 autoplot(models[[10]],
   flows = "full", with_positions = TRUE,
-  arrow = arrow(length = unit(0.01, "npc"))
+  arrow = arrow(length = unit(0.01, "npc")),
+  flow_linewidth = c(0, 1)
 ) +
-  coord_fixed() +
-  scale_linewidth_continuous(range = c(0, 1))
+  coord_fixed()
 ```
 
 ### Variability plot
@@ -417,7 +416,6 @@ The function supports all the individual representations, for instance flows
 with positions. 
 
 ```{r regular_grid_model_centres_flows_positions}
-#| message: false
 #| fig.height: 8
 #| fig.width: 8.5
 #| fig.align: center
@@ -428,9 +426,9 @@ with positions.
 #|   medoid 8.
 grid_autoplot(models_centre_df,
   flows = "full", with_positions = TRUE,
-  arrow = arrow(length = unit(0.015, "npc"))
+  arrow = arrow(length = unit(0.015, "npc")),
+  flow_linewidth = c(0, 0.5)
 ) +
-  scale_linewidth_continuous(range = c(0, 0.5)) +
   coord_fixed()
 ```
 
@@ -842,7 +840,6 @@ grid_autoplot(euro_models_centre_df,
 ```
 
 ```{r euro_cities_cluster_medoid_flow_geo}
-#| message: false
 #| fig.height: 6
 #| fig.width: 8.5
 #| fig.align: center
@@ -858,9 +855,9 @@ grid_autoplot(euro_models_centre_df,
 #|   display the other regime, a star centred on Lyon which receives almost all
 #|   the circulating flow.
 grid_autoplot(euro_models_centre_df,
-  with_positions = TRUE, arrow = arrow(length = unit(0.015, "npc"))
+  with_positions = TRUE, arrow = arrow(length = unit(0.015, "npc")),
+  flow_linewidth = c(0, 0.75)
 ) +
-  scale_linewidth_continuous(range = c(0, 0.75)) +
   coord_sf(crs = "epsg:4326")
 ```
 
@@ -910,7 +907,6 @@ Stockholm), which are present in some configurations only (compare 4 to 8, for
 instance). 
 
 ```{r euro_cities_cluster_four_content}
-#| message: false
 #| fig.height: 6
 #| fig.width: 8.5
 #| fig.align: center
@@ -925,8 +921,10 @@ set.seed(0)
 euro_models_idx <- sample(which(euro_models_df$cluster == 4), 16)
 euro_models_cl4_sample <- euro_models[euro_models_idx]
 euro_models_cl4_sample_df <- sim_df(euro_models_cl4_sample)
-grid_autoplot(euro_models_cl4_sample_df, with_positions = TRUE) +
-  scale_linewidth_continuous(range = c(0, 1)) +
+grid_autoplot(euro_models_cl4_sample_df,
+  with_positions = TRUE,
+  flow_linewidth = c(0, 1)
+) +
   coord_sf(crs = "epsg:4326")
 ```
 
