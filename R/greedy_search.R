@@ -127,8 +127,21 @@ blvim_greedy_control <- function(max_trials = 20L,
   )
 }
 
-## log of S_i = sum_j Z_j^alpha exp(-beta c_ij) for each origin, computed
-## without underflow at large beta
+#' Logarithms of the S_i terms of the origins, without underflow
+#'
+#' Computes the logarithm of `S_i = sum_j Z_j^alpha exp(-beta c_ij)` for each
+#' origin `i`, without underflow at large `beta` (the largest term of each
+#' row is factored out of the sum).
+#'
+#' @param costs a cost matrix with one row per origin and one column per
+#'   destination (the `c_ij`)
+#' @param alpha the return to scale parameter
+#' @param beta the inverse cost scale parameter
+#' @param Z a vector of destination attractivenesses (one value per column of
+#'   `costs`), possibly with zero values
+#' @returns a numeric vector with one value `log(S_i)` per origin (`-Inf` for
+#'   an origin whose terms all vanish)
+#' @noRd
 greedy_log_s <- function(costs, alpha, beta, Z) {
   A <- -beta * costs + rep(alpha * log(Z), each = nrow(costs))
   m <- apply(A, 1, max)
@@ -137,16 +150,49 @@ greedy_log_s <- function(costs, alpha, beta, Z) {
   log_s
 }
 
-## potential of the model (as internal_sim_potential()), without underflow
+#' Potential of the model, without underflow
+#'
+#' Computes the potential of the model (as `internal_sim_potential()`),
+#' without underflow: the logarithms of the `S_i` are computed by
+#' `greedy_log_s()` and the origins with a zero production are left out of
+#' the sum.
+#'
+#' @param costs a cost matrix with one row per origin and one column per
+#'   destination
+#' @param X a vector of origin productions (one value per row of `costs`)
+#' @param alpha the return to scale parameter
+#' @param beta the inverse cost scale parameter
+#' @param Z a vector of destination attractivenesses (one value per column of
+#'   `costs`)
+#' @param kappa a vector of conversion factors between attractivenesses and
+#'   incoming flows (one value per destination)
+#' @returns the potential, a numeric value
+#' @noRd
 greedy_potential <- function(costs, X, alpha, beta, Z, kappa) {
   log_s <- greedy_log_s(costs, alpha, beta, Z)
   sum((X * log_s)[X > 0]) / alpha - sum(kappa * Z)
 }
 
-## flow that each destination would receive per unit of Z_j^alpha, divided by
-## kappa_j: the score of the reactivation of an inactive destination (the
-## gradient of the potential with respect to Z_j, up to the factor
-## Z_j^(alpha - 1), which vanishes for an inactive destination)
+#' Reactivation scores of the destinations
+#'
+#' Computes, for each destination, the flow it would receive per unit of
+#' `Z_j^alpha`, divided by `kappa_j`: the score of the reactivation of an
+#' inactive destination (the gradient of the potential with respect to `Z_j`,
+#' up to the factor `Z_j^(alpha - 1)`, which vanishes for an inactive
+#' destination). The scores are computed on the log scale, without underflow.
+#'
+#' @param costs a cost matrix with one row per origin and one column per
+#'   destination
+#' @param X a vector of origin productions (one value per row of `costs`)
+#' @param alpha the return to scale parameter
+#' @param beta the inverse cost scale parameter
+#' @param Z a vector of destination attractivenesses (one value per column of
+#'   `costs`), usually the current maximum
+#' @param kappa a vector of conversion factors between attractivenesses and
+#'   incoming flows (one value per destination)
+#' @returns a numeric vector with the logarithm of the score of each
+#'   destination (`-Inf` for a destination that can receive no flow)
+#' @noRd
 greedy_activation_scores <- function(costs, X, alpha, beta, Z, kappa) {
   log_s <- greedy_log_s(costs, alpha, beta, Z)
   B <- log(X) - log_s - beta * costs
@@ -156,9 +202,20 @@ greedy_activation_scores <- function(costs, X, alpha, beta, Z, kappa) {
   log_score - log(kappa)
 }
 
-## ordered candidates limited to max_trials: the first half of the trials
-## goes to the first candidates, the second half to a random sample of the
-## other ones
+#' Ordered candidates limited to a number of trials
+#'
+#' Limits ordered candidates to `max_trials`: the first half of the trials
+#' (`ceiling(max_trials / 2)` candidates) goes to the first candidates, the
+#' second half to a random sample of the other ones, drawn with the random
+#' number generator. When there are at most `max_trials` candidates, they are
+#' all kept in their order.
+#'
+#' @param ordered a vector of candidates, from the most to the least promising
+#' @param max_trials the maximum number of candidates to keep (a positive
+#'   integer)
+#' @returns a vector of at most `max_trials` candidates taken from `ordered`:
+#'   the first ones in their order, followed by the sampled ones
+#' @noRd
 greedy_candidates <- function(ordered, max_trials) {
   n <- length(ordered)
   if (n <= max_trials) {
@@ -170,7 +227,22 @@ greedy_candidates <- function(ordered, max_trials) {
   c(ordered[seq_len(n_first)], sampled)
 }
 
-## ascent of the potential from Z at beta, with the settings of the search
+#' Ascent of the potential with the settings of the search
+#'
+#' Runs an ascent of the potential from `Z` at `beta` with `one_blvim()`,
+#' with the settings of the search (algorithm, convergence parameters and
+#' control).
+#'
+#' @param setup the settings of the greedy search of one value of `alpha`, as
+#'   built by `greedy_alpha()`
+#' @param beta the inverse cost scale parameter
+#' @param Z a vector of starting attractivenesses (one value per destination)
+#' @returns a list describing the run, with components `pre` (the result of
+#'   `one_blvim()`), `Z` (the final attractivenesses), `initial_Z` (the
+#'   starting point `Z`), `U` (the final rescaled attractivenesses
+#'   `U_j = kappa_j Z_j / sum_k kappa_k Z_k`) and `potential` (the final
+#'   potential, computed by `greedy_potential()`)
+#' @noRd
 greedy_ascent <- function(setup, beta, Z) {
   pre <- one_blvim(
     setup$costs, setup$X, setup$alpha, beta, Z, setup$kappa,
@@ -189,12 +261,34 @@ greedy_ascent <- function(setup, beta, Z) {
   )
 }
 
-## Z of a configuration of the rescaled attractivenesses U
+#' Attractivenesses of a configuration of the rescaled attractivenesses
+#'
+#' Computes the attractivenesses `Z` of a configuration of the rescaled
+#' attractivenesses `U`: `U` is normalised to sum to one, then
+#' `Z_j = U_j sum_i X_i / kappa_j`, so that `sum_j kappa_j Z_j = sum_i X_i`.
+#'
+#' @param setup the settings of the greedy search (as built by
+#'   `greedy_alpha()`), of which `X` and `kappa` are used
+#' @param U a vector of non negative rescaled attractivenesses (one value per
+#'   destination), not necessarily summing to one
+#' @returns a numeric vector of attractivenesses, one per destination
+#' @noRd
 greedy_z <- function(setup, U) {
   U / sum(U) * sum(setup$X) / setup$kappa
 }
 
-## records the ascents of one model and the current best one
+#' Recorder of the ascents of one model
+#'
+#' Creates a recorder of the ascents of one model of the greedy search and of
+#' the current best one. The recorder is an environment, so that the
+#' functions of the search (`greedy_record()`, `greedy_try_moves()`,
+#' `greedy_local_search()`, ...) modify it in place.
+#'
+#' @returns an environment (with an empty parent) with components `runs`, the
+#'   list of the recorded runs (initially empty, see `greedy_record()`), and
+#'   `best`, the index of the current best run in `runs` (initially
+#'   `NA_integer_`)
+#' @noRd
 greedy_recorder <- function() {
   env <- new.env(parent = emptyenv())
   env$runs <- list()
@@ -210,13 +304,44 @@ greedy_record <- function(recorder, run, move, destinations) {
   length(recorder$runs)
 }
 
-## minimal increase of the potential for a move to be accepted
+#' Acceptance threshold of a move
+#'
+#' Computes the minimal increase of the potential for a move to be accepted:
+#' the `tolerance` of the search, relative to
+#' `max(1, sum_i X_i, |potential|)`.
+#'
+#' @param setup the settings of the greedy search (as built by
+#'   `greedy_alpha()`), of which `tolerance` and `X` are used
+#' @param potential the potential of the current maximum
+#' @returns the minimal increase of the potential, a non negative number
+#' @noRd
 greedy_threshold <- function(setup, potential) {
   setup$tolerance * max(1, sum(setup$X), abs(potential))
 }
 
-## trial moves of one kind from the current maximum: returns the index of the
-## first improving run or NA
+#' Trial moves of one kind from the current maximum
+#'
+#' Tries the moves of one kind from the current maximum (the best run of
+#' `recorder`) and returns the index of the first improving run or `NA`. Each
+#' move restarts the ascent from a modified configuration of the rescaled
+#' attractivenesses `U` of the current maximum (see `blvim_greedy_control()`),
+#' the candidates being limited by `greedy_candidates()`. A destination is
+#' active when `U_j > default_active_tolerance`. Each ascent is recorded in
+#' `recorder`: the first one whose potential exceeds the current one by more
+#' than `greedy_threshold()` is marked as accepted and ends the trials.
+#'
+#' @param setup the settings of the greedy search of one value of `alpha`, as
+#'   built by `greedy_alpha()`
+#' @param beta the inverse cost scale parameter of the model
+#' @param recorder the recorder of the model (see `greedy_recorder()`), whose
+#'   best run is the current maximum; the trial runs are added to it in place
+#' @param kind the kind of moves: `"kill"`, `"activate"` or `"swap"`
+#' @returns the index in `recorder$runs` of the first improving run, or
+#'   `NA_integer_` if no move improves the potential or no move of this kind
+#'   is possible (no kill with fewer than two active destinations, no
+#'   reactivation or swap without inactive destination); `recorder$best` is
+#'   not changed
+#' @noRd
 greedy_try_moves <- function(setup, beta, recorder, kind) {
   current <- recorder$runs[[recorder$best]]
   U <- current$U
@@ -283,7 +408,24 @@ greedy_try_moves <- function(setup, beta, recorder, kind) {
   NA_integer_
 }
 
-## local search from the best run of the recorder
+#' Local search from the best run of the recorder
+#'
+#' Runs the local search from the best run of `recorder`: at each round, the
+#' kills and the reactivations are tried with `greedy_try_moves()`, the
+#' direction of the last accepted move first, then the swaps when neither
+#' improves the potential (if the `swaps` option is `TRUE`). The first
+#' improving run becomes the best run of `recorder`. The search stops when no
+#' move improves the potential or after `max_moves` accepted moves (see
+#' `blvim_greedy_control()`).
+#'
+#' @param setup the settings of the greedy search of one value of `alpha`, as
+#'   built by `greedy_alpha()`
+#' @param beta the inverse cost scale parameter of the model
+#' @param recorder the recorder of the model (see `greedy_recorder()`),
+#'   modified in place
+#' @returns `recorder`, invisibly; called for its side effect of recording the
+#'   trial runs in `recorder` and updating its best run
+#' @noRd
 greedy_local_search <- function(setup, beta, recorder) {
   options <- setup$greedy
   directions <- c("kill", "activate")
@@ -310,8 +452,23 @@ greedy_local_search <- function(setup, beta, recorder) {
   invisible(recorder)
 }
 
-## the sim_blvim of one model of the greedy search, with all its ascents as
-## runs
+#' Model of the greedy search with all its ascents as runs
+#'
+#' Builds the `sim_blvim` of one model of the greedy search, with all its
+#' ascents as runs: the model is the one of the best run of `recorder` and
+#' its logs describe all the recorded runs, in their order.
+#'
+#' @param setup the settings of the greedy search of one value of `alpha`, as
+#'   built by `greedy_alpha()`
+#' @param beta the inverse cost scale parameter of the model
+#' @param recorder the recorder of the model (see `greedy_recorder()`)
+#' @param keep_runs if `TRUE`, the models of all the runs are kept in the
+#'   result as a `sim_list` (see `sim_runs()`)
+#' @returns an object of class `sim_blvim` for the best run, whose logs (see
+#'   `sim_logs()`) have one row per recorded run, with the columns of the logs
+#'   of `blvim()` and the `move`, `destinations` and `accepted` columns of the
+#'   greedy search
+#' @noRd
 greedy_sim <- function(setup, beta, recorder, keep_runs) {
   runs <- recorder$runs
   n <- length(runs)
@@ -372,9 +529,20 @@ greedy_sim <- function(setup, beta, recorder, keep_runs) {
   )
 }
 
-## mean absolute difference between the costs of the destinations from the
-## origins (infinite costs are ignored, a pair without common finite cost is
-## at an infinite distance)
+#' Distances between the destinations in terms of costs
+#'
+#' Computes the mean absolute difference between the costs of the
+#' destinations from the origins: the distance between destinations `j` and
+#' `k` is the mean of `|c_ij - c_ik|` over the origins `i`. Infinite costs are
+#' ignored (the mean is over the origins with finite costs to both
+#' destinations), and a pair without common finite cost is at an infinite
+#' distance.
+#'
+#' @param costs a cost matrix with one row per origin and one column per
+#'   destination
+#' @returns a symmetric square matrix of distances, with one row and one
+#'   column per destination
+#' @noRd
 greedy_destination_distances <- function(costs) {
   finite <- is.finite(costs)
   values <- ifelse(finite, costs, 0)
@@ -389,8 +557,21 @@ greedy_destination_distances <- function(costs) {
   distances
 }
 
-## large beta configuration: each origin sends its production to its
-## cheapest destination (ties to the first one)
+#' Large beta configuration
+#'
+#' Computes the large `beta` configuration, in which each origin sends its
+#' production to its cheapest destination (ties to the first one): the
+#' attractiveness of a destination is the total production of the origins
+#' for which it is the cheapest, divided by its conversion factor.
+#'
+#' @param costs a cost matrix with one row per origin and one column per
+#'   destination
+#' @param X a vector of origin productions (one value per row of `costs`)
+#' @param kappa a vector of conversion factors between attractivenesses and
+#'   incoming flows (one value per destination)
+#' @returns a numeric vector of attractivenesses, one per destination (zero
+#'   for a destination that is the cheapest of no origin)
+#' @noRd
 greedy_large_beta_z <- function(costs, X, kappa) {
   closest <- apply(costs, 1, which.min)
   D <- vapply(seq_len(ncol(costs)), function(j) {
@@ -399,9 +580,46 @@ greedy_large_beta_z <- function(costs, X, kappa) {
   D / kappa
 }
 
-## greedy search for one alpha over the betas, in decreasing order: returns
-## the settings of the search (setup) and the recorders of the models in the
-## order of betas
+#' Greedy search for one alpha
+#'
+#' Runs the greedy search for one `alpha` over the betas, in decreasing order
+#' (see the Greedy search section of `grid_blvim()`): at the largest `beta`,
+#' the ascents start from the large `beta` configuration
+#' (`greedy_large_beta_z()`) and from the starting points of `Z`; at each
+#' smaller `beta`, from the maximum found at the previous `beta`. When the
+#' potential has local maxima (`alpha > 1`), the best maximum of each `beta`
+#' is improved by `greedy_local_search()`. Returns the settings of the search
+#' and the recorders of the models in the order of `betas`.
+#'
+#' @param costs a cost matrix with one row per origin and one column per
+#'   destination
+#' @param X a vector of origin productions (one value per row of `costs`)
+#' @param alpha the return to scale parameter (a single value)
+#' @param betas a vector of inverse cost scale parameters
+#' @param Z the starting points of the largest `beta`, as the `Z` argument of
+#'   `grid_blvim()` (see `resolve_greedy_starts()`)
+#' @param kappa the conversion factors between attractivenesses and incoming
+#'   flows, as the `kappa` argument of `grid_blvim()` (a scalar or one value
+#'   per destination)
+#' @param bipartite whether the origin and destination locations are distinct
+#' @param origin_data,destination_data the data about the origin and
+#'   destination locations, as in `grid_blvim()`
+#' @param epsilon,iter_max,precision,control the parameters of the ascents, as
+#'   in `grid_blvim()`
+#' @param algorithm the algorithm given to `grid_blvim()`, resolved for
+#'   `alpha` by `resolve_algorithm()`
+#' @param greedy the options of the search, created by
+#'   `blvim_greedy_control()`
+#' @param progress_update a function without argument, called after the
+#'   search of each `beta` (to update a progress bar)
+#' @returns a list with components `setup`, the settings of the search (a
+#'   list with the data of the model, the parameters of the ascents with the
+#'   resolved `algorithm`, the options `greedy`, the `destination_distances`
+#'   computed by `greedy_destination_distances()`, `with_moves`, whether the
+#'   local search is used, and the acceptance `tolerance`, by default ten
+#'   times `precision`), and `recorders`, the list of the recorders of the
+#'   models (see `greedy_recorder()`) in the order of `betas`
+#' @noRd
 greedy_alpha <- function(costs, X, alpha, betas, Z, kappa, bipartite,
                          origin_data, destination_data, epsilon, iter_max,
                          precision, algorithm, control, greedy,
@@ -462,13 +680,25 @@ greedy_alpha <- function(costs, X, alpha, betas, Z, kappa, bipartite,
   list(setup = setup, recorders = recorders)
 }
 
-## neighbour restarts on the grid: each model (with local maxima) is
-## restarted from the current maxima of its neighbours on the grid (previous
-## and next alpha, previous and next beta) that changed during the previous
-## pass (all the neighbours for the first pass). An improving restart is
-## followed by a local search. The passes stop when no model changes.
-## recorders and setups are indexed by the rows of params (alpha varies
-## first), setups by the index of alpha.
+#' Neighbour restarts on the grid
+#'
+#' Restarts each model (with local maxima) from the current maxima of its
+#' neighbours on the grid (previous and next `alpha`, previous and next
+#' `beta`) that changed during the previous pass (all the neighbours for the
+#' first pass). An improving restart (by more than `greedy_threshold()`) is
+#' followed by a local search. The passes stop when no model changes.
+#' `recorders` is indexed by the rows of `params` in `grid_blvim()` (`alpha`
+#' varies first), `setups` by the index of `alpha`.
+#'
+#' @param setups the list of the settings of the search of each value of
+#'   `alpha` (see `greedy_alpha()`), in the order of the alphas
+#' @param betas the vector of the inverse cost scale parameters of the grid
+#' @param recorders the list of the recorders of the models (see
+#'   `greedy_recorder()`), in the order of the rows of
+#'   `expand.grid(alpha = alphas, beta = betas)`; modified in place
+#' @returns `recorders`, invisibly; called for its side effect of recording the
+#'   restarts in the recorders and updating their best runs
+#' @noRd
 greedy_neighbour_restarts <- function(setups, betas, recorders) {
   n_alphas <- length(setups)
   n_models <- length(recorders)
@@ -509,8 +739,36 @@ greedy_neighbour_restarts <- function(setups, betas, recorders) {
   invisible(recorders)
 }
 
-## greedy search on the grid of parameters: returns the models in the order
-## of expand.grid(alpha = alphas, beta = betas)
+#' Greedy search on the grid of parameters
+#'
+#' Runs the greedy search on the grid of parameters: `greedy_alpha()` for each
+#' value of `alpha`, then `greedy_neighbour_restarts()` if the `neighbours`
+#' option is `TRUE`. Returns the models in the order of
+#' `expand.grid(alpha = alphas, beta = betas)`.
+#'
+#' @param costs a cost matrix with one row per origin and one column per
+#'   destination
+#' @param X a vector of origin productions (one value per row of `costs`)
+#' @param alphas a vector of return to scale parameters
+#' @param betas a vector of inverse cost scale parameters
+#' @param Z the starting points of the largest `beta`, as the `Z` argument of
+#'   `grid_blvim()` (see `resolve_greedy_starts()`)
+#' @param kappa the conversion factors between attractivenesses and incoming
+#'   flows, as the `kappa` argument of `grid_blvim()`
+#' @param bipartite whether the origin and destination locations are distinct
+#' @param origin_data,destination_data the data about the origin and
+#'   destination locations, as in `grid_blvim()`
+#' @param epsilon,iter_max,precision,algorithm,control the parameters of the
+#'   ascents, as in `grid_blvim()`
+#' @param greedy the options of the search, created by
+#'   `blvim_greedy_control()`
+#' @param keep_runs if `TRUE`, the models of all the runs are kept in each
+#'   model (see `greedy_sim()`)
+#' @param progress_update a function without argument, called after the
+#'   search of each pair of parameters (to update a progress bar)
+#' @returns a list of objects of class `sim_blvim` (see `greedy_sim()`), one
+#'   per model, in the order of `expand.grid(alpha = alphas, beta = betas)`
+#' @noRd
 greedy_grid <- function(costs, X, alphas, betas, Z, kappa, bipartite,
                         origin_data, destination_data, epsilon, iter_max,
                         precision, algorithm, control, greedy, keep_runs,
@@ -537,7 +795,30 @@ greedy_grid <- function(costs, X, alphas, betas, Z, kappa, bipartite,
   })
 }
 
-## starting points of the largest beta as a matrix (one row per start)
+#' Starting points of the largest beta
+#'
+#' Returns the starting points of the largest `beta` of the greedy search as a
+#' matrix (one row per start). When `Z` is `NULL`, the single starting point
+#' is the automatic initialisation of `blvim()`: `sum_i X_i / (p kappa_j)`
+#' in the bipartite case (where `p` is the number of destinations) and
+#' `X_j / kappa_j` otherwise. Other values of `Z` are resolved by
+#' `resolve_blvim_initialise()`.
+#'
+#' @param Z the starting points, as the `Z` argument of `grid_blvim()`:
+#'   `NULL`, a numeric vector, a numeric matrix (one starting point per row)
+#'   or a generator (a function or an object created by
+#'   `blvim_initialise()`)
+#' @param X a vector of origin productions
+#' @param kappa the conversion factors, as the `kappa` argument of
+#'   `grid_blvim()`; not used (the conversion factors are taken from
+#'   `context`)
+#' @param bipartite whether the origin and destination locations are distinct
+#' @param context the model context given to the generators, as built by
+#'   `blvim_context()`, whose `kappa` component has one conversion factor per
+#'   destination
+#' @returns a numeric matrix with one row per starting point and one column
+#'   per destination
+#' @noRd
 resolve_greedy_starts <- function(Z, X, kappa, bipartite, context) {
   if (is.null(Z)) {
     if (bipartite) {
