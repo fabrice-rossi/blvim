@@ -53,10 +53,11 @@ bar_labels <- function(destination_names, n) {
 #' interpretation of the eigenvectors.
 #'
 #' If `with_positions` is `FALSE` (default value), the components of the
-#' eigenvector are displayed with a bar plot (one bar per destination). When
-#' `with_names` is `TRUE`, the destination names are used to label the
-#' horizontal axis (adding [ggplot2::coord_flip()] makes long names easier to
-#' read).
+#' eigenvector are displayed with a bar plot (one bar per destination, from
+#' left to right in the order of the destinations, as the columns of the flow
+#' matrix in [autoplot.sim()]). When `with_names` is `TRUE`, the destination
+#' names are used to label the horizontal axis, vertically when they would
+#' overlap otherwise.
 #'
 #' If `with_positions` is `TRUE`, the function draws a disk at the position of
 #' each destination (see [destination_positions()]), whose area is
@@ -97,8 +98,7 @@ bar_labels <- function(destination_names, n) {
 #' )
 #' stability <- sim_stability(model)
 #' ggplot2::autoplot(stability)
-#' ggplot2::autoplot(stability, "eigenvector", with_names = TRUE) +
-#'   ggplot2::coord_flip()
+#' ggplot2::autoplot(stability, "eigenvector", with_names = TRUE)
 #' ggplot2::autoplot(stability, "eigenvector", with_positions = TRUE) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
 autoplot.sim_stability <- function(object,
@@ -169,11 +169,12 @@ autoplot.sim_stability <- function(object,
 #' frame representation produced by [fortify.sim_sensitivity()].
 #'
 #' If `with_positions` is `FALSE` (default value), the derivatives are
-#' displayed with horizontal bar plots (one bar per destination, from top to
-#' bottom in the order of the destinations), side by side with their own
-#' horizontal scales, as the two derivatives can have very different orders of
-#' magnitude. When `with_names` is `TRUE`, the destination names are used to
-#' label the vertical axis.
+#' displayed with bar plots (one bar per destination, from left to right in
+#' the order of the destinations, as the columns of the flow matrix in
+#' [autoplot.sim()]), one above the other with their own vertical scales, as
+#' the two derivatives can have very different orders of magnitude. When
+#' `with_names` is `TRUE`, the destination names are used to label the
+#' horizontal axis, vertically when they would overlap otherwise.
 #'
 #' If `with_positions` is `TRUE`, the two panels are maps, side by side. The
 #' function draws a disk at the position of each destination (see
@@ -270,14 +271,12 @@ autoplot.sim_sensitivity <- function(object,
   } else {
     destination_bar_plot(
       sim_data, "derivative", with_names,
-      bar_labels(rownames(object), nrow(object)),
-      horizontal = TRUE
+      bar_labels(rownames(object), nrow(object))
     ) +
-      ggplot2::geom_vline(xintercept = 0, colour = "grey50") +
+      ggplot2::geom_hline(yintercept = 0, colour = "grey50") +
       ggplot2::facet_wrap(
         ggplot2::vars(.data$parameter),
-        nrow = 1, scales = "free_x", labeller = ggplot2::label_parsed
-      ) +
-      ggplot2::theme(panel.spacing.x = ggplot2::unit(1.5, "lines"))
+        ncol = 1, scales = "free_y", labeller = ggplot2::label_parsed
+      )
   }
 }

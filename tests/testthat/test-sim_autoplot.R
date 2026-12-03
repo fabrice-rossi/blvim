@@ -583,6 +583,39 @@ test_that("long axis names are displayed vertically", {
   expect_s3_class(rotate_x_names(paste0("location ", 1:10)), "theme")
 })
 
+test_that("the bar plots display long destination names vertically", {
+  skip_if_not_installed("ggplot2")
+  config <- create_locations(10, 10, seed = 3, symmetric = TRUE)
+  model <- blvim(config$costs, config$X, 1.2, 5, config$Z, bipartite = FALSE)
+  angle <- function(plot) plot$theme$axis.text.x$angle
+  bar_plots <- function(model) {
+    list(
+      ggplot2::autoplot(model, "destination", with_names = TRUE),
+      ggplot2::autoplot(model, "attractiveness", with_names = TRUE),
+      destination_autoplot(model, attractiveness(model), with_names = TRUE),
+      ggplot2::autoplot(sim_stability(model), "eigenvector",
+        with_names = TRUE
+      ),
+      ggplot2::autoplot(sim_sensitivity(model), with_names = TRUE)
+    )
+  }
+  ## short names (indexes) stay horizontal
+  for (plot in bar_plots(model)) {
+    expect_null(angle(plot))
+  }
+  destination_names(model) <- paste("location", 1:10)
+  for (plot in bar_plots(model)) {
+    expect_equal(angle(plot), 90)
+  }
+  models <- grid_blvim(config$costs, config$X, c(1.2, 1.4), 5, config$Z,
+    bipartite = FALSE
+  )
+  destination_names(models) <- paste("location", 1:10)
+  expect_equal(angle(ggplot2::autoplot(models, "destination",
+    with_names = TRUE
+  )), 90)
+})
+
 test_that("autoplot.sim transforms the scale of the flows", {
   skip_if_not_installed("ggplot2")
   config <- create_locations(20, 15, seed = 124)

@@ -123,7 +123,8 @@ are only defined for non bipartite models.
 When the \code{with_names} parameter is \code{TRUE}, the location names
 (\code{\link[=location_names]{location_names()}}) are used to label the axes of the graphical
 representation. If names are not specified, they are replaced by indexes.
-In the matrix representations of the flows, the names of the destinations
+In the matrix representations of the flows and in the bar plots, the
+destinations are shown from left to right in their order, and their names
 are displayed vertically when they would overlap otherwise (adding a
 complete theme such as \code{\link[ggplot2:theme_light]{ggplot2::theme_light()}} cancels this setting).
 
@@ -224,8 +225,7 @@ sim_converged(flows)
 ggplot2::autoplot(flows, "destination")
 ggplot2::autoplot(flows, "attractiveness")
 ## names inclusion
-ggplot2::autoplot(flows, "destination", with_names = TRUE) +
-  ggplot2::coord_flip()
+ggplot2::autoplot(flows, "destination", with_names = TRUE)
 ggplot2::autoplot(flows, with_names = TRUE)
 ## positions
 ggplot2::autoplot(flows, "attractiveness", with_positions = TRUE) +

@@ -52,9 +52,10 @@ order of the destinations of the model.
 \details{
 If \code{with_positions} is \code{FALSE} (default value), the values are displayed
 with a bar plot (one bar per destination), as the \code{"destination"}
-representation of \code{\link[=autoplot.sim]{autoplot.sim()}}. When \code{with_names} is \code{TRUE}, the
-destination names are used to label the horizontal axis (adding
-\code{\link[ggplot2:coord_flip]{ggplot2::coord_flip()}} makes long names easier to read).
+representation of \code{\link[=autoplot.sim]{autoplot.sim()}}: from left to right in the order of the
+destinations, as the columns of the flow matrix. When \code{with_names} is
+\code{TRUE}, the destination names are used to label the horizontal axis,
+vertically when they would overlap otherwise.
 
 If \code{with_positions} is \code{TRUE}, the function draws a disk at each destination
 location. When all the values are non negative, the size of a disk is
@@ -84,8 +85,7 @@ long_range <- blvim(distances, production, 1.5, 1 / 150, attractiveness,
 )
 ## difference of the incoming flows of the two models
 gain <- destination_flow(long_range) - destination_flow(short_range)
-destination_autoplot(long_range, gain, with_names = TRUE) +
-  ggplot2::coord_flip()
+destination_autoplot(long_range, gain, with_names = TRUE)
 destination_autoplot(long_range, gain,
   with_positions = TRUE,
   with_names = TRUE

@@ -285,32 +285,10 @@ sim_autoplot_destination_pos <- function(positions, sim_data, size_var,
 
 ## bar plot of values attached to the destinations: sim_data has a
 ## destination factor and a var_name column (with possibly several rows per
-## destination, e.g. one per facet). Horizontal bars are drawn from top to
-## bottom in the order of the destinations
-destination_bar_plot <- function(sim_data, var_name, with_names, x_labels,
-                                 horizontal = FALSE) {
-  if (horizontal) {
-    pre <- ggplot2::ggplot(sim_data, ggplot2::aes(
-      y = .data[["destination"]],
-      x = .data[[var_name]]
-    )) +
-      ggplot2::geom_col()
-    breaks <- levels(sim_data$destination)
-    limits <- rev(breaks)
-    if (with_names) {
-      ## explicit breaks to match the labels to the destinations
-      return(pre + ggplot2::scale_y_discrete(
-        breaks = breaks, labels = x_labels, limits = limits
-      ))
-    } else {
-      return(pre +
-        ggplot2::scale_y_discrete(limits = limits) +
-        ggplot2::theme(
-          axis.ticks.y = ggplot2::element_blank(),
-          axis.text.y = ggplot2::element_blank()
-        ))
-    }
-  }
+## destination, e.g. one per facet). The bars are vertical, from left to right
+## in the order of the destinations, as the columns of the flow matrix, and
+## the names of the destinations are vertical when they would overlap
+destination_bar_plot <- function(sim_data, var_name, with_names, x_labels) {
   pre <- ggplot2::ggplot(sim_data, ggplot2::aes(
     x = .data[["destination"]],
     y = .data[[var_name]]
@@ -318,7 +296,8 @@ destination_bar_plot <- function(sim_data, var_name, with_names, x_labels,
     ggplot2::geom_col()
   if (with_names) {
     pre +
-      ggplot2::scale_x_discrete(labels = x_labels)
+      ggplot2::scale_x_discrete(labels = x_labels) +
+      rotate_x_names(x_labels)
   } else {
     pre +
       ggplot2::theme(
@@ -456,7 +435,8 @@ sim_autoplot <- function(sim, sim_data,
 #' When the `with_names` parameter is `TRUE`, the location names
 #' ([location_names()]) are used to label the axes of the graphical
 #' representation. If names are not specified, they are replaced by indexes.
-#' In the matrix representations of the flows, the names of the destinations
+#' In the matrix representations of the flows and in the bar plots, the
+#' destinations are shown from left to right in their order, and their names
 #' are displayed vertically when they would overlap otherwise (adding a
 #' complete theme such as [ggplot2::theme_light()] cancels this setting).
 #'
@@ -607,8 +587,7 @@ sim_autoplot <- function(sim, sim_data,
 #' ggplot2::autoplot(flows, "destination")
 #' ggplot2::autoplot(flows, "attractiveness")
 #' ## names inclusion
-#' ggplot2::autoplot(flows, "destination", with_names = TRUE) +
-#'   ggplot2::coord_flip()
+#' ggplot2::autoplot(flows, "destination", with_names = TRUE)
 #' ggplot2::autoplot(flows, with_names = TRUE)
 #' ## positions
 #' ggplot2::autoplot(flows, "attractiveness", with_positions = TRUE) +

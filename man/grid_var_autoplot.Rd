@@ -120,7 +120,7 @@ grid_var_autoplot(all_flows_df, iterations)
 grid_var_autoplot(all_flows_df, converged,
   flows = "destination",
   with_names = TRUE
-) + ggplot2::coord_flip()
+)
 ## using positions
 grid_var_autoplot(all_flows_df, iterations,
   flows = "destination",

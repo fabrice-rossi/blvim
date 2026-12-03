@@ -620,15 +620,14 @@ Lyon).
 
 ```{r euro_cities_dest_var}
 #| fig.alt: >
-#|   A horizontal bar chart displaying flow statistics for 21 European
+#|   A bar chart displaying flow statistics for 21 European
 #|   destinations. Lyon dominates the chart with a significantly longer bar than
 #|   any other city, ranging from 1 to 21 (with a median over 18).
 #|   Hook of Holland and Brussels show moderate upper flow levels (approximately
 #|   7 and 5, respectively), with a zero median. Athens is the only other city
 #|   with a non-zero median incoming flow (close to 1). All other cities have a
 #|   zero median flow and an upper incoming flow close to one.
-autoplot(euro_models, flows = "destination", with_names = TRUE) +
-  coord_flip()
+autoplot(euro_models, flows = "destination", with_names = TRUE)
 ```
 
 ```{r euro_cities_dest_var_geo}
@@ -1173,7 +1172,7 @@ comparing both graphical representations.
 
 ```{r french_cities_log_pop_bar_dest}
 #| fig.alt: >
-#|   A horizontal bar chart displaying flow statistics for the 20 small French
+#|   A bar chart displaying flow statistics for the 20 small French
 #|   cities. Vaulx-en-Velin dominates with a very long bar, up to the total
 #|   production (about 250), and a median of about 68. Arles (median about 54,
 #|   up to about 128) and Massy (zero median, up to about 125) follow. Only 3
@@ -1182,12 +1181,11 @@ comparing both graphical representations.
 #|   La Roche-sur-Yon, Chelles, Corbeil-Essonnes, Épinay-sur-Seine, Sartrouville
 #|   and Bondy.
 autoplot(fr_models, with_names = TRUE, flows = "destination") +
-  labs(title = "Log population") +
-  coord_flip()
+  labs(title = "Log population")
 ```
 ```{r french_cities_pop_bar_dest}
 #| fig.alt: >
-#|   A horizontal bar chart displaying flow statistics for the 20 small French
+#|   A bar chart displaying flow statistics for the 20 small French
 #|   cities. Saint-Ouen-sur-Seine has the largest median incoming flow (about
 #|   3.2 million, with a bar up to about 4.3 million), followed by Arles (median
 #|   about 2.6 million). Massy has the longest bar (up to about 5.6 million) but
@@ -1195,8 +1193,7 @@ autoplot(fr_models, with_names = TRUE, flows = "destination") +
 #|   Saint-Ouen-sur-Seine, Arles, Vaulx-en-Velin and Saint-Herblain. 11 cities
 #|   have no visible bar.
 autoplot(fr_models_direct, with_names = TRUE, flows = "destination") +
-  labs(title = "Population") +
-  coord_flip()
+  labs(title = "Population")
 ```
 
 Finally, the geographical representation shows the concentration of the flows

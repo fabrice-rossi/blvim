@@ -255,8 +255,7 @@ The `autoplot()` function can also be used to show the destination flows
 or the attractiveness values:
 
 ``` r
-autoplot(a_blv_model, "attractiveness", with_names = TRUE) +
-  coord_flip()
+autoplot(a_blv_model, "attractiveness", with_names = TRUE)
 ```
 
 <img src="man/figures/README-a_blv_Z_ggplot2-1.png" alt="A bar plot representation of the attractivenesses of the destination locations. Only one bar is visible: Vaulx-en-Velin dominates the destination locations." width="100%" />
@@ -275,8 +274,7 @@ b_blv_model
 ```
 
 ``` r
-autoplot(b_blv_model, "attractiveness", with_names = TRUE) +
-  coord_flip()
+autoplot(b_blv_model, "attractiveness", with_names = TRUE)
 ```
 
 <img src="man/figures/README-b_blv_Z-1.png" alt="A bar plot representation of the attractivenesses of the destination locations. Eight out of the twenty destination locations remain attractive. Vaulx-en-Velin is still the most attractive location, but Cholet and Arles are quite attractive also. They are closely followed by Saint-Ouen-sur-Seine and Saint-Quentin. Then the graph shows a set of three remaining attractive destinations but with small values (about 1.3, compared to more than 3.5 for the other locations). The cities are Albi, Cagnes-sur-Mer and Vannes." width="100%" />

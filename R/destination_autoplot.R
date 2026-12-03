@@ -9,9 +9,10 @@
 #'
 #' If `with_positions` is `FALSE` (default value), the values are displayed
 #' with a bar plot (one bar per destination), as the `"destination"`
-#' representation of [autoplot.sim()]. When `with_names` is `TRUE`, the
-#' destination names are used to label the horizontal axis (adding
-#' [ggplot2::coord_flip()] makes long names easier to read).
+#' representation of [autoplot.sim()]: from left to right in the order of the
+#' destinations, as the columns of the flow matrix. When `with_names` is
+#' `TRUE`, the destination names are used to label the horizontal axis,
+#' vertically when they would overlap otherwise.
 #'
 #' If `with_positions` is `TRUE`, the function draws a disk at each destination
 #' location. When all the values are non negative, the size of a disk is
@@ -54,8 +55,7 @@
 #' )
 #' ## difference of the incoming flows of the two models
 #' gain <- destination_flow(long_range) - destination_flow(short_range)
-#' destination_autoplot(long_range, gain, with_names = TRUE) +
-#'   ggplot2::coord_flip()
+#' destination_autoplot(long_range, gain, with_names = TRUE)
 #' destination_autoplot(long_range, gain,
 #'   with_positions = TRUE,
 #'   with_names = TRUE

@@ -581,12 +581,11 @@ bar plot, here for the third one.
 #| fig.width: 6
 #| fig.height: 4
 #| fig.alt: >
-#|   Horizontal bar plot of the components of the third eigenvector, one bar
-#|   per city. Marseille has a large positive component, Montpellier and Nice
-#|   negative ones, Toulouse a small positive one; the other cities have
-#|   negligible components.
-autoplot(stability, "eigenvector", which = 3, with_names = TRUE) +
-  coord_flip()
+#|   Bar plot of the components of the third eigenvector, one bar per city,
+#|   with vertical names. Marseille has a large positive component, Montpellier
+#|   and Nice negative ones, Toulouse a small positive one; the other cities
+#|   have negligible components.
+autoplot(stability, "eigenvector", which = 3, with_names = TRUE)
 ```
 
 ### Computing the Sensitivity

@@ -236,21 +236,21 @@ test_that("autoplot.sim_sensitivity matches the names to the bars", {
     ggplot2::autoplot(sensitivity, with_names = TRUE)
   )
   ## each label matches its destination (break), whatever the display order
-  y_scale <- built$layout$panel_params[[1]]$y
+  x_scale <- built$layout$panel_params[[1]]$x
   p <- nrow(sensitivity)
-  expect_equal(y_scale$get_breaks(), as.character(seq_len(p)),
+  expect_equal(x_scale$get_breaks(), as.character(seq_len(p)),
     ignore_attr = TRUE
   )
-  expect_equal(y_scale$get_labels(), rownames(sensitivity))
-  ## the first destination is at the top
-  expect_equal(y_scale$map(as.character(seq_len(p))), p:1, ignore_attr = TRUE)
+  expect_equal(x_scale$get_labels(), rownames(sensitivity))
+  ## the first destination is on the left, as in the flow matrix
+  expect_equal(x_scale$map(as.character(seq_len(p))), 1:p, ignore_attr = TRUE)
   bars <- built$data[[1]]
   alpha_bars <- bars[bars$PANEL == 1, ]
   largest <- which.max(abs(sensitivity[, "alpha"]))
   ## the bar of the largest derivative is at the position of its name
   expect_equal(
-    alpha_bars$y[which.max(abs(alpha_bars$x))],
-    nrow(sensitivity) + 1 - largest,
+    alpha_bars$x[which.max(abs(alpha_bars$y))],
+    largest,
     ignore_attr = TRUE
   )
 })

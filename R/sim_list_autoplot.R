@@ -274,7 +274,8 @@ sim_list_autoplot <- function(sim_list,
           x_labels <- seq_len(ncol(flows(sim_list[[1]])))
         }
         pre +
-          ggplot2::scale_x_discrete(labels = x_labels)
+          ggplot2::scale_x_discrete(labels = x_labels) +
+          rotate_x_names(x_labels)
       } else {
         pre +
           ggplot2::theme(
@@ -334,7 +335,8 @@ sim_list_autoplot <- function(sim_list,
 #' When the `with_names` parameter is `TRUE`, the location names
 #' ([location_names()]) are used to label the axes of the graphical
 #' representation. If names are not specified, they are replaced by indexes.
-#' In the matrix representations of the flows, the names of the destinations
+#' In the matrix representations of the flows and with the crossbars, the
+#' destinations are shown from left to right in their order, and their names
 #' are displayed vertically when they would overlap otherwise (adding a
 #' complete theme such as [ggplot2::theme_light()] cancels this setting).
 #'

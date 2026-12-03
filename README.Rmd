@@ -276,8 +276,7 @@ attractiveness values:
 #|   A bar plot representation of the attractivenesses of the destination
 #|   locations. Only one bar is visible: Vaulx-en-Velin dominates the
 #|   destination locations.
-autoplot(a_blv_model, "attractiveness", with_names = TRUE) +
-  coord_flip()
+autoplot(a_blv_model, "attractiveness", with_names = TRUE)
 ```
 
 Naturally, the results are strongly influenced by the parameters, as shown in 
@@ -300,8 +299,7 @@ b_blv_model
 #|   of three remaining attractive destinations but with small values (about
 #|   1.3, compared to more than 3.5 for the other locations). The cities
 #|   are Albi, Cagnes-sur-Mer and Vannes.
-autoplot(b_blv_model, "attractiveness", with_names = TRUE) +
-  coord_flip()
+autoplot(b_blv_model, "attractiveness", with_names = TRUE)
 ```
 
 ```{r b_blv_flow}

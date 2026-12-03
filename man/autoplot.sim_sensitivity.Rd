@@ -54,11 +54,12 @@ frame representation produced by \code{\link[=fortify.sim_sensitivity]{fortify.s
 }
 \details{
 If \code{with_positions} is \code{FALSE} (default value), the derivatives are
-displayed with horizontal bar plots (one bar per destination, from top to
-bottom in the order of the destinations), side by side with their own
-horizontal scales, as the two derivatives can have very different orders of
-magnitude. When \code{with_names} is \code{TRUE}, the destination names are used to
-label the vertical axis.
+displayed with bar plots (one bar per destination, from left to right in
+the order of the destinations, as the columns of the flow matrix in
+\code{\link[=autoplot.sim]{autoplot.sim()}}), one above the other with their own vertical scales, as
+the two derivatives can have very different orders of magnitude. When
+\code{with_names} is \code{TRUE}, the destination names are used to label the
+horizontal axis, vertically when they would overlap otherwise.
 
 If \code{with_positions} is \code{TRUE}, the two panels are maps, side by side. The
 function draws a disk at the position of each destination (see

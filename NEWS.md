@@ -221,8 +221,13 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   `grid_autoplot()` use thinner lines by default, from 0 for the smallest flow
   to 1.5 for the largest one (from 0.25 for nodal flows).
 * in the matrix representations of the flows of `autoplot()` and
-  `grid_autoplot()`, the names of the destinations are displayed vertically
-  when they would overlap otherwise.
+  `grid_autoplot()`, and in the bar plots of the destinations (`autoplot()`,
+  `grid_autoplot()`, `grid_var_autoplot()`, `destination_autoplot()`, and
+  the results of `sim_stability()` and `sim_sensitivity()`), the names of the
+  destinations are displayed vertically when they would overlap otherwise.
+  The bar plots are therefore vertical, with the destinations in the order of
+  the columns of the flow matrix: `coord_flip()` is no longer needed, and
+  would reverse this order.
 * the documentation of `french_cities_times` now gives the correct unit of
   the travel times (seconds, not minutes).
 * improved test compatibility between different platforms

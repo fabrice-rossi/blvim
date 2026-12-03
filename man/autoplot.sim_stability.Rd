@@ -76,10 +76,11 @@ destinations have zero components. See \code{vignette("stability")} for an
 interpretation of the eigenvectors.
 
 If \code{with_positions} is \code{FALSE} (default value), the components of the
-eigenvector are displayed with a bar plot (one bar per destination). When
-\code{with_names} is \code{TRUE}, the destination names are used to label the
-horizontal axis (adding \code{\link[ggplot2:coord_flip]{ggplot2::coord_flip()}} makes long names easier to
-read).
+eigenvector are displayed with a bar plot (one bar per destination, from
+left to right in the order of the destinations, as the columns of the flow
+matrix in \code{\link[=autoplot.sim]{autoplot.sim()}}). When \code{with_names} is \code{TRUE}, the destination
+names are used to label the horizontal axis, vertically when they would
+overlap otherwise.
 
 If \code{with_positions} is \code{TRUE}, the function draws a disk at the position of
 each destination (see \code{\link[=destination_positions]{destination_positions()}}), whose area is
@@ -103,8 +104,7 @@ model <- blvim(distances, production, 1.5, 1 / 50, attractiveness,
 )
 stability <- sim_stability(model)
 ggplot2::autoplot(stability)
-ggplot2::autoplot(stability, "eigenvector", with_names = TRUE) +
-  ggplot2::coord_flip()
+ggplot2::autoplot(stability, "eigenvector", with_names = TRUE)
 ggplot2::autoplot(stability, "eigenvector", with_positions = TRUE) +
   ggplot2::coord_sf(crs = "epsg:4326")
 \dontshow{\}) # examplesIf}

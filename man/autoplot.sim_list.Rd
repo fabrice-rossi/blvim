@@ -109,7 +109,8 @@ calculation has converged (see \code{\link[=sim_converged]{sim_converged()}}), b
 When the \code{with_names} parameter is \code{TRUE}, the location names
 (\code{\link[=location_names]{location_names()}}) are used to label the axes of the graphical
 representation. If names are not specified, they are replaced by indexes.
-In the matrix representations of the flows, the names of the destinations
+In the matrix representations of the flows and with the crossbars, the
+destinations are shown from left to right in their order, and their names
 are displayed vertically when they would overlap otherwise (adding a
 complete theme such as \code{\link[ggplot2:theme_light]{ggplot2::theme_light()}} cancels this setting).
 
