@@ -202,6 +202,11 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   under the Boltzmann–Lotka–Volterra dynamics and their sensitivity to the
   parameters, and explains how to read the eigenvalues and the eigenvectors
   (#29).
+* the new `vignette("graphics")` gives an overview of the graphical tools:
+  representations of one model (flows, destinations, maps, names), of the
+  diagnostics of the algorithms, of the stability analysis and of
+  collections of models, the data behind the figures and how to customise
+  them.
 * the documentation has been proofread, with more cross-references between
   related functions and corrections of several inaccuracies.
 

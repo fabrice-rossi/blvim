@@ -94,6 +94,7 @@ articles:
   navbar: ~
   contents:
   - tutorial
+  - graphics
   - grid
 - title: Mathematical foundations
   contents:
