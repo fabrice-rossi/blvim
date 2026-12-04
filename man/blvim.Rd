@@ -313,6 +313,12 @@ relative budget residual to be smaller than \eqn{\delta}. See
 \code{vignette("potential")} for details. The stopping status, the final gap and
 the number of evaluations are reported by \code{\link[=sim_diagnostic]{sim_diagnostic()}} and, for
 multiple runs, by \code{\link[=sim_logs]{sim_logs()}}.
+
+The gradient algorithms reach the default \code{precision} in usual cases, but
+values below about \code{1e-8} are often out of reach in double precision: the
+runs then stop with the status \code{"stalled"} and are reported as not
+converged, after a number of iterations that depends on the rounding
+errors, and thus on the platform.
 }
 }
 \section{Location data}{

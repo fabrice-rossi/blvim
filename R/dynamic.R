@@ -357,6 +357,12 @@ one_blvim <- function(costs, X, alpha, beta, Z,
 #' the number of evaluations are reported by [sim_diagnostic()] and, for
 #' multiple runs, by [sim_logs()].
 #'
+#' The gradient algorithms reach the default `precision` in usual cases, but
+#' values below about `1e-8` are often out of reach in double precision: the
+#' runs then stop with the status `"stalled"` and are reported as not
+#' converged, after a number of iterations that depends on the rounding
+#' errors, and thus on the platform.
+#'
 #' @param Z Initial destination attractivenesses. This can be `NULL` for
 #'   automatic single-point initialisation, a numeric vector with one value per
 #'   destination, a numeric matrix with one starting point per row, or an
