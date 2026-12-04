@@ -41,7 +41,7 @@ or `NULL` if no history was recorded for any of them.
 
 ## Details
 
-Currently, only the gradient algorithms of
+Currently, only the algorithms of
 [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
 can record their iteration history, when asked to do so with the
 `history` parameter of
@@ -59,17 +59,25 @@ columns:
 - `potential`: potential at the current point (see
   [`sim_potential()`](https://fabrice-rossi.github.io/blvim/reference/sim_potential.md));
 
-- `step`: accepted step in the line search (0 for the final point);
+- `step`: accepted step in the line search, or `epsilon` for the
+  `"linear"` and `"quadratic"` algorithms of
+  [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
+  (0 for the final point);
 
 - `step_norm`: Euclidean norm of the accepted step in the rescaled
   attractivenesses (0 for the final point);
 
-- `line_search_reductions`: number of step reductions in the line
-  search;
+- `line_search_reductions`: number of step reductions in the line search
+  (0 for the `"linear"` and `"quadratic"` algorithms);
 
 - `n_active`: number of active destinations (with a positive rescaled
   attractiveness) at the current point, which changes when the algorithm
-  moves from one face of the simplex to another;
+  moves from one face of the simplex to another. As the `"linear"` and
+  `"quadratic"` algorithms of
+  [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
+  never cancel an attractiveness exactly, a destination is considered
+  active for them when its rescaled attractiveness is larger than
+  \\10^{-5}\\;
 
 - `min_U`: smallest rescaled attractiveness at the current point.
 
@@ -100,7 +108,6 @@ model <- static_blvim(distances, production, 1.5, 1 / 100, attractiveness)
 sim_history(model) ## must be NULL
 #> NULL
 model <- blvim(distances, production, 1.5, 1 / 100, attractiveness,
-  algorithm = "gradient",
   control = blvim_gradient_control(history = TRUE)
 )
 sim_diagnostic(model)
@@ -128,7 +135,7 @@ head(history)
 #> 6       10 0.06521078
 summary(history)
 #> 
-#> ── Iteration history of a gradient ascent ──
+#> ── Iteration history of a blvim run ──
 #> 
 #> • 35 iterations, potential from 217.7197 to 225.1725.
 #> • Final duality gap: 5.064e-05.

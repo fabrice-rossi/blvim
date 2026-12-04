@@ -43,7 +43,8 @@ setting."><meta property="og:image" content="https://fabrice-rossi.github.io/blv
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
-    <li><a class="dropdown-item" href="../articles/theory.html">Theoretical Background</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-news" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">News</button>
@@ -149,14 +150,14 @@ London: Routledge.</p>
 <span class="r-in"><span><span class="fu"><a href="destination_names.html">destination_names</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">french_cities</span><span class="op">$</span><span class="va">name</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">]</span></span></span>
 <span class="r-in"><span><span class="fu">nd_graph</span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            from to      flow</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Marseille     2  7 0.9488844</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Lyon          3  7 0.7594037</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Toulouse      4  7 0.9046308</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Nice          5  7 0.9488844</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Nantes        6  1 0.7793698</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Strasbourg    8  1 0.6655188</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Bordeaux      9  7 0.7106013</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Lille        10  1 0.9291846</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Marseille     2  7 0.9488847</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Lyon          3  7 0.7594050</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Toulouse      4  7 0.9046314</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Nice          5  7 0.9488847</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Nantes        6  1 0.7793685</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Strasbourg    8  1 0.6655172</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Bordeaux      9  7 0.7106028</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Lille        10  1 0.9291841</span>
 <span class="r-in"><span><span class="va">dist_times</span> <span class="op">&lt;-</span> <span class="va">french_cities_times</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">15</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">15</span><span class="op">]</span></span></span>
 <span class="r-in"><span><span class="va">tmodel</span> <span class="op">&lt;-</span> <span class="fu"><a href="blvim.html">blvim</a></span><span class="op">(</span><span class="va">dist_times</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">15</span><span class="op">)</span>, <span class="fl">1.3</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">5000</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">15</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  bipartite <span class="op">=</span> <span class="cn">FALSE</span></span></span>
@@ -167,14 +168,14 @@ London: Routledge.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          1          2          3          4          8          9         11 </span>
 <span class="r-in"><span><span class="fu">nd_graph</span><span class="op">(</span><span class="va">tmodel</span>, <span class="st">"RW"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               from to      flow</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Nice             5  2 0.9620972</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Nantes           6 11 0.5920218</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Montpellier      7  2 0.8707174</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Lille           10  1 0.9551241</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Toulon          12  2 0.9727568</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Reims           13  1 0.9308482</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Saint-Étienne   14  3 0.5062502</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Le Havre        15  1 0.8529081</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Nice             5  2 0.9620981</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Nantes           6 11 0.5920195</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Montpellier      7  2 0.8707219</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Lille           10  1 0.9551243</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Toulon          12  2 0.9727575</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Reims           13  1 0.9308484</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Saint-Étienne   14  3 0.5062468</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Le Havre        15  1 0.8529086</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

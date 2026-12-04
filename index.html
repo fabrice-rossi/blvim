@@ -47,7 +47,8 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="articles/grid.html">Systematic exploration of the BLV solution space</a></li>
-    <li><a class="dropdown-item" href="articles/theory.html">Theoretical Background</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="articles/index.html">More articles...</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
@@ -187,7 +188,7 @@
 <p>A. Wilson’s <strong>Boltzmann–Lotka–Volterra (BLV) interaction model</strong> builds upon the production-constrained maximum entropy model. The core idea is to update the attractiveness of the destination locations based on their incoming flows.</p>
 <p>Ideally, we aim for the following condition to hold in the limit:</p>
 <p><span class="math display">\[Z_j =\sum_{i=1}^{n}Y_{ij}, \]</span></p>
-<p>where the flows are given by the equations above. The model is estimated using the <code><a href="reference/blvim.html">blvim()</a></code> function as follows.</p>
+<p>where the flows are given by the equations above. The model is estimated using the <code><a href="reference/blvim.html">blvim()</a></code> function as follows. By default, <code><a href="reference/blvim.html">blvim()</a></code> computes the equilibrium by maximising a potential function with a projected gradient ascent (see <code><a href="articles/potential.html">vignette("potential")</a></code>). The historical update rules of the BLV model are also available (<code>algorithm = "linear"</code> and <code>algorithm = "quadratic"</code>).</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">a_blv_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/blvim.html">blvim</a></span><span class="op">(</span><span class="va">cost_matrix</span>, <span class="va">X</span>, alpha <span class="op">=</span> <span class="fl">1.1</span>, beta <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">500000</span>, <span class="va">Z</span><span class="op">)</span></span>
 <span><span class="va">a_blv_model</span></span>
@@ -195,7 +196,7 @@
 <span><span class="co">#&gt; • Model: Wilson's production constrained</span></span>
 <span><span class="co">#&gt; • Parameters: return to scale (alpha) = 1.1 and inverse cost scale (beta) =</span></span>
 <span><span class="co">#&gt; 2e-06</span></span>
-<span><span class="co">#&gt; ℹ The BLV model converged after 4800 iterations.</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ The BLV model converged after 2 iterations.</span></span></code></pre></div>
 <p>Note that we start with some initial values of the attractiveness, but the final values are different. These final values can be obtained using the <code><a href="reference/attractiveness.html">attractiveness()</a></code> function (and visualised here using a bar plot).</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">4</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
@@ -219,11 +220,11 @@
 <span><span class="co">#&gt; • Model: Wilson's production constrained</span></span>
 <span><span class="co">#&gt; • Parameters: return to scale (alpha) = 1.1 and inverse cost scale (beta) =</span></span>
 <span><span class="co">#&gt; 2e-05</span></span>
-<span><span class="co">#&gt; ℹ The BLV model converged after 5700 iterations.</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ The BLV model converged after 42 iterations.</span></span></code></pre></div>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">b_blv_model</span>, <span class="st">"attractiveness"</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_flip.html" class="external-link">coord_flip</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-b_blv_Z-1.png" alt="A bar plot representation of the attractivenesses of the destination locations. Nine out of the twenty destination locations remain attractive. Vaulx-en-Velin is still the most attractive location, but Cholet and Arles are quite attractive also. They are closely followed by Saint-Ouen-sur-Seine and Saint-Quentin. Then the graph shows a set of four remaining attractive destinations but with small values (between 0.5 and 1.5, compared to 4 or more for the other locations). The cities are Albi, Cagnes-sur-Mer, Vannes and Bayonne." width="100%"></p>
+<p><img src="reference/figures/README-b_blv_Z-1.png" alt="A bar plot representation of the attractivenesses of the destination locations. Eight out of the twenty destination locations remain attractive. Vaulx-en-Velin is still the most attractive location, but Cholet and Arles are quite attractive also. They are closely followed by Saint-Ouen-sur-Seine and Saint-Quentin. Then the graph shows a set of three remaining attractive destinations but with small values (about 1.3, compared to more than 3.5 for the other locations). The cities are Albi, Cagnes-sur-Mer and Vannes." width="100%"></p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">b_blv_model</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_gradient.html" class="external-link">scale_fill_gradient</a></span><span class="op">(</span>low <span class="op">=</span> <span class="st">"white"</span>, high <span class="op">=</span> <span class="st">"black"</span><span class="op">)</span> <span class="op">+</span></span>

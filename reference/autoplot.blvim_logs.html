@@ -25,7 +25,8 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
-    <li><a class="dropdown-item" href="../articles/theory.html">Theoretical Background</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-news" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">News</button>
@@ -87,8 +88,8 @@ shown by decreasing value as a function of their rank. Each plateau
 corresponds to a final configuration, and its width to the number of runs
 that reach it.</p>
 <p>With <code>type = "scatter"</code>, the final potential of each run is shown as a
-function of its number of evaluations (for the gradient algorithms) or
-iterations (for the other algorithms).</p>
+function of its number of evaluations (of the potential for the gradient
+algorithms, of the flows for <code>"linear"</code> and <code>"quadratic"</code>).</p>
 <p>In both cases, the colour gives the status of the run (see <code><a href="sim_logs.html">sim_logs()</a></code>).</p>
     </div>
     <div class="section level2">
@@ -103,7 +104,7 @@ iterations (for the other algorithms).</p>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">starts</span> <span class="op">&lt;-</span> <span class="fu"><a href="blvim_initialise.html">blvim_initialise</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="blvim.html">blvim</a></span><span class="op">(</span><span class="va">distances</span>, <span class="va">production</span>, <span class="fl">1.5</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">50</span>, <span class="va">starts</span>,</span></span>
-<span class="r-in"><span>  algorithm <span class="op">=</span> <span class="st">"gradient"</span>, bipartite <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span>  bipartite <span class="op">=</span> <span class="cn">FALSE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="fu"><a href="sim_logs.html">sim_logs</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="autoplot.blvim_logs-1.png" alt="" width="700" height="433"></span>

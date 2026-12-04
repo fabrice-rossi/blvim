@@ -82,5 +82,5 @@ sim_potential(model) ## must be NA
 #> [1] NA
 dyn_model <- blvim(distances, production, 1.5, 1 / 250, attractiveness)
 sim_potential(dyn_model)
-#> [1] 335.9337
+#> [1] 321.92
 ```

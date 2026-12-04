@@ -81,7 +81,7 @@ and
 The population and administrative information was collected from the
 INSEE open data in November 2025. These data are distributed under the
 [French "Open
-Licence"](https://www.etalab.gouv.fr/wp-content/uploads/2014/05/Open_Licence.pdf).
+Licence"](https://www.data.gouv.fr/pages/legal/licences/etalab-2-0).
 Geographical coordinates and areas were obtained from the [Geo
 API](https://geo.api.gouv.fr/) in November 2025 and are also available
 under the French "Open Licence".

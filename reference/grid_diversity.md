@@ -3,9 +3,9 @@
 The function computes for each spatial interaction model of its
 `sim_list` parameter the
 [`diversity()`](https://fabrice-rossi.github.io/blvim/reference/diversity.md)
-of the corresponding destination flows and returns the values as a
-vector. The type of diversity and the associated parameters are
-identical for all models.
+of the corresponding destination activities (destination flows or
+attractivenesses) and returns the values as a vector. The type of
+diversity and the associated parameters are identical for all models.
 
 ## Usage
 
@@ -82,9 +82,9 @@ all_flows <- grid_blvim(
 )
 diversities <- grid_diversity(all_flows)
 diversities ## should be a length 12 vector
-#>  [1] 1.891319 1.000000 1.000000 1.976166 1.968974 1.945845 5.027994 2.410876
-#>  [9] 1.981744 6.907061 5.460118 2.458216
+#>  [1] 1.000000 1.000000 1.000000 1.976166 1.000000 1.000000 1.987338 1.985608
+#>  [9] 1.000000 6.907065 1.991578 1.990212
 grid_diversity(all_flows, "renyi", 3)
-#>  [1] 1.734908 1.000000 1.000000 1.931990 1.912744 1.854403 3.636500 2.165508
-#>  [9] 1.947308 4.905153 4.077701 2.212184
+#>  [1] 1.000000 1.000000 1.000000 1.931991 1.000000 1.000000 1.963025 1.958124
+#>  [9] 1.000000 4.905167 1.975186 1.971246
 ```

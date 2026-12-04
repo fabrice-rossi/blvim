@@ -1,6 +1,6 @@
 # Plot the iteration history of blvim
 
-Displays the iteration history of the gradient algorithms of
+Displays the iteration history of the algorithms of
 [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md),
 as returned by
 [`sim_history()`](https://fabrice-rossi.github.io/blvim/reference/sim_history.md),
@@ -79,7 +79,7 @@ distances <- french_cities_distances[1:15, 1:15] / 1000
 production <- rep(1, 15)
 attractiveness <- rep(1, 15)
 model <- blvim(distances, production, 1.5, 1 / 50, attractiveness,
-  algorithm = "gradient", bipartite = FALSE,
+  bipartite = FALSE,
   control = blvim_gradient_control(history = TRUE)
 )
 ggplot2::autoplot(sim_history(model))

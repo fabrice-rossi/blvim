@@ -10,7 +10,7 @@ parameters.
 - [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
   : Compute an equilibrium solution of the Harris and Wilson model
 - [`blvim_gradient_control()`](https://fabrice-rossi.github.io/blvim/reference/blvim_gradient_control.md)
-  : Control parameters for the blvim gradient algorithms
+  : Control parameters for the blvim algorithms
 - [`blvim_initialise()`](https://fabrice-rossi.github.io/blvim/reference/blvim_initialise.md)
   : Specify how initial attractivenesses are generated
 - [`costs()`](https://fabrice-rossi.github.io/blvim/reference/costs.md)
@@ -101,6 +101,8 @@ models.
   : Summary of the runs of a multiple start blvim
 - [`sim_runs()`](https://fabrice-rossi.github.io/blvim/reference/sim_runs.md)
   : Extract spatial interaction models produced by individual runs
+- [`sim_df_runs()`](https://fabrice-rossi.github.io/blvim/reference/sim_df_runs.md)
+  : Data frame of the individual runs of a multiple start blvim
 
 ## Non-bipartite models
 

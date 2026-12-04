@@ -27,7 +27,8 @@ flows in a collection of spatial interaction models."><meta property="og:image" 
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
-    <li><a class="dropdown-item" href="../articles/theory.html">Theoretical Background</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-news" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">News</button>
@@ -148,38 +149,38 @@ locations.</p></li>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">all_flows</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   origin_idx destination_idx           0%         25%        50%        75%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1          1               1 0.7243813443 0.791508067 0.86872582 0.94540077</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2          2               1 0.0005096627 0.004080883 0.01547892 0.06524731</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3          3               1 0.0259905430 0.068413565 0.24311397 0.31257755</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4          4               1 0.0047697000 0.013247367 0.10571429 0.18820630</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5          5               1 0.0006900334 0.003163334 0.01883933 0.06524736</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6          6               1 0.0527184836 0.107513229 0.65084792 0.80560083</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        100%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 0.9778068</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 0.1306230</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 0.3955416</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 0.3243445</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 0.1327188</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6 0.9492135</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1          1               1 0.7243831631 0.817284005 0.91427350 0.97183142</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2          2               1 0.0005270361 0.004081834 0.01910186 0.09448834</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3          3               1 0.0259905391 0.110687311 0.30364661 0.34714228</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4          4               1 0.0046385975 0.026056416 0.08791510 0.25460845</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5          5               1 0.0007134489 0.003163474 0.02329149 0.10351803</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6          6               1 0.0527184787 0.223342458 0.76483565 0.89836324</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   100%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1    1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2    1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3    1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4    1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5    1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6    1</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">all_flows</span>, flows <span class="op">=</span> <span class="st">"destination"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   destination           0%          25%          50%          75%      100%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1           1 1.064013e+00 1.357607e+00 3.537690e+00 4.500767e+00 4.9076303</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2           2 2.644311e-27 1.577667e+00 4.302950e+00 5.092370e+00 5.4992328</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3           3 8.720603e-63 5.864564e-44 1.334964e-27 1.336506e-07 0.9023744</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4           4 9.558027e-62 2.082119e-34 3.105876e-22 7.298803e-03 0.9637403</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5           5 2.036938e-64 5.148087e-50 3.168389e-36 2.590305e-27 0.8184971</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6           6 1.055197e-63 1.217695e-29 3.518563e-20 8.580367e-01 0.9752023</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   destination       0%      25%      50%       75%       100%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1           1 1.064013 1.964557 4.104370 4.8625979 10.0000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2           2 0.000000 1.556657 3.972801 5.0923702  5.5627564</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3           3 0.000000 0.000000 0.000000 0.0000000  0.9023743</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4           4 0.000000 0.000000 0.000000 0.9126152  1.9903233</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5           5 0.000000 0.000000 0.000000 0.0000000  0.8184982</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6           6 0.000000 0.000000 0.000000 0.7397207  0.9752022</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">all_flows</span>,</span></span>
 <span class="r-in"><span>  flows <span class="op">=</span> <span class="st">"attractiveness"</span>,</span></span>
 <span class="r-in"><span>  probs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.3</span>, <span class="fl">0.6</span>, <span class="fl">0.9</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   destination          10%          30%          60%       90%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1           1 1.149829e+00 2.054336e+00 3.932103e+00 4.8717817</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2           2 1.600450e-05 2.129355e+00 4.417651e+00 5.1455216</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3           3 3.233102e-40 2.556690e-29 5.300175e-18 0.6943906</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4           4 2.602864e-36 2.740750e-23 5.120037e-15 0.9254629</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5           5 1.136226e-42 1.796658e-34 3.319068e-26 0.3598985</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6           6 1.088399e-35 2.998592e-21 9.137419e-08 0.9542375</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   destination      10%      30%      60%      90%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1           1 1.149833 2.447289 4.503379 4.923938</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2           2 0.000000 3.228005 4.368018 5.139331</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3           3 0.000000 0.000000 0.000000 0.689130</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4           4 0.000000 0.000000 0.000000 1.338021</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5           5 0.000000 0.000000 0.000000 0.000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6           6 0.000000 0.000000 0.000000 0.954236</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

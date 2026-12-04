@@ -1,6 +1,6 @@
 # Summary of the iteration history of blvim
 
-Summarises the iteration history of the gradient algorithms of
+Summarises the iteration history of the algorithms of
 [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md),
 as returned by
 [`sim_history()`](https://fabrice-rossi.github.io/blvim/reference/sim_history.md),
@@ -85,12 +85,12 @@ distances <- french_cities_distances[1:15, 1:15] / 1000
 production <- rep(1, 15)
 attractiveness <- rep(1, 15)
 model <- blvim(distances, production, 1.5, 1 / 50, attractiveness,
-  algorithm = "gradient", bipartite = FALSE,
+  bipartite = FALSE,
   control = blvim_gradient_control(history = TRUE)
 )
 summary(sim_history(model))
 #> 
-#> ── Iteration history of a gradient ascent ──
+#> ── Iteration history of a blvim run ──
 #> 
 #> • 37 iterations, potential from -13.88252 to -13.42567.
 #> • Final duality gap: 1.425e-05.

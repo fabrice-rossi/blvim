@@ -39,8 +39,8 @@ corresponds to a final configuration, and its width to the number of
 runs that reach it.
 
 With `type = "scatter"`, the final potential of each run is shown as a
-function of its number of evaluations (for the gradient algorithms) or
-iterations (for the other algorithms).
+function of its number of evaluations (of the potential for the gradient
+algorithms, of the flows for `"linear"` and `"quadratic"`).
 
 In both cases, the colour gives the status of the run (see
 [`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md)).
@@ -58,7 +58,7 @@ production <- rep(1, 15)
 set.seed(1)
 starts <- blvim_initialise(n = 20)
 model <- blvim(distances, production, 1.5, 1 / 50, starts,
-  algorithm = "gradient", bipartite = FALSE
+  bipartite = FALSE
 )
 ggplot2::autoplot(sim_logs(model))
 

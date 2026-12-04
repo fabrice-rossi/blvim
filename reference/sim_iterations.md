@@ -46,5 +46,5 @@ sim_iterations(model) ## must be one
 #> [1] 1
 dyn_model <- blvim(distances, production, 1.5, 1 / 250, attractiveness)
 sim_iterations(dyn_model)
-#> [1] 3600
+#> [1] 2
 ```

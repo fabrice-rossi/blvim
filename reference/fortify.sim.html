@@ -31,7 +31,8 @@ representations."><meta property="og:image" content="https://fabrice-rossi.githu
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
-    <li><a class="dropdown-item" href="../articles/theory.html">Theoretical Background</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-news" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">News</button>
@@ -187,167 +188,167 @@ than the <code>cut_off</code> value.</p>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/fortify.html" class="external-link">fortify</a></span><span class="op">(</span><span class="va">flows</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     origin destination         flow</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1        1           1 9.833097e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2        2           1 6.848593e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3        3           1 2.814692e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4        4           1 1.124289e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5        5           1 2.647889e-02</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6        6           1 6.331584e-02</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7        7           1 1.918370e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8        8           1 8.898581e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9        9           1 5.840842e-06</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10      10           1 1.445285e-02</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11       1           2 2.108188e-18</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 12       2           2 1.413472e-16</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 13       3           2 4.666087e-19</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 14       4           2 7.657238e-18</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 15       5           2 1.563171e-19</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 16       6           2 1.549188e-18</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 17       7           2 2.859948e-19</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 18       8           2 4.194191e-18</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 19       9           2 4.271217e-22</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 20      10           2 3.223217e-19</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 21       1           3 5.680374e-29</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 22       2           3 3.059081e-27</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 23       3           3 1.596299e-25</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 24       4           3 4.150723e-28</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 25       5           3 3.793469e-30</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 26       6           3 1.357866e-27</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 27       7           3 5.011693e-26</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 28       8           3 9.078266e-29</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 29       9           3 4.033729e-31</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 30      10           3 1.801056e-29</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 31       1           4 1.127036e-02</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 32       2           4 2.493584e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 33       3           4 2.061757e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 34       4           4 8.638337e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 35       5           4 6.735341e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 36       6           4 2.751709e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 37       7           4 1.056518e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 38       8           4 6.763866e-02</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 39       9           4 3.998591e-05</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 40      10           4 3.183506e-02</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 41       1           5 1.301624e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 42       2           5 2.496228e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 43       3           5 9.240091e-06</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 44       4           5 3.302825e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 45       5           5 9.377852e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 46       6           5 8.437414e-05</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 47       7           5 5.250892e-06</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 48       8           5 2.725640e-02</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 49       9           5 6.387212e-06</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 50      10           5 2.995800e-02</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 51       1           6 2.666700e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 52       2           6 2.119620e-02</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 53       3           6 2.833823e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 54       4           6 1.156124e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 55       5           6 7.229119e-05</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 56       6           6 9.090343e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 57       7           6 2.608776e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 58       8           6 2.424866e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 59       9           6 7.300925e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 60      10           6 5.778490e-05</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 61       1           7 7.664954e-04</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 62       2           7 3.712165e-02</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1        1           1 9.833098e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2        2           1 6.848613e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3        3           1 2.814699e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4        4           1 1.124299e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5        5           1 2.647899e-02</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6        6           1 6.331607e-02</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7        7           1 1.918375e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8        8           1 8.898589e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9        9           1 5.840840e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10      10           1 1.445289e-02</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11       1           2 0.000000e+00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12       2           2 0.000000e+00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13       3           2 0.000000e+00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 14       4           2 0.000000e+00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 15       5           2 0.000000e+00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 16       6           2 0.000000e+00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17       7           2 0.000000e+00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 18       8           2 0.000000e+00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 19       9           2 0.000000e+00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 20      10           2 0.000000e+00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 21       1           3 0.000000e+00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 22       2           3 0.000000e+00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 23       3           3 0.000000e+00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 24       4           3 0.000000e+00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 25       5           3 0.000000e+00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 26       6           3 0.000000e+00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 27       7           3 0.000000e+00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 28       8           3 0.000000e+00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 29       9           3 0.000000e+00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 30      10           3 0.000000e+00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 31       1           4 1.127024e-02</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 32       2           4 2.493564e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 33       3           4 2.061740e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 34       4           4 8.638325e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 35       5           4 6.735292e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 36       6           4 2.751689e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 37       7           4 1.056509e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 38       8           4 6.763798e-02</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 39       9           4 3.998546e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 40      10           4 3.183480e-02</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 41       1           5 1.301619e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 42       2           5 2.496226e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 43       3           5 9.240079e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 44       4           5 3.302843e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 45       5           5 9.377851e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 46       6           5 8.437412e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 47       7           5 5.250886e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 48       8           5 2.725632e-02</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 49       9           5 6.387185e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 50      10           5 2.995797e-02</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 51       1           6 2.666690e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 52       2           6 2.119618e-02</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 53       3           6 2.833819e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 54       4           6 1.156131e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 55       5           6 7.229118e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 56       6           6 9.090341e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 57       7           6 2.608772e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 58       8           6 2.424859e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 59       9           6 7.300893e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 60      10           6 5.778484e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 61       1           7 7.664936e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 62       2           7 3.712166e-02</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 63       3           7 9.922373e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 64       4           7 4.211086e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 65       5           7 4.268000e-05</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 66       6           7 2.474868e-02</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 64       4           7 4.211115e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 65       5           7 4.268005e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 66       6           7 2.474871e-02</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 67       7           7 9.943906e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 68       8           7 1.119299e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 69       9           7 2.776794e-06</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 70      10           7 1.701945e-04</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 71       1           8 3.764829e-26</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 72       2           8 5.764542e-26</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 73       3           8 1.903187e-28</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 74       4           8 2.854695e-26</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 75       5           8 2.345888e-26</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 76       6           8 2.435850e-27</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 77       7           8 1.185206e-28</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 78       8           8 8.138601e-25</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 79       9           8 2.771319e-30</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 80      10           8 1.044560e-26</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 81       1           9 2.675200e-07</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 82       2           9 6.355129e-06</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 83       3           9 9.154642e-07</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 84       4           9 1.826955e-05</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 85       5           9 5.951223e-06</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 86       6           9 7.939566e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 87       7           9 3.183078e-07</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 88       8           9 3.000149e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 68       8           7 1.119298e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 69       9           7 2.776786e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 70      10           7 1.701946e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 71       1           8 0.000000e+00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 72       2           8 0.000000e+00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 73       3           8 0.000000e+00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 74       4           8 0.000000e+00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 75       5           8 0.000000e+00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 76       6           8 0.000000e+00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 77       7           8 0.000000e+00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 78       8           8 0.000000e+00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 79       9           8 0.000000e+00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 80      10           8 0.000000e+00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 81       1           9 2.675201e-07</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 82       2           9 6.355150e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 83       3           9 9.154669e-07</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 84       4           9 1.826973e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 85       5           9 5.951248e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 86       6           9 7.939598e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 87       7           9 3.183087e-07</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 88       8           9 3.000152e-06</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 89       9           9 9.997810e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 90      10           9 1.584673e-04</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 91       1          10 6.848873e-04</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 92       2          10 4.961890e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 90      10           9 1.584678e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 91       1          10 6.848857e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 92       2          10 4.961892e-03</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 93       3          10 4.229089e-05</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 94       4          10 1.504913e-02</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 95       5          10 2.887970e-02</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 96       6          10 6.501569e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 94       4          10 1.504923e-02</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 95       5          10 2.887973e-02</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 96       6          10 6.501576e-05</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 97       7          10 2.018525e-05</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 98       8          10 1.169969e-02</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 99       9          10 1.639550e-04</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 100     10          10 9.233676e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 98       8          10 1.169967e-02</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 99       9          10 1.639545e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 100     10          10 9.233679e-01</span>
 <span class="r-in"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/fortify.html" class="external-link">fortify</a></span><span class="op">(</span><span class="va">flows</span>, flows <span class="op">=</span> <span class="st">"destination"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   destination         flow</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> A           1 2.779442e+00</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> B           2 1.580877e-16</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> C           3 2.147487e-25</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> D           4 1.236582e+00</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> E           5 1.002205e+00</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> F           6 9.420509e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> G           7 2.054811e+00</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> H           8 9.743527e-25</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> I           9 9.999746e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> J          10 9.849344e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   destination      flow</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> A           1 2.7794467</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> B           2 0.0000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> C           3 0.0000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> D           4 1.2365771</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> E           5 1.0022053</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> F           6 0.9420507</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> G           7 2.0548108</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> H           8 0.0000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> I           9 0.9999746</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> J          10 0.9849348</span>
 <span class="r-in"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/fortify.html" class="external-link">fortify</a></span><span class="op">(</span><span class="va">flows</span>, flows <span class="op">=</span> <span class="st">"attractiveness"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   destination attractiveness</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> A           1   2.779439e+00</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> B           2   2.096818e-11</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> C           3   4.086791e-17</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> D           4   1.236584e+00</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> E           5   1.002206e+00</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> F           6   9.420511e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> G           7   2.054811e+00</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> H           8   9.002305e-17</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> I           9   9.999746e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> J          10   9.849342e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> A           1      2.7794447</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> B           2      0.0000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> C           3      0.0000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> D           4      1.2365778</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> E           5      1.0022049</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> F           6      0.9420505</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> G           7      2.0548110</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> H           8      0.0000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> I           9      0.9999768</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> J          10      0.9849343</span>
 <span class="r-in"><span><span class="co">## positions</span></span></span>
 <span class="r-in"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/fortify.html" class="external-link">fortify</a></span><span class="op">(</span><span class="va">flows</span>, flows <span class="op">=</span> <span class="st">"attractiveness"</span>, with_positions <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             X          Y attractiveness</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1  -0.9039935  0.1168062      2.7794394</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4  -0.5642493 -0.6223264      1.2365844</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5  -1.8742053 -0.7093635      1.0022056</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6  -0.1429047  0.8714454      0.9420511</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7   0.7719040  0.1051380      2.0548107</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9  -0.2379155 -3.2131885      0.9999746</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10 -1.2221933 -1.2756187      0.9849342</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1  -0.9039935  0.1168062      2.7794447</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4  -0.5642493 -0.6223264      1.2365778</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5  -1.8742053 -0.7093635      1.0022049</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6  -0.1429047  0.8714454      0.9420505</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7   0.7719040  0.1051380      2.0548110</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9  -0.2379155 -3.2131885      0.9999768</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10 -1.2221933 -1.2756187      0.9849343</span>
 <span class="r-in"><span><span class="co">## names and positions</span></span></span>
 <span class="r-in"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/fortify.html" class="external-link">fortify</a></span><span class="op">(</span><span class="va">flows</span>,</span></span>
 <span class="r-in"><span>  flows <span class="op">=</span> <span class="st">"destination"</span>, with_positions <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
 <span class="r-in"><span>  with_names <span class="op">=</span> <span class="cn">TRUE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             X          Y destination name</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1  -0.9039935  0.1168062   2.7794423    A</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4  -0.5642493 -0.6223264   1.2365815    D</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5  -1.8742053 -0.7093635   1.0022055    E</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6  -0.1429047  0.8714454   0.9420509    F</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7   0.7719040  0.1051380   2.0548107    G</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1  -0.9039935  0.1168062   2.7794467    A</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4  -0.5642493 -0.6223264   1.2365771    D</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5  -1.8742053 -0.7093635   1.0022053    E</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6  -0.1429047  0.8714454   0.9420507    F</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7   0.7719040  0.1051380   2.0548108    G</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 9  -0.2379155 -3.2131885   0.9999746    I</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10 -1.2221933 -1.2756187   0.9849344    J</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10 -1.2221933 -1.2756187   0.9849348    J</span>
 <span class="r-in"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/fortify.html" class="external-link">fortify</a></span><span class="op">(</span><span class="va">flows</span>, with_positions <span class="op">=</span> <span class="cn">TRUE</span>, cut_off <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>              X       xend           Y       yend      flow</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1   -0.9039935 -0.9039935  0.11680621  0.1168062 0.9833097</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2   -0.3904184 -0.9039935 -0.13249963  0.1168062 0.6848593</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4   -0.5642493 -0.9039935 -0.62232642  0.1168062 0.1124289</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8   -1.1591179 -0.9039935 -0.18693527  0.1168062 0.8898581</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 32  -0.3904184 -0.5642493 -0.13249963 -0.6223264 0.2493584</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 34  -0.5642493 -0.5642493 -0.62232642 -0.6223264 0.8638337</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 45  -1.8742053 -1.8742053 -0.70936346 -0.7093635 0.9377852</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 56  -0.1429047 -0.1429047  0.87144541  0.8714454 0.9090343</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   -0.9039935 -0.9039935  0.11680621  0.1168062 0.9833098</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   -0.3904184 -0.9039935 -0.13249963  0.1168062 0.6848613</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4   -0.5642493 -0.9039935 -0.62232642  0.1168062 0.1124299</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8   -1.1591179 -0.9039935 -0.18693527  0.1168062 0.8898589</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 32  -0.3904184 -0.5642493 -0.13249963 -0.6223264 0.2493564</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 34  -0.5642493 -0.5642493 -0.62232642 -0.6223264 0.8638325</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 45  -1.8742053 -1.8742053 -0.70936346 -0.7093635 0.9377851</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 56  -0.1429047 -0.1429047  0.87144541  0.8714454 0.9090341</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 63   0.8140634  0.7719040 -0.03368478  0.1051380 0.9922373</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 67   0.7719040  0.7719040  0.10513802  0.1051380 0.9943906</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 89  -0.2379155 -0.2379155 -3.21318853 -3.2131885 0.9997810</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 100 -1.2221933 -1.2221933 -1.27561870 -1.2756187 0.9233676</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 100 -1.2221933 -1.2221933 -1.27561870 -1.2756187 0.9233679</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

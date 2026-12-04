@@ -9,6 +9,36 @@
   and
   [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md)
   has been replaced by the more flexible `algorithm` parameter.
+- the default algorithm of
+  [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
+  and
+  [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md)
+  is now `"gradient"`, a projected gradient ascent on the potential (see
+  below). It is much faster than the historical Boltzmann–Lotka–Volterra
+  updates, which remain available with `algorithm = "linear"` (the
+  previous default) and `algorithm = "quadratic"`. As the potential has
+  in general several local maxima, the new default can reach a different
+  equilibrium from the same starting point.
+- the convergence of the `"linear"` and `"quadratic"` algorithms is now
+  assessed with the duality gap used by the gradient algorithms,
+  evaluated at each iteration on the normalised attractivenesses (and,
+  for `"quadratic"`, with the relative budget residual). The previous
+  test, based on the norm of the update, depended on the scale of the
+  attractivenesses and on `epsilon`, and could be fooled by slow phases
+  of the iterations. `precision` now has the same meaning for all
+  algorithms. The returned flows and attractivenesses now correspond to
+  the same iterate. The iterations stop early, with the status
+  `"slow convergence"`, when the estimated convergence rate shows that
+  the precision cannot be reached within `iter_max` iterations. For
+  `alpha < 1`, a destination with a zero attractiveness keeps it with
+  both update rules, while the equilibrium has positive attractivenesses
+  only: started on a face of the simplex, the algorithms now stop
+  immediately with the status `"stuck on a face"`. The `conv_check`
+  argument of
+  [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
+  and
+  [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md)
+  is deprecated and ignored.
 
 ### New features
 
@@ -16,6 +46,9 @@ Most of the new features are based on the potential introduced by Osawa,
 Akamatsu, and Kogure in a recent paper
 (<https://arxiv.org/abs/2011.06778v2>).
 
+- [`sim_residual_jacobian()`](https://fabrice-rossi.github.io/blvim/reference/sim_residual_jacobian.md)
+  gains an `active_only` argument to compute the Jacobian of the model
+  restricted to its active destinations.
 - [`sim_potential()`](https://fabrice-rossi.github.io/blvim/reference/sim_potential.md)
   computes the potential of a spatial interaction model using the
   definition proposed by Osawa, Akamatsu, and Kogure. The potential is
@@ -48,18 +81,29 @@ Akamatsu, and Kogure in a recent paper
   [`sample_weighted_simplex()`](https://fabrice-rossi.github.io/blvim/reference/sample_weighted_simplex.md)
   to sample, in a structured way, the simplex associated with the
   spatial interaction model.
+- [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md)
+  gains a `shared_start` argument: when `TRUE`, a generator of initial
+  values is evaluated only once and the same starting points are used
+  for all the pairs of parameters, avoiding spurious variations between
+  the models of the grid.
+- [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md)
+  gains a `keep_runs` argument, passed to
+  [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md),
+  to keep the complete fitted models of all the runs (see
+  [`sim_runs()`](https://fabrice-rossi.github.io/blvim/reference/sim_runs.md)).
 - [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
   and
   [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md)
   now support two new algorithms to find an equilibrium. Both are
   instances of projected gradient ascent on the potential and differ
-  only in the geometry used for the gradient steps: `"gradient"` uses
-  the geometry of the attractivenesses while `"gradient_unit"` uses that
-  of rescaled attractivenesses that sum to one.
+  only in the geometry used for the gradient steps: `"gradient"` (the
+  new default) uses the geometry of rescaled attractivenesses that sum
+  to one, while `"gradient_z"` uses that of the attractivenesses.
 - [`sim_diagnostic()`](https://fabrice-rossi.github.io/blvim/reference/sim_diagnostic.md)
   gives details about the behaviour of the iterative algorithms for
   [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
-  while
+  (stopping status, final duality gap, number of evaluations and, for
+  `"linear"` and `"quadratic"`, estimated convergence rate) while
   [`blvim_gradient_control()`](https://fabrice-rossi.github.io/blvim/reference/blvim_gradient_control.md)
   can be used to set the parameters of the line search used in the
   projected gradient ascent methods.
@@ -69,8 +113,10 @@ Akamatsu, and Kogure in a recent paper
   location. It changes the path followed by the algorithms (and
   therefore possibly the local maximum they reach), while the initial
   step `rho_init` keeps the same meaning.
-- the gradient algorithms can record the history of their iterations
-  (duality gap, potential, line search steps, etc.) using
+- all the algorithms of
+  [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
+  can record the history of their iterations (duality gap, potential,
+  line search steps, etc.) using
   `blvim_gradient_control(history = TRUE)`. The new function
   [`sim_history()`](https://fabrice-rossi.github.io/blvim/reference/sim_history.md)
   returns this history for the models kept by
@@ -86,7 +132,18 @@ Akamatsu, and Kogure in a recent paper
   [`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md))
   identify the final configuration of each run (number of active
   destinations and identifier shared by the runs that reach the same
-  configuration) and the selected run.
+  configuration) and the selected run. Final configurations are compared
+  with a tolerance that defaults to the square root of the convergence
+  `precision` and can be changed afterwards in
+  [`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md),
+  together with the activity threshold of the destinations.
+  `sim_runs(unique = TRUE)` returns one model per distinct final
+  configuration, the best run of each.
+  [`sim_df_runs()`](https://fabrice-rossi.github.io/blvim/reference/sim_df_runs.md)
+  combines these models with their summaries in a `sim_df`. The models
+  returned by
+  [`sim_runs()`](https://fabrice-rossi.github.io/blvim/reference/sim_runs.md)
+  use the location data (names and positions) of the main model.
   [`summary()`](https://rdrr.io/r/base/summary.html) and
   [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
   methods for the results of
@@ -109,14 +166,73 @@ Akamatsu, and Kogure in a recent paper
 
 ### Documentation
 
-- the theoretical vignette has been expanded with new content based on
-  the recent paper by Osawa et al. <https://arxiv.org/abs/2011.06778v2>
+- the theoretical vignette has been split.
+  [`vignette("theory")`](https://fabrice-rossi.github.io/blvim/articles/theory.md)
+  now focuses on the Harris and Wilson model, while the new
+  [`vignette("potential")`](https://fabrice-rossi.github.io/blvim/articles/potential.md)
+  presents the potential introduced by Osawa et al.
+  <https://arxiv.org/abs/2011.06778v2> and the projected gradient ascent
+  algorithms of
+  [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md).
 - the documentation has been proofread, with more cross-references
   between related functions and corrections of several inaccuracies.
 
 ### Minor improvements and bug fixes
 
+- the potential
+  ([`sim_potential()`](https://fabrice-rossi.github.io/blvim/reference/sim_potential.md)
+  and the selection of the best run of
+  [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md))
+  and the Jacobian of
+  [`sim_residual_jacobian()`](https://fabrice-rossi.github.io/blvim/reference/sim_residual_jacobian.md)
+  are computed without underflow at large `beta`.
+  [`sim_potential()`](https://fabrice-rossi.github.io/blvim/reference/sim_potential.md)
+  returned `-Inf` and
+  [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
+  failed with several starting points when all the terms
+  `exp(-beta * c_ij)` of an origin underflowed to zero
+  ([\#36](https://github.com/fabrice-rossi/blvim/issues/36)).
+- [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md),
+  [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md)
+  and
+  [`static_blvim()`](https://fabrice-rossi.github.io/blvim/reference/static_blvim.md)
+  reject costs with missing values or `-Inf`, as well as origins whose
+  costs are all infinite. Infinite costs remain allowed.
+- the documentation of `french_cities_times` now gives the correct unit
+  of the travel times (seconds, not minutes).
 - improved test compatibility between different platforms
+- [`sim_converged()`](https://fabrice-rossi.github.io/blvim/reference/sim_converged.md)
+  and the `converged` column of
+  [`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md)
+  now report the status of the algorithm: a gradient ascent that stops
+  because its steps become negligible (`"stalled"`) or because the line
+  search fails is no longer considered as converged.
+- the gradient algorithms of
+  [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
+  could fail with the error “Cannot project within the specified
+  precision” when started from a point with zero attractivenesses (for
+  instance a face point of
+  [`blvim_initialise()`](https://fabrice-rossi.github.io/blvim/reference/blvim_initialise.md)),
+  in particular in bipartite models with small cost scales. Rounding
+  errors of the initial projection turned the zeros into tiny positive
+  values, leading to huge gradients. Starting points on a face of the
+  simplex now stay on that face, and the simplex projections avoid
+  catastrophic cancellations for huge values.
+- [`diversity()`](https://fabrice-rossi.github.io/blvim/reference/diversity.md)
+  with `definition = "renyi"` and `order = 0` returned the number of
+  destinations, including those with a zero activity. It now returns the
+  number of destinations with a positive activity, the limit of the
+  Rényi diversity when the order tends to 0.
+- [`grid_diversity()`](https://fabrice-rossi.github.io/blvim/reference/grid_diversity.md)
+  ignored its `activity` argument and always used the destination flows.
+- [`grid_var_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_var_autoplot.md)
+  did not normalise the flows by origin by default, as documented
+  (`normalisation = "origin"`), but only when `normalisation` was given:
+  with unequal productions, the squares of its flow matrices could
+  exceed their cells. It now checks `qmin`, `qmax` and the common
+  parameters of the plots as
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  does for a `sim_list`.
 
 ## blvim 0.1.1
 

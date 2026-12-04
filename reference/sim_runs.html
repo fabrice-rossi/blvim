@@ -27,7 +27,8 @@ algorithm runs performed by blvim()."><meta property="og:image" content="https:/
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
-    <li><a class="dropdown-item" href="../articles/theory.html">Theoretical Background</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-news" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">News</button>
@@ -58,7 +59,12 @@ algorithm runs performed by <code><a href="blvim.html">blvim()</a></code>.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sim_runs</span><span class="op">(</span><span class="va">sim</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sim_runs</span><span class="op">(</span></span>
+<span>  <span class="va">sim</span>,</span>
+<span>  unique <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  configuration_tolerance <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  active_tolerance <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -69,6 +75,25 @@ algorithm runs performed by <code><a href="blvim.html">blvim()</a></code>.</p>
 <dd><p>A spatial interaction model object produced by <code><a href="blvim.html">blvim()</a></code>, i.e. an
 object of class <code>sim</code> and <code>sim_blvim</code></p></dd>
 
+
+<dt id="arg-unique">unique<a class="anchor" aria-label="anchor" href="#arg-unique"></a></dt>
+<dd><p>A logical scalar. If <code>TRUE</code>, only one model is returned for
+each distinct final configuration, the one with the largest potential
+(see details).</p></dd>
+
+
+<dt id="arg-configuration-tolerance">configuration_tolerance<a class="anchor" aria-label="anchor" href="#arg-configuration-tolerance"></a></dt>
+<dd><p><code>NULL</code> or a positive number: largest
+difference between the rescaled attractivenesses of two runs that reach
+the same final configuration (see details). The default <code>NULL</code> uses the
+value chosen by <code><a href="blvim.html">blvim()</a></code>, the square root of its <code>precision</code>.</p></dd>
+
+
+<dt id="arg-active-tolerance">active_tolerance<a class="anchor" aria-label="anchor" href="#arg-active-tolerance"></a></dt>
+<dd><p><code>NULL</code> or a positive number: threshold on the
+rescaled attractivenesses above which a destination is active (see
+details). The default <code>NULL</code> uses \(10^{-5}\).</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -76,16 +101,28 @@ object of class <code>sim</code> and <code>sim_blvim</code></p></dd>
 produced by the algorithm runs.</p>
 <p>For a single run, a one-element <code>sim_list</code> containing <code>sim</code> is returned. For
 multiple runs retained with <code>keep_runs = TRUE</code>, the models are returned in
-the same order as the starting points supplied to <code><a href="blvim.html">blvim()</a></code>.</p>
-<p>The function returns <code>NULL</code> when multiple runs were performed with
-<code>keep_runs = FALSE</code>, because only the model associated with the largest
-final potential was retained.</p>
+the same order as the starting points supplied to <code><a href="blvim.html">blvim()</a></code> when <code>unique</code>
+is <code>FALSE</code>, and in the order of the final configurations when <code>unique</code> is
+<code>TRUE</code>.</p>
+<p>When multiple runs were performed with <code>keep_runs = FALSE</code>, only the
+model associated with the largest final potential was retained: the
+function returns <code>NULL</code> when <code>unique</code> is <code>FALSE</code> and throws an error when
+<code>unique</code> is <code>TRUE</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>See <code><a href="blvim.html">blvim()</a></code> for details on how the <code>Z</code> and <code>keep_runs</code> arguments
 determine the number of runs and whether the resulting spatial interaction
 models are retained.</p>
+<p>With <code>unique = TRUE</code>, the runs are grouped by final configuration as in
+<code><a href="sim_logs.html">sim_logs()</a></code>, using <code>configuration_tolerance</code> and <code>active_tolerance</code>. The
+<code>k</code>-th element of the result is the best run of configuration <code>k</code>: the
+first element is the model returned by <code><a href="blvim.html">blvim()</a></code> and the potentials are
+decreasing. The tolerances are not used when <code>unique</code> is <code>FALSE</code>.</p>
+<p>The location data of the returned models (names and positions of the
+origin and destination locations) are those of <code>sim</code>, including
+modifications made after the call to <code><a href="blvim.html">blvim()</a></code>, for instance with
+<code><a href="destination_positions.html">destination_positions&lt;-()</a></code> or <code><a href="location_names.html">location_names&lt;-()</a></code>.</p>
 <p>Use <code><a href="sim_logs.html">sim_logs()</a></code> to extract the summary information recorded for multiple
 runs.</p>
     </div>
@@ -109,8 +146,7 @@ collections of spatial interaction models.</p></div>
 <span class="r-in"><span>  <span class="va">production</span>,</span></span>
 <span class="r-in"><span>  <span class="fl">1.5</span>,</span></span>
 <span class="r-in"><span>  <span class="fl">1</span> <span class="op">/</span> <span class="fl">250</span>,</span></span>
-<span class="r-in"><span>  <span class="va">attractiveness</span>,</span></span>
-<span class="r-in"><span>  algorithm <span class="op">=</span> <span class="st">"gradient"</span></span></span>
+<span class="r-in"><span>  <span class="va">attractiveness</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu">sim_runs</span><span class="op">(</span><span class="va">single</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1</span>
@@ -127,13 +163,23 @@ collections of spatial interaction models.</p></div>
 <span class="r-in"><span>  <span class="fl">1.5</span>,</span></span>
 <span class="r-in"><span>  <span class="fl">1</span> <span class="op">/</span> <span class="fl">250</span>,</span></span>
 <span class="r-in"><span>  <span class="va">starts</span>,</span></span>
-<span class="r-in"><span>  algorithm <span class="op">=</span> <span class="st">"gradient"</span>,</span></span>
 <span class="r-in"><span>  keep_runs <span class="op">=</span> <span class="cn">TRUE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">runs</span> <span class="op">&lt;-</span> <span class="fu">sim_runs</span><span class="op">(</span><span class="va">multiple</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">runs</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># One model per distinct final configuration</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">many</span> <span class="op">&lt;-</span> <span class="fu"><a href="blvim.html">blvim</a></span><span class="op">(</span><span class="va">distances</span>, <span class="va">production</span>, <span class="fl">1.5</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">50</span>, <span class="fu"><a href="blvim_initialise.html">blvim_initialise</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  bipartite <span class="op">=</span> <span class="cn">FALSE</span>, keep_runs <span class="op">=</span> <span class="cn">TRUE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">distinct</span> <span class="op">&lt;-</span> <span class="fu">sim_runs</span><span class="op">(</span><span class="va">many</span>, unique <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">distinct</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5</span>
+<span class="r-in"><span><span class="fu"><a href="grid_sim_potential.html">grid_sim_potential</a></span><span class="op">(</span><span class="va">distinct</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1]  -9.882603 -11.436721 -11.446650 -12.269134 -13.780108</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

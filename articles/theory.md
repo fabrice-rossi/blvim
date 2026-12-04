@@ -1,9 +1,4 @@
-# Theoretical Background
-
-``` r
-
-library(blvim)
-```
+# The Harris and Wilson Model
 
 ## Static Models
 
@@ -147,12 +142,12 @@ flow. The update is not instantaneous, and thus an update parameter is
 introduced, \\\epsilon\\. Then we start again with some initial values
 of the \\Z\\s and then iterate:
 
-\\ \begin{align\*} \forall j,\\ D_j^{t} &:=
+\\ \begin{aligned} \forall j,\\ D_j^{t} &:=
 \sum\_{i=1}^n\left(\frac{X_i{(Z^{t}\_j)}^{\alpha}\exp(-\beta
 c\_{ij})}{\sum\_{k=1}^p{(Z^{t}\_k)}^{\alpha}\exp(-\beta
 c\_{ik})}\right),\\ \forall j,\\ Z_j^{t+1} &:= Z_j^t
 +\epsilon\left(\frac{1}{\kappa_j} D^{t}\_j-Z^{t}\_j\right).
-\end{align\*} \\
+\end{aligned} \\
 
 Using \\\epsilon\<1\\, typically a small value of \\0.01\\, gives a full
 trajectory for the \\Z\\s with the added value of preventing oscillatory
@@ -166,11 +161,30 @@ D^{t}\_j-Z^{t}\_j\right)Z^{t}\_j. \\
 
 Both update rules are implemented in
 [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
-(`algorithm = "linear"` and `algorithm = "quadratic"`). In addition,
+(`algorithm = "linear"` and `algorithm = "quadratic"`). They are kept
+for historical reasons: they converge slowly, in particular when some
+destinations vanish, and
 [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
-provides projected gradient ascent algorithms (`algorithm = "gradient"`
-and `algorithm = "gradient_unit"`) that directly maximise the potential
-function described below.
+uses by default a projected gradient ascent algorithm (see below).
+
+### Equilibria as Maxima of a Potential
+
+Osawa, Akamatsu and Kogure (2025) have shown that the Harris and Wilson
+model is a potential game: its equilibria are the critical points of a
+potential function, computed by
+[`sim_potential()`](https://fabrice-rossi.github.io/blvim/reference/sim_potential.md),
+on the set of attractivenesses that satisfy \\\sum_j \kappa_j Z_j =
+\sum_i X_i\\. This gives a criterion to compare equilibria, the most
+likely ones being those with the largest potential, and another way to
+compute them:
+[`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
+provides projected gradient ascent algorithms (`algorithm = "gradient"`,
+the default, and `algorithm = "gradient_z"`) that maximise the potential
+directly. The potential also provides a convergence criterion shared by
+all the algorithms of
+[`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md).
+These aspects are described in
+[`vignette("potential")`](https://fabrice-rossi.github.io/blvim/articles/potential.md).
 
 ### Diversity
 
@@ -263,158 +277,6 @@ number of terminals). The function
 [`nd_graph()`](https://fabrice-rossi.github.io/blvim/reference/nd_graph.md)
 computes this graph according to both terminal definitions.
 
-## Potential Function from Osawa et al. (2025)
-
-Before going further, we introduce a simplified notation for the
-Harris–Wilson (HW) model:
-
-\\ w\_{ij}=w\_{ij}(\beta)=\exp(-\beta c\_{ij}) \qquad
-S_i=S_i(\mathbf{Z},\alpha,\beta)=\sum\_{k=1}^pZ_k^{\alpha}w\_{ik} \qquad
-P\_{ij}=\frac{Z_j^{\alpha}w\_{ij}}{S_i} \\ so that \\P\_{ij}\\ is the
-share of origin \\i\\’s demand attracted to destination \\j\\. The total
-flow received by destination \\j\\ is
-
-\\ D_j(\mathbf{Z},\alpha,\beta) = \sum\_{i=1}^n X_i P\_{ij}, \\ and the
-Harris–Wilson residual map is
-
-\\ G_j(\mathbf{Z},\alpha,\beta) = D_j(\mathbf{Z},\alpha,\beta) -
-\kappa_j Z_j, \\ where \\\kappa_j \> 0\\ is the conversion factor at
-destination \\j\\. A **Harris–Wilson equilibrium** is a vector
-\\\mathbf{Z}^\* \geq 0\\ satisfying \\G(\mathbf{Z}^\*) = \mathbf{0}\\.
-
-### The Potential Function
-
-In 2025, Osawa, Akamatsu and Kogure introduced a new interpretation of
-the HW model. It can be seen as a large-population potential game. This
-concept, which comes from game theory, allows us to see the HW model as
-a single maximisation problem characterised by a potential function
-defined as:
-
-\\
-f(\mathbf{Z},\alpha,\beta)=A(\mathbf{Z},\alpha,\beta)-\sum\_{j=1}^p\kappa_jZ_j
-\\ \\ A(\mathbf{Z},\alpha,\beta)=\frac{1}{\alpha}\sum\_{i=1}^nX_i\log
-S_i=\frac{1}{\alpha}\sum\_{i=1}^n X_i \log\\\left(\sum\_{j=1}^p
-Z_j^{\alpha}\\\exp(-\beta c\_{ij})\right) \\
-
-The authors look for vectors \\\mathbf{Z}\\ that maximise \\f\\ subject
-to the budget constraint \\\sum_j \kappa_j Z_j = \sum_i X_i\\ and the
-non-negativity constraint \\Z_j \geq 0\\ for all \\j\\. By the
-stochastic-stability result of Sandholm (2010, §12.2), the global
-maximiser(s) of \\f\\ correspond to the most likely spatial patterns
-when small random perturbations can occur.
-
-### Gradient of the Potential Function
-
-Differentiating \\A\\ with respect to \\Z_j\\ gives
-
-\\ \frac{\partial A}{\partial Z_j} = \frac{1}{\alpha}\sum\_{i=1}^n X_i
-\cdot \frac{\alpha Z_j^{\alpha-1}\\w\_{ij}}{S_i} = \sum\_{i=1}^n
-X_i\\\frac{Z_j^{\alpha-1}\\w\_{ij}}{S_i}. \\
-
-Recognising that \\Z_j^{\alpha-1} w\_{ij} / S_i = P\_{ij} / Z_j\\, this
-becomes
-
-\\ \frac{\partial A}{\partial Z_j} = \frac{1}{Z_j}\sum\_{i=1}^n X_i
-P\_{ij} = \frac{D_j}{Z_j} \\ Adding the derivative of the linear term
-\\-\kappa_j Z_j\\, we obtain
-
-\\ \frac{\partial f}{\partial Z_j}(\mathbf{Z},\alpha,\beta) =
-\frac{D_j - \kappa_j Z_j}{Z_j} =
-\frac{G_j(\mathbf{Z},\alpha,\beta)}{Z_j} \\ The gradient \\\nabla f\\
-vanishes at an interior point (\\Z_j \> 0\\ for all \\j\\) if and only
-if \\G(\mathbf{Z}) = \mathbf{0}\\, i.e. at a Harris–Wilson equilibrium.
-When \\Z_j = 0\\, on the other hand, the gradient is not directly
-defined, but the KKT analysis below shows that boundary points can also
-be critical points of the constrained problem.
-
-Every interior maximum of \\f\\ is a Harris–Wilson equilibrium; the
-converse is false in general. \\G\\ is not the gradient of \\f\\:
-\\\partial f/\partial Z_j = G_j/Z_j \neq G_j\\. It follows that the
-Jacobian of \\G\\ is not the Hessian of \\f\\, although the two are
-closely related at equilibrium.
-
-### Hessian of the Potential Function
-
-Recall the softmax share \\P\_{ij} = Z_j^\alpha w\_{ij}/S_i\\ with \\S_i
-= \sum_k Z_k^\alpha w\_{ik}\\, and record its derivative with respect to
-\\Z_k\\: \\ \frac{\partial P\_{ij}}{\partial Z_k} =
-\frac{\alpha}{Z_k}\\P\_{ik}\bigl(\delta\_{jk} - P\_{ij}\bigr), \\ where
-\\\delta\_{jk}\\ is the Kronecker symbol.
-
-#### The General Hessian
-
-Recall that \\\partial f/\partial Z_j = G_j/Z_j\\, where \\G_j = D_j -
-\kappa_j Z_j\\ is the disequilibrium gap. Differentiating once more with
-respect to \\Z_k\\ yields the full Hessian \\H = \bigl(\partial^2
-f/\partial Z_j\\\partial Z_k\bigr)\\ at any interior point \\\mathbf{Z}
-\gg 0\\:
-
-\\ H\_{jk} = \begin{cases} \displaystyle -\frac{G_j}{Z_j^2}
-+(\alpha-1)\\Z_j^{\alpha-2}\sum_i X_i\\\frac{w\_{ij}}{S_i}
--\alpha\\Z_j^{2(\alpha-1)}\sum_i X_i\\\frac{w\_{ij}^2}{S_i^2}, & j =
-k,\\\[10pt\] \displaystyle -\alpha\\Z_j^{\alpha-1}Z_k^{\alpha-1} \sum_i
-X_i\\\frac{w\_{ij}\\w\_{ik}}{S_i^2}, & j \neq k. \end{cases} \\
-
-#### Simplification at an Interior Equilibrium
-
-At a Harris–Wilson equilibrium \\G_j = 0\\ for every active destination,
-the term \\-G_j/Z_j^2\\ vanishes on the diagonal and the Hessian reduces
-to
-
-\\ H\_{jk}\big\|\_{G=0} = \begin{cases} \displaystyle
-(\alpha-1)\\Z_j^{\alpha-2}\sum_i X_i\\\frac{w\_{ij}}{S_i}
--\alpha\\Z_j^{2(\alpha-1)}\sum_i X_i\\\frac{w\_{ij}^2}{S_i^2}, & j =
-k,\\\[10pt\] \displaystyle -\alpha\\Z_j^{\alpha-1}Z_k^{\alpha-1} \sum_i
-X_i\\\frac{w\_{ij}\\w\_{ik}}{S_i^2}, & j \neq k. \end{cases} \\
-
-As the maximisation is constrained by \\\sum_j \kappa_j Z_j = \sum_i
-X_i\\, the second-order analysis must be restricted to the directions
-compatible with this constraint. An interior equilibrium is a strict
-local maximum of \\f\\ on the weighted simplex if \\H\\ is negative
-definite on the tangent space \\\\\mathbf{v} : \sum_j \kappa_j v_j =
-0\\\\, i.e. if the largest eigenvalue of the restriction of \\H\\ to
-this subspace is negative. The bifurcation threshold corresponds to this
-largest eigenvalue reaching \\0\\.
-
-### KKT Conditions and Equilibrium Structure
-
-The Lagrangian of the constrained maximisation problem (\\\max f\\
-subject to \\\sum_j \kappa_j Z_j = \sum_i X_i\\, \\Z_j \geq 0\\) is
-
-\\ \mathcal{L}(\mathbf{Z},\mu,\pmb{\lambda}) =
--f(\mathbf{Z},\alpha,\beta) - \sum\_{j=1}^p \lambda_j Z_j +
-\mu\\\left(\sum\_{i=1}^n X_i - \sum\_{j=1}^p \kappa_j Z_j\right). \\
-
-The first-order KKT conditions are, for each \\j\\:
-
-\\ \frac{\partial \mathcal{L}}{\partial Z_j} = -\sum\_{i=1}^n
-X_i\\\frac{Z_j^{\alpha-1}\\w\_{ij}}{S_i} + \kappa_j - \lambda_j -
-\mu\kappa_j = 0, \qquad \lambda_j \geq 0, \quad \lambda_j Z_j = 0. \\
-Note that we use here the expression of the derivative of \\A\\ obtained
-above, before the simplification into \\D_j/Z_j\\: it remains defined
-when \\Z_j = 0\\ (for \\\alpha \> 1\\), in which case the sum vanishes.
-
-**KKT points are equilibria.** Multiplying the condition by \\Z_j\\
-gives \\-D_j + (1-\mu)\kappa_j Z_j - \lambda_j Z_j = 0\\. Using
-complementary slackness (\\\lambda_j Z_j = 0\\), summing over \\j\\ and
-using \\\sum_j D_j = \sum_i X_i = \sum_j \kappa_j Z_j\\, one finds \\\mu
-= 0\\. Then, for each \\j\\, \\\kappa_j Z_j = D_j\\, i.e. \\G_j = 0\\:
-this holds for active destinations (\\Z_j \> 0\\) as well as for
-inactive ones, for which both sides vanish.
-
-**Equilibria are KKT points.** Conversely, let \\\mathbf{Z}^\*\\ be a
-Harris–Wilson equilibrium and set \\\mu^\* = 0\\.
-
-- If \\Z^\*\_j \> 0\\, then \\\sum_i X_i Z_j^{\*\alpha-1} w\_{ij}/S_i =
-  D_j/Z^\*\_j = \kappa_j\\ and \\\lambda^\*\_j = 0\\ cancels the partial
-  derivative while satisfying \\\lambda^\*\_j Z^\*\_j = 0\\.
-- If \\Z^\*\_j = 0\\, the partial derivative reduces to \\\kappa_j -
-  \lambda_j\\: setting \\\lambda^\*\_j = \kappa_j \> 0\\ cancels it, and
-  obviously \\\lambda^\*\_j Z^\*\_j = 0\\.
-
-Hence the KKT points of the constrained problem are exactly the
-Harris–Wilson equilibria (possibly with inactive destinations).
-
 ## References
 
 Harris, B. (1964). “A model of locational equilibrium for retail trade”,
@@ -445,6 +307,3 @@ Journal of the Royal Society Interface, 5, 865–871.
 Osawa, M., Akamatsu, T., & Kogure, Y. (2025). “Most likely retail
 agglomeration patterns: Potential maximization and stochastic stability
 of spatial equilibria”. <https://arxiv.org/abs/2011.06778v2>
-
-Sandholm, W. H. (2010). “Population Games and Evolutionary Dynamics”.
-MIT Press.

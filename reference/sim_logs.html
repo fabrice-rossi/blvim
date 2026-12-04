@@ -27,7 +27,8 @@ performed by blvim()."><meta property="og:image" content="https://fabrice-rossi.
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
-    <li><a class="dropdown-item" href="../articles/theory.html">Theoretical Background</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-news" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">News</button>
@@ -58,7 +59,7 @@ performed by <code><a href="blvim.html">blvim()</a></code>.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sim_logs</span><span class="op">(</span><span class="va">sim</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sim_logs</span><span class="op">(</span><span class="va">sim</span>, configuration_tolerance <span class="op">=</span> <span class="cn">NULL</span>, active_tolerance <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -69,6 +70,19 @@ performed by <code><a href="blvim.html">blvim()</a></code>.</p>
 <dd><p>A spatial interaction model object produced by <code><a href="blvim.html">blvim()</a></code>, i.e. an
 object of class <code>sim</code> and <code>sim_blvim</code></p></dd>
 
+
+<dt id="arg-configuration-tolerance">configuration_tolerance<a class="anchor" aria-label="anchor" href="#arg-configuration-tolerance"></a></dt>
+<dd><p><code>NULL</code> or a positive number: largest
+difference between the rescaled attractivenesses of two runs that reach
+the same final configuration (see details). The default <code>NULL</code> uses the
+value chosen by <code><a href="blvim.html">blvim()</a></code>, the square root of its <code>precision</code>.</p></dd>
+
+
+<dt id="arg-active-tolerance">active_tolerance<a class="anchor" aria-label="anchor" href="#arg-active-tolerance"></a></dt>
+<dd><p><code>NULL</code> or a positive number: threshold on the
+rescaled attractivenesses above which a destination is active (see
+details). The default <code>NULL</code> uses \(10^{-5}\).</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -77,15 +91,14 @@ and the following columns:</p><ul><li><p><code>run</code>: index of the run, fro
 <li><p><code>potential</code>: final value of the potential;</p></li>
 <li><p><code>iterations</code>: number of iterations;</p></li>
 <li><p><code>converged</code>: whether the run converged;</p></li>
-<li><p><code>status</code>: stopping status reported by a gradient algorithm;</p></li>
-<li><p><code>gap</code>: final duality gap reported by a gradient algorithm;</p></li>
-<li><p><code>evaluations</code>: number of evaluations reported by a gradient algorithm;</p></li>
+<li><p><code>status</code>: stopping status reported by the algorithm;</p></li>
+<li><p><code>gap</code>: final duality gap (see the Convergence section of <code><a href="blvim.html">blvim()</a></code>);</p></li>
+<li><p><code>evaluations</code>: number of evaluations of the potential (gradient
+algorithms) or of the flows (<code>"linear"</code> and <code>"quadratic"</code>);</p></li>
 <li><p><code>n_active</code>: number of active destinations of the final configuration;</p></li>
 <li><p><code>configuration</code>: identifier of the final configuration (see details);</p></li>
 <li><p><code>selected</code>: whether the run is the one returned by <code><a href="blvim.html">blvim()</a></code>.</p></li>
-</ul><p>The gradient-specific columns are <code>NA</code> for the <code>"linear"</code> and
-<code>"quadratic"</code> algorithms.</p>
-    </div>
+</ul></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The rows are in the same order as the starting points supplied to
@@ -93,13 +106,25 @@ and the following columns:</p><ul><li><p><code>run</code>: index of the run, fro
 <code>keep_runs</code>.</p>
 <p>The final configuration of a run is described by its rescaled
 attractivenesses \(U_j = \kappa_j Z_j / \sum_k \kappa_k Z_k\). A
-destination is active when \(U_j &gt; 10^{-5}\). Two runs reach the same
-configuration when they have the same active destinations and their
-rescaled attractivenesses differ by at most \(10^{-3}\). The
-configurations are numbered by decreasing best potential, so that
-configuration 1 is the one of the selected run. The number of runs that
-reach it measures the reliability of the multiple starts: when it is
-reached by a single run, more starting points might find a better one.</p>
+destination is active when \(U_j\) is larger than <code>active_tolerance</code>
+(\(10^{-5}\) by default). Two runs reach the same configuration when they
+have the same active destinations and their rescaled attractivenesses
+differ by at most <code>configuration_tolerance</code> (maximum of the absolute
+differences). By default, this tolerance is the square root of the
+<code>precision</code> used by <code><a href="blvim.html">blvim()</a></code> (\(10^{-3}\) for the default precision),
+which leaves a safety margin with respect to the accuracy of the final
+configurations, in particular when the potential is flat around a maximum.</p>
+<p>The configurations are numbered by decreasing best potential, so that
+configuration 1 is the one of the selected run. They are identified
+greedily: the runs are processed by decreasing potential and each run is
+compared to the best run of each configuration found so far. With a large
+<code>configuration_tolerance</code>, the result can therefore depend on the order of
+the potentials. The number of runs that reach the best configuration
+measures the reliability of the multiple starts: when it is reached by a
+single run, more starting points might find a better one.</p>
+<p>The configurations are recomputed by <code>sim_logs()</code> from the final rescaled
+attractivenesses of the runs, which <code><a href="blvim.html">blvim()</a></code> always retains: changing the
+tolerances does not require <code>keep_runs = TRUE</code>.</p>
 <p>The <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> and <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> methods of the result (see
 <code><a href="summary.blvim_logs.html">summary.blvim_logs()</a></code> and <code><a href="autoplot.blvim_logs.html">autoplot.blvim_logs()</a></code>) describe and display
 these summaries.</p>
@@ -113,6 +138,59 @@ produced by the runs when they are available.</p>
 <code><a href="summary.blvim_logs.html">summary.blvim_logs()</a></code>, <code><a href="autoplot.blvim_logs.html">autoplot.blvim_logs()</a></code></p></div>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">distances</span> <span class="op">&lt;-</span> <span class="va">french_cities_distances</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">15</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">15</span><span class="op">]</span> <span class="op">/</span> <span class="fl">1000</span></span></span>
+<span class="r-in"><span><span class="va">production</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">15</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Multiple runs from random starting points</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">starts</span> <span class="op">&lt;-</span> <span class="fu"><a href="blvim_initialise.html">blvim_initialise</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="blvim.html">blvim</a></span><span class="op">(</span><span class="va">distances</span>, <span class="va">production</span>, <span class="fl">1.5</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">50</span>, <span class="va">starts</span>,</span></span>
+<span class="r-in"><span>  bipartite <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">logs</span> <span class="op">&lt;-</span> <span class="fu">sim_logs</span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">logs</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   run potential iterations converged    status          gap evaluations</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   1 -13.42567         37      TRUE converged 1.425190e-05          52</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   2 -13.61889         16      TRUE converged 1.558905e-05          26</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3   3 -15.13754         30      TRUE converged 1.210767e-05          43</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4   4 -13.42744         16      TRUE converged 3.265720e-06          25</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5   5 -13.63243         20      TRUE converged 9.451578e-06          31</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6   6 -13.43340         22      TRUE converged 1.257056e-05          34</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   n_active configuration selected</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1       13             1    FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2       12             6    FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3       12            15    FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4       13             2    FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5       12             9    FALSE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6       13             4    FALSE</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># The run returned by blvim()</span></span></span>
+<span class="r-in"><span><span class="va">logs</span><span class="op">[</span><span class="va">logs</span><span class="op">$</span><span class="va">selected</span>, <span class="op">]</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   run potential iterations converged    status          gap evaluations</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9   9 -13.42567         17      TRUE converged 4.966742e-06          27</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   n_active configuration selected</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9       13             1     TRUE</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Number of runs reaching each final configuration</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">logs</span><span class="op">$</span><span class="va">configuration</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  3  1  2  1  1  1  2  1  1  1  1  1  1  1  1  1 </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># A single run gives a one-row data frame</span></span></span>
+<span class="r-in"><span><span class="va">single</span> <span class="op">&lt;-</span> <span class="fu"><a href="blvim.html">blvim</a></span><span class="op">(</span><span class="va">distances</span>, <span class="va">production</span>, <span class="fl">1.5</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">50</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">15</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  bipartite <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">sim_logs</span><span class="op">(</span><span class="va">single</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   run potential iterations converged    status         gap evaluations n_active</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   1 -13.42567         37      TRUE converged 1.42519e-05          52       13</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   configuration selected</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1             1     TRUE</span>
+<span class="r-in"><span></span></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

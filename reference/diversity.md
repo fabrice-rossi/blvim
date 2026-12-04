@@ -120,9 +120,10 @@ but extensions to the limit cases are straightforward:
 
 - \\\gamma=1\\ is Shannon's entropy/diversity
 
-- \\\gamma=0\\ is the max-entropy, here \\\ln(p)\\ (when all \\p_k\\ are
-  positive) and thus the corresponding diversity is the number of
-  destination locations
+- \\\gamma=0\\ is the max-entropy (or Hartley entropy), the logarithm of
+  the number of positive \\p_k\\, and thus the corresponding diversity
+  is the number of destination locations with a positive activity (all
+  the destination locations when all \\p_k\\ are positive)
 
 - \\\gamma=\infty\\ is the min-entropy, here \\-\ln \max\_{k}p_k\\ and
   the corresponding diversity is \\\frac{1}{\max\_{k}p_k}\\
@@ -181,14 +182,14 @@ flows <- blvim(distances, production, 1.5, 1 / 100, attractiveness,
   bipartite = FALSE
 )
 diversity(flows)
-#> [1] 5.612398
+#> [1] 1.993986
 sim_converged(flows)
 #> [1] TRUE
 ## should be identical because of convergence
 diversity(flows, activity = "attractiveness")
-#> [1] 5.612397
+#> [1] 1.993986
 diversity(flows, "renyi", 2)
-#> [1] 4.734579
+#> [1] 1.988037
 diversity(flows, "RW")
-#> [1] 7
+#> [1] 2
 ```

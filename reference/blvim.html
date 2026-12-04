@@ -47,7 +47,8 @@ implemented by static_blvim()."><meta property="og:image" content="https://fabri
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
-    <li><a class="dropdown-item" href="../articles/theory.html">Theoretical Background</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-news" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">News</button>
@@ -100,9 +101,9 @@ implemented by <code><a href="static_blvim.html">static_blvim()</a></code>.</p>
 <span>  destination_data <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  epsilon <span class="op">=</span> <span class="fl">0.01</span>,</span>
 <span>  iter_max <span class="op">=</span> <span class="fl">50000</span>,</span>
-<span>  conv_check <span class="op">=</span> <span class="fl">100</span>,</span>
+<span>  conv_check <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  precision <span class="op">=</span> <span class="fl">1e-06</span>,</span>
-<span>  algorithm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"linear"</span>, <span class="st">"quadratic"</span>, <span class="st">"gradient"</span>, <span class="st">"gradient_unit"</span><span class="op">)</span>,</span>
+<span>  algorithm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"gradient"</span>, <span class="st">"gradient_z"</span>, <span class="st">"linear"</span>, <span class="st">"quadratic"</span><span class="op">)</span>,</span>
 <span>  control <span class="op">=</span> <span class="fu"><a href="blvim_gradient_control.html">blvim_gradient_control</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  keep_runs <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -113,7 +114,9 @@ implemented by <code><a href="static_blvim.html">static_blvim()</a></code>.</p>
 
 
 <dl><dt id="arg-costs">costs<a class="anchor" aria-label="anchor" href="#arg-costs"></a></dt>
-<dd><p>a cost matrix</p></dd>
+<dd><p>a cost matrix, without missing values. Infinite costs are
+allowed (an origin does not reach a destination) but each origin must
+reach at least one destination.</p></dd>
 
 
 <dt id="arg-x">X<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
@@ -172,28 +175,25 @@ for each run.</p></dd>
 
 
 <dt id="arg-conv-check">conv_check<a class="anchor" aria-label="anchor" href="#arg-conv-check"></a></dt>
-<dd><p>A positive integer giving the number of iterations between
-convergence checks for the <code>"linear"</code> and <code>"quadratic"</code> algorithms. It is
-not used by the gradient algorithms.</p></dd>
+<dd><p>Deprecated. Convergence is now checked at each iteration
+and this argument is ignored.</p></dd>
 
 
 <dt id="arg-precision">precision<a class="anchor" aria-label="anchor" href="#arg-precision"></a></dt>
-<dd><p>A positive numeric scalar giving the convergence tolerance.
-It is used in the attractiveness-based convergence test for <code>"linear"</code> and
-<code>"quadratic"</code>, and in the duality-gap stopping criterion for <code>"gradient"</code>
-and <code>"gradient_unit"</code>.</p></dd>
+<dd><p>A positive numeric scalar giving the convergence
+tolerance, used by all the algorithms; see the Convergence section.</p></dd>
 
 
 <dt id="arg-algorithm">algorithm<a class="anchor" aria-label="anchor" href="#arg-algorithm"></a></dt>
 <dd><p>A character string selecting the equilibrium algorithm. It
-must be one of <code>"linear"</code>, <code>"quadratic"</code>, <code>"gradient"</code>, or
-<code>"gradient_unit"</code>. Partial matching is supported.</p></dd>
+must be one of <code>"gradient"</code> (default), <code>"gradient_z"</code>, <code>"linear"</code>, or
+<code>"quadratic"</code>.</p></dd>
 
 
 <dt id="arg-control">control<a class="anchor" aria-label="anchor" href="#arg-control"></a></dt>
-<dd><p>A list of parameters for the gradient algorithms, normally
-produced by <code><a href="blvim_gradient_control.html">blvim_gradient_control()</a></code>. It is not used by <code>"linear"</code> or
-<code>"quadratic"</code>.</p></dd>
+<dd><p>A list of parameters for the algorithms, normally produced
+by <code><a href="blvim_gradient_control.html">blvim_gradient_control()</a></code>. Only its <code>history</code> parameter is used by
+<code>"linear"</code> and <code>"quadratic"</code>.</p></dd>
 
 
 <dt id="arg-keep-runs">keep_runs<a class="anchor" aria-label="anchor" href="#arg-keep-runs"></a></dt>
@@ -214,27 +214,28 @@ run with the largest final potential. Run summaries are available through
 <code><a href="sim_logs.html">sim_logs()</a></code> and contain:</p><ul><li><p><code>run</code>: index of the starting point;</p></li>
 <li><p><code>potential</code>: final potential;</p></li>
 <li><p><code>iterations</code>: number of reported iterations;</p></li>
-<li><p><code>converged</code>: whether the run stopped before <code>iter_max</code>;</p></li>
-<li><p><code>status</code>: stopping status for a gradient algorithm;</p></li>
-<li><p><code>gap</code>: final duality gap for a gradient algorithm;</p></li>
-<li><p><code>evaluations</code>: number of evaluations for a gradient algorithm;</p></li>
+<li><p><code>converged</code>: whether the run converged (see the Convergence section);</p></li>
+<li><p><code>status</code>: stopping status of the algorithm;</p></li>
+<li><p><code>gap</code>: final duality gap;</p></li>
+<li><p><code>evaluations</code>: number of evaluations of the potential (gradient
+algorithms) or of the flows (<code>"linear"</code> and <code>"quadratic"</code>);</p></li>
 <li><p><code>n_active</code>: number of active destinations of the final configuration;</p></li>
 <li><p><code>configuration</code>: identifier of the final configuration, shared by the
 runs that reach the same configuration and numbered by decreasing
-potential;</p></li>
+potential (see <code><a href="sim_logs.html">sim_logs()</a></code> for the tolerances used to compare the
+final configurations);</p></li>
 <li><p><code>selected</code>: whether the run is the returned one.</p></li>
-</ul><p>The <code>status</code>, <code>gap</code> and <code>evaluations</code> columns are <code>NA</code> for <code>"linear"</code> and
-<code>"quadratic"</code>. If
-<code>keep_runs = TRUE</code>, the complete fitted models are additionally available
-through <code><a href="sim_runs.html">sim_runs()</a></code>, in the same order as the starting points.</p>
+</ul><p>If <code>keep_runs = TRUE</code>, the complete fitted models are additionally
+available through <code><a href="sim_runs.html">sim_runs()</a></code>, in the same order as the starting points.</p>
 <p>When the <code>history</code> parameter of <code><a href="blvim_gradient_control.html">blvim_gradient_control()</a></code> is <code>TRUE</code>, the
-iteration history of the gradient algorithms is available through
+iteration history of the algorithm is available through
 <code><a href="sim_history.html">sim_history()</a></code> for the returned model and, if <code>keep_runs = TRUE</code>, for
 each model returned by <code><a href="sim_runs.html">sim_runs()</a></code>. It is not kept for the other runs.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Several iterative algorithms are available. The model can be run from a
+    <p>Several iterative algorithms are available, the default being the projected
+gradient ascent of the potential (<code>"gradient"</code>). The model can be run from a
 single initial attractiveness vector or from several starting points. In
 the latter case, the solution with the largest final potential is returned
 (see <code><a href="sim_potential.html">sim_potential()</a></code>).</p><div class="section">
@@ -272,17 +273,56 @@ retained and can be obtained with <code><a href="sim_runs.html">sim_runs()</a></
 </div>
 
 <div class="section">
+<h3 id="gradient-algorithms">Gradient algorithms<a class="anchor" aria-label="anchor" href="#gradient-algorithms"></a></h3>
+
+
+<p>Computing an equilibrium is equivalent to finding a local maximum of the
+potential function; see <code><a href="sim_potential.html">sim_potential()</a></code>. The gradient algorithms optimise
+this potential directly using projected gradient ascent. The default
+algorithm is <code>"gradient"</code>.</p>
+<p>Both algorithms work with rescaled variables
+\(U_j = \kappa_j Z_j / \sum_{i=1}^{n} X_i\) satisfying</p>
+<p>$$
+  \sum_{j=1}^{p} U_j = 1,
+$$</p>
+<p>and differ only by the geometry used for the gradient steps. The
+<code>"gradient"</code> algorithm uses the Euclidean geometry of the \(U_j\).
+The <code>"gradient_z"</code> algorithm uses the Euclidean geometry of the
+attractivenesses \(Z_j\), which amounts to preconditioning the gradient in
+\(U_j\) by \(\kappa_j^2\). The preconditioner is rescaled to a unit mean
+so that <code>rho_init</code> (see <code><a href="blvim_gradient_control.html">blvim_gradient_control()</a></code>) has a similar meaning for
+both algorithms. When all the \(\kappa_j\) are equal, the two algorithms
+are identical (up to rounding errors). Otherwise, as the potential is not
+concave in general, they can converge to different local maxima from the
+same starting point. They can also converge to solutions different from
+those obtained with the <code>"linear"</code> and <code>"quadratic"</code> algorithms.</p>
+<p>An arbitrary diagonal preconditioner can be specified with the
+<code>preconditioner</code> parameter of <code><a href="blvim_gradient_control.html">blvim_gradient_control()</a></code>. It multiplies the
+gradient with respect to the variables of the algorithm, \(U_j\) for
+<code>"gradient"</code> and \(Z_j\) for <code>"gradient_z"</code>. For instance,
+<code>"gradient"</code> with a preconditioner equal to \(\kappa_j^2\) is
+equivalent to <code>"gradient_z"</code> without preconditioner.</p>
+<p>Both gradient algorithms use projected ascent with a backtracking line
+search and an Armijo sufficient-increase condition. They stop at convergence
+(see below), after <code>iter_max</code> iterations, when the steps become negligible
+(status <code>"stalled"</code>) or when the line search fails. The <code>epsilon</code> argument
+is not used. Line-search and other internal parameters can be modified
+through <code>control</code>; see <code><a href="blvim_gradient_control.html">blvim_gradient_control()</a></code>.</p>
+</div>
+
+<div class="section">
 <h3 id="boltzmann-lotka-volterra-algorithms">Boltzmann-Lotka-Volterra algorithms<a class="anchor" aria-label="anchor" href="#boltzmann-lotka-volterra-algorithms"></a></h3>
 
 
-<p>At each iteration of a Boltzmann-Lotka-Volterra (BLV) algorithm, flows are
+<p>The <code>"linear"</code> and <code>"quadratic"</code> algorithms are the historical
+Boltzmann-Lotka-Volterra (BLV) dynamics. At each iteration, flows are
 computed with <code><a href="static_blvim.html">static_blvim()</a></code>. The total flow received by destination
 \(j\) is</p>
 <p>$$
   D_j = \sum_{i=1}^{n} Y_{ij}.
 $$</p>
 <p>Attractivenesses are then updated to bring \(\kappa_j Z_j\) closer to
-\(D_j\). Two BLV algorithms are available:</p><ol><li><p><code>"linear"</code> uses the original update rule proposed by Harris and Wilson
+\(D_j\):</p><ol><li><p><code>"linear"</code> uses the original update rule proposed by Harris and Wilson
 (1978):</p>
 <p>$$
      Z_j^{t+1}
@@ -306,55 +346,54 @@ $$</p>
      \right) Z_j^t.
    $$</p></li>
 </ol><p>For both algorithms, \(\epsilon\) is specified by <code>epsilon</code> and should
-generally be smaller than one. Convergence is checked every <code>conv_check</code>
-iterations and is attained when</p>
-<p>$$
-  \lVert Z^{t+1} - Z^t \rVert
-  &lt;
-  \delta
-  \left(
-    \lVert Z^{t+1} \rVert + \delta
-  \right),
-$$</p>
-<p>where \(\delta\) is specified by <code>precision</code>. Iteration stops at
-convergence or after <code>iter_max</code> iterations.</p>
+generally be smaller than one. These updates are gradient steps on the
+potential with a fixed step and no line search. They converge linearly at
+best, and slowly when a destination vanishes (especially with the quadratic
+rule) or when the parameters are close to a bifurcation. They are kept for
+historical reasons: the gradient algorithms are faster and more reliable.</p>
+<p>For \(\alpha&lt;1\), a destination whose attractiveness is zero keeps a
+zero attractiveness with both update rules, while the equilibrium has
+positive attractivenesses only. Started on a face of the simplex, the
+algorithms stop immediately with the status <code>"stuck on a face"</code>.</p>
+<p>The convergence rate of the BLV algorithms is estimated from the evolution
+of the convergence criterion over windows of 100 iterations. When it shows
+that the precision cannot be reached within the remaining iterations, the
+algorithm stops early with the status <code>"slow convergence"</code>. The estimated
+rate is reported by <code><a href="sim_diagnostic.html">sim_diagnostic()</a></code>: a value close to one denotes a slow
+convergence.</p>
 </div>
 
 <div class="section">
-<h3 id="gradient-algorithms">Gradient algorithms<a class="anchor" aria-label="anchor" href="#gradient-algorithms"></a></h3>
+<h3 id="convergence">Convergence<a class="anchor" aria-label="anchor" href="#convergence"></a></h3>
 
 
-<p>Computing an equilibrium is equivalent to maximising the potential
-function; see <code><a href="sim_potential.html">sim_potential()</a></code>. The gradient algorithms optimise this
-potential directly using projected gradient ascent.</p>
-<p>Both algorithms work with rescaled variables
-\(U_j = \kappa_j Z_j / \sum_{i=1}^{n} X_i\) satisfying</p>
+<p>All the algorithms use the same convergence criterion, the duality gap of
+the maximisation of the potential, evaluated at the rescaled
+attractivenesses \(U_j = \kappa_j Z_j / \sum_k \kappa_k Z_k\):</p>
 <p>$$
-  \sum_{j=1}^{p} U_j = 1,
+  \gamma = \max_j g_j - \sum_{j=1}^{p} g_j U_j,
+  \qquad
+  g_j = \frac{D_j}{U_j}.
 $$</p>
-<p>and differ only by the geometry used for the gradient steps. The
-<code>"gradient_unit"</code> algorithm uses the Euclidean geometry of the \(U_j\).
-The <code>"gradient"</code> algorithm uses the Euclidean geometry of the
-attractivenesses \(Z_j\), which amounts to preconditioning the gradient in
-\(U_j\) by \(\kappa_j^2\). The preconditioner is rescaled to a unit mean
-so that <code>rho_init</code> (see <code><a href="blvim_gradient_control.html">blvim_gradient_control()</a></code>) has a similar meaning for
-both algorithms. When all the \(\kappa_j\) are equal, the two algorithms
-are identical (up to rounding errors). Otherwise, as the potential is not
-concave in general, they can converge to different local maxima from the
-same starting point. They can also converge to solutions different from
-those obtained with the <code>"linear"</code> and <code>"quadratic"</code> algorithms.</p>
-<p>An arbitrary diagonal preconditioner can be specified with the
-<code>preconditioner</code> parameter of <code><a href="blvim_gradient_control.html">blvim_gradient_control()</a></code>. It multiplies the
-gradient with respect to the variables of the algorithm, \(Z_j\) for
-<code>"gradient"</code> and \(U_j\) for <code>"gradient_unit"</code>. For instance,
-<code>"gradient_unit"</code> with a preconditioner equal to \(\kappa_j^2\) is
-equivalent to <code>"gradient"</code> without preconditioner.</p>
-<p>Both gradient algorithms use projected ascent with a backtracking line
-search and an Armijo sufficient-increase condition. Convergence is assessed
-using a duality gap with tolerance <code>precision</code>, and the number of iterations
-is limited by <code>iter_max</code>. The <code>epsilon</code> and <code>conv_check</code> arguments are not
-used. Line-search and other internal parameters can be modified through
-<code>control</code>; see <code><a href="blvim_gradient_control.html">blvim_gradient_control()</a></code>.</p>
+<p>As \(\sum_j g_j U_j = \sum_i X_i\), \(\gamma / \sum_i X_i\) is the
+largest relative excess \(D_j / (\kappa_j Z_j) - 1\) of the flow received
+by a destination over its attractiveness, up to a normalisation of the
+attractivenesses. It vanishes exactly at the equilibria, including those
+with vanishing destinations (for \(\alpha&lt;1\), \(g_j\) is infinite
+when \(U_j=0\), and so is \(\gamma\)). An algorithm has converged
+when</p>
+<p>$$
+  \gamma \leq \delta\,(1 + s),
+  \qquad
+  s = \max\left(1, \sum_i X_i, \max_j |g_j|\right),
+$$</p>
+<p>where \(\delta\) is specified by <code>precision</code>. As the iterates of the
+<code>"quadratic"</code> algorithm do not satisfy the budget constraint
+\(\sum_j \kappa_j Z_j = \sum_i X_i\), this algorithm also requires the
+relative budget residual to be smaller than \(\delta\). See
+<code><a href="../articles/potential.html">vignette("potential")</a></code> for details. The stopping status, the final gap and
+the number of evaluations are reported by <code><a href="sim_diagnostic.html">sim_diagnostic()</a></code> and, for
+multiple runs, by <code><a href="sim_logs.html">sim_logs()</a></code>.</p>
 </div>
 
     </div>
@@ -431,17 +470,35 @@ fitted models can be obtained with <code><a href="sim_logs.html">sim_logs()</a><
 <span class="r-in"><span><span class="co"># Rescale attractivenesses to total production</span></span></span>
 <span class="r-in"><span><span class="va">attractiveness</span> <span class="op">&lt;-</span> <span class="va">attractiveness</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">attractiveness</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">production</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Gradient ascent on the potential (default algorithm)</span></span></span>
+<span class="r-in"><span><span class="va">gradient_flows</span> <span class="op">&lt;-</span> <span class="fu">blvim</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">distances</span>, <span class="va">production</span>, <span class="fl">1.5</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">250</span>, <span class="va">attractiveness</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">gradient_flows</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Spatial interaction model with <span style="color: #0000BB;">10</span> origin locations and <span style="color: #0000BB;">10</span> destination locations</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> • Model: Wilson's production constrained</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> • Parameters: return to scale (alpha) = <span style="color: #0000BB;">1.5</span> and inverse cost scale (beta) =</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">0.004</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ℹ The BLV model converged after <span style="color: #0000BB;">12</span> iterations.</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Gradient ascent using the geometry of the attractivenesses</span></span></span>
+<span class="r-in"><span><span class="va">z_gradient_flows</span> <span class="op">&lt;-</span> <span class="fu">blvim</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">distances</span>, <span class="va">production</span>, <span class="fl">1.5</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">250</span>, <span class="va">attractiveness</span>,</span></span>
+<span class="r-in"><span>  algorithm <span class="op">=</span> <span class="st">"gradient_z"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Original Harris-Wilson update rule</span></span></span>
 <span class="r-in"><span><span class="va">linear_flows</span> <span class="op">&lt;-</span> <span class="fu">blvim</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">distances</span>, <span class="va">production</span>, <span class="fl">1.5</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">250</span>, <span class="va">attractiveness</span>,</span></span>
 <span class="r-in"><span>  algorithm <span class="op">=</span> <span class="st">"linear"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">linear_flows</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Spatial interaction model with <span style="color: #0000BB;">10</span> origin locations and <span style="color: #0000BB;">10</span> destination locations</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> • Model: Wilson's production constrained</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> • Parameters: return to scale (alpha) = <span style="color: #0000BB;">1.5</span> and inverse cost scale (beta) =</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">0.004</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ℹ The BLV model converged after <span style="color: #0000BB;">3500</span> iterations.</span>
+<span class="r-in"><span><span class="fu"><a href="sim_diagnostic.html">sim_diagnostic</a></span><span class="op">(</span><span class="va">linear_flows</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> BLV model obtained with the "linear" algorithm.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ℹ The algorithm converged after <span style="color: #0000BB;">3396</span> iterations:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> • Number of flow evaluations: <span style="color: #0000BB;">3396</span>.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> • Duality gap: <span style="color: #0000BB;">1.099943e-05</span>.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> • Estimated convergence rate: <span style="color: #0000BB;">0.9969679</span>.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> • Return status: "converged".</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Wilson's quadratic update rule</span></span></span>
 <span class="r-in"><span><span class="va">quadratic_flows</span> <span class="op">&lt;-</span> <span class="fu">blvim</span><span class="op">(</span></span></span>
@@ -449,22 +506,9 @@ fitted models can be obtained with <code><a href="sim_logs.html">sim_logs()</a><
 <span class="r-in"><span>  algorithm <span class="op">=</span> <span class="st">"quadratic"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Gradient ascent on the potential</span></span></span>
-<span class="r-in"><span><span class="va">gradient_flows</span> <span class="op">&lt;-</span> <span class="fu">blvim</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  <span class="va">distances</span>, <span class="va">production</span>, <span class="fl">1.5</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">250</span>, <span class="va">attractiveness</span>,</span></span>
-<span class="r-in"><span>  algorithm <span class="op">=</span> <span class="st">"gradient"</span></span></span>
-<span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Gradient ascent using unit-simplex variables</span></span></span>
-<span class="r-in"><span><span class="va">unit_gradient_flows</span> <span class="op">&lt;-</span> <span class="fu">blvim</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  <span class="va">distances</span>, <span class="va">production</span>, <span class="fl">1.5</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">250</span>, <span class="va">attractiveness</span>,</span></span>
-<span class="r-in"><span>  algorithm <span class="op">=</span> <span class="st">"gradient_unit"</span></span></span>
-<span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Automatic single-point initialisation</span></span></span>
 <span class="r-in"><span><span class="va">automatic_flows</span> <span class="op">&lt;-</span> <span class="fu">blvim</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  <span class="va">distances</span>, <span class="va">production</span>, <span class="fl">1.5</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">250</span>,</span></span>
-<span class="r-in"><span>  algorithm <span class="op">=</span> <span class="st">"gradient"</span></span></span>
+<span class="r-in"><span>  <span class="va">distances</span>, <span class="va">production</span>, <span class="fl">1.5</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">250</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Multiple explicitly supplied starting points</span></span></span>
@@ -475,15 +519,13 @@ fitted models can be obtained with <code><a href="sim_logs.html">sim_logs()</a><
 <span class="r-in"><span><span class="va">multistart_flows</span> <span class="op">&lt;-</span> <span class="fu">blvim</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">distances</span>, <span class="va">production</span>, <span class="fl">1.5</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">250</span>,</span></span>
 <span class="r-in"><span>  Z <span class="op">=</span> <span class="va">starts</span>,</span></span>
-<span class="r-in"><span>  algorithm <span class="op">=</span> <span class="st">"gradient"</span>,</span></span>
 <span class="r-in"><span>  keep_runs <span class="op">=</span> <span class="cn">TRUE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Generate starting points when the model context is known</span></span></span>
 <span class="r-in"><span><span class="va">generated_flows</span> <span class="op">&lt;-</span> <span class="fu">blvim</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">distances</span>, <span class="va">production</span>, <span class="fl">1.5</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">250</span>,</span></span>
-<span class="r-in"><span>  Z <span class="op">=</span> <span class="fu"><a href="blvim_initialise.html">blvim_initialise</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">20</span>, face_fraction <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  algorithm <span class="op">=</span> <span class="st">"gradient"</span></span></span>
+<span class="r-in"><span>  Z <span class="op">=</span> <span class="fu"><a href="blvim_initialise.html">blvim_initialise</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">20</span>, face_fraction <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

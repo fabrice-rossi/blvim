@@ -1,8 +1,13 @@
 # Articles
 
-### All vignettes
+### Tutorials
 
 - [Systematic exploration of the BLV solution
   space](https://fabrice-rossi.github.io/blvim/articles/grid.md):
-- [Theoretical
-  Background](https://fabrice-rossi.github.io/blvim/articles/theory.md):
+
+### Mathematical foundations
+
+- [The Harris and Wilson
+  Model](https://fabrice-rossi.github.io/blvim/articles/theory.md):
+- [Potential Maximisation and Gradient
+  Ascent](https://fabrice-rossi.github.io/blvim/articles/potential.md):

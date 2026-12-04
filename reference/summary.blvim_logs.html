@@ -29,7 +29,8 @@ the runs."><meta property="og:image" content="https://fabrice-rossi.github.io/bl
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
-    <li><a class="dropdown-item" href="../articles/theory.html">Theoretical Background</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-news" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">News</button>
@@ -90,8 +91,7 @@ the runs.</p>
     <p>an object of class <code>summary_blvim_logs</code> and <code>list</code> with the
 following elements:</p><ul><li><p><code>n_runs</code>: number of runs;</p></li>
 <li><p><code>n_converged</code>: number of runs that converged;</p></li>
-<li><p><code>status</code>: number of runs for each status reported by the gradient
-algorithms (<code>NULL</code> for the other algorithms);</p></li>
+<li><p><code>status</code>: number of runs for each status reported by the algorithm;</p></li>
 <li><p><code>iterations</code>, <code>evaluations</code>: minimum, median and maximum number of
 iterations and of evaluations of the runs (<code>evaluations</code> is <code>NULL</code> for
 algorithms that do not report it);</p></li>
@@ -124,7 +124,7 @@ missed and more starting points are advisable.</p>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">starts</span> <span class="op">&lt;-</span> <span class="fu"><a href="blvim_initialise.html">blvim_initialise</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="blvim.html">blvim</a></span><span class="op">(</span><span class="va">distances</span>, <span class="va">production</span>, <span class="fl">1.5</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">50</span>, <span class="va">starts</span>,</span></span>
-<span class="r-in"><span>  algorithm <span class="op">=</span> <span class="st">"gradient"</span>, bipartite <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span>  bipartite <span class="op">=</span> <span class="cn">FALSE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="fu"><a href="sim_logs.html">sim_logs</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>

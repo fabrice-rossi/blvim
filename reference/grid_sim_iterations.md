@@ -55,5 +55,5 @@ all_flows <- grid_blvim(
   iter_max = 750
 )
 grid_sim_iterations(all_flows)
-#>  [1] 751 400 300 600 300 400 751 600 300 751 600 751
+#>  [1]   2   2   2  11   2   2   7  12   2 113   9  16
 ```

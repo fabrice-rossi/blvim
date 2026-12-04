@@ -47,7 +47,10 @@ The `context` argument is a named list containing:
 
 - `X`: the production vector;
 
-- `alpha` and `beta`: the interaction-model parameters;
+- `alpha` and `beta`: the interaction-model parameters (all the values
+  of the grid when the generator is shared by the models computed by
+  [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md)
+  with `shared_start = TRUE`);
 
 - `kappa`: the conversion factors expanded to one value per destination;
 

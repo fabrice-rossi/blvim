@@ -31,7 +31,8 @@ known."><meta property="og:image" content="https://fabrice-rossi.github.io/blvim
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
-    <li><a class="dropdown-item" href="../articles/theory.html">Theoretical Background</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-news" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">News</button>
@@ -94,7 +95,9 @@ return either:</p><ul><li><p>a numeric vector representing one initial configura
 <li><p>a list containing one of these objects in a component named <code>Z</code>.</p></li>
 </ul><p>The <code>context</code> argument is a named list containing:</p><ul><li><p><code>costs</code>: the cost matrix;</p></li>
 <li><p><code>X</code>: the production vector;</p></li>
-<li><p><code>alpha</code> and <code>beta</code>: the interaction-model parameters;</p></li>
+<li><p><code>alpha</code> and <code>beta</code>: the interaction-model parameters (all the values of
+the grid when the generator is shared by the models computed by
+<code><a href="grid_blvim.html">grid_blvim()</a></code> with <code>shared_start = TRUE</code>);</p></li>
 <li><p><code>kappa</code>: the conversion factors expanded to one value per destination;</p></li>
 <li><p><code>C</code>: total production, equal to <code>sum(X)</code>;</p></li>
 <li><p><code>bipartite</code>: whether the model is bipartite;</p></li>

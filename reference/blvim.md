@@ -25,9 +25,9 @@ blvim(
   destination_data = NULL,
   epsilon = 0.01,
   iter_max = 50000,
-  conv_check = 100,
+  conv_check = lifecycle::deprecated(),
   precision = 1e-06,
-  algorithm = c("linear", "quadratic", "gradient", "gradient_unit"),
+  algorithm = c("gradient", "gradient_z", "linear", "quadratic"),
   control = blvim_gradient_control(),
   keep_runs = FALSE
 )
@@ -37,7 +37,9 @@ blvim(
 
 - costs:
 
-  a cost matrix
+  a cost matrix, without missing values. Infinite costs are allowed (an
+  origin does not reach a destination) but each origin must reach at
+  least one destination.
 
 - X:
 
@@ -98,28 +100,25 @@ blvim(
 
 - conv_check:
 
-  A positive integer giving the number of iterations between convergence
-  checks for the `"linear"` and `"quadratic"` algorithms. It is not used
-  by the gradient algorithms.
+  Deprecated. Convergence is now checked at each iteration and this
+  argument is ignored.
 
 - precision:
 
-  A positive numeric scalar giving the convergence tolerance. It is used
-  in the attractiveness-based convergence test for `"linear"` and
-  `"quadratic"`, and in the duality-gap stopping criterion for
-  `"gradient"` and `"gradient_unit"`.
+  A positive numeric scalar giving the convergence tolerance, used by
+  all the algorithms; see the Convergence section.
 
 - algorithm:
 
   A character string selecting the equilibrium algorithm. It must be one
-  of `"linear"`, `"quadratic"`, `"gradient"`, or `"gradient_unit"`.
-  Partial matching is supported.
+  of `"gradient"` (default), `"gradient_z"`, `"linear"`, or
+  `"quadratic"`.
 
 - control:
 
-  A list of parameters for the gradient algorithms, normally produced by
+  A list of parameters for the algorithms, normally produced by
   [`blvim_gradient_control()`](https://fabrice-rossi.github.io/blvim/reference/blvim_gradient_control.md).
-  It is not used by `"linear"` or `"quadratic"`.
+  Only its `history` parameter is used by `"linear"` and `"quadratic"`.
 
 - keep_runs:
 
@@ -147,32 +146,33 @@ and contain:
 
 - `iterations`: number of reported iterations;
 
-- `converged`: whether the run stopped before `iter_max`;
+- `converged`: whether the run converged (see the Convergence section);
 
-- `status`: stopping status for a gradient algorithm;
+- `status`: stopping status of the algorithm;
 
-- `gap`: final duality gap for a gradient algorithm;
+- `gap`: final duality gap;
 
-- `evaluations`: number of evaluations for a gradient algorithm;
+- `evaluations`: number of evaluations of the potential (gradient
+  algorithms) or of the flows (`"linear"` and `"quadratic"`);
 
 - `n_active`: number of active destinations of the final configuration;
 
 - `configuration`: identifier of the final configuration, shared by the
   runs that reach the same configuration and numbered by decreasing
-  potential;
+  potential (see
+  [`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md)
+  for the tolerances used to compare the final configurations);
 
 - `selected`: whether the run is the returned one.
 
-The `status`, `gap` and `evaluations` columns are `NA` for `"linear"`
-and `"quadratic"`. If `keep_runs = TRUE`, the complete fitted models are
-additionally available through
+If `keep_runs = TRUE`, the complete fitted models are additionally
+available through
 [`sim_runs()`](https://fabrice-rossi.github.io/blvim/reference/sim_runs.md),
 in the same order as the starting points.
 
 When the `history` parameter of
 [`blvim_gradient_control()`](https://fabrice-rossi.github.io/blvim/reference/blvim_gradient_control.md)
-is `TRUE`, the iteration history of the gradient algorithms is available
-through
+is `TRUE`, the iteration history of the algorithm is available through
 [`sim_history()`](https://fabrice-rossi.github.io/blvim/reference/sim_history.md)
 for the returned model and, if `keep_runs = TRUE`, for each model
 returned by
@@ -181,10 +181,11 @@ It is not kept for the other runs.
 
 ## Details
 
-Several iterative algorithms are available. The model can be run from a
-single initial attractiveness vector or from several starting points. In
-the latter case, the solution with the largest final potential is
-returned (see
+Several iterative algorithms are available, the default being the
+projected gradient ascent of the potential (`"gradient"`). The model can
+be run from a single initial attractiveness vector or from several
+starting points. In the latter case, the solution with the largest final
+potential is returned (see
 [`sim_potential()`](https://fabrice-rossi.github.io/blvim/reference/sim_potential.md)).
 
 ### Initialisation and multiple runs
@@ -234,46 +235,13 @@ If `keep_runs = TRUE`, the complete fitted models are retained and can
 be obtained with
 [`sim_runs()`](https://fabrice-rossi.github.io/blvim/reference/sim_runs.md).
 
-### Boltzmann-Lotka-Volterra algorithms
-
-At each iteration of a Boltzmann-Lotka-Volterra (BLV) algorithm, flows
-are computed with
-[`static_blvim()`](https://fabrice-rossi.github.io/blvim/reference/static_blvim.md).
-The total flow received by destination \\j\\ is
-
-\$\$ D_j = \sum\_{i=1}^{n} Y\_{ij}. \$\$
-
-Attractivenesses are then updated to bring \\\kappa_j Z_j\\ closer to
-\\D_j\\. Two BLV algorithms are available:
-
-1.  `"linear"` uses the original update rule proposed by Harris and
-    Wilson (1978):
-
-    \$\$ Z_j^{t+1} = Z_j^t + \epsilon \left( \frac{D_j^t}{\kappa_j} -
-    Z_j^t \right). \$\$
-
-2.  `"quadratic"` uses the update rule proposed by Wilson (2008):
-
-    \$\$ Z_j^{t+1} = Z_j^t + \epsilon \left( \frac{D_j^t}{\kappa_j} -
-    Z_j^t \right) Z_j^t. \$\$
-
-For both algorithms, \\\epsilon\\ is specified by `epsilon` and should
-generally be smaller than one. Convergence is checked every `conv_check`
-iterations and is attained when
-
-\$\$ \lVert Z^{t+1} - Z^t \rVert \< \delta \left( \lVert Z^{t+1}
-\rVert + \delta \right), \$\$
-
-where \\\delta\\ is specified by `precision`. Iteration stops at
-convergence or after `iter_max` iterations.
-
 ### Gradient algorithms
 
-Computing an equilibrium is equivalent to maximising the potential
-function; see
+Computing an equilibrium is equivalent to finding a local maximum of the
+potential function; see
 [`sim_potential()`](https://fabrice-rossi.github.io/blvim/reference/sim_potential.md).
 The gradient algorithms optimise this potential directly using projected
-gradient ascent.
+gradient ascent. The default algorithm is `"gradient"`.
 
 Both algorithms work with rescaled variables \\U_j = \kappa_j Z_j /
 \sum\_{i=1}^{n} X_i\\ satisfying
@@ -281,8 +249,8 @@ Both algorithms work with rescaled variables \\U_j = \kappa_j Z_j /
 \$\$ \sum\_{j=1}^{p} U_j = 1, \$\$
 
 and differ only by the geometry used for the gradient steps. The
-`"gradient_unit"` algorithm uses the Euclidean geometry of the \\U_j\\.
-The `"gradient"` algorithm uses the Euclidean geometry of the
+`"gradient"` algorithm uses the Euclidean geometry of the \\U_j\\. The
+`"gradient_z"` algorithm uses the Euclidean geometry of the
 attractivenesses \\Z_j\\, which amounts to preconditioning the gradient
 in \\U_j\\ by \\\kappa_j^2\\. The preconditioner is rescaled to a unit
 mean so that `rho_init` (see
@@ -298,17 +266,93 @@ An arbitrary diagonal preconditioner can be specified with the
 `preconditioner` parameter of
 [`blvim_gradient_control()`](https://fabrice-rossi.github.io/blvim/reference/blvim_gradient_control.md).
 It multiplies the gradient with respect to the variables of the
-algorithm, \\Z_j\\ for `"gradient"` and \\U_j\\ for `"gradient_unit"`.
-For instance, `"gradient_unit"` with a preconditioner equal to
-\\\kappa_j^2\\ is equivalent to `"gradient"` without preconditioner.
+algorithm, \\U_j\\ for `"gradient"` and \\Z_j\\ for `"gradient_z"`. For
+instance, `"gradient"` with a preconditioner equal to \\\kappa_j^2\\ is
+equivalent to `"gradient_z"` without preconditioner.
 
 Both gradient algorithms use projected ascent with a backtracking line
-search and an Armijo sufficient-increase condition. Convergence is
-assessed using a duality gap with tolerance `precision`, and the number
-of iterations is limited by `iter_max`. The `epsilon` and `conv_check`
-arguments are not used. Line-search and other internal parameters can be
-modified through `control`; see
+search and an Armijo sufficient-increase condition. They stop at
+convergence (see below), after `iter_max` iterations, when the steps
+become negligible (status `"stalled"`) or when the line search fails.
+The `epsilon` argument is not used. Line-search and other internal
+parameters can be modified through `control`; see
 [`blvim_gradient_control()`](https://fabrice-rossi.github.io/blvim/reference/blvim_gradient_control.md).
+
+### Boltzmann-Lotka-Volterra algorithms
+
+The `"linear"` and `"quadratic"` algorithms are the historical
+Boltzmann-Lotka-Volterra (BLV) dynamics. At each iteration, flows are
+computed with
+[`static_blvim()`](https://fabrice-rossi.github.io/blvim/reference/static_blvim.md).
+The total flow received by destination \\j\\ is
+
+\$\$ D_j = \sum\_{i=1}^{n} Y\_{ij}. \$\$
+
+Attractivenesses are then updated to bring \\\kappa_j Z_j\\ closer to
+\\D_j\\:
+
+1.  `"linear"` uses the original update rule proposed by Harris and
+    Wilson (1978):
+
+    \$\$ Z_j^{t+1} = Z_j^t + \epsilon \left( \frac{D_j^t}{\kappa_j} -
+    Z_j^t \right). \$\$
+
+2.  `"quadratic"` uses the update rule proposed by Wilson (2008):
+
+    \$\$ Z_j^{t+1} = Z_j^t + \epsilon \left( \frac{D_j^t}{\kappa_j} -
+    Z_j^t \right) Z_j^t. \$\$
+
+For both algorithms, \\\epsilon\\ is specified by `epsilon` and should
+generally be smaller than one. These updates are gradient steps on the
+potential with a fixed step and no line search. They converge linearly
+at best, and slowly when a destination vanishes (especially with the
+quadratic rule) or when the parameters are close to a bifurcation. They
+are kept for historical reasons: the gradient algorithms are faster and
+more reliable.
+
+For \\\alpha\<1\\, a destination whose attractiveness is zero keeps a
+zero attractiveness with both update rules, while the equilibrium has
+positive attractivenesses only. Started on a face of the simplex, the
+algorithms stop immediately with the status `"stuck on a face"`.
+
+The convergence rate of the BLV algorithms is estimated from the
+evolution of the convergence criterion over windows of 100 iterations.
+When it shows that the precision cannot be reached within the remaining
+iterations, the algorithm stops early with the status
+`"slow convergence"`. The estimated rate is reported by
+[`sim_diagnostic()`](https://fabrice-rossi.github.io/blvim/reference/sim_diagnostic.md):
+a value close to one denotes a slow convergence.
+
+### Convergence
+
+All the algorithms use the same convergence criterion, the duality gap
+of the maximisation of the potential, evaluated at the rescaled
+attractivenesses \\U_j = \kappa_j Z_j / \sum_k \kappa_k Z_k\\:
+
+\$\$ \gamma = \max_j g_j - \sum\_{j=1}^{p} g_j U_j, \qquad g_j =
+\frac{D_j}{U_j}. \$\$
+
+As \\\sum_j g_j U_j = \sum_i X_i\\, \\\gamma / \sum_i X_i\\ is the
+largest relative excess \\D_j / (\kappa_j Z_j) - 1\\ of the flow
+received by a destination over its attractiveness, up to a normalisation
+of the attractivenesses. It vanishes exactly at the equilibria,
+including those with vanishing destinations (for \\\alpha\<1\\, \\g_j\\
+is infinite when \\U_j=0\\, and so is \\\gamma\\). An algorithm has
+converged when
+
+\$\$ \gamma \leq \delta\\(1 + s), \qquad s = \max\left(1, \sum_i X_i,
+\max_j \|g_j\|\right), \$\$
+
+where \\\delta\\ is specified by `precision`. As the iterates of the
+`"quadratic"` algorithm do not satisfy the budget constraint \\\sum_j
+\kappa_j Z_j = \sum_i X_i\\, this algorithm also requires the relative
+budget residual to be smaller than \\\delta\\. See
+[`vignette("potential")`](https://fabrice-rossi.github.io/blvim/articles/potential.md)
+for details. The stopping status, the final gap and the number of
+evaluations are reported by
+[`sim_diagnostic()`](https://fabrice-rossi.github.io/blvim/reference/sim_diagnostic.md)
+and, for multiple runs, by
+[`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md).
 
 ## Location data
 
@@ -397,17 +441,35 @@ attractiveness <- log(french_cities$area[1:10])
 # Rescale attractivenesses to total production
 attractiveness <- attractiveness / sum(attractiveness) * sum(production)
 
+# Gradient ascent on the potential (default algorithm)
+gradient_flows <- blvim(
+  distances, production, 1.5, 1 / 250, attractiveness
+)
+gradient_flows
+#> Spatial interaction model with 10 origin locations and 10 destination locations
+#> • Model: Wilson's production constrained
+#> • Parameters: return to scale (alpha) = 1.5 and inverse cost scale (beta) =
+#> 0.004
+#> ℹ The BLV model converged after 12 iterations.
+
+# Gradient ascent using the geometry of the attractivenesses
+z_gradient_flows <- blvim(
+  distances, production, 1.5, 1 / 250, attractiveness,
+  algorithm = "gradient_z"
+)
+
 # Original Harris-Wilson update rule
 linear_flows <- blvim(
   distances, production, 1.5, 1 / 250, attractiveness,
   algorithm = "linear"
 )
-linear_flows
-#> Spatial interaction model with 10 origin locations and 10 destination locations
-#> • Model: Wilson's production constrained
-#> • Parameters: return to scale (alpha) = 1.5 and inverse cost scale (beta) =
-#> 0.004
-#> ℹ The BLV model converged after 3500 iterations.
+sim_diagnostic(linear_flows)
+#> BLV model obtained with the "linear" algorithm.
+#> ℹ The algorithm converged after 3396 iterations:
+#> • Number of flow evaluations: 3396.
+#> • Duality gap: 1.099943e-05.
+#> • Estimated convergence rate: 0.9969679.
+#> • Return status: "converged".
 
 # Wilson's quadratic update rule
 quadratic_flows <- blvim(
@@ -415,22 +477,9 @@ quadratic_flows <- blvim(
   algorithm = "quadratic"
 )
 
-# Gradient ascent on the potential
-gradient_flows <- blvim(
-  distances, production, 1.5, 1 / 250, attractiveness,
-  algorithm = "gradient"
-)
-
-# Gradient ascent using unit-simplex variables
-unit_gradient_flows <- blvim(
-  distances, production, 1.5, 1 / 250, attractiveness,
-  algorithm = "gradient_unit"
-)
-
 # Automatic single-point initialisation
 automatic_flows <- blvim(
-  distances, production, 1.5, 1 / 250,
-  algorithm = "gradient"
+  distances, production, 1.5, 1 / 250
 )
 
 # Multiple explicitly supplied starting points
@@ -441,14 +490,12 @@ starts <- rbind(
 multistart_flows <- blvim(
   distances, production, 1.5, 1 / 250,
   Z = starts,
-  algorithm = "gradient",
   keep_runs = TRUE
 )
 
 # Generate starting points when the model context is known
 generated_flows <- blvim(
   distances, production, 1.5, 1 / 250,
-  Z = blvim_initialise(n = 20, face_fraction = 0.5),
-  algorithm = "gradient"
+  Z = blvim_initialise(n = 20, face_fraction = 0.5)
 )
 ```

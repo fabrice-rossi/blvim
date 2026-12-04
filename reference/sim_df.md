@@ -91,8 +91,7 @@ all_flows <- grid_blvim(distances, production, seq(1.05, 1.45, by = 0.2),
 )
 all_flows_df <- sim_df(all_flows)
 all_flows_df$converged
-#>  [1]  TRUE  TRUE FALSE FALSE  TRUE  TRUE FALSE  TRUE  TRUE FALSE FALSE  TRUE
-#> [13]  TRUE  TRUE FALSE
+#>  [1] TRUE TRUE TRUE TRUE TRUE TRUE TRUE TRUE TRUE TRUE TRUE TRUE TRUE TRUE TRUE
 ## change the name of the sim column
 names(all_flows_df)[7] <- "models"
 ## still a sim_df

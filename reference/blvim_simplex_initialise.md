@@ -86,7 +86,6 @@ boundary_initialise <- blvim_initialise(
 multistart_flows <- blvim(
   distances, production, 1.5, 1 / 100,
   Z = boundary_initialise,
-  algorithm = "gradient",
   keep_runs = TRUE
 )
 head(sim_logs(multistart_flows))

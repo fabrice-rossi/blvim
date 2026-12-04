@@ -24,10 +24,12 @@ grid_blvim(
   destination_data = NULL,
   epsilon = 0.01,
   iter_max = 50000,
-  conv_check = 100,
+  conv_check = lifecycle::deprecated(),
   precision = 1e-06,
-  algorithm = c("linear", "quadratic", "gradient", "gradient_unit"),
+  algorithm = c("gradient", "gradient_z", "linear", "quadratic"),
   control = blvim_gradient_control(),
+  shared_start = FALSE,
+  keep_runs = FALSE,
   progress = FALSE
 )
 ```
@@ -36,7 +38,9 @@ grid_blvim(
 
 - costs:
 
-  a cost matrix
+  a cost matrix, without missing values. Infinite costs are allowed (an
+  origin does not reach a destination) but each origin must reach at
+  least one destination.
 
 - X:
 
@@ -97,28 +101,40 @@ grid_blvim(
 
 - conv_check:
 
-  A positive integer giving the number of iterations between convergence
-  checks for the `"linear"` and `"quadratic"` algorithms. It is not used
-  by the gradient algorithms.
+  Deprecated. Convergence is now checked at each iteration and this
+  argument is ignored.
 
 - precision:
 
-  A positive numeric scalar giving the convergence tolerance. It is used
-  in the attractiveness-based convergence test for `"linear"` and
-  `"quadratic"`, and in the duality-gap stopping criterion for
-  `"gradient"` and `"gradient_unit"`.
+  A positive numeric scalar giving the convergence tolerance, used by
+  all the algorithms; see the Convergence section.
 
 - algorithm:
 
   A character string selecting the equilibrium algorithm. It must be one
-  of `"linear"`, `"quadratic"`, `"gradient"`, or `"gradient_unit"`.
-  Partial matching is supported.
+  of `"gradient"` (default), `"gradient_z"`, `"linear"`, or
+  `"quadratic"`.
 
 - control:
 
-  A list of parameters for the gradient algorithms, normally produced by
+  A list of parameters for the algorithms, normally produced by
   [`blvim_gradient_control()`](https://fabrice-rossi.github.io/blvim/reference/blvim_gradient_control.md).
-  It is not used by `"linear"` or `"quadratic"`.
+  Only its `history` parameter is used by `"linear"` and `"quadratic"`.
+
+- shared_start:
+
+  if `TRUE` and `Z` is a generator, the generator is evaluated once and
+  the same starting points are used for all the models (defaults to
+  `FALSE`, see the Initial attractivenesses section)
+
+- keep_runs:
+
+  if `TRUE` and multiple starting points are used, the complete fitted
+  models of all the runs are kept in each model of the grid (see
+  [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
+  and
+  [`sim_runs()`](https://fabrice-rossi.github.io/blvim/reference/sim_runs.md),
+  defaults to `FALSE`)
 
 - progress:
 
@@ -129,6 +145,26 @@ grid_blvim(
 
 an object of class `sim_list` containing one spatial interaction model
 per pair of parameters
+
+## Details
+
+### Initial attractivenesses
+
+The `Z` argument is handled as in
+[`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md).
+When `Z` is `NULL`, a numeric vector or a numeric matrix, all the models
+of the grid use the same starting points. When `Z` is a generator (a
+function or an object created by
+[`blvim_initialise()`](https://fabrice-rossi.github.io/blvim/reference/blvim_initialise.md)),
+it is by default evaluated anew for each pair of parameters, so that
+each model uses its own (possibly random) starting points. This can
+introduce spurious variations between neighbouring models of the grid,
+for instance when several local maxima of the potential are reached from
+different starting points. With `shared_start = TRUE`, the generator is
+evaluated only once and the resulting starting points are used for all
+the models. In this case, the `alpha` and `beta` components of the
+context given to the generator contain all the values of `alphas` and
+`betas` rather than a single pair of parameters.
 
 ## Location data
 
@@ -208,5 +244,12 @@ all_flows[[2]]
 #> • Model: Wilson's production constrained
 #> • Parameters: return to scale (alpha) = 1.5 and inverse cost scale (beta) =
 #> 0.002
-#> ℹ The BLV model converged after 3200 iterations.
+#> ℹ The BLV model converged after 3 iterations.
+
+# Same random starting points for all the models
+shared_flows <- grid_blvim(
+  distances, production, c(1.25, 1.5),
+  c(1, 2, 3, 4) / 500, blvim_initialise(n = 5),
+  shared_start = TRUE
+)
 ```

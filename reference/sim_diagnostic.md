@@ -45,9 +45,7 @@ attractiveness <- log(french_cities$area[1:10])
 model <- static_blvim(distances, production, 1.5, 1 / 250, attractiveness)
 sim_diagnostic(model)
 #> Static spatial interaction model
-dyn_model <- blvim(distances, production, 1.5, 1 / 250, attractiveness,
-  algorithm = "gradient"
-)
+dyn_model <- blvim(distances, production, 1.5, 1 / 250, attractiveness)
 sim_diagnostic(dyn_model)
 #> BLV model obtained with the "gradient" algorithm.
 #> ℹ The algorithm converged after 2 iterations:

@@ -7,7 +7,7 @@ or the
 [french_cities](https://fabrice-rossi.github.io/blvim/reference/french_cities.md)
 data set. The data set was extracted from the INSEE open data in
 November 2025. These data are distributed under the [French "Open
-Licence"](https://www.etalab.gouv.fr/wp-content/uploads/2014/05/Open_Licence.pdf).
+Licence"](https://www.data.gouv.fr/pages/legal/licences/etalab-2-0).
 
 ## Usage
 

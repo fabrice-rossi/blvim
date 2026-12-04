@@ -35,7 +35,8 @@ represented by a sim_list."><meta property="og:image" content="https://fabrice-r
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
-    <li><a class="dropdown-item" href="../articles/theory.html">Theoretical Background</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-news" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">News</button>
@@ -164,9 +165,10 @@ exponential of the Rényi entropy of order \(\gamma\) of the distribution
 \left(\sum_{k=1}^pp_k^\gamma\right)\right).$$</p>
 <p>This is defined directly only for \(\gamma\in]0,1[\cup ]1,\infty[\), but
 extensions to the limit cases are straightforward:</p><ul><li><p>\(\gamma=1\) is Shannon's entropy/diversity</p></li>
-<li><p>\(\gamma=0\) is the max-entropy, here \(\ln(p)\) (when all
-\(p_k\) are positive) and thus the corresponding diversity is the number of
-destination locations</p></li>
+<li><p>\(\gamma=0\) is the max-entropy (or Hartley entropy), the logarithm of
+the number of positive \(p_k\), and thus the corresponding diversity is the
+number of destination locations with a positive activity (all the
+destination locations when all \(p_k\) are positive)</p></li>
 <li><p>\(\gamma=\infty\) is the min-entropy, here \(-\ln \max_{k}p_k\) and
 the corresponding diversity is \(\frac{1}{\max_{k}p_k}\)</p></li>
 </ul><p>The <code>definition</code> parameter specifies the diversity used for calculation. The
@@ -209,16 +211,16 @@ completely equivalent to <code><a href="grid_diversity.html">grid_diversity()</a
 <span class="r-in"><span>  bipartite <span class="op">=</span> <span class="cn">FALSE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">diversity</span><span class="op">(</span><span class="va">flows</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5.612398</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1.993986</span>
 <span class="r-in"><span><span class="fu"><a href="sim_converged.html">sim_converged</a></span><span class="op">(</span><span class="va">flows</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
 <span class="r-in"><span><span class="co">## should be identical because of convergence</span></span></span>
 <span class="r-in"><span><span class="fu">diversity</span><span class="op">(</span><span class="va">flows</span>, activity <span class="op">=</span> <span class="st">"attractiveness"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5.612397</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1.993986</span>
 <span class="r-in"><span><span class="fu">diversity</span><span class="op">(</span><span class="va">flows</span>, <span class="st">"renyi"</span>, <span class="fl">2</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 4.734579</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1.988037</span>
 <span class="r-in"><span><span class="fu">diversity</span><span class="op">(</span><span class="va">flows</span>, <span class="st">"RW"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 7</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -35,7 +35,8 @@ details."><meta property="og:image" content="https://fabrice-rossi.github.io/blv
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
-    <li><a class="dropdown-item" href="../articles/theory.html">Theoretical Background</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-news" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">News</button>
@@ -165,20 +166,20 @@ columns.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> • beta: <span style="color: #0000BB;">0.0025</span>, <span style="color: #0000BB;">0.00375</span>, <span style="color: #0000BB;">0.005</span>, <span style="color: #0000BB;">0.00625</span>, and <span style="color: #0000BB;">0.0075</span></span>
 <span class="r-in"><span><span class="co">## subset of the rows, still a sim_df</span></span></span>
 <span class="r-in"><span><span class="va">all_flows_df</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="op">]</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   alpha    beta diversity  potential iterations converged          sim</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1  1.05 0.00250  1.967999  2.6558277       1000      TRUE c(0.8172....</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2  1.25 0.00250  1.999659  2.8865532        800      TRUE c(0.8687....</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3  1.45 0.00250  1.990039  3.3304103       1001     FALSE c(0.8383....</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4  1.05 0.00375  2.672869 -1.2996429       1001     FALSE c(0.8971....</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5  1.25 0.00375  1.999562 -0.5530286        500      TRUE c(0.9454....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   alpha    beta diversity potential iterations converged          sim</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1  1.05 0.00250  1.967999  2.655828         14      TRUE c(0.8172....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2  1.25 0.00250  1.999659  2.886553         24      TRUE c(0.8687....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3  1.45 0.00250  1.987346  3.330431         27      TRUE c(0.8331....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4  1.05 0.00375  2.341869 -1.305765         35      TRUE c(0.9142....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5  1.25 0.00375  1.000000 -2.797459          3      TRUE c(1, 1, ....</span>
 <span class="r-in"><span><span class="co">## subset of the columns, not a sim_df (alpha is missing)</span></span></span>
 <span class="r-in"><span><span class="va">all_flows_df</span><span class="op">[</span><span class="fl">6</span><span class="op">:</span><span class="fl">10</span>, <span class="fl">2</span><span class="op">:</span><span class="fl">7</span><span class="op">]</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       beta diversity potential iterations converged          sim</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6  0.00375  1.999209  0.364261        500      TRUE c(0.9438....</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7  0.00500  6.385427 -4.260122       1001     FALSE c(0.7890....</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8  0.00500  3.195527 -3.593181       1000      TRUE c(0.9488....</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9  0.00500  1.999114 -2.356379        400      TRUE c(0.9778....</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10 0.00625  9.691171 -6.043453       1001     FALSE c(0.7243....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6  0.00375  1.999209  0.364261         11      TRUE c(0.9438....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7  0.00500  5.933469 -4.249050        212      TRUE c(0.7976....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8  0.00500  2.750656 -3.721014         12      TRUE c(0.9743....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9  0.00500  1.000000 -5.161861          2      TRUE c(1, 1, ....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10 0.00625  9.691332 -6.043453        111      TRUE c(0.7243....</span>
 <span class="r-in"><span><span class="va">all_flows_2</span> <span class="op">&lt;-</span> <span class="fu"><a href="grid_blvim.html">grid_blvim</a></span><span class="op">(</span><span class="va">distances</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">french_cities</span><span class="op">$</span><span class="va">population</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">]</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">1.05</span>, <span class="fl">1.45</span>, by <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span>, by <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">/</span> <span class="fl">400</span>,</span></span>
@@ -189,13 +190,13 @@ columns.</p>
 <span class="r-in"><span><span class="co">## replace the sim_list column by the new models</span></span></span>
 <span class="r-in"><span><span class="co">## before</span></span></span>
 <span class="r-in"><span><span class="va">all_flows_df</span><span class="op">$</span><span class="va">diversity</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 1.967999 1.999659 1.990039 2.672869 1.999562 1.999209 6.385427 3.195527</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [9] 1.999114 9.691171 3.984711 3.355835 9.938952 6.741682 4.725279</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 1.967999 1.999659 1.987346 2.341869 1.000000 1.999209 5.933469 2.750656</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [9] 1.000000 9.691332 3.984642 2.755020 9.938953 6.741672 4.036024</span>
 <span class="r-in"><span><span class="va">all_flows_df</span><span class="op">$</span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="va">all_flows_2</span></span></span>
 <span class="r-in"><span><span class="co">## after (all core columns have been updated)</span></span></span>
 <span class="r-in"><span><span class="va">all_flows_df</span><span class="op">$</span><span class="va">diversity</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 1.971704 1.999842 1.996445 2.484213 1.999639 1.999358 6.191392 2.684352</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [9] 1.999157 9.400831 3.889657 3.254730 9.842626 6.659397 3.964254</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 1.971705 1.000000 1.995767 1.979853 1.000000 1.000000 5.162028 1.999376</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [9] 1.000000 9.397589 1.978593 1.998874 9.842623 6.659398 1.998581</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

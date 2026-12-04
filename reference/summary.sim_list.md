@@ -88,14 +88,14 @@ summary(all_flows)
 #> ── Median spatial interaction model 
 #> Spatial interaction model with 15 origin locations and 15 destination locations
 #> • Model: Wilson's production constrained
-#> • Parameters: return to scale (alpha) = 1.1 and inverse cost scale (beta) = 2
-#> ℹ The BLV model converged after 1000 iterations.
+#> • Parameters: return to scale (alpha) = 1.1 and inverse cost scale (beta) = 1
+#> ℹ The BLV model converged after 4 iterations.
 #> 
 #> ── Homogeneity 
-#> distortion: 1.777
-#> within variance: 82.668
+#> distortion: 1.533
+#> within variance: 78.551
 #> 
 #> ── Terminals ──
 #> 
-#> The list has 6 different terminal configurations
+#> The list has 4 different terminal configurations
 ```

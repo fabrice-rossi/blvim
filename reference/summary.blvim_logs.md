@@ -42,8 +42,7 @@ elements:
 
 - `n_converged`: number of runs that converged;
 
-- `status`: number of runs for each status reported by the gradient
-  algorithms (`NULL` for the other algorithms);
+- `status`: number of runs for each status reported by the algorithm;
 
 - `iterations`, `evaluations`: minimum, median and maximum number of
   iterations and of evaluations of the runs (`evaluations` is `NULL` for
@@ -83,7 +82,7 @@ production <- rep(1, 15)
 set.seed(1)
 starts <- blvim_initialise(n = 20)
 model <- blvim(distances, production, 1.5, 1 / 50, starts,
-  algorithm = "gradient", bipartite = FALSE
+  bipartite = FALSE
 )
 summary(sim_logs(model))
 #> 

@@ -56,5 +56,5 @@ all_flows <- grid_blvim(
   iter_max = 750
 )
 grid_sim_converged(all_flows)
-#>  [1] FALSE  TRUE  TRUE  TRUE  TRUE  TRUE FALSE  TRUE  TRUE FALSE  TRUE FALSE
+#>  [1] TRUE TRUE TRUE TRUE TRUE TRUE TRUE TRUE TRUE TRUE TRUE TRUE
 ```

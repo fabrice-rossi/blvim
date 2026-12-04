@@ -1,4 +1,4 @@
-# Control parameters for the blvim gradient algorithms
+# Control parameters for the blvim algorithms
 
 This function returns a list of parameters used to tune the gradient
 algorithms of
@@ -27,7 +27,7 @@ blvim_gradient_control(
 
   Initial value of the gradient step in the line search. The step is
   applied to the rescaled attractivenesses \\U_j\\, which sum to one,
-  and has the same meaning for the `"gradient"` and `"gradient_unit"`
+  and has the same meaning for the `"gradient"` and `"gradient_z"`
   algorithms; see
   [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md).
 
@@ -47,21 +47,22 @@ blvim_gradient_control(
 
   `NULL` (default) or a vector of strictly positive values with one
   value per destination location. The gradient of the potential with
-  respect to the variables of the algorithm (the attractivenesses
-  \\Z_j\\ for `"gradient"` and the rescaled attractivenesses \\U_j\\ for
-  `"gradient_unit"`) is multiplied component-wise by this vector, and
-  trial points are projected onto the simplex using the corresponding
-  weighted Euclidean norm. The resulting preconditioner is rescaled to a
-  unit mean in the \\U_j\\ variables, so that `rho_init` keeps its
-  meaning. Only the relative values of the `preconditioner` matter. The
-  preconditioner does not change the solutions of the problem, but it
-  changes the path followed by the algorithm, and therefore possibly the
-  local maximum it converges to.
+  respect to the variables of the algorithm (the rescaled
+  attractivenesses \\U_j\\ for `"gradient"` and the attractivenesses
+  \\Z_j\\ for `"gradient_z"`) is multiplied component-wise by this
+  vector, and trial points are projected onto the simplex using the
+  corresponding weighted Euclidean norm. The resulting preconditioner is
+  rescaled to a unit mean in the \\U_j\\ variables, so that `rho_init`
+  keeps its meaning. Only the relative values of the `preconditioner`
+  matter. The preconditioner does not change the solutions of the
+  problem, but it changes the path followed by the algorithm, and
+  therefore possibly the local maximum it converges to.
 
 - history:
 
-  A logical scalar. If `TRUE`, the gradient algorithms record the
-  history of their iterations, which can be retrieved with
+  A logical scalar. If `TRUE`, all the algorithms (including `"linear"`
+  and `"quadratic"`) record the history of their iterations, which can
+  be retrieved with
   [`sim_history()`](https://fabrice-rossi.github.io/blvim/reference/sim_history.md).
   When multiple starting points are used in
   [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md),

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Theoretical Background • blvim</title>
+<title>The Harris and Wilson Model • blvim</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
@@ -20,7 +20,7 @@
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Theoretical Background">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="The Harris and Wilson Model">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -44,7 +44,8 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
-    <li><a class="dropdown-item" href="../articles/theory.html">Theoretical Background</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
@@ -74,7 +75,7 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.svg" class="logo" alt=""><h1>Theoretical Background</h1>
+      <img src="../logo.svg" class="logo" alt=""><h1>The Harris and Wilson Model</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/fabrice-rossi/blvim/blob/main/vignettes/theory.Rmd" class="external-link"><code>vignettes/theory.Rmd</code></a></small>
@@ -83,8 +84,6 @@
 
     
     
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://fabrice-rossi.github.io/blvim/">blvim</a></span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
 <h2 id="static-models">Static Models<a class="anchor" aria-label="anchor" href="#static-models"></a>
 </h2>
@@ -244,13 +243,13 @@ flow. The update is not instantaneous, and thus an update parameter is
 introduced, <span class="math inline">\(\epsilon\)</span>. Then we start
 again with some initial values of the <span class="math inline">\(Z\)</span>s and then iterate:</p>
 <p><span class="math display">\[
-\begin{align*}
+\begin{aligned}
 \forall j,\ D_j^{t} &amp;:=
 \sum_{i=1}^n\left(\frac{X_i{(Z^{t}_j)}^{\alpha}\exp(-\beta
 c_{ij})}{\sum_{k=1}^p{(Z^{t}_k)}^{\alpha}\exp(-\beta c_{ik})}\right),\\
 \forall j,\ Z_j^{t+1} &amp;:= Z_j^t +\epsilon\left(\frac{1}{\kappa_j}
 D^{t}_j-Z^{t}_j\right).
-\end{align*}
+\end{aligned}
 \]</span></p>
 <p>Using <span class="math inline">\(\epsilon&lt;1\)</span>, typically a
 small value of <span class="math inline">\(0.01\)</span>, gives a full
@@ -264,11 +263,26 @@ D^{t}_j-Z^{t}_j\right)Z^{t}_j.
 \]</span></p>
 <p>Both update rules are implemented in <code><a href="../reference/blvim.html">blvim()</a></code>
 (<code>algorithm = "linear"</code> and
-<code>algorithm = "quadratic"</code>). In addition, <code><a href="../reference/blvim.html">blvim()</a></code>
-provides projected gradient ascent algorithms
-(<code>algorithm = "gradient"</code> and
-<code>algorithm = "gradient_unit"</code>) that directly maximise the
-potential function described below.</p>
+<code>algorithm = "quadratic"</code>). They are kept for historical
+reasons: they converge slowly, in particular when some destinations
+vanish, and <code><a href="../reference/blvim.html">blvim()</a></code> uses by default a projected gradient
+ascent algorithm (see below).</p>
+</div>
+<div class="section level3">
+<h3 id="equilibria-as-maxima-of-a-potential">Equilibria as Maxima of a Potential<a class="anchor" aria-label="anchor" href="#equilibria-as-maxima-of-a-potential"></a>
+</h3>
+<p>Osawa, Akamatsu and Kogure (2025) have shown that the Harris and
+Wilson model is a potential game: its equilibria are the critical points
+of a potential function, computed by <code><a href="../reference/sim_potential.html">sim_potential()</a></code>, on
+the set of attractivenesses that satisfy <span class="math inline">\(\sum_j \kappa_j Z_j = \sum_i X_i\)</span>. This
+gives a criterion to compare equilibria, the most likely ones being
+those with the largest potential, and another way to compute them:
+<code><a href="../reference/blvim.html">blvim()</a></code> provides projected gradient ascent algorithms
+(<code>algorithm = "gradient"</code>, the default, and
+<code>algorithm = "gradient_z"</code>) that maximise the potential
+directly. The potential also provides a convergence criterion shared by
+all the algorithms of <code><a href="../reference/blvim.html">blvim()</a></code>. These aspects are described
+in <code><a href="../articles/potential.html">vignette("potential")</a></code>.</p>
 </div>
 <div class="section level3">
 <h3 id="diversity">Diversity<a class="anchor" aria-label="anchor" href="#diversity"></a>
@@ -365,198 +379,6 @@ according to both terminal definitions.</p>
 </div>
 </div>
 <div class="section level2">
-<h2 id="potential-function-from-osawa-et-al--2025">Potential Function from Osawa et al. (2025)<a class="anchor" aria-label="anchor" href="#potential-function-from-osawa-et-al--2025"></a>
-</h2>
-<p>Before going further, we introduce a simplified notation for the
-Harris–Wilson (HW) model:</p>
-<p><span class="math display">\[
-w_{ij}=w_{ij}(\beta)=\exp(-\beta c_{ij})
-\qquad
-S_i=S_i(\mathbf{Z},\alpha,\beta)=\sum_{k=1}^pZ_k^{\alpha}w_{ik}
-\qquad
-P_{ij}=\frac{Z_j^{\alpha}w_{ij}}{S_i}
-\]</span> so that <span class="math inline">\(P_{ij}\)</span> is the
-share of origin <span class="math inline">\(i\)</span>’s demand
-attracted to destination <span class="math inline">\(j\)</span>. The
-total flow received by destination <span class="math inline">\(j\)</span> is</p>
-<p><span class="math display">\[
-D_j(\mathbf{Z},\alpha,\beta) = \sum_{i=1}^n X_i P_{ij},
-\]</span> and the Harris–Wilson residual map is</p>
-<p><span class="math display">\[
-G_j(\mathbf{Z},\alpha,\beta) = D_j(\mathbf{Z},\alpha,\beta) - \kappa_j
-Z_j,
-\]</span> where <span class="math inline">\(\kappa_j &gt; 0\)</span> is
-the conversion factor at destination <span class="math inline">\(j\)</span>. A <strong>Harris–Wilson
-equilibrium</strong> is a vector <span class="math inline">\(\mathbf{Z}^* \geq 0\)</span> satisfying <span class="math inline">\(G(\mathbf{Z}^*) = \mathbf{0}\)</span>.</p>
-<div class="section level3">
-<h3 id="the-potential-function">The Potential Function<a class="anchor" aria-label="anchor" href="#the-potential-function"></a>
-</h3>
-<p>In 2025, Osawa, Akamatsu and Kogure introduced a new interpretation
-of the HW model. It can be seen as a large-population potential game.
-This concept, which comes from game theory, allows us to see the HW
-model as a single maximisation problem characterised by a potential
-function defined as:</p>
-<p><span class="math display">\[
-f(\mathbf{Z},\alpha,\beta)=A(\mathbf{Z},\alpha,\beta)-\sum_{j=1}^p\kappa_jZ_j
-\]</span> <span class="math display">\[
-A(\mathbf{Z},\alpha,\beta)=\frac{1}{\alpha}\sum_{i=1}^nX_i\log
-S_i=\frac{1}{\alpha}\sum_{i=1}^n X_i
-    \log\!\left(\sum_{j=1}^p Z_j^{\alpha}\,\exp(-\beta c_{ij})\right)
-\]</span></p>
-<p>The authors look for vectors <span class="math inline">\(\mathbf{Z}\)</span> that maximise <span class="math inline">\(f\)</span> subject to the budget constraint <span class="math inline">\(\sum_j \kappa_j Z_j = \sum_i X_i\)</span> and the
-non-negativity constraint <span class="math inline">\(Z_j \geq
-0\)</span> for all <span class="math inline">\(j\)</span>. By the
-stochastic-stability result of Sandholm (2010, §12.2), the global
-maximiser(s) of <span class="math inline">\(f\)</span> correspond to the
-most likely spatial patterns when small random perturbations can
-occur.</p>
-</div>
-<div class="section level3">
-<h3 id="gradient-of-the-potential-function">Gradient of the Potential Function<a class="anchor" aria-label="anchor" href="#gradient-of-the-potential-function"></a>
-</h3>
-<p>Differentiating <span class="math inline">\(A\)</span> with respect
-to <span class="math inline">\(Z_j\)</span> gives</p>
-<p><span class="math display">\[
-\frac{\partial A}{\partial Z_j}
-  = \frac{1}{\alpha}\sum_{i=1}^n X_i \cdot \frac{\alpha
-Z_j^{\alpha-1}\,w_{ij}}{S_i}
-  = \sum_{i=1}^n X_i\,\frac{Z_j^{\alpha-1}\,w_{ij}}{S_i}.
-\]</span></p>
-<p>Recognising that <span class="math inline">\(Z_j^{\alpha-1} w_{ij} /
-S_i = P_{ij} / Z_j\)</span>, this becomes</p>
-<p><span class="math display">\[
-\frac{\partial A}{\partial Z_j} = \frac{1}{Z_j}\sum_{i=1}^n X_i P_{ij} =
-\frac{D_j}{Z_j}
-\]</span> Adding the derivative of the linear term <span class="math inline">\(-\kappa_j Z_j\)</span>, we obtain</p>
-<p><span class="math display">\[
-\frac{\partial f}{\partial Z_j}(\mathbf{Z},\alpha,\beta)
-  = \frac{D_j - \kappa_j Z_j}{Z_j}
-  = \frac{G_j(\mathbf{Z},\alpha,\beta)}{Z_j}
-\]</span> The gradient <span class="math inline">\(\nabla f\)</span>
-vanishes at an interior point (<span class="math inline">\(Z_j &gt;
-0\)</span> for all <span class="math inline">\(j\)</span>) if and only
-if <span class="math inline">\(G(\mathbf{Z}) = \mathbf{0}\)</span>,
-i.e. at a Harris–Wilson equilibrium. When <span class="math inline">\(Z_j = 0\)</span>, on the other hand, the gradient
-is not directly defined, but the KKT analysis below shows that boundary
-points can also be critical points of the constrained problem.</p>
-<p>Every interior maximum of <span class="math inline">\(f\)</span> is a
-Harris–Wilson equilibrium; the converse is false in general. <span class="math inline">\(G\)</span> is not the gradient of <span class="math inline">\(f\)</span>: <span class="math inline">\(\partial
-f/\partial Z_j =
-G_j/Z_j \neq G_j\)</span>. It follows that the Jacobian of <span class="math inline">\(G\)</span> is not the Hessian of <span class="math inline">\(f\)</span>, although the two are closely related
-at equilibrium.</p>
-</div>
-<div class="section level3">
-<h3 id="hessian-of-the-potential-function">Hessian of the Potential Function<a class="anchor" aria-label="anchor" href="#hessian-of-the-potential-function"></a>
-</h3>
-<p>Recall the softmax share <span class="math inline">\(P_{ij} =
-Z_j^\alpha w_{ij}/S_i\)</span> with <span class="math inline">\(S_i =
-\sum_k Z_k^\alpha w_{ik}\)</span>, and record its derivative with
-respect to <span class="math inline">\(Z_k\)</span>: <span class="math display">\[
-\frac{\partial P_{ij}}{\partial Z_k}
-  = \frac{\alpha}{Z_k}\,P_{ik}\bigl(\delta_{jk} - P_{ij}\bigr),
-\]</span> where <span class="math inline">\(\delta_{jk}\)</span> is the
-Kronecker symbol.</p>
-<div class="section level4">
-<h4 id="the-general-hessian">The General Hessian<a class="anchor" aria-label="anchor" href="#the-general-hessian"></a>
-</h4>
-<p>Recall that <span class="math inline">\(\partial f/\partial Z_j =
-G_j/Z_j\)</span>, where <span class="math inline">\(G_j = D_j - \kappa_j
-Z_j\)</span> is the disequilibrium gap. Differentiating once more with
-respect to <span class="math inline">\(Z_k\)</span> yields the full
-Hessian <span class="math inline">\(H = \bigl(\partial^2 f/\partial
-Z_j\,\partial Z_k\bigr)\)</span> at any interior point <span class="math inline">\(\mathbf{Z} \gg 0\)</span>:</p>
-<p><span class="math display">\[
-H_{jk} =
-\begin{cases}
-\displaystyle
-  -\frac{G_j}{Z_j^2}
-  +(\alpha-1)\,Z_j^{\alpha-2}\sum_i X_i\,\frac{w_{ij}}{S_i}
-  -\alpha\,Z_j^{2(\alpha-1)}\sum_i X_i\,\frac{w_{ij}^2}{S_i^2},
-  &amp; j = k,\\[10pt]
-\displaystyle
-  -\alpha\,Z_j^{\alpha-1}Z_k^{\alpha-1}
-  \sum_i X_i\,\frac{w_{ij}\,w_{ik}}{S_i^2},
-  &amp; j \neq k.
-\end{cases}
-\]</span></p>
-</div>
-<div class="section level4">
-<h4 id="simplification-at-an-interior-equilibrium">Simplification at an Interior Equilibrium<a class="anchor" aria-label="anchor" href="#simplification-at-an-interior-equilibrium"></a>
-</h4>
-<p>At a Harris–Wilson equilibrium <span class="math inline">\(G_j =
-0\)</span> for every active destination, the term <span class="math inline">\(-G_j/Z_j^2\)</span> vanishes on the diagonal and
-the Hessian reduces to</p>
-<p><span class="math display">\[
-H_{jk}\big|_{G=0} =
-\begin{cases}
-\displaystyle
-  (\alpha-1)\,Z_j^{\alpha-2}\sum_i X_i\,\frac{w_{ij}}{S_i}
-  -\alpha\,Z_j^{2(\alpha-1)}\sum_i X_i\,\frac{w_{ij}^2}{S_i^2},
-  &amp; j = k,\\[10pt]
-\displaystyle
-  -\alpha\,Z_j^{\alpha-1}Z_k^{\alpha-1}
-  \sum_i X_i\,\frac{w_{ij}\,w_{ik}}{S_i^2},
-  &amp; j \neq k.
-\end{cases}
-\]</span></p>
-<p>As the maximisation is constrained by <span class="math inline">\(\sum_j \kappa_j Z_j = \sum_i X_i\)</span>, the
-second-order analysis must be restricted to the directions compatible
-with this constraint. An interior equilibrium is a strict local maximum
-of <span class="math inline">\(f\)</span> on the weighted simplex if
-<span class="math inline">\(H\)</span> is negative definite on the
-tangent space <span class="math inline">\(\{\mathbf{v} : \sum_j \kappa_j
-v_j = 0\}\)</span>, i.e. if the largest eigenvalue of the restriction of
-<span class="math inline">\(H\)</span> to this subspace is negative. The
-bifurcation threshold corresponds to this largest eigenvalue reaching
-<span class="math inline">\(0\)</span>.</p>
-</div>
-</div>
-<div class="section level3">
-<h3 id="kkt-conditions-and-equilibrium-structure">KKT Conditions and Equilibrium Structure<a class="anchor" aria-label="anchor" href="#kkt-conditions-and-equilibrium-structure"></a>
-</h3>
-<p>The Lagrangian of the constrained maximisation problem (<span class="math inline">\(\max f\)</span> subject to <span class="math inline">\(\sum_j \kappa_j Z_j = \sum_i X_i\)</span>, <span class="math inline">\(Z_j \geq 0\)</span>) is</p>
-<p><span class="math display">\[
-\mathcal{L}(\mathbf{Z},\mu,\pmb{\lambda})
-  = -f(\mathbf{Z},\alpha,\beta)
-    - \sum_{j=1}^p \lambda_j Z_j
-    + \mu\!\left(\sum_{i=1}^n X_i - \sum_{j=1}^p \kappa_j Z_j\right).
-\]</span></p>
-<p>The first-order KKT conditions are, for each <span class="math inline">\(j\)</span>:</p>
-<p><span class="math display">\[
-\frac{\partial \mathcal{L}}{\partial Z_j}
-  = -\sum_{i=1}^n X_i\,\frac{Z_j^{\alpha-1}\,w_{ij}}{S_i} + \kappa_j -
-\lambda_j
-    - \mu\kappa_j = 0,
-  \qquad \lambda_j \geq 0, \quad \lambda_j Z_j = 0.
-\]</span> Note that we use here the expression of the derivative of
-<span class="math inline">\(A\)</span> obtained above, before the
-simplification into <span class="math inline">\(D_j/Z_j\)</span>: it
-remains defined when <span class="math inline">\(Z_j = 0\)</span> (for
-<span class="math inline">\(\alpha &gt; 1\)</span>), in which case the
-sum vanishes.</p>
-<p><strong>KKT points are equilibria.</strong> Multiplying the condition
-by <span class="math inline">\(Z_j\)</span> gives <span class="math inline">\(-D_j + (1-\mu)\kappa_j Z_j - \lambda_j Z_j =
-0\)</span>. Using complementary slackness (<span class="math inline">\(\lambda_j Z_j = 0\)</span>), summing over <span class="math inline">\(j\)</span> and using <span class="math inline">\(\sum_j D_j = \sum_i X_i = \sum_j \kappa_j
-Z_j\)</span>, one finds <span class="math inline">\(\mu = 0\)</span>.
-Then, for each <span class="math inline">\(j\)</span>, <span class="math inline">\(\kappa_j Z_j = D_j\)</span>, i.e. <span class="math inline">\(G_j = 0\)</span>: this holds for active
-destinations (<span class="math inline">\(Z_j &gt; 0\)</span>) as well
-as for inactive ones, for which both sides vanish.</p>
-<p><strong>Equilibria are KKT points.</strong> Conversely, let <span class="math inline">\(\mathbf{Z}^*\)</span> be a Harris–Wilson
-equilibrium and set <span class="math inline">\(\mu^* = 0\)</span>.</p>
-<ul>
-<li>If <span class="math inline">\(Z^*_j &gt; 0\)</span>, then <span class="math inline">\(\sum_i X_i Z_j^{*\alpha-1} w_{ij}/S_i = D_j/Z^*_j
-= \kappa_j\)</span> and <span class="math inline">\(\lambda^*_j =
-0\)</span> cancels the partial derivative while satisfying <span class="math inline">\(\lambda^*_j Z^*_j = 0\)</span>.</li>
-<li>If <span class="math inline">\(Z^*_j = 0\)</span>, the partial
-derivative reduces to <span class="math inline">\(\kappa_j -
-\lambda_j\)</span>: setting <span class="math inline">\(\lambda^*_j =
-\kappa_j &gt; 0\)</span> cancels it, and obviously <span class="math inline">\(\lambda^*_j Z^*_j = 0\)</span>.</li>
-</ul>
-<p>Hence the KKT points of the constrained problem are exactly the
-Harris–Wilson equilibria (possibly with inactive destinations).</p>
-</div>
-</div>
-<div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <p>Harris, B. (1964). “A model of locational equilibrium for retail
@@ -580,8 +402,6 @@ systems”, Journal of the Royal Society Interface, 5, 865–871. <a href="https
 <p>Osawa, M., Akamatsu, T., &amp; Kogure, Y. (2025). “Most likely retail
 agglomeration patterns: Potential maximization and stochastic stability
 of spatial equilibria”. <a href="https://arxiv.org/abs/2011.06778v2" class="external-link uri">https://arxiv.org/abs/2011.06778v2</a></p>
-<p>Sandholm, W. H. (2010). “Population Games and Evolutionary Dynamics”.
-MIT Press.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
