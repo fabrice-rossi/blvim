@@ -126,7 +126,11 @@ test_that("blvim and sim_potential work at large beta (#36)", {
   Z <- matrix(runif(3 * 15, min = 0.5, max = 1.5), nrow = 3)
   model <- blvim(config$costs, config$X, 1.3, 5, Z)
   shifted <- blvim(config$costs + shift, config$X, 1.3, 5, Z)
-  expect_equal(attractiveness(shifted), attractiveness(model))
+  ## the two runs follow different rounding errors and agree only up to
+  ## their precision
+  expect_equal(attractiveness(shifted), attractiveness(model),
+    tolerance = 1e-5
+  )
   expect_true(all(is.finite(sim_logs(shifted)$potential)))
   expect_equal(
     sim_potential(shifted),
