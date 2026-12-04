@@ -35,8 +35,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // blv_gradient
-Rcpp::List blv_gradient(const arma::mat& costs, const arma::vec& X, double alpha, double beta, const arma::vec& Z_init, const arma::vec& kappa, Rcpp::Nullable<Rcpp::NumericVector> metric, double rho_init, double shrink, double c, int iter_max, int ls_iter_max, double precision, bool record_history);
-RcppExport SEXP _blvim_blv_gradient(SEXP costsSEXP, SEXP XSEXP, SEXP alphaSEXP, SEXP betaSEXP, SEXP Z_initSEXP, SEXP kappaSEXP, SEXP metricSEXP, SEXP rho_initSEXP, SEXP shrinkSEXP, SEXP cSEXP, SEXP iter_maxSEXP, SEXP ls_iter_maxSEXP, SEXP precisionSEXP, SEXP record_historySEXP) {
+Rcpp::List blv_gradient(const arma::mat& costs, const arma::vec& X, double alpha, double beta, const arma::vec& Z_init, const arma::vec& kappa, Rcpp::Nullable<Rcpp::NumericVector> metric, double rho_init, double shrink, double c, int iter_max, int ls_iter_max, double precision, bool record_history, double active_tolerance);
+RcppExport SEXP _blvim_blv_gradient(SEXP costsSEXP, SEXP XSEXP, SEXP alphaSEXP, SEXP betaSEXP, SEXP Z_initSEXP, SEXP kappaSEXP, SEXP metricSEXP, SEXP rho_initSEXP, SEXP shrinkSEXP, SEXP cSEXP, SEXP iter_maxSEXP, SEXP ls_iter_maxSEXP, SEXP precisionSEXP, SEXP record_historySEXP, SEXP active_toleranceSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -54,7 +54,8 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< int >::type ls_iter_max(ls_iter_maxSEXP);
     Rcpp::traits::input_parameter< double >::type precision(precisionSEXP);
     Rcpp::traits::input_parameter< bool >::type record_history(record_historySEXP);
-    rcpp_result_gen = Rcpp::wrap(blv_gradient(costs, X, alpha, beta, Z_init, kappa, metric, rho_init, shrink, c, iter_max, ls_iter_max, precision, record_history));
+    Rcpp::traits::input_parameter< double >::type active_tolerance(active_toleranceSEXP);
+    rcpp_result_gen = Rcpp::wrap(blv_gradient(costs, X, alpha, beta, Z_init, kappa, metric, rho_init, shrink, c, iter_max, ls_iter_max, precision, record_history, active_tolerance));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -164,7 +165,7 @@ END_RCPP
 
 static const R_CallMethodDef CallEntries[] = {
     {"_blvim_blv", (DL_FUNC) &_blvim_blv, 13},
-    {"_blvim_blv_gradient", (DL_FUNC) &_blvim_blv_gradient, 14},
+    {"_blvim_blv_gradient", (DL_FUNC) &_blvim_blv_gradient, 15},
     {"_blvim_project_weighted_simplex", (DL_FUNC) &_blvim_project_weighted_simplex, 6},
     {"_blvim_project_simplex", (DL_FUNC) &_blvim_project_simplex, 3},
     {"_blvim_project_simplex_metric", (DL_FUNC) &_blvim_project_simplex_metric, 4},

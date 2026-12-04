@@ -23,7 +23,8 @@ Rcpp::List blv_gradient(const arma::mat& costs,
                         int iter_max = 1000,
                         int ls_iter_max = 50,  // Max line search steps
                         double precision = 1e-7,
-                        bool record_history = false) {
+                        bool record_history = false,
+                        double active_tolerance = 1e-5) {
   blvim::AscentControl control;
   control.rho_initial = rho_init;
   control.shrink = shrink;
@@ -32,6 +33,7 @@ Rcpp::List blv_gradient(const arma::mat& costs,
   control.max_linesearch = ls_iter_max;
   control.gap_tolerance = precision;
   control.record_history = record_history;
+  control.active_tolerance = active_tolerance;
   // we work on a transformed problem: make sure Z is in the weighted simplex,
   // then rescale it to the unit simplex
   const double X_tot = arma::sum(X);
