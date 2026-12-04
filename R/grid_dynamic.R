@@ -65,8 +65,10 @@
 #' against 12 % to 16 % with 100 random starts.
 #'
 #' The moves and their number are set by `greedy_control` (see
-#' [blvim_greedy_control()]): with many destinations, only a part of the
-#' possible moves is tried, partly at random. The active and inactive
+#' [blvim_greedy_control()], which also describes the order in which they are
+#' tried, based on the derivatives of the potential for the reactivations):
+#' with many destinations, only a part of the possible moves is tried, partly
+#' at random. The active and inactive
 #' destinations of the moves are defined by `active_tolerance` (see
 #' [sim_active()]). The local search is only used for
 #' \eqn{\alpha > 1}: for \eqn{\alpha \leq 1}, the potential is concave and

@@ -30,10 +30,12 @@ log_s_origins <- function(costs, alpha, beta, Z) {
 #' underflow
 #'
 #' Computes, for each destination `j`, the logarithm of
-#' `sum_i X_i exp(-beta c_ij) / S_i`, the flow `D_j` received by the
+#' `g_j = sum_i X_i exp(-beta c_ij) / S_i`, the flow `D_j` received by the
 #' destination divided by `Z_j^alpha` (for a destination with `Z_j > 0`). For
 #' a destination with `Z_j = 0` (or not included in the `S_i`), this is the
-#' flow it would receive per unit of `Z_j^alpha`. The origins with a zero
+#' flow it would receive per unit of `Z_j^alpha`. When the `S_i` are computed
+#' on all the destinations, the partial derivatives of the potential are
+#' `df/dZ_j = Z_j^(alpha - 1) g_j - kappa_j`. The origins with a zero
 #' production are left out of the sum, and the largest term of each column is
 #' factored out (no underflow at large `beta`).
 #'

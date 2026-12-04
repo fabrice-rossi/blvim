@@ -32,8 +32,8 @@
 #'   smallest \eqn{U_j} are tried first;
 #' - reactivate an inactive destination \eqn{j}: \eqn{U} is replaced by
 #'   \eqn{(1 - w) U + w e_j}, where \eqn{w} is `activation_weight`. The
-#'   inactive destinations that would receive the largest flow per unit of
-#'   attractiveness are tried first;
+#'   inactive destinations with the largest score \eqn{g_j / \kappa_j} are
+#'   tried first (see below);
 #' - swap an active destination \eqn{i} and an inactive destination \eqn{j}:
 #'   the value of \eqn{U_i} is moved to \eqn{U_j}. Swaps are only tried when
 #'   no kill or reactivation improves the potential. The destinations
@@ -41,25 +41,66 @@
 #'   difference of their costs from the origins) are tried first: a swap
 #'   moves an active destination to a nearby inactive one.
 #'
+#' The score of the reactivation of destination \eqn{j} is based on
+#'
+#' \deqn{g_j = \sum_{i=1}^{n} \frac{X_i \exp(-\beta c_{ij})}{S_i},
+#' \qquad S_i = \sum_{k=1}^{p} Z_k^{\alpha} \exp(-\beta c_{ik}),}{
+#' g_j = sum_i X_i exp(-beta c_ij) / S_i, with
+#' S_i = sum_k Z_k^alpha exp(-beta c_ik),}
+#'
+#' computed at the current maximum: \eqn{g_j} is the flow that destination
+#' \eqn{j} would receive per unit of \eqn{Z_j^{\alpha}} (the flow it
+#' receives is \eqn{D_j = Z_j^{\alpha} g_j}). The partial derivative of the
+#' potential \eqn{f} (see [sim_potential()] and `vignette("potential")`) is
+#'
+#' \deqn{\frac{\partial f}{\partial Z_j} = Z_j^{\alpha - 1} g_j - \kappa_j.}{
+#' df / dZ_j = Z_j^(alpha - 1) g_j - kappa_j.}
+#'
+#' For \eqn{\alpha > 1}, the factor \eqn{Z_j^{\alpha - 1}} vanishes for an
+#' inactive destination, whose derivative is therefore \eqn{-\kappa_j}
+#' whatever its location: the score \eqn{g_j / \kappa_j} is this derivative
+#' without the vanishing factor, divided by \eqn{\kappa_j}. To first order,
+#' giving the attractiveness \eqn{Z_j} to an inactive destination, the other
+#' attractivenesses being fixed, changes the potential by \eqn{Z_j^{\alpha} g_j / \alpha - \kappa_j Z_j}, which is
+#' positive when \eqn{Z_j^{\alpha - 1} > \alpha \kappa_j / g_j}: the larger
+#' the score, the smaller the attractiveness from which the reactivation
+#' increases the potential.
+#'
 #' When there are more candidates than `max_trials`, the first half of the
 #' trials uses the most promising candidates (in the order given above) and
 #' the second half a random sample of the other ones: the results of the
 #' search then depend on the state of the random number generator.
 #'
+#' The local search has two limits. `max_trials` sets its width: at each
+#' round, at most `max_trials` moves of each kind are tried from the current
+#' maximum before concluding that no move of this kind improves the
+#' potential, each trial being a complete ascent. `max_moves` sets its depth:
+#' the maximum number of accepted moves of one local search (one model, after
+#' its warm start or after a neighbour restart), each accepted move starting a
+#' new round from the new maximum. As each accepted move increases the
+#' potential by more than `tolerance`, the local search ends anyway:
+#' `max_moves` is a safeguard, and `max_moves = 0` disables the local search.
+#' One local search therefore uses at most
+#' `3 * max_trials * (max_moves + 1)` ascents
+#' (`2 * max_trials * (max_moves + 1)` without swaps), far fewer in practice
+#' as the first improving move ends a round.
+#'
 #' @param max_trials maximum number of moves of each kind (kill, reactivation,
-#'   swap) tried from a given maximum
+#'   swap) tried from a given maximum (width of the local search, see
+#'   details)
 #' @param activation_weight weight \eqn{w} of a reactivated destination in the
 #'   modified configuration (in \eqn{(0, 1)})
 #' @param swaps whether to try swaps when no kill or reactivation improves
 #'   the potential
 #' @param max_moves maximum number of accepted moves for each local search
+#'   (depth of the local search, see details); `0` disables the local search
 #' @param neighbours whether to restart, once the greedy search of all the
 #'   values of `alpha` is done, each model from the maxima of its neighbours
 #'   on the grid (the previous and next values of `alpha` and of `beta`),
 #'   followed by a local search when the potential increases. The restarts
 #'   are repeated until no model improves.
 #' @param tolerance minimal increase of the potential for a move to be
-#'   accepted, relative to \eqn{\max(1, \sum_i X_i, |V|)} where \eqn{V} is the
+#'   accepted, relative to \eqn{\max(1, \sum_i X_i, |f|)} where \eqn{f} is the
 #'   current potential. The default `NULL` uses ten times the `precision` of
 #'   [grid_blvim()].
 #'
@@ -129,11 +170,14 @@ blvim_greedy_control <- function(max_trials = 20L,
 
 #' Reactivation scores of the destinations
 #'
-#' Computes, for each destination, the flow it would receive per unit of
-#' `Z_j^alpha`, divided by `kappa_j`: the score of the reactivation of an
-#' inactive destination (the gradient of the potential with respect to `Z_j`,
-#' up to the factor `Z_j^(alpha - 1)`, which vanishes for an inactive
-#' destination). The scores are computed on the log scale, without underflow.
+#' Computes, for each destination, the score `g_j / kappa_j` of its
+#' reactivation (see `blvim_greedy_control()`), where
+#' `g_j = sum_i X_i exp(-beta c_ij) / S_i` is the flow it would receive per
+#' unit of `Z_j^alpha` (see `log_received_flow()`). As
+#' `df/dZ_j = Z_j^(alpha - 1) g_j - kappa_j`, the score is the derivative of
+#' the potential without the factor `Z_j^(alpha - 1)`, which vanishes for an
+#' inactive destination when `alpha > 1`, divided by `kappa_j`. The scores are
+#' computed on the log scale, without underflow.
 #'
 #' @param costs a cost matrix with one row per origin and one column per
 #'   destination

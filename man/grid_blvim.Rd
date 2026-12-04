@@ -185,8 +185,10 @@ model and misses the best known maximum for less than 1 \% of the models,
 against 12 \% to 16 \% with 100 random starts.
 
 The moves and their number are set by \code{greedy_control} (see
-\code{\link[=blvim_greedy_control]{blvim_greedy_control()}}): with many destinations, only a part of the
-possible moves is tried, partly at random. The active and inactive
+\code{\link[=blvim_greedy_control]{blvim_greedy_control()}}, which also describes the order in which they are
+tried, based on the derivatives of the potential for the reactivations):
+with many destinations, only a part of the possible moves is tried, partly
+at random. The active and inactive
 destinations of the moves are defined by \code{active_tolerance} (see
 \code{\link[=sim_active]{sim_active()}}). The local search is only used for
 \eqn{\alpha > 1}: for \eqn{\alpha \leq 1}, the potential is concave and
