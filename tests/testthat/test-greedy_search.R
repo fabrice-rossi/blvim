@@ -180,16 +180,34 @@ test_that("grid_blvim greedy search without starting points or moves", {
 })
 
 test_that("greedy_try_moves does nothing without candidates", {
-  recorder <- greedy_recorder()
-  greedy_record(recorder, list(U = rep(0.25, 4)), "start", NA_character_)
-  recorder$best <- 1L
-  setup <- list(greedy = blvim_greedy_control())
-  expect_identical(
-    greedy_try_moves(setup, 1, recorder, "activate"), NA_integer_
+  model_runs <- greedy_add_run(
+    greedy_runs(), list(U = rep(0.25, 4)), "start", NA_character_
   )
-  expect_identical(greedy_try_moves(setup, 1, recorder, "swap"), NA_integer_)
-  recorder$runs[[1]]$U <- c(1, 0, 0, 0)
-  expect_identical(greedy_try_moves(setup, 1, recorder, "kill"), NA_integer_)
+  model_runs$best <- 1L
+  setup <- list(greedy = blvim_greedy_control(), active_tolerance = 1e-5)
+  none <- list(model_runs = model_runs, improved = NA_integer_)
+  expect_identical(greedy_try_moves(setup, 1, model_runs, "activate"), none)
+  expect_identical(greedy_try_moves(setup, 1, model_runs, "swap"), none)
+  model_runs$runs[[1]]$U <- c(1, 0, 0, 0)
+  none$model_runs <- model_runs
+  expect_identical(greedy_try_moves(setup, 1, model_runs, "kill"), none)
+})
+
+test_that("greedy_add_run adds runs without changing the best one", {
+  model_runs <- greedy_runs()
+  expect_identical(model_runs, list(runs = list(), best = NA_integer_))
+  model_runs <- greedy_add_run(model_runs, list(potential = 1), "start", NA)
+  model_runs <- greedy_add_run(model_runs, list(potential = 2), "kill", "3",
+    accepted = TRUE
+  )
+  expect_length(model_runs$runs, 2)
+  expect_identical(model_runs$best, NA_integer_)
+  expect_identical(model_runs$runs[[2]],
+    list(potential = 2, move = "kill", destinations = "3", accepted = TRUE)
+  )
+  expect_false(model_runs$runs[[1]]$accepted)
+  model_runs$best <- 2L
+  expect_identical(greedy_best_run(model_runs), model_runs$runs[[2]])
 })
 
 test_that("greedy_destination_distances compares the costs of destinations", {
@@ -217,14 +235,18 @@ test_that("greedy neighbour restarts improve a model from its neighbours", {
     greedy_ascent(setup, 2, replace(rep(0, 10), j, sum(config$X)))
   })
   worst <- which.min(vapply(vertices, function(r) r$potential, 1))
-  low <- greedy_recorder()
-  greedy_record(low, vertices[[worst]], "start", NA)
+  low <- greedy_add_run(greedy_runs(), vertices[[worst]], "start", NA)
   low$best <- 1L
-  high <- greedy_recorder()
-  greedy_record(high, greedy_ascent(setup, 2, config$Z), "start", NA)
+  high <- greedy_add_run(
+    greedy_runs(), greedy_ascent(setup, 2, config$Z), "start", NA
+  )
   high$best <- 1L
   expect_gt(high$runs[[1]]$potential, low$runs[[1]]$potential)
-  greedy_neighbour_restarts(list(setup), c(2, 2), list(low, high))
+  restarted <- greedy_neighbour_restarts(list(setup), c(2, 2), list(low, high))
+  ## the inputs are not modified
+  expect_length(low$runs, 1)
+  low <- restarted[[1]]
+  high <- restarted[[2]]
   expect_equal(low$runs[[2]]$move, "neighbour")
   expect_true(low$runs[[2]]$accepted)
   expect_gte(low$runs[[low$best]]$potential, high$runs[[1]]$potential)

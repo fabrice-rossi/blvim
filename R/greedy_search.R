@@ -227,31 +227,50 @@ greedy_z <- function(setup, U) {
   U / sum(U) * sum(setup$X) / setup$kappa
 }
 
-#' Recorder of the ascents of one model
+#' Runs of one model of the greedy search
 #'
-#' Creates a recorder of the ascents of one model of the greedy search and of
-#' the current best one. The recorder is an environment, so that the
-#' functions of the search (`greedy_record()`, `greedy_try_moves()`,
-#' `greedy_local_search()`, ...) modify it in place.
+#' Creates the empty runs of one model of the greedy search: the ascents
+#' recorded for the model and the index of the current best one. The functions
+#' of the search (`greedy_add_run()`, `greedy_try_moves()`,
+#' `greedy_local_search()`, ...) return updated copies of these runs.
 #'
-#' @returns an environment (with an empty parent) with components `runs`, the
-#'   list of the recorded runs (initially empty, see `greedy_record()`), and
-#'   `best`, the index of the current best run in `runs` (initially
-#'   `NA_integer_`)
+#' @returns a list with components `runs`, the list of the recorded runs
+#'   (initially empty, see `greedy_add_run()`), and `best`, the index of the
+#'   current best run in `runs` (initially `NA_integer_`)
 #' @noRd
-greedy_recorder <- function() {
-  env <- new.env(parent = emptyenv())
-  env$runs <- list()
-  env$best <- NA_integer_
-  env
+greedy_runs <- function() {
+  list(runs = list(), best = NA_integer_)
 }
 
-greedy_record <- function(recorder, run, move, destinations) {
+#' Add a run to the runs of a model
+#'
+#' @param model_runs the runs of the model (see `greedy_runs()`)
+#' @param run an ascent, as returned by `greedy_ascent()`
+#' @param move the kind of move of the ascent (`"large beta"`, `"start"`,
+#'   `"warm start"`, `"kill"`, `"activate"`, `"swap"` or `"neighbour"`)
+#' @param destinations the destinations concerned by the move, as a character
+#'   string, or `NA_character_`
+#' @param accepted whether the move is accepted
+#' @returns the runs of the model with `run` added at the end (its index is
+#'   the new length of `model_runs$runs`); the best run is not changed
+#' @noRd
+greedy_add_run <- function(model_runs, run, move, destinations,
+                           accepted = FALSE) {
   run$move <- move
   run$destinations <- destinations
-  run$accepted <- FALSE
-  recorder$runs[[length(recorder$runs) + 1L]] <- run
-  length(recorder$runs)
+  run$accepted <- accepted
+  model_runs$runs[[length(model_runs$runs) + 1L]] <- run
+  model_runs
+}
+
+#' Best run of a model
+#'
+#' @param model_runs the runs of the model (see `greedy_runs()`), with at
+#'   least one run
+#' @returns the current best run of the model
+#' @noRd
+greedy_best_run <- function(model_runs) {
+  model_runs$runs[[model_runs$best]]
 }
 
 #' Acceptance threshold of a move
@@ -272,29 +291,31 @@ greedy_threshold <- function(setup, potential) {
 #' Trial moves of one kind from the current maximum
 #'
 #' Tries the moves of one kind from the current maximum (the best run of
-#' `recorder`) and returns the index of the first improving run or `NA`. Each
+#' `model_runs`) and returns the index of the first improving run or `NA`. Each
 #' move restarts the ascent from a modified configuration of the rescaled
 #' attractivenesses `U` of the current maximum (see `blvim_greedy_control()`),
 #' the candidates being limited by `greedy_candidates()`. A destination is
 #' active when `U_j > active_tolerance` (see `active_destinations()`), with the
-#' `active_tolerance` of the settings. Each ascent is recorded in
-#' `recorder`: the first one whose potential exceeds the current one by more
+#' `active_tolerance` of the settings. Each ascent is added to the runs of
+#' the model: the first one whose potential exceeds the current one by more
 #' than `greedy_threshold()` is marked as accepted and ends the trials.
 #'
 #' @param setup the settings of the greedy search of one value of `alpha`, as
 #'   built by `greedy_alpha()`
 #' @param beta the inverse cost scale parameter of the model
-#' @param recorder the recorder of the model (see `greedy_recorder()`), whose
-#'   best run is the current maximum; the trial runs are added to it in place
+#' @param model_runs the runs of the model (see `greedy_runs()`), whose best
+#'   run is the current maximum
 #' @param kind the kind of moves: `"kill"`, `"activate"` or `"swap"`
-#' @returns the index in `recorder$runs` of the first improving run, or
-#'   `NA_integer_` if no move improves the potential or no move of this kind
-#'   is possible (no kill with fewer than two active destinations, no
-#'   reactivation or swap without inactive destination); `recorder$best` is
-#'   not changed
+#' @returns a list with components `model_runs`, the runs of the model with
+#'   the trial runs added (its best run is not changed), and `improved`, the
+#'   index in `model_runs$runs` of the first improving run, or `NA_integer_` if
+#'   no move improves the potential or no move of this kind is possible (no
+#'   kill with fewer than two active destinations, no reactivation or swap
+#'   without inactive destination)
 #' @noRd
-greedy_try_moves <- function(setup, beta, recorder, kind) {
-  current <- recorder$runs[[recorder$best]]
+greedy_try_moves <- function(setup, beta, model_runs, kind) {
+  none <- list(model_runs = model_runs, improved = NA_integer_)
+  current <- greedy_best_run(model_runs)
   U <- current$U
   is_active <- active_destinations(U, setup$active_tolerance)
   active <- which(is_active)
@@ -302,7 +323,7 @@ greedy_try_moves <- function(setup, beta, recorder, kind) {
   options <- setup$greedy
   if (kind == "kill") {
     if (length(active) < 2) {
-      return(NA_integer_)
+      return(none)
     }
     moves <- greedy_candidates(active[order(U[active])], options$max_trials)
     starts <- lapply(moves, function(j) {
@@ -313,7 +334,7 @@ greedy_try_moves <- function(setup, beta, recorder, kind) {
     labels <- as.character(moves)
   } else {
     if (length(inactive) == 0) {
-      return(NA_integer_)
+      return(none)
     }
     scores <- greedy_activation_scores(
       setup$costs, setup$X, setup$alpha, beta, current$Z, setup$kappa
@@ -351,41 +372,44 @@ greedy_try_moves <- function(setup, beta, recorder, kind) {
   threshold <- greedy_threshold(setup, current$potential)
   for (k in seq_along(starts)) {
     run <- greedy_ascent(setup, beta, greedy_z(setup, starts[[k]]))
-    index <- greedy_record(recorder, run, kind, labels[k])
-    if (run$potential > current$potential + threshold) {
-      recorder$runs[[index]]$accepted <- TRUE
-      return(index)
+    accepted <- run$potential > current$potential + threshold
+    model_runs <- greedy_add_run(model_runs, run, kind, labels[k], accepted)
+    if (accepted) {
+      return(list(
+        model_runs = model_runs, improved = length(model_runs$runs)
+      ))
     }
   }
-  NA_integer_
+  list(model_runs = model_runs, improved = NA_integer_)
 }
 
-#' Local search from the best run of the recorder
+#' Local search from the best run of a model
 #'
-#' Runs the local search from the best run of `recorder`: at each round, the
+#' Runs the local search from the best run of `model_runs`: at each round, the
 #' kills and the reactivations are tried with `greedy_try_moves()`, the
 #' direction of the last accepted move first, then the swaps when neither
 #' improves the potential (if the `swaps` option is `TRUE`). The first
-#' improving run becomes the best run of `recorder`. The search stops when no
+#' improving run becomes the best run of the model. The search stops when no
 #' move improves the potential or after `max_moves` accepted moves (see
 #' `blvim_greedy_control()`).
 #'
 #' @param setup the settings of the greedy search of one value of `alpha`, as
 #'   built by `greedy_alpha()`
 #' @param beta the inverse cost scale parameter of the model
-#' @param recorder the recorder of the model (see `greedy_recorder()`),
-#'   modified in place
-#' @returns `recorder`, invisibly; called for its side effect of recording the
-#'   trial runs in `recorder` and updating its best run
+#' @param model_runs the runs of the model (see `greedy_runs()`)
+#' @returns the runs of the model, with the trial runs added and the best run
+#'   updated
 #' @noRd
-greedy_local_search <- function(setup, beta, recorder) {
+greedy_local_search <- function(setup, beta, model_runs) {
   options <- setup$greedy
   directions <- c("kill", "activate")
   n_moves <- 0L
   while (n_moves < options$max_moves) {
     improved <- NA_integer_
     for (kind in directions) {
-      improved <- greedy_try_moves(setup, beta, recorder, kind)
+      trials <- greedy_try_moves(setup, beta, model_runs, kind)
+      model_runs <- trials$model_runs
+      improved <- trials$improved
       if (!is.na(improved)) {
         ## the same direction first at the next round
         directions <- c(kind, setdiff(directions, kind))
@@ -393,27 +417,29 @@ greedy_local_search <- function(setup, beta, recorder) {
       }
     }
     if (is.na(improved) && options$swaps) {
-      improved <- greedy_try_moves(setup, beta, recorder, "swap")
+      trials <- greedy_try_moves(setup, beta, model_runs, "swap")
+      model_runs <- trials$model_runs
+      improved <- trials$improved
     }
     if (is.na(improved)) {
       break
     }
-    recorder$best <- improved
+    model_runs$best <- improved
     n_moves <- n_moves + 1L
   }
-  invisible(recorder)
+  model_runs
 }
 
 #' Model of the greedy search with all its ascents as runs
 #'
 #' Builds the `sim_blvim` of one model of the greedy search, with all its
-#' ascents as runs: the model is the one of the best run of `recorder` and
+#' ascents as runs: the model is the one of the best run of `model_runs` and
 #' its logs describe all the recorded runs, in their order.
 #'
 #' @param setup the settings of the greedy search of one value of `alpha`, as
 #'   built by `greedy_alpha()`
 #' @param beta the inverse cost scale parameter of the model
-#' @param recorder the recorder of the model (see `greedy_recorder()`)
+#' @param model_runs the runs of the model (see `greedy_runs()`)
 #' @param keep_runs if `TRUE`, the models of all the runs are kept in the
 #'   result as a `sim_list` (see `sim_runs()`)
 #' @returns an object of class `sim_blvim` for the best run, whose logs (see
@@ -421,10 +447,10 @@ greedy_local_search <- function(setup, beta, recorder) {
 #'   of `blvim()` and the `move`, `destinations` and `accepted` columns of the
 #'   greedy search
 #' @noRd
-greedy_sim <- function(setup, beta, recorder, keep_runs) {
-  runs <- recorder$runs
+greedy_sim <- function(setup, beta, model_runs, keep_runs) {
+  runs <- model_runs$runs
   n <- length(runs)
-  best <- recorder$best
+  best <- model_runs$best
   field <- function(f, type) {
     vapply(runs, function(r) as.vector(f(r), mode = typeof(type)), type)
   }
@@ -546,7 +572,7 @@ greedy_large_beta_z <- function(costs, X, kappa) {
 #' each smaller `beta`, from the maximum found at the previous `beta`. When the
 #' potential has local maxima (`alpha > 1`), the best maximum of each `beta`
 #' is improved by `greedy_local_search()`. Returns the settings of the search
-#' and the recorders of the models in the order of `betas`.
+#' and the runs of the models in the order of `betas`.
 #'
 #' @param costs a cost matrix with one row per origin and one column per
 #'   destination
@@ -577,8 +603,8 @@ greedy_large_beta_z <- function(costs, X, kappa) {
 #'   `destination_distances`
 #'   computed by `greedy_destination_distances()`, `with_moves`, whether the
 #'   local search is used, and the acceptance `tolerance`, by default ten
-#'   times `precision`), and `recorders`, the list of the recorders of the
-#'   models (see `greedy_recorder()`) in the order of `betas`
+#'   times `precision`), and `model_runs`, the list of the runs of the models
+#'   (see `greedy_runs()`) in the order of `betas`
 #' @noRd
 greedy_alpha <- function(costs, X, alpha, betas, Z, kappa, bipartite,
                          origin_data, destination_data, epsilon, iter_max,
@@ -604,11 +630,11 @@ greedy_alpha <- function(costs, X, alpha, betas, Z, kappa, bipartite,
       greedy$tolerance
     }
   )
-  recorders <- vector(mode = "list", length = length(betas))
+  all_runs <- vector(mode = "list", length = length(betas))
   previous <- NULL
   for (k in order(betas, decreasing = TRUE)) {
     beta <- betas[k]
-    recorder <- greedy_recorder()
+    model_runs <- greedy_runs()
     if (is.null(previous)) {
       ## largest beta: large beta configuration and starting points of Z
       starts <- resolve_greedy_starts(Z, X, kappa, bipartite, context)
@@ -633,21 +659,21 @@ greedy_alpha <- function(costs, X, alpha, betas, Z, kappa, bipartite,
     }
     for (r in runs) {
       run <- greedy_ascent(setup, beta, r$Z)
-      index <- greedy_record(recorder, run, r$move, NA_character_)
-      better <- is.na(recorder$best) ||
-        run$potential > recorder$runs[[recorder$best]]$potential
+      better <- is.na(model_runs$best) ||
+        run$potential > greedy_best_run(model_runs)$potential
+      model_runs <- greedy_add_run(model_runs, run, r$move, NA_character_)
       if (better) {
-        recorder$best <- index
+        model_runs$best <- length(model_runs$runs)
       }
     }
     if (setup$with_moves) {
-      greedy_local_search(setup, beta, recorder)
+      model_runs <- greedy_local_search(setup, beta, model_runs)
     }
-    recorders[[k]] <- recorder
-    previous <- recorder$runs[[recorder$best]]$Z
+    all_runs[[k]] <- model_runs
+    previous <- greedy_best_run(model_runs)$Z
     progress_update()
   }
-  list(setup = setup, recorders = recorders)
+  list(setup = setup, model_runs = all_runs)
 }
 
 #' Neighbour restarts on the grid
@@ -656,22 +682,23 @@ greedy_alpha <- function(costs, X, alpha, betas, Z, kappa, bipartite,
 #' neighbours on the grid (previous and next `alpha`, previous and next
 #' `beta`) that changed during the previous pass (all the neighbours for the
 #' first pass). An improving restart (by more than `greedy_threshold()`) is
-#' followed by a local search. The passes stop when no model changes.
-#' `recorders` is indexed by the rows of `params` in `grid_blvim()` (`alpha`
-#' varies first), `setups` by the index of `alpha`.
+#' followed by a local search. The passes stop when no model changes. Within
+#' a pass, a model is restarted from the current maxima of its neighbours,
+#' including the improvements of the same pass. `all_runs` is indexed by the
+#' rows of `params` in `grid_blvim()` (`alpha` varies first), `setups` by the
+#' index of `alpha`.
 #'
 #' @param setups the list of the settings of the search of each value of
 #'   `alpha` (see `greedy_alpha()`), in the order of the alphas
 #' @param betas the vector of the inverse cost scale parameters of the grid
-#' @param recorders the list of the recorders of the models (see
-#'   `greedy_recorder()`), in the order of the rows of
-#'   `expand.grid(alpha = alphas, beta = betas)`; modified in place
-#' @returns `recorders`, invisibly; called for its side effect of recording the
-#'   restarts in the recorders and updating their best runs
+#' @param all_runs the list of the runs of the models (see `greedy_runs()`),
+#'   in the order of the rows of `expand.grid(alpha = alphas, beta = betas)`
+#' @returns `all_runs`, with the restarts added to the runs of the models and
+#'   their best runs updated
 #' @noRd
-greedy_neighbour_restarts <- function(setups, betas, recorders) {
+greedy_neighbour_restarts <- function(setups, betas, all_runs) {
   n_alphas <- length(setups)
-  n_models <- length(recorders)
+  n_models <- length(all_runs)
   changed <- rep(TRUE, n_models)
   while (any(changed)) {
     new_changed <- rep(FALSE, n_models)
@@ -688,25 +715,27 @@ greedy_neighbour_restarts <- function(setups, betas, recorders) {
         if (b > 1L) k - n_alphas,
         if (b < length(betas)) k + n_alphas
       )
-      recorder <- recorders[[k]]
+      model_runs <- all_runs[[k]]
       for (l in neighbours[changed[neighbours]]) {
-        current <- recorder$runs[[recorder$best]]
-        neighbour <- recorders[[l]]
-        start <- neighbour$runs[[neighbour$best]]$Z
+        current <- greedy_best_run(model_runs)
+        start <- greedy_best_run(all_runs[[l]])$Z
         run <- greedy_ascent(setup, betas[b], start)
-        index <- greedy_record(recorder, run, "neighbour", NA_character_)
         threshold <- greedy_threshold(setup, current$potential)
-        if (run$potential > current$potential + threshold) {
-          recorder$runs[[index]]$accepted <- TRUE
-          recorder$best <- index
-          greedy_local_search(setup, betas[b], recorder)
+        accepted <- run$potential > current$potential + threshold
+        model_runs <- greedy_add_run(
+          model_runs, run, "neighbour", NA_character_, accepted
+        )
+        if (accepted) {
+          model_runs$best <- length(model_runs$runs)
+          model_runs <- greedy_local_search(setup, betas[b], model_runs)
           new_changed[k] <- TRUE
         }
       }
+      all_runs[[k]] <- model_runs
     }
     changed <- new_changed
   }
-  invisible(recorders)
+  all_runs
 }
 
 #' Greedy search on the grid of parameters
@@ -747,7 +776,7 @@ greedy_grid <- function(costs, X, alphas, betas, Z, kappa, bipartite,
                         active_tolerance,
                         progress_update = function() NULL) {
   setups <- vector(mode = "list", length = length(alphas))
-  recorders <- vector(mode = "list", length = length(alphas) * length(betas))
+  all_runs <- vector(mode = "list", length = length(alphas) * length(betas))
   for (a in seq_along(alphas)) {
     search <- greedy_alpha(
       costs, X, alphas[a], betas, Z, kappa, bipartite,
@@ -756,15 +785,16 @@ greedy_grid <- function(costs, X, alphas, betas, Z, kappa, bipartite,
     )
     setups[[a]] <- search$setup
     ## rows of params for this alpha, in the order of betas
-    recorders[a + (seq_along(betas) - 1L) * length(alphas)] <- search$recorders
+    all_runs[a + (seq_along(betas) - 1L) * length(alphas)] <-
+      search$model_runs
   }
   if (greedy$neighbours) {
-    greedy_neighbour_restarts(setups, betas, recorders)
+    all_runs <- greedy_neighbour_restarts(setups, betas, all_runs)
   }
-  lapply(seq_along(recorders), function(k) {
+  lapply(seq_along(all_runs), function(k) {
     a <- (k - 1L) %% length(alphas) + 1L
     b <- (k - 1L) %/% length(alphas) + 1L
-    greedy_sim(setups[[a]], betas[b], recorders[[k]], keep_runs)
+    greedy_sim(setups[[a]], betas[b], all_runs[[k]], keep_runs)
   })
 }
 
