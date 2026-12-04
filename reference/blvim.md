@@ -354,6 +354,12 @@ evaluations are reported by
 and, for multiple runs, by
 [`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md).
 
+The gradient algorithms reach the default `precision` in usual cases,
+but values below about `1e-8` are often out of reach in double
+precision: the runs then stop with the status `"stalled"` and are
+reported as not converged, after a number of iterations that depends on
+the rounding errors, and thus on the platform.
+
 ## Location data
 
 While models in this package do not use location data beyond `X` and

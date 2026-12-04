@@ -394,6 +394,11 @@ relative budget residual to be smaller than \(\delta\). See
 <code><a href="../articles/potential.html">vignette("potential")</a></code> for details. The stopping status, the final gap and
 the number of evaluations are reported by <code><a href="sim_diagnostic.html">sim_diagnostic()</a></code> and, for
 multiple runs, by <code><a href="sim_logs.html">sim_logs()</a></code>.</p>
+<p>The gradient algorithms reach the default <code>precision</code> in usual cases, but
+values below about <code>1e-8</code> are often out of reach in double precision: the
+runs then stop with the status <code>"stalled"</code> and are reported as not
+converged, after a number of iterations that depends on the rounding
+errors, and thus on the platform.</p>
 </div>
 
     </div>
