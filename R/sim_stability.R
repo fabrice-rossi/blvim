@@ -22,11 +22,13 @@
 #'   - `Z_all`: the attractivenesses of all the destinations (length p);
 #'   - `converged`: `TRUE` when the model converged, `FALSE` otherwise;
 #'   - `costs`: the cost matrix (n x p);
-#'   - `W`: the matrix `exp(-beta * costs)` (n x p);
-#'   - `S`: the vector of the sums over the active destinations
-#'     S_i = sum_j W_ij Z_j^alpha (length n);
+#'   - `log_S`: the logarithms of the sums over the active destinations
+#'     S_i = sum_j W_ij Z_j^alpha, where W_ij = exp(-beta c_ij) (length n);
 #'   - `P`: the shares P_ij = W_ij Z_j^alpha / S_i of the active destinations
 #'     (n x m).
+#'
+#'   `log_S` and `P` are computed without underflow at large `beta` (see
+#'   `log_s_origins()` and `model_shares()`).
 #' @noRd
 restricted_model <- function(sim, active_tolerance) {
   active <- sim_active(sim, active_tolerance = active_tolerance)
@@ -34,10 +36,9 @@ restricted_model <- function(sim, active_tolerance) {
   beta <- inverse_cost(sim)
   Z <- attractiveness(sim)[active]
   costs <- costs(sim)
-  W <- exp(-beta * costs)
-  Z_alpha <- Z^alpha
-  S <- as.vector(W[, active, drop = FALSE] %*% Z_alpha)
-  P <- sweep(W[, active, drop = FALSE], 2, Z_alpha, "*") / S
+  active_costs <- costs[, active, drop = FALSE]
+  log_S <- log_s_origins(active_costs, alpha, beta, Z)
+  P <- model_shares(active_costs, beta, Z, log_S, alpha)
   list(
     active = active,
     alpha = alpha,
@@ -48,8 +49,7 @@ restricted_model <- function(sim, active_tolerance) {
     Z_all = attractiveness(sim),
     converged = isTRUE(sim_converged(sim)),
     costs = costs,
-    W = W,
-    S = S,
+    log_S = log_S,
     P = P
   )
 }
@@ -138,9 +138,10 @@ transverse_rates <- function(model) {
     rates <- rep(-1, sum(inactive))
   } else if (model$alpha == 1) {
     ## dD_j / dZ_j at Z_j = 0, divided by kappa_j, minus 1
-    W_inactive <- model$W[, inactive, drop = FALSE]
-    rates <- colSums(model$X * W_inactive / model$S) /
-      model$kappa[inactive] - 1
+    log_inflow <- log_received_flow(
+      model$costs[, inactive, drop = FALSE], model$X, model$beta, model$log_S
+    )
+    rates <- exp(log_inflow - log(model$kappa[inactive])) - 1
   } else {
     ## the "inactive" destinations are below the activity threshold but
     ## positive at an equilibrium: their rate is then close to alpha - 1. It is
@@ -149,14 +150,15 @@ transverse_rates <- function(model) {
     ## (only the Newton method converges for alpha < 1 with zeros). A
     ## destination that no origin reaches receives no flow: its rate is -1
     Z_inactive <- model$Z_all[inactive]
-    W_inactive <- model$W[, inactive, drop = FALSE]
-    inflow <- colSums(model$X * W_inactive / model$S)
-    rates <- model$alpha * Z_inactive^(model$alpha - 1) * inflow /
-      model$kappa[inactive] - 1
+    log_inflow <- log_received_flow(
+      model$costs[, inactive, drop = FALSE], model$X, model$beta, model$log_S
+    )
+    rates <- model$alpha * exp((model$alpha - 1) * log(Z_inactive) +
+      log_inflow - log(model$kappa[inactive])) - 1
     if (model$converged) {
       rates[Z_inactive == 0] <- model$alpha - 1
     }
-    rates[inflow == 0] <- -1
+    rates[log_inflow == -Inf] <- -1
   }
   stats::setNames(as.vector(rates), names(model$active)[inactive])
 }

@@ -184,3 +184,22 @@ test_that("the Jacobian is computed without underflow", {
     )
   }
 })
+
+test_that("stability and sensitivity work at large beta (#36)", {
+  config <- create_locations(10, 15, seed = 3, kappa = TRUE)
+  shift <- seq(1000, 2000, length.out = 10)
+  for (alpha in c(1, 1.3)) {
+    model <- blvim(config$costs, config$X, alpha, 5, config$Z,
+      kappa = config$kappa
+    )
+    shifted <- blvim(config$costs + shift, config$X, alpha, 5, config$Z,
+      kappa = config$kappa
+    )
+    expect_equal(sim_stability(shifted), sim_stability(model),
+      tolerance = 1e-6
+    )
+    expect_equal(sim_sensitivity(shifted), sim_sensitivity(model),
+      tolerance = 1e-6
+    )
+  }
+})
