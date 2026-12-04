@@ -171,15 +171,14 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
   params <- expand.grid(alpha = alphas, beta = betas)
   all_models <- vector(mode = "list", length = nrow(params))
   ## alphas of the models computed from the first starting point only
-  single_starts <- new.env(parent = emptyenv())
-  single_starts$alpha <- numeric()
+  single_starts <- numeric()
   if (progress) { # nocov start
     cli::cli_progress_bar("Computing models", total = length(all_models))
   } # nocov end
   if (search == "greedy") {
     check_preconditioner(algorithm, control, costs)
     grid_env <- environment()
-    all_models <- with_grid_conditions(
+    computed <- with_grid_conditions(
       greedy_grid(
         costs, X, alphas, betas, Z, kappa, bipartite,
         origin_data, destination_data, epsilon, iter_max, precision,
@@ -189,12 +188,13 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
             cli::cli_progress_update(.envir = grid_env)
           } # nocov end
         }
-      ),
-      single_starts
+      )
     )
+    all_models <- computed$value
+    single_starts <- computed$single_starts
   } else {
     for (k in seq_along(all_models)) {
-      all_models[[k]] <- grid_one_blvim(
+      computed <- grid_one_blvim(
         costs, X,
         params$alpha[k],
         params$beta[k],
@@ -209,9 +209,10 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
         algorithm = algorithm,
         control = control,
         keep_runs = keep_runs,
-        active_tolerance = active_tolerance,
-        single_starts = single_starts
+        active_tolerance = active_tolerance
       )
+      all_models[[k]] <- computed$value
+      single_starts <- c(single_starts, computed$single_starts)
       if (progress) { # nocov start
         cli::cli_progress_update()
       } # nocov end
@@ -220,7 +221,7 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
   if (progress) { # nocov start
     cli::cli_progress_done()
   } # nocov end
-  report_single_starts(single_starts$alpha)
+  report_single_starts(single_starts)
   new_sim_list(all_models)
 }
 
@@ -231,13 +232,13 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
 #' replaced by single conditions given by `grid_blvim()` for all the models.
 #'
 #' @param ... arguments passed to `blvim()`
-#' @param single_starts an environment whose `alpha` component collects the
-#'   values of `alpha` of the models computed from their first starting point
-#'   only (see `with_grid_conditions()`)
-#' @returns the model computed by `blvim()`, an object of class `sim_blvim`
+#' @returns a list with components `value`, the model computed by `blvim()`
+#'   (an object of class `sim_blvim`), and `single_starts`, the value of
+#'   `alpha` of the model if it was computed from its first starting point only
+#'   (see `with_grid_conditions()`)
 #' @noRd
-grid_one_blvim <- function(..., single_starts) {
-  with_grid_conditions(blvim(...), single_starts)
+grid_one_blvim <- function(...) {
+  with_grid_conditions(blvim(...))
 }
 
 #' Evaluate an expression with the conditions of grid_blvim() muted
@@ -248,27 +249,29 @@ grid_one_blvim <- function(..., single_starts) {
 #' grid. The warning about the slow algorithms (class `blvim_slow_algorithm`)
 #' is given before the calculation by `check_algorithm_alpha()`. The message
 #' about the single starting point used for `alpha < 1` (class
-#' `blvim_single_start`, see `signal_single_start()`) is recorded in
-#' `single_starts` and reported after the calculation by
-#' `report_single_starts()`, as the number of starting points given by a
-#' generator is only known once it is evaluated.
+#' `blvim_single_start`, see `signal_single_start()`) is collected and
+#' returned, to be reported after the calculation by `report_single_starts()`,
+#' as the number of starting points given by a generator is only known once
+#' it is evaluated.
 #'
 #' @param expr the expression to evaluate
-#' @param single_starts an environment whose `alpha` component (a numeric
-#'   vector) receives the value of `alpha` of each `blvim_single_start`
-#'   message
-#' @returns the value of `expr`
+#' @returns a list with components `value`, the value of `expr`, and
+#'   `single_starts`, a numeric vector with the value of `alpha` of each
+#'   `blvim_single_start` message, in their order
 #' @noRd
-with_grid_conditions <- function(expr, single_starts) {
-  withCallingHandlers(
+with_grid_conditions <- function(expr) {
+  single_starts <- numeric()
+  value <- withCallingHandlers(
     expr,
     blvim_grid_condition = function(cnd) {
       if (inherits(cnd, "blvim_single_start")) {
-        single_starts$alpha <- c(single_starts$alpha, cnd$alpha)
+        ## the handler collects the values in the frame of this call
+        single_starts <<- c(single_starts, cnd$alpha)
       }
       rlang::cnd_muffle(cnd)
     }
   )
+  list(value = value, single_starts = single_starts)
 }
 
 #' Report the models computed from their first starting point only
