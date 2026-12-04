@@ -11,9 +11,9 @@ sim_active(sim, ...)
 
 \method{sim_active}{sim}(sim, ...)
 
-\method{sim_active}{sim_blvim}(sim, active_tolerance = 1e-05, ...)
+\method{sim_active}{sim_blvim}(sim, active_tolerance = NULL, ...)
 
-\method{sim_active}{sim_list}(sim, active_tolerance = 1e-05, ...)
+\method{sim_active}{sim_list}(sim, active_tolerance = NULL, ...)
 }
 \arguments{
 \item{sim}{a spatial interaction model object (an object of class \code{sim}) or
@@ -22,8 +22,10 @@ a collection of spatial interaction models (an object of class
 
 \item{...}{additional parameters (not used)}
 
-\item{active_tolerance}{threshold on the rescaled attractivenesses above
-which a destination is considered active (default \code{1e-5})}
+\item{active_tolerance}{\code{NULL} (default) or a positive number: threshold on
+the rescaled attractivenesses above which a destination is considered
+active. \code{NULL} uses the tolerance of the model (see the Tolerance of the
+active destinations section)}
 }
 \value{
 a logical vector with one value per destination location, named
@@ -62,6 +64,22 @@ collection of spatial interaction models (an object of class \code{sim_list}),
 it returns a logical matrix with one row per model and one column per
 destination, as \code{\link[=grid_sim_active]{grid_sim_active()}}.
 }
+\section{Tolerance of the active destinations}{
+
+
+The tolerance is set when the model is computed, by the \code{active_tolerance}
+argument of \code{\link[=blvim]{blvim()}} and \code{\link[=grid_blvim]{grid_blvim()}}, whose default is the value of the
+\code{blvim.active_tolerance} option, or \code{1e-5} when the option is not set (see
+\code{\link[=options]{options()}}). It is used during the calculation (number of active
+destinations in the iteration histories, configurations of the runs, moves
+of the greedy search of \code{\link[=grid_blvim]{grid_blvim()}}) and stored in the model. The
+functions that analyse a model use this stored tolerance by default
+(\code{active_tolerance = NULL}), so that their results are consistent with the
+calculation, whatever the current value of the option. A different value
+can be given explicitly to each of them. For a model without stored
+tolerance, the default is the current value of the option.
+}
+
 \examples{
 distances <- french_cities_distances[1:15, 1:15] / 1000 ## convert to km
 production <- rep(1, 15)

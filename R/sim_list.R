@@ -542,19 +542,24 @@ grid_sim_iterations <- function(sim, ...) {
 #' @export
 sim_history.sim_list <- function(sim, ...) {
   histories <- lapply(seq_along(sim), function(k) {
-    history <- sim_history(sim[[k]], ...)
-    if (!is.null(history)) {
-      history <- cbind(sim = rep(k, nrow(history)), as.data.frame(history))
-    }
-    history
+    sim_history(sim[[k]], ...)
   })
-  histories <- histories[!sapply(histories, is.null)]
-  if (length(histories) == 0) {
+  with_history <- !sapply(histories, is.null)
+  if (!any(with_history)) {
     return(NULL)
   }
+  ## the tolerance of the models, when they share it
+  tolerances <- lapply(histories[with_history], attr, "active_tolerance")
+  tolerances <- unique(unlist(tolerances))
+  histories <- lapply(which(with_history), function(k) {
+    history <- histories[[k]]
+    cbind(sim = rep(k, nrow(history)), as.data.frame(history))
+  })
   result <- do.call(rbind, histories)
   rownames(result) <- NULL
-  new_blvim_history(result)
+  new_blvim_history(result,
+    active_tolerance = if (length(tolerances) == 1) tolerances else NULL
+  )
 }
 
 #' Return the iteration histories of a collection of spatial interaction

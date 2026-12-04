@@ -5,13 +5,19 @@
 \alias{print.summary_blvim_history}
 \title{Summary of the iteration history of blvim}
 \usage{
-\method{summary}{blvim_history}(object, ...)
+\method{summary}{blvim_history}(object, active_tolerance = NULL, ...)
 
 \method{print}{summary_blvim_history}(x, ...)
 }
 \arguments{
 \item{object}{a data frame of class \code{blvim_history} produced by
 \code{\link[=sim_history]{sim_history()}}}
+
+\item{active_tolerance}{\code{NULL} (default) or a positive number: threshold on
+the rescaled attractivenesses above which a destination is active. \code{NULL}
+uses the tolerance of the models of the history, or, when they differ or
+are not known, the value of the \code{blvim.active_tolerance} option (see the
+Tolerance of the active destinations section of \code{\link[=sim_active]{sim_active()}})}
 
 \item{...}{additional parameters (not used currently)}
 
@@ -55,7 +61,7 @@ can come back later. Each change of the number of active destinations is a
 face change. The duality gap often decreases quickly only once the ascent
 stays on the face of its final configuration, that is after the last face
 change. A final configuration whose smallest rescaled attractiveness is
-below \eqn{10^{-5}} is on a face of the simplex. Conversely, when the
+at most \code{active_tolerance} is on a face of the simplex. Conversely, when the
 final configuration is not on a face but its smallest rescaled
 attractiveness decreased by more than a factor 10 over the last half of
 the iterations, a destination may be slowly vanishing, which slows down

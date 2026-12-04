@@ -14,9 +14,6 @@ rescaled_attractiveness <- function(Z, kappa) {
   U / sum(U)
 }
 
-## A destination is active in a final configuration when U_j > active_tolerance
-default_active_tolerance <- 1e-5
-
 #' Default tolerance for the identification of the final configurations
 #'
 #' Default tolerance for the identification of the final configurations of the
@@ -52,11 +49,10 @@ default_configuration_tolerance <- function(precision) {
 #'   and two integer columns: `n_active`, the number of active destinations of
 #'   the run, and `configuration`, the number of its final configuration
 #' @noRd
-run_configurations <- function(U, potential,
-                               active_tolerance = default_active_tolerance,
+run_configurations <- function(U, potential, active_tolerance,
                                configuration_tolerance =
                                  default_configuration_tolerance(1e-6)) {
-  active <- U > active_tolerance
+  active <- active_destinations(U, active_tolerance)
   configuration <- rep(NA_integer_, nrow(U))
   representatives <- integer()
   for (k in order(potential, decreasing = TRUE)) {
@@ -94,6 +90,26 @@ run_configurations <- function(U, potential,
 best_configuration_runs <- function(logs) {
   best <- order(logs$configuration, -logs$potential)
   best[!duplicated(logs$configuration[best])]
+}
+
+#' Check a positive number
+#'
+#' Checks that a value is a positive number (not `NULL`).
+#'
+#' @param value the value to check
+#' @param arg the name of the argument, for the error message
+#' @param call the environment of the call, for the error message
+#' @returns `NULL`, invisibly; called for its side effect (an error when the
+#'   value is not a positive number)
+#' @noRd
+check_positive_tolerance <- function(value, arg = rlang::caller_arg(value),
+                                     call = rlang::caller_env()) {
+  valid <- is.numeric(value) && length(value) == 1L && !is.na(value) &&
+    value > 0
+  if (!valid) {
+    cli::cli_abort("{.arg {arg}} must be a positive number", call = call)
+  }
+  invisible(NULL)
 }
 
 check_tolerance <- function(value, arg = rlang::caller_arg(value),

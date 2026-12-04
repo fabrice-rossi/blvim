@@ -74,10 +74,88 @@ test_that("sim_active and grid_sim_active detect errors", {
   config <- create_locations(10, 10, seed = 2, symmetric = TRUE)
   model <- blvim(config$costs, config$X, 1.5, 5, config$Z, bipartite = FALSE)
   expect_error(sim_active(model, active_tolerance = 0), "positive")
-  expect_error(sim_active(model, active_tolerance = NULL), "positive")
+  expect_error(sim_active(model, active_tolerance = c(1, 2)), "positive")
   models <- grid_blvim(config$costs, config$X, 1.5, c(2, 5), config$Z,
     bipartite = FALSE
   )
   expect_error(sim_active(models, active_tolerance = -1), "positive")
   expect_error(grid_sim_active(model), "sim_list")
+})
+
+test_that("the tolerance of the active destinations is stored in the models", {
+  config <- create_locations(20, 25, seed = 1)
+  model <- blvim(config$costs, config$X, 1.5, 10, config$Z)
+  expect_equal(model$active_tolerance, 1e-5)
+  U <- rescaled_attractiveness(attractiveness(model), sim_conversion(model))
+  ## a threshold between two active destinations
+  threshold <- sort(U[U > 1e-5])[1] * 1.01
+  expect_equal(sum(sim_active(model)), sum(U > 1e-5))
+  expect_equal(
+    sum(sim_active(model, active_tolerance = threshold)),
+    sum(U > threshold)
+  )
+  strict <- blvim(config$costs, config$X, 1.5, 10, config$Z,
+    active_tolerance = threshold
+  )
+  expect_equal(strict$active_tolerance, threshold)
+  expect_equal(sim_active(strict), U > threshold, ignore_attr = TRUE)
+  expect_equal(sim_logs(strict)$n_active, sum(U > threshold))
+  ## the option gives the default of the new models only
+  withr::local_options(blvim.active_tolerance = threshold)
+  expect_equal(sum(sim_active(model)), sum(U > 1e-5))
+  from_option <- blvim(config$costs, config$X, 1.5, 10, config$Z)
+  expect_equal(from_option$active_tolerance, threshold)
+  expect_equal(sim_active(from_option), sim_active(strict))
+  ## a model without stored tolerance uses the option
+  model$active_tolerance <- NULL
+  expect_equal(sim_active(model), sim_active(strict))
+  grid <- grid_blvim(config$costs, config$X, 1.5, c(5, 10), config$Z)
+  expect_equal(grid[[2]]$active_tolerance, threshold)
+  greedy <- grid_blvim(config$costs, config$X, 1.5, c(5, 10), config$Z,
+    search = "greedy", active_tolerance = 1e-3
+  )
+  expect_equal(greedy[[2]]$active_tolerance, 1e-3)
+})
+
+test_that("the tolerance of the active destinations is checked", {
+  config <- create_locations(10, 10, seed = 2)
+  expect_error(
+    blvim(config$costs, config$X, 1.5, 5, config$Z, active_tolerance = 0),
+    "positive"
+  )
+  expect_error(
+    grid_blvim(config$costs, config$X, 1.5, 5, config$Z,
+      active_tolerance = NULL
+    ),
+    "positive"
+  )
+  withr::local_options(blvim.active_tolerance = -1)
+  expect_error(
+    blvim(config$costs, config$X, 1.5, 5, config$Z),
+    "positive"
+  )
+})
+
+test_that("the iteration histories use the tolerance of the model", {
+  config <- create_locations(20, 25, seed = 1)
+  control <- blvim_gradient_control(history = TRUE)
+  model <- blvim(config$costs, config$X, 1.5, 10, config$Z, control = control)
+  history <- sim_history(model)
+  expect_equal(attr(history, "active_tolerance"), 1e-5)
+  U <- rescaled_attractiveness(attractiveness(model), sim_conversion(model))
+  threshold <- sort(U[U > 1e-5])[1] * 1.01
+  strict <- blvim(config$costs, config$X, 1.5, 10, config$Z,
+    control = control, active_tolerance = threshold
+  )
+  strict_history <- sim_history(strict)
+  ## the gradient ascent counts the active destinations with the tolerance
+  expect_equal(
+    strict_history$n_active[nrow(strict_history)], sum(U > threshold)
+  )
+  expect_equal(history$n_active[nrow(history)], sum(U > 1e-5))
+  ## the summary uses the tolerance of the history by default
+  expect_equal(
+    summary(strict_history)$runs$on_face,
+    summary(history, active_tolerance = threshold)$runs$on_face
+  )
 })

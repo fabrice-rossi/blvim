@@ -288,7 +288,8 @@ one_blvim <- function(costs, X, alpha, beta, Z,
                       precision,
                       algorithm,
                       control,
-                      with_kappa) {
+                      with_kappa,
+                      active_tolerance) {
   record_history <- isTRUE(control$history)
   if (algorithm %in% c("gradient", "gradient_z")) {
     ## "gradient" is the Euclidean ascent in U, "gradient_z" is the ascent in Z,
@@ -314,19 +315,20 @@ one_blvim <- function(costs, X, alpha, beta, Z,
       iter_max = iter_max,
       ls_iter_max = control$ls_iter_max,
       precision = precision,
-      record_history = record_history
+      record_history = record_history,
+      active_tolerance = active_tolerance
     )
   } else if (algorithm == "newton") {
     pre <- blv_newton(costs, X, alpha, beta, Z, all_kappa, iter_max, precision,
       record_history = record_history,
-      active_tolerance = default_active_tolerance
+      active_tolerance = active_tolerance
     )
   } else {
     pre <- blv(
       costs, X, alpha, beta, Z, all_kappa, epsilon, iter_max, precision,
       quadratic = algorithm == "quadratic", with_kappa,
       record_history = record_history,
-      active_tolerance = default_active_tolerance
+      active_tolerance = active_tolerance
     )
   }
   convergence_diagnostic <- list(
@@ -665,6 +667,14 @@ one_blvim <- function(costs, X, alpha, beta, Z,
 #'   models are stored in a `sim_list`. This argument has no effect for a
 #'   single starting point.
 #'
+#' @param active_tolerance A positive number: a destination is active when its
+#'   rescaled attractiveness is larger than `active_tolerance` (see
+#'   [sim_active()]). It is used for the number of active destinations of the
+#'   iteration histories and of the runs and is stored in the model, as the
+#'   default of the functions that analyse it. Defaults to the value of the
+#'   `blvim.active_tolerance` option, or `1e-5` when the option is not set
+#'   (see the Tolerance of the active destinations section of [sim_active()]).
+#'
 #' @inheritParams static_blvim
 #'
 #' @returns An object inheriting from `sim` and `sim_blvim`. It contains the
@@ -797,7 +807,11 @@ blvim <- function(costs, X, alpha, beta, Z = NULL,
                     "automatic", "gradient_z", "linear", "quadratic"
                   ),
                   control = blvim_gradient_control(),
-                  keep_runs = FALSE) {
+                  keep_runs = FALSE,
+                  active_tolerance = getOption(
+                    "blvim.active_tolerance", 1e-5
+                  )) {
+  check_positive_tolerance(active_tolerance)
   if (lifecycle::is_present(conv_check)) {
     lifecycle::deprecate_soft(
       "0.2.0", "blvim(conv_check)",
@@ -857,7 +871,7 @@ blvim <- function(costs, X, alpha, beta, Z = NULL,
     for (k in seq_len(nrow(Z))) {
       pre <- one_blvim(
         costs, X, alpha, beta, Z[k, ], all_kappa, epsilon, iter_max,
-        precision, algorithm, control, with_kappa
+        precision, algorithm, control, with_kappa, active_tolerance
       )
       pre_potential <- internal_sim_potential(costs, X, alpha, beta, pre$Z[, 1], all_kappa)
       logs$potential[k] <- pre_potential
@@ -886,7 +900,8 @@ blvim <- function(costs, X, alpha, beta, Z = NULL,
           diagnostic = pre$diagnostic,
           logs = NULL,
           runs = NULL,
-          initial_Z = Z[k, ]
+          initial_Z = Z[k, ],
+          active_tolerance = active_tolerance
         )
       }
     }
@@ -894,6 +909,7 @@ blvim <- function(costs, X, alpha, beta, Z = NULL,
     logs <- cbind(
       logs,
       run_configurations(final_U, logs$potential,
+        active_tolerance = active_tolerance,
         configuration_tolerance = configuration_tolerance
       ),
       selected = seq_len(nrow(Z)) == best_run
@@ -905,7 +921,7 @@ blvim <- function(costs, X, alpha, beta, Z = NULL,
     best_init <- Z
     pre <- one_blvim(
       costs, X, alpha, beta, Z, all_kappa, epsilon, iter_max,
-      precision, algorithm, control, with_kappa
+      precision, algorithm, control, with_kappa, active_tolerance
     )
   }
   new_sim_blvim(pre$Y, pre$Z[, 1], costs, alpha, beta,
@@ -919,7 +935,8 @@ blvim <- function(costs, X, alpha, beta, Z = NULL,
     runs = all_sims,
     initial_Z = best_init,
     final_U = final_U,
-    configuration_tolerance = configuration_tolerance
+    configuration_tolerance = configuration_tolerance,
+    active_tolerance = active_tolerance
   )
 }
 
@@ -1066,7 +1083,8 @@ sim_runs <- function(sim, unique = FALSE, configuration_tolerance = NULL,
 #'   value chosen by [blvim()], the square root of its `precision`.
 #' @param active_tolerance `NULL` or a positive number: threshold on the
 #'   rescaled attractivenesses above which a destination is active (see
-#'   details). The default `NULL` uses \eqn{10^{-5}}.
+#'   details). The default `NULL` uses the tolerance of the model (see the
+#'   Tolerance of the active destinations section of [sim_active()]).
 #'
 #' @returns A data frame of class `blvim_logs` with one row per starting point
 #'   and the following columns:
@@ -1092,8 +1110,8 @@ sim_runs <- function(sim, unique = FALSE, configuration_tolerance = NULL,
 #' The final configuration of a run is described by its rescaled
 #' attractivenesses \eqn{U_j = \kappa_j Z_j / \sum_k \kappa_k Z_k}. A
 #' destination is active when \eqn{U_j} is larger than `active_tolerance`
-#' (\eqn{10^{-5}} by default, see [sim_active()]). Two runs reach the same
-#' configuration when they have the same active destinations and their
+#' (the tolerance of the model by default, see [sim_active()]). Two runs reach
+#' the same configuration when they have the same active destinations and their
 #' rescaled attractivenesses differ by at most `configuration_tolerance`
 #' (maximum of the absolute differences). By default, this tolerance is the
 #' square root of the `precision` used by [blvim()] (\eqn{10^{-3}} for the
@@ -1157,10 +1175,7 @@ sim_logs <- function(sim, configuration_tolerance = NULL,
     cli::cli_abort("{.arg sim} must be an object of class {.cls sim_blvim}")
   }
   check_tolerance(configuration_tolerance)
-  check_tolerance(active_tolerance)
-  if (is.null(active_tolerance)) {
-    active_tolerance <- default_active_tolerance
-  }
+  active_tolerance <- model_active_tolerance(sim, active_tolerance)
   if (is.null(sim$logs)) {
     sim_diag <- sim$diagnostic
     na_if_null <- function(x, na) if (is.null(x)) na else x
@@ -1172,9 +1187,9 @@ sim_logs <- function(sim, configuration_tolerance = NULL,
       status = na_if_null(sim_diag$status, NA_character_),
       gap = na_if_null(sim_diag$duality_gap, NA_real_),
       evaluations = na_if_null(sim_diag$eval, NA_integer_),
-      n_active = sum(
-        rescaled_attractiveness(sim$Z, sim$kappa) > active_tolerance
-      ),
+      n_active = sum(active_destinations(
+        rescaled_attractiveness(sim$Z, sim$kappa), active_tolerance
+      )),
       configuration = 1L,
       selected = TRUE
     )

@@ -11,7 +11,7 @@ sim_stability(sim, ...)
 
 \method{sim_stability}{sim}(sim, ...)
 
-\method{sim_stability}{sim_blvim}(sim, tolerance = 1e-06, active_tolerance = 1e-05, ...)
+\method{sim_stability}{sim_blvim}(sim, tolerance = 1e-06, active_tolerance = NULL, ...)
 
 \method{sim_stability}{sim_list}(sim, ...)
 }
@@ -24,8 +24,10 @@ collection of spatial interaction models (an object of class \code{sim_list})}
 \item{tolerance}{rates whose absolute value is smaller than \code{tolerance} are
 considered as zero (default \code{1e-6})}
 
-\item{active_tolerance}{threshold on the rescaled attractivenesses above which
-a destination is considered active (default \code{1e-5})}
+\item{active_tolerance}{\code{NULL} (default) or a positive number: threshold on
+the rescaled attractivenesses above which a destination is considered
+active. \code{NULL} uses the tolerance of the model (see the Tolerance of the
+active destinations section of \code{\link[=sim_active]{sim_active()}})}
 }
 \value{
 an object of class \code{sim_stability}, a list with the following

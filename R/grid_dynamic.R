@@ -66,7 +66,9 @@
 #'
 #' The moves and their number are set by `greedy_control` (see
 #' [blvim_greedy_control()]): with many destinations, only a part of the
-#' possible moves is tried, partly at random. The local search is only used for
+#' possible moves is tried, partly at random. The active and inactive
+#' destinations of the moves are defined by `active_tolerance` (see
+#' [sim_active()]). The local search is only used for
 #' \eqn{\alpha > 1}: for \eqn{\alpha \leq 1}, the potential is concave and
 #' all its local maxima are global, so that the warm start only speeds up the
 #' calculation. Each ascent is recorded as a run
@@ -133,7 +135,11 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
                        keep_runs = FALSE,
                        progress = FALSE,
                        search = c("independent", "greedy"),
-                       greedy_control = blvim_greedy_control()) {
+                       greedy_control = blvim_greedy_control(),
+                       active_tolerance = getOption(
+                         "blvim.active_tolerance", 1e-5
+                       )) {
+  check_positive_tolerance(active_tolerance)
   if (lifecycle::is_present(conv_check)) {
     lifecycle::deprecate_soft(
       "0.2.0", "grid_blvim(conv_check)",
@@ -177,7 +183,7 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
       greedy_grid(
         costs, X, alphas, betas, Z, kappa, bipartite,
         origin_data, destination_data, epsilon, iter_max, precision,
-        algorithm, control, greedy_control, keep_runs,
+        algorithm, control, greedy_control, keep_runs, active_tolerance,
         progress_update = function() {
           if (progress) { # nocov start
             cli::cli_progress_update(.envir = grid_env)
@@ -203,6 +209,7 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
         algorithm = algorithm,
         control = control,
         keep_runs = keep_runs,
+        active_tolerance = active_tolerance,
         single_starts = single_starts
       )
       if (progress) { # nocov start

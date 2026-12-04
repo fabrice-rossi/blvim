@@ -5,7 +5,7 @@
 \alias{sim_residual_jacobian}
 \title{Compute the Jacobian of the residual map G}
 \usage{
-\method{sim_residual_jacobian}{sim_blvim}(sim, active_only = FALSE, active_tolerance = 1e-05, ...)
+\method{sim_residual_jacobian}{sim_blvim}(sim, active_only = FALSE, active_tolerance = NULL, ...)
 
 sim_residual_jacobian(sim, ...)
 }
@@ -15,8 +15,10 @@ sim_residual_jacobian(sim, ...)
 \item{active_only}{if \code{TRUE}, the Jacobian is computed for the model
 restricted to the active destinations (default \code{FALSE})}
 
-\item{active_tolerance}{threshold on the rescaled attractivenesses above which
-a destination is considered active (default \code{1e-5})}
+\item{active_tolerance}{\code{NULL} (default) or a positive number: threshold on
+the rescaled attractivenesses above which a destination is considered
+active. \code{NULL} uses the tolerance of the model (see the Tolerance of the
+active destinations section of \code{\link[=sim_active]{sim_active()}})}
 
 \item{...}{additional parameters}
 }

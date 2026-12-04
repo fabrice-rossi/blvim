@@ -1,5 +1,18 @@
-new_blvim_history <- function(history) {
+#' Create a blvim_history object
+#'
+#' Adds the `blvim_history` class to a data frame of iteration histories and
+#' records the tolerance of the active destinations used to compute them.
+#'
+#' @param history a data frame with the columns produced by `sim_history()`
+#' @param active_tolerance `NULL` or the tolerance of the active destinations
+#'   of the models of the history (see `sim_active()`), recorded as the
+#'   `active_tolerance` attribute and used by default by
+#'   `summary.blvim_history()`
+#' @returns the data frame, with class `blvim_history`
+#' @noRd
+new_blvim_history <- function(history, active_tolerance = NULL) {
   class(history) <- c("blvim_history", setdiff(class(history), "blvim_history"))
+  attr(history, "active_tolerance") <- active_tolerance
   history
 }
 
@@ -63,7 +76,15 @@ gap_rate <- function(iteration, gap) {
   exp(unname(slope))
 }
 
-history_run_summary <- function(run) {
+#' Summary of the history of one run
+#'
+#' @param run a data frame, the history of one run (see `history_runs()`)
+#' @param active_tolerance the tolerance of the active destinations (see
+#'   `vanishing_destination()`)
+#' @returns a data frame with one row, the summary of the run (see
+#'   `summary.blvim_history()`)
+#' @noRd
+history_run_summary <- function(run, active_tolerance) {
   steps <- run$step[run$step > 0]
   last <- nrow(run)
   if ("n_active" %in% names(run)) {
@@ -90,7 +111,7 @@ history_run_summary <- function(run) {
     face_changes = sum(changes),
     last_change = if (any(changes)) max(run$iteration[-1][changes]) else NA,
     final_min_U = run$min_U[last],
-    vanishing = vanishing_destination(run$min_U)
+    vanishing = vanishing_destination(run$min_U, active_tolerance)
   )
 }
 
@@ -100,16 +121,18 @@ history_run_summary <- function(run) {
 #' more than a factor 10 over the last half of its iterations: a destination
 #' may be vanishing, which slows down the convergence. A run is interior when
 #' its final smallest rescaled attractiveness is larger than
-#' `default_active_tolerance`.
+#' `active_tolerance`.
 #'
 #' @param min_U a numeric vector of the smallest rescaled attractiveness at
 #'   each iteration of the run (the `min_U` column of its history)
+#' @param active_tolerance the tolerance of the active destinations (see
+#'   `sim_active()`)
 #' @returns a single logical value, `TRUE` when a destination may be vanishing
 #' @noRd
-vanishing_destination <- function(min_U) {
+vanishing_destination <- function(min_U, active_tolerance) {
   last <- length(min_U)
   half <- min_U[max(1L, last %/% 2L)]
-  min_U[last] > default_active_tolerance && min_U[last] < half / 10
+  min_U[last] > active_tolerance && min_U[last] < half / 10
 }
 
 #' Summary of the iteration history of blvim
@@ -132,7 +155,7 @@ vanishing_destination <- function(min_U) {
 #' face change. The duality gap often decreases quickly only once the ascent
 #' stays on the face of its final configuration, that is after the last face
 #' change. A final configuration whose smallest rescaled attractiveness is
-#' below \eqn{10^{-5}} is on a face of the simplex. Conversely, when the
+#' at most `active_tolerance` is on a face of the simplex. Conversely, when the
 #' final configuration is not on a face but its smallest rescaled
 #' attractiveness decreased by more than a factor 10 over the last half of
 #' the iterations, a destination may be slowly vanishing, which slows down
@@ -140,6 +163,11 @@ vanishing_destination <- function(min_U) {
 #'
 #' @param object a data frame of class `blvim_history` produced by
 #'   [sim_history()]
+#' @param active_tolerance `NULL` (default) or a positive number: threshold on
+#'   the rescaled attractivenesses above which a destination is active. `NULL`
+#'   uses the tolerance of the models of the history, or, when they differ or
+#'   are not known, the value of the `blvim.active_tolerance` option (see the
+#'   Tolerance of the active destinations section of [sim_active()])
 #' @param ... additional parameters (not used currently)
 #'
 #' @returns an object of class `summary_blvim_history` and `list` with the
@@ -168,12 +196,21 @@ vanishing_destination <- function(min_U) {
 #'   control = blvim_gradient_control(history = TRUE)
 #' )
 #' summary(sim_history(model))
-summary.blvim_history <- function(object, ...) {
+summary.blvim_history <- function(object, active_tolerance = NULL, ...) {
   check_blvim_history(object)
+  check_tolerance(active_tolerance)
+  if (is.null(active_tolerance)) {
+    active_tolerance <- attr(object, "active_tolerance")
+  }
+  if (is.null(active_tolerance)) {
+    active_tolerance <- option_active_tolerance()
+  }
   runs <- history_runs(object)
-  summaries <- do.call(rbind, lapply(runs, history_run_summary))
+  summaries <- do.call(rbind, lapply(runs, history_run_summary,
+    active_tolerance = active_tolerance
+  ))
   summaries <- cbind(sim = as.integer(names(runs)), summaries)
-  summaries$on_face <- summaries$final_min_U <= default_active_tolerance
+  summaries$on_face <- summaries$final_min_U <= active_tolerance
   rownames(summaries) <- NULL
   structure(
     list(runs = summaries, collection = "sim" %in% names(object)),

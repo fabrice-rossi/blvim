@@ -24,7 +24,8 @@ grid_blvim(
   keep_runs = FALSE,
   progress = FALSE,
   search = c("independent", "greedy"),
-  greedy_control = blvim_greedy_control()
+  greedy_control = blvim_greedy_control(),
+  active_tolerance = getOption("blvim.active_tolerance", 1e-05)
 )
 }
 \arguments{
@@ -102,6 +103,14 @@ search over the active destinations (see the Greedy search section)}
 
 \item{greedy_control}{the options of the greedy search, see
 \code{\link[=blvim_greedy_control]{blvim_greedy_control()}}}
+
+\item{active_tolerance}{A positive number: a destination is active when its
+rescaled attractiveness is larger than \code{active_tolerance} (see
+\code{\link[=sim_active]{sim_active()}}). It is used for the number of active destinations of the
+iteration histories and of the runs and is stored in the model, as the
+default of the functions that analyse it. Defaults to the value of the
+\code{blvim.active_tolerance} option, or \code{1e-5} when the option is not set
+(see the Tolerance of the active destinations section of \code{\link[=sim_active]{sim_active()}}).}
 }
 \value{
 an object of class \code{sim_list} containing one spatial interaction
@@ -177,7 +186,9 @@ against 12 \% to 16 \% with 100 random starts.
 
 The moves and their number are set by \code{greedy_control} (see
 \code{\link[=blvim_greedy_control]{blvim_greedy_control()}}): with many destinations, only a part of the
-possible moves is tried, partly at random. The local search is only used for
+possible moves is tried, partly at random. The active and inactive
+destinations of the moves are defined by \code{active_tolerance} (see
+\code{\link[=sim_active]{sim_active()}}). The local search is only used for
 \eqn{\alpha > 1}: for \eqn{\alpha \leq 1}, the potential is concave and
 all its local maxima are global, so that the warm start only speeds up the
 calculation. Each ascent is recorded as a run

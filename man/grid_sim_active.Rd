@@ -5,14 +5,16 @@
 \title{Identify the active destinations of a collection of spatial interaction
 models}
 \usage{
-grid_sim_active(sim, active_tolerance = 1e-05, ...)
+grid_sim_active(sim, active_tolerance = NULL, ...)
 }
 \arguments{
 \item{sim}{a collection of spatial interaction models, an object of class
 \code{sim_list}}
 
-\item{active_tolerance}{threshold on the rescaled attractivenesses above
-which a destination is considered active (default \code{1e-5})}
+\item{active_tolerance}{\code{NULL} (default) or a positive number: threshold on
+the rescaled attractivenesses above which a destination is considered
+active. \code{NULL} uses the tolerance of the model (see the Tolerance of the
+active destinations section)}
 
 \item{...}{additional parameters for the \code{\link[=sim_active]{sim_active()}} function}
 }

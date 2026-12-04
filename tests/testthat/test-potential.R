@@ -77,7 +77,7 @@ test_that("restricted Jacobian parameters are checked", {
   expect_error(sim_residual_jacobian(model, active_only = "yes"))
   expect_error(sim_residual_jacobian(model, active_only = NA))
   expect_error(sim_residual_jacobian(model, active_tolerance = -1))
-  expect_error(sim_residual_jacobian(model, active_tolerance = NULL))
+  expect_error(sim_residual_jacobian(model, active_tolerance = "a"))
 })
 
 ## naive (underflowing) reference of the potential

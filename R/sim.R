@@ -516,13 +516,10 @@ sim_diagnostic.sim <- function(sim, ...) {
 #' * `line_search_reductions`: number of step reductions in the line search
 #'   (0 for the `"linear"` and `"quadratic"` algorithms, 10 for a
 #'   fixed-point step of the Newton method);
-#' * `n_active`: number of active destinations (with a positive rescaled
-#'   attractiveness) at the current point, which changes when the algorithm
-#'   moves from one face of the simplex to another. As the `"linear"` and
-#'   `"quadratic"` algorithms and the Newton method of [blvim()] never cancel
-#'   an attractiveness exactly, a destination is considered active for them
-#'   when its rescaled attractiveness is larger than \eqn{10^{-5}} (see
-#'   [sim_active()]);
+#' * `n_active`: number of active destinations at the current point, those
+#'   whose rescaled attractiveness is larger than the `active_tolerance` of
+#'   [blvim()] (see [sim_active()]), which changes when the algorithm moves
+#'   from one face of the simplex to another;
 #' * `min_U`: smallest rescaled attractiveness at the current point.
 #'
 #' When multiple starting points are used in [blvim()], the history is
@@ -726,8 +723,10 @@ sim_potential.sim <- function(sim, ...) {
 #' @param sim a spatial interaction model, an object of class `sim`
 #' @param active_only if `TRUE`, the Jacobian is computed for the model
 #'   restricted to the active destinations (default `FALSE`)
-#' @param active_tolerance threshold on the rescaled attractivenesses above which
-#'   a destination is considered active (default `1e-5`)
+#' @param active_tolerance `NULL` (default) or a positive number: threshold on
+#'   the rescaled attractivenesses above which a destination is considered
+#'   active. `NULL` uses the tolerance of the model (see the Tolerance of the
+#'   active destinations section of [sim_active()])
 #' @param ... additional parameters
 #'
 #' @returns a \eqn{p\times p} matrix, where \eqn{p} is the number of destination

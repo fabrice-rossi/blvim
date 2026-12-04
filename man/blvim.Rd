@@ -20,7 +20,8 @@ blvim(
   precision = 1e-06,
   algorithm = c("automatic", "gradient_z", "linear", "quadratic"),
   control = blvim_gradient_control(),
-  keep_runs = FALSE
+  keep_runs = FALSE,
+  active_tolerance = getOption("blvim.active_tolerance", 1e-05)
 )
 }
 \arguments{
@@ -85,6 +86,14 @@ are retained when multiple starting points are used. If \code{FALSE}, only the
 selected model and the run summaries are retained. If \code{TRUE}, all fitted
 models are stored in a \code{sim_list}. This argument has no effect for a
 single starting point.}
+
+\item{active_tolerance}{A positive number: a destination is active when its
+rescaled attractiveness is larger than \code{active_tolerance} (see
+\code{\link[=sim_active]{sim_active()}}). It is used for the number of active destinations of the
+iteration histories and of the runs and is stored in the model, as the
+default of the functions that analyse it. Defaults to the value of the
+\code{blvim.active_tolerance} option, or \code{1e-5} when the option is not set
+(see the Tolerance of the active destinations section of \code{\link[=sim_active]{sim_active()}}).}
 }
 \value{
 An object inheriting from \code{sim} and \code{sim_blvim}. It contains the

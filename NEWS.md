@@ -177,10 +177,14 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   Jacobian of the model restricted to its active destinations.
 * `sim_active()` and `grid_sim_active()` identify the active destinations of
   a model or of a collection of models, those whose rescaled attractiveness
-  is larger than a threshold (`1e-5` by default). This is the definition used
+  is larger than a threshold. This is the definition used
   by `sim_logs()`, `sim_history()`, `sim_stability()`, `sim_sensitivity()`
   and `sim_residual_jacobian()`. It is needed for `alpha < 1`, where all the
-  attractivenesses are positive but some are astronomically small.
+  attractivenesses are positive but some are astronomically small. The
+  threshold is set by the new `active_tolerance` argument of `blvim()` and
+  `grid_blvim()`, whose default is given by the `blvim.active_tolerance`
+  option (`1e-5` when it is not set), and stored in the models: the functions
+  that analyse a model use it by default.
 * `sim_stability()` analyses the linear stability of an equilibrium under the
   linear Boltzmann–Lotka–Volterra dynamics: eigenvalues and eigenvectors for
   the perturbations that leave `sum(kappa * Z)` unchanged, transverse rates of
@@ -398,6 +402,7 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   large `beta`. `sim_potential()` returned `-Inf` and `blvim()` failed with
   several starting points when all the terms `exp(-beta * c_ij)` of an origin
   underflowed to zero (#36).
+
 * `blvim()`, `grid_blvim()` and `static_blvim()` reject costs with missing
   values or `-Inf`, as well as origins whose costs are all infinite. Infinite
   costs remain allowed.

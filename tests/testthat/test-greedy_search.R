@@ -209,7 +209,8 @@ test_that("greedy neighbour restarts improve a model from its neighbours", {
   config <- create_locations(12, 10, seed = 5)
   setup <- greedy_alpha(config$costs, config$X, 1.3, c(2, 2), config$Z,
     1, TRUE, NULL, NULL, 0.01, 5000, 1e-6, "automatic",
-    blvim_gradient_control(), blvim_greedy_control(swaps = FALSE)
+    blvim_gradient_control(), blvim_greedy_control(swaps = FALSE),
+    active_tolerance = 1e-5
   )$setup
   ## a vertex (strict local maximum) of low potential
   vertices <- lapply(1:10, function(j) {

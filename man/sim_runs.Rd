@@ -26,7 +26,8 @@ value chosen by \code{\link[=blvim]{blvim()}}, the square root of its \code{prec
 
 \item{active_tolerance}{\code{NULL} or a positive number: threshold on the
 rescaled attractivenesses above which a destination is active (see
-details). The default \code{NULL} uses \eqn{10^{-5}}.}
+details). The default \code{NULL} uses the tolerance of the model (see the
+Tolerance of the active destinations section of \code{\link[=sim_active]{sim_active()}}).}
 }
 \value{
 A \code{sim_list} containing the available spatial interaction models

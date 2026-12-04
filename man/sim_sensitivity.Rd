@@ -12,7 +12,7 @@ sim_sensitivity(sim, ...)
 
 \method{sim_sensitivity}{sim}(sim, ...)
 
-\method{sim_sensitivity}{sim_blvim}(sim, active_tolerance = 1e-05, ...)
+\method{sim_sensitivity}{sim_blvim}(sim, active_tolerance = NULL, ...)
 
 \method{sim_sensitivity}{sim_list}(sim, ...)
 }
@@ -22,8 +22,10 @@ collection of spatial interaction models (an object of class \code{sim_list})}
 
 \item{...}{additional parameters}
 
-\item{active_tolerance}{threshold on the rescaled attractivenesses above which
-a destination is considered active (default \code{1e-5})}
+\item{active_tolerance}{\code{NULL} (default) or a positive number: threshold on
+the rescaled attractivenesses above which a destination is considered
+active. \code{NULL} uses the tolerance of the model (see the Tolerance of the
+active destinations section of \code{\link[=sim_active]{sim_active()}})}
 }
 \value{
 an object of class \code{sim_sensitivity}: a \eqn{p\times 2} matrix,

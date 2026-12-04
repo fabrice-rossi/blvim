@@ -153,24 +153,14 @@ residual_jacobian <- function(costs, X, alpha, beta, Z, kappa) {
   unname(JG)
 }
 
-check_active_tolerance <- function(active_tolerance,
-                                   call = rlang::caller_env()) {
-  if (is.null(active_tolerance)) {
-    cli::cli_abort("{.arg active_tolerance} must be a positive number",
-      call = call
-    )
-  }
-  check_tolerance(active_tolerance, call = call)
-}
-
 #' @export
 #' @rdname sim_residual_jacobian
 sim_residual_jacobian.sim_blvim <- function(sim, active_only = FALSE,
-                                            active_tolerance = 1e-5, ...) {
+                                            active_tolerance = NULL, ...) {
   if (!rlang::is_bool(active_only)) {
     cli::cli_abort("{.arg active_only} must be {.code TRUE} or {.code FALSE}")
   }
-  check_active_tolerance(active_tolerance)
+  active_tolerance <- model_active_tolerance(sim, active_tolerance)
   kappa <- sim_conversion(sim)
   Z <- attractiveness(sim)
   C <- costs(sim)

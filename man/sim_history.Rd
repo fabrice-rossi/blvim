@@ -52,13 +52,10 @@ attractivenesses (0 for the final point);
 \item \code{line_search_reductions}: number of step reductions in the line search
 (0 for the \code{"linear"} and \code{"quadratic"} algorithms, 10 for a
 fixed-point step of the Newton method);
-\item \code{n_active}: number of active destinations (with a positive rescaled
-attractiveness) at the current point, which changes when the algorithm
-moves from one face of the simplex to another. As the \code{"linear"} and
-\code{"quadratic"} algorithms and the Newton method of \code{\link[=blvim]{blvim()}} never cancel
-an attractiveness exactly, a destination is considered active for them
-when its rescaled attractiveness is larger than \eqn{10^{-5}} (see
-\code{\link[=sim_active]{sim_active()}});
+\item \code{n_active}: number of active destinations at the current point, those
+whose rescaled attractiveness is larger than the \code{active_tolerance} of
+\code{\link[=blvim]{blvim()}} (see \code{\link[=sim_active]{sim_active()}}), which changes when the algorithm moves
+from one face of the simplex to another;
 \item \code{min_U}: smallest rescaled attractiveness at the current point.
 }
 

@@ -29,11 +29,27 @@
 #' it returns a logical matrix with one row per model and one column per
 #' destination, as [grid_sim_active()].
 #'
+#' @section Tolerance of the active destinations:
+#'
+#' The tolerance is set when the model is computed, by the `active_tolerance`
+#' argument of [blvim()] and [grid_blvim()], whose default is the value of the
+#' `blvim.active_tolerance` option, or `1e-5` when the option is not set (see
+#' [options()]). It is used during the calculation (number of active
+#' destinations in the iteration histories, configurations of the runs, moves
+#' of the greedy search of [grid_blvim()]) and stored in the model. The
+#' functions that analyse a model use this stored tolerance by default
+#' (`active_tolerance = NULL`), so that their results are consistent with the
+#' calculation, whatever the current value of the option. A different value
+#' can be given explicitly to each of them. For a model without stored
+#' tolerance, the default is the current value of the option.
+#'
 #' @param sim a spatial interaction model object (an object of class `sim`) or
 #'   a collection of spatial interaction models (an object of class
 #'   `sim_list`)
-#' @param active_tolerance threshold on the rescaled attractivenesses above
-#'   which a destination is considered active (default `1e-5`)
+#' @param active_tolerance `NULL` (default) or a positive number: threshold on
+#'   the rescaled attractivenesses above which a destination is considered
+#'   active. `NULL` uses the tolerance of the model (see the Tolerance of the
+#'   active destinations section)
 #' @param ... additional parameters (not used)
 #'
 #' @returns a logical vector with one value per destination location, named
@@ -73,18 +89,18 @@ sim_active.sim <- function(sim, ...) {
 
 #' @export
 #' @rdname sim_active
-sim_active.sim_blvim <- function(sim, active_tolerance = 1e-5, ...) {
-  check_active_tolerance(active_tolerance)
+sim_active.sim_blvim <- function(sim, active_tolerance = NULL, ...) {
+  active_tolerance <- model_active_tolerance(sim, active_tolerance)
   U <- rescaled_attractiveness(attractiveness(sim), sim_conversion(sim))
-  active <- U > active_tolerance
+  active <- active_destinations(U, active_tolerance)
   names(active) <- destination_names(sim)
   active
 }
 
 #' @export
 #' @rdname sim_active
-sim_active.sim_list <- function(sim, active_tolerance = 1e-5, ...) {
-  check_active_tolerance(active_tolerance)
+sim_active.sim_list <- function(sim, active_tolerance = NULL, ...) {
+  check_tolerance(active_tolerance)
   n_destinations <- ncol(costs(sim))
   active <- vapply(sim, sim_active, logical(n_destinations),
     active_tolerance = active_tolerance, ...
@@ -134,9 +150,66 @@ sim_active.sim_list <- function(sim, active_tolerance = 1e-5, ...) {
 #' dim(g_active)
 #' ## number of active destinations of each model
 #' rowSums(g_active)
-grid_sim_active <- function(sim, active_tolerance = 1e-5, ...) {
+grid_sim_active <- function(sim, active_tolerance = NULL, ...) {
   if (!inherits(sim, "sim_list")) {
     cli::cli_abort("{.arg sim} must be an object of class {.cls sim_list}")
   }
   sim_active(sim, active_tolerance = active_tolerance, ...)
+}
+
+#' Active destinations of configurations
+#'
+#' Identifies the active destinations of one or several configurations of
+#' rescaled attractivenesses: a destination is active when its rescaled
+#' attractiveness is larger than `active_tolerance` (see `sim_active()`). This
+#' is the single implementation of the definition.
+#'
+#' @param U a vector of rescaled attractivenesses (summing to one), or a
+#'   matrix with one configuration per row
+#' @param active_tolerance a positive number, the activity threshold
+#' @returns a logical vector or matrix with the shape of `U`
+#' @noRd
+active_destinations <- function(U, active_tolerance) {
+  U > active_tolerance
+}
+
+#' Default tolerance of the active destinations
+#'
+#' Returns the value of the `blvim.active_tolerance` option, or `1e-5` when
+#' the option is not set (see the Tolerance of the active destinations section
+#' of `sim_active()`), after checking it.
+#'
+#' @returns a positive number
+#' @noRd
+option_active_tolerance <- function() {
+  value <- getOption("blvim.active_tolerance", 1e-5)
+  check_positive_tolerance(value, arg = "blvim.active_tolerance")
+  value
+}
+
+#' Tolerance of the active destinations of a model
+#'
+#' Resolves the `active_tolerance` argument of the functions that analyse a
+#' model: an explicit value is checked and returned, `NULL` gives the
+#' tolerance stored in the model by `blvim()` or, for a model without stored
+#' tolerance, the value of the `blvim.active_tolerance` option (see
+#' `option_active_tolerance()`).
+#'
+#' @param sim a `sim_blvim` object
+#' @param active_tolerance `NULL` or a positive number
+#' @param arg the name of the argument, for the error messages
+#' @param call the environment of the call, for the error messages
+#' @returns a positive number
+#' @noRd
+model_active_tolerance <- function(sim, active_tolerance,
+                                   arg = rlang::caller_arg(active_tolerance),
+                                   call = rlang::caller_env()) {
+  check_tolerance(active_tolerance, arg = arg, call = call)
+  if (is.null(active_tolerance)) {
+    active_tolerance <- sim$active_tolerance
+  }
+  if (is.null(active_tolerance)) {
+    active_tolerance <- option_active_tolerance()
+  }
+  active_tolerance
 }

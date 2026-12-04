@@ -25,7 +25,7 @@ test_that("run_configurations groups identical final configurations", {
     c(0.21, 0.29, 0.5)
   )
   potential <- c(-1, -0.5, -1.1, -1.2, -0.6)
-  conf <- run_configurations(U, potential)
+  conf <- run_configurations(U, potential, active_tolerance = 1e-5)
   expect_equal(conf$n_active, c(2L, 3L, 2L, 2L, 3L))
   ## numbered by decreasing best potential, same support required
   expect_equal(conf$configuration, c(3L, 1L, 3L, 3L, 2L))
@@ -68,13 +68,13 @@ test_that("run_configurations uses the tolerances", {
   )
   potential <- c(-1, -1.1, -1.2)
   expect_equal(
-    run_configurations(U, potential,
+    run_configurations(U, potential, active_tolerance = 1e-5,
       configuration_tolerance = 1e-3
     )$configuration,
     c(1L, 1L, 2L)
   )
   expect_equal(
-    run_configurations(U, potential,
+    run_configurations(U, potential, active_tolerance = 1e-5,
       configuration_tolerance = 1e-5
     )$configuration,
     c(1L, 2L, 3L)

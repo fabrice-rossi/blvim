@@ -197,7 +197,7 @@ greedy_ascent <- function(setup, beta, Z) {
   pre <- one_blvim(
     setup$costs, setup$X, setup$alpha, beta, Z, setup$kappa,
     setup$epsilon, setup$iter_max, setup$precision, setup$algorithm,
-    setup$control, setup$with_kappa
+    setup$control, setup$with_kappa, setup$active_tolerance
   )
   z_final <- pre$Z[, 1]
   list(
@@ -276,7 +276,8 @@ greedy_threshold <- function(setup, potential) {
 #' move restarts the ascent from a modified configuration of the rescaled
 #' attractivenesses `U` of the current maximum (see `blvim_greedy_control()`),
 #' the candidates being limited by `greedy_candidates()`. A destination is
-#' active when `U_j > default_active_tolerance`. Each ascent is recorded in
+#' active when `U_j > active_tolerance` (see `active_destinations()`), with the
+#' `active_tolerance` of the settings. Each ascent is recorded in
 #' `recorder`: the first one whose potential exceeds the current one by more
 #' than `greedy_threshold()` is marked as accepted and ends the trials.
 #'
@@ -295,8 +296,9 @@ greedy_threshold <- function(setup, potential) {
 greedy_try_moves <- function(setup, beta, recorder, kind) {
   current <- recorder$runs[[recorder$best]]
   U <- current$U
-  active <- which(U > default_active_tolerance)
-  inactive <- which(U <= default_active_tolerance)
+  is_active <- active_destinations(U, setup$active_tolerance)
+  active <- which(is_active)
+  inactive <- which(!is_active)
   options <- setup$greedy
   if (kind == "kill") {
     if (length(active) < 2) {
@@ -443,6 +445,7 @@ greedy_sim <- function(setup, beta, recorder, keep_runs) {
   logs <- cbind(
     logs,
     run_configurations(final_u, logs$potential,
+      active_tolerance = setup$active_tolerance,
       configuration_tolerance = configuration_tolerance
     ),
     selected = seq_len(n) == best
@@ -459,7 +462,8 @@ greedy_sim <- function(setup, beta, recorder, keep_runs) {
         diagnostic = r$pre$diagnostic,
         logs = NULL,
         runs = NULL,
-        initial_Z = r$initial_Z
+        initial_Z = r$initial_Z,
+        active_tolerance = setup$active_tolerance
       )
     }), validate = FALSE)
   }
@@ -475,7 +479,8 @@ greedy_sim <- function(setup, beta, recorder, keep_runs) {
     runs = all_sims,
     initial_Z = runs[[best]]$initial_Z,
     final_U = final_u,
-    configuration_tolerance = configuration_tolerance
+    configuration_tolerance = configuration_tolerance,
+    active_tolerance = setup$active_tolerance
   )
 }
 
@@ -562,11 +567,14 @@ greedy_large_beta_z <- function(costs, X, kappa) {
 #'   `alpha` by `resolve_algorithm()`
 #' @param greedy the options of the search, created by
 #'   `blvim_greedy_control()`
+#' @param active_tolerance the threshold on the rescaled attractivenesses of
+#'   the active destinations, as in `grid_blvim()`
 #' @param progress_update a function without argument, called after the
 #'   search of each `beta` (to update a progress bar)
 #' @returns a list with components `setup`, the settings of the search (a
 #'   list with the data of the model, the parameters of the ascents with the
-#'   resolved `algorithm`, the options `greedy`, the `destination_distances`
+#'   resolved `algorithm`, the options `greedy`, the `active_tolerance`, the
+#'   `destination_distances`
 #'   computed by `greedy_destination_distances()`, `with_moves`, whether the
 #'   local search is used, and the acceptance `tolerance`, by default ten
 #'   times `precision`), and `recorders`, the list of the recorders of the
@@ -575,6 +583,7 @@ greedy_large_beta_z <- function(costs, X, kappa) {
 greedy_alpha <- function(costs, X, alpha, betas, Z, kappa, bipartite,
                          origin_data, destination_data, epsilon, iter_max,
                          precision, algorithm, control, greedy,
+                         active_tolerance,
                          progress_update = function() NULL) {
   context <- blvim_context(costs, X, alpha, max(betas), kappa, bipartite)
   all_kappa <- context$kappa
@@ -585,6 +594,7 @@ greedy_alpha <- function(costs, X, alpha, betas, Z, kappa, bipartite,
     origin_data = origin_data, destination_data = destination_data,
     epsilon = epsilon, iter_max = iter_max, precision = precision,
     algorithm = algorithm, control = control, greedy = greedy,
+    active_tolerance = active_tolerance,
     destination_distances = greedy_destination_distances(costs),
     ## local maxima only for alpha > 1 (and not for the Newton method)
     with_moves = alpha > 1 && algorithm != "newton",
@@ -724,6 +734,8 @@ greedy_neighbour_restarts <- function(setups, betas, recorders) {
 #'   `blvim_greedy_control()`
 #' @param keep_runs if `TRUE`, the models of all the runs are kept in each
 #'   model (see `greedy_sim()`)
+#' @param active_tolerance the threshold on the rescaled attractivenesses of
+#'   the active destinations, as in `grid_blvim()`
 #' @param progress_update a function without argument, called after the
 #'   search of each pair of parameters (to update a progress bar)
 #' @returns a list of objects of class `sim_blvim` (see `greedy_sim()`), one
@@ -732,6 +744,7 @@ greedy_neighbour_restarts <- function(setups, betas, recorders) {
 greedy_grid <- function(costs, X, alphas, betas, Z, kappa, bipartite,
                         origin_data, destination_data, epsilon, iter_max,
                         precision, algorithm, control, greedy, keep_runs,
+                        active_tolerance,
                         progress_update = function() NULL) {
   setups <- vector(mode = "list", length = length(alphas))
   recorders <- vector(mode = "list", length = length(alphas) * length(betas))
@@ -739,7 +752,7 @@ greedy_grid <- function(costs, X, alphas, betas, Z, kappa, bipartite,
     search <- greedy_alpha(
       costs, X, alphas[a], betas, Z, kappa, bipartite,
       origin_data, destination_data, epsilon, iter_max, precision,
-      algorithm, control, greedy, progress_update
+      algorithm, control, greedy, active_tolerance, progress_update
     )
     setups[[a]] <- search$setup
     ## rows of params for this alpha, in the order of betas

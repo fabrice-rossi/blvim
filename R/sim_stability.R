@@ -9,8 +9,9 @@
 #' destinations and m the number of active destinations.
 #'
 #' @param sim a `sim_blvim` object
-#' @param active_tolerance a destination is active when its rescaled
-#'   attractiveness is larger than `active_tolerance` (see `sim_active()`)
+#' @param active_tolerance a positive number: a destination is active when its
+#'   rescaled attractiveness is larger than `active_tolerance` (see
+#'   `sim_active()`)
 #' @returns a list with the following elements:
 #'
 #'   - `active`: a logical vector of length p identifying the active
@@ -278,8 +279,8 @@ sim_stability.sim <- function(sim, ...) {
 #' @export
 #' @rdname sim_stability
 sim_stability.sim_blvim <- function(sim, tolerance = 1e-6,
-                                    active_tolerance = 1e-5, ...) {
-  check_active_tolerance(active_tolerance)
+                                    active_tolerance = NULL, ...) {
+  active_tolerance <- model_active_tolerance(sim, active_tolerance)
   if (is.null(tolerance)) {
     cli::cli_abort("{.arg tolerance} must be a positive number")
   }
@@ -518,8 +519,8 @@ sim_sensitivity.sim <- function(sim, ...) {
 
 #' @export
 #' @rdname sim_sensitivity
-sim_sensitivity.sim_blvim <- function(sim, active_tolerance = 1e-5, ...) {
-  check_active_tolerance(active_tolerance)
+sim_sensitivity.sim_blvim <- function(sim, active_tolerance = NULL, ...) {
+  active_tolerance <- model_active_tolerance(sim, active_tolerance)
   model <- restricted_model(sim, active_tolerance)
   active <- model$active
   costs <- model$costs[, active, drop = FALSE]

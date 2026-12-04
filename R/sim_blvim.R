@@ -72,7 +72,9 @@ sim_diagnostic.sim_blvim <- function(sim, ...) {
 sim_history.sim_blvim <- function(sim, ...) {
   history <- sim$diagnostic$history
   if (!is.null(history)) {
-    history <- new_blvim_history(history)
+    history <- new_blvim_history(history,
+      active_tolerance = model_active_tolerance(sim, NULL)
+    )
   }
   history
 }

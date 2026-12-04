@@ -171,8 +171,11 @@ test_that("sim_history stacks the histories of a sim_list", {
   for (k in seq_along(grid)) {
     part <- histories[histories$sim == k, -1]
     rownames(part) <- NULL
-    expect_identical(part, sim_history(grid[[k]]))
+    expect_equal(part, sim_history(grid[[k]]),
+      ignore_attr = "active_tolerance"
+    )
   }
+  expect_equal(attr(histories, "active_tolerance"), 1e-5)
   expect_identical(grid_sim_history(grid), histories)
 })
 
