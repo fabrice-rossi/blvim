@@ -144,7 +144,8 @@ test_that("the flow grob shortens the segments at draw time", {
   )
   expect_equal(
     grid::convertWidth(segments$arrow$length, "mm", valueOnly = TRUE),
-    c(2 + flow_head_growth, 0)
+    ## base length plus 1 mm of head per mm of line width
+    c(2 + 1, 0)
   )
   ## exclusion radius around the locations without disk
   grob$exclusion_radius <- 3

@@ -15,17 +15,11 @@
 ##
 ## ggplot2 is only suggested: the ggproto object is created on first use.
 
-## cache of the ggproto objects created on first use
+## Cache of the ggproto objects created on first use. This is the only
+## global variable of the package: ggplot2 is only suggested, so that the
+## ggproto objects cannot be created when the package is built, and the cache
+## avoids creating a new ggproto class at each plot.
 ggproto_cache <- new.env(parent = emptyenv())
-
-## conversion factors of ggplot2 (ggplot2::.pt and ggplot2::.stroke): points
-## per mm and lwd units (1/96 inch) per mm
-flow_pt <- 72.27 / 25.4
-flow_stroke <- 96 / 25.4
-
-## growth of the arrowheads with the width of the lines (mm of head per mm of
-## line width)
-flow_head_growth <- 1
 
 #' Default aesthetics with the ink of the theme
 #'
@@ -107,7 +101,7 @@ ink_colour <- function(value) {
 #'   outer half of their border
 #' @noRd
 flow_point_radius <- function(size, stroke = 0.5) {
-  fontsize <- size * flow_pt + stroke * flow_stroke / 2
+  fontsize <- size * ggplot2::.pt + stroke * ggplot2::.stroke / 2
   0.375 * fontsize * 25.4 / 72 + stroke / 4
 }
 
@@ -115,13 +109,14 @@ flow_point_radius <- function(size, stroke = 0.5) {
 #'
 #' A line of ggplot2 linewidth `linewidth` is drawn with
 #' `lwd = linewidth * .pt` in lwd units (1/96 inch), hence a width of
-#' `linewidth * .pt / .stroke` mm (`flow_pt` and `flow_stroke`).
+#' `linewidth * .pt / .stroke` mm (`ggplot2::.pt` points per mm and
+#' `ggplot2::.stroke` lwd units per mm).
 #'
 #' @param linewidth ggplot2 linewidths (`linewidth` aesthetic)
 #' @returns a numeric vector of the widths of the lines in mm
 #' @noRd
 flow_line_width <- function(linewidth) {
-  linewidth * flow_pt / flow_stroke
+  linewidth * ggplot2::.pt / ggplot2::.stroke
 }
 
 #' Geometry of the flow segments
@@ -243,7 +238,10 @@ makeContent.blvim_flow_grob <- function(x) {
     n_heads <- rep(1, n)
   } else {
     base <- grid::convertWidth(arrow$length, "mm", valueOnly = TRUE)
-    head <- rep_len(base, n) + flow_head_growth * x$width
+    ## growth of the arrowheads with the width of the lines (mm of head per mm
+    ## of line width)
+    head_growth <- 1
+    head <- rep_len(base, n) + head_growth * x$width
     ## ends: 1 = "first", 2 = "last", 3 = "both"
     n_heads <- ifelse(rep_len(arrow$ends, n) == 3L, 2, 1)
   }
@@ -345,7 +343,7 @@ flow_draw_panel <- function(self, data, panel_params, coord, arrow = NULL,
     segment_gp = grid::gpar(
       col = ggplot2::alpha(colour, segment_data$alpha),
       fill = ggplot2::alpha(fill, segment_data$alpha),
-      lwd = segment_data$linewidth * flow_pt,
+      lwd = segment_data$linewidth * ggplot2::.pt,
       lty = segment_data$linetype,
       lineend = lineend,
       linejoin = linejoin

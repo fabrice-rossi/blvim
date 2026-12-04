@@ -142,10 +142,6 @@ resolve_algorithm <- function(algorithm, alpha) {
   }
 }
 
-## Width of the window around alpha = 1 in which the Boltzmann-Lotka-Volterra
-## algorithms can warn about their convergence (see check_algorithm_alpha()).
-blv_close_to_one <- 0.1
-
 #' Estimated number of iterations of the Boltzmann-Lotka-Volterra algorithms
 #'
 #' Estimates the number of iterations of the Boltzmann-Lotka-Volterra
@@ -188,7 +184,7 @@ blv_expected_iterations <- function(alpha, epsilon, precision) {
 #' `alpha` is so close to 1 (from below, or from both sides for `"linear"`)
 #' that they may not converge within `iter_max` iterations, according to
 #' `blv_expected_iterations()`. Far from 1
-#' (`|1 - alpha| >= blv_close_to_one`), they are not slower than usual and
+#' (`|1 - alpha| >= close_to_one`), they are not slower than usual and
 #' never warn, whatever `iter_max`.
 #'
 #' @param algorithm the algorithm selected by the user, one of `"automatic"`,
@@ -199,13 +195,16 @@ blv_expected_iterations <- function(alpha, epsilon, precision) {
 #'   algorithms
 #' @param precision the convergence tolerance of the algorithms
 #' @param iter_max the maximum number of iterations of each run
+#' @param close_to_one the width of the window around `alpha = 1` in which
+#'   the Boltzmann-Lotka-Volterra algorithms can warn about their convergence
 #' @param call caller environment for proper error and warning reporting
 #' @returns `NULL`, invisibly; called for its side effects of aborting when
 #'   `"gradient_z"` is used with `alpha < 1` and of warning about the slow
 #'   algorithms
 #' @noRd
 check_algorithm_alpha <- function(algorithm, alpha, epsilon, precision,
-                                  iter_max, call = rlang::caller_env()) {
+                                  iter_max, close_to_one = 0.1,
+                                  call = rlang::caller_env()) {
   if (algorithm == "gradient_z" && any(alpha < 1)) {
     cli::cli_abort(
       c("The {.val gradient_z} algorithm requires {.code alpha >= 1}.",
@@ -218,7 +217,7 @@ check_algorithm_alpha <- function(algorithm, alpha, epsilon, precision,
   }
   if (algorithm %in% c("linear", "quadratic")) {
     ## the quadratic update is as slow for alpha > 1 as close to 1
-    close <- alpha[abs(1 - alpha) < blv_close_to_one]
+    close <- alpha[abs(1 - alpha) < close_to_one]
     if (algorithm == "quadratic") {
       close <- close[close <= 1]
     }

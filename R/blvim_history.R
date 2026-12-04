@@ -314,14 +314,6 @@ print.summary_blvim_history <- function(x, ...) {
   invisible(x)
 }
 
-history_quantities <- c(
-  gap = "duality gap",
-  potential = "distance to the final potential",
-  step = "accepted step",
-  n_active = "active destinations",
-  min_U = "smallest rescaled attractiveness"
-)
-
 #' Plot the iteration history of blvim
 #'
 #' Displays the iteration history of the algorithms of [blvim()], as
@@ -376,6 +368,14 @@ autoplot.blvim_history <- function(
   rlang::check_dots_empty()
   check_blvim_history(object)
   check_dots_named(list(...))
+  ## the quantities that can be shown and the titles of their panels
+  history_quantities <- c(
+    gap = "duality gap",
+    potential = "distance to the final potential",
+    step = "accepted step",
+    n_active = "active destinations",
+    min_U = "smallest rescaled attractiveness"
+  )
   what <- rlang::arg_match(what, names(history_quantities), multiple = TRUE)
   runs <- history_runs(object)
   curves <- do.call(rbind, lapply(names(runs), function(name) {
