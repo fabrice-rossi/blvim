@@ -61,10 +61,21 @@
 #' whatever its location: the score \eqn{g_j / \kappa_j} is this derivative
 #' without the vanishing factor, divided by \eqn{\kappa_j}. To first order,
 #' giving the attractiveness \eqn{Z_j} to an inactive destination, the other
-#' attractivenesses being fixed, changes the potential by \eqn{Z_j^{\alpha} g_j / \alpha - \kappa_j Z_j}, which is
+#' attractivenesses being fixed, changes the potential by
+#' \eqn{Z_j^{\alpha} g_j / \alpha - \kappa_j Z_j}, which is
 #' positive when \eqn{Z_j^{\alpha - 1} > \alpha \kappa_j / g_j}: the larger
 #' the score, the smaller the attractiveness from which the reactivation
 #' increases the potential.
+#'
+#' With `improvement = "first"`, the first move that increases the potential
+#' is accepted: the kills and the reactivations are tried in this order (in
+#' the direction of the last accepted move first), then the swaps when
+#' neither improves the potential. With `improvement = "best"`, all the kills
+#' and reactivations of a round are tried and the one that gives the largest
+#' potential is accepted, if it increases the potential; otherwise, all the
+#' swaps are tried and the best one is accepted in the same way. The best
+#' improvement uses more ascents per accepted move, but can need fewer moves
+#' and find better maxima.
 #'
 #' When there are more candidates than `max_trials`, the first half of the
 #' trials uses the most promising candidates (in the order given above) and
@@ -73,8 +84,8 @@
 #'
 #' The local search has two limits. `max_trials` sets its width: at each
 #' round, at most `max_trials` moves of each kind are tried from the current
-#' maximum before concluding that no move of this kind improves the
-#' potential, each trial being a complete ascent. `max_moves` sets its depth:
+#' maximum (all of them with `improvement = "best"`), each trial being a
+#' complete ascent. `max_moves` sets its depth:
 #' the maximum number of accepted moves of one local search (one model, after
 #' its warm start or after a neighbour restart), each accepted move starting a
 #' new round from the new maximum. As each accepted move increases the
@@ -83,7 +94,7 @@
 #' One local search therefore uses at most
 #' `3 * max_trials * (max_moves + 1)` ascents
 #' (`2 * max_trials * (max_moves + 1)` without swaps), far fewer in practice
-#' as the first improving move ends a round.
+#' with `improvement = "first"`, as the first improving move ends a round.
 #'
 #' @param max_trials maximum number of moves of each kind (kill, reactivation,
 #'   swap) tried from a given maximum (width of the local search, see
@@ -103,6 +114,9 @@
 #'   accepted, relative to \eqn{\max(1, \sum_i X_i, |f|)} where \eqn{f} is the
 #'   current potential. The default `NULL` uses ten times the `precision` of
 #'   [grid_blvim()].
+#' @param improvement `"first"` (default) to accept the first move that
+#'   increases the potential, or `"best"` to try all the moves of a round and
+#'   accept the best one (see details)
 #'
 #' @returns a list of class `blvim_greedy_control` with the parameters
 #' @seealso [grid_blvim()]
@@ -114,7 +128,9 @@ blvim_greedy_control <- function(max_trials = 20L,
                                  swaps = TRUE,
                                  max_moves = 100L,
                                  neighbours = TRUE,
-                                 tolerance = NULL) {
+                                 tolerance = NULL,
+                                 improvement = c("first", "best")) {
+  improvement <- rlang::arg_match(improvement)
   if (!rlang::is_scalar_integerish(max_trials) || max_trials < 1) {
     cli::cli_abort(
       c("{.arg max_trials} must be a positive integer",
@@ -162,7 +178,8 @@ blvim_greedy_control <- function(max_trials = 20L,
       swaps = swaps,
       max_moves = as.integer(max_moves),
       neighbours = neighbours,
-      tolerance = tolerance
+      tolerance = tolerance,
+      improvement = improvement
     ),
     class = "blvim_greedy_control"
   )
@@ -307,6 +324,16 @@ greedy_add_run <- function(model_runs, run, move, destinations,
   model_runs
 }
 
+#' Potential of a run of a model
+#'
+#' @param model_runs the runs of the model (see `greedy_runs()`)
+#' @param index the index of the run in `model_runs$runs`
+#' @returns the final potential of the run
+#' @noRd
+greedy_potential_of <- function(model_runs, index) {
+  model_runs$runs[[index]]$potential
+}
+
 #' Best run of a model
 #'
 #' @param model_runs the runs of the model (see `greedy_runs()`), with at
@@ -335,14 +362,17 @@ greedy_threshold <- function(setup, potential) {
 #' Trial moves of one kind from the current maximum
 #'
 #' Tries the moves of one kind from the current maximum (the best run of
-#' `model_runs`) and returns the index of the first improving run or `NA`. Each
+#' `model_runs`) and returns the index of the first improving run (`first =
+#' TRUE`) or of the best improving run (`first = FALSE`), or `NA`. Each
 #' move restarts the ascent from a modified configuration of the rescaled
 #' attractivenesses `U` of the current maximum (see `blvim_greedy_control()`),
 #' the candidates being limited by `greedy_candidates()`. A destination is
 #' active when `U_j > active_tolerance` (see `active_destinations()`), with the
 #' `active_tolerance` of the settings. Each ascent is added to the runs of
-#' the model: the first one whose potential exceeds the current one by more
-#' than `greedy_threshold()` is marked as accepted and ends the trials.
+#' the model, without being marked as accepted. A run improves the potential
+#' when its potential exceeds the current one by more than
+#' `greedy_threshold()`: with `first = TRUE`, the first improving run ends the
+#' trials; with `first = FALSE`, all the moves are tried.
 #'
 #' @param setup the settings of the greedy search of one value of `alpha`, as
 #'   built by `greedy_alpha()`
@@ -350,14 +380,15 @@ greedy_threshold <- function(setup, potential) {
 #' @param model_runs the runs of the model (see `greedy_runs()`), whose best
 #'   run is the current maximum
 #' @param kind the kind of moves: `"kill"`, `"activate"` or `"swap"`
+#' @param first whether to stop at the first improving run
 #' @returns a list with components `model_runs`, the runs of the model with
 #'   the trial runs added (its best run is not changed), and `improved`, the
-#'   index in `model_runs$runs` of the first improving run, or `NA_integer_` if
-#'   no move improves the potential or no move of this kind is possible (no
-#'   kill with fewer than two active destinations, no reactivation or swap
-#'   without inactive destination)
+#'   index in `model_runs$runs` of the first (or best) improving run, or
+#'   `NA_integer_` if no move improves the potential or no move of this kind
+#'   is possible (no kill with fewer than two active destinations, no
+#'   reactivation or swap without inactive destination)
 #' @noRd
-greedy_try_moves <- function(setup, beta, model_runs, kind) {
+greedy_try_moves <- function(setup, beta, model_runs, kind, first = TRUE) {
   none <- list(model_runs = model_runs, improved = NA_integer_)
   current <- greedy_best_run(model_runs)
   U <- current$U
@@ -414,26 +445,33 @@ greedy_try_moves <- function(setup, beta, model_runs, kind) {
     }
   }
   threshold <- greedy_threshold(setup, current$potential)
+  improved <- NA_integer_
+  best_potential <- current$potential + threshold
   for (k in seq_along(starts)) {
     run <- greedy_ascent(setup, beta, greedy_z(setup, starts[[k]]))
-    accepted <- run$potential > current$potential + threshold
-    model_runs <- greedy_add_run(model_runs, run, kind, labels[k], accepted)
-    if (accepted) {
-      return(list(
-        model_runs = model_runs, improved = length(model_runs$runs)
-      ))
+    model_runs <- greedy_add_run(model_runs, run, kind, labels[k])
+    if (run$potential > best_potential) {
+      improved <- length(model_runs$runs)
+      best_potential <- run$potential
+      if (first) {
+        break
+      }
     }
   }
-  list(model_runs = model_runs, improved = NA_integer_)
+  list(model_runs = model_runs, improved = improved)
 }
 
 #' Local search from the best run of a model
 #'
 #' Runs the local search from the best run of `model_runs`: at each round, the
-#' kills and the reactivations are tried with `greedy_try_moves()`, the
-#' direction of the last accepted move first, then the swaps when neither
-#' improves the potential (if the `swaps` option is `TRUE`). The first
-#' improving run becomes the best run of the model. The search stops when no
+#' kills and the reactivations are tried with `greedy_try_moves()`, then the
+#' swaps when neither improves the potential (if the `swaps` option is
+#' `TRUE`). With the `improvement` option `"first"`, the moves are tried in
+#' the direction of the last accepted move first, and the first improving run
+#' is accepted; with `"best"`, all the kills and reactivations are tried and
+#' the best improving run is accepted (the best swap when none improves). The
+#' accepted run is marked as such and becomes the best run of the model. The
+#' search stops when no
 #' move improves the potential or after `max_moves` accepted moves (see
 #' `blvim_greedy_control()`).
 #'
@@ -446,28 +484,39 @@ greedy_try_moves <- function(setup, beta, model_runs, kind) {
 #' @noRd
 greedy_local_search <- function(setup, beta, model_runs) {
   options <- setup$greedy
+  first <- options$improvement == "first"
   directions <- c("kill", "activate")
   n_moves <- 0L
   while (n_moves < options$max_moves) {
     improved <- NA_integer_
     for (kind in directions) {
-      trials <- greedy_try_moves(setup, beta, model_runs, kind)
+      trials <- greedy_try_moves(setup, beta, model_runs, kind, first)
       model_runs <- trials$model_runs
-      improved <- trials$improved
-      if (!is.na(improved)) {
+      candidate <- trials$improved
+      if (!is.na(candidate) && is.na(improved)) {
+        improved <- candidate
+      } else if (!is.na(candidate)) {
+        gain <- greedy_potential_of(model_runs, candidate) -
+          greedy_potential_of(model_runs, improved)
+        if (gain > 0) {
+          improved <- candidate
+        }
+      }
+      if (first && !is.na(improved)) {
         ## the same direction first at the next round
         directions <- c(kind, setdiff(directions, kind))
         break
       }
     }
     if (is.na(improved) && options$swaps) {
-      trials <- greedy_try_moves(setup, beta, model_runs, "swap")
+      trials <- greedy_try_moves(setup, beta, model_runs, "swap", first)
       model_runs <- trials$model_runs
       improved <- trials$improved
     }
     if (is.na(improved)) {
       break
     }
+    model_runs$runs[[improved]]$accepted <- TRUE
     model_runs$best <- improved
     n_moves <- n_moves + 1L
   }

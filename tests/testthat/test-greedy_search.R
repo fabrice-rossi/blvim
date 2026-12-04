@@ -256,3 +256,62 @@ test_that("greedy neighbour restarts improve a model from its neighbours", {
     tolerance = 1e-6
   )
 })
+
+test_that("blvim_greedy_control validates the improvement", {
+  expect_identical(blvim_greedy_control()$improvement, "first")
+  expect_identical(
+    blvim_greedy_control(improvement = "best")$improvement, "best"
+  )
+  expect_error(blvim_greedy_control(improvement = "worst"), "improvement")
+})
+
+test_that("the best improvement accepts the best move of a round", {
+  config <- create_locations(12, 10, seed = 5)
+  setup <- greedy_alpha(config$costs, config$X, 1.3, 2, config$Z,
+    1, TRUE, NULL, NULL, 0.01, 5000, 1e-6, "automatic",
+    blvim_gradient_control(),
+    blvim_greedy_control(improvement = "best", max_moves = 1),
+    active_tolerance = 1e-5
+  )$setup
+  ## from a vertex, only reactivations are possible
+  vertex <- greedy_ascent(setup, 2, replace(rep(0, 10), 1, sum(config$X)))
+  model_runs <- greedy_add_run(greedy_runs(), vertex, "start", NA)
+  model_runs$best <- 1L
+  searched <- greedy_local_search(setup, 2, model_runs)
+  trials <- searched$runs[-1]
+  ## all the reactivations are tried (fewer candidates than max_trials)
+  expect_length(trials, 9)
+  expect_true(all(vapply(trials, function(r) r$move, "") == "activate"))
+  potentials <- vapply(trials, function(r) r$potential, 1)
+  accepted <- vapply(trials, function(r) r$accepted, TRUE)
+  expect_equal(sum(accepted), 1)
+  expect_equal(which(accepted), which.max(potentials))
+  expect_equal(searched$best, which.max(potentials) + 1L)
+  ## the first improvement stops at the first improving reactivation
+  setup$greedy <- blvim_greedy_control(max_moves = 1)
+  searched_first <- greedy_local_search(setup, 2, model_runs)
+  first_trials <- searched_first$runs[-1]
+  expect_true(first_trials[[length(first_trials)]]$accepted)
+  expect_lte(length(first_trials), 9)
+})
+
+test_that("the best improvement gives consistent logs on a grid", {
+  config <- create_locations(15, 20, seed = 8)
+  withr::local_seed(3)
+  models <- grid_blvim(config$costs, config$X, c(1.2, 1.5), c(1, 4),
+    config$Z,
+    search = "greedy",
+    greedy_control = blvim_greedy_control(improvement = "best")
+  )
+  for (model in models) {
+    logs <- sim_logs(model)
+    best <- logs$potential[logs$selected]
+    ## no trial is better than the selected run, up to the acceptance
+    ## threshold (ten times the precision, relative)
+    threshold <- 1e-5 * max(1, sum(config$X), abs(best))
+    expect_gte(best, max(logs$potential) - threshold)
+    accepted_moves <- logs$move[logs$accepted]
+    moves <- c("kill", "activate", "swap", "neighbour")
+    expect_true(all(accepted_moves %in% moves))
+  }
+})

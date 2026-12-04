@@ -49,8 +49,10 @@
 #' - from the best maximum, a local search tries to kill an active
 #'   destination or to reactivate an inactive one, with an ascent from the
 #'   modified configuration, and accepts the first move that increases the
-#'   potential. After an accepted move, the moves in the same direction are
-#'   tried first. When neither kind of move improves the potential, swaps of
+#'   potential (or the best move, with the `improvement` option of
+#'   [blvim_greedy_control()]). After an accepted move, the moves in the same
+#'   direction are tried first. When neither kind of move improves the
+#'   potential, swaps of
 #'   an active and an inactive destination are tried, a destination being
 #'   preferably moved to a nearby one. The search stops when no move improves
 #'   the potential;

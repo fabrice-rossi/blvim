@@ -10,7 +10,8 @@ blvim_greedy_control(
   swaps = TRUE,
   max_moves = 100L,
   neighbours = TRUE,
-  tolerance = NULL
+  tolerance = NULL,
+  improvement = c("first", "best")
 )
 }
 \arguments{
@@ -37,6 +38,10 @@ are repeated until no model improves.}
 accepted, relative to \eqn{\max(1, \sum_i X_i, |f|)} where \eqn{f} is the
 current potential. The default \code{NULL} uses ten times the \code{precision} of
 \code{\link[=grid_blvim]{grid_blvim()}}.}
+
+\item{improvement}{\code{"first"} (default) to accept the first move that
+increases the potential, or \code{"best"} to try all the moves of a round and
+accept the best one (see details)}
 }
 \value{
 a list of class \code{blvim_greedy_control} with the parameters
@@ -86,10 +91,21 @@ inactive destination, whose derivative is therefore \eqn{-\kappa_j}
 whatever its location: the score \eqn{g_j / \kappa_j} is this derivative
 without the vanishing factor, divided by \eqn{\kappa_j}. To first order,
 giving the attractiveness \eqn{Z_j} to an inactive destination, the other
-attractivenesses being fixed, changes the potential by \eqn{Z_j^{\alpha} g_j / \alpha - \kappa_j Z_j}, which is
+attractivenesses being fixed, changes the potential by
+\eqn{Z_j^{\alpha} g_j / \alpha - \kappa_j Z_j}, which is
 positive when \eqn{Z_j^{\alpha - 1} > \alpha \kappa_j / g_j}: the larger
 the score, the smaller the attractiveness from which the reactivation
 increases the potential.
+
+With \code{improvement = "first"}, the first move that increases the potential
+is accepted: the kills and the reactivations are tried in this order (in
+the direction of the last accepted move first), then the swaps when
+neither improves the potential. With \code{improvement = "best"}, all the kills
+and reactivations of a round are tried and the one that gives the largest
+potential is accepted, if it increases the potential; otherwise, all the
+swaps are tried and the best one is accepted in the same way. The best
+improvement uses more ascents per accepted move, but can need fewer moves
+and find better maxima.
 
 When there are more candidates than \code{max_trials}, the first half of the
 trials uses the most promising candidates (in the order given above) and
@@ -98,8 +114,8 @@ search then depend on the state of the random number generator.
 
 The local search has two limits. \code{max_trials} sets its width: at each
 round, at most \code{max_trials} moves of each kind are tried from the current
-maximum before concluding that no move of this kind improves the
-potential, each trial being a complete ascent. \code{max_moves} sets its depth:
+maximum (all of them with \code{improvement = "best"}), each trial being a
+complete ascent. \code{max_moves} sets its depth:
 the maximum number of accepted moves of one local search (one model, after
 its warm start or after a neighbour restart), each accepted move starting a
 new round from the new maximum. As each accepted move increases the
@@ -108,7 +124,7 @@ potential by more than \code{tolerance}, the local search ends anyway:
 One local search therefore uses at most
 \code{3 * max_trials * (max_moves + 1)} ascents
 (\code{2 * max_trials * (max_moves + 1)} without swaps), far fewer in practice
-as the first improving move ends a round.
+with \code{improvement = "first"}, as the first improving move ends a round.
 }
 \examples{
 blvim_greedy_control(max_trials = 10, swaps = FALSE)

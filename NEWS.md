@@ -163,7 +163,8 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   computed in decreasing order of `beta`, from the large `beta` configuration
   and then each one from the maximum of the previous `beta`, and a local
   search kills, reactivates or swaps destinations as long as the potential
-  increases. Each model is then restarted from the maxima of its neighbours
+  increases, accepting the first improving move or, with
+  `improvement = "best"`, the best move of each round. Each model is then restarted from the maxima of its neighbours
   on the grid. On the grids of `vignette("grid")`, it finds better maxima
   than 100 random starts in less than half the time. Its options are set
   with the new function
