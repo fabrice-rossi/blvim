@@ -2,14 +2,17 @@ test_that("autoplot.sim_df works as expected", {
   config <- create_locations(25, 25, seed = 25, symmetric = TRUE)
   alphas <- seq(1.25, 2, by = 0.125)
   betas <- 1 / seq(0.05, 0.5, length.out = 8)
+  ## iterations and convergence are reproducible across platforms only at a
+  ## precision the runs reach: tighter ones make them stall where the rounding
+  ## errors stop them. At the default precision, the runs need at most 50 or at
+  ## least 63 iterations: iter_max stops 11 of them.
   models <- grid_blvim(config$costs,
     config$X,
     alphas,
     betas,
     config$Z,
     bipartite = FALSE,
-    iter_max = 1000,
-    precision = .Machine$double.eps^0.5
+    iter_max = 55
   )
   models_df <- sim_df(models)
   vdiffr::expect_doppelganger(

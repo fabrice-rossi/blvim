@@ -2,14 +2,17 @@ test_that("grid_var_autoplot works as expected", {
   config <- create_locations(15, 15, seed = 2828, symmetric = TRUE)
   alphas <- seq(1.25, 1.5, by = 0.125)
   betas <- 1 / seq(0.1, 0.5, length.out = 6)
+  ## iterations and convergence are reproducible across platforms only at a
+  ## precision the runs reach: tighter ones make them stall where the
+  ## rounding errors stop them. At the default precision, the runs need at
+  ## most 28 or at least 41 iterations: iter_max stops 8 of them.
   models <- grid_blvim(config$costs,
     config$X,
     alphas,
     betas,
     config$Z,
     bipartite = FALSE,
-    iter_max = 750,
-    precision = .Machine$double.eps^0.5,
+    iter_max = 35
   )
   withr::local_seed(42)
   destination_positions(models) <- config$pd
@@ -120,14 +123,15 @@ test_that("grid_var_autoplot works as expected with names (ggrepel)", {
   config <- create_locations(15, 15, seed = 2842, symmetric = TRUE)
   alphas <- seq(1.25, 1.5, by = 0.125)
   betas <- 1 / seq(0.1, 0.5, length.out = 6)
+  ## default precision (see above): the runs need at most 38 or at least 65
+  ## iterations, iter_max stops 2 of them
   models <- grid_blvim(config$costs,
     config$X,
     alphas,
     betas,
     config$Z,
     bipartite = FALSE,
-    iter_max = 750,
-    precision = .Machine$double.eps^0.5,
+    iter_max = 50
   )
   withr::local_seed(42)
   destination_positions(models) <- config$pd
@@ -167,14 +171,15 @@ test_that("grid_var_autoplot works as expected with names (base ggplot)", {
   config <- create_locations(15, 15, seed = 2842, symmetric = TRUE)
   alphas <- seq(1.25, 1.5, by = 0.125)
   betas <- 1 / seq(0.1, 0.5, length.out = 6)
+  ## default precision (see above): the runs need at most 38 or at least 65
+  ## iterations, iter_max stops 2 of them
   models <- grid_blvim(config$costs,
     config$X,
     alphas,
     betas,
     config$Z,
     bipartite = FALSE,
-    iter_max = 750,
-    precision = .Machine$double.eps^0.5,
+    iter_max = 50
   )
   withr::local_seed(42)
   destination_positions(models) <- config$pd
