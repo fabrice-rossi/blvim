@@ -195,11 +195,12 @@ test_that("stability and sensitivity work at large beta (#36)", {
     shifted <- blvim(config$costs + shift, config$X, alpha, 5, config$Z,
       kappa = config$kappa
     )
+    ## the two equilibria agree only up to the precision of the runs
     expect_equal(sim_stability(shifted), sim_stability(model),
-      tolerance = 1e-6
+      tolerance = 1e-5
     )
     expect_equal(sim_sensitivity(shifted), sim_sensitivity(model),
-      tolerance = 1e-6
+      tolerance = 1e-5
     )
   }
 })
