@@ -113,6 +113,11 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
 
 ## Minor improvements and bug fixes
 
+* the potential (`sim_potential()` and the selection of the best run of
+  `blvim()`) and the Jacobian of `sim_residual_jacobian()` are computed
+  without underflow at large `beta`. `sim_potential()` returned `-Inf` and
+  `blvim()` failed with several starting points when all the terms
+  `exp(-beta * c_ij)` of an origin underflowed to zero (#36).
 * `blvim()`, `grid_blvim()` and `static_blvim()` reject costs with missing
   values or `-Inf`, as well as origins whose costs are all infinite. Infinite
   costs remain allowed.

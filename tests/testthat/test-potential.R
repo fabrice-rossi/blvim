@@ -79,3 +79,82 @@ test_that("restricted Jacobian parameters are checked", {
   expect_error(sim_residual_jacobian(model, active_tolerance = -1))
   expect_error(sim_residual_jacobian(model, active_tolerance = NULL))
 })
+
+## naive (underflowing) reference of the potential
+naive_potential <- function(costs, X, alpha, beta, Z, kappa) {
+  S <- exp(-beta * costs) %*% (Z^alpha)
+  sum(X * log(S)) / alpha - sum(kappa * Z)
+}
+
+test_that("the potential is computed without underflow", {
+  config <- create_locations(10, 15, seed = 3)
+  Z <- config$Z
+  Z[c(2, 5)] <- 0
+  kappa <- seq(1, 2, length.out = 15)
+  for (beta in c(1, 5)) {
+    expect_equal(
+      internal_sim_potential(config$costs, config$X, 1.3, beta, Z, kappa),
+      naive_potential(config$costs, config$X, 1.3, beta, Z, kappa)
+    )
+  }
+  ## shifting the costs of each origin i by c_i shifts the potential by
+  ## -beta sum_i X_i c_i / alpha, while the naive version underflows
+  shift <- seq(1000, 2000, length.out = 10)
+  shifted <- config$costs + shift
+  expect_equal(naive_potential(shifted, config$X, 1.3, 5, Z, kappa), -Inf)
+  expect_equal(
+    internal_sim_potential(shifted, config$X, 1.3, 5, Z, kappa),
+    internal_sim_potential(config$costs, config$X, 1.3, 5, Z, kappa) -
+      5 * sum(config$X * shift) / 1.3
+  )
+  ## an origin without production that reaches no destination is ignored
+  X <- config$X
+  X[1] <- 0
+  shifted <- config$costs
+  shifted[1, ] <- 1e4
+  expect_true(is.nan(naive_potential(shifted, X, 1.3, 1, Z, kappa)))
+  expect_equal(
+    internal_sim_potential(shifted, X, 1.3, 1, Z, kappa),
+    internal_sim_potential(config$costs, X, 1.3, 1, Z, kappa)
+  )
+})
+
+test_that("blvim and sim_potential work at large beta (#36)", {
+  config <- create_locations(10, 15, seed = 3)
+  shift <- seq(1000, 2000, length.out = 10)
+  withr::local_seed(1)
+  Z <- matrix(runif(3 * 15, min = 0.5, max = 1.5), nrow = 3)
+  model <- blvim(config$costs, config$X, 1.3, 5, Z)
+  shifted <- blvim(config$costs + shift, config$X, 1.3, 5, Z)
+  expect_equal(attractiveness(shifted), attractiveness(model))
+  expect_true(all(is.finite(sim_logs(shifted)$potential)))
+  expect_equal(
+    sim_potential(shifted),
+    sim_potential(model) - 5 * sum(config$X * shift) / 1.3
+  )
+})
+
+test_that("the Jacobian is computed without underflow", {
+  config <- create_locations(10, 15, seed = 3, kappa = TRUE)
+  Z <- config$Z
+  Z[c(2, 5)] <- 0
+  for (alpha in c(0.8, 1, 1.3)) {
+    jacobian <- residual_jacobian(
+      config$costs, config$X, alpha, 5, Z, config$kappa
+    )
+    ## naive reference
+    W <- exp(-5 * config$costs)
+    S <- as.vector(W %*% Z^alpha)
+    expected <- -alpha * outer(Z^alpha, Z^(alpha - 1)) *
+      crossprod(config$X * W / S, W / S)
+    diag(expected) <- diag(expected) - config$kappa +
+      alpha * Z^(alpha - 1) * colSums(config$X * W / S)
+    expect_equal(jacobian, expected)
+    ## invariant when the costs of each origin are shifted
+    shifted <- config$costs + seq(1000, 2000, length.out = 10)
+    expect_equal(
+      residual_jacobian(shifted, config$X, alpha, 5, Z, config$kappa),
+      jacobian
+    )
+  }
+})
