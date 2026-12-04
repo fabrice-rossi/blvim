@@ -100,7 +100,6 @@ r_gradient <- function(costs, X, alpha, beta, Z_init, kappa, iter_max,
   log_W <- -beta * costs
   log_W <- sweep(log_W, 2, alpha * log(kappa))
   W <- exp(log_W - apply(log_W, 1, max))
-  potential <- function(U) sum(X * log(drop(W %*% U^alpha))) / alpha
   converged <- FALSE
   for (iter in 0:iter_max) {
     A <- drop(W %*% U^alpha)
@@ -115,13 +114,16 @@ r_gradient <- function(costs, X, alpha, beta, Z_init, kappa, iter_max,
     if (iter == iter_max) {
       break
     }
-    current <- potential(U)
     rho <- rho_init
     repeat {
       U_new <- r_project_simplex(U + rho * (g - lambda))
       step <- U_new - U
-      if (potential(U_new) - current >= armijo * sum(g * step) ||
-        rho < 1e-12) {
+      ## increase of the potential computed from the relative changes of A,
+      ## as in the C++ code: the difference of the two potentials cancels
+      ## near the maximum and the line search could fail on some platforms
+      A_new <- drop(W %*% U_new^alpha)
+      increase <- sum(X * log1p((A_new - A) / A)) / alpha
+      if (increase >= armijo * sum(g * step) || rho < 1e-12) {
         break
       }
       rho <- rho * shrink
