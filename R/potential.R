@@ -26,6 +26,39 @@ log_s_origins <- function(costs, alpha, beta, Z) {
   log_s
 }
 
+#' Logarithms of the flows received per unit of attractiveness, without
+#' underflow
+#'
+#' Computes, for each destination `j`, the logarithm of
+#' `sum_i X_i exp(-beta c_ij) / S_i`, the flow `D_j` received by the
+#' destination divided by `Z_j^alpha` (for a destination with `Z_j > 0`). For
+#' a destination with `Z_j = 0` (or not included in the `S_i`), this is the
+#' flow it would receive per unit of `Z_j^alpha`. The origins with a zero
+#' production are left out of the sum, and the largest term of each column is
+#' factored out (no underflow at large `beta`).
+#'
+#' @param costs a cost matrix with one row per origin and one column per
+#'   destination considered (the `c_ij`)
+#' @param X a vector of origin productions (one value per row of `costs`)
+#' @param beta the inverse cost scale parameter
+#' @param log_s a vector of the logarithms of the `S_i` (see
+#'   `log_s_origins()`), finite for the origins with a positive production
+#' @returns a numeric vector with one value per column of `costs` (`-Inf` for
+#'   a destination that receives no flow from the origins with a positive
+#'   production)
+#' @noRd
+log_received_flow <- function(costs, X, beta, log_s) {
+  keep <- X > 0
+  if (!any(keep)) {
+    return(rep(-Inf, ncol(costs)))
+  }
+  B <- log(X[keep]) - log_s[keep] - beta * costs[keep, , drop = FALSE]
+  m <- apply(B, 2, max)
+  log_flow <- m + log(colSums(exp(sweep(B, 2, m))))
+  log_flow[m == -Inf] <- -Inf
+  log_flow
+}
+
 #' Shares of the destinations in the flows of the origins, without underflow
 #'
 #' Computes the matrix of the shares `P_ij = Z_j^alpha exp(-beta c_ij) / S_i`

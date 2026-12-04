@@ -138,6 +138,28 @@ test_that("blvim and sim_potential work at large beta (#36)", {
   )
 })
 
+test_that("log_received_flow gives the flow per unit of Z^alpha", {
+  config <- create_locations(10, 15, seed = 3)
+  Z <- config$Z
+  Z[c(2, 5)] <- 0
+  W <- exp(-2 * config$costs)
+  S <- W %*% (Z^1.3)
+  expected <- colSums(config$X / as.vector(S) * W)
+  log_s <- log_s_origins(config$costs, 1.3, 2, Z)
+  expect_equal(
+    exp(log_received_flow(config$costs, config$X, 2, log_s)), expected
+  )
+  ## invariant when the costs of each origin are shifted
+  shifted <- config$costs + seq(1000, 2000, length.out = 10)
+  log_s <- log_s_origins(shifted, 1.3, 2, Z)
+  expect_equal(exp(log_received_flow(shifted, config$X, 2, log_s)), expected)
+  ## origins without production are ignored, no flow without them
+  expect_equal(
+    log_received_flow(config$costs, rep(0, 10), 2, log_s),
+    rep(-Inf, 15)
+  )
+})
+
 test_that("the Jacobian is computed without underflow", {
   config <- create_locations(10, 15, seed = 3, kappa = TRUE)
   Z <- config$Z
