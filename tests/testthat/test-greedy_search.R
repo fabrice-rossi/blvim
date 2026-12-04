@@ -16,22 +16,6 @@ test_that("blvim_greedy_control validates its parameters", {
   expect_error(blvim_greedy_control(tolerance = c(1, 2)), "tolerance")
 })
 
-test_that("greedy_potential is a stable version of the potential", {
-  config <- create_locations(10, 15, seed = 3)
-  Z <- config$Z
-  Z[c(2, 5)] <- 0
-  for (beta in c(1, 5)) {
-    expect_equal(
-      greedy_potential(config$costs, config$X, 1.3, beta, Z, rep(1, 15)),
-      internal_sim_potential(config$costs, config$X, 1.3, beta, Z, rep(1, 15))
-    )
-  }
-  ## no underflow at large beta
-  expect_true(is.finite(
-    greedy_potential(config$costs, config$X, 1.3, 1e4, Z, rep(1, 15))
-  ))
-})
-
 test_that("greedy_activation_scores give the flow per unit of Z^alpha", {
   config <- create_locations(10, 15, seed = 3)
   Z <- config$Z

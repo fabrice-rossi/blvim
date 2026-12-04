@@ -127,52 +127,6 @@ blvim_greedy_control <- function(max_trials = 20L,
   )
 }
 
-#' Logarithms of the S_i terms of the origins, without underflow
-#'
-#' Computes the logarithm of `S_i = sum_j Z_j^alpha exp(-beta c_ij)` for each
-#' origin `i`, without underflow at large `beta` (the largest term of each
-#' row is factored out of the sum).
-#'
-#' @param costs a cost matrix with one row per origin and one column per
-#'   destination (the `c_ij`)
-#' @param alpha the return to scale parameter
-#' @param beta the inverse cost scale parameter
-#' @param Z a vector of destination attractivenesses (one value per column of
-#'   `costs`), possibly with zero values
-#' @returns a numeric vector with one value `log(S_i)` per origin (`-Inf` for
-#'   an origin whose terms all vanish)
-#' @noRd
-greedy_log_s <- function(costs, alpha, beta, Z) {
-  A <- -beta * costs + rep(alpha * log(Z), each = nrow(costs))
-  m <- apply(A, 1, max)
-  log_s <- m + log(rowSums(exp(A - m)))
-  log_s[m == -Inf] <- -Inf
-  log_s
-}
-
-#' Potential of the model, without underflow
-#'
-#' Computes the potential of the model (as `internal_sim_potential()`),
-#' without underflow: the logarithms of the `S_i` are computed by
-#' `greedy_log_s()` and the origins with a zero production are left out of
-#' the sum.
-#'
-#' @param costs a cost matrix with one row per origin and one column per
-#'   destination
-#' @param X a vector of origin productions (one value per row of `costs`)
-#' @param alpha the return to scale parameter
-#' @param beta the inverse cost scale parameter
-#' @param Z a vector of destination attractivenesses (one value per column of
-#'   `costs`)
-#' @param kappa a vector of conversion factors between attractivenesses and
-#'   incoming flows (one value per destination)
-#' @returns the potential, a numeric value
-#' @noRd
-greedy_potential <- function(costs, X, alpha, beta, Z, kappa) {
-  log_s <- greedy_log_s(costs, alpha, beta, Z)
-  sum((X * log_s)[X > 0]) / alpha - sum(kappa * Z)
-}
-
 #' Reactivation scores of the destinations
 #'
 #' Computes, for each destination, the flow it would receive per unit of
@@ -194,12 +148,8 @@ greedy_potential <- function(costs, X, alpha, beta, Z, kappa) {
 #'   destination (`-Inf` for a destination that can receive no flow)
 #' @noRd
 greedy_activation_scores <- function(costs, X, alpha, beta, Z, kappa) {
-  log_s <- greedy_log_s(costs, alpha, beta, Z)
-  B <- log(X) - log_s - beta * costs
-  m <- apply(B, 2, max)
-  log_score <- m + log(colSums(exp(sweep(B, 2, m))))
-  log_score[m == -Inf] <- -Inf
-  log_score - log(kappa)
+  log_s <- log_s_origins(costs, alpha, beta, Z)
+  log_received_flow(costs, X, beta, log_s) - log(kappa)
 }
 
 #' Ordered candidates limited to a number of trials
@@ -241,7 +191,7 @@ greedy_candidates <- function(ordered, max_trials) {
 #'   `one_blvim()`), `Z` (the final attractivenesses), `initial_Z` (the
 #'   starting point `Z`), `U` (the final rescaled attractivenesses
 #'   `U_j = kappa_j Z_j / sum_k kappa_k Z_k`) and `potential` (the final
-#'   potential, computed by `greedy_potential()`)
+#'   potential, computed by `internal_sim_potential()`)
 #' @noRd
 greedy_ascent <- function(setup, beta, Z) {
   pre <- one_blvim(
@@ -255,7 +205,7 @@ greedy_ascent <- function(setup, beta, Z) {
     Z = z_final,
     initial_Z = Z,
     U = rescaled_attractiveness(z_final, setup$kappa),
-    potential = greedy_potential(
+    potential = internal_sim_potential(
       setup$costs, setup$X, setup$alpha, beta, z_final, setup$kappa
     )
   )
