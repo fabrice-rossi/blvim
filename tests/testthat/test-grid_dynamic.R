@@ -29,7 +29,9 @@ test_that("grid_blvim obeys to iteration control", {
   config <- create_locations(25, 20, seed = 8)
   alphas <- seq(1.25, 2, by = 0.25)
   betas <- 1 / seq(0.05, 0.5, length.out = 4)
-  for (k in seq(500, 5000, by = 500)) {
+  ## the runs at the two largest betas need about 20 to 40 iterations: iter_max
+  ## stops some of them, whatever the platform
+  for (k in c(5, 10, 15)) {
     models <- grid_blvim(config$costs,
       config$X,
       alphas,
@@ -40,8 +42,16 @@ test_that("grid_blvim obeys to iteration control", {
     )
     all_iterations <- sapply(models, sim_iterations)
     expect_true(all(all_iterations <= k + 1))
-    all_converged <- sapply(models, sim_converged)
-    expect_true(all(all_converged == (all_iterations <= k)))
+    expect_true(any(all_iterations == k + 1))
+    ## the gradient ascent can also stop before iter_max without converging
+    ## (stalled steps or failed line search) and can converge on its last
+    ## iteration: the statuses tell why each run stopped
+    all_status <- sapply(models, \(model) sim_logs(model)$status)
+    expect_equal(sapply(models, sim_converged), all_status == "converged")
+    expect_true(all(all_status[all_iterations == k + 1] %in%
+      c("converged", "maximum iteration reached")))
+    expect_true(all(all_status[all_iterations <= k] %in%
+      c("converged", "stalled", "line search failed")))
   }
 })
 
