@@ -21,7 +21,9 @@ models}
   flow_linewidth = NULL,
   flow_alpha = 1,
   disk_alpha = 1,
-  disk_size = 6
+  disk_size = 6,
+  quantile_colours = c(upper = "#9ecae1", median = NA, lower = "#3182bd"),
+  disk_colour = NULL
 )
 }
 \arguments{
@@ -85,6 +87,22 @@ and 1 (opaque, the default)}
 \item{disk_size}{size of the largest disk of the maps (same cases as
 \code{disk_alpha}), a positive number (6 by default), as with the \code{max_size}
 parameter of \code{\link[ggplot2:scale_size_area]{ggplot2::scale_size_area()}}}
+
+\item{quantile_colours}{colours of the quantiles, in the representations
+of the flows (\code{flows = "full"}) and in the maps of the destination
+values (\code{flows = "destination"} or \code{"attractiveness"} with
+\code{with_positions = TRUE}): a character vector of three colours named
+\code{"upper"}, \code{"median"} and \code{"lower"}, in any order. The median can be
+\code{NA} (default) for the ink of the theme of the plot (black with the
+default theme), even when the theme is added after the plot is built.
+The default is light blue for the upper quantile and dark blue for the
+lower one. With positions and \code{flows = "full"}, the median colour is the
+colour of the arrows: it replaces the deprecated \code{colour} parameter in
+\code{...}.}
+
+\item{disk_colour}{colour of the disks of the activity map
+(\code{flows = "activity"} with \code{with_positions = TRUE}): a single colour,
+\code{NULL} (default) for the default colour of the theme}
 }
 \value{
 a ggplot object
@@ -116,9 +134,10 @@ the median, in the ink of the theme of the plot (black with the default
 theme). Their areas are proportional to the represented values, and a
 zero quantile gives no square or disk: a destination with no dark
 disk receives no flow in some of the models, and a destination with only a
-light disk in most of them. A legend explains the encoding, whose colours
-are given by manual fill and colour scales (adding another fill or colour
-scale replaces them, ggplot2 reports it).
+light disk in most of them. A legend explains the encoding. Its colours
+are set by \code{quantile_colours} (use it rather than adding a fill or colour
+scale, which would replace the manual scales built by the function,
+ggplot2 reports it).
 
 If \code{with_positions} is \code{FALSE} (default value), the graphical representations
 are "abstract". Depending on \code{flows} we have the following representations:
@@ -181,10 +200,10 @@ whose upper quantile is above \code{cut_off} are drawn (without their arrow when
 their median is below \code{cut_off}). The arrows are drawn by the layer used by
 \code{\link[=autoplot.sim]{autoplot.sim()}}, with the same parameters: \code{flow_transform},
 \code{flow_linewidth} and \code{flow_alpha}, and the parameters in \code{...} (they must
-be named), such as \code{arrow}, \code{separation}, \code{gap} or \code{exclusion_radius}, and
-\code{colour}, the colour of the medians (the ink of the theme of the plot by
-default). The flows can be normalised as in the matrix representation
-(\code{normalisation}).
+be named), such as \code{arrow}, \code{separation}, \code{gap} or \code{exclusion_radius}.
+The light lines and the arrows have the colours of the upper quantile and
+of the median given by \code{quantile_colours}. The flows can be normalised as
+in the matrix representation (\code{normalisation}).
 \item \code{"destination"} and \code{"attractiveness"}: each destination location is
 represented by three nested disks centred on its position, representing
 respectively the lower quantile, the median and the upper quantile of the
@@ -192,8 +211,9 @@ incoming flows or of the attractivenesses, as described above. Only the
 destinations whose upper quantile is above \code{cut_off} are drawn, and the
 quantiles below \code{cut_off} give no disk.
 \item \code{"activity"}: the function draws at each destination location a disk
-(of the default colour of the theme) whose area is proportional to the share of the models in which the
-destination is active. The scale goes from 0 to 1, so that a destination
+(of the default colour of the theme, or of the colour \code{disk_colour}) whose
+area is proportional to the share of the models in which the destination
+is active. The scale goes from 0 to 1, so that a destination
 active in all the models has the largest disk, and the maps of different
 collections can be compared. Only the destinations whose share is above
 \code{cut_off} are drawn.
@@ -264,6 +284,14 @@ ggplot2::autoplot(all_flows,
 ggplot2::autoplot(all_flows,
   with_positions = TRUE, with_names = TRUE,
   cut_off = 0.05
+) +
+  ggplot2::coord_sf(crs = "epsg:4326")
+## other colours of the quantiles
+ggplot2::autoplot(all_flows,
+  with_positions = TRUE, cut_off = 0.05,
+  quantile_colours = c(
+    upper = "grey80", median = "darkred", lower = "grey40"
+  )
 ) +
   ggplot2::coord_sf(crs = "epsg:4326")
 ## activity map, with smaller disks

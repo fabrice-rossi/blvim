@@ -23,7 +23,10 @@ grid_autoplot(
   flow_linewidth = NULL,
   flow_alpha = 1,
   disk_alpha = 1,
-  disk_size = 6
+  disk_size = 6,
+  flow_colour = NULL,
+  disk_colour = NULL,
+  location_colours = NULL
 )
 }
 \arguments{
@@ -112,6 +115,28 @@ between 0 (transparent) and 1 (opaque, the default)}
 of each disk is proportional to its value, the largest value giving a
 disk of this size, as with the \code{max_size} parameter of
 \code{\link[ggplot2:scale_size_area]{ggplot2::scale_size_area()}}}
+
+\item{flow_colour}{colour of the lines that represent the individual flows
+when \code{with_positions} is \code{TRUE} (\code{flows = "full"} or \code{"nodal"}): a single
+colour, a name such as \code{"darkblue"} or a hexadecimal code such as
+\code{"#08519c"}. The default \code{NULL} gives the default colour of the theme of
+the plot (its ink, black with the default theme), even when the theme is
+added after the plot is built. It replaces the deprecated \code{colour}
+parameter in \code{...}.}
+
+\item{disk_colour}{colour of the disks when \code{with_positions} is \code{TRUE} and
+the disks have a single kind: \code{flows = "destination"} or
+\code{"attractiveness"}, or disks of a single kind added with
+\code{show_destination}, \code{show_attractiveness} or \code{show_production}. A single
+colour, \code{NULL} (default) for the default colour of the theme.}
+
+\item{location_colours}{colours of the disks when the productions and the
+destination values are both shown (\code{show_production = TRUE} with
+\code{show_destination} or \code{show_attractiveness}, bipartite models only): a
+character vector of two colours named \code{"origin"} (the productions) and
+\code{"destination"} (the incoming flows or the attractivenesses), e.g.
+\code{c(origin = "grey50", destination = "darkred")}. The default \code{NULL}
+gives the colours of the default fill scale of ggplot2.}
 }
 \value{
 a ggplot object

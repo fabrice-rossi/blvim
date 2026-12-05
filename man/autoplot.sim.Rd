@@ -20,7 +20,10 @@
   flow_linewidth = NULL,
   flow_alpha = 1,
   disk_alpha = 1,
-  disk_size = 6
+  disk_size = 6,
+  flow_colour = NULL,
+  disk_colour = NULL,
+  location_colours = NULL
 )
 }
 \arguments{
@@ -99,6 +102,28 @@ between 0 (transparent) and 1 (opaque, the default)}
 of each disk is proportional to its value, the largest value giving a
 disk of this size, as with the \code{max_size} parameter of
 \code{\link[ggplot2:scale_size_area]{ggplot2::scale_size_area()}}}
+
+\item{flow_colour}{colour of the lines that represent the individual flows
+when \code{with_positions} is \code{TRUE} (\code{flows = "full"} or \code{"nodal"}): a single
+colour, a name such as \code{"darkblue"} or a hexadecimal code such as
+\code{"#08519c"}. The default \code{NULL} gives the default colour of the theme of
+the plot (its ink, black with the default theme), even when the theme is
+added after the plot is built. It replaces the deprecated \code{colour}
+parameter in \code{...}.}
+
+\item{disk_colour}{colour of the disks when \code{with_positions} is \code{TRUE} and
+the disks have a single kind: \code{flows = "destination"} or
+\code{"attractiveness"}, or disks of a single kind added with
+\code{show_destination}, \code{show_attractiveness} or \code{show_production}. A single
+colour, \code{NULL} (default) for the default colour of the theme.}
+
+\item{location_colours}{colours of the disks when the productions and the
+destination values are both shown (\code{show_production = TRUE} with
+\code{show_destination} or \code{show_attractiveness}, bipartite models only): a
+character vector of two colours named \code{"origin"} (the productions) and
+\code{"destination"} (the incoming flows or the attractivenesses), e.g.
+\code{c(origin = "grey50", destination = "darkred")}. The default \code{NULL}
+gives the colours of the default fill scale of ggplot2.}
 }
 \value{
 a ggplot object
@@ -165,7 +190,8 @@ segments corresponding to self-exchanges are removed. The segments are drawn
 by a layer similar to \code{\link[ggplot2:geom_segment]{ggplot2::geom_segment()}}, to which the additional
 parameters in \code{...} are passed (they must be named): \code{arrow} (see
 \code{\link[ggplot2:arrow]{ggplot2::arrow()}}, \code{NULL} to remove the arrowheads), \code{arrow.fill},
-\code{lineend}, \code{linejoin} and fixed aesthetics such as \code{colour}. The segments
+\code{lineend} and \code{linejoin}. The segments have the default colour of the
+theme (black with the default theme), or the colour \code{flow_colour}. They
 are opaque by default: \code{flow_alpha} sets their transparency (e.g. to keep
 the names readable where they overlap the arrows). The
 length of the arrowheads given by \code{arrow} (1.5 mm by default) is the one of
@@ -186,13 +212,13 @@ be \code{TRUE}). \code{show_production} is compatible with \code{show_destinatio
 \code{show_attractiveness} for bipartite models only (see \code{\link[=sim_is_bipartite]{sim_is_bipartite()}}).
 The areas of the disks are proportional to the values they represent
 (\code{\link[ggplot2:scale_size_area]{ggplot2::scale_size_area()}}), the largest value giving a disk of size
-\code{disk_size} (6 by default). The disks are opaque and of the default colour
-of the points of the theme, e.g. black (coloured by kind of location when
-both productions and destination values are shown) by default:
-\code{disk_alpha} sets their transparency. Their colour is their
-fill (they are drawn with shape 21): change it with a fill scale such as
-\code{\link[ggplot2:scale_fill_manual]{ggplot2::scale_fill_manual()}}, while the colour of the segments is set
-with \code{colour} in \code{...}. When disks are used, the
+\code{disk_size} (6 by default). The disks are opaque by default: \code{disk_alpha}
+sets their transparency. They have the default colour of the points of the
+theme (black with the default theme), or the colour \code{disk_colour}. When
+both productions and destination values are shown, the disks are coloured
+by kind of location instead, with the colours of \code{location_colours} (by
+default those of the default fill scale of ggplot2). When disks are used,
+the
 segments stop at \code{gap} mm (0.75 by default) from their border, so that the
 arrowheads remain visible. Use \code{disk_size} rather than adding a size scale
 to the plot, which would replace the scale built by the function (ggplot2
@@ -215,9 +241,8 @@ at 0.25 instead of 0.
 with an area proportional to the incoming flow at this destination
 location (using \code{\link[=destination_flow]{destination_flow()}}). Only destinations with an incoming
 flow above the \code{cut_off} value are included. As above, the disks are opaque
-and of the colour of the theme by default (see \code{disk_alpha}), and the size
-of the largest disk
-is given by \code{disk_size}.
+and of the colour of the theme by default (see \code{disk_alpha} and
+\code{disk_colour}), and the size of the largest disk is given by \code{disk_size}.
 \item \code{"attractiveness"}: the function draws a disk at each destination
 location, with an area proportional to the attractiveness of the
 destination. When
@@ -294,6 +319,12 @@ ggplot2::autoplot(flows,
 ggplot2::autoplot(flows,
   with_positions = TRUE,
   show_destination = TRUE, disk_size = 10
+) +
+  ggplot2::coord_sf(crs = "epsg:4326")
+## colours of the arrows and of the disks
+ggplot2::autoplot(flows,
+  with_positions = TRUE, show_destination = TRUE,
+  flow_colour = "grey40", disk_colour = "darkred"
 ) +
   ggplot2::coord_sf(crs = "epsg:4326")
 ## semi-transparent arrows and disks, under the names

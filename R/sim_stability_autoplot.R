@@ -31,18 +31,41 @@ value_sign <- function(values) {
 #'   the `value_var` column)
 #' @param with_names,adjust_limits,with_labels,disk_alpha,disk_size as in
 #'   `sim_autoplot_destination_pos()`
+#' @param sign_colours the colours of the signs, named `"+"` and `"-"`, or
+#'   `NULL` (default) for the default fill scale of ggplot2
 #' @returns a ggplot object
 #' @noRd
 signed_destination_pos <- function(positions, sim_data, value_var, size_var,
                                    with_names, adjust_limits, with_labels,
-                                   disk_alpha = 1, disk_size = 6) {
+                                   disk_alpha = 1, disk_size = 6,
+                                   sign_colours = NULL) {
   sim_data$sign <- value_sign(sim_data[[value_var]])
   sim_autoplot_destination_pos(
     positions, sim_data, size_var, with_names,
     adjust_limits, with_labels,
     fill_var = "sign", disk_alpha = disk_alpha, disk_size = disk_size
   ) +
-    ggplot2::scale_fill_discrete(drop = FALSE)
+    discrete_scale_with_colours("fill", sign_colours)
+}
+
+#' Discrete scale with optional fixed colours
+#'
+#' @param aesthetic `"fill"` or `"colour"`
+#' @param colours `NULL` for the default discrete scale of ggplot2, or the
+#'   colours named after the levels of the mapped factor
+#' @returns a discrete scale that keeps all the levels of the factor in the
+#'   legend, even those that are not represented
+#' @noRd
+discrete_scale_with_colours <- function(aesthetic, colours = NULL) {
+  if (is.null(colours)) {
+    if (aesthetic == "fill") {
+      ggplot2::scale_fill_discrete(drop = FALSE)
+    } else {
+      ggplot2::scale_colour_discrete(drop = FALSE)
+    }
+  } else {
+    ggplot2::scale_discrete_manual(aesthetic, values = colours, drop = FALSE)
+  }
 }
 
 #' Labels of the destinations for the bar plots
@@ -71,7 +94,8 @@ bar_labels <- function(destination_names, n) {
 #' eigenvalues associated to the active destinations and the transverse rates of
 #' the inactive destinations, distinguished by colour. The equilibrium is
 #' stable if all of them are negative (below the dashed line), and the
-#' stability margin is the leftmost rate.
+#' stability margin is the leftmost rate. `kind_colours` sets the colours of
+#' the two kinds of rates.
 #'
 #' With `type = "eigenvector"`, the function displays the eigenvector of rank
 #' `which`, that is the eigenvector associated to the `which`-th largest
@@ -100,9 +124,8 @@ bar_labels <- function(destination_names, n) {
 #' the default value of 0.01 removes the negligible components. When
 #' `with_names` is `TRUE`, the names of those destinations are added as in
 #' [autoplot.sim()]. The largest component gives a disk of size `disk_size`,
-#' and `disk_alpha` sets the transparency of the disks.
-#' The colour of the disks is their fill: change the colours of the signs
-#' with a fill scale, such as [ggplot2::scale_fill_manual()].
+#' and `disk_alpha` sets the transparency of the disks. `sign_colours` sets
+#' the colours of the two signs.
 #'
 #' @param object the stability analysis of an equilibrium, an object of class
 #'   `sim_stability` produced by [sim_stability()]
@@ -123,6 +146,16 @@ bar_labels <- function(destination_names, n) {
 #' @param disk_size size of the largest disk of the position-based
 #'   representation of an eigenvector, a positive number (6 by default), as
 #'   with the `max_size` parameter of [ggplot2::scale_size_area()]
+#' @param kind_colours colours of the points of the spectrum
+#'   (`type = "spectrum"`): a character vector of two colours named
+#'   `"eigenvalue"` and `"transverse rate"`, e.g.
+#'   `c(eigenvalue = "black", "transverse rate" = "grey60")`. The default
+#'   `NULL` gives the colours of the default colour scale of ggplot2.
+#' @param sign_colours colours of the disks of the position-based
+#'   representation of an eigenvector: a character vector of two colours
+#'   named `"+"` (positive components) and `"-"` (negative components), e.g.
+#'   `c("+" = "darkred", "-" = "steelblue")`. The default `NULL` gives the
+#'   colours of the default fill scale of ggplot2.
 #' @param ... additional parameters (not used currently)
 #' @returns a ggplot object
 #' @seealso [sim_stability()], [fortify.sim_stability()],
@@ -143,6 +176,15 @@ bar_labels <- function(destination_names, n) {
 #' ggplot2::autoplot(stability, "eigenvector", with_names = TRUE)
 #' ggplot2::autoplot(stability, "eigenvector", with_positions = TRUE) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
+#' ## other colours
+#' ggplot2::autoplot(stability,
+#'   kind_colours = c(eigenvalue = "black", "transverse rate" = "grey60")
+#' )
+#' ggplot2::autoplot(stability, "eigenvector",
+#'   with_positions = TRUE,
+#'   sign_colours = c("+" = "darkred", "-" = "steelblue")
+#' ) +
+#'   ggplot2::coord_sf(crs = "epsg:4326")
 autoplot.sim_stability <- function(object,
                                    type = c("spectrum", "eigenvector"),
                                    which = 1,
@@ -153,7 +195,9 @@ autoplot.sim_stability <- function(object,
                                    with_labels = FALSE,
                                    ...,
                                    disk_alpha = 1,
-                                   disk_size = 6) {
+                                   disk_size = 6,
+                                   kind_colours = NULL,
+                                   sign_colours = NULL) {
   with_cut_off <- !missing(cut_off)
   with_adjust_limits <- !missing(adjust_limits)
   with_with_labels <- !missing(with_labels)
@@ -166,6 +210,27 @@ autoplot.sim_stability <- function(object,
   check_disk_params(
     disk_alpha, !missing(disk_alpha), disk_size, !missing(disk_size),
     with_positions && type == "eigenvector"
+  )
+  kind_colours <- check_colour_param(kind_colours, "kind_colours",
+    levels = c("eigenvalue", "transverse rate")
+  )
+  sign_colours <- check_colour_param(sign_colours, "sign_colours",
+    levels = c("+", "-")
+  )
+  warn_unused_colours(
+    given = c(
+      kind_colours = !is.null(kind_colours),
+      sign_colours = !is.null(sign_colours)
+    ),
+    used = c(
+      kind_colours = type == "spectrum",
+      sign_colours = type == "eigenvector" && with_positions
+    ),
+    reasons = c(
+      kind_colours = "for the spectrum, with {.code type = \"spectrum\"}",
+      sign_colours = "for the map of an eigenvector, with
+{.code type = \"eigenvector\"} and {.code with_positions = TRUE}"
+    )
   )
   check_stability_plot_params(
     object, type, which, with_names, with_positions,
@@ -190,13 +255,14 @@ autoplot.sim_stability <- function(object,
         yintercept = 0, linetype = "dashed", colour = "grey50"
       ) +
       ggplot2::geom_point(ggplot2::aes(colour = .data$kind)) +
-      ggplot2::scale_colour_discrete(drop = FALSE) +
+      discrete_scale_with_colours("colour", kind_colours) +
       ggplot2::labs(x = "rank", y = "rate", colour = NULL)
   } else if (with_positions) {
     sim_data$abs_component <- abs(sim_data$component)
     signed_destination_pos(
       object$positions, sim_data, "component", "abs_component",
-      with_names, adjust_limits, with_labels, disk_alpha, disk_size
+      with_names, adjust_limits, with_labels, disk_alpha, disk_size,
+      sign_colours
     ) +
       ggplot2::labs(size = "|component|")
   } else {
@@ -234,9 +300,8 @@ autoplot.sim_stability <- function(object,
 #' whose relative derivative is above `cut_off` are included. When `with_names`
 #' is `TRUE`, the names of those destinations are added as in [autoplot.sim()].
 #' The largest relative derivative (1) gives a disk of size `disk_size`, and
-#' `disk_alpha` sets the transparency of the disks.
-#' The colour of the disks is their fill: change the colours of the signs
-#' with a fill scale, such as [ggplot2::scale_fill_manual()].
+#' `disk_alpha` sets the transparency of the disks. `sign_colours` sets the
+#' colours of the two signs.
 #'
 #' @param object the derivatives of the attractivenesses at equilibrium, an
 #'   object of class `sim_sensitivity` produced by [sim_sensitivity()]
@@ -255,6 +320,11 @@ autoplot.sim_stability <- function(object,
 #' @param disk_size size of the largest disk of the position-based
 #'   representation, a positive number (6 by default), as with the `max_size`
 #'   parameter of [ggplot2::scale_size_area()]
+#' @param sign_colours colours of the disks of the position-based
+#'   representation: a character vector of two colours named `"+"` (positive
+#'   derivatives) and `"-"` (negative derivatives), e.g.
+#'   `c("+" = "darkred", "-" = "steelblue")`. The default `NULL` gives the
+#'   colours of the default fill scale of ggplot2.
 #' @param ... additional parameters (not used currently)
 #' @returns a ggplot object
 #' @seealso [sim_sensitivity()], [fortify.sim_sensitivity()],
@@ -288,7 +358,8 @@ autoplot.sim_sensitivity <- function(object,
                                      with_labels = FALSE,
                                      ...,
                                      disk_alpha = 1,
-                                     disk_size = 6) {
+                                     disk_size = 6,
+                                     sign_colours = NULL) {
   with_cut_off <- !missing(cut_off)
   with_adjust_limits <- !missing(adjust_limits)
   with_with_labels <- !missing(with_labels)
@@ -300,6 +371,15 @@ autoplot.sim_sensitivity <- function(object,
   check_disk_params(
     disk_alpha, !missing(disk_alpha), disk_size, !missing(disk_size),
     with_positions
+  )
+  sign_colours <- check_colour_param(sign_colours, "sign_colours",
+    levels = c("+", "-")
+  )
+  warn_unused_colours(
+    given = c(sign_colours = !is.null(sign_colours)),
+    used = c(sign_colours = with_positions),
+    reasons = c(sign_colours = "for the maps, with
+{.code with_positions = TRUE}")
   )
   parameter <- match_sensitivity_parameter(parameter)
   check_sensitivity(object)
@@ -324,7 +404,8 @@ autoplot.sim_sensitivity <- function(object,
       stats::ave(abs_derivative, sim_data$parameter, FUN = max)
     signed_destination_pos(
       positions, sim_data, "derivative", "relative",
-      with_names, adjust_limits, with_labels, disk_alpha, disk_size
+      with_names, adjust_limits, with_labels, disk_alpha, disk_size,
+      sign_colours
     ) +
       ggplot2::facet_wrap(
         ggplot2::vars(.data$parameter),

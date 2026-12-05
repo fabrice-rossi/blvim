@@ -43,8 +43,11 @@
 #' absolute value) gives a disk of size `disk_size`, and `disk_alpha` sets
 #' the transparency of the disks.
 #'
-#' The colour of the disks is their fill: change the colours of the signs or
-#' of the categories with a fill scale, such as [ggplot2::scale_fill_manual()].
+#' The disks of non negative values have the default colour of the theme
+#' (black with the default theme), or the colour `disk_colour`. The colours of
+#' the signs are set by `sign_colours`. The colour of the disks is their fill:
+#' change the colours of the categories with a fill scale, such as
+#' [ggplot2::scale_fill_manual()].
 #' For categorical values, the default fill scale of ggplot2 applies (or the
 #' palette of the theme): a hue palette for unordered values and viridis for
 #' ordered factors. A palette distinguishable by colour blind readers is
@@ -75,6 +78,14 @@
 #'   (`with_positions = TRUE`), a positive number (6 by default), as with the
 #'   `max_size` parameter of [ggplot2::scale_size_area()], or size of all the
 #'   disks for categorical values
+#' @param disk_colour colour of the disks of the map of non negative numeric
+#'   values: a single colour, `NULL` (default) for the default colour of the
+#'   theme
+#' @param sign_colours colours of the disks of the map of numeric values with
+#'   negative values: a character vector of two colours named `"+"`
+#'   (non negative values) and `"-"` (negative values), e.g.
+#'   `c("+" = "darkred", "-" = "steelblue")`. The default `NULL` gives the
+#'   colours of the default fill scale of ggplot2.
 #' @returns a ggplot object
 #' @seealso [autoplot.sim()] for the incoming flows and the attractivenesses,
 #'   [location_variables()], [destination_flow()], [attractiveness()],
@@ -109,6 +120,12 @@
 #'   with_names = TRUE
 #' ) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
+#' ## other colours of the signs
+#' location_autoplot(long_range, gain,
+#'   with_positions = TRUE,
+#'   sign_colours = c("+" = "darkred", "-" = "steelblue")
+#' ) +
+#'   ggplot2::coord_sf(crs = "epsg:4326")
 #' ## a non negative value: the incoming flows from the other locations
 #' external_flow <- destination_flow(long_range) - diag(flows(long_range))
 #' location_autoplot(long_range, external_flow,
@@ -134,7 +151,9 @@ location_autoplot <- function(sim, value,
                               adjust_limits = FALSE,
                               with_labels = FALSE,
                               disk_alpha = 1,
-                              disk_size = 6) {
+                              disk_size = 6,
+                              disk_colour = NULL,
+                              sign_colours = NULL) {
   rlang::check_installed("ggplot2", reason = "to use `location_autoplot()`")
   with_cut_off <- !missing(cut_off)
   with_adjust_limits <- !missing(adjust_limits)
@@ -177,6 +196,27 @@ location_autoplot <- function(sim, value,
     with_with_labels, with_labels
   )
   categorical <- !is.numeric(value)
+  check_colour_param(disk_colour, "disk_colour")
+  sign_colours <- check_colour_param(sign_colours, "sign_colours",
+    levels = c("+", "-")
+  )
+  signed <- !categorical && any(value < 0)
+  warn_unused_colours(
+    given = c(
+      disk_colour = !is.null(disk_colour),
+      sign_colours = !is.null(sign_colours)
+    ),
+    used = c(
+      disk_colour = with_positions && !categorical && !signed,
+      sign_colours = with_positions && signed
+    ),
+    reasons = c(
+      disk_colour = "for the maps of non negative numeric values, with
+{.code with_positions = TRUE}",
+      sign_colours = "for the maps of numeric values with negative values,
+with {.code with_positions = TRUE}"
+    )
+  )
   if (categorical && with_positions && with_cut_off) {
     cli::cli_warn(
       c("{.arg cut_off} is not used for categorical values",
@@ -204,7 +244,8 @@ location_autoplot <- function(sim, value,
     } else {
       location_numeric_pos(
         positions, value, value_label, lnames, with_names, cut_off,
-        adjust_limits, with_labels, disk_alpha, disk_size
+        adjust_limits, with_labels, disk_alpha, disk_size,
+        disk_colour, sign_colours
       )
     }
   } else {
@@ -251,11 +292,16 @@ location_autoplot <- function(sim, value,
 #'   `sim_autoplot_destination_pos()`
 #' @param cut_off locations whose absolute value is below `cut_off` are not
 #'   drawn
+#' @param disk_colour the colour of the disks of non negative values, `NULL`
+#'   for the default colour of the theme
+#' @param sign_colours the colours of the signs (named `"+"` and `"-"`),
+#'   `NULL` for the default fill scale of ggplot2
 #' @returns a ggplot object
 #' @noRd
 location_numeric_pos <- function(positions, value, value_label, lnames,
                                  with_names, cut_off, adjust_limits,
-                                 with_labels, disk_alpha, disk_size) {
+                                 with_labels, disk_alpha, disk_size,
+                                 disk_colour = NULL, sign_colours = NULL) {
   sim_data <- destination_values_df(value, "value", with_names, TRUE,
     positions = positions, dnames = lnames, cut_off = cut_off,
     cut_values = abs(value)
@@ -264,14 +310,16 @@ location_numeric_pos <- function(positions, value, value_label, lnames,
     sim_data$abs_value <- abs(sim_data$value)
     signed_destination_pos(
       positions, sim_data, "value", "abs_value",
-      with_names, adjust_limits, with_labels, disk_alpha, disk_size
+      with_names, adjust_limits, with_labels, disk_alpha, disk_size,
+      sign_colours
     ) +
       ggplot2::labs(size = paste0("|", value_label, "|"))
   } else {
     sim_autoplot_destination_pos(
       positions, sim_data, "value", with_names, adjust_limits,
       with_labels,
-      disk_alpha = disk_alpha, disk_size = disk_size
+      disk_alpha = disk_alpha, disk_size = disk_size,
+      disk_colour = disk_colour
     ) +
       ggplot2::labs(size = value_label)
   }

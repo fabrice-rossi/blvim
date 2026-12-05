@@ -44,8 +44,9 @@
   and their colour is now their fill: the colours of the productions and of
   the destinations of the flow maps (`show_production` with
   `show_destination` or `show_attractiveness`) and the colours of the signs
-  of the maps of signed values are changed with a fill scale, such as
-  `ggplot2::scale_fill_manual()`, instead of a colour scale, which no longer
+  of the maps of signed values are changed with the new `location_colours`
+  and `sign_colours` parameters (or with a fill scale, such as
+  `ggplot2::scale_fill_manual()`), instead of a colour scale, which no longer
   applies to the disks.
 
 ## New features
@@ -191,6 +192,33 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   names readable where they cross the arrows. It is 1 by default: the
   segments drawn with disks are no longer semi-transparent. It replaces the
   `alpha` parameter in `...`, which is deprecated.
+* new parameters set the colours of the figures, each as a single colour or
+  as a vector of colours named after the categories it colours:
+  - `flow_colour`: the arrows of the maps of `autoplot()` and
+    `grid_autoplot()`. It replaces the `colour` parameter in `...`, which is
+    deprecated;
+  - `disk_colour`: the disks of a single kind, in the maps of `autoplot()`,
+    `grid_autoplot()` and `location_autoplot()` and in the activity maps of
+    the collections;
+  - `location_colours = c(origin = , destination = )`: the productions and
+    the destination values when both are shown on the flow maps of bipartite
+    models;
+  - `sign_colours = c("+" = , "-" = )`: the maps of signed values of
+    `location_autoplot()` and of `autoplot()` for the results of
+    `sim_stability()` and `sim_sensitivity()`;
+  - `kind_colours = c(eigenvalue = , "transverse rate" = )`: the spectrum of
+    `autoplot()` for the results of `sim_stability()`;
+  - `quantile_colours = c(upper = , median = , lower = )`: the quantiles of
+    the variability plots of `autoplot()` for a `sim_list` and of
+    `grid_var_autoplot()`. Its median replaces the `colour` parameter in
+    `...` of the flow maps of the collections, which is deprecated.
+
+  The defaults keep the figures unchanged: the arrows and the disks of a
+  single kind have the default colour of the theme (black with the default
+  theme), the categories the colours of the default scales of ggplot2, and
+  the quantiles light and dark blue around a median of the colour of the
+  theme. The colour parameters are checked, and a warning is issued when they
+  are given to a representation that does not use them.
 * the areas of the disks of the maps are proportional to the values they
   represent (`ggplot2::scale_size_area()`), as were those of the maps of
   signed values: a zero value no longer gets a small disk. This applies to

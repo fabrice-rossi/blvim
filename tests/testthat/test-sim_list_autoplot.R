@@ -686,7 +686,10 @@ test_that("autoplot.sim_list draws the flows of a collection on a map", {
   custom <- ggplot2::autoplot(models,
     with_positions = TRUE, cut_off = 0.05,
     flow_transform = "sqrt", flow_linewidth = c(0.5, 3), flow_alpha = 0.5,
-    colour = "darkred", arrow = NULL, separation = 1
+    quantile_colours = c(
+      upper = "#9ecae1", median = "darkred", lower = "#3182bd"
+    ),
+    arrow = NULL, separation = 1
   )
   median <- ggplot2::layer_data(custom, 2)
   expect_true(all(median$colour == "darkred"))
@@ -833,7 +836,8 @@ test_that("the medians of the variability maps have the ink of the theme", {
   expect_true(all_white(ggplot2::layer_data(plot, 2)$colour))
   ## the colour given for the medians is kept
   plot <- ggplot2::autoplot(models,
-    flow = "full", with_positions = TRUE, colour = "red"
+    flow = "full", with_positions = TRUE,
+    quantile_colours = c(upper = "#9ecae1", median = "red", lower = "#3182bd")
   ) + dark_theme()
   expect_true(all(ggplot2::layer_data(plot, 2)$colour == "red"))
   ## outlines of the nested disks and squares, and keys of the legend

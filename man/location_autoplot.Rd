@@ -14,7 +14,9 @@ location_autoplot(
   adjust_limits = FALSE,
   with_labels = FALSE,
   disk_alpha = 1,
-  disk_size = 6
+  disk_size = 6,
+  disk_colour = NULL,
+  sign_colours = NULL
 )
 }
 \arguments{
@@ -55,6 +57,16 @@ the default)}
 (\code{with_positions = TRUE}), a positive number (6 by default), as with the
 \code{max_size} parameter of \code{\link[ggplot2:scale_size_area]{ggplot2::scale_size_area()}}, or size of all the
 disks for categorical values}
+
+\item{disk_colour}{colour of the disks of the map of non negative numeric
+values: a single colour, \code{NULL} (default) for the default colour of the
+theme}
+
+\item{sign_colours}{colours of the disks of the map of numeric values with
+negative values: a character vector of two colours named \code{"+"}
+(non negative values) and \code{"-"} (negative values), e.g.
+\code{c("+" = "darkred", "-" = "steelblue")}. The default \code{NULL} gives the
+colours of the default fill scale of ggplot2.}
 }
 \value{
 a ggplot object
@@ -104,8 +116,11 @@ the names of the locations are added to the map (as labels if
 absolute value) gives a disk of size \code{disk_size}, and \code{disk_alpha} sets
 the transparency of the disks.
 
-The colour of the disks is their fill: change the colours of the signs or
-of the categories with a fill scale, such as \code{\link[ggplot2:scale_fill_manual]{ggplot2::scale_fill_manual()}}.
+The disks of non negative values have the default colour of the theme
+(black with the default theme), or the colour \code{disk_colour}. The colours of
+the signs are set by \code{sign_colours}. The colour of the disks is their fill:
+change the colours of the categories with a fill scale, such as
+\code{\link[ggplot2:scale_fill_manual]{ggplot2::scale_fill_manual()}}.
 For categorical values, the default fill scale of ggplot2 applies (or the
 palette of the theme): a hue palette for unordered values and viridis for
 ordered factors. A palette distinguishable by colour blind readers is
@@ -142,6 +157,12 @@ location_autoplot(long_range, gain, with_names = TRUE)
 location_autoplot(long_range, gain,
   with_positions = TRUE,
   with_names = TRUE
+) +
+  ggplot2::coord_sf(crs = "epsg:4326")
+## other colours of the signs
+location_autoplot(long_range, gain,
+  with_positions = TRUE,
+  sign_colours = c("+" = "darkred", "-" = "steelblue")
 ) +
   ggplot2::coord_sf(crs = "epsg:4326")
 ## a non negative value: the incoming flows from the other locations

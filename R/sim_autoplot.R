@@ -88,7 +88,10 @@ sim_autoplot_flow_pos <- function(sim, sim_data, flows,
                                   flow_linewidth = NULL,
                                   flow_alpha = 1,
                                   disk_alpha = 1,
-                                  disk_size = 6) {
+                                  disk_size = 6,
+                                  flow_colour = NULL,
+                                  disk_colour = NULL,
+                                  location_colours = NULL) {
   ## coordinates of the origins (see individual_flows_df())
   sim_data_names <- names(sim_data)[1:2]
   if (!sim_is_bipartite(sim)) {
@@ -109,6 +112,12 @@ sim_autoplot_flow_pos <- function(sim, sim_data, flows,
   }
   ## replaces the deprecated alpha of ... (see dots_flow_alpha())
   segment_parameters$alpha <- flow_alpha
+  ## replaces the deprecated colour of ... (see dots_colour())
+  segment_parameters$colour <- NULL
+  segment_parameters$color <- NULL
+  if (!is.null(flow_colour)) {
+    segment_parameters$colour <- flow_colour
+  }
   if (show_points) {
     ## the segments stop at the border of the disks: their ends are mapped to
     ## the values of the disks, through the same size scale
@@ -162,10 +171,19 @@ sim_autoplot_flow_pos <- function(sim, sim_data, flows,
       )
     }
     pre <- pre + disk_layer(disk_mapping, disk_alpha,
+      colour = disk_colour,
       data = sim_data_point$data, inherit.aes = FALSE
     )
     ## areas proportional to the values (the segments use the same scale)
     pre <- pre + ggplot2::scale_size_area(max_size = disk_size)
+    if (!is.null(sim_data_point$data[["type"]]) &&
+      !is.null(location_colours)) {
+      pre <- pre + ggplot2::scale_fill_manual(values = c(
+        production = location_colours[["origin"]],
+        destination = location_colours[["destination"]],
+        attractiveness = location_colours[["destination"]]
+      ))
+    }
   }
   if (with_names) {
     plot_with_names <- sim_autoplot_add_names(
@@ -276,11 +294,13 @@ sim_autoplot_add_names <- function(sim_data, with_labels, current_plot,
 #' @param mapping the aesthetic mapping of the layer, created by
 #'   `ggplot2::aes()`
 #' @param disk_alpha transparency of the disks (1 for opaque disks)
+#' @param colour a fixed colour of the disks, `NULL` (default) for the
+#'   default colour of the points; not used when `mapping` maps `fill`
 #' @param ... other parameters of `ggplot2::geom_point()`, e.g. `data` and
 #'   `inherit.aes`
 #' @returns a ggplot2 layer
 #' @noRd
-disk_layer <- function(mapping, disk_alpha = 1, ...) {
+disk_layer <- function(mapping, disk_alpha = 1, colour = NULL, ...) {
   if (rlang::has_name(mapping, "fill")) {
     fill <- mapping$fill
     mapping$fill <- ggplot2::aes(fill = ggplot2::stage(!!fill,
@@ -293,6 +313,14 @@ disk_layer <- function(mapping, disk_alpha = 1, ...) {
     mapping$fill <- ggplot2::aes(
       fill = ggplot2::after_scale(.data$colour)
     )$fill
+    if (!is.null(colour)) {
+      ## a fixed colour: the fixed aesthetics are applied after the
+      ## modifiers, so the fill is fixed too
+      return(ggplot2::geom_point(mapping,
+        shape = 21, alpha = disk_alpha,
+        colour = colour, fill = colour, ...
+      ))
+    }
   }
   ggplot2::geom_point(mapping, shape = 21, alpha = disk_alpha, ...)
 }
@@ -331,6 +359,8 @@ disk_layer <- function(mapping, disk_alpha = 1, ...) {
 #'   range of the values: the largest disk corresponds to the upper limit
 #' @param size_breaks breaks of the size scale, `NULL` (default) for the
 #'   default breaks of ggplot2
+#' @param disk_colour the colour of the disks when `fill_var` is `NULL`,
+#'   `NULL` (default) for the default colour of the theme
 #' @returns a ggplot object
 #' @noRd
 sim_autoplot_destination_pos <- function(positions, sim_data, size_var,
@@ -338,7 +368,8 @@ sim_autoplot_destination_pos <- function(positions, sim_data, size_var,
                                          with_labels, fill_var = NULL,
                                          disk_alpha = 1, disk_size = 6,
                                          size_limits = NULL,
-                                         size_breaks = NULL) {
+                                         size_breaks = NULL,
+                                         disk_colour = NULL) {
   sim_data_pos_names <- names(sim_data)
   mapping <- ggplot2::aes(
     x = .data[[sim_data_pos_names[1]]],
@@ -355,10 +386,10 @@ sim_autoplot_destination_pos <- function(positions, sim_data, size_var,
   }
   if (is.null(size_var)) {
     pre <- ggplot2::ggplot(sim_data, mapping) +
-      disk_layer(mapping, disk_alpha, size = disk_size)
+      disk_layer(mapping, disk_alpha, colour = disk_colour, size = disk_size)
   } else {
     pre <- ggplot2::ggplot(sim_data, mapping) +
-      disk_layer(mapping, disk_alpha) +
+      disk_layer(mapping, disk_alpha, colour = disk_colour) +
       ggplot2::scale_size_area(
         max_size = disk_size, limits = size_limits, breaks = size_breaks
       )
@@ -442,13 +473,17 @@ sim_autoplot <- function(sim, sim_data,
                          flow_alpha = 1,
                          disk_alpha = 1,
                          disk_size = 6,
+                         flow_colour = NULL,
+                         disk_colour = NULL,
+                         location_colours = NULL,
                          ...) {
   if (with_positions) {
     if (flows == "destination" || flows == "attractiveness") {
       sim_autoplot_destination_pos(
         destination_positions(sim), sim_data, flows, with_names,
         adjust_limits, with_labels,
-        disk_alpha = disk_alpha, disk_size = disk_size
+        disk_alpha = disk_alpha, disk_size = disk_size,
+        disk_colour = disk_colour
       )
     } else {
       sim_autoplot_flow_pos(
@@ -463,7 +498,10 @@ sim_autoplot <- function(sim, sim_data,
         flow_linewidth,
         flow_alpha,
         disk_alpha,
-        disk_size
+        disk_size,
+        flow_colour,
+        disk_colour,
+        location_colours
       )
     }
   } else {
@@ -522,6 +560,63 @@ sim_autoplot <- function(sim, sim_data,
       }
     }
   }
+}
+
+#' Validate the colour parameters of the maps of a model
+#'
+#' Validates `flow_colour`, `disk_colour` (single colours or `NULL`) and
+#' `location_colours` (`NULL` or the colours named `"origin"` and
+#' `"destination"`) of `autoplot.sim()` and `grid_autoplot()`, and warns
+#' about those that the representation does not use: `flow_colour` is used by
+#' the flow maps, `disk_colour` when the disks have a single kind (the maps of
+#' the destination values, or a flow map with a single kind of disks), and
+#' `location_colours` when the productions and the destination values are
+#' both shown as disks.
+#'
+#' @param flow_colour,disk_colour,location_colours the colour parameters
+#' @param with_flow_colour `TRUE` when `flow_colour` (or the deprecated
+#'   `colour` of `...`) was given
+#' @param flows,with_positions the representation, as in `autoplot.sim()`
+#' @param show_destination,show_attractiveness,show_production the disks of
+#'   the flow maps, as in `autoplot.sim()`
+#' @param call caller environment for proper error reporting
+#' @returns `location_colours`, ordered as `c("origin", "destination")`
+#' @noRd
+check_sim_colours <- function(flow_colour, with_flow_colour,
+                              disk_colour, location_colours,
+                              flows, with_positions,
+                              show_destination, show_attractiveness,
+                              show_production,
+                              call = rlang::caller_env()) {
+  check_colour_param(flow_colour, "flow_colour", call = call)
+  check_colour_param(disk_colour, "disk_colour", call = call)
+  location_colours <- check_colour_param(location_colours, "location_colours",
+    levels = c("origin", "destination"), call = call
+  )
+  flow_lines <- with_positions && flows %in% c("full", "nodal")
+  disk_kinds <- show_production + (show_destination || show_attractiveness)
+  warn_unused_colours(
+    given = c(
+      flow_colour = with_flow_colour,
+      disk_colour = !is.null(disk_colour),
+      location_colours = !is.null(location_colours)
+    ),
+    used = c(
+      flow_colour = flow_lines,
+      disk_colour = with_positions && (!flow_lines || disk_kinds == 1),
+      location_colours = flow_lines && disk_kinds == 2
+    ),
+    reasons = c(
+      flow_colour = "when the individual flows are drawn as arrows, with
+{.code with_positions = TRUE}",
+      disk_colour = "when the disks have a single kind, with
+{.code with_positions = TRUE}",
+      location_colours = "when the productions and the destination values
+are both shown as disks (bipartite models)"
+    ),
+    call = call
+  )
+  location_colours
 }
 
 #' Create a complete ggplot for a spatial interaction model
@@ -585,7 +680,8 @@ sim_autoplot <- function(sim, sim_data,
 #' by a layer similar to [ggplot2::geom_segment()], to which the additional
 #' parameters in `...` are passed (they must be named): `arrow` (see
 #' [ggplot2::arrow()], `NULL` to remove the arrowheads), `arrow.fill`,
-#' `lineend`, `linejoin` and fixed aesthetics such as `colour`. The segments
+#' `lineend` and `linejoin`. The segments have the default colour of the
+#' theme (black with the default theme), or the colour `flow_colour`. They
 #' are opaque by default: `flow_alpha` sets their transparency (e.g. to keep
 #' the names readable where they overlap the arrows). The
 #' length of the arrowheads given by `arrow` (1.5 mm by default) is the one of
@@ -606,13 +702,13 @@ sim_autoplot <- function(sim, sim_data,
 #' `show_attractiveness` for bipartite models only (see [sim_is_bipartite()]).
 #' The areas of the disks are proportional to the values they represent
 #' ([ggplot2::scale_size_area()]), the largest value giving a disk of size
-#' `disk_size` (6 by default). The disks are opaque and of the default colour
-#' of the points of the theme, e.g. black (coloured by kind of location when
-#' both productions and destination values are shown) by default:
-#' `disk_alpha` sets their transparency. Their colour is their
-#' fill (they are drawn with shape 21): change it with a fill scale such as
-#' [ggplot2::scale_fill_manual()], while the colour of the segments is set
-#' with `colour` in `...`. When disks are used, the
+#' `disk_size` (6 by default). The disks are opaque by default: `disk_alpha`
+#' sets their transparency. They have the default colour of the points of the
+#' theme (black with the default theme), or the colour `disk_colour`. When
+#' both productions and destination values are shown, the disks are coloured
+#' by kind of location instead, with the colours of `location_colours` (by
+#' default those of the default fill scale of ggplot2). When disks are used,
+#' the
 #' segments stop at `gap` mm (0.75 by default) from their border, so that the
 #' arrowheads remain visible. Use `disk_size` rather than adding a size scale
 #' to the plot, which would replace the scale built by the function (ggplot2
@@ -635,9 +731,8 @@ sim_autoplot <- function(sim, sim_data,
 #' with an area proportional to the incoming flow at this destination
 #' location (using [destination_flow()]). Only destinations with an incoming
 #' flow above the `cut_off` value are included. As above, the disks are opaque
-#' and of the colour of the theme by default (see `disk_alpha`), and the size
-#' of the largest disk
-#' is given by `disk_size`.
+#' and of the colour of the theme by default (see `disk_alpha` and
+#' `disk_colour`), and the size of the largest disk is given by `disk_size`.
 #' -  `"attractiveness"`: the function draws a disk at each destination
 #' location, with an area proportional to the attractiveness of the
 #' destination. When
@@ -715,6 +810,25 @@ sim_autoplot <- function(sim, sim_data,
 #'   of each disk is proportional to its value, the largest value giving a
 #'   disk of this size, as with the `max_size` parameter of
 #'   [ggplot2::scale_size_area()]
+#' @param flow_colour colour of the lines that represent the individual flows
+#'   when `with_positions` is `TRUE` (`flows = "full"` or `"nodal"`): a single
+#'   colour, a name such as `"darkblue"` or a hexadecimal code such as
+#'   `"#08519c"`. The default `NULL` gives the default colour of the theme of
+#'   the plot (its ink, black with the default theme), even when the theme is
+#'   added after the plot is built. It replaces the deprecated `colour`
+#'   parameter in `...`.
+#' @param disk_colour colour of the disks when `with_positions` is `TRUE` and
+#'   the disks have a single kind: `flows = "destination"` or
+#'   `"attractiveness"`, or disks of a single kind added with
+#'   `show_destination`, `show_attractiveness` or `show_production`. A single
+#'   colour, `NULL` (default) for the default colour of the theme.
+#' @param location_colours colours of the disks when the productions and the
+#'   destination values are both shown (`show_production = TRUE` with
+#'   `show_destination` or `show_attractiveness`, bipartite models only): a
+#'   character vector of two colours named `"origin"` (the productions) and
+#'   `"destination"` (the incoming flows or the attractivenesses), e.g.
+#'   `c(origin = "grey50", destination = "darkred")`. The default `NULL`
+#'   gives the colours of the default fill scale of ggplot2.
 #' @param ... additional parameters, see details
 #' @seealso [fortify.sim()] for the underlying data, [autoplot.sim_list()] for
 #'   collections of models, [grid_autoplot()] for models in a data frame, and
@@ -779,6 +893,12 @@ sim_autoplot <- function(sim, sim_data,
 #'   show_destination = TRUE, disk_size = 10
 #' ) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
+#' ## colours of the arrows and of the disks
+#' ggplot2::autoplot(flows,
+#'   with_positions = TRUE, show_destination = TRUE,
+#'   flow_colour = "grey40", disk_colour = "darkred"
+#' ) +
+#'   ggplot2::coord_sf(crs = "epsg:4326")
 #' ## semi-transparent arrows and disks, under the names
 #' ggplot2::autoplot(flows,
 #'   with_positions = TRUE, show_destination = TRUE, with_names = TRUE,
@@ -839,7 +959,10 @@ autoplot.sim <- function(object,
                          flow_linewidth = NULL,
                          flow_alpha = 1,
                          disk_alpha = 1,
-                         disk_size = 6) {
+                         disk_size = 6,
+                         flow_colour = NULL,
+                         disk_colour = NULL,
+                         location_colours = NULL) {
   with_cut_off <- !missing(cut_off)
   with_adjust_limits <- !missing(adjust_limits)
   with_with_labels <- !missing(with_labels)
@@ -877,6 +1000,14 @@ autoplot.sim <- function(object,
     disk_alpha, !missing(disk_alpha), disk_size, !missing(disk_size),
     with_positions && (!flow_lines || show_points)
   )
+  flow_colour <- dots_colour(
+    list(...), flow_colour, !is.null(flow_colour), "autoplot.sim"
+  )
+  location_colours <- check_sim_colours(
+    flow_colour, !is.null(flow_colour), disk_colour, location_colours,
+    flows, with_positions, show_destination, show_attractiveness,
+    show_production
+  )
   sim_autoplot_warning(
     with_names, with_positions,
     with_show_dest, with_show_att, with_show_prod,
@@ -910,6 +1041,8 @@ autoplot.sim <- function(object,
     adjust_limits, with_labels,
     flow_transform = flow_transform, flow_linewidth = flow_linewidth,
     flow_alpha = flow_alpha, disk_alpha = disk_alpha, disk_size = disk_size,
+    flow_colour = flow_colour, disk_colour = disk_colour,
+    location_colours = location_colours,
     ...
   )
 }

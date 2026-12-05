@@ -437,6 +437,183 @@ check_disk_params <- function(disk_alpha, with_disk_alpha,
   invisible(NULL)
 }
 
+#' Validate a colour parameter of the figures
+#'
+#' A colour parameter is either `NULL` (when `null_ok` is `TRUE`), a single
+#' colour (when `levels` is `NULL`), or a named character vector with one
+#' colour per level of a categorical aesthetic (when `levels` is given): its
+#' names must be exactly `levels`, in any order. The colours are those
+#' accepted by [grDevices::col2rgb()] as character strings (colour names or
+#' hexadecimal codes), and only the levels in `na_levels` can be `NA`. The
+#' function aborts otherwise.
+#'
+#' @param value the value of the colour parameter
+#' @param arg the name of the parameter, for the error messages
+#' @param levels `NULL` for a single colour, or the names of the colours
+#' @param na_levels the levels whose colour can be `NA`
+#' @param null_ok whether `NULL` is accepted
+#' @param call caller environment for proper error reporting
+#' @returns `value`, ordered by `levels` when they are given, invisibly
+#' @noRd
+check_colour_param <- function(value, arg, levels = NULL,
+                               na_levels = character(), null_ok = TRUE,
+                               call = rlang::caller_env()) {
+  if (is.null(value) && null_ok) {
+    return(invisible(value))
+  }
+  if (is.null(levels)) {
+    if (!rlang::is_string(value) || !is_colour(value)) {
+      cli::cli_abort(
+        c(
+          paste0(
+            "{.arg {arg}} must be ", if (null_ok) "{.code NULL} or ",
+            "a single colour"
+          ),
+          "x" = if (rlang::is_string(value)) {
+            "{.val {value}} is not a colour"
+          } else {
+            "{.arg {arg}} is {.obj_type_friendly {value}}"
+          }
+        ),
+        call = call
+      )
+    }
+    return(invisible(value))
+  }
+  if (is.logical(value) && all(is.na(value))) {
+    ## only missing colours, e.g. c(a = NA, b = NA): a logical vector
+    storage.mode(value) <- "character"
+  }
+  expected <- paste0("{.arg {arg}} must be ",
+    if (null_ok) "{.code NULL} or ",
+    "a named character vector of colours with the names {.val {levels}}"
+  )
+  if (!is.character(value) || is.null(names(value)) ||
+    anyDuplicated(names(value)) || !setequal(names(value), levels)) {
+    cli::cli_abort(
+      c(expected,
+        "x" = if (is.character(value) && !is.null(names(value))) {
+          "{.arg {arg}} has the names {.val {names(value)}}"
+        } else {
+          "{.arg {arg}} is {.obj_type_friendly {value}}"
+        }
+      ),
+      call = call
+    )
+  }
+  value <- value[levels]
+  missing_colours <- is.na(value) & !levels %in% na_levels
+  if (any(missing_colours)) {
+    bad <- levels[missing_colours]
+    cli::cli_abort(
+      c("{.arg {arg}} cannot have a missing colour for {.val {bad}}",
+        "i" = if (length(na_levels) > 0) {
+          "Only {.val {na_levels}} can be {.code NA}."
+        }
+      ),
+      call = call
+    )
+  }
+  invalid <- !is.na(value) & !vapply(value, is_colour, logical(1))
+  if (any(invalid)) {
+    cli::cli_abort(
+      c("{.arg {arg}} must contain valid colours",
+        "x" = paste(
+          "{.val {unname(value[invalid])}} {?is/are} not",
+          "{?a colour/colours}"
+        )
+      ),
+      call = call
+    )
+  }
+  invisible(value)
+}
+
+#' Test whether a string is a colour
+#'
+#' @param x a character string
+#' @returns `TRUE` if [grDevices::col2rgb()] accepts `x` (a colour name or a
+#'   hexadecimal code), `FALSE` otherwise (including `NA`)
+#' @noRd
+is_colour <- function(x) {
+  !is.na(x) && tryCatch(
+    {
+      grDevices::col2rgb(x)
+      TRUE
+    },
+    error = function(e) FALSE
+  )
+}
+
+#' Warn about colour parameters that are not used
+#'
+#' @param given named logical vector: `TRUE` for the colour parameters given
+#'   in the call of the calling function
+#' @param used named logical vector: `TRUE` for the colour parameters used by
+#'   the requested representation (same names as `given`)
+#' @param reasons named character vector: for each parameter, when it is used
+#'   (completes "`arg` is only used ...", with cli markup)
+#' @param call caller environment for proper error reporting
+#' @returns `NULL`, invisibly
+#' @noRd
+warn_unused_colours <- function(given, used, reasons,
+                                call = rlang::caller_env()) {
+  for (arg in names(given)[given & !used[names(given)]]) {
+    ## the reasons contain cli markup, they are part of the message format
+    cli::cli_warn(paste("{.arg {arg}} is only used", reasons[[arg]]),
+      call = call
+    )
+  }
+  invisible(NULL)
+}
+
+#' Colour of the segments given by the deprecated colour in ...
+#'
+#' Before `flow_colour`, the colour of the segments of the flow maps of
+#' `autoplot.sim()` and `grid_autoplot()` was given by a `colour` (or `color`)
+#' parameter in `...`, passed to the segment layer. This alias is deprecated
+#' (soft deprecation, see `lifecycle::deprecate_soft()`): it gives the value
+#' of `flow_colour` when the latter is `NULL`. The function aborts when both
+#' are given. For the variability plots of a collection, the alias gives the
+#' colour of the medians, now the `"median"` element of `quantile_colours`
+#' (`new_arg`).
+#'
+#' @param dots the list of the additional parameters of the calling function
+#' @param value the value of the new parameter (`flow_colour`, or the colour
+#'   of the medians)
+#' @param with_value `TRUE` when the new parameter was given
+#' @param fn the name of the calling function, for the deprecation message
+#' @param new_arg the name of the new parameter
+#' @param call caller environment for proper error reporting
+#' @param user_env environment of the code that called the calling function,
+#'   see `lifecycle::deprecate_soft()`
+#' @returns the colour given by the alias, or `value` without alias
+#' @noRd
+dots_colour <- function(dots, value, with_value, fn, new_arg = "flow_colour",
+                        call = rlang::caller_env(),
+                        user_env = rlang::caller_env(2)) {
+  colour_names <- intersect(c("colour", "color"), names(dots))
+  if (length(colour_names) == 0) {
+    return(value)
+  }
+  old_arg <- colour_names[1]
+  if (with_value || length(colour_names) > 1) {
+    given <- c(if (with_value) new_arg, colour_names)
+    cli::cli_abort(
+      c("{.arg {given}} cannot be given together",
+        "i" = "{.arg {colour_names}} {?is/are} deprecated: use only
+{.arg {new_arg}}."
+      ),
+      call = call
+    )
+  }
+  lifecycle::deprecate_soft(
+    "0.2.0", paste0(fn, "(", old_arg, ")"), paste0(fn, "(", new_arg, ")"),
+    env = call, user_env = user_env
+  )
+  dots[[old_arg]]
+}
+
 #' Transparency of the segments given by the deprecated alpha in ...
 #'
 #' Before `flow_alpha`, the transparency of the segments of the flow maps of

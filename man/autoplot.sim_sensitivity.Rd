@@ -14,7 +14,8 @@
   with_labels = FALSE,
   ...,
   disk_alpha = 1,
-  disk_size = 6
+  disk_size = 6,
+  sign_colours = NULL
 )
 }
 \arguments{
@@ -51,6 +52,12 @@ default)}
 \item{disk_size}{size of the largest disk of the position-based
 representation, a positive number (6 by default), as with the \code{max_size}
 parameter of \code{\link[ggplot2:scale_size_area]{ggplot2::scale_size_area()}}}
+
+\item{sign_colours}{colours of the disks of the position-based
+representation: a character vector of two colours named \code{"+"} (positive
+derivatives) and \code{"-"} (negative derivatives), e.g.
+\code{c("+" = "darkred", "-" = "steelblue")}. The default \code{NULL} gives the
+colours of the default fill scale of ggplot2.}
 }
 \value{
 a ggplot object
@@ -81,9 +88,8 @@ the same parameter, in order to compare the two panels. Only destinations
 whose relative derivative is above \code{cut_off} are included. When \code{with_names}
 is \code{TRUE}, the names of those destinations are added as in \code{\link[=autoplot.sim]{autoplot.sim()}}.
 The largest relative derivative (1) gives a disk of size \code{disk_size}, and
-\code{disk_alpha} sets the transparency of the disks.
-The colour of the disks is their fill: change the colours of the signs
-with a fill scale, such as \code{\link[ggplot2:scale_fill_manual]{ggplot2::scale_fill_manual()}}.
+\code{disk_alpha} sets the transparency of the disks. \code{sign_colours} sets the
+colours of the two signs.
 }
 \examples{
 \dontshow{if (requireNamespace("ggplot2", quietly = TRUE)) withAutoprint(\{ # examplesIf}

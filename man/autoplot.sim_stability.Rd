@@ -15,7 +15,9 @@
   with_labels = FALSE,
   ...,
   disk_alpha = 1,
-  disk_size = 6
+  disk_size = 6,
+  kind_colours = NULL,
+  sign_colours = NULL
 )
 }
 \arguments{
@@ -55,6 +57,18 @@ representation of an eigenvector, a value between 0 (transparent) and 1
 \item{disk_size}{size of the largest disk of the position-based
 representation of an eigenvector, a positive number (6 by default), as
 with the \code{max_size} parameter of \code{\link[ggplot2:scale_size_area]{ggplot2::scale_size_area()}}}
+
+\item{kind_colours}{colours of the points of the spectrum
+(\code{type = "spectrum"}): a character vector of two colours named
+\code{"eigenvalue"} and \code{"transverse rate"}, e.g.
+\code{c(eigenvalue = "black", "transverse rate" = "grey60")}. The default
+\code{NULL} gives the colours of the default colour scale of ggplot2.}
+
+\item{sign_colours}{colours of the disks of the position-based
+representation of an eigenvector: a character vector of two colours
+named \code{"+"} (positive components) and \code{"-"} (negative components), e.g.
+\code{c("+" = "darkred", "-" = "steelblue")}. The default \code{NULL} gives the
+colours of the default fill scale of ggplot2.}
 }
 \value{
 a ggplot object
@@ -71,7 +85,8 @@ rates of the linear dynamics around the equilibrium in decreasing order: the
 eigenvalues associated to the active destinations and the transverse rates of
 the inactive destinations, distinguished by colour. The equilibrium is
 stable if all of them are negative (below the dashed line), and the
-stability margin is the leftmost rate.
+stability margin is the leftmost rate. \code{kind_colours} sets the colours of
+the two kinds of rates.
 
 With \code{type = "eigenvector"}, the function displays the eigenvector of rank
 \code{which}, that is the eigenvector associated to the \code{which}-th largest
@@ -100,9 +115,8 @@ absolute value are included: as the eigenvectors have a unit Euclidean norm,
 the default value of 0.01 removes the negligible components. When
 \code{with_names} is \code{TRUE}, the names of those destinations are added as in
 \code{\link[=autoplot.sim]{autoplot.sim()}}. The largest component gives a disk of size \code{disk_size},
-and \code{disk_alpha} sets the transparency of the disks.
-The colour of the disks is their fill: change the colours of the signs
-with a fill scale, such as \code{\link[ggplot2:scale_fill_manual]{ggplot2::scale_fill_manual()}}.
+and \code{disk_alpha} sets the transparency of the disks. \code{sign_colours} sets
+the colours of the two signs.
 }
 \examples{
 \dontshow{if (requireNamespace("ggplot2", quietly = TRUE)) withAutoprint(\{ # examplesIf}
@@ -119,6 +133,15 @@ stability <- sim_stability(model)
 ggplot2::autoplot(stability)
 ggplot2::autoplot(stability, "eigenvector", with_names = TRUE)
 ggplot2::autoplot(stability, "eigenvector", with_positions = TRUE) +
+  ggplot2::coord_sf(crs = "epsg:4326")
+## other colours
+ggplot2::autoplot(stability,
+  kind_colours = c(eigenvalue = "black", "transverse rate" = "grey60")
+)
+ggplot2::autoplot(stability, "eigenvector",
+  with_positions = TRUE,
+  sign_colours = c("+" = "darkred", "-" = "steelblue")
+) +
   ggplot2::coord_sf(crs = "epsg:4326")
 \dontshow{\}) # examplesIf}
 }

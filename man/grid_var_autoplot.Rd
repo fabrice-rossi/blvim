@@ -23,7 +23,9 @@ grid_var_autoplot(
   flow_linewidth = NULL,
   flow_alpha = 1,
   disk_alpha = 1,
-  disk_size = 6
+  disk_size = 6,
+  quantile_colours = c(upper = "#9ecae1", median = NA, lower = "#3182bd"),
+  disk_colour = NULL
 )
 }
 \arguments{
@@ -93,6 +95,22 @@ and 1 (opaque, the default)}
 \item{disk_size}{size of the largest disk of the maps (same cases as
 \code{disk_alpha}), a positive number (6 by default), as with the \code{max_size}
 parameter of \code{\link[ggplot2:scale_size_area]{ggplot2::scale_size_area()}}}
+
+\item{quantile_colours}{colours of the quantiles, in the representations
+of the flows (\code{flows = "full"}) and in the maps of the destination
+values (\code{flows = "destination"} or \code{"attractiveness"} with
+\code{with_positions = TRUE}): a character vector of three colours named
+\code{"upper"}, \code{"median"} and \code{"lower"}, in any order. The median can be
+\code{NA} (default) for the ink of the theme of the plot (black with the
+default theme), even when the theme is added after the plot is built.
+The default is light blue for the upper quantile and dark blue for the
+lower one. With positions and \code{flows = "full"}, the median colour is the
+colour of the arrows: it replaces the deprecated \code{colour} parameter in
+\code{...}.}
+
+\item{disk_colour}{colour of the disks of the activity map
+(\code{flows = "activity"} with \code{with_positions = TRUE}): a single colour,
+\code{NULL} (default) for the default colour of the theme}
 }
 \value{
 a ggplot object

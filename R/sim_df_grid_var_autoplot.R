@@ -110,7 +110,12 @@ grid_var_autoplot <- function(sim_df,
                               flow_linewidth = NULL,
                               flow_alpha = 1,
                               disk_alpha = 1,
-                              disk_size = 6) {
+                              disk_size = 6,
+                              quantile_colours = c(
+                                upper = "#9ecae1", median = NA,
+                                lower = "#3182bd"
+                              ),
+                              disk_colour = NULL) {
   rlang::check_installed("ggplot2", reason = "to use `grid_var_autoplot()`")
   with_cut_off <- !missing(cut_off)
   with_adjust_limits <- !missing(adjust_limits)
@@ -143,6 +148,10 @@ grid_var_autoplot <- function(sim_df,
   check_disk_params(
     disk_alpha, !missing(disk_alpha), disk_size, !missing(disk_size),
     with_positions && flows != "full"
+  )
+  quantile_colours <- check_sim_list_colours(
+    list(...), quantile_colours, !missing(quantile_colours), disk_colour,
+    flows, with_positions, "grid_var_autoplot"
   )
   sim_list_autoplot_warning(
     flows,
@@ -186,6 +195,8 @@ grid_var_autoplot <- function(sim_df,
     flow_alpha = flow_alpha,
     disk_alpha = disk_alpha,
     disk_size = disk_size,
+    quantile_colours = quantile_colours,
+    disk_colour = disk_colour,
     ...
   )
   fw_parameters <- list(facets = ggplot2::vars(.data[[val_name]]))

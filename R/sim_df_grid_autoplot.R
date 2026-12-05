@@ -90,7 +90,10 @@ grid_autoplot <- function(sim_df, key,
                           flow_linewidth = NULL,
                           flow_alpha = 1,
                           disk_alpha = 1,
-                          disk_size = 6) {
+                          disk_size = 6,
+                          flow_colour = NULL,
+                          disk_colour = NULL,
+                          location_colours = NULL) {
   rlang::check_installed("ggplot2", reason = "to use `grid_autoplot()`")
   with_cut_off <- !missing(cut_off)
   with_adjust_limits <- !missing(adjust_limits)
@@ -142,6 +145,14 @@ grid_autoplot <- function(sim_df, key,
   check_disk_params(
     disk_alpha, !missing(disk_alpha), disk_size, !missing(disk_size),
     with_positions && (!flow_lines || show_points)
+  )
+  flow_colour <- dots_colour(
+    list(...), flow_colour, !is.null(flow_colour), "grid_autoplot"
+  )
+  location_colours <- check_sim_colours(
+    flow_colour, !is.null(flow_colour), disk_colour, location_colours,
+    flows, with_positions, show_destination, show_attractiveness,
+    show_production
   )
   if (flows == "nodal") {
     check_nodal(sim_column(sim_df)[[1]])
@@ -199,7 +210,9 @@ grid_autoplot <- function(sim_df, key,
     with_labels,
     facet_var = val_name, flow_transform = flow_transform,
     flow_linewidth = flow_linewidth, flow_alpha = flow_alpha,
-    disk_alpha = disk_alpha, disk_size = disk_size, ...
+    disk_alpha = disk_alpha, disk_size = disk_size,
+    flow_colour = flow_colour, disk_colour = disk_colour,
+    location_colours = location_colours, ...
   )
   fw_parameters <- list(facets = ggplot2::vars(.data[[val_name]]))
   if (!is.null(fw_params)) {

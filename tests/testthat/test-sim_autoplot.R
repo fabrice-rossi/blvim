@@ -831,7 +831,7 @@ test_that("the colour of the disks is their fill", {
   expect_true(all(disks$colour == "black"))
   ## the segments keep their own colour
   plot <- ggplot2::autoplot(model,
-    with_positions = TRUE, show_destination = TRUE, colour = "darkblue"
+    with_positions = TRUE, show_destination = TRUE, flow_colour = "darkblue"
   )
   expect_true(all(ggplot2::layer_data(plot, 1)$colour == "darkblue"))
   disks <- ggplot2::layer_data(plot, 2)
@@ -839,7 +839,7 @@ test_that("the colour of the disks is their fill", {
   ## kinds of locations: fill mapped, border of the same colour
   plot <- ggplot2::autoplot(model,
     with_positions = TRUE, show_production = TRUE, show_destination = TRUE,
-    colour = "darkblue"
+    flow_colour = "darkblue"
   )
   disks <- ggplot2::layer_data(plot, 2)
   expect_true(all(disks$shape == 21))

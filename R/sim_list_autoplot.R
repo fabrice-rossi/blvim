@@ -198,14 +198,6 @@ models."
   )
 }
 
-#' Colours of the quantiles of the variability plots
-#'
-#' The upper quantile is light, the lower quantile dark and the median of the
-#' ink of the theme, given by `NA` (only an outline for the nested disks and
-#' squares).
-#' @noRd
-quantile_colours <- c(upper = "#9ecae1", median = NA, lower = "#3182bd")
-
 #' Label of a quantile level
 #'
 #' @param prob the level of the quantile, between 0 and 1
@@ -219,18 +211,20 @@ quantile_label <- function(prob) {
 #'
 #' Builds manual scales for the `quantile` factor of the variability plots
 #' (levels `"upper"`, `"median"` and `"lower"`), with a common name and common
-#' labels so that ggplot2 merges their legends: the colours are given by
-#' `quantile_colours`, except that the median has the colour `median_colour`
-#' (by default the ink of the theme, black with the default theme: the layers
-#' must map `colour` with `ink_colour()`) and is not filled.
+#' labels so that ggplot2 merges their legends: the upper quantile is light,
+#' the lower quantile dark and the median, by default, of the ink of the
+#' theme (black with the default theme: the layers must map `colour` with
+#' `ink_colour()`), and the median
+#' is not filled (only an outline for the nested disks and squares).
 #'
 #' @param qmin,qmax the levels of the lower and upper quantiles, for the
 #'   labels
 #' @param breaks the represented quantiles, in the order of the legend
 #' @param aesthetics the aesthetics mapped to the quantiles, among `"fill"`
 #'   and `"colour"`
-#' @param median_colour the colour of the median, `NA` for the ink of the
-#'   theme
+#' @param colours the colours of the quantiles, named `"upper"`, `"median"`
+#'   and `"lower"` (see the `quantile_colours` parameter of
+#'   `autoplot.sim_list()`), `NA` for the median giving the ink of the theme
 #' @param override aesthetics of the keys of the legend (`override.aes` of
 #'   `ggplot2::guide_legend()`), given to the guide of the first aesthetic
 #'   only, as ggplot2 ignores those of the merged guides
@@ -239,14 +233,13 @@ quantile_label <- function(prob) {
 quantile_scales <- function(qmin, qmax,
                             breaks = c("upper", "median", "lower"),
                             aesthetics = c("fill", "colour"),
-                            median_colour = NA,
+                            colours,
                             override = list()) {
   labels <- c(
     upper = quantile_label(qmax), median = "median",
     lower = quantile_label(qmin)
   )
-  colours <- quantile_colours
-  colours[["median"]] <- median_colour
+  colours <- colours[c("upper", "median", "lower")]
   colours[is.na(colours)] <- NA_character_
   values <- list(fill = c(colours[c("upper", "lower")], median = NA))
   values$colour <- colours
@@ -353,10 +346,13 @@ position_limits <- function(current_plot, ranges, adjust_limits) {
 #' @param normalisation the normalisation of the flows: unless it is
 #'   `"origin"`, the quantiles are divided by their maximum
 #' @param qmin,qmax the levels of the lower and upper quantiles
+#' @param quantile_colours the colours of the quantiles, see
+#'   `quantile_scales()`
 #' @returns a ggplot object
 #' @noRd
 sim_list_flow_matrix <- function(sim_list, sim_data_stat, with_names, cut_off,
-                                 normalisation, qmin, qmax) {
+                                 normalisation, qmin, qmax,
+                                 quantile_colours) {
   one_flow <- flows(sim_list[[1]])
   if (normalisation != "origin") {
     ## we rescale everything globally
@@ -397,7 +393,7 @@ sim_list_flow_matrix <- function(sim_list, sim_data_stat, with_names, cut_off,
       ## keys for all the quantiles, even those that are not drawn
       show.legend = TRUE
     ) +
-    quantile_scales(qmin, qmax) +
+    quantile_scales(qmin, qmax, colours = quantile_colours) +
     ggplot2::scale_x_discrete("destination",
       breaks = x_pos,
       labels = x_labels,
@@ -442,13 +438,17 @@ sim_list_flow_matrix <- function(sim_list, sim_data_stat, with_names, cut_off,
 #' @param flow_transform,flow_linewidth,flow_alpha parameters of the scale and
 #'   of the transparency of the lines, see `autoplot.sim()`
 #' @param segment_parameters list of the parameters of the segments (see
-#'   `geom_flow()`): `colour` gives the colour of the medians
+#'   `geom_flow()`), without colour (the deprecated `colour` of `...` is
+#'   removed)
+#' @param quantile_colours the colours of the quantiles, see
+#'   `quantile_scales()`
 #' @returns a ggplot object
 #' @noRd
 sim_list_flow_pos <- function(sim_list, sim_data_stat, with_names, cut_off,
                               adjust_limits, with_labels, qmin, qmax,
                               facet_var, flow_transform, flow_linewidth,
-                              flow_alpha, segment_parameters) {
+                              flow_alpha, segment_parameters,
+                              quantile_colours) {
   positions <- location_positions(sim_list)
   op <- positions[["origin"]]
   dp <- positions[["destination"]]
@@ -483,13 +483,9 @@ sim_list_flow_pos <- function(sim_list, sim_data_stat, with_names, cut_off,
   if (!rlang::has_name(segment_parameters, "linejoin")) {
     segment_parameters$linejoin <- "round"
   }
-  median_colour <- NA
-  for (colour_name in c("colour", "color")) {
-    if (rlang::has_name(segment_parameters, colour_name)) {
-      median_colour <- segment_parameters[[colour_name]]
-      segment_parameters[[colour_name]] <- NULL
-    }
-  }
+  ## the colours are given by quantile_colours (see dots_colour())
+  segment_parameters$colour <- NULL
+  segment_parameters$color <- NULL
   upper_data <- sim_data
   upper_data$flow <- upper_data$Q_max
   upper_params <- segment_parameters
@@ -524,7 +520,7 @@ sim_list_flow_pos <- function(sim_list, sim_data_stat, with_names, cut_off,
     ggplot2::scale_alpha_identity() +
     quantile_scales(qmin, qmax,
       breaks = c("upper", "median"), aesthetics = "colour",
-      median_colour = median_colour,
+      colours = quantile_colours,
       override = list(linewidth = c(2, 0.75))
     )
   ranges <- list(
@@ -571,12 +567,15 @@ sim_list_flow_pos <- function(sim_list, sim_data_stat, with_names, cut_off,
 #' @param qmin,qmax the levels of the lower and upper quantiles
 #' @param disk_alpha,disk_size transparency of the disks and size of the
 #'   largest one
+#' @param quantile_colours the colours of the quantiles, see
+#'   `quantile_scales()`
 #' @returns a ggplot object
 #' @noRd
 sim_list_destination_pos <- function(sim_list, sim_data_stat, flow_name,
                                      with_names, cut_off, adjust_limits,
                                      with_labels, qmin, qmax,
-                                     disk_alpha, disk_size) {
+                                     disk_alpha, disk_size,
+                                     quantile_colours) {
   positions <- destination_positions(sim_list)
   full_data <- destination_positions_data(sim_list, sim_data_stat, with_names)
   full_data <- full_data[full_data$Q_max >= cut_off, , drop = FALSE]
@@ -599,7 +598,10 @@ sim_list_destination_pos <- function(sim_list, sim_data_stat, flow_name,
     ) +
     ## areas proportional to the quantiles
     ggplot2::scale_size_area(max_size = disk_size) +
-    quantile_scales(qmin, qmax, override = list(size = 4)) +
+    quantile_scales(qmin, qmax,
+      colours = quantile_colours,
+      override = list(size = 4)
+    ) +
     ggplot2::labs(size = flow_name)
   ranges <- list(x = range(positions[, 1]), y = range(positions[, 2]))
   if (with_names) {
@@ -630,6 +632,8 @@ sim_list_autoplot <- function(sim_list,
                               flow_alpha = 1,
                               disk_alpha = 1,
                               disk_size = 6,
+                              quantile_colours,
+                              disk_colour = NULL,
                               ...) {
   n_destinations <- ncol(costs(sim_list))
   if (flows == "full") {
@@ -637,12 +641,12 @@ sim_list_autoplot <- function(sim_list,
       sim_list_flow_pos(
         sim_list, sim_data_stat, with_names, cut_off, adjust_limits,
         with_labels, qmin, qmax, facet_var, flow_transform, flow_linewidth,
-        flow_alpha, list(...)
+        flow_alpha, list(...), quantile_colours
       )
     } else {
       sim_list_flow_matrix(
         sim_list, sim_data_stat, with_names, cut_off, normalisation,
-        qmin, qmax
+        qmin, qmax, quantile_colours
       )
     }
   } else if (flows == "activity") {
@@ -655,7 +659,8 @@ sim_list_autoplot <- function(sim_list,
         destination_positions(sim_list), full_data, "activity",
         with_names, adjust_limits, with_labels,
         disk_alpha = disk_alpha, disk_size = disk_size,
-        size_limits = c(0, 1), size_breaks = c(0.25, 0.5, 0.75, 1)
+        size_limits = c(0, 1), size_breaks = c(0.25, 0.5, 0.75, 1),
+        disk_colour = disk_colour
       )
     } else {
       sim_data_stat$destination <- factor(sim_data_stat$destination,
@@ -672,7 +677,8 @@ sim_list_autoplot <- function(sim_list,
     if (with_positions) {
       sim_list_destination_pos(
         sim_list, sim_data_stat, flow_name, with_names, cut_off,
-        adjust_limits, with_labels, qmin, qmax, disk_alpha, disk_size
+        adjust_limits, with_labels, qmin, qmax, disk_alpha, disk_size,
+        quantile_colours
       )
     } else {
       sim_data_stat$destination <- factor(sim_data_stat$destination,
@@ -730,9 +736,10 @@ sim_list_autoplot <- function(sim_list,
 #' theme). Their areas are proportional to the represented values, and a
 #' zero quantile gives no square or disk: a destination with no dark
 #' disk receives no flow in some of the models, and a destination with only a
-#' light disk in most of them. A legend explains the encoding, whose colours
-#' are given by manual fill and colour scales (adding another fill or colour
-#' scale replaces them, ggplot2 reports it).
+#' light disk in most of them. A legend explains the encoding. Its colours
+#' are set by `quantile_colours` (use it rather than adding a fill or colour
+#' scale, which would replace the manual scales built by the function,
+#' ggplot2 reports it).
 #'
 #' If `with_positions` is `FALSE` (default value), the graphical representations
 #' are "abstract". Depending on `flows` we have the following representations:
@@ -792,10 +799,10 @@ sim_list_autoplot <- function(sim_list,
 #' their median is below `cut_off`). The arrows are drawn by the layer used by
 #' [autoplot.sim()], with the same parameters: `flow_transform`,
 #' `flow_linewidth` and `flow_alpha`, and the parameters in `...` (they must
-#' be named), such as `arrow`, `separation`, `gap` or `exclusion_radius`, and
-#' `colour`, the colour of the medians (the ink of the theme of the plot by
-#' default). The flows can be normalised as in the matrix representation
-#' (`normalisation`).
+#' be named), such as `arrow`, `separation`, `gap` or `exclusion_radius`.
+#' The light lines and the arrows have the colours of the upper quantile and
+#' of the median given by `quantile_colours`. The flows can be normalised as
+#' in the matrix representation (`normalisation`).
 #' -  `"destination"` and `"attractiveness"`: each destination location is
 #' represented by three nested disks centred on its position, representing
 #' respectively the lower quantile, the median and the upper quantile of the
@@ -803,8 +810,9 @@ sim_list_autoplot <- function(sim_list,
 #' destinations whose upper quantile is above `cut_off` are drawn, and the
 #' quantiles below `cut_off` give no disk.
 #' -  `"activity"`: the function draws at each destination location a disk
-#' (of the default colour of the theme) whose area is proportional to the share of the models in which the
-#' destination is active. The scale goes from 0 to 1, so that a destination
+#' (of the default colour of the theme, or of the colour `disk_colour`) whose
+#' area is proportional to the share of the models in which the destination
+#' is active. The scale goes from 0 to 1, so that a destination
 #' active in all the models has the largest disk, and the maps of different
 #' collections can be compared. Only the destinations whose share is above
 #' `cut_off` are drawn.
@@ -868,6 +876,20 @@ sim_list_autoplot <- function(sim_list,
 #' @param disk_size size of the largest disk of the maps (same cases as
 #'   `disk_alpha`), a positive number (6 by default), as with the `max_size`
 #'   parameter of [ggplot2::scale_size_area()]
+#' @param quantile_colours colours of the quantiles, in the representations
+#'   of the flows (`flows = "full"`) and in the maps of the destination
+#'   values (`flows = "destination"` or `"attractiveness"` with
+#'   `with_positions = TRUE`): a character vector of three colours named
+#'   `"upper"`, `"median"` and `"lower"`, in any order. The median can be
+#'   `NA` (default) for the ink of the theme of the plot (black with the
+#'   default theme), even when the theme is added after the plot is built.
+#'   The default is light blue for the upper quantile and dark blue for the
+#'   lower one. With positions and `flows = "full"`, the median colour is the
+#'   colour of the arrows: it replaces the deprecated `colour` parameter in
+#'   `...`.
+#' @param disk_colour colour of the disks of the activity map
+#'   (`flows = "activity"` with `with_positions = TRUE`): a single colour,
+#'   `NULL` (default) for the default colour of the theme
 #'
 #' @returns a ggplot object
 #' @seealso [fortify.sim_list()], [quantile.sim_list()], [grid_sim_active()],
@@ -926,6 +948,14 @@ sim_list_autoplot <- function(sim_list,
 #'   cut_off = 0.05
 #' ) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
+#' ## other colours of the quantiles
+#' ggplot2::autoplot(all_flows,
+#'   with_positions = TRUE, cut_off = 0.05,
+#'   quantile_colours = c(
+#'     upper = "grey80", median = "darkred", lower = "grey40"
+#'   )
+#' ) +
+#'   ggplot2::coord_sf(crs = "epsg:4326")
 #' ## activity map, with smaller disks
 #' ggplot2::autoplot(all_flows,
 #'   flows = "activity", with_positions = TRUE,
@@ -950,7 +980,12 @@ autoplot.sim_list <- function(object,
                               flow_linewidth = NULL,
                               flow_alpha = 1,
                               disk_alpha = 1,
-                              disk_size = 6) {
+                              disk_size = 6,
+                              quantile_colours = c(
+                                upper = "#9ecae1", median = NA,
+                                lower = "#3182bd"
+                              ),
+                              disk_colour = NULL) {
   with_cut_off <- !missing(cut_off)
   with_adjust_limits <- !missing(adjust_limits)
   with_with_labels <- !missing(with_labels)
@@ -979,6 +1014,10 @@ autoplot.sim_list <- function(object,
     disk_alpha, !missing(disk_alpha), disk_size, !missing(disk_size),
     with_positions && flows != "full"
   )
+  quantile_colours <- check_sim_list_colours(
+    list(...), quantile_colours, !missing(quantile_colours), disk_colour,
+    flows, with_positions, "autoplot.sim_list"
+  )
   sim_list_autoplot_warning(
     flows,
     with_names, with_positions, with_cut_off, cut_off,
@@ -993,8 +1032,72 @@ autoplot.sim_list <- function(object,
     qmin = qmin, qmax = qmax,
     flow_transform = flow_transform, flow_linewidth = flow_linewidth,
     flow_alpha = flow_alpha, disk_alpha = disk_alpha, disk_size = disk_size,
+    quantile_colours = quantile_colours, disk_colour = disk_colour,
     ...
   )
+}
+
+#' Validate the colour parameters of the variability plots
+#'
+#' Validates `quantile_colours` (colours named `"upper"`, `"median"` and
+#' `"lower"`, only the median can be `NA`) and `disk_colour` (`NULL` or a
+#' single colour), handles the deprecated `colour` of `...` (the colour of
+#' the medians, see `dots_colour()`) and warns about the parameters that the
+#' representation does not use: the quantile colours are used by the flow
+#' matrix, the flow map and the maps of the destination values, `disk_colour`
+#' by the activity map.
+#'
+#' @param dots the list of the additional parameters of the calling function
+#' @param quantile_colours,disk_colour the colour parameters
+#' @param with_quantile_colours `TRUE` when `quantile_colours` was given
+#' @param flows,with_positions the representation, as in
+#'   `autoplot.sim_list()`
+#' @param fn the name of the calling function, for the deprecation message
+#' @param call caller environment for proper error reporting
+#' @param user_env environment of the code that called the calling function
+#' @returns `quantile_colours`, ordered as `c("upper", "median", "lower")`,
+#'   with the colour of the medians given by the deprecated `colour`
+#' @noRd
+check_sim_list_colours <- function(dots, quantile_colours,
+                                   with_quantile_colours, disk_colour,
+                                   flows, with_positions, fn,
+                                   call = rlang::caller_env(),
+                                   user_env = rlang::caller_env(2)) {
+  levels <- c("upper", "median", "lower")
+  quantile_colours <- check_colour_param(quantile_colours, "quantile_colours",
+    levels = levels, na_levels = "median", null_ok = FALSE, call = call
+  )
+  median_colour <- dots_colour(dots, quantile_colours[["median"]],
+    with_quantile_colours, fn,
+    new_arg = "quantile_colours", call = call, user_env = user_env
+  )
+  quantile_colours[["median"]] <- median_colour
+  check_colour_param(quantile_colours, "quantile_colours",
+    levels = levels, na_levels = "median", null_ok = FALSE, call = call
+  )
+  check_colour_param(disk_colour, "disk_colour", call = call)
+  with_quantiles <- flows == "full" ||
+    (with_positions && flows %in% c("destination", "attractiveness"))
+  warn_unused_colours(
+    given = c(
+      quantile_colours = with_quantile_colours ||
+        any(c("colour", "color") %in% names(dots)),
+      disk_colour = !is.null(disk_colour)
+    ),
+    used = c(
+      quantile_colours = with_quantiles,
+      disk_colour = with_positions && flows == "activity"
+    ),
+    reasons = c(
+      quantile_colours = "for the individual flows ({.code flows = \"full\"})
+and for the maps of the destination values (with
+{.code with_positions = TRUE})",
+      disk_colour = "for the map of the activity of the destinations, with
+{.code flows = \"activity\"} and {.code with_positions = TRUE}"
+    ),
+    call = call
+  )
+  quantile_colours
 }
 
 #' Check the positions needed by a variability plot
