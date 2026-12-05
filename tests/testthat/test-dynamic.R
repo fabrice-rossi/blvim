@@ -115,8 +115,8 @@ test_that("blvim computes the quadratic BLV model", {
     expect_equal(attractiveness(model), attractiveness(r_model))
     diagnostic <- sim_diagnostic(model)$cd
     expect_equal(diagnostic$duality_gap, r_model$gap)
-    expect_equal(diagnostic$budget, r_model$budget)
-    expect_lte(diagnostic$budget, 1e-6)
+    expect_equal(diagnostic$constraint_residual, r_model$constraint_residual)
+    expect_lte(diagnostic$constraint_residual, 1e-6)
   }
 })
 

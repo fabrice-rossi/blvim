@@ -70,8 +70,12 @@ r_blv <- function(costs, X, alpha, beta, Z_init, kappa, quadratic,
     Y <- r_flows(costs, X, alpha, beta, Z)
     D <- colSums(Y)
     gap <- r_gap(Z, D, kappa)
-    budget <- if (quadratic) abs(sum(kappa * Z) - X_tot) / X_tot else 0
-    if (max(gap$gap / (1 + gap$scale), budget) <= precision) {
+    constraint_residual <- if (quadratic) {
+      abs(sum(kappa * Z) - X_tot) / X_tot
+    } else {
+      0
+    }
+    if (max(gap$gap / (1 + gap$scale), constraint_residual) <= precision) {
       converged <- TRUE
       break
     }
@@ -87,7 +91,7 @@ r_blv <- function(costs, X, alpha, beta, Z_init, kappa, quadratic,
   model <- new_sim(Y, Z, TRUE, NULL, NULL, iteration = iter)
   model$iterations <- iter
   model$gap <- gap$gap
-  model$budget <- budget
+  model$constraint_residual <- constraint_residual
   model$converged <- converged
   model
 }

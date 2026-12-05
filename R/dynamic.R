@@ -337,7 +337,7 @@ one_blvim <- function(costs, X, alpha, beta, Z,
   if (algorithm %in% c("linear", "quadratic")) {
     convergence_diagnostic$rate <- pre$rate
     if (algorithm == "quadratic") {
-      convergence_diagnostic$budget <- pre$budget
+      convergence_diagnostic$constraint_residual <- pre$constraint_residual
     }
   }
   if (!is.null(pre$history)) {

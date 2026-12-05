@@ -94,9 +94,10 @@ sim_diagnostic_cli_rep.sim_blvim_diagnostic <- function(sim_d, ...) {
     cli::cli_li("Number of potential evaluations: {.val {sim_d$cd$eval}}.")
   }
   cli::cli_li("Duality gap: {.val {signif(sim_d$cd$duality_gap,7)}}.")
-  if (!is.null(sim_d$cd$budget)) {
+  if (!is.null(sim_d$cd$constraint_residual)) {
     cli::cli_li(
-      "Relative constraint residual: {.val {signif(sim_d$cd$budget,7)}}."
+      "Relative constraint residual:
+{.val {signif(sim_d$cd$constraint_residual,7)}}."
     )
   }
   if (!is.null(sim_d$cd$rate) && !is.na(sim_d$cd$rate)) {

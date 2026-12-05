@@ -25,7 +25,7 @@ namespace {
     int iterations = 0;
     int evaluations = 0;
     double gap = R_PosInf;
-    double budget = 0.0;
+    double constraint_residual = 0.0;
     double rate = NA_REAL;
     blvim::SolverStatus status;
     blvim::IterationHistory history;
@@ -41,10 +41,10 @@ namespace {
 // duality gap of the potential maximisation on the unit simplex, computed at
 // U = kappa Z / sum(kappa Z) (the flows do not depend on the scale of Z). For
 // the quadratic rule, whose iterates are not on the weighted simplex, the
-// relative budget residual |sum(kappa Z) - sum(X)| / sum(X) must also be
+// relative constraint residual |sum(kappa Z) - sum(X)| / sum(X) must also be
 // small. The iterations stop when the normalised residual
-// max(gap / (1 + scale), budget) is below precision. The returned Z and Y
-// correspond to the same (last evaluated) iterate.
+// max(gap / (1 + scale), constraint_residual) is below precision. The
+// returned Z and Y correspond to the same (last evaluated) iterate.
 //
 // The convergence rate of the normalised residual is estimated over windows of
 // rate_window iterations. When it is below one but so close to one that the
@@ -119,8 +119,10 @@ Rcpp::List blv(const arma::mat& costs,
     }
     double scale;
     blvim::simplex_gap(gradient, U, out.gap, scale);
-    out.budget = quadratic ? std::abs(total - X_tot) / X_tot : 0.0;
-    const double residual = std::max(out.gap / (1.0 + scale), out.budget);
+    out.constraint_residual =
+        quadratic ? std::abs(total - X_tot) / X_tot : 0.0;
+    const double residual =
+        std::max(out.gap / (1.0 + scale), out.constraint_residual);
     log_residuals.push_back(std::log(std::max(
         residual, std::numeric_limits<double>::min())));
     if(iter >= rate_window) {
@@ -198,7 +200,8 @@ Rcpp::List blv(const arma::mat& costs,
   Rcpp::List output = Rcpp::List::create(
       Rcpp::Named("Y") = out.Y, Rcpp::Named("iter") = out.iterations,
       Rcpp::Named("Z") = out.Z, Rcpp::Named("eval") = out.evaluations,
-      Rcpp::Named("gap") = out.gap, Rcpp::Named("budget") = out.budget,
+      Rcpp::Named("gap") = out.gap,
+      Rcpp::Named("constraint_residual") = out.constraint_residual,
       Rcpp::Named("rate") = out.rate,
       Rcpp::Named("status") = out.status.message,
       Rcpp::Named("converged") = out.status.converged);
