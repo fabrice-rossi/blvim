@@ -113,7 +113,8 @@ test_that("gradient follows the Euclidean geometry of the attractivenesses", {
   ## first step of the ascent in Z, computed directly in R
   fixture <- fixture_ascent(p = 6, beta = 2)
   X_tot <- sum(fixture$X)
-  Z <- R_project_weighted_simplex(fixture$Z, fixture$kappa, X_tot)
+  ## the (positive) starting point is rescaled onto the weighted simplex
+  Z <- fixture$Z / sum(fixture$kappa * fixture$Z) * X_tot
   W <- exp(-fixture$beta * fixture$costs)
   A <- drop(W %*% Z^fixture$alpha)
   grad_Z <- Z^(fixture$alpha - 1) * drop(crossprod(W, fixture$X / A))
@@ -258,4 +259,34 @@ test_that("gradient algorithms keep exact zeros of the starting point", {
       }
     }
   }
+})
+
+test_that("gradient algorithms do not depend on the scale of the start", {
+  ## the flows depend only on the ratios of the attractivenesses: a starting
+  ## point is rescaled, never projected, so that its zeros stay zero whatever
+  ## its mass (a projection spreads a missing mass over all the destinations)
+  costs <- french_cities_distances[1:20, 1:20] / 1000
+  X <- rep(1, 20)
+  kappa <- seq(0.5, 1.5, length.out = 20)
+  withr::local_seed(17)
+  face <- stats::runif(20)
+  face[c(2, 5, 11, 17)] <- 0
+  for (Z in list(face, stats::runif(20))) {
+    for (algorithm in c("automatic", "gradient_z")) {
+      reference <- blvim(costs, X, 1.2, 1 / 100, Z, kappa = kappa,
+        algorithm = algorithm
+      )
+      for (factor in c(1e-3, 0.5, 3, 1e4)) {
+        model <- blvim(costs, X, 1.2, 1 / 100, factor * Z, kappa = kappa,
+          algorithm = algorithm
+        )
+        expect_equal(attractiveness(model), attractiveness(reference))
+        expect_identical(
+          attractiveness(model) == 0, attractiveness(reference) == 0
+        )
+      }
+    }
+  }
+  model <- blvim(costs, X, 1.2, 1 / 100, 0.1 * face, kappa = kappa)
+  expect_identical(unname(attractiveness(model))[c(2, 5, 11, 17)], rep(0, 4))
 })

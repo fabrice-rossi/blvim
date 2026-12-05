@@ -220,6 +220,12 @@ Both methods work with rescaled variables
 \deqn{
   \sum_{j=1}^{p} U_j = 1.
 }
+
+As the flows depend only on the ratios of the attractivenesses, a starting
+point can be given at any scale: it is multiplied by a constant to satisfy
+this constraint, its zero attractivenesses staying zero (a starting point
+with negative values or with only zeros is instead projected onto the
+simplex).
 }
 
 \subsection{Gradient algorithms}{

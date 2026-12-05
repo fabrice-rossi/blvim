@@ -435,17 +435,54 @@ test_that("starting points on a face of the simplex stay on that face", {
     expect_identical(us == 0, u == 0)
     expect_equal(us, u)
   }
-  expect_equal(R_start_on_simplex(c(-1, 2, 3)), R_project_simplex(c(-1, 2, 3)))
-  ## other points are projected
+})
+
+test_that("nonnegative starting points of any mass are rescaled", {
+  withr::local_seed(142)
+  for (k in 1:20) {
+    kappas <- stats::runif(20, min = 0.5, max = 1.5)
+    total <- stats::runif(1, min = 1, max = 300)
+    active <- sample(c(TRUE, FALSE), 20, replace = TRUE)
+    active[1] <- TRUE
+    ## points of a face and interior points, with a mass too small or too
+    ## large
+    for (y in list(
+      sample_simplex(kappas, total, which(active)),
+      sample_simplex(kappas, total, seq_along(kappas))
+    )) {
+      for (factor in c(0.3, 7)) {
+        ys <- R_start_on_weighted_simplex(factor * y, kappas, total)
+        expect_identical(ys == 0, y == 0)
+        expect_equal(ys, y)
+      }
+    }
+    u <- sample_simplex(rep(1, 20), 1, which(active))
+    us <- R_start_on_simplex(0.5 * u)
+    expect_identical(us == 0, u == 0)
+    expect_equal(us, u)
+  }
+  ## after a kill without renormalisation, the zero destinations stay zero
+  u <- c(0.5, 0.3, 0.2, 0, 0)
+  u[1] <- 0
+  expect_equal(R_start_on_simplex(u), c(0, 0.6, 0.4, 0, 0))
+})
+
+test_that("invalid starting points are projected", {
   y <- c(-1, 2, 3)
+  expect_equal(R_start_on_simplex(y), R_project_simplex(y))
   expect_equal(
     R_start_on_weighted_simplex(y, c(1, 1, 1), 1),
     R_project_weighted_simplex(y, c(1, 1, 1), 1)
   )
-  y <- c(1, 2, 3)
+  ## the mass overflows
+  y <- c(1e308, 1e308, 1)
+  expect_equal(R_start_on_simplex(y), R_project_simplex(y))
+  expect_equal(R_start_on_simplex(y), c(0.5, 0.5, 0))
+  y <- c(0, 0, 0)
+  expect_equal(R_start_on_simplex(y), rep(1 / 3, 3))
   expect_equal(
-    R_start_on_weighted_simplex(y, c(1, 1, 1), 1),
-    R_project_weighted_simplex(y, c(1, 1, 1), 1)
+    R_start_on_weighted_simplex(y, c(1, 2, 3), 6),
+    R_project_weighted_simplex(y, c(1, 2, 3), 6)
   )
 })
 

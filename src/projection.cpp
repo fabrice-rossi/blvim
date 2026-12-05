@@ -1,15 +1,9 @@
 // [[Rcpp::depends(RcppArmadillo)]]
 #include <RcppArmadillo.h>
+#include <cmath>
 #include <iomanip>
 #include <limits>
 #include <sstream>
-
-// Relative tolerance on the mass of a nonnegative starting point under which
-// the point is considered to be already in the simplex.
-inline double feasibility_tolerance(arma::uword p) {
-  return 1e3 * std::numeric_limits<double>::epsilon() *
-         static_cast<double>(p);
-}
 
 inline void eval_g_and_gprime(double lambda,
                               const arma::vec& y,
@@ -294,27 +288,27 @@ arma::vec project_simplex_metric(const arma::vec& y_in,
   return z;
 }
 
-// Starting points of the ascent. A point of a proper face of the simplex, that
-// is a nonnegative point with at least one zero coordinate and whose mass is
-// within the feasibility tolerance of the target, is only rescaled; other
-// points are projected. Projecting a point of the simplex computes y - lambda
-// with lambda close to 0, which turns its zero coordinates into rounding errors
-// of either sign, hence possibly into tiny positive values. With alpha > 1, a
-// zero attractiveness is absorbing for the ascent while a tiny positive one may
-// give a huge gradient: a starting point on a face must stay on that face. (The
-// projections themselves must not use this shortcut: in the line search, it
-// would distort tiny steps. Interior points are projected as before to keep
-// the results unchanged.)
-static bool rescale_face_point(const arma::vec& y,
-                               const arma::vec& kappa,
-                               double C,
-                               arma::vec& z) {
-  const arma::uword p = y.n_elem;
-  if(p == 0 || y.min() != 0.0)
+// Starting points of the ascent. The flows depend only on the ratios of the
+// attractivenesses, so that a nonnegative point y and c y (c > 0) describe the
+// same state: a nonnegative point with a positive mass is rescaled to the
+// target mass, its zero coordinates staying zero. Other points (negative or
+// non finite coordinates, zero mass) are projected. A projection would change
+// the state of a nonnegative point whose mass differs from the target: it
+// spreads a missing mass over all the coordinates, reviving the zero ones
+// (with alpha > 1, a zero attractiveness is absorbing for the ascent, so that
+// a start on a face must stay on that face), and removes an excess of mass
+// from all the coordinates, killing the small ones. Even with the right mass,
+// projecting computes y - lambda with lambda close to 0, which turns the zero
+// coordinates into rounding errors of either sign. (The projections of the
+// line search must not use this shortcut: it would distort tiny steps.)
+static bool rescale_nonnegative_point(const arma::vec& y,
+                                      const arma::vec& kappa,
+                                      double C,
+                                      arma::vec& z) {
+  if(y.n_elem == 0 || !y.is_finite() || y.min() < 0.0)
     return false;
   const double mass = arma::dot(kappa, y);
-  if(!(mass > 0.0) ||
-     std::abs(mass - C) > feasibility_tolerance(p) * std::abs(C))
+  if(!(mass > 0.0) || !std::isfinite(mass))
     return false;
   z = y * (C / mass);
   return true;
@@ -328,7 +322,7 @@ arma::vec start_on_weighted_simplex(const arma::vec& y,
                                     double tol,
                                     int max_iter) {
   arma::vec z;
-  if(rescale_face_point(y, kappa, C, z))
+  if(rescale_nonnegative_point(y, kappa, C, z))
     return z;
   return project_weighted_simplex(y, kappa, arma::dot(kappa, kappa), C, tol,
                                   max_iter);
@@ -338,7 +332,7 @@ arma::vec start_on_weighted_simplex(const arma::vec& y,
 // [[Rcpp::export]]
 arma::vec start_on_simplex(const arma::vec& y, double tol, int max_iter) {
   arma::vec z;
-  if(rescale_face_point(y, arma::ones<arma::vec>(y.n_elem), 1.0, z))
+  if(rescale_nonnegative_point(y, arma::ones<arma::vec>(y.n_elem), 1.0, z))
     return z;
   return project_simplex(y, tol, max_iter);
 }

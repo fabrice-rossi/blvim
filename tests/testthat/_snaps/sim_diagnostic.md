@@ -35,9 +35,9 @@
       sim_diagnostic(model)
     Output
       BLV model obtained with the "gradient" algorithm.
-      ! The algorithm stopped after 415 iterations:
+      ! The algorithm stopped after 416 iterations:
       * Number of potential evaluations: 529.
-      * Duality gap: 1.214813e-06.
+      * Duality gap: 1.183232e-06.
       * Return status: "stalled".
 
 ---

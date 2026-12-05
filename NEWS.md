@@ -440,9 +440,12 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   attractivenesses (for instance a face point of `blvim_initialise()`), in
   particular in bipartite models with small cost scales. Rounding errors of
   the initial projection turned the zeros into tiny positive values, leading
-  to huge gradients. Starting points on a face of the simplex now stay on that
-  face, and the simplex projections avoid catastrophic cancellations for huge
-  values.
+  to huge gradients. The starting points are now rescaled onto the simplex
+  rather than projected, which also preserves the ratios of their
+  attractivenesses, on which the flows depend: their zero attractivenesses
+  stay zero whatever their scale (a projection spread a missing mass over all
+  the destinations). The simplex projections also avoid catastrophic
+  cancellations for huge values.
 * `diversity()` with `definition = "renyi"` and `order = 0` returned the
   number of destinations, including those with a zero activity. It now
   returns the number of destinations with a positive activity, the limit of
