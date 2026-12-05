@@ -60,6 +60,33 @@ number_of_nonvertex_faces_capped <- function(d, cap) {
   as.integer(min(2^d - d - 2, cap))
 }
 
+#' Check the support sizes of the sampled points
+#'
+#' @param support_size the `support_size` argument of
+#'   `sample_weighted_simplex()`
+#' @param n the number of points
+#' @param d the dimension of the simplex
+#' @returns an integer vector of length `n`, `support_size` recycled
+#' @noRd
+check_support_size <- function(support_size, n, d,
+                               call = rlang::caller_env()) {
+  valid <- is.numeric(support_size) && length(support_size) %in% c(1L, n) &&
+    !anyNA(support_size) && all(support_size == round(support_size)) &&
+    all(support_size >= 1) && all(support_size <= d)
+  if (!valid) {
+    cli::cli_abort(
+      c(paste(
+        "{.arg support_size} must be a vector of {.val {1}} or {.arg n}",
+        "integers between 1 and {d}"
+      ),
+      "x" = "{.arg support_size} is {.val {head(support_size)}}"
+      ),
+      call = call
+    )
+  }
+  rep_len(as.integer(support_size), n)
+}
+
 #' Sample points from a weighted simplex
 #'
 #' @description
@@ -81,7 +108,9 @@ number_of_nonvertex_faces_capped <- function(d, cap) {
 #' Interior points are sampled uniformly after mapping the weighted simplex
 #' to the standard simplex. Points on faces are allocated preferentially to
 #' faces of increasing codimension: codimension-one faces are selected first,
-#' followed by codimension-two faces, and so on.
+#' followed by codimension-two faces, and so on. Alternatively, `support_size`
+#' prescribes the number of positive coordinates of each point, whose face is
+#' then drawn at random among the faces of this size.
 #'
 #' @details
 #' The number of points allocated to proper faces is
@@ -155,10 +184,18 @@ number_of_nonvertex_faces_capped <- function(d, cap) {
 #'   the requested value is incompatible with the number and capacities of the
 #'   available faces.
 #'
+#' @param support_size `NULL` (default) or a vector of integers between 1 and
+#'   `length(kappa)` giving the number of positive coordinates of each point,
+#'   recycled to length `n` (its length must be 1 or `n`). When it is not
+#'   `NULL`, `face_fraction` and `points_per_face` are ignored and the faces
+#'   are drawn at random given their support sizes (see the Support sizes
+#'   section).
+#'
 #' @param max_partial_attempts A positive integer giving the maximum number of
 #'   random proposals allowed when selecting distinct faces in the final,
-#'   partially covered codimension layer. Increasing this value may be
-#'   necessary when most faces in that layer must be selected.
+#'   partially covered codimension layer (or, when `support_size` is given, in
+#'   a support size). Increasing this value may be necessary when most faces
+#'   in that layer must be selected.
 #'
 #' @return
 #' A list with the following components:
@@ -224,6 +261,26 @@ number_of_nonvertex_faces_capped <- function(d, cap) {
 #' The function exhausts these layers in increasing order of \eqn{k}. Only the
 #' final selected codimension layer can be partial.
 #'
+#' @section Support sizes:
+#' When `support_size` is given, the point `i` has exactly `support_size[i]`
+#' positive coordinates: it is in the relative interior of the simplex when
+#' `support_size[i] = length(kappa)`, and on a face of codimension
+#' `length(kappa) - support_size[i]` otherwise. For each support size
+#' \eqn{s < d}, the faces of the points of this size are drawn uniformly at
+#' random among the \eqn{d \choose s}{choose(d, s)} faces with this support
+#' size, without replacement as long as there are enough such faces. When
+#' there are more points of size \eqn{s} than faces, all the faces are used,
+#' and their numbers of points differ by at most one. Each point is uniformly
+#' distributed on its face (after mapping the weighted simplex to the
+#' standard one). The returned list has the same components as above, where
+#' `partial_codim` is `NA_integer_`, `n_face_points` is the number of points
+#' with a support size smaller than `length(kappa)` and `points_per_face` is
+#' the largest number of points on a selected nonvertex face.
+#'
+#' This mode is used to draw random starting points with a prescribed number
+#' of active destinations, for instance around the number of active
+#' destinations of a known solution.
+#'
 #' @seealso [blvim_simplex_initialise()] and [blvim_initialise()], which use
 #'   this function to generate starting points for [blvim()].
 #'
@@ -273,6 +330,18 @@ number_of_nonvertex_faces_capped <- function(d, cap) {
 #' # Inspect the selected codimension layers.
 #' broad_sample$layer_count
 #'
+#' # Prescribe the number of positive coordinates of each point.
+#' set.seed(123)
+#'
+#' sized_sample <- sample_weighted_simplex(
+#'   kappa = rep(1, 10),
+#'   n = 6,
+#'   support_size = c(2, 2, 3, 3, 4, 10)
+#' )
+#'
+#' rowSums(sized_sample$Z > 0)
+#' sized_sample$zero
+#'
 #' @export
 sample_weighted_simplex <- function(
   kappa,
@@ -280,6 +349,7 @@ sample_weighted_simplex <- function(
   n = 1000L,
   face_fraction = 0.5,
   points_per_face = 0L,
+  support_size = NULL,
   max_partial_attempts = 1000000L
 ) {
   n <- as.integer(n)
@@ -289,6 +359,12 @@ sample_weighted_simplex <- function(
         "x" = "{.arg n} is {.val {head(n)}}"
       )
     )
+  }
+  if (!is.null(support_size)) {
+    support_size <- check_support_size(support_size, n, length(kappa))
+    return(sample_weighted_simplex_support_cpp(
+      kappa, C, support_size, max_partial_attempts
+    ))
   }
   if (!is.numeric(face_fraction) || length(face_fraction) != 1 || is.na(face_fraction) || face_fraction < 0 || face_fraction > 1) {
     cli::cli_abort(

@@ -167,6 +167,20 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// sample_weighted_simplex_support_cpp
+Rcpp::List sample_weighted_simplex_support_cpp(const arma::vec& kappa, double C, IntegerVector support_size, int max_partial_attempts);
+RcppExport SEXP _blvim_sample_weighted_simplex_support_cpp(SEXP kappaSEXP, SEXP CSEXP, SEXP support_sizeSEXP, SEXP max_partial_attemptsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type kappa(kappaSEXP);
+    Rcpp::traits::input_parameter< double >::type C(CSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type support_size(support_sizeSEXP);
+    Rcpp::traits::input_parameter< int >::type max_partial_attempts(max_partial_attemptsSEXP);
+    rcpp_result_gen = Rcpp::wrap(sample_weighted_simplex_support_cpp(kappa, C, support_size, max_partial_attempts));
+    return rcpp_result_gen;
+END_RCPP
+}
 // we_oc
 arma::mat we_oc(const arma::mat& costs, const arma::vec& X, double alpha, double beta, const arma::vec& Z);
 RcppExport SEXP _blvim_we_oc(SEXP costsSEXP, SEXP XSEXP, SEXP alphaSEXP, SEXP betaSEXP, SEXP ZSEXP) {
@@ -193,6 +207,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_blvim_start_on_weighted_simplex", (DL_FUNC) &_blvim_start_on_weighted_simplex, 5},
     {"_blvim_start_on_simplex", (DL_FUNC) &_blvim_start_on_simplex, 3},
     {"_blvim_sample_weighted_simplex_low_codim_cpp", (DL_FUNC) &_blvim_sample_weighted_simplex_low_codim_cpp, 7},
+    {"_blvim_sample_weighted_simplex_support_cpp", (DL_FUNC) &_blvim_sample_weighted_simplex_support_cpp, 4},
     {"_blvim_we_oc", (DL_FUNC) &_blvim_we_oc, 5},
     {NULL, NULL, 0}
 };

@@ -448,3 +448,90 @@ test_that("starting points on a face of the simplex stay on that face", {
     R_project_weighted_simplex(y, c(1, 1, 1), 1)
   )
 })
+
+test_that("support sizes give the number of positive coordinates", {
+  withr::local_seed(11)
+  kappa <- c(1, 2, 3, 4, 5, 0.5)
+  support_size <- c(1L, 2L, 6L, 3L, 2L, 5L, 6L, 4L)
+  x <- sample_weighted_simplex(kappa, C = 2, n = 8, support_size = support_size)
+  expect_support_sample(x, kappa, 2, support_size)
+  ## a single size is recycled
+  x <- sample_weighted_simplex(kappa, C = 2, n = 5, support_size = 3)
+  expect_support_sample(x, kappa, 2, rep(3L, 5))
+})
+
+test_that("support sizes give distinct faces when there are enough", {
+  withr::local_seed(12)
+  ## many faces: rejection sampling
+  x <- sample_weighted_simplex(rep(1, 20), n = 60, support_size = 3)
+  expect_support_sample(x, rep(1, 20), 1, rep(3L, 60))
+  expect_equal(anyDuplicated(x$zero), 0L)
+  expect_equal(x$points_per_face, 1L)
+  ## few faces (15 of each size for 10 points): random order of all the faces
+  support_size <- rep(c(2L, 4L), each = 10)
+  x <- sample_weighted_simplex(rep(1, 6), n = 20, support_size = support_size)
+  expect_support_sample(x, rep(1, 6), 1, support_size)
+  expect_equal(anyDuplicated(x$zero[1:10]), 0L)
+  expect_equal(anyDuplicated(x$zero[11:20]), 0L)
+})
+
+test_that("support sizes reuse the faces evenly when there are not enough", {
+  withr::local_seed(13)
+  ## 4 faces of support size 3 for 10 points
+  x <- sample_weighted_simplex(rep(1, 4), n = 10, support_size = 3)
+  expect_support_sample(x, rep(1, 4), 1, rep(3L, 10))
+  expect_equal(sort(x$faces$count), c(2L, 2L, 3L, 3L))
+  expect_equal(x$points_per_face, 3L)
+  ## vertices: 3 faces for 7 points, not counted in points_per_face
+  x <- sample_weighted_simplex(1:3, n = 7, support_size = 1)
+  expect_support_sample(x, 1:3, 1, rep(1L, 7))
+  expect_equal(sort(x$faces$count), c(2L, 2L, 3L))
+  expect_equal(x$points_per_face, 0L)
+})
+
+test_that("faces of a support size are drawn uniformly", {
+  withr::local_seed(14)
+  ## 10 faces of support size 2 in dimension 5, drawn with rejection (1 point)
+  ## or from a random order of the faces (5 points)
+  for (n in c(1, 5)) {
+    zeros <- unlist(lapply(seq_len(2000 / n), function(r) {
+      x <- sample_weighted_simplex(rep(1, 5), n = n, support_size = 2)
+      vapply(x$zero, paste, character(1), collapse = "-")
+    }))
+    counts <- table(zeros)
+    expect_length(counts, 10)
+    expect_gt(stats::chisq.test(as.vector(counts))$p.value, 0.001)
+  }
+})
+
+test_that("support sizes are checked", {
+  expect_error(
+    sample_weighted_simplex(1:3, n = 4, support_size = 0),
+    "between 1 and 3"
+  )
+  expect_error(sample_weighted_simplex(1:3, n = 4, support_size = 4))
+  expect_error(sample_weighted_simplex(1:3, n = 4, support_size = 1.5))
+  expect_error(sample_weighted_simplex(1:3, n = 4, support_size = NA))
+  expect_error(sample_weighted_simplex(1:3, n = 4, support_size = "a"))
+  expect_error(sample_weighted_simplex(1:3, n = 4, support_size = 1:2))
+})
+
+test_that("the proposal limit of the support sizes is enforced", {
+  withr::local_seed(15)
+  expect_error(
+    sample_weighted_simplex(rep(1, 20),
+      n = 2, support_size = 3,
+      max_partial_attempts = 1L
+    ),
+    "Could not obtain enough unique faces"
+  )
+})
+
+test_that("samples with support sizes are reproducible from the R seed", {
+  withr::local_seed(16)
+  support_size <- rep_len(1:8, 30)
+  x <- sample_weighted_simplex(rep(1, 8), n = 30, support_size = support_size)
+  withr::local_seed(16)
+  y <- sample_weighted_simplex(rep(1, 8), n = 30, support_size = support_size)
+  expect_identical(x, y)
+})

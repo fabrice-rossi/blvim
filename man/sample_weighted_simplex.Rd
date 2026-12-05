@@ -10,6 +10,7 @@ sample_weighted_simplex(
   n = 1000L,
   face_fraction = 0.5,
   points_per_face = 0L,
+  support_size = NULL,
   max_partial_attempts = 1000000L
 )
 }
@@ -37,10 +38,18 @@ nonvertex face. The function may increase this value, with a warning, when
 the requested value is incompatible with the number and capacities of the
 available faces.}
 
+\item{support_size}{\code{NULL} (default) or a vector of integers between 1 and
+\code{length(kappa)} giving the number of positive coordinates of each point,
+recycled to length \code{n} (its length must be 1 or \code{n}). When it is not
+\code{NULL}, \code{face_fraction} and \code{points_per_face} are ignored and the faces
+are drawn at random given their support sizes (see the Support sizes
+section).}
+
 \item{max_partial_attempts}{A positive integer giving the maximum number of
 random proposals allowed when selecting distinct faces in the final,
-partially covered codimension layer. Increasing this value may be
-necessary when most faces in that layer must be selected.}
+partially covered codimension layer (or, when \code{support_size} is given, in
+a support size). Increasing this value may be necessary when most faces
+in that layer must be selected.}
 }
 \value{
 A list with the following components:
@@ -93,7 +102,9 @@ one coordinate equal to zero.
 Interior points are sampled uniformly after mapping the weighted simplex
 to the standard simplex. Points on faces are allocated preferentially to
 faces of increasing codimension: codimension-one faces are selected first,
-followed by codimension-two faces, and so on.
+followed by codimension-two faces, and so on. Alternatively, \code{support_size}
+prescribes the number of positive coordinates of each point, whose face is
+then drawn at random among the faces of this size.
 }
 \details{
 The number of points allocated to proper faces is
@@ -170,6 +181,28 @@ The function exhausts these layers in increasing order of \eqn{k}. Only the
 final selected codimension layer can be partial.
 }
 
+\section{Support sizes}{
+
+When \code{support_size} is given, the point \code{i} has exactly \code{support_size[i]}
+positive coordinates: it is in the relative interior of the simplex when
+\code{support_size[i] = length(kappa)}, and on a face of codimension
+\code{length(kappa) - support_size[i]} otherwise. For each support size
+\eqn{s < d}, the faces of the points of this size are drawn uniformly at
+random among the \eqn{d \choose s}{choose(d, s)} faces with this support
+size, without replacement as long as there are enough such faces. When
+there are more points of size \eqn{s} than faces, all the faces are used,
+and their numbers of points differ by at most one. Each point is uniformly
+distributed on its face (after mapping the weighted simplex to the
+standard one). The returned list has the same components as above, where
+\code{partial_codim} is \code{NA_integer_}, \code{n_face_points} is the number of points
+with a support size smaller than \code{length(kappa)} and \code{points_per_face} is
+the largest number of points on a selected nonvertex face.
+
+This mode is used to draw random starting points with a prescribed number
+of active destinations, for instance around the number of active
+destinations of a known solution.
+}
+
 \section{Reproducibility}{
 
 Sampling uses R's random-number generator. Use \code{\link[=set.seed]{set.seed()}} before calling
@@ -219,6 +252,18 @@ broad_sample$faces$count
 
 # Inspect the selected codimension layers.
 broad_sample$layer_count
+
+# Prescribe the number of positive coordinates of each point.
+set.seed(123)
+
+sized_sample <- sample_weighted_simplex(
+  kappa = rep(1, 10),
+  n = 6,
+  support_size = c(2, 2, 3, 3, 4, 10)
+)
+
+rowSums(sized_sample$Z > 0)
+sized_sample$zero
 
 }
 \seealso{

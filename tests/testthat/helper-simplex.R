@@ -38,3 +38,26 @@ check_simplex_sample <- function(x, kappa, C, n, n_face_points) {
   }
   invisible(x)
 }
+
+## consistency of a sample drawn with support sizes
+expect_support_sample <- function(x, kappa, C, support_size) {
+  d <- length(kappa)
+  n <- length(support_size)
+  expect_equal(dim(x$Z), c(n, d))
+  expect_true(all(x$Z >= 0))
+  expect_equal(rowSums(x$Z > 0), support_size)
+  expect_equal(drop(x$Z %*% kappa), rep(C, n))
+  expect_lt(x$max_constraint_error, 1e-12)
+  expect_equal(x$codim, d - support_size)
+  expect_equal(x$zero, lapply(seq_len(n), \(i) which(x$Z[i, ] == 0)))
+  expect_equal(x$n_interior, sum(support_size == d))
+  expect_equal(x$n_face_points, sum(support_size < d))
+  expect_equal(x$face_id == 0, support_size == d)
+  on_face <- x$face_id > 0
+  expect_equal(x$faces$zero[x$face_id[on_face]], x$zero[on_face])
+  expect_equal(x$faces$codim, lengths(x$faces$zero))
+  expect_equal(x$faces$count, tabulate(x$face_id, length(x$faces$count)))
+  expect_equal(x$selected_face_count, length(x$faces$count))
+  expect_equal(x$layer_count, tabulate(x$faces$codim, d - 1))
+  expect_true(is.na(x$partial_codim))
+}

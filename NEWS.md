@@ -136,7 +136,9 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   arbitrary generators, using the new function `blvim_initialise()` to specify
   the generator and its parameters. The default `blvim_simplex_initialise()`
   uses the new function `sample_weighted_simplex()` to sample, in a structured
-  way, the simplex associated with the spatial interaction model.
+  way, the simplex associated with the spatial interaction model. Its
+  `support_size` argument prescribes the number of positive coordinates of
+  each point, on faces drawn at random among those of this size.
 * `grid_blvim()` gains a `shared_start` argument: when `TRUE`, a generator
   of initial values is evaluated only once and the same starting points are
   used for all the pairs of parameters, avoiding spurious variations between
