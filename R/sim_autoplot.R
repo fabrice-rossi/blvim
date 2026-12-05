@@ -205,12 +205,16 @@ sim_autoplot_flow_pos <- function(sim, sim_data, flows,
 #' @param ranges list with the ranges `x` and `y` of the coordinates of the
 #'   plot, used for the nudges
 #' @param size_var name of the column of `sim_data` that contains the values
-#'   of the disks, `NULL` (default) without disks
+#'   of the disks, `NULL` (default) without disks or with disks of constant
+#'   size
+#' @param point_size size of the disks when they all have the same size
+#'   (`point.size` of ggrepel), `NULL` (default) otherwise
 #' @returns a list with `plot`, the plot with the names, and `ranges`, the
 #'   ranges extended to include the nudged names (unchanged with ggrepel)
 #' @noRd
 sim_autoplot_add_names <- function(sim_data, with_labels, current_plot,
-                                   ranges, size_var = NULL) {
+                                   ranges, size_var = NULL,
+                                   point_size = NULL) {
   sim_data_pos_names <- names(sim_data)
   mapping <- ggplot2::aes(
     x = .data[[sim_data_pos_names[1]]],
@@ -230,11 +234,14 @@ sim_autoplot_add_names <- function(sim_data, with_labels, current_plot,
     } else {
       ggrepel::geom_text_repel
     }
-    current_plot <- current_plot +
-      geom(
-        data = sim_data, mapping = mapping,
-        inherit.aes = FALSE, show.legend = FALSE
-      )
+    params <- list(
+      data = sim_data, mapping = mapping,
+      inherit.aes = FALSE, show.legend = FALSE
+    )
+    if (!is.null(point_size)) {
+      params$point.size <- point_size
+    }
+    current_plot <- current_plot + do.call(geom, params)
   } else {
     xnudge <- diff(ranges$x) / 25
     ynudge <- diff(ranges$y) / 25
@@ -306,7 +313,7 @@ disk_layer <- function(mapping, disk_alpha = 1, ...) {
 #'   `fill_var` column (if any) and, when `with_names` is `TRUE`, their
 #'   names in the `name` column
 #' @param size_var name of the column of `sim_data` mapped to the size of the
-#'   disks
+#'   disks, or `NULL` for disks of constant size `disk_size`
 #' @param with_names if `TRUE`, the names of the destinations are added (see
 #'   `sim_autoplot_add_names()`)
 #' @param adjust_limits if `FALSE`, the limits of the graph are the ranges of
@@ -333,28 +340,29 @@ sim_autoplot_destination_pos <- function(positions, sim_data, size_var,
                                          size_limits = NULL,
                                          size_breaks = NULL) {
   sim_data_pos_names <- names(sim_data)
-  if (is.null(fill_var)) {
-    mapping <- ggplot2::aes(
-      x = .data[[sim_data_pos_names[1]]],
-      y = .data[[sim_data_pos_names[2]]],
-      size = .data[[size_var]]
-    )
-  } else {
-    mapping <- ggplot2::aes(
-      x = .data[[sim_data_pos_names[1]]],
-      y = .data[[sim_data_pos_names[2]]],
-      size = .data[[size_var]],
-      fill = .data[[fill_var]]
-    )
+  mapping <- ggplot2::aes(
+    x = .data[[sim_data_pos_names[1]]],
+    y = .data[[sim_data_pos_names[2]]]
+  )
+  if (!is.null(size_var)) {
+    mapping$size <- ggplot2::aes(size = .data[[size_var]])$size
+  }
+  if (!is.null(fill_var)) {
+    mapping$fill <- ggplot2::aes(fill = .data[[fill_var]])$fill
   }
   if (is.null(size_breaks)) {
     size_breaks <- ggplot2::waiver()
   }
-  pre <- ggplot2::ggplot(sim_data, mapping) +
-    disk_layer(mapping, disk_alpha) +
-    ggplot2::scale_size_area(
-      max_size = disk_size, limits = size_limits, breaks = size_breaks
-    )
+  if (is.null(size_var)) {
+    pre <- ggplot2::ggplot(sim_data, mapping) +
+      disk_layer(mapping, disk_alpha, size = disk_size)
+  } else {
+    pre <- ggplot2::ggplot(sim_data, mapping) +
+      disk_layer(mapping, disk_alpha) +
+      ggplot2::scale_size_area(
+        max_size = disk_size, limits = size_limits, breaks = size_breaks
+      )
+  }
   ranges <- list(
     x = range(positions[, 1]),
     y = range(positions[, 2])
@@ -362,7 +370,8 @@ sim_autoplot_destination_pos <- function(positions, sim_data, size_var,
   if (with_names) {
     plot_with_names <- sim_autoplot_add_names(
       sim_data, with_labels, pre, ranges,
-      size_var = size_var
+      size_var = size_var,
+      point_size = if (is.null(size_var)) disk_size
     )
     pre <- plot_with_names$plot
     ranges <- plot_with_names$ranges
@@ -392,14 +401,19 @@ sim_autoplot_destination_pos <- function(positions, sim_data, size_var,
 #'   `x_labels`, otherwise it has neither ticks nor labels
 #' @param x_labels labels of the destinations (names or indexes), used when
 #'   `with_names` is `TRUE`
+#' @param location name of the factor of the locations in `sim_data`,
+#'   `"destination"` by default (`"origin"` for values of the origins)
+#' @param geom the layer of the values, bars by default
 #' @returns a ggplot object
 #' @noRd
-destination_bar_plot <- function(sim_data, var_name, with_names, x_labels) {
+destination_bar_plot <- function(sim_data, var_name, with_names, x_labels,
+                                 location = "destination",
+                                 geom = ggplot2::geom_col()) {
   pre <- ggplot2::ggplot(sim_data, ggplot2::aes(
-    x = .data[["destination"]],
+    x = .data[[location]],
     y = .data[[var_name]]
   )) +
-    ggplot2::geom_col()
+    geom
   if (with_names) {
     pre +
       ggplot2::scale_x_discrete(labels = x_labels) +

@@ -470,7 +470,7 @@ grid_autoplot(kappa_df, paris,
   theme(axis.text = element_blank(), axis.ticks = element_blank())
 ```
 
-`destination_autoplot()` maps any value attached to the destinations. The
+`location_autoplot()` maps any value attached to the destinations. The
 difference of the incoming flows of the two models shows in a single map the
 visitors that the suburban centres take from Paris: the total number of trips
 is the same in both models, so the gains balance the loss of Paris.
@@ -482,7 +482,7 @@ is the same in both models, so the gains balance the loss of Paris.
 #|   disc, coloured as a loss. Eight suburban centres around it, the largest
 #|   being Vitry-sur-Seine and Boulogne-Billancourt, have smaller discs
 #|   coloured as gains.
-destination_autoplot(paris_kappa,
+location_autoplot(paris_kappa,
   destination_flow(paris_kappa) - destination_flow(same_kappa),
   with_positions = TRUE, with_names = TRUE, cut_off = 1
 ) +

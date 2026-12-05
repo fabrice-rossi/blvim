@@ -18,7 +18,7 @@ blvim provides graphical representations of its main objects: spatial
 interaction models, collections of models, diagnostics of the algorithms and
 analyses of the equilibria. They are all built with
 [ggplot2](https://ggplot2.tidyverse.org/), as methods of its `autoplot()`
-generic, completed by three functions: `destination_autoplot()`,
+generic, completed by three functions: `location_autoplot()`,
 `grid_autoplot()` and `grid_var_autoplot()`. Each of them returns a ggplot
 object, which can be modified as usual, with labels, themes, coordinate
 systems, scales or additional layers. The data behind most of the figures are
@@ -38,7 +38,7 @@ that produce them and the functions that represent them.
 | Object | Obtained with | Represented with | Representations |
 |:-------|:--------------|:-----------------|:----------------|
 | `sim` | `static_blvim()`, `blvim()` | `autoplot()` | flows, destination flows, attractivenesses, nodal flows |
-| `sim` and a vector | | `destination_autoplot()` | any value of the destinations |
+| `sim` and a vector | | `location_autoplot()` | any value of the destinations or of the origins |
 | `blvim_logs` | `sim_logs()` | `autoplot()` | final potentials of the runs of `blvim()` |
 | `blvim_history` | `sim_history()` | `autoplot()` | iterations of the runs of `blvim()` |
 | `sim_stability` | `sim_stability()` | `autoplot()` | rates and eigenvectors of the linear dynamics |
@@ -403,17 +403,17 @@ autoplot(model, "attractiveness",
   labs(x = NULL, y = NULL)
 ```
 
-### Any Value of the Destinations
+### Any Value of the Locations
 
-`destination_autoplot()` represents any value of the destinations, given as a
-numeric vector, with the representations of the destination flows: a bar plot
-or, with `with_positions = TRUE`, a map. When some values are negative, the
-area of the disks is proportional to their absolute value and their colour
-gives their sign. For instance, the balance of each city, the flow it
-receives minus its production, shows which cities attract customers from the
-others.
+`location_autoplot()` represents any value of the destinations (by default)
+or of the origins (`locations = "origin"`, useful for bipartite models), with
+the representations of the destination flows: a bar plot or, with
+`with_positions = TRUE`, a map. When some values are negative, the area of
+the disks is proportional to their absolute value and their colour gives
+their sign. For instance, the balance of each city, the flow it receives
+minus its production, shows which cities attract visitors from the others.
 
-```{r destination_autoplot}
+```{r location_autoplot}
 #| fig.width: 6
 #| fig.height: 5
 #| fig.alt: >
@@ -423,10 +423,40 @@ others.
 #|   medium negative disks (a balance of -1), and Bordeaux, Strasbourg and
 #|   Toulouse tiny negative ones.
 balance <- destination_flow(model) - production(model)
-destination_autoplot(model, balance, with_positions = TRUE, with_names = TRUE) +
+location_autoplot(model, balance, with_positions = TRUE, with_names = TRUE) +
   coord_sf(crs = "epsg:4326") +
   labs(x = NULL, y = NULL)
 ```
+
+The values can also be categorical (a factor, a character or a logical
+vector): the disks have then the same size and their colour gives the value,
+while the bar plot is replaced by a dot plot. For instance, colouring each
+city by the destination to which it sends its largest flow shows the
+catchment areas of the destinations.
+
+```{r location_autoplot_categorical}
+#| fig.width: 6
+#| fig.height: 5
+#| fig.alt: >
+#|   Map of the cities coloured by their main destination, the destination
+#|   to which they send their largest flow. Lille, Le Havre, Reims and Paris
+#|   go mainly to Paris, Rennes and Nantes to Nantes, Lyon and Saint-Étienne
+#|   to Lyon, Montpellier, Marseille, Nice and Toulon to Marseille, while
+#|   Bordeaux, Toulouse and Strasbourg are their own main destinations.
+main_destination <- destination_names(model)[apply(flows(model), 1, which.max)]
+location_autoplot(model, main_destination, "origin",
+  with_positions = TRUE, with_names = TRUE
+) +
+  coord_sf(crs = "epsg:4326") +
+  labs(x = NULL, y = NULL, fill = "main destination")
+```
+
+The value is evaluated with data masking in the variables of the locations
+(see `location_variables()`), as in dplyr: with a `population` variable,
+`location_autoplot(model, population / 1000, with_positions = TRUE)` maps
+the population of the cities in thousands, and with a `region` factor,
+`location_autoplot(model, region, with_positions = TRUE)` colours them by
+region. The legends are named after the expression given as value.
 
 ## Diagnostics of the Algorithms
 
@@ -819,7 +849,7 @@ scale is added for the same aesthetic, and their settings are lost:
 - the variability plots of the collections use manual fill and colour scales
   for the quantiles;
 - the maps of signed values (eigenvectors, derivatives,
-  `destination_autoplot()`) use a fill scale that shows both signs even
+  `location_autoplot()`) use a fill scale that shows both signs even
   when only one is present.
 
 The disks of the maps are drawn with the shape 21 of `geom_point()`, and their

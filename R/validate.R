@@ -209,33 +209,43 @@ check_preconditioner <- function(algorithm, control, costs,
   }
 }
 
-#' Validate values of the destinations
+#' Validate values of the locations
 #'
-#' The function verifies that `value` is a numeric vector of finite values with
-#' one value per destination of `sim`. It aborts in case of problem.
+#' The function verifies that `value` is a vector with one value per location
+#' (`n` values), either numeric with finite values only, or categorical (a
+#' factor, a character vector or a logical vector, possibly with missing
+#' values). It aborts in case of problem.
 #'
-#' @param sim a spatial interaction model object (an object of class `sim`)
 #' @param value the values to validate
+#' @param n the number of locations
+#' @param locations `"destination"` or `"origin"`, for the error messages
 #' @param call caller environment for proper error reporting
 #' @returns `NULL`, invisibly, when the check passes
 #' @noRd
-check_destination_value <- function(sim, value, call = rlang::caller_env()) {
-  n_dest <- length(attractiveness(sim))
-  if (!is.numeric(value) || length(value) != n_dest) {
+check_location_value <- function(value, n, locations,
+                                 call = rlang::caller_env()) {
+  valid_type <- (is.numeric(value) && !is.object(value)) || is.factor(value) ||
+    (is.character(value) && !is.object(value)) ||
+    (is.logical(value) && !is.object(value))
+  if (!valid_type || length(value) != n) {
     cli::cli_abort(
-      c("{.arg value} must be a numeric vector with one value per destination
-({.val {n_dest}})",
+      c("{.arg value} must be a numeric or categorical (factor, character,
+logical) vector with one value per {locations} ({.val {n}})",
         "x" = "{.arg value} is {.obj_type_friendly {value}} of length
 {.val {length(value)}}"
       ),
       call = call
     )
   }
-  if (!all(is.finite(value))) {
-    cli::cli_abort("{.arg value} must not contain missing or infinite values",
+  if (is.numeric(value) && !all(is.finite(value))) {
+    cli::cli_abort(
+      c("{.arg value} must not contain missing or infinite values",
+        "i" = "Only categorical values can be missing."
+      ),
       call = call
     )
   }
+  invisible(NULL)
 }
 
 #' Validate the transformation of the scale of the individual flows

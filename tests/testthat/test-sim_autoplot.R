@@ -593,7 +593,7 @@ test_that("the bar plots display long destination names vertically", {
     list(
       ggplot2::autoplot(model, "destination", with_names = TRUE),
       ggplot2::autoplot(model, "attractiveness", with_names = TRUE),
-      destination_autoplot(model, attractiveness(model), with_names = TRUE),
+      location_autoplot(model, attractiveness(model), with_names = TRUE),
       ggplot2::autoplot(sim_stability(model), "eigenvector",
         with_names = TRUE
       ),

@@ -65,8 +65,8 @@ fortify_sim_agg <- function(sim,
 
 #' Data frame of values attached to the destinations
 #'
-#' Builds a data frame of values attached to the destinations, with one row
-#' per destination:
+#' Builds a data frame of values attached to the destinations (or to the
+#' origins, see `location`), with one row per destination:
 #' - without positions: a `destination` factor (indexes), the values in the
 #'   `value_name` column and the names (row names, i.e. the names of `values`
 #'   when they are unique, the indexes otherwise) if `with_names` is `TRUE`;
@@ -90,13 +90,17 @@ fortify_sim_agg <- function(sim,
 #' @param variables `NULL` or a data frame of variables of the destinations,
 #'   added as columns prefixed by `destination_` (see
 #'   `add_location_variables()`)
+#' @param location `"destination"` (default) or `"origin"`: the name of the
+#'   factor of the locations without positions and the prefix of the
+#'   variables
 #' @returns a data frame, as described above, with the variables of the
 #'   destinations as last columns
 #' @noRd
 destination_values_df <- function(values, value_name, with_names,
                                   with_positions, positions = NULL,
                                   dnames = names(values), cut_off = 0,
-                                  cut_values = values, variables = NULL) {
+                                  cut_values = values, variables = NULL,
+                                  location = "destination") {
   if (with_positions) {
     sim_data <- positions_as_df(positions, NULL)
     sim_data[[value_name]] <- values
@@ -107,22 +111,22 @@ destination_values_df <- function(values, value_name, with_names,
       sim_data$name <- dnames
     }
     sim_data <- add_location_variables(
-      sim_data, variables, seq_len(nrow(sim_data)), "destination"
+      sim_data, variables, seq_len(nrow(sim_data)), location
     )
     sim_data[cut_values >= cut_off, ]
   } else {
     ## data.frame() uses the names of the values as row names (when they are
     ## unique)
     sim_data <- data.frame(
-      destination = factor(seq_along(values)),
+      location = factor(seq_along(values)),
       value = values
     )
-    names(sim_data)[2] <- value_name
+    names(sim_data) <- c(location, value_name)
     if (with_names) {
       sim_data$name <- rownames(sim_data)
     }
     add_location_variables(
-      sim_data, variables, seq_len(nrow(sim_data)), "destination"
+      sim_data, variables, seq_len(nrow(sim_data)), location
     )
   }
 }

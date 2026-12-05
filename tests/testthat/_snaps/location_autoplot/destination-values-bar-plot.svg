@@ -82,6 +82,6 @@
 <polyline points='25.16,352.50 27.90,352.50 ' style='stroke-width: 1.07; stroke: #333333; stroke-linecap: butt;' />
 <polyline points='25.16,172.19 27.90,172.19 ' style='stroke-width: 1.07; stroke: #333333; stroke-linecap: butt;' />
 <text x='371.21' y='568.24' text-anchor='middle' style='font-size: 11.00px; font-family: sans;' textLength='53.21px' lengthAdjust='spacingAndGlyphs'>destination</text>
-<text transform='translate(13.05,281.70) rotate(-90)' text-anchor='middle' style='font-size: 11.00px; font-family: sans;' textLength='26.30px' lengthAdjust='spacingAndGlyphs'>value</text>
+<text transform='translate(13.05,281.70) rotate(-90)' text-anchor='middle' style='font-size: 11.00px; font-family: sans;' textLength='64.82px' lengthAdjust='spacingAndGlyphs'>external_flow</text>
 </g>
 </svg>

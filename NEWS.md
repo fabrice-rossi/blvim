@@ -195,7 +195,7 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   represent (`ggplot2::scale_size_area()`), as were those of the maps of
   signed values: a zero value no longer gets a small disk. This applies to
   all the maps of `autoplot()`, `grid_autoplot()`, `grid_var_autoplot()` and
-  `destination_autoplot()`, including the nested circles of the collections,
+  `location_autoplot()`, including the nested circles of the collections,
   whose documentation wrongly said that their diameters were proportional to
   the values. All the functions that draw disks have two new parameters:
   `disk_size`, the size of the largest disk (6 by default), and `disk_alpha`,
@@ -221,10 +221,15 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   - the new `flows = "activity"` shows the share of the models in which each
     destination is active (see `sim_active()`), with a bar plot or a map,
     often the main variation of the destinations in a collection of models.
-* `destination_autoplot()` represents any value attached to the destinations
-  of a model with a bar plot or a map, for instance the difference between
-  the incoming flows of two models: on the map, the area of the disks is
-  proportional to the absolute values and their colour gives the sign.
+* `location_autoplot()` represents any value attached to the destinations
+  or to the origins of a model (`locations`), with a bar plot or a map, for
+  instance the difference between the incoming flows of two models or the
+  productions of a bipartite model: on the map, the area of the disks is
+  proportional to the absolute values and their colour gives the sign. The
+  value is evaluated with data masking in the variables of the locations
+  (e.g. `location_autoplot(model, population / 1000)`). Categorical values
+  (factors, character or logical vectors) are shown with a dot plot or with
+  disks of constant size coloured by the value.
 * `autoplot()` and `fortify()` methods for the results of `sim_stability()`
   show the spectrum of the linear dynamics around an equilibrium (eigenvalues
   and transverse rates) or one of its eigenvectors (the slowest direction by
@@ -280,7 +285,7 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   to 1.5 for the largest one (from 0.25 for nodal flows).
 * in the matrix representations of the flows of `autoplot()` and
   `grid_autoplot()`, and in the bar plots of the destinations (`autoplot()`,
-  `grid_autoplot()`, `grid_var_autoplot()`, `destination_autoplot()`, and
+  `grid_autoplot()`, `grid_var_autoplot()`, `location_autoplot()`, and
   the results of `sim_stability()` and `sim_sensitivity()`), the names of the
   destinations are displayed vertically when they would overlap otherwise.
   The bar plots are therefore vertical, with the destinations in the order of
