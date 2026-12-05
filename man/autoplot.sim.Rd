@@ -186,9 +186,10 @@ be \code{TRUE}). \code{show_production} is compatible with \code{show_destinatio
 \code{show_attractiveness} for bipartite models only (see \code{\link[=sim_is_bipartite]{sim_is_bipartite()}}).
 The areas of the disks are proportional to the values they represent
 (\code{\link[ggplot2:scale_size_area]{ggplot2::scale_size_area()}}), the largest value giving a disk of size
-\code{disk_size} (6 by default). The disks are opaque and black (coloured by
-kind of location when both productions and destination values are shown)
-by default: \code{disk_alpha} sets their transparency. Their colour is their
+\code{disk_size} (6 by default). The disks are opaque and of the default colour
+of the points of the theme, e.g. black (coloured by kind of location when
+both productions and destination values are shown) by default:
+\code{disk_alpha} sets their transparency. Their colour is their
 fill (they are drawn with shape 21): change it with a fill scale such as
 \code{\link[ggplot2:scale_fill_manual]{ggplot2::scale_fill_manual()}}, while the colour of the segments is set
 with \code{colour} in \code{...}. When disks are used, the
@@ -214,7 +215,8 @@ at 0.25 instead of 0.
 with an area proportional to the incoming flow at this destination
 location (using \code{\link[=destination_flow]{destination_flow()}}). Only destinations with an incoming
 flow above the \code{cut_off} value are included. As above, the disks are opaque
-and black by default (see \code{disk_alpha}), and the size of the largest disk
+and of the colour of the theme by default (see \code{disk_alpha}), and the size
+of the largest disk
 is given by \code{disk_size}.
 \item \code{"attractiveness"}: the function draws a disk at each destination
 location, with an area proportional to the attractiveness of the

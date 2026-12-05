@@ -929,3 +929,31 @@ test_that("autoplot.sim sets the size of the largest disk", {
     "only used"
   )
 })
+
+test_that("the disks of the maps follow the theme", {
+  skip_if_not_installed("ggplot2", "4.0.0")
+  config <- create_locations(20, 15, seed = 124)
+  model <- blvim(config$costs, config$X, 1.2, 5, config$Z)
+  origin_positions(model) <- config$pp
+  destination_positions(model) <- config$pd
+  ## no fill mapped: the disks and the keys have the ink of the theme
+  plot <- ggplot2::autoplot(model, "destination", with_positions = TRUE) +
+    dark_theme()
+  disks <- point_layer_data(plot)
+  expect_true(all_white(disks$fill))
+  expect_true(all_white(disks$colour))
+  keys <- legend_point_colours(plot)
+  expect_true(all_white(keys$fill))
+  expect_true(all_white(keys$col))
+  ## mapped fill: coloured disks bordered by their fill, keys of the size
+  ## legend of the ink of the theme
+  plot <- ggplot2::autoplot(model, "full",
+    with_positions = TRUE, show_production = TRUE, show_attractiveness = TRUE
+  ) + dark_theme() + ggplot2::guides(fill = "none", colour = "none")
+  disks <- point_layer_data(plot)
+  expect_false(any(disks$fill == "white"))
+  expect_identical(disks$colour, disks$fill)
+  keys <- legend_point_colours(plot)
+  expect_true(all_white(keys$fill))
+  expect_true(all_white(keys$col))
+})

@@ -255,42 +255,39 @@ sim_autoplot_add_names <- function(sim_data, with_labels, current_plot,
 #'
 #' Draws the disks of the position-based maps with `ggplot2::geom_point()` and
 #' shape 21, a circle filled with the `fill` aesthetic and bordered with the
-#' `colour` aesthetic. The colour of the disks is their fill, black unless
-#' `mapping` maps `fill`, and their border has the same colour
-#' (`ggplot2::after_scale()`), so that the disks look as with the default
-#' shape (19) while the colour scale remains available for the segments of the
-#' flow maps. When `mapping` maps `fill`, the keys of the size legend are
-#' black. With the default stroke (0.5), the disks have the size of the
-#' default shape, which `flow_point_radius()` uses to stop the segments at
-#' their border.
+#' `colour` aesthetic. The colour of the disks is their fill and their border
+#' has the same colour (`ggplot2::after_scale()`), so that the disks look as
+#' with the default shape (19) while the colour scale remains available for
+#' the segments of the flow maps. Unless `mapping` maps `fill`, the disks have
+#' the default colour of the points, which follows the theme of the plot (its
+#' `ink` with ggplot2 4, black with a light theme). The keys of the size
+#' legend have no fill: they get the same colour as the disks without mapped
+#' fill (a missing fill is replaced by the colour after the scales). With the
+#' default stroke (0.5), the disks have the size of the default shape, which
+#' `flow_point_radius()` uses to stop the segments at their border.
 #'
 #' @param mapping the aesthetic mapping of the layer, created by
 #'   `ggplot2::aes()`
 #' @param disk_alpha transparency of the disks (1 for opaque disks)
 #' @param ... other parameters of `ggplot2::geom_point()`, e.g. `data` and
 #'   `inherit.aes`
-#' @returns a ggplot2 layer, or a list of a layer and of the guide of the size
-#'   legend when `mapping` maps `fill`
+#' @returns a ggplot2 layer
 #' @noRd
 disk_layer <- function(mapping, disk_alpha = 1, ...) {
   if (rlang::has_name(mapping, "fill")) {
-    mapping$colour <- ggplot2::aes(
-      colour = ggplot2::after_scale(.data$fill)
-    )$colour
-    list(
-      ggplot2::geom_point(mapping, shape = 21, alpha = disk_alpha, ...),
-      ggplot2::guides(
-        size = ggplot2::guide_legend(
-          override.aes = list(fill = "black", colour = "black")
-        )
-      )
-    )
+    fill <- mapping$fill
+    mapping$fill <- ggplot2::aes(fill = ggplot2::stage(!!fill,
+      after_scale = ifelse(is.na(.data$fill), .data$colour, .data$fill)
+    ))$fill
+    mapping$colour <- ggplot2::aes(colour = ggplot2::after_scale(
+      ifelse(is.na(.data$fill), .data$colour, .data$fill)
+    ))$colour
   } else {
-    ggplot2::geom_point(mapping,
-      shape = 21, fill = "black", colour = "black",
-      alpha = disk_alpha, ...
-    )
+    mapping$fill <- ggplot2::aes(
+      fill = ggplot2::after_scale(.data$colour)
+    )$fill
   }
+  ggplot2::geom_point(mapping, shape = 21, alpha = disk_alpha, ...)
 }
 
 #' Disks at the positions of the destinations
@@ -318,7 +315,8 @@ disk_layer <- function(mapping, disk_alpha = 1, ...) {
 #' @param with_labels if `TRUE`, the names are shown as labels instead of
 #'   plain text
 #' @param fill_var name of the column of `sim_data` mapped to the colour of
-#'   the disks (their `fill`), `NULL` (default) for black disks
+#'   the disks (their `fill`), `NULL` (default) for disks of the default
+#'   colour of the theme
 #' @param disk_alpha transparency of the disks (default 1, opaque disks)
 #' @param disk_size size of the largest disk (default 6), the `max_size`
 #'   parameter of `ggplot2::scale_size_area()`
@@ -594,9 +592,10 @@ sim_autoplot <- function(sim, sim_data,
 #' `show_attractiveness` for bipartite models only (see [sim_is_bipartite()]).
 #' The areas of the disks are proportional to the values they represent
 #' ([ggplot2::scale_size_area()]), the largest value giving a disk of size
-#' `disk_size` (6 by default). The disks are opaque and black (coloured by
-#' kind of location when both productions and destination values are shown)
-#' by default: `disk_alpha` sets their transparency. Their colour is their
+#' `disk_size` (6 by default). The disks are opaque and of the default colour
+#' of the points of the theme, e.g. black (coloured by kind of location when
+#' both productions and destination values are shown) by default:
+#' `disk_alpha` sets their transparency. Their colour is their
 #' fill (they are drawn with shape 21): change it with a fill scale such as
 #' [ggplot2::scale_fill_manual()], while the colour of the segments is set
 #' with `colour` in `...`. When disks are used, the
@@ -622,7 +621,8 @@ sim_autoplot <- function(sim, sim_data,
 #' with an area proportional to the incoming flow at this destination
 #' location (using [destination_flow()]). Only destinations with an incoming
 #' flow above the `cut_off` value are included. As above, the disks are opaque
-#' and black by default (see `disk_alpha`), and the size of the largest disk
+#' and of the colour of the theme by default (see `disk_alpha`), and the size
+#' of the largest disk
 #' is given by `disk_size`.
 #' -  `"attractiveness"`: the function draws a disk at each destination
 #' location, with an area proportional to the attractiveness of the
