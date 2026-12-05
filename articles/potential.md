@@ -31,8 +31,9 @@ destination \\j\\. A **Harris–Wilson equilibrium** is a vector
 \\\mathbf{Z}^\* \geq 0\\ satisfying \\G(\mathbf{Z}^\*) = \mathbf{0}\\.
 We denote \\X\_{\rm tot}=\sum\_{i=1}^n X_i\\ the total production. As
 \\\sum_j P\_{ij}=1\\, we have \\\sum_j D_j = X\_{\rm tot}\\, so every
-equilibrium satisfies the budget constraint \\\sum_j \kappa_j Z_j =
-X\_{\rm tot}\\.
+equilibrium satisfies the constraint \\\sum_j \kappa_j Z_j = X\_{\rm
+tot}\\: the attractivenesses, converted into incoming flows by the
+conversion factors, sum to the total production.
 
 ## The Potential Function
 
@@ -49,7 +50,7 @@ S_i=\frac{1}{\alpha}\sum\_{i=1}^n X_i \log\\\left(\sum\_{j=1}^p
 Z_j^{\alpha}\\\exp(-\beta c\_{ij})\right) \\
 
 The authors look for vectors \\\mathbf{Z}\\ that maximise \\f\\ subject
-to the budget constraint \\\sum_j \kappa_j Z_j = X\_{\rm tot}\\ and the
+to the constraint \\\sum_j \kappa_j Z_j = X\_{\rm tot}\\ and the
 non-negativity constraint \\Z_j \geq 0\\ for all \\j\\. By the
 stochastic-stability result of Sandholm (2010, §12.2), the global
 maximiser(s) of \\f\\ correspond to the most likely spatial patterns
@@ -90,8 +91,9 @@ Let us first consider the simple case of interior points (\\Z_j \> 0\\
 for all \\j\\). There, \\\nabla f\\ vanishes if and only if
 \\G(\mathbf{Z}) = \mathbf{0}\\: the critical points of \\f\\ in the
 interior are exactly the Harris–Wilson equilibria with no inactive
-destination. The budget constraint plays no role in this simple case, as
-every equilibrium satisfies it automatically.
+destination. The constraint \\\sum_j \kappa_j Z_j = X\_{\rm tot}\\ plays
+no role in this simple case, as every equilibrium satisfies it
+automatically.
 
 This is not the whole picture, as the potential is maximised on a
 constraint set whose boundary contains configurations in which some
@@ -176,8 +178,9 @@ attractivenesses
 tot}}{\kappa_j}U_j, \\ which map the weighted simplex
 \\\\\mathbf{Z}\geq0 : \sum_j \kappa_j Z_j = X\_{\rm tot}\\\\ to the unit
 simplex \\\Delta=\\\mathbf{U}\geq0 : \sum_j U_j = 1\\\\. Substituting
-\\Z_j=X\_{\rm tot}U_j/\kappa_j\\ in \\f\\ and using the budget
-constraint gives, for every \\\mathbf{U}\in\Delta\\,
+\\Z_j=X\_{\rm tot}U_j/\kappa_j\\ in \\f\\ and using
+\\\sum_j\kappa_jZ_j=X\_{\rm tot}\\ gives, for every
+\\\mathbf{U}\in\Delta\\,
 
 \\ f(\mathbf{Z},\alpha,\beta)=\Phi(\mathbf{U})+X\_{\rm tot}\log X\_{\rm
 tot}-X\_{\rm tot}, \qquad \Phi(\mathbf{U})=\frac{1}{\alpha}\sum\_{i=1}^n
@@ -372,10 +375,10 @@ potential at each step. The linear update can be written
 as \\\sum_j D_j=X\_{\rm tot}\\, it gives
 \\\sum_j\kappa_jZ_j^{t+1}=(1-\epsilon)\sum_j\kappa_jZ_j^t+\epsilon
 X\_{\rm tot}\\: an admissible starting point (non-negative and
-satisfying the budget constraint) remains admissible for
+satisfying \\\sum_j\kappa_jZ_j=X\_{\rm tot}\\) remains admissible for
 \\\epsilon\leq1\\, and the iterates stay on the weighted simplex. This
-does not hold for the quadratic update, whose iterates satisfy the
-budget constraint only at equilibrium. Finally, as the metric is
+does not hold for the quadratic update, whose iterates are on the
+weighted simplex only at equilibrium. Finally, as the metric is
 proportional to \\Z_j\\ (or to \\Z_j^2\\), a vanishing destination slows
 down as it approaches zero. Because of the different metrics, the four
 algorithms of
@@ -388,9 +391,9 @@ simplex, the duality gap is evaluated at
 \\U_j=\kappa_jZ_j/\sum_k\kappa_kZ_k\\: the flows, hence the \\D_j\\, do
 not change when all the attractivenesses are multiplied by the same
 factor, and \\\gamma(\mathbf{U})=0\\ characterises the equilibria up to
-this normalisation. For the quadratic update, the relative budget
-residual \\\|\sum_j\kappa_jZ_j-X\_{\rm tot}\|/X\_{\rm tot}\\ must also
-be smaller than \\\delta\\. The criterion does not depend on
+this normalisation. For the quadratic update, the relative residual of
+the constraint, \\\|\sum_j\kappa_jZ_j-X\_{\rm tot}\|/X\_{\rm tot}\\,
+must also be smaller than \\\delta\\. The criterion does not depend on
 \\\epsilon\\ and has the same meaning for the four algorithms.
 
 These updates converge linearly at best: near a strict local maximum,

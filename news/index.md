@@ -1,6 +1,6 @@
 # Changelog
 
-## blvim (development version)
+## blvim 0.2.0
 
 ### Breaking changes
 
@@ -22,19 +22,19 @@
 - the convergence of the `"linear"` and `"quadratic"` algorithms is now
   assessed with the duality gap used by the gradient algorithms,
   evaluated at each iteration on the normalised attractivenesses (and,
-  for `"quadratic"`, with the relative budget residual). The previous
-  test, based on the norm of the update, depended on the scale of the
-  attractivenesses and on `epsilon`, and could be fooled by slow phases
-  of the iterations. `precision` now has the same meaning for all
-  algorithms. The returned flows and attractivenesses now correspond to
-  the same iterate. The iterations stop early, with the status
-  `"slow convergence"`, when the estimated convergence rate shows that
-  the precision cannot be reached within `iter_max` iterations. For
-  `alpha < 1`, a destination with a zero attractiveness keeps it with
-  both update rules, while the equilibrium has positive attractivenesses
-  only: started on a face of the simplex, the algorithms now stop
-  immediately with the status `"stuck on a face"`. The `conv_check`
-  argument of
+  for `"quadratic"`, with the relative residual of the constraint
+  `sum(kappa * Z) = sum(X)`). The previous test, based on the norm of
+  the update, depended on the scale of the attractivenesses and on
+  `epsilon`, and could be fooled by slow phases of the iterations.
+  `precision` now has the same meaning for all algorithms. The returned
+  flows and attractivenesses now correspond to the same iterate. The
+  iterations stop early, with the status `"slow convergence"`, when the
+  estimated convergence rate shows that the precision cannot be reached
+  within `iter_max` iterations. For `alpha < 1`, a destination with a
+  zero attractiveness keeps it with both update rules, while the
+  equilibrium has positive attractivenesses only: started on a face of
+  the simplex, the algorithms now stop immediately with the status
+  `"stuck on a face"`. The `conv_check` argument of
   [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
   and
   [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md)
@@ -42,18 +42,52 @@
 
 ### New features
 
+#### Potential and gradient algorithms
+
 Most of the new features are based on the potential introduced by Osawa,
 Akamatsu, and Kogure in a recent paper
 (<https://arxiv.org/abs/2011.06778v2>).
 
-- [`sim_residual_jacobian()`](https://fabrice-rossi.github.io/blvim/reference/sim_residual_jacobian.md)
-  gains an `active_only` argument to compute the Jacobian of the model
-  restricted to its active destinations.
 - [`sim_potential()`](https://fabrice-rossi.github.io/blvim/reference/sim_potential.md)
   computes the potential of a spatial interaction model using the
   definition proposed by Osawa, Akamatsu, and Kogure. The potential is
   also included in the data frames produced by
   [`sim_df()`](https://fabrice-rossi.github.io/blvim/reference/sim_df.md).
+- [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
+  and
+  [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md)
+  now support two new algorithms to find an equilibrium. Both are
+  instances of projected gradient ascent on the potential and differ
+  only in the geometry used for the gradient steps: `"gradient"` (the
+  new default) uses the geometry of rescaled attractivenesses that sum
+  to one, while `"gradient_z"` uses that of the attractivenesses.
+- [`sim_diagnostic()`](https://fabrice-rossi.github.io/blvim/reference/sim_diagnostic.md)
+  gives details about the behaviour of the iterative algorithms for
+  [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
+  (stopping status, final duality gap, number of evaluations and, for
+  `"linear"` and `"quadratic"`, estimated convergence rate) while
+  [`blvim_gradient_control()`](https://fabrice-rossi.github.io/blvim/reference/blvim_gradient_control.md)
+  can be used to set the parameters of the line search used in the
+  projected gradient ascent methods.
+- [`blvim_gradient_control()`](https://fabrice-rossi.github.io/blvim/reference/blvim_gradient_control.md)
+  also accepts an arbitrary diagonal `preconditioner` for the gradient
+  algorithms, given as one strictly positive value per destination
+  location. It changes the path followed by the algorithms (and
+  therefore possibly the local maximum they reach), while the initial
+  step `rho_init` keeps the same meaning.
+- all the algorithms of
+  [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
+  can record the history of their iterations (duality gap, potential,
+  line search steps, etc.) using
+  `blvim_gradient_control(history = TRUE)`. The new function
+  [`sim_history()`](https://fabrice-rossi.github.io/blvim/reference/sim_history.md)
+  returns this history for the models kept by
+  [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
+  and
+  [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md).
+  When applied to a `sim_list` (or with
+  [`grid_sim_history()`](https://fabrice-rossi.github.io/blvim/reference/grid_sim_history.md)),
+  it returns the histories of all the models in a single data frame.
 - [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
   and
   [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md)
@@ -91,41 +125,6 @@ Akamatsu, and Kogure in a recent paper
   [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md),
   to keep the complete fitted models of all the runs (see
   [`sim_runs()`](https://fabrice-rossi.github.io/blvim/reference/sim_runs.md)).
-- [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
-  and
-  [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md)
-  now support two new algorithms to find an equilibrium. Both are
-  instances of projected gradient ascent on the potential and differ
-  only in the geometry used for the gradient steps: `"gradient"` (the
-  new default) uses the geometry of rescaled attractivenesses that sum
-  to one, while `"gradient_z"` uses that of the attractivenesses.
-- [`sim_diagnostic()`](https://fabrice-rossi.github.io/blvim/reference/sim_diagnostic.md)
-  gives details about the behaviour of the iterative algorithms for
-  [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
-  (stopping status, final duality gap, number of evaluations and, for
-  `"linear"` and `"quadratic"`, estimated convergence rate) while
-  [`blvim_gradient_control()`](https://fabrice-rossi.github.io/blvim/reference/blvim_gradient_control.md)
-  can be used to set the parameters of the line search used in the
-  projected gradient ascent methods.
-- [`blvim_gradient_control()`](https://fabrice-rossi.github.io/blvim/reference/blvim_gradient_control.md)
-  also accepts an arbitrary diagonal `preconditioner` for the gradient
-  algorithms, given as one strictly positive value per destination
-  location. It changes the path followed by the algorithms (and
-  therefore possibly the local maximum they reach), while the initial
-  step `rho_init` keeps the same meaning.
-- all the algorithms of
-  [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
-  can record the history of their iterations (duality gap, potential,
-  line search steps, etc.) using
-  `blvim_gradient_control(history = TRUE)`. The new function
-  [`sim_history()`](https://fabrice-rossi.github.io/blvim/reference/sim_history.md)
-  returns this history for the models kept by
-  [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
-  and
-  [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md).
-  When applied to a `sim_list` (or with
-  [`grid_sim_history()`](https://fabrice-rossi.github.io/blvim/reference/grid_sim_history.md)),
-  it returns the histories of all the models in a single data frame.
 - the logs of the runs of
   [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
   (see
@@ -144,9 +143,8 @@ Akamatsu, and Kogure in a recent paper
   returned by
   [`sim_runs()`](https://fabrice-rossi.github.io/blvim/reference/sim_runs.md)
   use the location data (names and positions) of the main model.
-  [`summary()`](https://rdrr.io/r/base/summary.html) and
-  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
-  methods for the results of
+  [`summary()`](https://rdrr.io/r/base/summary.html) methods for the
+  results of
   [`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md)
   and
   [`sim_history()`](https://fabrice-rossi.github.io/blvim/reference/sim_history.md)
@@ -163,9 +161,30 @@ Akamatsu, and Kogure in a recent paper
 - [`sim_residual_jacobian()`](https://fabrice-rossi.github.io/blvim/reference/sim_residual_jacobian.md)
   computes the Jacobian of the residual map with respect to the
   attractivenesses.
+- [`sim_residual_jacobian()`](https://fabrice-rossi.github.io/blvim/reference/sim_residual_jacobian.md)
+  gains an `active_only` argument to compute the Jacobian of the model
+  restricted to its active destinations.
+
+#### Graphical representations
+
+- [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  methods for the results of
+  [`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md)
+  and
+  [`sim_history()`](https://fabrice-rossi.github.io/blvim/reference/sim_history.md)
+  show the final potentials of the runs (by decreasing value, or as a
+  function of their number of evaluations) and the iterations (duality
+  gap, distance to the final potential, steps of the line search, number
+  of active destinations).
 
 ### Documentation
 
+- the new
+  [`vignette("tutorial")`](https://fabrice-rossi.github.io/blvim/articles/tutorial.md)
+  walks through a complete analysis of the retail centres of
+  Île-de-France: choice of the cost scale, starting points (including a
+  custom generator), checks of convergence, interpretation of an
+  equilibrium, effect of the parameters and conversion factors.
 - the theoretical vignette has been split.
   [`vignette("theory")`](https://fabrice-rossi.github.io/blvim/articles/theory.md)
   now focuses on the Harris and Wilson model, while the new
@@ -198,6 +217,7 @@ Akamatsu, and Kogure in a recent paper
   [`static_blvim()`](https://fabrice-rossi.github.io/blvim/reference/static_blvim.md)
   reject costs with missing values or `-Inf`, as well as origins whose
   costs are all infinite. Infinite costs remain allowed.
+- new logo, also used for the favicons of the website.
 - the documentation of `french_cities_times` now gives the correct unit
   of the travel times (seconds, not minutes).
 - improved test compatibility between different platforms

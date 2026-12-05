@@ -30,7 +30,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">blvim</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -43,7 +43,8 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
+<li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
+    <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul>
@@ -119,9 +120,10 @@ equilibrium</strong> is a vector <span class="math inline">\(\mathbf{Z}^* \geq 0
 <span class="math inline">\(X_{\rm tot}=\sum_{i=1}^n X_i\)</span> the
 total production. As <span class="math inline">\(\sum_j
 P_{ij}=1\)</span>, we have <span class="math inline">\(\sum_j D_j =
-X_{\rm tot}\)</span>, so every equilibrium satisfies the budget
-constraint <span class="math inline">\(\sum_j \kappa_j Z_j = X_{\rm
-tot}\)</span>.</p>
+X_{\rm tot}\)</span>, so every equilibrium satisfies the constraint
+<span class="math inline">\(\sum_j \kappa_j Z_j = X_{\rm tot}\)</span>:
+the attractivenesses, converted into incoming flows by the conversion
+factors, sum to the total production.</p>
 </div>
 <div class="section level2">
 <h2 id="the-potential-function">The Potential Function<a class="anchor" aria-label="anchor" href="#the-potential-function"></a>
@@ -138,7 +140,7 @@ A(\mathbf{Z},\alpha,\beta)=\frac{1}{\alpha}\sum_{i=1}^nX_i\log
 S_i=\frac{1}{\alpha}\sum_{i=1}^n X_i
     \log\!\left(\sum_{j=1}^p Z_j^{\alpha}\,\exp(-\beta c_{ij})\right)
 \]</span></p>
-<p>The authors look for vectors <span class="math inline">\(\mathbf{Z}\)</span> that maximise <span class="math inline">\(f\)</span> subject to the budget constraint <span class="math inline">\(\sum_j \kappa_j Z_j = X_{\rm tot}\)</span> and the
+<p>The authors look for vectors <span class="math inline">\(\mathbf{Z}\)</span> that maximise <span class="math inline">\(f\)</span> subject to the constraint <span class="math inline">\(\sum_j \kappa_j Z_j = X_{\rm tot}\)</span> and the
 non-negativity constraint <span class="math inline">\(Z_j \geq
 0\)</span> for all <span class="math inline">\(j\)</span>. By the
 stochastic-stability result of Sandholm (2010, §12.2), the global
@@ -177,8 +179,9 @@ the potential up to a positive rescaling of each coordinate.</p>
 <p>Let us first consider the simple case of interior points (<span class="math inline">\(Z_j &gt; 0\)</span> for all <span class="math inline">\(j\)</span>). There, <span class="math inline">\(\nabla f\)</span> vanishes if and only if <span class="math inline">\(G(\mathbf{Z}) = \mathbf{0}\)</span>: the critical
 points of <span class="math inline">\(f\)</span> in the interior are
 exactly the Harris–Wilson equilibria with no inactive destination. The
-budget constraint plays no role in this simple case, as every
-equilibrium satisfies it automatically.</p>
+constraint <span class="math inline">\(\sum_j \kappa_j Z_j = X_{\rm
+tot}\)</span> plays no role in this simple case, as every equilibrium
+satisfies it automatically.</p>
 <p>This is not the whole picture, as the potential is maximised on a
 constraint set whose boundary contains configurations in which some
 destinations have vanished (<span class="math inline">\(Z_j =
@@ -276,7 +279,8 @@ Z_j=\frac{X_{\rm tot}}{\kappa_j}U_j,
 X_{\rm tot}\}\)</span> to the unit simplex <span class="math inline">\(\Delta=\{\mathbf{U}\geq0 : \sum_j U_j =
 1\}\)</span>. Substituting <span class="math inline">\(Z_j=X_{\rm
 tot}U_j/\kappa_j\)</span> in <span class="math inline">\(f\)</span> and
-using the budget constraint gives, for every <span class="math inline">\(\mathbf{U}\in\Delta\)</span>,</p>
+using <span class="math inline">\(\sum_j\kappa_jZ_j=X_{\rm tot}\)</span>
+gives, for every <span class="math inline">\(\mathbf{U}\in\Delta\)</span>,</p>
 <p><span class="math display">\[
 f(\mathbf{Z},\alpha,\beta)=\Phi(\mathbf{U})+X_{\rm tot}\log X_{\rm
 tot}-X_{\rm tot},
@@ -479,9 +483,10 @@ In particular, they are not guaranteed to increase the potential at each
 step. The linear update can be written <span class="math inline">\(Z_j^{t+1}=(1-\epsilon)Z_j^t+\epsilon
 D_j(\mathbf{Z}^t)/\kappa_j\)</span> and, as <span class="math inline">\(\sum_j D_j=X_{\rm tot}\)</span>, it gives <span class="math inline">\(\sum_j\kappa_jZ_j^{t+1}=(1-\epsilon)\sum_j\kappa_jZ_j^t+\epsilon
 X_{\rm tot}\)</span>: an admissible starting point (non-negative and
-satisfying the budget constraint) remains admissible for <span class="math inline">\(\epsilon\leq1\)</span>, and the iterates stay on
+satisfying <span class="math inline">\(\sum_j\kappa_jZ_j=X_{\rm
+tot}\)</span>) remains admissible for <span class="math inline">\(\epsilon\leq1\)</span>, and the iterates stay on
 the weighted simplex. This does not hold for the quadratic update, whose
-iterates satisfy the budget constraint only at equilibrium. Finally, as
+iterates are on the weighted simplex only at equilibrium. Finally, as
 the metric is proportional to <span class="math inline">\(Z_j\)</span>
 (or to <span class="math inline">\(Z_j^2\)</span>), a vanishing
 destination slows down as it approaches zero. Because of the different
@@ -494,8 +499,8 @@ flows, hence the <span class="math inline">\(D_j\)</span>, do not change
 when all the attractivenesses are multiplied by the same factor, and
 <span class="math inline">\(\gamma(\mathbf{U})=0\)</span> characterises
 the equilibria up to this normalisation. For the quadratic update, the
-relative budget residual <span class="math inline">\(|\sum_j\kappa_jZ_j-X_{\rm tot}|/X_{\rm
-tot}\)</span> must also be smaller than <span class="math inline">\(\delta\)</span>. The criterion does not depend on
+relative residual of the constraint, <span class="math inline">\(|\sum_j\kappa_jZ_j-X_{\rm tot}|/X_{\rm
+tot}\)</span>, must also be smaller than <span class="math inline">\(\delta\)</span>. The criterion does not depend on
 <span class="math inline">\(\epsilon\)</span> and has the same meaning
 for the four algorithms.</p>
 <p>These updates converge linearly at best: near a strict local maximum,

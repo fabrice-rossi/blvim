@@ -2,6 +2,8 @@
 
 ### Tutorials
 
+- [Getting started with blvim: retail centres in
+  Île-de-France](https://fabrice-rossi.github.io/blvim/articles/tutorial.md):
 - [Systematic exploration of the BLV solution
   space](https://fabrice-rossi.github.io/blvim/articles/grid.md):
 

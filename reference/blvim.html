@@ -35,7 +35,7 @@ implemented by static_blvim()."><meta property="og:image" content="https://fabri
 
     <a class="navbar-brand me-2" href="../index.html">blvim</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -46,7 +46,8 @@ implemented by static_blvim()."><meta property="og:image" content="https://fabri
       <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
+    <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
@@ -388,9 +389,11 @@ when</p>
   s = \max\left(1, \sum_i X_i, \max_j |g_j|\right),
 $$</p>
 <p>where \(\delta\) is specified by <code>precision</code>. As the iterates of the
-<code>"quadratic"</code> algorithm do not satisfy the budget constraint
-\(\sum_j \kappa_j Z_j = \sum_i X_i\), this algorithm also requires the
-relative budget residual to be smaller than \(\delta\). See
+<code>"quadratic"</code> algorithm do not satisfy the constraint
+\(\sum_j \kappa_j Z_j = \sum_i X_i\), this algorithm also requires its
+relative residual,
+\(|\sum_j \kappa_j Z_j - \sum_i X_i|/\sum_i X_i\), to be smaller than
+\(\delta\). See
 <code><a href="../articles/potential.html">vignette("potential")</a></code> for details. The stopping status, the final gap and
 the number of evaluations are reported by <code><a href="sim_diagnostic.html">sim_diagnostic()</a></code> and, for
 multiple runs, by <code><a href="sim_logs.html">sim_logs()</a></code>.</p>

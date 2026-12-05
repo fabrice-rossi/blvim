@@ -15,6 +15,10 @@ representations (see
 [`vignette("grid")`](https://fabrice-rossi.github.io/blvim/articles/grid.md)
 for details on this aspect).
 
+The examples below introduce the main functions.
+[`vignette("tutorial")`](https://fabrice-rossi.github.io/blvim/articles/tutorial.md)
+walks through a complete analysis on real data.
+
 ## Installation
 
 You can install `blvim` from CRAN with:

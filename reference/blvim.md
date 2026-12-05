@@ -344,9 +344,10 @@ converged when
 \max_j \|g_j\|\right), \$\$
 
 where \\\delta\\ is specified by `precision`. As the iterates of the
-`"quadratic"` algorithm do not satisfy the budget constraint \\\sum_j
-\kappa_j Z_j = \sum_i X_i\\, this algorithm also requires the relative
-budget residual to be smaller than \\\delta\\. See
+`"quadratic"` algorithm do not satisfy the constraint \\\sum_j \kappa_j
+Z_j = \sum_i X_i\\, this algorithm also requires its relative residual,
+\\\|\sum_j \kappa_j Z_j - \sum_i X_i\|/\sum_i X_i\\, to be smaller than
+\\\delta\\. See
 [`vignette("potential")`](https://fabrice-rossi.github.io/blvim/articles/potential.md)
 for details. The stopping status, the final gap and the number of
 evaluations are reported by
