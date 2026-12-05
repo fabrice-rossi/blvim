@@ -888,7 +888,8 @@ dark blue around a median of the colour of the theme (`median = NA`). The
 default colours follow the theme even when it is added after the plot is
 built, as in the previous figure. A colour argument given to a figure that
 does not use it gives a warning, for instance `flow_colour` for a map of the
-attractivenesses.
+attractivenesses. The colours can also show values of the locations or
+of the flows, see the next section.
 
 The following map uses grey arrows to bring out the dark red disks of the
 attractivenesses.
@@ -930,3 +931,134 @@ colour is their fill. The colours of the categorical values of
 `location_autoplot()`, which have no colour argument, are changed with a fill
 scale, for instance `scale_fill_manual(values = grDevices::palette.colors())`
 for the Okabe-Ito palette, which colour blind readers can distinguish.
+
+### Colours Mapped to Values
+
+The colours of the maps of a model can also show values, such as the region
+of the cities, while the sizes of the disks and the widths of the arrows
+keep showing the flows. Two arguments of `autoplot()` and `grid_autoplot()`
+map a value to the colours, as `aes()` does in ggplot2, but they are
+evaluated in two different places:
+
+| argument         | colours                                 | evaluated in | names |
+|------------------|-----------------------------------------|--------------|-------|
+| `disk_colour_by` | the disks, when they have a single kind | the variables of the locations of the disks | the variables, as is: `region` |
+| `flow_colour_by` | the arrows of the flow maps             | the data frame of the individual flows | its columns: `origin_idx`, `destination_idx`, `flow`, and the variables prefixed by the end of the flow: `origin_region`, `destination_region` |
+
+The disks belong to locations, so `disk_colour_by` sees the variables of the
+locations, those of the destinations for the incoming flows and the
+attractivenesses, and those of the origins for the productions. The arrows
+link two locations, so `flow_colour_by` must say which end it uses.
+
+We first give the cities two variables, their region (the numeric codes of
+`french_cities` turned into a factor of names) and their population. In a
+non-bipartite model, the origins and the destinations are the same
+locations, and `destination_variables<-` sets the variables of both.
+
+```{r}
+region_names <- c(
+  "11" = "Île-de-France", "28" = "Normandie", "32" = "Hauts-de-France",
+  "44" = "Grand Est", "52" = "Pays de la Loire", "53" = "Bretagne",
+  "75" = "Nouvelle-Aquitaine", "76" = "Occitanie",
+  "84" = "Auvergne-Rhône-Alpes", "93" = "Provence-Alpes-Côte d'Azur"
+)
+destination_variables(model) <- data.frame(
+  region = factor(region_names[as.character(french_cities$region[1:15])]),
+  population = french_cities$population[1:15]
+)
+```
+
+The names available to `flow_colour_by` are the columns of the data frame
+of the individual flows given by `fortify()` with `with_variables = TRUE`
+(and `with_positions = TRUE`, `with_names = TRUE`, as `flow_colour_by` sees
+them all).
+
+```{r}
+names(fortify(model,
+  with_positions = TRUE, with_names = TRUE, with_variables = TRUE
+))
+```
+
+The disks are coloured by the region of the cities with
+`disk_colour_by = region`, here on the map of the nodal flows.
+
+```{r colour_by_disks}
+#| fig.width: 7
+#| fig.height: 5
+#| fig.alt: >
+#|   Map of the nodal flows with the destination flows as disks, coloured by
+#|   the region of the seven active cities, with a legend of the seven
+#|   regions. The black arrows converge on Paris (from Lille, Reims and Le
+#|   Havre), Marseille (from Nice, Montpellier and Toulon) and Nantes (from
+#|   Rennes); the short arrow from Saint-Étienne to Lyon is hidden by the
+#|   disk of Lyon.
+autoplot(model, "nodal",
+  with_positions = TRUE, show_destination = TRUE, with_names = TRUE,
+  disk_colour_by = region
+) +
+  coord_sf(crs = "epsg:4326") +
+  labs(x = NULL, y = NULL)
+```
+
+The arrows are coloured by the region of the destination of the flows with
+`flow_colour_by = destination_region`: on the nodal flows, this shows the
+regions whose cities attract the visitors of the others. The disks and the
+arrows use different scales of ggplot2 (`fill` and `colour`), trained on
+different values: a single scale for both aesthetics gives the same colour
+to a region on the disks and on the arrows, and a common title merges the
+two legends.
+
+```{r colour_by_arrows}
+#| fig.width: 7
+#| fig.height: 5
+#| fig.alt: >
+#|   The same map with the arrows coloured by the region of their destination,
+#|   with the colours of the disks: the arrows that converge on Paris have the
+#|   colour of Île-de-France, those on Marseille the colour of
+#|   Provence-Alpes-Côte d'Azur and the arrow from Rennes to Nantes the colour
+#|   of Pays de la Loire. A single legend shows the colours of the regions.
+autoplot(model, "nodal",
+  with_positions = TRUE, show_destination = TRUE, with_names = TRUE,
+  disk_colour_by = region, flow_colour_by = destination_region
+) +
+  scale_colour_discrete(aesthetics = c("colour", "fill")) +
+  coord_sf(crs = "epsg:4326") +
+  labs(x = NULL, y = NULL, colour = "region", fill = "region")
+```
+
+Both arguments accept any expression of their names, evaluated with data
+masking as in dplyr. Here, the flows within a region are separated from the
+flows between regions, with chosen colours and labels. The indexes of the
+locations are available even without variables: with the nodal flows,
+`flow_colour_by = factor(destination_idx)` shows the catchment area of each
+terminal. Numeric values, such as `disk_colour_by = population / 1000`, get
+a continuous scale, e.g. `scale_fill_viridis_c()`, but categorical values
+with a few levels are easier to read, especially on thin arrows.
+
+```{r colour_by_expression}
+#| fig.width: 7
+#| fig.height: 5
+#| fig.alt: >
+#|   Flow map of the flows above 0.02, the arrows within a region in dark red
+#|   and the arrows between regions in grey. Thick dark red arrows join Nice
+#|   and Toulon to Marseille and Saint-Étienne to Lyon, and thin ones
+#|   Montpellier to Toulouse and Reims to Strasbourg, while most arrows, such
+#|   as those to Paris, are grey.
+autoplot(model,
+  with_positions = TRUE, cut_off = 0.02,
+  flow_colour_by = origin_region == destination_region
+) +
+  scale_colour_manual(
+    values = c("TRUE" = "darkred", "FALSE" = "grey60"),
+    labels = c("TRUE" = "within a region", "FALSE" = "between regions")
+  ) +
+  coord_sf(crs = "epsg:4326") +
+  labs(x = NULL, y = NULL, colour = "flows")
+```
+
+An unknown name gives an error that lists the available names. A mapping
+cannot be combined with the fixed colour of the same elements
+(`disk_colour` or `flow_colour`), nor `disk_colour_by` with the disks of
+the productions and of the destination values shown together, whose colour
+gives their kind. `grid_autoplot()` accepts the same arguments, evaluated
+for each model of the collection.

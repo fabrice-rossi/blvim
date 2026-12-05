@@ -298,22 +298,29 @@ lengths(catchments)
 ```
 
 `autoplot()` represents the nodal flows with `flows = "nodal"`. Combined
-with the attractivenesses, this gives a map of the catchment areas.
+with the attractivenesses, this gives a map of the catchment areas, which
+stand out when the arrows are coloured by their destination. The argument
+`flow_colour_by` colours the arrows by a value of the flows, evaluated in
+the columns of the individual flows (those of
+`fortify(model, with_positions = TRUE, with_names = TRUE)`), here the name
+of their destination, `destination_name`.
 
 ```{r idf_nodal, fig.width = 7, fig.height = 6}
 #| fig.alt: >
 #|   A map of the retail centres of Île-de-France, shown as discs whose size
 #|   grows with their attractiveness and labelled by their names, with lines
 #|   linking each other city to the centre where its residents mainly shop,
-#|   the line width growing with the flow. Drancy and Asnières-sur-Seine,
+#|   the line width growing with the flow and its colour giving the centre,
+#|   with a legend of the five centres. Drancy and Asnières-sur-Seine,
 #|   north-east and north-west of Paris, are linked to about ten cities
-#|   each, Paris to a few of its neighbours, and most other centres to one or
-#|   no other city.
+#|   each, Paris to a few of its neighbours, Boulogne-Billancourt and Antony
+#|   to one city each, and the other centres to no other city.
 autoplot(model, "nodal",
-  with_positions = TRUE, show_attractiveness = TRUE, with_names = TRUE
+  with_positions = TRUE, show_attractiveness = TRUE, with_names = TRUE,
+  flow_colour_by = destination_name
 ) +
   coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL)
+  labs(x = NULL, y = NULL, colour = "centre")
 ```
 
 Paris is the main destination of only a few of its neighbours: the residents
@@ -321,6 +328,48 @@ of most cities shop mainly in a closer suburban centre, and partly in Paris.
 The other `r sum(active) - length(catchments)` centres are the main
 destination of no other city: more than half of their incoming flow comes
 from their own residents.
+
+Do the catchment areas follow the administrative borders? The cities belong
+to the `r length(unique(cities$department))` departments of Île-de-France,
+given in `french_cities`. We attach them to the model as a variable of the
+locations (for a non-bipartite model, `destination_variables<-()` sets the
+variables of the origins too). The disks are then coloured by the department
+of their city with `disk_colour_by = department`, evaluated in the variables
+of the locations, and the arrows by whether they stay in the department of
+their origin, with an expression of the prefixed variables of their two
+ends, `origin_department == destination_department`.
+
+```{r}
+destination_variables(model) <- data.frame(department = cities$department)
+```
+
+```{r idf_departments, fig.width = 7, fig.height = 7.5}
+#| fig.alt: >
+#|   The map of the nodal flows with the disks of the attractivenesses
+#|   coloured by department, and the arrows in grey when they stay in the
+#|   department of their origin and in dark red when they cross a border.
+#|   The arrows to Drancy and Asnières-sur-Seine are mostly grey, but those
+#|   from Sarcelles and Fontenay-sous-Bois to Drancy, from Épinay-sur-Seine,
+#|   Saint-Ouen-sur-Seine and Sartrouville to Asnières-sur-Seine, from Massy
+#|   to Antony and all the arrows to Paris are dark red.
+autoplot(model, "nodal",
+  with_positions = TRUE, show_attractiveness = TRUE,
+  disk_colour_by = department,
+  flow_colour_by = origin_department == destination_department
+) +
+  scale_colour_manual(
+    values = c("TRUE" = "grey50", "FALSE" = "darkred"),
+    labels = c("TRUE" = "same department", "FALSE" = "other department")
+  ) +
+  coord_sf(crs = "epsg:4326") +
+  labs(x = NULL, y = NULL, colour = "nodal flow")
+```
+
+`r sum(cities$department[nodal$from] != cities$department[nodal$to])` of
+the `r nrow(nodal)` nodal flows cross a department border: the catchment
+areas of the two large suburban centres extend over the neighbouring
+departments, and Paris, a department on its own, draws its nodal flows only
+from the other departments.
 
 Two summaries characterise the concentration of the retail activity: the
 diversity of the destinations (see `diversity()`, the exponential of the
