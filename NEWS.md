@@ -492,6 +492,11 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   given: with unequal productions, the squares of its flow matrices could
   exceed their cells. It now checks `qmin`, `qmax` and the common parameters
   of the plots as `autoplot()` does for a `sim_list`.
+* Armadillo no longer parallelises the element-wise operations of the C++
+  code with OpenMP. It brought no gain for the sizes of the models, and its
+  threads competed with those of a multi-threaded BLAS: with both running as
+  many threads as available cores, the gradient ascent could be dozens of
+  times slower.
 
 # blvim 0.1.1
 * Simplify examples in `grid_autoplot()` to have them run in less than 5 
