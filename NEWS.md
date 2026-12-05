@@ -279,6 +279,19 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   function of their number of evaluations) and the iterations (duality gap,
   distance to the final potential, steps of the line search, number of active
   destinations).
+* `autoplot()` for a model and `grid_autoplot()` gain the arguments
+  `disk_colour_by` and `flow_colour_by`, which colour the disks and the
+  arrows of the maps by a value while their sizes and widths keep showing the
+  flows. `disk_colour_by` is evaluated with data masking in the variables of
+  the locations of the disks (e.g. `disk_colour_by = region`),
+  `flow_colour_by` in the columns of the individual flows, where the
+  variables are prefixed by the end of the flow (e.g.
+  `flow_colour_by = destination_region`, or
+  `origin_region == destination_region`) and the indexes and the names of
+  the locations are always available (e.g. the catchment areas of the nodal
+  flows with `flow_colour_by = factor(destination_idx)`). See the section
+  "Colours mapped to values" of `?autoplot.sim`, `vignette("graphics")` and
+  `vignette("tutorial")`.
 
 ## Documentation
 

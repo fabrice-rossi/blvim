@@ -91,7 +91,9 @@ sim_autoplot_flow_pos <- function(sim, sim_data, flows,
                                   disk_size = 6,
                                   flow_colour = NULL,
                                   disk_colour = NULL,
-                                  location_colours = NULL) {
+                                  location_colours = NULL,
+                                  flow_colour_label = NULL,
+                                  disk_colour_label = NULL) {
   ## coordinates of the origins (see individual_flows_df())
   sim_data_names <- names(sim_data)[1:2]
   if (!sim_is_bipartite(sim)) {
@@ -132,17 +134,23 @@ sim_autoplot_flow_pos <- function(sim, sim_data, flows,
   } else {
     segment_data <- flow_segment_data(sim_data, facet_var = facet_var)
   }
-  pre <- ggplot2::ggplot(
-    segment_data,
-    ggplot2::aes(
-      x = .data[[sim_data_names[1]]],
-      y = .data[[sim_data_names[2]]],
-      group = .data[[".segment"]],
-      linewidth = .data[["flow"]]
-    )
-  ) +
+  segment_mapping <- ggplot2::aes(
+    x = .data[[sim_data_names[1]]],
+    y = .data[[sim_data_names[2]]],
+    group = .data[[".segment"]],
+    linewidth = .data[["flow"]]
+  )
+  if (!is.null(segment_data[[".flow_colour"]])) {
+    ## flow_colour_by (see add_flow_colour())
+    segment_mapping$colour <-
+      ggplot2::aes(colour = .data[[".flow_colour"]])$colour
+  }
+  pre <- ggplot2::ggplot(segment_data, segment_mapping) +
     do.call(geom_flow, segment_parameters) +
     flow_linewidth_scale(flows, flow_transform, flow_linewidth)
+  if (!is.null(segment_data[[".flow_colour"]])) {
+    pre <- pre + ggplot2::labs(colour = flow_colour_label)
+  }
   positions <- location_positions(sim)
   ranges <- list(
     x = range(
@@ -169,6 +177,12 @@ sim_autoplot_flow_pos <- function(sim, sim_data, flows,
         y = .data[[sim_data_pos_names[2]]],
         size = .data[[sim_data_point$flows]]
       )
+      if (!is.null(sim_data_point$data[[".disk_colour"]])) {
+        ## disk_colour_by (see disk_colour_values())
+        disk_mapping$fill <-
+          ggplot2::aes(fill = .data[[".disk_colour"]])$fill
+        pre <- pre + ggplot2::labs(fill = disk_colour_label)
+      }
     }
     pre <- pre + disk_layer(disk_mapping, disk_alpha,
       colour = disk_colour,
@@ -283,7 +297,8 @@ sim_autoplot_add_names <- function(sim_data, with_labels, current_plot,
 #' `colour` aesthetic. The colour of the disks is their fill and their border
 #' has the same colour (`ggplot2::after_scale()`), so that the disks look as
 #' with the default shape (19) while the colour scale remains available for
-#' the segments of the flow maps. Unless `mapping` maps `fill`, the disks have
+#' the segments of the flow maps (the layer is not part of the colour legend
+#' when `mapping` maps `fill`). Unless `mapping` maps `fill`, the disks have
 #' the default colour of the points, which follows the theme of the plot (its
 #' `ink` with ggplot2 4, black with a light theme). The keys of the size
 #' legend have no fill: they get the same colour as the disks without mapped
@@ -309,6 +324,12 @@ disk_layer <- function(mapping, disk_alpha = 1, colour = NULL, ...) {
     mapping$colour <- ggplot2::aes(colour = ggplot2::after_scale(
       ifelse(is.na(.data$fill), .data$colour, .data$fill)
     ))$colour
+    ## the border follows the fill: the disks stay out of the colour legend,
+    ## which belongs to the arrows of the flow maps (flow_colour_by)
+    return(ggplot2::geom_point(mapping,
+      shape = 21, alpha = disk_alpha,
+      show.legend = c(colour = FALSE), ...
+    ))
   } else {
     mapping$fill <- ggplot2::aes(
       fill = ggplot2::after_scale(.data$colour)
@@ -476,15 +497,23 @@ sim_autoplot <- function(sim, sim_data,
                          flow_colour = NULL,
                          disk_colour = NULL,
                          location_colours = NULL,
+                         flow_colour_label = NULL,
+                         disk_colour_label = NULL,
                          ...) {
   if (with_positions) {
     if (flows == "destination" || flows == "attractiveness") {
-      sim_autoplot_destination_pos(
+      with_disk_colour <- !is.null(sim_data[[".disk_colour"]])
+      pre <- sim_autoplot_destination_pos(
         destination_positions(sim), sim_data, flows, with_names,
         adjust_limits, with_labels,
+        fill_var = if (with_disk_colour) ".disk_colour",
         disk_alpha = disk_alpha, disk_size = disk_size,
         disk_colour = disk_colour
       )
+      if (with_disk_colour) {
+        pre <- pre + ggplot2::labs(fill = disk_colour_label)
+      }
+      pre
     } else {
       sim_autoplot_flow_pos(
         sim, sim_data, flows, sim_data_point,
@@ -501,7 +530,9 @@ sim_autoplot <- function(sim, sim_data,
         disk_size,
         flow_colour,
         disk_colour,
-        location_colours
+        location_colours,
+        flow_colour_label,
+        disk_colour_label
       )
     }
   } else {
@@ -567,11 +598,14 @@ sim_autoplot <- function(sim, sim_data,
 #' Validates `flow_colour`, `disk_colour` (single colours or `NULL`) and
 #' `location_colours` (`NULL` or the colours named `"origin"` and
 #' `"destination"`) of `autoplot.sim()` and `grid_autoplot()`, and warns
-#' about those that the representation does not use: `flow_colour` is used by
-#' the flow maps, `disk_colour` when the disks have a single kind (the maps of
-#' the destination values, or a flow map with a single kind of disks), and
+#' about those that the representation does not use: `flow_colour` and
+#' `flow_colour_by` are used by the flow maps, `disk_colour` and
+#' `disk_colour_by` when the disks have a single kind (the maps of the
+#' destination values, or a flow map with a single kind of disks), and
 #' `location_colours` when the productions and the destination values are
-#' both shown as disks.
+#' both shown as disks. The function aborts when a fixed colour and a
+#' mapping are both given for the same elements, and when `disk_colour_by`
+#' is given for disks of two kinds, whose colour gives their kind.
 #'
 #' @param flow_colour,disk_colour,location_colours the colour parameters
 #' @param with_flow_colour `TRUE` when `flow_colour` (or the deprecated
@@ -579,6 +613,8 @@ sim_autoplot <- function(sim, sim_data,
 #' @param flows,with_positions the representation, as in `autoplot.sim()`
 #' @param show_destination,show_attractiveness,show_production the disks of
 #'   the flow maps, as in `autoplot.sim()`
+#' @param with_flow_colour_by,with_disk_colour_by `TRUE` when
+#'   `flow_colour_by` or `disk_colour_by` was given
 #' @param call caller environment for proper error reporting
 #' @returns `location_colours`, ordered as `c("origin", "destination")`
 #' @noRd
@@ -587,29 +623,68 @@ check_sim_colours <- function(flow_colour, with_flow_colour,
                               flows, with_positions,
                               show_destination, show_attractiveness,
                               show_production,
+                              with_flow_colour_by = FALSE,
+                              with_disk_colour_by = FALSE,
                               call = rlang::caller_env()) {
   check_colour_param(flow_colour, "flow_colour", call = call)
   check_colour_param(disk_colour, "disk_colour", call = call)
   location_colours <- check_colour_param(location_colours, "location_colours",
     levels = c("origin", "destination"), call = call
   )
+  if (with_flow_colour && with_flow_colour_by) {
+    cli::cli_abort(
+      c("{.arg flow_colour} and {.arg flow_colour_by} cannot be used together",
+        "i" = "Use {.arg flow_colour} for a single colour of the arrows and
+{.arg flow_colour_by} to colour them by a value."
+      ),
+      call = call
+    )
+  }
+  if (!is.null(disk_colour) && with_disk_colour_by) {
+    cli::cli_abort(
+      c("{.arg disk_colour} and {.arg disk_colour_by} cannot be used together",
+        "i" = "Use {.arg disk_colour} for a single colour of the disks and
+{.arg disk_colour_by} to colour them by a value."
+      ),
+      call = call
+    )
+  }
   flow_lines <- with_positions && flows %in% c("full", "nodal")
   disk_kinds <- show_production + (show_destination || show_attractiveness)
+  if (with_disk_colour_by && flow_lines && disk_kinds == 2) {
+    cli::cli_abort(
+      c("{.arg disk_colour_by} cannot be used when the productions and the
+destination values are both shown as disks",
+        "i" = "The colour of the disks gives then their kind (see
+{.arg location_colours})."
+      ),
+      call = call
+    )
+  }
+  disk_used <- with_positions && (!flow_lines || disk_kinds == 1)
   warn_unused_colours(
     given = c(
       flow_colour = with_flow_colour,
+      flow_colour_by = with_flow_colour_by,
       disk_colour = !is.null(disk_colour),
+      disk_colour_by = with_disk_colour_by,
       location_colours = !is.null(location_colours)
     ),
     used = c(
       flow_colour = flow_lines,
-      disk_colour = with_positions && (!flow_lines || disk_kinds == 1),
+      flow_colour_by = flow_lines,
+      disk_colour = disk_used,
+      disk_colour_by = disk_used,
       location_colours = flow_lines && disk_kinds == 2
     ),
     reasons = c(
       flow_colour = "when the individual flows are drawn as arrows, with
 {.code with_positions = TRUE}",
+      flow_colour_by = "when the individual flows are drawn as arrows, with
+{.code with_positions = TRUE}",
       disk_colour = "when the disks have a single kind, with
+{.code with_positions = TRUE}",
+      disk_colour_by = "when the disks have a single kind, with
 {.code with_positions = TRUE}",
       location_colours = "when the productions and the destination values
 are both shown as disks (bipartite models)"
@@ -685,7 +760,9 @@ are both shown as disks (bipartite models)"
 #' parameters in `...` are passed (they must be named): `arrow` (see
 #' [ggplot2::arrow()], `NULL` to remove the arrowheads), `arrow.fill`,
 #' `lineend` and `linejoin`. The segments have the default colour of the
-#' theme (black with the default theme), or the colour `flow_colour`. They
+#' theme (black with the default theme), the colour `flow_colour`, or
+#' colours that show a value of the flows (`flow_colour_by`, see the section
+#' "Colours mapped to values"). They
 #' are opaque by default: `flow_alpha` sets their transparency (e.g. to keep
 #' the names readable where they overlap the arrows). The
 #' length of the arrowheads given by `arrow` (1.5 mm by default) is the one of
@@ -708,7 +785,9 @@ are both shown as disks (bipartite models)"
 #' ([ggplot2::scale_size_area()]), the largest value giving a disk of size
 #' `disk_size` (6 by default). The disks are opaque by default: `disk_alpha`
 #' sets their transparency. They have the default colour of the points of the
-#' theme (black with the default theme), or the colour `disk_colour`. When
+#' theme (black with the default theme), the colour `disk_colour`, or colours
+#' that show a value of the locations (`disk_colour_by`, see the section
+#' "Colours mapped to values"). When
 #' both productions and destination values are shown, the disks are coloured
 #' by kind of location instead, with the colours of `location_colours` (by
 #' default those of the default fill scale of ggplot2). When disks are used,
@@ -755,6 +834,53 @@ are both shown as disks (bipartite models)"
 #' destination flow and attractiveness, destination locations are named, while
 #' for production, origin locations are named (they can be both named when the
 #' model is bipartite).
+#'
+#' @section Colours mapped to values:
+#' On the maps, the colours of the disks and of the arrows can show a value
+#' of the locations or of the flows, such as a region, while the sizes of the
+#' disks and the widths of the arrows keep showing the flows:
+#'
+#' - `disk_colour_by` colours the disks by a value of their locations. It is
+#'   evaluated in the variables of the locations of the disks
+#'   ([location_variables()]), designated by their names, e.g.
+#'   `disk_colour_by = region` for a `region` variable;
+#' - `flow_colour_by` colours the arrows by a value of the flows. It is
+#'   evaluated in the data frame of the individual flows (see
+#'   [fortify.sim()]), where the variables of the locations are prefixed by
+#'   the end of the flow: `flow_colour_by = destination_region` shows where
+#'   each region draws its visitors from, `origin_region` where each region
+#'   sends its trips, and `origin_region == destination_region` separates the
+#'   flows within the regions from the flows between them. The indexes of the
+#'   locations are always available, even without variables: with
+#'   `flows = "nodal"`, `flow_colour_by = factor(destination_idx)` shows the
+#'   catchment area of each terminal.
+#'
+#' Both arguments use data masking, as in dplyr: they accept a name, an
+#' expression of the names (computed values), or a vector with one value per
+#' location or per flow. A name of the data takes precedence over an object
+#' of the same name in the calling environment: use `.env$x` to designate the
+#' object. An unknown name gives an error that lists the available names.
+#' Run `fortify(object, with_positions = TRUE, with_names = TRUE,
+#' with_variables = TRUE)` to see the columns available to `flow_colour_by`.
+#'
+#' The values can be categorical (a factor, a character or logical vector) or
+#' numeric: convert numeric codes, such as the codes of the regions of
+#' [french_cities], to factors with [factor()]. The disks use the fill scale
+#' and the arrows the colour scale of ggplot2, with their default palettes,
+#' so that both can be changed by adding a scale to the plot, e.g.
+#' `ggplot2::scale_fill_manual()` and `ggplot2::scale_colour_manual()`, or
+#' [ggplot2::scale_colour_viridis_c()] for numeric values. A palette
+#' distinguishable by colour blind readers is obtained with
+#' `values = grDevices::palette.colors()` (Okabe-Ito, 9 colours). Thin
+#' arrows are hard to tell apart by colour: prefer a few categories, and
+#' thicker lines (`flow_linewidth`). The titles of the legends are the
+#' expressions, which can be changed with [ggplot2::labs()] (`fill` for the
+#' disks, `colour` for the arrows).
+#'
+#' A mapping cannot be combined with the fixed colour of the same elements
+#' (`disk_colour`, `flow_colour`), and `disk_colour_by` cannot be used when
+#' the productions and the destination values are both shown, as the colour
+#' of the disks gives then their kind (see `location_colours`).
 #'
 #' @param object a spatial interaction model object
 #' @param flows `"full"` (default), `"destination"`, `"attractiveness"` or
@@ -837,6 +963,22 @@ are both shown as disks (bipartite models)"
 #'   `"destination"` (the incoming flows or the attractivenesses), e.g.
 #'   `c(origin = "grey50", destination = "darkred")`. The default `NULL`
 #'   gives the colours of the default fill scale of ggplot2.
+#' @param disk_colour_by an expression whose value colours the disks, in the
+#'   same cases as `disk_colour` (disks of a single kind), see "Colours mapped
+#'   to values" below. It is evaluated with data masking in the **variables
+#'   of the locations of the disks** (see [location_variables()]), with their
+#'   names as is: the variables of the destinations for the incoming flows and
+#'   the attractivenesses, those of the origins for the productions. It must
+#'   give one value per location, e.g. `region` or `population > 1e5`.
+#' @param flow_colour_by an expression whose value colours the arrows of the
+#'   flow maps (`flows = "full"` or `"nodal"` with `with_positions = TRUE`),
+#'   see "Colours mapped to values" below. It is evaluated with data masking
+#'   in the **columns of the individual flows**, those of
+#'   `fortify(object, flows, with_positions = TRUE, with_names = TRUE,
+#'   with_variables = TRUE)`: `origin_idx`, `destination_idx`, `flow`,
+#'   `origin_name`, `destination_name`, the coordinates and the variables of
+#'   both ends of the flows **prefixed** by `origin_` and `destination_` (e.g.
+#'   `destination_region`). It must give one value per drawn flow.
 #' @param ... additional parameters, see details
 #' @seealso [fortify.sim()] for the underlying data, [autoplot.sim_list()] for
 #'   collections of models, [grid_autoplot()] for models in a data frame, and
@@ -948,6 +1090,42 @@ are both shown as disks (bipartite models)"
 #'   show_attractiveness = TRUE, with_names = TRUE
 #' ) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
+#' ## colours mapped to values (see the section "Colours mapped to values"):
+#' ## variables of the locations, here the region of each city as a factor
+#' destination_variables(two_way) <- data.frame(
+#'   region = factor(french_cities$region[1:10]),
+#'   population = french_cities$population[1:10]
+#' )
+#' ## the names available to flow_colour_by: the columns of the flows
+#' names(ggplot2::fortify(two_way,
+#'   with_positions = TRUE, with_names = TRUE, with_variables = TRUE
+#' ))
+#' ## disks coloured by the region of the destinations (unprefixed variable),
+#' ## arrows by the region of the destination of the flows (prefixed column)
+#' ggplot2::autoplot(two_way,
+#'   with_positions = TRUE, show_destination = TRUE, cut_off = 0.05,
+#'   disk_colour_by = region, flow_colour_by = destination_region
+#' ) +
+#'   ggplot2::coord_sf(crs = "epsg:4326")
+#' ## flows within a region or between regions, with chosen colours
+#' ggplot2::autoplot(two_way,
+#'   with_positions = TRUE, cut_off = 0.05,
+#'   flow_colour_by = origin_region == destination_region
+#' ) +
+#'   ggplot2::scale_colour_manual(
+#'     values = c("TRUE" = "darkred", "FALSE" = "grey60"),
+#'     labels = c("TRUE" = "within", "FALSE" = "between")
+#'   ) +
+#'   ggplot2::labs(colour = "flows") +
+#'   ggplot2::coord_sf(crs = "epsg:4326")
+#' ## catchment areas: each nodal flow coloured by its destination (no variable
+#' ## needed), with a computed value for the disks
+#' ggplot2::autoplot(two_way, "nodal",
+#'   with_positions = TRUE, show_destination = TRUE,
+#'   flow_colour_by = factor(destination_idx),
+#'   disk_colour_by = population > 3e5
+#' ) +
+#'   ggplot2::coord_sf(crs = "epsg:4326")
 #'
 autoplot.sim <- function(object,
                          flows = c(
@@ -970,7 +1148,11 @@ autoplot.sim <- function(object,
                          disk_size = 6,
                          flow_colour = NULL,
                          disk_colour = NULL,
-                         location_colours = NULL) {
+                         location_colours = NULL,
+                         disk_colour_by = NULL,
+                         flow_colour_by = NULL) {
+  disk_colour_by <- rlang::enquo(disk_colour_by)
+  flow_colour_by <- rlang::enquo(flow_colour_by)
   with_cut_off <- !missing(cut_off)
   with_adjust_limits <- !missing(adjust_limits)
   with_with_labels <- !missing(with_labels)
@@ -1014,7 +1196,13 @@ autoplot.sim <- function(object,
   location_colours <- check_sim_colours(
     flow_colour, !is.null(flow_colour), disk_colour, location_colours,
     flows, with_positions, show_destination, show_attractiveness,
-    show_production
+    show_production,
+    with_flow_colour_by = !rlang::quo_is_null(flow_colour_by),
+    with_disk_colour_by = !rlang::quo_is_null(disk_colour_by)
+  )
+  disk_values <- map_disk_colour(
+    disk_colour_by, object, flows, with_positions,
+    show_destination, show_attractiveness, show_production
   )
   sim_autoplot_warning(
     with_names, with_positions,
@@ -1030,15 +1218,21 @@ autoplot.sim <- function(object,
     flows = flows,
     with_names = with_names,
     with_positions = with_positions,
-    cut_off = cut_off
+    cut_off = cut_off,
+    disk_colour = disk_values
   )
+  if (flow_lines && !rlang::quo_is_null(flow_colour_by)) {
+    sim_data <- add_flow_colour(
+      sim_data, object, flows, cut_off, flow_colour_by
+    )
+  }
   if (with_positions && flows %in% c("full", "nodal") &&
     (show_points || with_names)) {
     ## without disks, the names of the destinations are shown
     sim_data_point <- fortify_sim_agg(
       object, show_destination,
       show_attractiveness, show_production,
-      cut_off
+      cut_off, disk_colour = disk_values
     )
   } else {
     sim_data_point <- NULL
@@ -1051,6 +1245,8 @@ autoplot.sim <- function(object,
     flow_alpha = flow_alpha, disk_alpha = disk_alpha, disk_size = disk_size,
     flow_colour = flow_colour, disk_colour = disk_colour,
     location_colours = location_colours,
+    flow_colour_label = rlang::as_label(flow_colour_by),
+    disk_colour_label = rlang::as_label(disk_colour_by),
     ...
   )
 }

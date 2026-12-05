@@ -12,9 +12,13 @@
 #' @param show_production if `TRUE`, the productions are included
 #' @param cut_off cut-off limit: the destinations whose destination flow or
 #'   attractiveness is below it are removed (not used for the productions)
+#' @param disk_colour `NULL` (default) or the values of `disk_colour_by`, one
+#'   per location of the disks (a single kind of disks), added as the
+#'   `.disk_colour` column
 #' @returns a list with `data` and `flows`. `data` is a data frame whose first
 #'   two columns are the coordinates of the locations and the third one their
-#'   values, followed by a `name` column (names or indexes) and, when the
+#'   values, followed by a `name` column (names or indexes), the
+#'   `.disk_colour` column (if `disk_colour` is given) and, when the
 #'   productions are combined with destination values (bipartite models), a
 #'   `type` column. `flows` is the name of the column of the values:
 #'   `"destination"`, `"attractiveness"`, `"production"` or, in the combined
@@ -25,7 +29,8 @@ fortify_sim_agg <- function(sim,
                             show_destination,
                             show_attractiveness,
                             show_production,
-                            cut_off) {
+                            cut_off,
+                            disk_colour = NULL) {
   if (!show_destination && !show_attractiveness && !show_production) {
     show_destination <- TRUE
   }
@@ -35,7 +40,8 @@ fortify_sim_agg <- function(sim,
       flows = flows,
       with_names = TRUE,
       with_positions = TRUE,
-      cut_off = cut_off
+      cut_off = cut_off,
+      disk_colour = disk_colour
     )
   }
   if (show_production) {
@@ -44,6 +50,9 @@ fortify_sim_agg <- function(sim,
     prod$name <- origin_names(sim)
     if (is.null(prod$name)) {
       prod$name <- seq_len(nrow(prod))
+    }
+    if (!is.null(disk_colour)) {
+      prod$.disk_colour <- disk_colour
     }
   }
   if (!show_destination && !show_attractiveness) {
@@ -93,6 +102,9 @@ fortify_sim_agg <- function(sim,
 #' @param location `"destination"` (default) or `"origin"`: the name of the
 #'   factor of the locations without positions and the prefix of the
 #'   variables
+#' @param disk_colour `NULL` (default) or the values of `disk_colour_by`, one
+#'   per destination, added as the `.disk_colour` column when `with_positions`
+#'   is `TRUE` (see `disk_colour_values()`)
 #' @returns a data frame, as described above, with the variables of the
 #'   destinations as last columns
 #' @noRd
@@ -100,7 +112,8 @@ destination_values_df <- function(values, value_name, with_names,
                                   with_positions, positions = NULL,
                                   dnames = names(values), cut_off = 0,
                                   cut_values = values, variables = NULL,
-                                  location = "destination") {
+                                  location = "destination",
+                                  disk_colour = NULL) {
   if (with_positions) {
     sim_data <- positions_as_df(positions, NULL)
     sim_data[[value_name]] <- values
@@ -113,6 +126,9 @@ destination_values_df <- function(values, value_name, with_names,
     sim_data <- add_location_variables(
       sim_data, variables, seq_len(nrow(sim_data)), location
     )
+    if (!is.null(disk_colour)) {
+      sim_data$.disk_colour <- disk_colour
+    }
     sim_data[cut_values >= cut_off, ]
   } else {
     ## data.frame() uses the names of the values as row names (when they are
@@ -344,7 +360,8 @@ fortify_sim_internal <- function(model,
                                  with_positions = FALSE,
                                  cut_off = 100 * .Machine$double.eps^0.5,
                                  with_variables = FALSE,
-                                 call = rlang::caller_env()) {
+                                 call = rlang::caller_env(),
+                                 disk_colour = NULL) {
   if (flows == "destination" || flows == "attractiveness") {
     variables <- requested_variables(
       destination_variables(model), with_variables,
@@ -367,7 +384,7 @@ fortify_sim_internal <- function(model,
       destination_values_df(value, flows, with_names, TRUE,
         positions = positions[["destination"]],
         dnames = destination_names(model), cut_off = cut_off,
-        variables = variables
+        variables = variables, disk_colour = disk_colour
       )
     } else {
       individual_flows_df(

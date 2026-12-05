@@ -440,7 +440,8 @@ geom_flow <- function(mapping = NULL, data = NULL, stat = "identity",
 #' `geom_flow()`: two rows per segment of `sim_data` (start, given by the
 #' first two columns, then end, given by `xend` and `yend`, see
 #' `individual_flows_df()`), linked by a `.segment` column, keeping the `flow`
-#' column and the `facet_var` column (if any). When `disks` is not `NULL`, the
+#' column, the `facet_var` column (if any) and the `.flow_colour` column (if
+#' any, the values of `flow_colour_by`, see `add_flow_colour()`). When `disks` is not `NULL`, the
 #' `size_name` column gives the value of the largest disk drawn at each end
 #' (`NA` without disk).
 #'
@@ -457,8 +458,8 @@ geom_flow <- function(mapping = NULL, data = NULL, stat = "identity",
 #' @returns a data frame with two rows per segment, its start followed by its
 #'   end, and the columns: the coordinates (named as the first two columns of
 #'   `sim_data`), `flow`, `.segment` (the index of the segment), the
-#'   `facet_var` column (if any) and the `size_name` column (if `disks` is not
-#'   `NULL`)
+#'   `facet_var` column (if any), the `.flow_colour` column (if any) and the
+#'   `size_name` column (if `disks` is not `NULL`)
 #' @noRd
 flow_segment_data <- function(sim_data, disks = NULL, size_name = NULL,
                               facet_var = NULL) {
@@ -473,6 +474,9 @@ flow_segment_data <- function(sim_data, disks = NULL, size_name = NULL,
   long$.segment <- rep(seq_len(n), 2)
   if (!is.null(facet_var)) {
     long[[facet_var]] <- rep(sim_data[[facet_var]], 2)
+  }
+  if (!is.null(sim_data[[".flow_colour"]])) {
+    long$.flow_colour <- rep(sim_data$.flow_colour, 2)
   }
   if (!is.null(disks)) {
     disk_key <- function(df) {

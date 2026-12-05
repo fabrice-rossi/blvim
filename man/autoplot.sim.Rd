@@ -23,7 +23,9 @@
   disk_size = 6,
   flow_colour = NULL,
   disk_colour = NULL,
-  location_colours = NULL
+  location_colours = NULL,
+  disk_colour_by = NULL,
+  flow_colour_by = NULL
 )
 }
 \arguments{
@@ -127,6 +129,23 @@ character vector of two colours named \code{"origin"} (the productions) and
 \code{"destination"} (the incoming flows or the attractivenesses), e.g.
 \code{c(origin = "grey50", destination = "darkred")}. The default \code{NULL}
 gives the colours of the default fill scale of ggplot2.}
+
+\item{disk_colour_by}{an expression whose value colours the disks, in the
+same cases as \code{disk_colour} (disks of a single kind), see "Colours mapped
+to values" below. It is evaluated with data masking in the \strong{variables
+of the locations of the disks} (see \code{\link[=location_variables]{location_variables()}}), with their
+names as is: the variables of the destinations for the incoming flows and
+the attractivenesses, those of the origins for the productions. It must
+give one value per location, e.g. \code{region} or \code{population > 1e5}.}
+
+\item{flow_colour_by}{an expression whose value colours the arrows of the
+flow maps (\code{flows = "full"} or \code{"nodal"} with \code{with_positions = TRUE}),
+see "Colours mapped to values" below. It is evaluated with data masking
+in the \strong{columns of the individual flows}, those of
+\code{fortify(object, flows, with_positions = TRUE, with_names = TRUE, with_variables = TRUE)}: \code{origin_idx}, \code{destination_idx}, \code{flow},
+\code{origin_name}, \code{destination_name}, the coordinates and the variables of
+both ends of the flows \strong{prefixed} by \code{origin_} and \code{destination_} (e.g.
+\code{destination_region}). It must give one value per drawn flow.}
 }
 \value{
 a ggplot object
@@ -198,7 +217,9 @@ by a layer similar to \code{\link[ggplot2:geom_segment]{ggplot2::geom_segment()}
 parameters in \code{...} are passed (they must be named): \code{arrow} (see
 \code{\link[ggplot2:arrow]{ggplot2::arrow()}}, \code{NULL} to remove the arrowheads), \code{arrow.fill},
 \code{lineend} and \code{linejoin}. The segments have the default colour of the
-theme (black with the default theme), or the colour \code{flow_colour}. They
+theme (black with the default theme), the colour \code{flow_colour}, or
+colours that show a value of the flows (\code{flow_colour_by}, see the section
+"Colours mapped to values"). They
 are opaque by default: \code{flow_alpha} sets their transparency (e.g. to keep
 the names readable where they overlap the arrows). The
 length of the arrowheads given by \code{arrow} (1.5 mm by default) is the one of
@@ -221,7 +242,9 @@ The areas of the disks are proportional to the values they represent
 (\code{\link[ggplot2:scale_size_area]{ggplot2::scale_size_area()}}), the largest value giving a disk of size
 \code{disk_size} (6 by default). The disks are opaque by default: \code{disk_alpha}
 sets their transparency. They have the default colour of the points of the
-theme (black with the default theme), or the colour \code{disk_colour}. When
+theme (black with the default theme), the colour \code{disk_colour}, or colours
+that show a value of the locations (\code{disk_colour_by}, see the section
+"Colours mapped to values"). When
 both productions and destination values are shown, the disks are coloured
 by kind of location instead, with the colours of \code{location_colours} (by
 default those of the default fill scale of ggplot2). When disks are used,
@@ -270,6 +293,55 @@ destination flow and attractiveness, destination locations are named, while
 for production, origin locations are named (they can be both named when the
 model is bipartite).
 }
+\section{Colours mapped to values}{
+
+On the maps, the colours of the disks and of the arrows can show a value
+of the locations or of the flows, such as a region, while the sizes of the
+disks and the widths of the arrows keep showing the flows:
+\itemize{
+\item \code{disk_colour_by} colours the disks by a value of their locations. It is
+evaluated in the variables of the locations of the disks
+(\code{\link[=location_variables]{location_variables()}}), designated by their names, e.g.
+\code{disk_colour_by = region} for a \code{region} variable;
+\item \code{flow_colour_by} colours the arrows by a value of the flows. It is
+evaluated in the data frame of the individual flows (see
+\code{\link[=fortify.sim]{fortify.sim()}}), where the variables of the locations are prefixed by
+the end of the flow: \code{flow_colour_by = destination_region} shows where
+each region draws its visitors from, \code{origin_region} where each region
+sends its trips, and \code{origin_region == destination_region} separates the
+flows within the regions from the flows between them. The indexes of the
+locations are always available, even without variables: with
+\code{flows = "nodal"}, \code{flow_colour_by = factor(destination_idx)} shows the
+catchment area of each terminal.
+}
+
+Both arguments use data masking, as in dplyr: they accept a name, an
+expression of the names (computed values), or a vector with one value per
+location or per flow. A name of the data takes precedence over an object
+of the same name in the calling environment: use \code{.env$x} to designate the
+object. An unknown name gives an error that lists the available names.
+Run \code{fortify(object, with_positions = TRUE, with_names = TRUE, with_variables = TRUE)} to see the columns available to \code{flow_colour_by}.
+
+The values can be categorical (a factor, a character or logical vector) or
+numeric: convert numeric codes, such as the codes of the regions of
+\link{french_cities}, to factors with \code{\link[=factor]{factor()}}. The disks use the fill scale
+and the arrows the colour scale of ggplot2, with their default palettes,
+so that both can be changed by adding a scale to the plot, e.g.
+\code{ggplot2::scale_fill_manual()} and \code{ggplot2::scale_colour_manual()}, or
+\code{\link[ggplot2:scale_colour_viridis_c]{ggplot2::scale_colour_viridis_c()}} for numeric values. A palette
+distinguishable by colour blind readers is obtained with
+\code{values = grDevices::palette.colors()} (Okabe-Ito, 9 colours). Thin
+arrows are hard to tell apart by colour: prefer a few categories, and
+thicker lines (\code{flow_linewidth}). The titles of the legends are the
+expressions, which can be changed with \code{\link[ggplot2:labs]{ggplot2::labs()}} (\code{fill} for the
+disks, \code{colour} for the arrows).
+
+A mapping cannot be combined with the fixed colour of the same elements
+(\code{disk_colour}, \code{flow_colour}), and \code{disk_colour_by} cannot be used when
+the productions and the destination values are both shown, as the colour
+of the disks gives then their kind (see \code{location_colours}).
+}
+
 \examples{
 \dontshow{if (requireNamespace("ggplot2", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 positions <- as.matrix(french_cities[1:10, c("th_longitude", "th_latitude")])
@@ -374,6 +446,42 @@ ggplot2::autoplot(flows,
 ggplot2::autoplot(flows, "nodal",
   with_positions = TRUE,
   show_attractiveness = TRUE, with_names = TRUE
+) +
+  ggplot2::coord_sf(crs = "epsg:4326")
+## colours mapped to values (see the section "Colours mapped to values"):
+## variables of the locations, here the region of each city as a factor
+destination_variables(two_way) <- data.frame(
+  region = factor(french_cities$region[1:10]),
+  population = french_cities$population[1:10]
+)
+## the names available to flow_colour_by: the columns of the flows
+names(ggplot2::fortify(two_way,
+  with_positions = TRUE, with_names = TRUE, with_variables = TRUE
+))
+## disks coloured by the region of the destinations (unprefixed variable),
+## arrows by the region of the destination of the flows (prefixed column)
+ggplot2::autoplot(two_way,
+  with_positions = TRUE, show_destination = TRUE, cut_off = 0.05,
+  disk_colour_by = region, flow_colour_by = destination_region
+) +
+  ggplot2::coord_sf(crs = "epsg:4326")
+## flows within a region or between regions, with chosen colours
+ggplot2::autoplot(two_way,
+  with_positions = TRUE, cut_off = 0.05,
+  flow_colour_by = origin_region == destination_region
+) +
+  ggplot2::scale_colour_manual(
+    values = c("TRUE" = "darkred", "FALSE" = "grey60"),
+    labels = c("TRUE" = "within", "FALSE" = "between")
+  ) +
+  ggplot2::labs(colour = "flows") +
+  ggplot2::coord_sf(crs = "epsg:4326")
+## catchment areas: each nodal flow coloured by its destination (no variable
+## needed), with a computed value for the disks
+ggplot2::autoplot(two_way, "nodal",
+  with_positions = TRUE, show_destination = TRUE,
+  flow_colour_by = factor(destination_idx),
+  disk_colour_by = population > 3e5
 ) +
   ggplot2::coord_sf(crs = "epsg:4326")
 \dontshow{\}) # examplesIf}

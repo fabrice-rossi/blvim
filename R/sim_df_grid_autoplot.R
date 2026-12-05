@@ -24,6 +24,14 @@
 #' representations. Parameters of [ggplot2::facet_wrap()] can be set
 #' using the `fw_params` parameter (in a list).
 #'
+#' The colours of the maps can show values of the locations
+#' (`disk_colour_by`) or of the flows (`flow_colour_by`), as in
+#' [autoplot.sim()] (see its section "Colours mapped to values"): the
+#' expressions are evaluated for each model, in its variables of the
+#' locations (common to the models of the collection, see
+#' [location_variables()]) or in its individual flows, and all the panels
+#' share the same colour scales.
+#'
 #' @param sim_df a data frame of spatial interaction models, an object of class
 #'   `sim_df`
 #' @param key the wrapping variable which acts as an identifier for spatial
@@ -70,6 +78,17 @@
 #'   flow_linewidth = c(0, 1), disk_size = 2
 #' ) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
+#' ## catchment areas: nodal flows coloured by their destination, disks by
+#' ## the region of the destinations (a variable of the locations)
+#' destination_variables(all_flows_df$sim) <- data.frame(
+#'   region = factor(french_cities$region[1:10])
+#' )
+#' grid_autoplot(all_flows_df,
+#'   flows = "nodal", with_positions = TRUE, show_destination = TRUE,
+#'   flow_colour_by = factor(destination_idx), disk_colour_by = region,
+#'   disk_size = 2
+#' ) +
+#'   ggplot2::coord_sf(crs = "epsg:4326")
 grid_autoplot <- function(sim_df, key,
                           flows = c(
                             "full", "destination", "attractiveness",
@@ -93,8 +112,12 @@ grid_autoplot <- function(sim_df, key,
                           disk_size = 6,
                           flow_colour = NULL,
                           disk_colour = NULL,
-                          location_colours = NULL) {
+                          location_colours = NULL,
+                          disk_colour_by = NULL,
+                          flow_colour_by = NULL) {
   rlang::check_installed("ggplot2", reason = "to use `grid_autoplot()`")
+  disk_colour_by <- rlang::enquo(disk_colour_by)
+  flow_colour_by <- rlang::enquo(flow_colour_by)
   with_cut_off <- !missing(cut_off)
   with_adjust_limits <- !missing(adjust_limits)
   with_with_labels <- !missing(with_labels)
@@ -152,7 +175,14 @@ grid_autoplot <- function(sim_df, key,
   location_colours <- check_sim_colours(
     flow_colour, !is.null(flow_colour), disk_colour, location_colours,
     flows, with_positions, show_destination, show_attractiveness,
-    show_production
+    show_production,
+    with_flow_colour_by = !rlang::quo_is_null(flow_colour_by),
+    with_disk_colour_by = !rlang::quo_is_null(disk_colour_by)
+  )
+  ## the location variables are common to the models of a sim_list
+  disk_values <- map_disk_colour(
+    disk_colour_by, sim_column(sim_df)[[1]], flows, with_positions,
+    show_destination, show_attractiveness, show_production
   )
   if (flows == "nodal") {
     check_nodal(sim_column(sim_df)[[1]])
@@ -179,8 +209,17 @@ grid_autoplot <- function(sim_df, key,
     sim_column(sim_df), fortify_sim_internal,
     flows,
     with_names,
-    with_positions, cut_off
+    with_positions, cut_off,
+    disk_colour = disk_values
   )
+  if (flow_lines && !rlang::quo_is_null(flow_colour_by)) {
+    pre_data <- Map(
+      function(sim_data, model) {
+        add_flow_colour(sim_data, model, flows, cut_off, flow_colour_by)
+      },
+      pre_data, as.list(sim_column(sim_df))
+    )
+  }
   final_df <- combine_df(pre_data, val, val_name)
   if (with_positions && flows %in% c("full", "nodal") &&
     (show_points || with_names)) {
@@ -191,7 +230,8 @@ grid_autoplot <- function(sim_df, key,
           x,
           show_destination,
           show_attractiveness, show_production,
-          cut_off
+          cut_off,
+          disk_colour = disk_values
         )$data
       }
     )
@@ -212,7 +252,9 @@ grid_autoplot <- function(sim_df, key,
     flow_linewidth = flow_linewidth, flow_alpha = flow_alpha,
     disk_alpha = disk_alpha, disk_size = disk_size,
     flow_colour = flow_colour, disk_colour = disk_colour,
-    location_colours = location_colours, ...
+    location_colours = location_colours,
+    flow_colour_label = rlang::as_label(flow_colour_by),
+    disk_colour_label = rlang::as_label(disk_colour_by), ...
   )
   fw_parameters <- list(facets = ggplot2::vars(.data[[val_name]]))
   if (!is.null(fw_params)) {

@@ -26,7 +26,9 @@ grid_autoplot(
   disk_size = 6,
   flow_colour = NULL,
   disk_colour = NULL,
-  location_colours = NULL
+  location_colours = NULL,
+  disk_colour_by = NULL,
+  flow_colour_by = NULL
 )
 }
 \arguments{
@@ -140,6 +142,23 @@ character vector of two colours named \code{"origin"} (the productions) and
 \code{"destination"} (the incoming flows or the attractivenesses), e.g.
 \code{c(origin = "grey50", destination = "darkred")}. The default \code{NULL}
 gives the colours of the default fill scale of ggplot2.}
+
+\item{disk_colour_by}{an expression whose value colours the disks, in the
+same cases as \code{disk_colour} (disks of a single kind), see "Colours mapped
+to values" below. It is evaluated with data masking in the \strong{variables
+of the locations of the disks} (see \code{\link[=location_variables]{location_variables()}}), with their
+names as is: the variables of the destinations for the incoming flows and
+the attractivenesses, those of the origins for the productions. It must
+give one value per location, e.g. \code{region} or \code{population > 1e5}.}
+
+\item{flow_colour_by}{an expression whose value colours the arrows of the
+flow maps (\code{flows = "full"} or \code{"nodal"} with \code{with_positions = TRUE}),
+see "Colours mapped to values" below. It is evaluated with data masking
+in the \strong{columns of the individual flows}, those of
+\code{fortify(object, flows, with_positions = TRUE, with_names = TRUE, with_variables = TRUE)}: \code{origin_idx}, \code{destination_idx}, \code{flow},
+\code{origin_name}, \code{destination_name}, the coordinates and the variables of
+both ends of the flows \strong{prefixed} by \code{origin_} and \code{destination_} (e.g.
+\code{destination_region}). It must give one value per drawn flow.}
 }
 \value{
 a ggplot object
@@ -169,6 +188,14 @@ expression evaluates to identical values for different SIMs, they will be
 drawn on the same panel of the final figure, which may produce meaningless
 representations. Parameters of \code{\link[ggplot2:facet_wrap]{ggplot2::facet_wrap()}} can be set
 using the \code{fw_params} parameter (in a list).
+
+The colours of the maps can show values of the locations
+(\code{disk_colour_by}) or of the flows (\code{flow_colour_by}), as in
+\code{\link[=autoplot.sim]{autoplot.sim()}} (see its section "Colours mapped to values"): the
+expressions are evaluated for each model, in its variables of the
+locations (common to the models of the collection, see
+\code{\link[=location_variables]{location_variables()}}) or in its individual flows, and all the panels
+share the same colour scales.
 }
 \examples{
 \dontshow{if (requireNamespace("ggplot2", quietly = TRUE)) withAutoprint(\{ # examplesIf}
@@ -201,6 +228,17 @@ grid_autoplot(all_flows_df, flows = "attractiveness")
 grid_autoplot(all_flows_df,
   with_positions = TRUE, show_destination = TRUE,
   flow_linewidth = c(0, 1), disk_size = 2
+) +
+  ggplot2::coord_sf(crs = "epsg:4326")
+## catchment areas: nodal flows coloured by their destination, disks by
+## the region of the destinations (a variable of the locations)
+destination_variables(all_flows_df$sim) <- data.frame(
+  region = factor(french_cities$region[1:10])
+)
+grid_autoplot(all_flows_df,
+  flows = "nodal", with_positions = TRUE, show_destination = TRUE,
+  flow_colour_by = factor(destination_idx), disk_colour_by = region,
+  disk_size = 2
 ) +
   ggplot2::coord_sf(crs = "epsg:4326")
 \dontshow{\}) # examplesIf}
