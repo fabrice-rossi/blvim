@@ -14,4 +14,9 @@ The scripts are seeded. They print a summary and save their raw results in
 
 | Script | Content |
 |--------|---------|
-| `greedy-search.R` | Global maximum search of `grid_blvim()` on the grids of `vignette("grid")`: 100 independent random starts compared with the greedy search (`search = "greedy"`), without neighbour restarts and without limit on the number of moves |
+| `greedy-search.R` | Global maximum search of `grid_blvim()` on the grids of `vignette("grid")`: 100 independent random starts compared with the greedy search (`search = "greedy"`) and its variants: first or best improvement, `max_trials` 20 or 60, with or without random restarts, without neighbour restarts |
+
+Shared code (not run directly): `greedy-search-common.R` defines the methods,
+the parallel runner and the summary of `greedy-search.R`. It can be sourced
+(after `devtools::load_all()`) by benchmarks of the greedy search on other
+data, such as local data that cannot be redistributed.
