@@ -281,9 +281,7 @@ autoplot(model, with_names = TRUE, flow_transform = "sqrt")
 ```
 
 On the maps, `cut_off` removes the arrows whose flow is below its value (and
-the disks of the destinations whose value is below it). The limits of the map
-are kept, so that maps with different cut-off values can be compared, unless
-`adjust_limits = TRUE`.
+the disks of the destinations whose value is below it).
 
 ```{r full_map_cut_off}
 #| fig.width: 6
@@ -295,6 +293,47 @@ are kept, so that maps with different cut-off values can be compared, unless
 #|   The limits of the map are unchanged.
 autoplot(model,
   with_positions = TRUE, show_attractiveness = TRUE, cut_off = 0.05
+) +
+  coord_sf(crs = "epsg:4326") +
+  labs(x = NULL, y = NULL)
+```
+
+The limits of the map are those of all the locations, whatever the cut-off,
+so that maps with different cut-off values can be compared. Above, the
+cut-off removes arrows but no location. With a larger cut-off, here on the
+destination flows, the remaining disks can occupy a small part of the map:
+only four cities receive more than 1.5, and the map keeps the empty space of
+the northern and eastern cities.
+
+```{r destination_map_cut_off}
+#| fig.width: 6
+#| fig.height: 5
+#| fig.alt: >
+#|   Map of the destination flows above 1.5: four disks, on Paris, Nantes,
+#|   Lyon and Marseille, with their names. The axes still range from 2°W to
+#|   8°E and from 43°N to 51°N, leaving the north and the east of the map
+#|   empty.
+autoplot(model, "destination",
+  with_positions = TRUE, with_names = TRUE, cut_off = 1.5
+) +
+  coord_sf(crs = "epsg:4326") +
+  labs(x = NULL, y = NULL)
+```
+
+With `adjust_limits = TRUE`, the limits are adjusted by ggplot2 to the
+represented elements (and to their names): the map zooms on the four cities.
+
+```{r destination_map_adjust_limits}
+#| fig.width: 6
+#| fig.height: 5
+#| fig.alt: >
+#|   The same map with adjusted limits: the axes now range from about 2°W to
+#|   5.5°E and from 43°N to 49°N, and the four disks with their names fill the
+#|   map, Paris at the top, Nantes on the left, Lyon on the right and
+#|   Marseille at the bottom.
+autoplot(model, "destination",
+  with_positions = TRUE, with_names = TRUE, cut_off = 1.5,
+  adjust_limits = TRUE
 ) +
   coord_sf(crs = "epsg:4326") +
   labs(x = NULL, y = NULL)
