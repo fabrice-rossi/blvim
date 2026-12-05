@@ -1,17 +1,17 @@
-## Resubmission
+## Submission
 
-This is a resubmission. In this version I have modified examples to make sure
-they run under 5 seconds. 
+This is a new release (0.2.0). The main changes are a new default
+algorithm for `blvim()` (a projected gradient ascent of a potential
+function), multiple starting points with diagnostics, a stability analysis of
+the equilibria and three new vignettes. See NEWS.md for details.
 
 ## R CMD check results
 
-0 errors | 0 warnings | 1 notes
+0 errors | 0 warnings | 0 notes
 
-* This is a new release.
-* Possibly misspelled words in DESCRIPTION:
-  BLV (10:50, 12:14)
-  Lotka (2:18, 10:34)
-  Volterra (2:24, 10:40)
+* Tests run sequentially on CRAN (parallel testthat is only enabled when
+  `NOT_CRAN` is `"true"`), so that they do not use more than two cores.
 
-  BLV stands for Boltzmann–Lotka–Volterra. Lotka and Volterra are correctly 
-  spelled. 
+## Reverse dependencies
+
+There are currently no reverse dependencies.
