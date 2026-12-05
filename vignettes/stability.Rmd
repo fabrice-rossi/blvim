@@ -156,8 +156,8 @@ $$
 $$
 Osawa, Akamatsu and Kogure (2025) study the stability of the equilibria under a
 third dynamics, $\dot Z_j=Z_j\pi_j(\mathbf{Z})$, where
-$\pi_j=D_j/Z_j-\kappa_j=\partial f/\partial Z_j$ is the profit of a retailer
-located at destination $j$. It is a replicator dynamics (Taylor and Jonker,
+$\pi_j=D_j/Z_j-\kappa_j=\partial f/\partial Z_j$, which they interpret as the
+profit of a retailer located at destination $j$. It is a replicator dynamics (Taylor and Jonker,
 1978) with a zero average payoff. The three dynamics have the common form
 
 $$

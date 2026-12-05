@@ -37,13 +37,16 @@ exploration of the parameter space in `vignette("grid")`.
 
 We consider the `r sum(french_cities$region == 11)` cities of Île-de-France
 (the Paris region) included in the `french_cities` data set. In a retail
-interpretation of the model:
+interpretation of the model, the flows are shopping trips:
 
-- the production $X_i$ of city $i$ is the spending of its residents, here its
+- the production $X_i$ of city $i$ is the number of trips made by its
+  residents during a given period, here one trip per resident: its
   population in thousands;
+- the flow $Y_{ij}$ is the number of trips from city $i$ to city $j$, and the
+  incoming flow of city $j$ is the number of visits it receives;
 - the attractiveness $Z_j$ of city $j$ measures the size of its retail
-  activity; it can be interpreted for instance as a capacity or a shopping
-  floor space, in the same unit as the spending;
+  activity, for instance its shopping floor space, which is sustained by the
+  visits it receives;
 - the cost $c_{ij}$ is the travel time by car from $i$ to $j$, taken from the
   `french_cities_times` data set. The times are given in seconds and we
   convert them into minutes.
@@ -54,7 +57,7 @@ cities <- french_cities[idf, ]
 times <- french_cities_times[idf, idf] / 60
 rownames(times) <- cities$name
 colnames(times) <- cities$name
-spending <- cities$population / 1000
+trips <- cities$population / 1000
 ```
 
 The region is dominated by Paris, whose population is larger than that of the
@@ -67,8 +70,9 @@ sum(cities$population[-1])
 
 Each city is both an origin (its residents) and a destination (its shops): the
 model is therefore *non-bipartite* (`bipartite = FALSE`). The travel times
-are not symmetric, which is not a problem for the model. A city sends a part
-of its spending to itself at no cost, as the diagonal of `times` is zero.
+are not symmetric, which is not a problem for the model. A part of the trips
+of the residents of a city stay in the city, at no cost, as the diagonal of
+`times` is zero.
 
 The names and the positions of the cities are not used by the model, but they
 are needed by most of the representations of the results. They can be given
@@ -100,7 +104,7 @@ mean_time <- function(model) {
 }
 scales <- c(1, 2, 3, 4, 5, 6, 8, 10, 15)
 static_times <- sapply(scales, function(scale) {
-  mean_time(static_blvim(times, spending, 1.2, 1 / scale,
+  mean_time(static_blvim(times, trips, 1.2, 1 / scale,
     Z = rep(1, nrow(cities)), bipartite = FALSE
   ))
 })
@@ -134,21 +138,22 @@ scales are in between.
 
 ## A first equilibrium
 
-The BLV model lets the attractivenesses adapt to the spending they attract:
-at equilibrium, the attractiveness of each city equals its incoming flow
-(when it is positive). `blvim()` computes such an equilibrium. We use $\alpha = 1.2$, a
+The BLV model lets the attractivenesses adapt to the visits they attract: at
+equilibrium, the attractiveness of each city equals its incoming flow, the
+number of visits it receives (when it is positive). `blvim()` computes such an equilibrium. We use $\alpha = 1.2$, a
 moderate return to scale, and a cost scale of 4 minutes.
 
 ```{r}
-model <- blvim(times, spending, 1.2, 1 / 4,
+model <- blvim(times, trips, 1.2, 1 / 4,
   bipartite = FALSE,
   origin_data = locations, destination_data = locations
 )
 model
 ```
 
-Without initial attractivenesses, `blvim()` starts from the spending of each
-city ($Z_j = X_j$ in the non-bipartite case), a natural guess. Before
+Without initial attractivenesses, `blvim()` starts from the productions of
+the cities ($Z_j = X_j$ in the non-bipartite case): each city starts with as
+many visits as its residents make trips, a natural guess. Before
 looking at the result, we check that the algorithm converged.
 
 ```{r}
@@ -170,7 +175,7 @@ generator.
 
 ```{r}
 set.seed(10)
-random_model <- blvim(times, spending, 1.2, 1 / 4,
+random_model <- blvim(times, trips, 1.2, 1 / 4,
   Z = blvim_initialise(n = 50),
   bipartite = FALSE,
   origin_data = locations, destination_data = locations
@@ -192,26 +197,26 @@ autoplot(sim_logs(random_model))
 ```
 
 Most of the random starting points end in the configuration where Paris
-attracts all the spending of the region (a single active destination). The
+attracts all the trips of the region (a single active destination). The
 best random run reaches a potential of
 `r format(round(sim_potential(random_model), 1), nsmall = 1)`, lower than the
-one obtained from the spending of the cities
+one obtained from the productions of the cities
 (`r format(round(sim_potential(model), 1), nsmall = 1)`). A good starting
 point based on the data can therefore be more useful than many random ones.
 
 Both can be combined with a custom generator, a function of the `context` of
-the model (see `blvim_initialise()`). The following one adds the spending of
-the cities to the points sampled by the default generator (the centre of the
+the model (see `blvim_initialise()`). The following one adds the productions
+of the cities to the points sampled by the default generator (the centre of the
 simplex and `n - 1` random points).
 
 ```{r}
-with_spending <- function(context, ...) {
+with_production <- function(context, ...) {
   random <- blvim_simplex_initialise(context, ...)$Z
   rbind(context$X / context$kappa, random)
 }
 set.seed(10)
-model <- blvim(times, spending, 1.2, 1 / 4,
-  Z = blvim_initialise(with_spending, n = 49),
+model <- blvim(times, trips, 1.2, 1 / 4,
+  Z = blvim_initialise(with_production, n = 49),
   bipartite = FALSE, keep_runs = TRUE,
   origin_data = locations, destination_data = locations
 )
@@ -220,7 +225,7 @@ logs$configuration[1:10]
 which(logs$selected)
 ```
 
-The first run, started from the spending, is selected. With
+The first run, started from the productions, is selected. With
 `keep_runs = TRUE`, the models of all the runs are kept and the best model of
 each distinct final configuration is available with `sim_runs()` (and
 `sim_df_runs()`), which shows the variety of the solutions.
@@ -243,9 +248,9 @@ round(sort(Z[active], decreasing = TRUE))
 Only `r sum(active)` of the `r nrow(cities)` cities keep a positive
 attractiveness. As the conversion factors are all equal to one (see below),
 the attractiveness of a city equals its incoming flow at equilibrium: Paris
-attracts `r round(100 * Z[1] / sum(Z))`% of the spending of the region, more
-than the spending of its own residents
-(`r round(100 * spending[1] / sum(spending))`%). The other centres are spread
+attracts `r round(100 * Z[1] / sum(Z))`% of the trips of the region, more
+than its share of the residents of the region
+(`r round(100 * trips[1] / sum(trips))`%). The other centres are spread
 across the suburbs. The map below shows the flows between the cities (lines,
 flows smaller than 1 are not shown) and the incoming flows of the
 destinations (discs), with the names of the active destinations.
@@ -267,9 +272,9 @@ autoplot(model,
   labs(x = NULL, y = NULL)
 ```
 
-Paris receives a part of the spending of most cities:
-`r sum(flows(model)[-1, 1] > 0.01 * spending[-1])` of the
-`r nrow(cities) - 1` other cities send it more than 1% of their spending.
+Paris receives visitors from most cities:
+`r sum(flows(model)[-1, 1] > 0.01 * trips[-1])` of the
+`r nrow(cities) - 1` other cities send it more than 1% of their trips.
 But where do the residents of each city shop *mainly*? Central place theory
 answers with the nodal structure of Nystuen and Dacey. `terminals()` finds
 the dominant cities, i.e. the cities that receive more than the city to which
@@ -341,9 +346,9 @@ statistics.
 
 ```{r}
 set.seed(10)
-models <- grid_blvim(times, spending,
+models <- grid_blvim(times, trips,
   alphas = c(1.1, 1.2, 1.3), betas = 1 / c(3, 4, 5, 6),
-  Z = blvim_initialise(with_spending, n = 49),
+  Z = blvim_initialise(with_production, n = 49),
   bipartite = FALSE, shared_start = TRUE,
   origin_data = locations, destination_data = locations
 )
@@ -394,34 +399,35 @@ its sensitivity to the parameters.
 
 ## Conversion factors
 
-So far, one unit of attractiveness was sustained by one unit of incoming
-spending in all the cities. In practice, the cost of maintaining the same
-attractiveness varies, for instance with the rents when the attractiveness
-is interpreted as a shopping floor space. The conversion factors $\kappa_j$
-of `blvim()` model this: at equilibrium, the incoming flow of city $j$ is
-$\kappa_j Z_j$. Let us assume that retail space costs twice as much in Paris
-as in the suburbs.
+So far, one unit of attractiveness was sustained by one visit in all the
+cities. In practice, the number of visits needed to sustain the same
+attractiveness varies between places: when the attractiveness is
+interpreted as a shopping floor space, for instance, a unit of floor space
+needs more visitors where it is more costly to run. The conversion factors
+$\kappa_j$ of `blvim()` model this: at equilibrium, the incoming flow of city
+$j$ is $\kappa_j Z_j$. Let us assume that a unit of attractiveness needs
+twice as many visits in Paris as in the suburbs.
 
 ```{r}
 kappa <- ifelse(cities$name == "Paris", 2, 1)
 set.seed(10)
-expensive_paris <- blvim(times, spending, 1.2, 1 / 5,
-  Z = blvim_initialise(with_spending, n = 49), kappa = kappa,
+paris_kappa <- blvim(times, trips, 1.2, 1 / 5,
+  Z = blvim_initialise(with_production, n = 49), kappa = kappa,
   bipartite = FALSE,
   origin_data = locations, destination_data = locations
 )
 set.seed(10)
-cheap_paris <- blvim(times, spending, 1.2, 1 / 5,
-  Z = blvim_initialise(with_spending, n = 49),
+same_kappa <- blvim(times, trips, 1.2, 1 / 5,
+  Z = blvim_initialise(with_production, n = 49),
   bipartite = FALSE,
   origin_data = locations, destination_data = locations
 )
-sim_conversion(expensive_paris)[1:3]
+sim_conversion(paris_kappa)[1:3]
 ```
 
 With a cost scale of 5 minutes, the conversion factor reduces the share of
-the spending of the region that goes to Paris, and leaves room for more
-centres in the suburbs. We compare the incoming flows, as the
+the trips of the region that go to Paris, and leaves room for more centres in
+the suburbs. We compare the incoming flows, as the
 attractivenesses of the two models are no longer in the same unit for Paris.
 
 ```{r}
@@ -434,8 +440,8 @@ compare <- function(model) {
   )
 }
 round(rbind(
-  cheap = compare(cheap_paris),
-  expensive = compare(expensive_paris)
+  same_kappa = compare(same_kappa),
+  paris_kappa = compare(paris_kappa)
 ), 2)
 ```
 
@@ -451,9 +457,10 @@ The two models share their costs and locations, so they can be gathered in a
 #|   right, with a conversion factor of 2 for Paris, Paris has a smaller disc
 #|   and several suburban centres around it receive the flows of their
 #|   neighbours.
-kappa_df <- sim_df(sim_list(list(cheap_paris, expensive_paris)))
-kappa_df$paris <- factor(c("same conversion factor", "expensive Paris"),
-  levels = c("same conversion factor", "expensive Paris")
+kappa_df <- sim_df(sim_list(list(same_kappa, paris_kappa)))
+kappa_df$paris <- factor(
+  c("same conversion factor", "conversion factor 2 for Paris"),
+  levels = c("same conversion factor", "conversion factor 2 for Paris")
 )
 grid_autoplot(kappa_df, paris,
   with_positions = TRUE, show_destination = TRUE, cut_off = 1
@@ -465,8 +472,8 @@ grid_autoplot(kappa_df, paris,
 
 `destination_autoplot()` maps any value attached to the destinations. The
 difference of the incoming flows of the two models shows in a single map the
-customers that the suburban centres take from Paris: the total spending is
-the same in both models, so the gains balance the loss of Paris.
+visitors that the suburban centres take from Paris: the total number of trips
+is the same in both models, so the gains balance the loss of Paris.
 
 ```{r idf_kappa_difference, fig.width = 6, fig.height = 5}
 #| fig.alt: >
@@ -475,8 +482,8 @@ the same in both models, so the gains balance the loss of Paris.
 #|   disc, coloured as a loss. Eight suburban centres around it, the largest
 #|   being Vitry-sur-Seine and Boulogne-Billancourt, have smaller discs
 #|   coloured as gains.
-destination_autoplot(expensive_paris,
-  destination_flow(expensive_paris) - destination_flow(cheap_paris),
+destination_autoplot(paris_kappa,
+  destination_flow(paris_kappa) - destination_flow(same_kappa),
   with_positions = TRUE, with_names = TRUE, cut_off = 1
 ) +
   coord_sf(crs = "epsg:4326") +
@@ -486,8 +493,8 @@ destination_autoplot(expensive_paris,
 
 Note that the generator of starting points takes the conversion factors into
 account: the default generator samples attractivenesses that satisfy
-$\sum_j \kappa_j Z_j = \sum_i X_i$, and `with_spending()` divides the spending
-by the conversion factors.
+$\sum_j \kappa_j Z_j = \sum_i X_i$, and `with_production()` divides the
+productions by the conversion factors.
 
 ## Where to go next
 
