@@ -527,3 +527,22 @@ test_that("sim_runs uses the location data of a non bipartite main model", {
   expect_equal(location_positions(runs), location_positions(model))
   expect_equal(location_names(runs), location_names(model))
 })
+
+test_that("the calculations do not touch the random number generator", {
+  ## the compiled code must not create the seed (Rcpp::RNGScope): future
+  ## checks that parallel tasks do not use random numbers
+  config <- list(
+    costs = french_cities_distances[1:15, 1:15] / 1000, X = rep(1, 15)
+  )
+  withr::local_preserve_seed()
+  if (exists(".Random.seed", globalenv())) {
+    rm(".Random.seed", envir = globalenv())
+  }
+  model <- blvim(config$costs, config$X, 1.3, 0.02, bipartite = FALSE)
+  model <- blvim(config$costs, config$X, 0.7, 0.02, bipartite = FALSE)
+  model <- blvim(config$costs, config$X, 1.3, 0.02,
+    bipartite = FALSE, algorithm = "linear"
+  )
+  potential <- sim_potential(model)
+  expect_false(exists(".Random.seed", globalenv()))
+})

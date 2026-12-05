@@ -16,7 +16,6 @@ Rcpp::List blv(const arma::mat& costs, const arma::vec& X, double alpha, double 
 RcppExport SEXP _blvim_blv(SEXP costsSEXP, SEXP XSEXP, SEXP alphaSEXP, SEXP betaSEXP, SEXP Z_initSEXP, SEXP kappaSEXP, SEXP epsilonSEXP, SEXP iter_maxSEXP, SEXP precisionSEXP, SEXP quadraticSEXP, SEXP use_kappaSEXP, SEXP record_historySEXP, SEXP active_toleranceSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< const arma::mat& >::type costs(costsSEXP);
     Rcpp::traits::input_parameter< const arma::vec& >::type X(XSEXP);
     Rcpp::traits::input_parameter< double >::type alpha(alphaSEXP);
@@ -39,7 +38,6 @@ Rcpp::List blv_gradient(const arma::mat& costs, const arma::vec& X, double alpha
 RcppExport SEXP _blvim_blv_gradient(SEXP costsSEXP, SEXP XSEXP, SEXP alphaSEXP, SEXP betaSEXP, SEXP Z_initSEXP, SEXP kappaSEXP, SEXP metricSEXP, SEXP rho_initSEXP, SEXP shrinkSEXP, SEXP cSEXP, SEXP iter_maxSEXP, SEXP ls_iter_maxSEXP, SEXP precisionSEXP, SEXP record_historySEXP, SEXP active_toleranceSEXP, SEXP first_stepSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< const arma::mat& >::type costs(costsSEXP);
     Rcpp::traits::input_parameter< const arma::vec& >::type X(XSEXP);
     Rcpp::traits::input_parameter< double >::type alpha(alphaSEXP);
@@ -65,7 +63,6 @@ Rcpp::List blv_newton(const arma::mat& costs, const arma::vec& X, double alpha, 
 RcppExport SEXP _blvim_blv_newton(SEXP costsSEXP, SEXP XSEXP, SEXP alphaSEXP, SEXP betaSEXP, SEXP Z_initSEXP, SEXP kappaSEXP, SEXP iter_maxSEXP, SEXP precisionSEXP, SEXP record_historySEXP, SEXP active_toleranceSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< const arma::mat& >::type costs(costsSEXP);
     Rcpp::traits::input_parameter< const arma::vec& >::type X(XSEXP);
     Rcpp::traits::input_parameter< double >::type alpha(alphaSEXP);
@@ -85,7 +82,6 @@ arma::vec project_weighted_simplex(const arma::vec& y_in, const arma::vec& kappa
 RcppExport SEXP _blvim_project_weighted_simplex(SEXP y_inSEXP, SEXP kappaSEXP, SEXP sum_kappa_sqSEXP, SEXP CSEXP, SEXP tolSEXP, SEXP max_iterSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< const arma::vec& >::type y_in(y_inSEXP);
     Rcpp::traits::input_parameter< const arma::vec& >::type kappa(kappaSEXP);
     Rcpp::traits::input_parameter< double >::type sum_kappa_sq(sum_kappa_sqSEXP);
@@ -101,7 +97,6 @@ arma::vec project_simplex(const arma::vec& y_in, double tol, int max_iter);
 RcppExport SEXP _blvim_project_simplex(SEXP y_inSEXP, SEXP tolSEXP, SEXP max_iterSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< const arma::vec& >::type y_in(y_inSEXP);
     Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
     Rcpp::traits::input_parameter< int >::type max_iter(max_iterSEXP);
@@ -114,7 +109,6 @@ arma::vec project_simplex_metric(const arma::vec& y_in, const arma::vec& metric,
 RcppExport SEXP _blvim_project_simplex_metric(SEXP y_inSEXP, SEXP metricSEXP, SEXP tolSEXP, SEXP max_iterSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< const arma::vec& >::type y_in(y_inSEXP);
     Rcpp::traits::input_parameter< const arma::vec& >::type metric(metricSEXP);
     Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
@@ -128,7 +122,6 @@ arma::vec start_on_weighted_simplex(const arma::vec& y, const arma::vec& kappa, 
 RcppExport SEXP _blvim_start_on_weighted_simplex(SEXP ySEXP, SEXP kappaSEXP, SEXP CSEXP, SEXP tolSEXP, SEXP max_iterSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< const arma::vec& >::type y(ySEXP);
     Rcpp::traits::input_parameter< const arma::vec& >::type kappa(kappaSEXP);
     Rcpp::traits::input_parameter< double >::type C(CSEXP);
@@ -143,7 +136,6 @@ arma::vec start_on_simplex(const arma::vec& y, double tol, int max_iter);
 RcppExport SEXP _blvim_start_on_simplex(SEXP ySEXP, SEXP tolSEXP, SEXP max_iterSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< const arma::vec& >::type y(ySEXP);
     Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
     Rcpp::traits::input_parameter< int >::type max_iter(max_iterSEXP);
@@ -205,7 +197,6 @@ arma::mat we_oc(const arma::mat& costs, const arma::vec& X, double alpha, double
 RcppExport SEXP _blvim_we_oc(SEXP costsSEXP, SEXP XSEXP, SEXP alphaSEXP, SEXP betaSEXP, SEXP ZSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< const arma::mat& >::type costs(costsSEXP);
     Rcpp::traits::input_parameter< const arma::vec& >::type X(XSEXP);
     Rcpp::traits::input_parameter< double >::type alpha(alphaSEXP);

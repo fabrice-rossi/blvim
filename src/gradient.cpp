@@ -9,7 +9,7 @@
 // ("gradient"). Otherwise metric gives a diagonal preconditioner in U
 // coordinates (rescaled to a unit mean): metric = kappa^2 corresponds to the
 // Euclidean metric in Z ("gradient_z").
-// [[Rcpp::export]]
+// [[Rcpp::export(rng = false)]]
 Rcpp::List blv_gradient(const arma::mat& costs,
                         const arma::vec& X,
                         double alpha,

@@ -50,7 +50,7 @@ namespace {
 // rate_window iterations. When it is below one but so close to one that the
 // precision cannot be reached within the remaining iterations, the iterations
 // stop early with a "slow convergence" status.
-// [[Rcpp::export]]
+// [[Rcpp::export(rng = false)]]
 Rcpp::List blv(const arma::mat& costs,
                const arma::vec& X,
                double alpha,

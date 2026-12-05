@@ -154,7 +154,7 @@ namespace {
 // Destinations that no origin can reach (infinite costs) receive no flow:
 // their attractiveness is zero at the maximum, which is the one of the model
 // restricted to the other destinations.
-// [[Rcpp::export]]
+// [[Rcpp::export(rng = false)]]
 Rcpp::List blv_newton(const arma::mat& costs,
                       const arma::vec& X,
                       double alpha,

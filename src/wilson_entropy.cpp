@@ -12,7 +12,7 @@ arma::mat ll_we_oc(const arma::mat& exp_beta_costs,
   return ((X/(exp_beta_costs * Z_alpha)) * Z_alpha.t()) % exp_beta_costs;
 }
 
-// [[Rcpp::export]]
+// [[Rcpp::export(rng = false)]]
 arma::mat we_oc(const arma::mat& costs,
                 const arma::vec& X,
                 double alpha,

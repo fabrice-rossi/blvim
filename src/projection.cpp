@@ -24,7 +24,7 @@ inline void eval_g_and_gprime(double lambda,
 }
 
 // Projection onto the weighted simplex
-// [[Rcpp::export]]
+// [[Rcpp::export(rng = false)]]
 arma::vec project_weighted_simplex(const arma::vec& y_in,
                                    const arma::vec& kappa,
                                    double sum_kappa_sq,
@@ -99,7 +99,7 @@ arma::vec project_weighted_simplex(const arma::vec& y_in,
 }
 
 // Projection onto the simplex
-// [[Rcpp::export]]
+// [[Rcpp::export(rng = false)]]
 arma::vec project_simplex(const arma::vec& y_in, double tol, int max_iter) {
   arma::uword p = y_in.n_elem;
   if(p == 0)
@@ -189,7 +189,7 @@ arma::vec project_simplex(const arma::vec& y_in, double tol, int max_iter) {
 // z_j = max(y_j - lambda * metric_j, 0) with sum(z) = 1. Coordinates with a
 // zero metric are not moved (apart from clipping at zero). metric must be
 // nonnegative with at least one positive value.
-// [[Rcpp::export]]
+// [[Rcpp::export(rng = false)]]
 arma::vec project_simplex_metric(const arma::vec& y_in,
                                  const arma::vec& metric,
                                  double tol,
@@ -315,7 +315,7 @@ static bool rescale_nonnegative_point(const arma::vec& y,
 }
 
 // Starting point on the weighted simplex sum(kappa % z) = C.
-// [[Rcpp::export]]
+// [[Rcpp::export(rng = false)]]
 arma::vec start_on_weighted_simplex(const arma::vec& y,
                                     const arma::vec& kappa,
                                     double C,
@@ -329,7 +329,7 @@ arma::vec start_on_weighted_simplex(const arma::vec& y,
 }
 
 // Starting point on the unit simplex.
-// [[Rcpp::export]]
+// [[Rcpp::export(rng = false)]]
 arma::vec start_on_simplex(const arma::vec& y, double tol, int max_iter) {
   arma::vec z;
   if(rescale_nonnegative_point(y, arma::ones<arma::vec>(y.n_elem), 1.0, z))
