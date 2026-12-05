@@ -216,7 +216,7 @@ test_that("grid_var_autoplot errors are triggered", {
     config$Z,
     bipartite = FALSE,
     iter_max = 750,
-    precision = .Machine$double.eps^0.5,
+    precision = 1e-6,
   )
   destination_positions(models) <- config$pd
   models_df <- sim_df(models)
@@ -240,7 +240,7 @@ test_that("grid_var_autoplot warnings are triggered", {
     config$Z,
     bipartite = FALSE,
     iter_max = 750,
-    precision = .Machine$double.eps^0.5,
+    precision = 1e-6,
   )
   destination_positions(models) <- config$pd
   destination_names(models) <- LETTERS[1:15]

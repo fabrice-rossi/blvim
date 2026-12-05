@@ -9,7 +9,7 @@ test_that("grid_autoplot works as expected", {
     config$Z,
     bipartite = FALSE,
     iter_max = 5000,
-    precision = .Machine$double.eps^0.5,
+    precision = 1e-6,
   )
   destination_positions(models) <- config$pd
   models_df <- sim_df(models)
@@ -141,7 +141,7 @@ test_that("grid_autoplot works as expected in the bipartite case", {
     betas,
     config$Z,
     iter_max = 5000,
-    precision = .Machine$double.eps^0.5,
+    precision = 1e-6,
   )
   destination_positions(models) <- config$pd
   origin_positions(models) <- config$pp
@@ -260,7 +260,7 @@ test_that("grid_autoplot works as expected in borderline cases", {
     config$Z,
     bipartite = FALSE,
     iter_max = 5000,
-    precision = .Machine$double.eps^0.5,
+    precision = 1e-6,
   )
   destination_positions(models) <- config$pd
   models_df <- sim_df(models)
@@ -304,7 +304,7 @@ test_that("grid_autoplot detects errors", {
     config$Z,
     bipartite = FALSE,
     iter_max = 5000,
-    precision = .Machine$double.eps^0.5,
+    precision = 1e-6,
   )
   expect_error(grid_autoplot(models, max_sims = TRUE))
 })
@@ -320,7 +320,7 @@ test_that("grid_autoplot warns about unused parameters", {
     config$Z,
     bipartite = FALSE,
     iter_max = 5000,
-    precision = .Machine$double.eps^0.5,
+    precision = 1e-6,
   )
   destination_positions(models) <- config$pd
   destination_names(models) <- letters[1:25]

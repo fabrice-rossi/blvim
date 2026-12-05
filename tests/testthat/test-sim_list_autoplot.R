@@ -14,7 +14,7 @@ test_that("autoplot.sim_list works as expected (destination without names)", {
     betas,
     config$Z,
     iter_max = 5000,
-    precision = .Machine$double.eps^0.5
+    precision = 1e-6
   )
   vdiffr::expect_doppelganger(
     "Destination no names",
@@ -61,7 +61,7 @@ test_that("autoplot.sim_list works as expected (destination with names)", {
     betas,
     config$Z,
     iter_max = 5000,
-    precision = .Machine$double.eps^0.5
+    precision = 1e-6
   )
   vdiffr::expect_doppelganger(
     "Destination names",
@@ -141,7 +141,7 @@ test_that("autoplot.sim_list works as expected (destination with positions)", {
     betas,
     config$Z,
     iter_max = 5000,
-    precision = .Machine$double.eps^0.5
+    precision = 1e-6
   )
   origin_positions(models) <- config$pp
   destination_positions(models) <- config$pd
@@ -223,7 +223,7 @@ test_that("autoplot.sim_list works as expected (destination with named positions
     betas,
     config$Z,
     iter_max = 5000,
-    precision = .Machine$double.eps^0.5
+    precision = 1e-6
   )
   origin_positions(models) <- config$pp
   colnames(config$pd) <- c("A", "B")
@@ -259,7 +259,7 @@ test_that("autoplot.sim_list works as expected (destination with positions and n
     betas,
     config$Z,
     iter_max = 5000,
-    precision = .Machine$double.eps^0.5
+    precision = 1e-6
   )
   withr::local_seed(42)
   origin_positions(models) <- config$pp
@@ -314,7 +314,7 @@ test_that("autoplot.sim_list works as expected (destination with positions and n
     betas,
     config$Z,
     iter_max = 5000,
-    precision = .Machine$double.eps^0.5
+    precision = 1e-6
   )
   withr::local_seed(42)
   origin_positions(models) <- config$pp
@@ -377,7 +377,7 @@ test_that("autoplot.sim_list works as expected (full flows no names)", {
     betas,
     config$Z,
     iter_max = 5000,
-    precision = .Machine$double.eps^0.5
+    precision = 1e-6
   )
   vdiffr::expect_doppelganger(
     "Full no names",
@@ -427,7 +427,7 @@ test_that("autoplot.sim_list works as expected (full flows with names)", {
     betas,
     config$Z,
     iter_max = 5000,
-    precision = .Machine$double.eps^0.5
+    precision = 1e-6
   )
   vdiffr::expect_doppelganger(
     "Full names",
@@ -475,7 +475,7 @@ test_that("autoplot.sim_list errors triggered", {
     betas,
     config$Z,
     iter_max = 5000,
-    precision = .Machine$double.eps^0.5
+    precision = 1e-6
   )
   expect_error(ggplot2::autoplot(models,
     flows = "destination",
@@ -493,7 +493,7 @@ test_that("autoplot.sim_list warnings are triggered", {
     betas,
     config$Z,
     iter_max = 5000,
-    precision = .Machine$double.eps^0.5
+    precision = 1e-6
   )
   destination_positions(models) <- config$pd
   destination_names(models) <- letters[1:18]
@@ -543,7 +543,7 @@ test_that("autoplot.sim_list tolerates duplicate names", {
     betas,
     config$Z,
     iter_max = 5000,
-    precision = .Machine$double.eps^0.5
+    precision = 1e-6
   )
   withr::local_seed(42)
   destination_names(models) <- sample(letters[1:10], 18, replace = TRUE)

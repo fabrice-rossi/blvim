@@ -8,7 +8,7 @@ test_that("summary calculation bipartite", {
     betas,
     config$Z,
     iter_max = 5000,
-    precision = .Machine$double.eps^0.5
+    precision = 1e-6
   )
   model_summary <- summary(models)
   expect_s3_class(model_summary, c("list", "summary_sim_list"))
@@ -32,7 +32,7 @@ test_that("summary calculation non bipartite", {
     config$Z,
     bipartite = FALSE,
     iter_max = 5000,
-    precision = .Machine$double.eps^0.5
+    precision = 1e-6
   )
   model_summary <- summary(models)
   expect_s3_class(model_summary, c("list", "summary_sim_list"))

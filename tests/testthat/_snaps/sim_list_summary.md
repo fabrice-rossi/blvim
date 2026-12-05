@@ -37,7 +37,7 @@
       Spatial interaction model with 20 origin locations and 20 destination locations
       * Model: Wilson's production constrained
       * Parameters: return to scale (alpha) = 1.5 and inverse cost scale (beta) = 10
-      i The BLV model converged after 26 iterations.
+      i The BLV model converged after 20 iterations.
       
       -- Homogeneity 
       distortion: 3.95

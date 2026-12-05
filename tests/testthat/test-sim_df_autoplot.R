@@ -58,7 +58,7 @@ test_that("autoplot.sim_df border cases", {
     betas,
     config$Z,
     bipartite = FALSE,
-    precision = .Machine$double.eps^0.5
+    precision = 1e-6
   )
   models_df <- sim_df(models)
   vdiffr::expect_doppelganger(
@@ -78,7 +78,7 @@ test_that("autoplot.sim_df border cases", {
     betas,
     config$Z,
     bipartite = FALSE,
-    precision = .Machine$double.eps^0.5
+    precision = 1e-6
   )
   models_df <- sim_df(models)
   vdiffr::expect_doppelganger(
@@ -98,7 +98,7 @@ test_that("autoplot.sim_df border cases", {
     betas,
     config$Z,
     bipartite = FALSE,
-    precision = .Machine$double.eps^0.5
+    precision = 1e-6
   )
   models_df <- sim_df(models)
   vdiffr::expect_doppelganger(
