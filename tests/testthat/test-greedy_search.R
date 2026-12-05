@@ -315,3 +315,83 @@ test_that("the best improvement gives consistent logs on a grid", {
     expect_true(all(accepted_moves %in% moves))
   }
 })
+
+test_that("blvim_greedy_control validates the random restarts", {
+  control <- blvim_greedy_control()
+  expect_identical(control$random_restarts, 0L)
+  expect_identical(control$random_spread, 2L)
+  control <- blvim_greedy_control(random_restarts = 3, random_spread = 0)
+  expect_identical(control$random_restarts, 3L)
+  expect_identical(control$random_spread, 0L)
+  expect_error(blvim_greedy_control(random_restarts = -1), "random_restarts")
+  expect_error(blvim_greedy_control(random_restarts = 1.5), "random_restarts")
+  expect_error(blvim_greedy_control(random_spread = -1), "random_spread")
+  expect_error(blvim_greedy_control(random_spread = NA), "random_spread")
+})
+
+test_that("random restarts start from faces around the current maximum", {
+  config <- create_locations(12, 10, seed = 5)
+  setup <- greedy_alpha(config$costs, config$X, 1.3, 2, config$Z,
+    1, TRUE, NULL, NULL, 0.01, 5000, 1e-6, "automatic",
+    blvim_gradient_control(),
+    blvim_greedy_control(max_moves = 0, random_restarts = 6, random_spread = 1),
+    active_tolerance = 1e-5
+  )$setup
+  vertex <- greedy_ascent(setup, 2, replace(rep(0, 10), 1, sum(config$X)))
+  model_runs <- greedy_add_run(greedy_runs(), vertex, "start", NA)
+  model_runs$best <- 1L
+  ## no restart: no change and no random number drawn
+  setup_none <- setup
+  setup_none$greedy$random_restarts <- 0L
+  withr::local_seed(4)
+  seed <- .Random.seed
+  expect_identical(
+    greedy_random_restarts(setup_none, 2, model_runs), model_runs
+  )
+  expect_identical(.Random.seed, seed)
+  restarted <- greedy_random_restarts(setup, 2, model_runs)
+  runs <- restarted$runs
+  ## max_moves = 0: no local search after the accepted restarts
+  expect_length(runs, 7)
+  expect_true(all(vapply(runs[-1], function(r) r$move, "") == "random"))
+  best <- 1L
+  for (k in 2:7) {
+    current <- runs[[best]]
+    n_active <- sum(current$U > 1e-5)
+    size <- as.integer(runs[[k]]$destinations)
+    expect_gte(size, max(1, n_active - 1))
+    expect_lte(size, min(10, n_active + 1))
+    start <- runs[[k]]$initial_Z
+    expect_equal(sum(start > 0), size)
+    expect_equal(sum(start), sum(config$X))
+    threshold <- greedy_threshold(setup, current$potential)
+    accepted <- runs[[k]]$potential > current$potential + threshold
+    expect_identical(runs[[k]]$accepted, accepted)
+    if (accepted) {
+      best <- k
+    }
+  }
+  expect_identical(restarted$best, best)
+  ## a single vertex is a poor maximum: some restart improves it
+  expect_gt(best, 1L)
+})
+
+test_that("random restarts are recorded in the logs of the greedy search", {
+  config <- create_locations(15, 20, seed = 8)
+  withr::local_seed(5)
+  models <- grid_blvim(config$costs, config$X, c(0.9, 1.5), c(1, 4),
+    config$Z,
+    search = "greedy",
+    greedy_control = blvim_greedy_control(
+      random_restarts = 3, neighbours = FALSE
+    )
+  )
+  for (k in seq_along(models)) {
+    logs <- sim_logs(models[[k]])
+    n_random <- sum(logs$move == "random")
+    expect_equal(n_random, if (return_to_scale(models[[k]]) > 1) 3 else 0)
+    best <- logs$potential[logs$selected]
+    threshold <- 1e-5 * max(1, sum(config$X), abs(best))
+    expect_gte(best, max(logs$potential) - threshold)
+  }
+})

@@ -11,7 +11,9 @@ blvim_greedy_control(
   max_moves = 100L,
   neighbours = TRUE,
   tolerance = NULL,
-  improvement = c("first", "best")
+  improvement = c("first", "best"),
+  random_restarts = 0L,
+  random_spread = 2L
 )
 }
 \arguments{
@@ -42,6 +44,13 @@ current potential. The default \code{NULL} uses ten times the \code{precision} o
 \item{improvement}{\code{"first"} (default) to accept the first move that
 increases the potential, or \code{"best"} to try all the moves of a round and
 accept the best one (see details)}
+
+\item{random_restarts}{number of random restarts after the local search of
+each model (see details); \code{0} (default) disables them}
+
+\item{random_spread}{maximal difference between the number of active
+destinations of a random restart and the one of the current maximum (a
+non negative integer, see details)}
 }
 \value{
 a list of class \code{blvim_greedy_control} with the parameters
@@ -125,9 +134,24 @@ One local search therefore uses at most
 \code{3 * max_trials * (max_moves + 1)} ascents
 (\code{2 * max_trials * (max_moves + 1)} without swaps), far fewer in practice
 with \code{improvement = "first"}, as the first improving move ends a round.
+
+When \code{random_restarts} is positive, the local search of each model of the
+sweep over \code{beta} is followed by \code{random_restarts} random restarts (an
+iterated local search): each one is an ascent from a random point of the
+simplex with \eqn{k} active destinations, where \eqn{k} is the number of
+active destinations of the current maximum plus a random integer between
+\code{-random_spread} and \code{random_spread} (limited to the possible numbers of
+destinations). The active destinations are drawn uniformly at random, as
+well as the starting point on the corresponding face of the simplex (see
+the \code{support_size} argument of \code{\link[=sample_weighted_simplex]{sample_weighted_simplex()}}). A restart that
+increases the potential is accepted and followed by a new local search. The
+random restarts escape from maxima that no single move can improve, at the
+cost of \code{random_restarts} ascents per model (plus the local searches of the
+accepted restarts). They are not used after the neighbour restarts.
 }
 \examples{
 blvim_greedy_control(max_trials = 10, swaps = FALSE)
+blvim_greedy_control(random_restarts = 5, random_spread = 1)
 }
 \seealso{
 \code{\link[=grid_blvim]{grid_blvim()}}

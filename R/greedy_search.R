@@ -13,7 +13,10 @@
 ## one (and, when neither improves, to swap them), with an ascent from the
 ## modified configuration, and accepts the first move that increases the
 ## potential. After an accepted move, the moves in the same direction are
-## tried first. Finally, each model is restarted from the maxima of its
+## tried first. Optionally, random restarts from the faces of the simplex with
+## about as many active destinations as the best maximum follow the local
+## search (iterated local search). Finally, each model is restarted from the
+## maxima of its
 ## neighbours on the grid, until no restart improves a model (neighbour
 ## restarts). Each ascent is recorded as a run in the logs of the model.
 
@@ -96,6 +99,20 @@
 #' (`2 * max_trials * (max_moves + 1)` without swaps), far fewer in practice
 #' with `improvement = "first"`, as the first improving move ends a round.
 #'
+#' When `random_restarts` is positive, the local search of each model of the
+#' sweep over `beta` is followed by `random_restarts` random restarts (an
+#' iterated local search): each one is an ascent from a random point of the
+#' simplex with \eqn{k} active destinations, where \eqn{k} is the number of
+#' active destinations of the current maximum plus a random integer between
+#' `-random_spread` and `random_spread` (limited to the possible numbers of
+#' destinations). The active destinations are drawn uniformly at random, as
+#' well as the starting point on the corresponding face of the simplex (see
+#' the `support_size` argument of [sample_weighted_simplex()]). A restart that
+#' increases the potential is accepted and followed by a new local search. The
+#' random restarts escape from maxima that no single move can improve, at the
+#' cost of `random_restarts` ascents per model (plus the local searches of the
+#' accepted restarts). They are not used after the neighbour restarts.
+#'
 #' @param max_trials maximum number of moves of each kind (kill, reactivation,
 #'   swap) tried from a given maximum (width of the local search, see
 #'   details)
@@ -117,19 +134,27 @@
 #' @param improvement `"first"` (default) to accept the first move that
 #'   increases the potential, or `"best"` to try all the moves of a round and
 #'   accept the best one (see details)
+#' @param random_restarts number of random restarts after the local search of
+#'   each model (see details); `0` (default) disables them
+#' @param random_spread maximal difference between the number of active
+#'   destinations of a random restart and the one of the current maximum (a
+#'   non negative integer, see details)
 #'
 #' @returns a list of class `blvim_greedy_control` with the parameters
 #' @seealso [grid_blvim()]
 #' @export
 #' @examples
 #' blvim_greedy_control(max_trials = 10, swaps = FALSE)
+#' blvim_greedy_control(random_restarts = 5, random_spread = 1)
 blvim_greedy_control <- function(max_trials = 20L,
                                  activation_weight = 0.1,
                                  swaps = TRUE,
                                  max_moves = 100L,
                                  neighbours = TRUE,
                                  tolerance = NULL,
-                                 improvement = c("first", "best")) {
+                                 improvement = c("first", "best"),
+                                 random_restarts = 0L,
+                                 random_spread = 2L) {
   improvement <- rlang::arg_match(improvement)
   if (!rlang::is_scalar_integerish(max_trials) || max_trials < 1) {
     cli::cli_abort(
@@ -161,6 +186,20 @@ blvim_greedy_control <- function(max_trials = 20L,
       )
     )
   }
+  if (!rlang::is_scalar_integerish(random_restarts) || random_restarts < 0) {
+    cli::cli_abort(
+      c("{.arg random_restarts} must be a non negative integer",
+        "x" = "{.arg random_restarts} is {.val {random_restarts}}"
+      )
+    )
+  }
+  if (!rlang::is_scalar_integerish(random_spread) || random_spread < 0) {
+    cli::cli_abort(
+      c("{.arg random_spread} must be a non negative integer",
+        "x" = "{.arg random_spread} is {.val {random_spread}}"
+      )
+    )
+  }
   valid_tolerance <- is.numeric(tolerance) && length(tolerance) == 1 &&
     is.finite(tolerance) && tolerance >= 0
   valid_tolerance <- is.null(tolerance) || valid_tolerance
@@ -179,7 +218,9 @@ blvim_greedy_control <- function(max_trials = 20L,
       max_moves = as.integer(max_moves),
       neighbours = neighbours,
       tolerance = tolerance,
-      improvement = improvement
+      improvement = improvement,
+      random_restarts = as.integer(random_restarts),
+      random_spread = as.integer(random_spread)
     ),
     class = "blvim_greedy_control"
   )
@@ -308,7 +349,8 @@ greedy_runs <- function() {
 #' @param model_runs the runs of the model (see `greedy_runs()`)
 #' @param run an ascent, as returned by `greedy_ascent()`
 #' @param move the kind of move of the ascent (`"large beta"`, `"start"`,
-#'   `"warm start"`, `"kill"`, `"activate"`, `"swap"` or `"neighbour"`)
+#'   `"warm start"`, `"kill"`, `"activate"`, `"swap"`, `"random"` or
+#'   `"neighbour"`)
 #' @param destinations the destinations concerned by the move, as a character
 #'   string, or `NA_character_`
 #' @param accepted whether the move is accepted
@@ -523,6 +565,53 @@ greedy_local_search <- function(setup, beta, model_runs) {
   model_runs
 }
 
+#' Random restarts from the best run of a model
+#'
+#' Runs the `random_restarts` random restarts of the iterated local search
+#' (see `blvim_greedy_control()`): each restart is an ascent from a point
+#' drawn by `sample_weighted_simplex()` on a random face of the simplex whose
+#' number of active destinations is the one of the current maximum (the best
+#' run of `model_runs`, with the `active_tolerance` of the settings) plus a
+#' random integer between `-random_spread` and `random_spread`, limited to
+#' `[1, p]`. A restart that improves the potential by more than
+#' `greedy_threshold()` is accepted, becomes the best run and is followed by
+#' `greedy_local_search()`. The restarts are recorded as runs with the move
+#' `"random"` and their number of active destinations as `destinations`. No
+#' random number is drawn when `random_restarts` is `0`.
+#'
+#' @param setup the settings of the greedy search of one value of `alpha`, as
+#'   built by `greedy_alpha()`
+#' @param beta the inverse cost scale parameter of the model
+#' @param model_runs the runs of the model (see `greedy_runs()`)
+#' @returns the runs of the model, with the restarts (and the runs of the
+#'   following local searches) added and the best run updated
+#' @noRd
+greedy_random_restarts <- function(setup, beta, model_runs) {
+  options <- setup$greedy
+  p <- length(setup$kappa)
+  offsets <- seq(-options$random_spread, options$random_spread)
+  for (r in seq_len(options$random_restarts)) {
+    current <- greedy_best_run(model_runs)
+    n_active <- sum(active_destinations(current$U, setup$active_tolerance))
+    size <- n_active + offsets[sample.int(length(offsets), 1L)]
+    size <- min(max(size, 1L), p)
+    start <- sample_weighted_simplex(setup$kappa,
+      C = sum(setup$X), n = 1L, support_size = size
+    )$Z[1, ]
+    run <- greedy_ascent(setup, beta, start)
+    threshold <- greedy_threshold(setup, current$potential)
+    accepted <- run$potential > current$potential + threshold
+    model_runs <- greedy_add_run(
+      model_runs, run, "random", as.character(size), accepted
+    )
+    if (accepted) {
+      model_runs$best <- length(model_runs$runs)
+      model_runs <- greedy_local_search(setup, beta, model_runs)
+    }
+  }
+  model_runs
+}
+
 #' Model of the greedy search with all its ascents as runs
 #'
 #' Builds the `sim_blvim` of one model of the greedy search, with all its
@@ -664,8 +753,9 @@ greedy_large_beta_z <- function(costs, X, kappa) {
 #' (with a message of class `blvim_single_start` when `Z` has several); at
 #' each smaller `beta`, from the maximum found at the previous `beta`. When the
 #' potential has local maxima (`alpha > 1`), the best maximum of each `beta`
-#' is improved by `greedy_local_search()`. Returns the settings of the search
-#' and the runs of the models in the order of `betas`.
+#' is improved by `greedy_local_search()`, followed by
+#' `greedy_random_restarts()`. Returns the settings of the search and the runs
+#' of the models in the order of `betas`.
 #'
 #' @param costs a cost matrix with one row per origin and one column per
 #'   destination
@@ -761,6 +851,7 @@ greedy_alpha <- function(costs, X, alpha, betas, Z, kappa, bipartite,
     }
     if (setup$with_moves) {
       model_runs <- greedy_local_search(setup, beta, model_runs)
+      model_runs <- greedy_random_restarts(setup, beta, model_runs)
     }
     all_runs[[k]] <- model_runs
     previous <- greedy_best_run(model_runs)$Z

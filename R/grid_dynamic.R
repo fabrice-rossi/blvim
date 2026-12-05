@@ -56,6 +56,10 @@
 #'   an active and an inactive destination are tried, a destination being
 #'   preferably moved to a nearby one. The search stops when no move improves
 #'   the potential;
+#' - optionally (`random_restarts` option of [blvim_greedy_control()]), the
+#'   local search is followed by ascents from random starting points with
+#'   about as many active destinations as the best maximum, each improvement
+#'   being followed by a new local search;
 #' - once all the values of `alpha` are done, each model is restarted from the
 #'   maxima of its neighbours on the grid (previous and next values of `alpha`
 #'   and of `beta`), with a local search after each improvement, until no
@@ -78,8 +82,10 @@
 #' calculation. Each ascent is recorded as a run
 #' of the model: [sim_logs()] gives them in order, with the kind of `move`
 #' (`"large beta"`, `"start"`, `"warm start"`, `"kill"`, `"activate"`,
-#' `"swap"` or `"neighbour"`), the `destinations` concerned and whether the
-#' move was `accepted`, and `keep_runs = TRUE` keeps the corresponding models.
+#' `"swap"`, `"random"` or `"neighbour"`), the `destinations` concerned (the
+#' number of active destinations of the starting point for `"random"`) and
+#' whether the move was `accepted`, and `keep_runs = TRUE` keeps the
+#' corresponding models.
 #'
 #' @inheritSection static_blvim Location data
 #' @inheritParams blvim

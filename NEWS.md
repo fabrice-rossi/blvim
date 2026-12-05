@@ -166,11 +166,13 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   and then each one from the maximum of the previous `beta`, and a local
   search kills, reactivates or swaps destinations as long as the potential
   increases, accepting the first improving move or, with
-  `improvement = "best"`, the best move of each round. Each model is then restarted from the maxima of its neighbours
-  on the grid. On the grids of `vignette("grid")`, it finds better maxima
-  than 100 random starts in less than half the time. Its options are set
-  with the new function
-  `blvim_greedy_control()`.
+  `improvement = "best"`, the best move of each round. Optional random
+  restarts (`random_restarts`), from random faces of the simplex with about
+  as many active destinations as the best maximum, follow the local search.
+  Each model is then restarted from the maxima of its neighbours on the
+  grid. On the grids of `vignette("grid")`, it finds better maxima than 100
+  random starts in less than half the time. Its options are set with the new
+  function `blvim_greedy_control()`.
 * `blvim()` and `grid_blvim()` now support conversion factors between 
   attractivenesses and incoming flows, together with the new function 
   `sim_conversion()`.
