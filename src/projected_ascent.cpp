@@ -85,6 +85,13 @@ namespace blvim {
           std::max(10.0 * eps * std::max(1.0, arma::norm(U, 2)),
                    control.projection_tolerance);
       double rho = rho_trial;
+      if(iteration == 0 && control.first_step > 0.0) {
+        // a short first step keeps the ascent near its starting point, e.g.
+        // a destination revived with a small attractiveness
+        const double direction_norm = arma::norm(direction, 2);
+        if(direction_norm > 0.0)
+          rho = std::min(rho, control.first_step / direction_norm);
+      }
       bool accepted = false;
       bool stalled = false;
       for(int ls = 0; ls < control.max_linesearch; ++ls) {

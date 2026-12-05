@@ -290,3 +290,41 @@ test_that("gradient algorithms do not depend on the scale of the start", {
   model <- blvim(costs, X, 1.2, 1 / 100, 0.1 * face, kappa = kappa)
   expect_identical(unname(attractiveness(model))[c(2, 5, 11, 17)], rep(0, 4))
 })
+
+test_that("blvim_gradient_control validates the first step", {
+  expect_null(blvim_gradient_control()$first_step)
+  expect_identical(blvim_gradient_control(first_step = 1L)$first_step, 1)
+  for (wrong in list("a", numeric(), c(1, 2), 0, -1, NA_real_, Inf)) {
+    expect_error(blvim_gradient_control(first_step = wrong), "first_step")
+  }
+})
+
+test_that("first_step limits the first step of the gradient ascent", {
+  costs <- french_cities_distances[1:20, 1:20] / 1000
+  X <- rep(1, 20)
+  withr::local_seed(3)
+  Z <- stats::runif(20)
+  for (algorithm in c("automatic", "gradient_z")) {
+    kappa <- if (algorithm == "automatic") 1 else seq(0.5, 1.5, length.out = 20)
+    free <- blvim(costs, X, 1, 1 / 100, Z, kappa = kappa,
+      algorithm = algorithm, control = blvim_gradient_control(history = TRUE)
+    )
+    free_steps <- sim_history(free)$step_norm
+    expect_gt(free_steps[1], 1e-2)
+    short <- blvim(costs, X, 1, 1 / 100, Z, kappa = kappa,
+      algorithm = algorithm,
+      control = blvim_gradient_control(first_step = 1e-3, history = TRUE)
+    )
+    short_history <- sim_history(short)
+    ## the limit applies before the projection onto the simplex, which
+    ## shortens the step in the Euclidean geometry of U ("automatic") and
+    ## changes it slightly with the metric of "gradient_z"
+    limit <- if (algorithm == "automatic") 1e-3 * (1 + 1e-12) else 1.1e-3
+    expect_lte(short_history$step_norm[1], limit)
+    ## the step grows afterwards, up to the steps allowed by rho_init
+    expect_gt(max(short_history$step_norm, na.rm = TRUE), 1e-2)
+    ## alpha = 1: a single maximum, reached from both
+    expect_true(sim_converged(short))
+    expect_equal(attractiveness(short), attractiveness(free), tolerance = 1e-5)
+  }
+})

@@ -24,9 +24,11 @@ Rcpp::List blv_gradient(const arma::mat& costs,
                         int ls_iter_max = 50,  // Max line search steps
                         double precision = 1e-7,
                         bool record_history = false,
-                        double active_tolerance = 1e-5) {
+                        double active_tolerance = 1e-5,
+                        double first_step = 0.0) {
   blvim::AscentControl control;
   control.rho_initial = rho_init;
+  control.first_step = first_step;
   control.shrink = shrink;
   control.armijo = c;
   control.max_iterations = iter_max;

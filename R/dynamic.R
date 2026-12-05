@@ -34,6 +34,19 @@
 #'   [sim_history()]. When multiple starting points are used in [blvim()], the
 #'   history is kept only for the retained models (the selected one, or all of
 #'   them when `keep_runs = TRUE`).
+#' @param first_step `NULL` (default) or a positive number: the maximal
+#'   Euclidean length of the first step of the gradient ascent, in the
+#'   rescaled attractivenesses \eqn{U_j}, which sum to one (the limit applies
+#'   to the trial step before its projection onto the simplex: with a
+#'   `preconditioner` or the `"gradient_z"` algorithm, the projected step can
+#'   be slightly longer). The step then
+#'   grows by a factor 1.25 after each step accepted without shrinking, up to
+#'   the steps allowed by `rho_init`. A short first step keeps the ascent close
+#'   to its starting point: with \eqn{\alpha>1}, a long first step can set
+#'   small attractivenesses to zero, from where they cannot grow again. With
+#'   `NULL`, the first trial step is given by `rho_init` only, whose effect
+#'   depends on the scale of the gradient, proportional to the total
+#'   production.
 #' @returns a list containing the values of the parameters, to be used as the
 #'   `control` argument of [blvim()] or [grid_blvim()]
 #' @seealso [blvim()], [grid_blvim()], [sim_history()]
@@ -45,12 +58,15 @@
 #' blvim_gradient_control(0.5, 0.7, 1e-4, 25)
 #' ## favour moves of the first destination
 #' blvim_gradient_control(preconditioner = c(10, rep(1, 9)))
+#' ## a first step of length at most 0.001
+#' blvim_gradient_control(first_step = 1e-3)
 blvim_gradient_control <- function(rho_init = 0.5,
                                    shrink = 0.5,
                                    sufficient_increase = 1e-5,
                                    ls_iter_max = 50,
                                    preconditioner = NULL,
-                                   history = FALSE) {
+                                   history = FALSE,
+                                   first_step = NULL) {
   valid_preconditioner <- is.null(preconditioner) || (
     is.numeric(preconditioner) && length(preconditioner) > 0 &&
       !anyNA(preconditioner) && all(is.finite(preconditioner)) &&
@@ -77,13 +93,25 @@ blvim_gradient_control <- function(rho_init = 0.5,
       )
     )
   }
+  valid_first_step <- is.null(first_step) || (
+    is.numeric(first_step) && length(first_step) == 1 &&
+      is.finite(first_step) && first_step > 0
+  )
+  if (!valid_first_step) {
+    cli::cli_abort(
+      c("{.arg first_step} must be {.code NULL} or a positive number",
+        "x" = "{.arg first_step} is {.val {head(first_step)}}"
+      )
+    )
+  }
   list(
     rho_init = rho_init,
     shrink = shrink,
     sufficient_increase = sufficient_increase,
     ls_iter_max = ls_iter_max,
     preconditioner = preconditioner,
-    history = history
+    history = history,
+    first_step = if (is.null(first_step)) NULL else as.double(first_step)
   )
 }
 
@@ -315,7 +343,8 @@ one_blvim <- function(costs, X, alpha, beta, Z,
       ls_iter_max = control$ls_iter_max,
       precision = precision,
       record_history = record_history,
-      active_tolerance = active_tolerance
+      active_tolerance = active_tolerance,
+      first_step = if (is.null(control$first_step)) 0 else control$first_step
     )
   } else if (algorithm == "newton") {
     pre <- blv_newton(costs, X, alpha, beta, Z, all_kappa, iter_max, precision,

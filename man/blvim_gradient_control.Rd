@@ -10,7 +10,8 @@ blvim_gradient_control(
   sufficient_increase = 1e-05,
   ls_iter_max = 50,
   preconditioner = NULL,
-  history = FALSE
+  history = FALSE,
+  first_step = NULL
 )
 }
 \arguments{
@@ -44,6 +45,20 @@ which can be retrieved with
 \code{\link[=sim_history]{sim_history()}}. When multiple starting points are used in \code{\link[=blvim]{blvim()}}, the
 history is kept only for the retained models (the selected one, or all of
 them when \code{keep_runs = TRUE}).}
+
+\item{first_step}{\code{NULL} (default) or a positive number: the maximal
+Euclidean length of the first step of the gradient ascent, in the
+rescaled attractivenesses \eqn{U_j}, which sum to one (the limit applies
+to the trial step before its projection onto the simplex: with a
+\code{preconditioner} or the \code{"gradient_z"} algorithm, the projected step can
+be slightly longer). The step then
+grows by a factor 1.25 after each step accepted without shrinking, up to
+the steps allowed by \code{rho_init}. A short first step keeps the ascent close
+to its starting point: with \eqn{\alpha>1}, a long first step can set
+small attractivenesses to zero, from where they cannot grow again. With
+\code{NULL}, the first trial step is given by \code{rho_init} only, whose effect
+depends on the scale of the gradient, proportional to the total
+production.}
 }
 \value{
 a list containing the values of the parameters, to be used as the
@@ -63,6 +78,8 @@ The other algorithms of \code{\link[=blvim]{blvim()}}, including the Newton meth
 blvim_gradient_control(0.5, 0.7, 1e-4, 25)
 ## favour moves of the first destination
 blvim_gradient_control(preconditioner = c(10, rep(1, 9)))
+## a first step of length at most 0.001
+blvim_gradient_control(first_step = 1e-3)
 }
 \references{
 Armijo, Larry (1966), "Minimization of functions having Lipschitz

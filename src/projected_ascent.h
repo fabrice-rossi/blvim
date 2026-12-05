@@ -48,6 +48,10 @@ struct AscentControl {
   int max_iterations = 1000;
   int max_linesearch = 50;
   double rho_initial = 0.5;
+  // maximal Euclidean length of the first trial step (in U), when positive:
+  // the step then grows by growth after each step accepted without
+  // shrinking, up to rho_initial
+  double first_step = 0.0;
   double shrink = 0.5;
   double growth = 1.25;
   double armijo = 1e-4;

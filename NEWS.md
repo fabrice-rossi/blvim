@@ -114,6 +114,10 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   value per destination location. It changes the path followed by the 
   algorithms (and therefore possibly the local maximum they reach), while the 
   initial step `rho_init` keeps the same meaning.
+* `blvim_gradient_control()` gains a `first_step` parameter, the maximal
+  length of the first trial step of the gradient algorithms: a short first
+  step keeps the ascent close to its starting point, after which the step
+  grows as usual up to `rho_init`.
 * all the algorithms of `blvim()` can record the history of their iterations
   (duality gap, potential, line search steps, etc.) using 
   `blvim_gradient_control(history = TRUE)`. The new function `sim_history()`
