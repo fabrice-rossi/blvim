@@ -155,6 +155,10 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   plan set by `future::plan()` has several workers. The results do not
   depend on the plan, and each worker uses a single thread of the linear
   algebra library.
+  The greedy search of `grid_blvim()` follows the values of `beta` of the
+  different values of `alpha` in parallel, with an independent random stream
+  for each value of `alpha`, so that its results do not depend on the plan
+  either.
 * the logs of the runs of `blvim()` (see `sim_logs()`) identify the final
   configuration of each run (number of active destinations and identifier
   shared by the runs that reach the same configuration) and the selected run.

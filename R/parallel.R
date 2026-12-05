@@ -99,3 +99,71 @@ parallel_task <- function(item, fun) {
     blvim_thread_control = function(cnd) rlang::cnd_muffle(cnd)
   )
 }
+
+#' Independent random streams
+#'
+#' Returns `n` states of the L'Ecuyer-CMRG generator, the starts of
+#' independent streams (see [parallel::nextRNGStream()]), derived from a
+#' single number drawn with the current generator: a calculation split into
+#' `n` parts, each using its own stream (see `with_rng_stream()`), gives the
+#' same results whether the parts are computed in sequence or in parallel,
+#' and the results depend on the seed set by the user, as the other random
+#' calculations of the package. The current generator is advanced by one
+#' draw, and its kind is left unchanged.
+#'
+#' @param n the number of streams
+#' @returns a list of `n` integer vectors, values of `.Random.seed` for the
+#'   L'Ecuyer-CMRG generator (with the normal and sample kinds of the current
+#'   generator)
+#' @noRd
+rng_streams <- function(n) {
+  seed <- sample.int(.Machine$integer.max, 1L)
+  kinds <- RNGkind()
+  env <- globalenv()
+  saved <- get(".Random.seed", envir = env)
+  on.exit({
+    ## no warning again for the "Rounding" sample kind
+    suppressWarnings(RNGkind(kinds[1], kinds[2], kinds[3]))
+    assign(".Random.seed", saved, envir = env) # nolint: object_name_linter.
+  })
+  RNGkind("L'Ecuyer-CMRG")
+  set.seed(seed)
+  state <- get(".Random.seed", envir = env)
+  streams <- vector(mode = "list", length = n)
+  for (k in seq_len(n)) {
+    streams[[k]] <- state
+    state <- parallel::nextRNGStream(state)
+  }
+  streams
+}
+
+#' Evaluate a function with a random stream
+#'
+#' Calls `fun()` with the random generator in the state `stream`, then
+#' restores the generator exactly as it was (its kind, and its state or its
+#' absence): the random numbers drawn by `fun()` do not depend on the
+#' process that evaluates it, and the generator of this process is not
+#' changed (in particular, \pkg{future} does not see random numbers drawn in
+#' its workers).
+#'
+#' @param stream a value of `.Random.seed`, as returned by `rng_streams()`
+#' @param fun a function without argument
+#' @returns the value of `fun()`
+#' @noRd
+with_rng_stream <- function(stream, fun) {
+  env <- globalenv()
+  had_seed <- exists(".Random.seed", envir = env, inherits = FALSE)
+  saved <- if (had_seed) get(".Random.seed", envir = env)
+  kinds <- RNGkind()
+  on.exit({
+    ## no warning again for the "Rounding" sample kind
+    suppressWarnings(RNGkind(kinds[1], kinds[2], kinds[3]))
+    if (had_seed) {
+      assign(".Random.seed", saved, envir = env) # nolint: object_name_linter.
+    } else {
+      rm(".Random.seed", envir = env)
+    }
+  })
+  assign(".Random.seed", stream, envir = env) # nolint: object_name_linter.
+  fun()
+}

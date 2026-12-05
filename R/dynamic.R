@@ -827,10 +827,19 @@ one_blvim <- function(costs, X, alpha, beta, Z,
 #' `grid_blvim()` is not updated during a parallel calculation. Within a
 #' parallel calculation (for instance `grid_blvim()` called by the workers of
 #' another parallel calculation), the calculations are sequential, as the
-#' default nested plan has a single worker. The greedy search of
-#' `grid_blvim()` is sequential. With `search = "local"`, `blvim()` computes
-#' the runs of its starting points in parallel, then its local search
-#' sequentially, with the random number generator of the session.
+#' default nested plan has a single worker.
+#'
+#' With `search = "local"`, `blvim()` computes the runs of its starting points
+#' in parallel, then its local search sequentially, with the random number
+#' generator of the session. The greedy search of `grid_blvim()` follows the
+#' values of `beta` for each value of `alpha` in parallel (its first phase),
+#' then restarts the models from their neighbours sequentially. As the search
+#' of each value of `alpha` draws its random numbers (some of the candidate
+#' moves, the random restarts) from its own stream of the L'Ecuyer-CMRG
+#' generator, created from the seed of the session, its results do not
+#' depend on the plan either. As the first phase computes the values of
+#' `alpha` with a single worker each, it can use at most as many workers as
+#' there are values of `alpha`.
 #'
 #' @inheritSection static_blvim Location data
 #'

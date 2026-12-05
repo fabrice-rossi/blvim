@@ -1185,9 +1185,14 @@ greedy_neighbour_restarts <- function(setups, betas, all_runs) {
 #' Greedy search on the grid of parameters
 #'
 #' Runs the greedy search on the grid of parameters: `greedy_alpha()` for each
-#' value of `alpha`, then `greedy_neighbour_restarts()` if the `neighbours`
+#' value of `alpha` (in parallel when a parallel plan is set, see
+#' `blvim_lapply()`), then `greedy_neighbour_restarts()` if the `neighbours`
 #' option is `TRUE`. Returns the models in the order of
 #' `expand.grid(alpha = alphas, beta = betas)`.
+#'
+#' The search of each `alpha` draws its random numbers from its own stream
+#' (see `rng_streams()`), so that the results do not depend on the plan. The
+#' neighbour restarts use the generator of the session.
 #'
 #' @param costs a cost matrix with one row per origin and one column per
 #'   destination
@@ -1210,37 +1215,86 @@ greedy_neighbour_restarts <- function(setups, betas, all_runs) {
 #' @param active_tolerance the threshold on the rescaled attractivenesses of
 #'   the active destinations, as in `grid_blvim()`
 #' @param progress_update a function without argument, called after the
-#'   search of each pair of parameters (to update a progress bar)
-#' @returns a list of objects of class `sim_blvim` (see `greedy_sim()`), one
-#'   per model, in the order of `expand.grid(alpha = alphas, beta = betas)`
+#'   search of each pair of parameters (to update a progress bar); not called
+#'   during a parallel calculation
+#' @param parallel whether to search the values of `alpha` in parallel, by
+#'   default when a parallel plan is set (see `parallel_plan()`)
+#' @returns a list with components `value`, a list of objects of class
+#'   `sim_blvim` (see `greedy_sim()`), one per model, in the order of
+#'   `expand.grid(alpha = alphas, beta = betas)`, and `single_starts`, the
+#'   values of `alpha` of the models computed from their first starting point
+#'   only (see `with_grid_conditions()`)
 #' @noRd
 greedy_grid <- function(costs, X, alphas, betas, Z, kappa, bipartite,
                         origin_data, destination_data, epsilon, iter_max,
                         precision, algorithm, control, greedy, keep_runs,
                         active_tolerance,
-                        progress_update = function() NULL) {
-  setups <- vector(mode = "list", length = length(alphas))
+                        progress_update = function() NULL,
+                        parallel = parallel_plan()) {
+  items <- Map(
+    function(alpha, stream) list(alpha = alpha, stream = stream),
+    alphas, rng_streams(length(alphas))
+  )
+  task <- greedy_alpha_task(
+    costs, X, betas, Z, kappa, bipartite, origin_data, destination_data,
+    epsilon, iter_max, precision, algorithm, control, greedy,
+    active_tolerance, keep_runs
+  )
+  if (parallel) {
+    searches <- blvim_lapply(items, task, parallel = TRUE)
+  } else {
+    searches <- lapply(items, task, progress_update = progress_update)
+  }
+  setups <- lapply(searches, function(s) s$value$setup)
   all_runs <- vector(mode = "list", length = length(alphas) * length(betas))
   for (a in seq_along(alphas)) {
-    search <- greedy_alpha(
-      costs, X, alphas[a], betas, Z, kappa, bipartite,
-      origin_data, destination_data, epsilon, iter_max, precision,
-      algorithm, control, greedy, active_tolerance, progress_update,
-      keep_runs = keep_runs
-    )
-    setups[[a]] <- search$setup
     ## rows of params for this alpha, in the order of betas
     all_runs[a + (seq_along(betas) - 1L) * length(alphas)] <-
-      search$model_runs
+      searches[[a]]$value$model_runs
   }
+  single_starts <- as.numeric(
+    unlist(lapply(searches, `[[`, "single_starts"))
+  )
+  rm(searches)
   if (greedy$neighbours) {
     all_runs <- greedy_neighbour_restarts(setups, betas, all_runs)
   }
-  lapply(seq_along(all_runs), function(k) {
+  models <- lapply(seq_along(all_runs), function(k) {
     a <- (k - 1L) %% length(alphas) + 1L
     b <- (k - 1L) %/% length(alphas) + 1L
     greedy_sim(setups[[a]], betas[b], all_runs[[k]], keep_runs)
   })
+  list(value = models, single_starts = single_starts)
+}
+
+#' Greedy search of one value of alpha
+#'
+#' Returns the function that runs `greedy_alpha()` for one value of `alpha`,
+#' created in this function so that its environment contains only the data
+#' of the calculation (it is sent to the parallel workers, see
+#' `blvim_lapply()`).
+#'
+#' @inheritParams greedy_grid
+#' @returns a function of a list with components `alpha` and `stream` (the
+#'   random stream of the search, see `rng_streams()`) and of an optional
+#'   `progress_update` function, which returns a list with components `value`,
+#'   the result of `greedy_alpha()`, and `single_starts` (see
+#'   `with_grid_conditions()`)
+#' @noRd
+greedy_alpha_task <- function(costs, X, betas, Z, kappa, bipartite,
+                              origin_data, destination_data, epsilon,
+                              iter_max, precision, algorithm, control,
+                              greedy, active_tolerance, keep_runs) {
+  function(item, progress_update = function() NULL) {
+    with_rng_stream(item$stream, function() {
+      with_grid_conditions(greedy_alpha(
+        costs, X, item$alpha, betas, Z, kappa, bipartite,
+        origin_data, destination_data, epsilon, iter_max, precision,
+        algorithm, control, greedy, active_tolerance, progress_update,
+        keep_runs = keep_runs
+      ))
+    })
+  }
 }
 
 #' Starting points of the largest beta

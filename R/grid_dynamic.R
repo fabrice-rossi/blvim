@@ -196,17 +196,15 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
     check_preconditioner(algorithm, control, costs)
     report_local_search_skipped(alphas[alphas <= 1])
     grid_env <- environment()
-    computed <- with_grid_conditions(
-      greedy_grid(
-        costs, X, alphas, betas, Z, kappa, bipartite,
-        origin_data, destination_data, epsilon, iter_max, precision,
-        algorithm, control, greedy_control, keep_runs, active_tolerance,
-        progress_update = function() {
-          if (progress) { # nocov start
-            cli::cli_progress_update(.envir = grid_env)
-          } # nocov end
-        }
-      )
+    computed <- greedy_grid(
+      costs, X, alphas, betas, Z, kappa, bipartite,
+      origin_data, destination_data, epsilon, iter_max, precision,
+      algorithm, control, greedy_control, keep_runs, active_tolerance,
+      progress_update = function() {
+        if (progress) { # nocov start
+          cli::cli_progress_update(.envir = grid_env)
+        } # nocov end
+      }
     )
     all_models <- computed$value
     single_starts <- computed$single_starts

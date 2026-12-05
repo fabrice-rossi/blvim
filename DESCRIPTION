@@ -30,6 +30,7 @@ Imports:
     collapse,
     grid,
     lifecycle,
+    parallel,
     Rcpp,
     rlang,
     stats

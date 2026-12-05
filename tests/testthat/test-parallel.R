@@ -54,6 +54,43 @@ test_that("parallel tasks use a single thread", {
   expect_identical(fake$state$omp, 8L)
 })
 
+test_that("rng_streams() gives reproducible independent streams", {
+  withr::local_seed(7)
+  streams <- rng_streams(3)
+  after <- .Random.seed
+  withr::local_seed(7)
+  expect_identical(rng_streams(3), streams)
+  ## a single draw of the generator of the session, whose kind is unchanged
+  withr::local_seed(7)
+  sample.int(.Machine$integer.max, 1L)
+  expect_identical(after, .Random.seed)
+  expect_identical(RNGkind()[1], "Mersenne-Twister")
+  expect_length(streams, 3)
+  expect_identical(streams[[2]], parallel::nextRNGStream(streams[[1]]))
+  expect_identical(streams[[3]], parallel::nextRNGStream(streams[[2]]))
+})
+
+test_that("with_rng_stream() uses the stream and restores the generator", {
+  withr::local_seed(7)
+  stream <- rng_streams(1)[[1]]
+  draws <- with_rng_stream(stream, function() stats::runif(3))
+  ## the same draws, whatever the state of the generator
+  withr::local_seed(123)
+  before <- .Random.seed
+  expect_identical(with_rng_stream(stream, function() stats::runif(3)), draws)
+  expect_identical(.Random.seed, before)
+  expect_identical(RNGkind()[1], "Mersenne-Twister")
+  ## a session without a generator state keeps none
+  withr::local_preserve_seed()
+  rm(".Random.seed", envir = globalenv())
+  expect_identical(with_rng_stream(stream, function() stats::runif(3)), draws)
+  expect_false(exists(".Random.seed", envir = globalenv(), inherits = FALSE))
+  ## restored after an error
+  withr::local_seed(123)
+  expect_error(with_rng_stream(stream, function() stop("failed")), "failed")
+  expect_identical(.Random.seed, before)
+})
+
 parallel_config <- function() {
   costs <- french_cities_distances[1:15, 1:15] / 1000
   list(costs = costs, X = rep(1, 15))
@@ -86,7 +123,29 @@ run_grids <- function(config) {
   kept <- blvim(config$costs, config$X, 1.3, 0.02, blvim_initialise(n = 6),
     bipartite = FALSE, keep_runs = TRUE
   )
-  list(generated = generated, shared = shared, single = single, kept = kept)
+  withr::local_seed(42)
+  local <- blvim(config$costs, config$X, 1.3, 0.02, blvim_initialise(n = 6),
+    bipartite = FALSE, search = "local",
+    greedy_control = blvim_greedy_control(random_restarts = 2)
+  )
+  withr::local_seed(42)
+  expect_message(
+    expect_message(
+      greedy <- grid_blvim(config$costs, config$X, c(0.9, 1.2, 1.4),
+        c(0.01, 0.05), blvim_initialise(n = 3),
+        bipartite = FALSE, search = "greedy",
+        greedy_control = blvim_greedy_control(random_restarts = 2)
+      ),
+      class = "blvim_single_start"
+    ),
+    class = "blvim_local_search_skipped"
+  )
+  ## the generator of the session after the calculations
+  after <- stats::runif(1)
+  list(
+    generated = generated, shared = shared, single = single, kept = kept,
+    local = local, greedy = greedy, after = after
+  )
 }
 
 compare_runs <- function(parallel, sequential) {
@@ -96,7 +155,7 @@ compare_runs <- function(parallel, sequential) {
     lapply(parallel$shared, function(s) grid_attractiveness(sim_runs(s))),
     lapply(sequential$shared, function(s) grid_attractiveness(sim_runs(s)))
   )
-  for (name in c("single", "kept")) {
+  for (name in c("single", "kept", "local")) {
     expect_identical(
       attractiveness(parallel[[name]]), attractiveness(sequential[[name]])
     )
@@ -107,6 +166,11 @@ compare_runs <- function(parallel, sequential) {
     grid_attractiveness(sim_runs(parallel$kept)),
     grid_attractiveness(sim_runs(sequential$kept))
   )
+  compare_grids(parallel$greedy, sequential$greedy)
+  expect_identical(
+    lapply(parallel$greedy, sim_logs), lapply(sequential$greedy, sim_logs)
+  )
+  expect_identical(parallel$after, sequential$after)
 }
 
 test_that("parallel calculations do not depend on the plan (in process)", {
