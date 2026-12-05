@@ -354,10 +354,11 @@ given in the `...` argument of `autoplot()`:
   the disks (0.75 by default);
 - `exclusion_radius` is the smallest distance in mm between the end of the
   arrows and the locations (1.5 by default), so that the arrowheads that
-  converge on a location without disk do not overlap;
-- fixed aesthetics such as `colour` apply to all the arrows.
+  converge on a location without disk do not overlap.
 
-The arrows and the disks are opaque by default. The `flow_alpha` and
+The arrows have the default colour of the theme, black with the default
+theme: the `flow_colour` argument changes it (see also
+[Colours](#colours) below). The arrows and the disks are opaque by default. The `flow_alpha` and
 `disk_alpha` arguments set their transparency, from 0 (transparent) to 1
 (opaque): semi-transparent arrows keep the names readable where they cross
 them.
@@ -377,7 +378,8 @@ larger exclusion radius and a semi-transparent colour.
 autoplot(model,
   with_positions = TRUE, show_attractiveness = TRUE, with_names = TRUE,
   cut_off = 0.02, arrow = arrow(length = unit(2, "mm"), angle = 20),
-  separation = 1, exclusion_radius = 3, colour = "darkblue", flow_alpha = 0.6
+  separation = 1, exclusion_radius = 3, flow_colour = "darkblue",
+  flow_alpha = 0.6
 ) +
   coord_sf(crs = "epsg:4326") +
   labs(x = NULL, y = NULL)
@@ -847,13 +849,73 @@ scale is added for the same aesthetic, and their settings are lost:
   `disk_size` to change the size of the largest disk, as in the previous
   figure;
 - the variability plots of the collections use manual fill and colour scales
-  for the quantiles;
+  for the quantiles: use `quantile_colours` to change their colours;
 - the maps of signed values (eigenvectors, derivatives,
   `location_autoplot()`) use a fill scale that shows both signs even
-  when only one is present.
+  when only one is present: use `sign_colours` to change their colours.
+
+### Colours
+
+The colours of the figures are set by arguments of the plotting functions,
+rather than by scales added to the plots. Each argument is a single colour
+(a name such as `"darkred"` or a hexadecimal code such as `"#08519c"`), or a
+vector of colours named after the categories it colours, in any order:
+
+| argument           | colours                                      | functions |
+|--------------------|----------------------------------------------|-----------|
+| `flow_colour`      | the arrows of the flow maps                  | `autoplot()`, `grid_autoplot()` |
+| `disk_colour`      | the disks, when they have a single kind      | `autoplot()`, `grid_autoplot()`, `location_autoplot()`, activity maps of the collections |
+| `location_colours` | `c(origin = , destination = )`: the productions and the destination values shown together (bipartite models) | `autoplot()`, `grid_autoplot()` |
+| `sign_colours`     | `c("+" = , "-" = )`: the maps of signed values | `location_autoplot()`, `autoplot()` for stability and sensitivity |
+| `kind_colours`     | `c(eigenvalue = , "transverse rate" = )`: the spectrum | `autoplot()` for stability |
+| `quantile_colours` | `c(upper = , median = , lower = )`: the quantiles of the variability plots | `autoplot()` for collections, `grid_var_autoplot()` |
+
+By default, the arrows and the disks of a single kind have the default colour
+of the theme (its ink, black with the default theme), the categories the
+colours of the default scales of ggplot2, and the quantiles are light and
+dark blue around a median of the colour of the theme (`median = NA`). The
+default colours follow the theme even when it is added after the plot is
+built, as in the previous figure. A colour argument given to a figure that
+does not use it gives a warning, for instance `flow_colour` for a map of the
+attractivenesses.
+
+The following map uses grey arrows to bring out the dark red disks of the
+attractivenesses.
+
+```{r colours}
+#| fig.width: 6
+#| fig.height: 5
+#| fig.alt: >
+#|   Flow map with grey arrows and dark red disks proportional to the
+#|   attractivenesses, the largest on Paris and Marseille.
+autoplot(model,
+  with_positions = TRUE, show_attractiveness = TRUE, with_names = TRUE,
+  flow_colour = "grey50", disk_colour = "darkred"
+) +
+  coord_sf(crs = "epsg:4326") +
+  labs(x = NULL, y = NULL)
+```
+
+The named vectors need all their names: here, the slowest direction of the
+stability analysis with positive components in dark red and negative ones in
+blue.
+
+```{r colours_signs}
+#| fig.width: 6
+#| fig.height: 5
+#| fig.alt: >
+#|   Map of the slowest direction of the stability analysis, with dark red
+#|   disks for the positive components and blue disks for the negative ones.
+autoplot(sim_stability(model), "eigenvector",
+  with_positions = TRUE, with_names = TRUE,
+  sign_colours = c("+" = "darkred", "-" = "steelblue")
+) +
+  coord_sf(crs = "epsg:4326") +
+  labs(x = NULL, y = NULL)
+```
 
 The disks of the maps are drawn with the shape 21 of `geom_point()`, and their
-colour is their fill: a fill scale, such as `scale_fill_manual()`, changes the
-colours of the productions and of the destinations, or of the signs, while
-the colour of the arrows is set with `colour` in the `...` argument of
-`autoplot()`.
+colour is their fill. The colours of the categorical values of
+`location_autoplot()`, which have no colour argument, are changed with a fill
+scale, for instance `scale_fill_manual(values = grDevices::palette.colors())`
+for the Okabe-Ito palette, which colour blind readers can distinguish.
