@@ -285,6 +285,7 @@ sim_stability.sim_blvim <- function(sim, tolerance = 1e-6,
     cli::cli_abort("{.arg tolerance} must be a positive number")
   }
   check_tolerance(tolerance)
+  local_blas_threads(length(attractiveness(sim)))
   model <- restricted_model(sim, active_tolerance)
   active <- model$active
   JG <- residual_jacobian(
@@ -521,6 +522,7 @@ sim_sensitivity.sim <- function(sim, ...) {
 #' @rdname sim_sensitivity
 sim_sensitivity.sim_blvim <- function(sim, active_tolerance = NULL, ...) {
   active_tolerance <- model_active_tolerance(sim, active_tolerance)
+  local_blas_threads(length(attractiveness(sim)))
   model <- restricted_model(sim, active_tolerance)
   active <- model$active
   costs <- model$costs[, active, drop = FALSE]

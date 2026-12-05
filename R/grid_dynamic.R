@@ -93,6 +93,7 @@
 #' whether the move was `accepted`, and `keep_runs = TRUE` keeps the
 #' corresponding models.
 #'
+#' @inheritSection blvim Threads
 #' @inheritSection static_blvim Location data
 #' @inheritParams blvim
 #' @param alphas a vector of return to scale parameters
@@ -182,6 +183,7 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
     context <- blvim_context(costs, X, alphas, betas, kappa, bipartite)
     Z <- resolve_blvim_initialise(Z, context)$Z
   }
+  local_blas_threads(NCOL(costs))
   params <- expand.grid(alpha = alphas, beta = betas)
   all_models <- vector(mode = "list", length = nrow(params))
   ## alphas of the models computed from the first starting point only

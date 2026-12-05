@@ -794,6 +794,13 @@ one_blvim <- function(costs, X, alpha, beta, Z,
 #'   [sim_history()] for the returned model and, if `keep_runs = TRUE`, for
 #'   each model returned by [sim_runs()]. It is not kept for the other runs.
 #'
+#' @section Threads:
+#'
+#' For the models with less than 500 destinations, the linear algebra library
+#' uses a single thread during the calculation, which is faster with a
+#' multi-threaded BLAS. This is set by the `blvim.threads` option (see the
+#' package options in [blvim-package]).
+#'
 #' @inheritSection static_blvim Location data
 #'
 #' @examples
@@ -928,6 +935,7 @@ blvim <- function(costs, X, alpha, beta, Z = NULL,
   ## no real kappa when kappa == 1
   with_kappa <- !isTRUE(kappa == 1)
   context <- blvim_context(costs, X, alpha, beta, kappa, bipartite)
+  local_blas_threads(ncol(costs))
   all_kappa <- context$kappa
 
   if (is.null(Z)) {

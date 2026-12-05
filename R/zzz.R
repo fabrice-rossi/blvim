@@ -15,5 +15,7 @@
   s3_register("ggplot2::autoplot", "sim_sensitivity")
   s3_register("ggplot2::fortify", "sim_stability")
   s3_register("ggplot2::fortify", "sim_sensitivity")
+  ## backend of the thread control, chosen once (see R/threads.R)
+  thread_control$backend <- session_thread_control()
   invisible()
 }

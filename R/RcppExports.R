@@ -41,6 +41,14 @@ sample_weighted_simplex_support_cpp <- function(kappa, C, support_size, max_part
     .Call(`_blvim_sample_weighted_simplex_support_cpp`, kappa, C, support_size, max_partial_attempts)
 }
 
+openmp_max_threads_cpp <- function() {
+    .Call(`_blvim_openmp_max_threads_cpp`)
+}
+
+openmp_set_threads_cpp <- function(threads) {
+    invisible(.Call(`_blvim_openmp_set_threads_cpp`, threads))
+}
+
 we_oc <- function(costs, X, alpha, beta, Z) {
     .Call(`_blvim_we_oc`, costs, X, alpha, beta, Z)
 }

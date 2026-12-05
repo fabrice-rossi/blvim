@@ -182,6 +182,24 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// openmp_max_threads_cpp
+int openmp_max_threads_cpp();
+RcppExport SEXP _blvim_openmp_max_threads_cpp() {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    rcpp_result_gen = Rcpp::wrap(openmp_max_threads_cpp());
+    return rcpp_result_gen;
+END_RCPP
+}
+// openmp_set_threads_cpp
+void openmp_set_threads_cpp(int threads);
+RcppExport SEXP _blvim_openmp_set_threads_cpp(SEXP threadsSEXP) {
+BEGIN_RCPP
+    Rcpp::traits::input_parameter< int >::type threads(threadsSEXP);
+    openmp_set_threads_cpp(threads);
+    return R_NilValue;
+END_RCPP
+}
 // we_oc
 arma::mat we_oc(const arma::mat& costs, const arma::vec& X, double alpha, double beta, const arma::vec& Z);
 RcppExport SEXP _blvim_we_oc(SEXP costsSEXP, SEXP XSEXP, SEXP alphaSEXP, SEXP betaSEXP, SEXP ZSEXP) {
@@ -209,6 +227,8 @@ static const R_CallMethodDef CallEntries[] = {
     {"_blvim_start_on_simplex", (DL_FUNC) &_blvim_start_on_simplex, 3},
     {"_blvim_sample_weighted_simplex_low_codim_cpp", (DL_FUNC) &_blvim_sample_weighted_simplex_low_codim_cpp, 7},
     {"_blvim_sample_weighted_simplex_support_cpp", (DL_FUNC) &_blvim_sample_weighted_simplex_support_cpp, 4},
+    {"_blvim_openmp_max_threads_cpp", (DL_FUNC) &_blvim_openmp_max_threads_cpp, 0},
+    {"_blvim_openmp_set_threads_cpp", (DL_FUNC) &_blvim_openmp_set_threads_cpp, 1},
     {"_blvim_we_oc", (DL_FUNC) &_blvim_we_oc, 5},
     {NULL, NULL, 0}
 };

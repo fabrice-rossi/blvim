@@ -473,6 +473,15 @@ converged, after a number of iterations that depends on the rounding
 errors, and thus on the platform.
 }
 }
+\section{Threads}{
+
+
+For the models with less than 500 destinations, the linear algebra library
+uses a single thread during the calculation, which is faster with a
+multi-threaded BLAS. This is set by the \code{blvim.threads} option (see the
+package options in \link{blvim-package}).
+}
+
 \section{Location data}{
 While models in this package do not use location data beyond \code{X} and \code{Z},
 additional data can be stored and used when analysing spatial interaction

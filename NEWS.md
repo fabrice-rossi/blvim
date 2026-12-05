@@ -497,6 +497,15 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   threads competed with those of a multi-threaded BLAS: with both running as
   many threads as available cores, the gradient ascent could be dozens of
   times slower.
+* the models with less than 500 destinations are computed with a single
+  thread of the linear algebra library, which is several times faster with a
+  multi-threaded BLAS such as OpenBLAS. The new `blvim.threads` option sets
+  the number of threads of `blvim()`, `grid_blvim()`, `sim_stability()` and
+  `sim_sensitivity()`, and the package options are documented in
+  `?blvim-package`. The threads of a BLAS built with OpenMP are always
+  controlled, those of the other builds when the suggested package
+  RhpcBLASctl is installed; otherwise, a message of class
+  `blvim_thread_control` explains how to set them.
 
 # blvim 0.1.1
 * Simplify examples in `grid_autoplot()` to have them run in less than 5 

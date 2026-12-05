@@ -15,10 +15,11 @@
 ##
 ## ggplot2 is only suggested: the ggproto object is created on first use.
 
-## Cache of the ggproto objects created on first use. This is the only
-## global variable of the package: ggplot2 is only suggested, so that the
-## ggproto objects cannot be created when the package is built, and the cache
-## avoids creating a new ggproto class at each plot.
+## Cache of the ggproto objects created on first use. This is one of the two
+## global variables of the package (with `thread_control`, see R/threads.R):
+## ggplot2 is only suggested, so that the ggproto objects cannot be created
+## when the package is built, and the cache avoids creating a new ggproto
+## class at each plot.
 ggproto_cache <- new.env(parent = emptyenv())
 
 #' Default aesthetics with the ink of the theme

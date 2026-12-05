@@ -41,7 +41,8 @@
 #' (`active_tolerance = NULL`), so that their results are consistent with the
 #' calculation, whatever the current value of the option. A different value
 #' can be given explicitly to each of them. For a model without stored
-#' tolerance, the default is the current value of the option.
+#' tolerance, the default is the current value of the option. The options of
+#' the package are listed in [blvim-package].
 #'
 #' @param sim a spatial interaction model object (an object of class `sim`) or
 #'   a collection of spatial interaction models (an object of class

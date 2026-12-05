@@ -77,7 +77,8 @@ functions that analyse a model use this stored tolerance by default
 (\code{active_tolerance = NULL}), so that their results are consistent with the
 calculation, whatever the current value of the option. A different value
 can be given explicitly to each of them. For a model without stored
-tolerance, the default is the current value of the option.
+tolerance, the default is the current value of the option. The options of
+the package are listed in \link{blvim-package}.
 }
 
 \examples{

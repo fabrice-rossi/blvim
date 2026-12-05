@@ -12,6 +12,12 @@ Estimates Boltzmann–Lotka–Volterra (BLV) interaction model efficiently. Enab
 \section{Package options}{
 
 \itemize{
+\item \code{blvim.active_tolerance}: default threshold on the rescaled
+attractivenesses above which a destination is considered active, \code{1e-5}
+when the option is not set. It is the default of the \code{active_tolerance}
+argument of \code{\link[=blvim]{blvim()}} and \code{\link[=grid_blvim]{grid_blvim()}}, and it is stored in the models
+(see the section "Tolerance of the active destinations" of
+\code{\link[=sim_active]{sim_active()}}).
 \item \code{blvim.name_avoid_flows}: default value of the \code{name_avoid_flows}
 argument of the flow maps with names (\code{\link[=autoplot.sim]{autoplot.sim()}},
 \code{\link[=grid_autoplot]{grid_autoplot()}}, \code{\link[=autoplot.sim_list]{autoplot.sim_list()}} and \code{\link[=grid_var_autoplot]{grid_var_autoplot()}}),
@@ -22,7 +28,48 @@ arrows whose flow is at least this fraction of the largest drawn flow.
 the arrows (the \code{point.size} of ggrepel), a non negative number, 1 when
 the option is not set. Larger values keep the names further from the
 arrows, 0 lets them touch the arrows.
+\item \code{blvim.threads}: number of threads of the linear algebra library (BLAS
+and LAPACK) during the calculations of \code{\link[=blvim]{blvim()}}, \code{\link[=grid_blvim]{grid_blvim()}},
+\code{\link[=sim_stability]{sim_stability()}} and \code{\link[=sim_sensitivity]{sim_sensitivity()}} (see the section "Threads of
+the linear algebra library" below). The possible values are:
+\itemize{
+\item \code{"auto"} (default): one thread for the models with less than 500
+destinations, the current setting otherwise;
+\item a positive integer: this number of threads;
+\item \code{NA}: the current setting, always.
 }
+
+The previous setting is restored after each calculation.
+}
+}
+
+\section{Threads of the linear algebra library}{
+
+
+A multi-threaded linear algebra library, such as OpenBLAS or the Intel MKL,
+spreads each matrix product over several threads. For models with less
+than a few hundred destinations, this is slower than a single thread: each
+matrix-vector product of the gradient ascent takes about a microsecond,
+less than the synchronisation of the threads, and the calculations can be
+several times slower. Threads pay off from about 1000 destinations, with at
+most one thread per physical core.
+
+With the default \code{blvim.threads = "auto"}, the small models are therefore
+computed with one thread. The number of threads is set through the OpenMP
+runtime, which controls a BLAS built with OpenMP (such as the OpenMP build
+of OpenBLAS), and through the \pkg{RhpcBLASctl} package, if it is
+installed, for the other builds (OpenBLAS built with pthreads, MKL, BLIS).
+When the threads of a multi-threaded BLAS cannot be set, a message of
+class \code{blvim_thread_control} (given at most once every 8 hours) suggests
+to install \pkg{RhpcBLASctl}, or to set the environment variable of the
+library (such as \code{OPENBLAS_NUM_THREADS=1}) before starting R. The reference
+BLAS of R uses a single thread.
+
+When several models are computed in parallel (for instance with
+\code{\link[parallel:mclapply]{parallel::mclapply()}}), use \code{options(blvim.threads = 1)} (or the
+environment variable of the library), so that the parallel processes do
+not compete with the threads of the BLAS for the cores, whatever the size
+of the models.
 }
 
 \seealso{
