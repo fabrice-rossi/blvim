@@ -823,8 +823,11 @@ one_blvim <- function(costs, X, alpha, beta, Z,
 #' thread of the linear algebra library, whatever the size of the models (see
 #' the section "Threads"): for models with 500 destinations or more, the
 #' results can therefore differ from a sequential calculation with a
-#' multi-threaded library by rounding errors. The progress bar of
-#' `grid_blvim()` is not updated during a parallel calculation. Within a
+#' multi-threaded library by rounding errors. The progress of a parallel
+#' calculation of `grid_blvim()` (with `progress = TRUE`) is reported by the
+#' workers with the \pkg{progressr} package, when it is installed: it is
+#' shown with the handlers set by [progressr::handlers()], or a cli progress
+#' bar when none is set. Within a
 #' parallel calculation (for instance `grid_blvim()` called by the workers of
 #' another parallel calculation), the calculations are sequential, as the
 #' default nested plan has a single worker.

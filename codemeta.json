@@ -167,6 +167,18 @@
     },
     {
       "@type": "SoftwareApplication",
+      "identifier": "progressr",
+      "name": "progressr",
+      "provider": {
+        "@id": "https://cran.r-project.org",
+        "@type": "Organization",
+        "name": "Comprehensive R Archive Network (CRAN)",
+        "url": "https://cran.r-project.org"
+      },
+      "sameAs": "https://CRAN.R-project.org/package=progressr"
+    },
+    {
+      "@type": "SoftwareApplication",
       "identifier": "RhpcBLASctl",
       "name": "RhpcBLASctl",
       "provider": {
@@ -384,7 +396,7 @@
     },
     "SystemRequirements": null
   },
-  "fileSize": "41782.487KB",
+  "fileSize": "41789.817KB",
   "releaseNotes": "https://github.com/fabrice-rossi/blvim/blob/main/NEWS.md",
   "readme": "https://github.com/fabrice-rossi/blvim/blob/main/README.md",
   "contIntegration": ["https://github.com/fabrice-rossi/blvim/actions/workflows/R-CMD-check.yaml", "https://app.codecov.io/gh/fabrice-rossi/blvim"],

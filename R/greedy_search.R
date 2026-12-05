@@ -1215,8 +1215,8 @@ greedy_neighbour_restarts <- function(setups, betas, all_runs) {
 #' @param active_tolerance the threshold on the rescaled attractivenesses of
 #'   the active destinations, as in `grid_blvim()`
 #' @param progress_update a function without argument, called after the
-#'   search of each pair of parameters (to update a progress bar); not called
-#'   during a parallel calculation
+#'   search of each pair of parameters (to update a progress bar, see
+#'   `with_grid_progress()`), during the first phase of the search
 #' @param parallel whether to search the values of `alpha` in parallel, by
 #'   default when a parallel plan is set (see `parallel_plan()`)
 #' @returns a list with components `value`, a list of objects of class
@@ -1238,13 +1238,9 @@ greedy_grid <- function(costs, X, alphas, betas, Z, kappa, bipartite,
   task <- greedy_alpha_task(
     costs, X, betas, Z, kappa, bipartite, origin_data, destination_data,
     epsilon, iter_max, precision, algorithm, control, greedy,
-    active_tolerance, keep_runs
+    active_tolerance, keep_runs, progress_update
   )
-  if (parallel) {
-    searches <- blvim_lapply(items, task, parallel = TRUE)
-  } else {
-    searches <- lapply(items, task, progress_update = progress_update)
-  }
+  searches <- blvim_lapply(items, task, parallel = parallel)
   setups <- lapply(searches, function(s) s$value$setup)
   all_runs <- vector(mode = "list", length = length(alphas) * length(betas))
   for (a in seq_along(alphas)) {
@@ -1276,16 +1272,17 @@ greedy_grid <- function(costs, X, alphas, betas, Z, kappa, bipartite,
 #'
 #' @inheritParams greedy_grid
 #' @returns a function of a list with components `alpha` and `stream` (the
-#'   random stream of the search, see `rng_streams()`) and of an optional
-#'   `progress_update` function, which returns a list with components `value`,
+#'   random stream of the search, see `rng_streams()`), which returns a list
+#'   with components `value`,
 #'   the result of `greedy_alpha()`, and `single_starts` (see
 #'   `with_grid_conditions()`)
 #' @noRd
 greedy_alpha_task <- function(costs, X, betas, Z, kappa, bipartite,
                               origin_data, destination_data, epsilon,
                               iter_max, precision, algorithm, control,
-                              greedy, active_tolerance, keep_runs) {
-  function(item, progress_update = function() NULL) {
+                              greedy, active_tolerance, keep_runs,
+                              progress_update = function() NULL) {
+  function(item) {
     with_rng_stream(item$stream, function() {
       with_grid_conditions(greedy_alpha(
         costs, X, item$alpha, betas, Z, kappa, bipartite,

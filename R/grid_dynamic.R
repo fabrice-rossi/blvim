@@ -106,7 +106,10 @@
 #'   complete fitted models of all the runs are kept in each model of the grid
 #'   (see [blvim()] and [sim_runs()], defaults to `FALSE`)
 #' @param progress if `TRUE`, a progress bar is shown during the calculation
-#'   (defaults to `FALSE`)
+#'   (defaults to `FALSE`). During a parallel calculation (see the section
+#'   "Parallel computation"), the progress is reported with the
+#'   \pkg{progressr} package, if it is installed, with the handlers set by
+#'   [progressr::handlers()], or a cli progress bar when none is set
 #' @param search `"independent"` (default) to compute each model from the
 #'   starting points given by `Z`, or `"greedy"` to follow the values of
 #'   `beta` in decreasing order for each `alpha`, with warm starts and a local
@@ -185,67 +188,140 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
     Z <- resolve_blvim_initialise(Z, context)$Z
   }
   local_blas_threads(NCOL(costs))
-  params <- expand.grid(alpha = alphas, beta = betas)
-  all_models <- vector(mode = "list", length = nrow(params))
-  ## alphas of the models computed from the first starting point only
-  single_starts <- numeric()
-  if (progress) { # nocov start
-    cli::cli_progress_bar("Computing models", total = length(all_models))
-  } # nocov end
   if (search == "greedy") {
     check_preconditioner(algorithm, control, costs)
     report_local_search_skipped(alphas[alphas <= 1])
-    grid_env <- environment()
-    computed <- greedy_grid(
-      costs, X, alphas, betas, Z, kappa, bipartite,
-      origin_data, destination_data, epsilon, iter_max, precision,
-      algorithm, control, greedy_control, keep_runs, active_tolerance,
-      progress_update = function() {
-        if (progress) { # nocov start
-          cli::cli_progress_update(.envir = grid_env)
-        } # nocov end
-      }
-    )
-    all_models <- computed$value
-    single_starts <- computed$single_starts
-  } else {
-    parallel <- parallel_plan()
-    model_starts <- grid_model_starts(
-      costs, X, params, Z, kappa, bipartite,
-      resolve = parallel
-    )
-    items <- lapply(seq_len(nrow(params)), function(k) {
-      list(
-        alpha = params$alpha[k], beta = params$beta[k], Z = model_starts[[k]]
-      )
-    })
-    rm(model_starts)
-    task <- grid_independent_task(
-      costs, X, kappa, bipartite, origin_data, destination_data,
-      epsilon, iter_max, precision, algorithm, control, keep_runs,
-      active_tolerance
-    )
-    if (parallel) {
-      computed <- blvim_lapply(items, task, parallel = TRUE)
-    } else {
-      computed <- vector(mode = "list", length = length(items))
-      for (k in seq_along(items)) {
-        computed[[k]] <- task(items[[k]])
-        if (progress) { # nocov start
-          cli::cli_progress_update()
-        } # nocov end
+  }
+  parallel <- parallel_plan()
+  computed <- with_grid_progress(
+    progress, length(alphas) * length(betas), parallel,
+    function(progress_update) {
+      if (search == "greedy") {
+        greedy_grid(
+          costs, X, alphas, betas, Z, kappa, bipartite,
+          origin_data, destination_data, epsilon, iter_max, precision,
+          algorithm, control, greedy_control, keep_runs, active_tolerance,
+          progress_update = progress_update,
+          parallel = parallel
+        )
+      } else {
+        grid_independent(
+          costs, X, alphas, betas, Z, kappa, bipartite,
+          origin_data, destination_data, epsilon, iter_max, precision,
+          algorithm, control, keep_runs, active_tolerance,
+          progress_update = progress_update,
+          parallel = parallel
+        )
       }
     }
-    all_models <- lapply(computed, `[[`, "value")
-    single_starts <- as.numeric(
+  )
+  report_single_starts(computed$single_starts)
+  new_sim_list(computed$value)
+}
+
+#' Independent search on the grid of parameters
+#'
+#' Computes each model of the grid with `blvim()` from its starting points,
+#' in parallel when `parallel` is `TRUE` (see `blvim_lapply()`).
+#'
+#' @param costs,X,alphas,betas,Z,kappa,bipartite,origin_data,destination_data
+#'   the models, as in `grid_blvim()`
+#' @param epsilon,iter_max,precision,algorithm,control,keep_runs
+#'   the parameters of the calculation, as in `grid_blvim()`
+#' @param active_tolerance the threshold on the rescaled attractivenesses of
+#'   the active destinations, as in `grid_blvim()`
+#' @param progress_update a function without argument, called after the
+#'   calculation of each model (see `with_grid_progress()`)
+#' @param parallel whether to compute the models in parallel
+#' @returns a list with components `value`, the list of the models in the
+#'   order of `expand.grid(alpha = alphas, beta = betas)`, and
+#'   `single_starts`, the values of `alpha` of the models computed from their
+#'   first starting point only (see `with_grid_conditions()`)
+#' @noRd
+grid_independent <- function(costs, X, alphas, betas, Z, kappa, bipartite,
+                             origin_data, destination_data, epsilon,
+                             iter_max, precision, algorithm, control,
+                             keep_runs, active_tolerance, progress_update,
+                             parallel) {
+  params <- expand.grid(alpha = alphas, beta = betas)
+  model_starts <- grid_model_starts(
+    costs, X, params, Z, kappa, bipartite,
+    resolve = parallel
+  )
+  items <- lapply(seq_len(nrow(params)), function(k) {
+    list(
+      alpha = params$alpha[k], beta = params$beta[k], Z = model_starts[[k]]
+    )
+  })
+  rm(model_starts)
+  task <- grid_independent_task(
+    costs, X, kappa, bipartite, origin_data, destination_data,
+    epsilon, iter_max, precision, algorithm, control, keep_runs,
+    active_tolerance, progress_update
+  )
+  computed <- blvim_lapply(items, task, parallel = parallel)
+  list(
+    value = lapply(computed, `[[`, "value"),
+    single_starts = as.numeric(
       unlist(lapply(computed, `[[`, "single_starts"))
     )
+  )
+}
+
+#' Progress of the calculation of a grid of models
+#'
+#' Calls `compute()` with a function that reports the progress of the
+#' calculation of one model. When `progress` is `TRUE`, a sequential
+#' calculation shows a cli progress bar; a parallel one reports its progress
+#' with \pkg{progressr}, whose conditions are relayed by \pkg{future} from
+#' the workers, with the handlers set by [progressr::handlers()], or a cli
+#' progress bar when none is set. Without \pkg{progressr}, a parallel
+#' calculation shows no progress, and a message says so.
+#'
+#' @param progress whether to show the progress of the calculation
+#' @param total the number of models
+#' @param parallel whether the calculation is parallel. The function given to
+#'   `compute()` is then sent to the workers (as part of the tasks): it is a
+#'   progressor of \pkg{progressr}, which does not hold the data of the
+#'   calculation
+#' @param compute a function of one argument, the function without argument
+#'   to call after the calculation of each model
+#' @returns the value of `compute()`
+#' @noRd
+with_grid_progress <- function(progress, total, parallel, compute) {
+  if (!progress) {
+    return(compute(function() NULL))
   }
-  if (progress) { # nocov start
-    cli::cli_progress_done()
-  } # nocov end
-  report_single_starts(single_starts)
-  new_sim_list(all_models)
+  if (parallel) {
+    if (!has_progressr()) {
+      cli::cli_inform(
+        c(
+          "No progress bar during a parallel calculation without the
+          {.pkg progressr} package.",
+          "i" = "Install it to follow the progress of the calculation."
+        ),
+        class = "blvim_progress_parallel"
+      )
+      return(compute(function() NULL))
+    }
+    handlers <- if (is.null(getOption("progressr.handlers"))) {
+      list(progressr::handler_cli())
+    } else {
+      progressr::handlers()
+    }
+    return(progressr::with_progress(
+      {
+        update <- progressr::progressor(steps = total)
+        compute(update)
+      },
+      handlers = handlers
+    ))
+  }
+  # nocov start
+  frame <- environment()
+  cli::cli_progress_bar("Computing models", total = total, .envir = frame)
+  compute(function() cli::cli_progress_update(.envir = frame))
+  # nocov end
 }
 
 #' Starting points of the models of the independent search
@@ -292,6 +368,8 @@ grid_model_starts <- function(costs, X, params, Z, kappa, bipartite, resolve) {
 #'   calculation, as in `grid_blvim()`
 #' @param keep_runs,active_tolerance the other parameters of the calculation,
 #'   as in `grid_blvim()`
+#' @param progress_update a function without argument, called after the
+#'   calculation of the model (see `with_grid_progress()`)
 #' @returns a function of a list with components `alpha`, `beta` and `Z` (the
 #'   parameters and the starting points of a model), which returns the result
 #'   of `grid_one_blvim()`
@@ -299,8 +377,10 @@ grid_model_starts <- function(costs, X, params, Z, kappa, bipartite, resolve) {
 grid_independent_task <- function(costs, X, kappa, bipartite, origin_data,
                                   destination_data, epsilon, iter_max,
                                   precision, algorithm, control, keep_runs,
-                                  active_tolerance) {
+                                  active_tolerance,
+                                  progress_update = function() NULL) {
   function(item) {
+    on.exit(progress_update())
     grid_one_blvim(
       costs, X, item$alpha, item$beta, item$Z, kappa, bipartite,
       origin_data, destination_data,
@@ -391,4 +471,12 @@ report_single_starts <- function(alpha) {
     alpha = alphas,
     n_models = n_models
   )
+}
+
+#' Is progressr installed?
+#'
+#' @returns `TRUE` when \pkg{progressr} is installed, `FALSE` otherwise
+#' @noRd
+has_progressr <- function() {
+  requireNamespace("progressr", quietly = TRUE)
 }

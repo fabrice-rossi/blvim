@@ -94,7 +94,10 @@ complete fitted models of all the runs are kept in each model of the grid
 (see \code{\link[=blvim]{blvim()}} and \code{\link[=sim_runs]{sim_runs()}}, defaults to \code{FALSE})}
 
 \item{progress}{if \code{TRUE}, a progress bar is shown during the calculation
-(defaults to \code{FALSE})}
+(defaults to \code{FALSE}). During a parallel calculation (see the section
+"Parallel computation"), the progress is reported with the
+\pkg{progressr} package, if it is installed, with the handlers set by
+\code{\link[progressr:handlers]{progressr::handlers()}}, or a cli progress bar when none is set}
 
 \item{search}{\code{"independent"} (default) to compute each model from the
 starting points given by \code{Z}, or \code{"greedy"} to follow the values of
@@ -245,8 +248,11 @@ before the parallel calculations, exactly as in a sequential calculation
 thread of the linear algebra library, whatever the size of the models (see
 the section "Threads"): for models with 500 destinations or more, the
 results can therefore differ from a sequential calculation with a
-multi-threaded library by rounding errors. The progress bar of
-\code{grid_blvim()} is not updated during a parallel calculation. Within a
+multi-threaded library by rounding errors. The progress of a parallel
+calculation of \code{grid_blvim()} (with \code{progress = TRUE}) is reported by the
+workers with the \pkg{progressr} package, when it is installed: it is
+shown with the handlers set by \code{\link[progressr:handlers]{progressr::handlers()}}, or a cli progress
+bar when none is set. Within a
 parallel calculation (for instance \code{grid_blvim()} called by the workers of
 another parallel calculation), the calculations are sequential, as the
 default nested plan has a single worker.

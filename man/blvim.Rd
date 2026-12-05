@@ -504,8 +504,11 @@ before the parallel calculations, exactly as in a sequential calculation
 thread of the linear algebra library, whatever the size of the models (see
 the section "Threads"): for models with 500 destinations or more, the
 results can therefore differ from a sequential calculation with a
-multi-threaded library by rounding errors. The progress bar of
-\code{grid_blvim()} is not updated during a parallel calculation. Within a
+multi-threaded library by rounding errors. The progress of a parallel
+calculation of \code{grid_blvim()} (with \code{progress = TRUE}) is reported by the
+workers with the \pkg{progressr} package, when it is installed: it is
+shown with the handlers set by \code{\link[progressr:handlers]{progressr::handlers()}}, or a cli progress
+bar when none is set. Within a
 parallel calculation (for instance \code{grid_blvim()} called by the workers of
 another parallel calculation), the calculations are sequential, as the
 default nested plan has a single worker.

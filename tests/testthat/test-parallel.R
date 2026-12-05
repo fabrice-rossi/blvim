@@ -219,3 +219,67 @@ test_that("grid_blvim() reports the single starts of parallel calculations", {
   )
   expect_length(models, 3)
 })
+
+## a handler of progressr that records the number of steps
+local_progress_counter <- function(.local_envir = parent.frame()) {
+  steps <- 0
+  handler <- progressr::make_progression_handler("count",
+    reporter = list(
+      update = function(config, state, progression, ...) {
+        steps <<- state$step
+      }
+    ),
+    enable = TRUE
+  )
+  withr::local_options(
+    progressr.enable = TRUE, progressr.handlers = list(handler),
+    .local_envir = .local_envir
+  )
+  function() steps
+}
+
+test_that("parallel calculations report their progress with progressr", {
+  skip_if_not_installed("future.apply")
+  skip_if_not_installed("progressr")
+  config <- parallel_config()
+  local_mocked_bindings(parallel_plan = function() TRUE)
+  local_plan(future::sequential)
+  for (search in c("independent", "greedy")) {
+    steps <- local_progress_counter()
+    withr::local_seed(3)
+    with_progress <- grid_blvim(config$costs, config$X, c(1.1, 1.4),
+      c(0.01, 0.02, 0.05), blvim_initialise(n = 2),
+      bipartite = FALSE, search = search, progress = TRUE
+    )
+    expect_identical(steps(), 6)
+    withr::local_seed(3)
+    without <- grid_blvim(config$costs, config$X, c(1.1, 1.4),
+      c(0.01, 0.02, 0.05), blvim_initialise(n = 2),
+      bipartite = FALSE, search = search
+    )
+    compare_grids(with_progress, without)
+  }
+  ## the default handler (a cli progress bar, not shown in the tests)
+  withr::local_options(progressr.handlers = NULL, progressr.enable = FALSE)
+  expect_length(
+    grid_blvim(config$costs, config$X, 1.1, c(0.01, 0.02),
+      bipartite = FALSE, progress = TRUE
+    ),
+    2
+  )
+})
+
+test_that("parallel calculations need progressr for their progress", {
+  skip_if_not_installed("future.apply")
+  config <- parallel_config()
+  local_mocked_bindings(
+    parallel_plan = function() TRUE, has_progressr = function() FALSE
+  )
+  local_plan(future::sequential)
+  expect_snapshot(
+    models <- grid_blvim(config$costs, config$X, 1.1, c(0.01, 0.02),
+      bipartite = FALSE, progress = TRUE
+    )
+  )
+  expect_length(models, 2)
+})
