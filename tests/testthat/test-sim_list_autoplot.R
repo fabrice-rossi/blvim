@@ -816,3 +816,42 @@ test_that("autoplot.sim_list checks the parameters of the flow maps", {
     "flow_alpha"
   )
 })
+
+test_that("the medians of the variability maps have the ink of the theme", {
+  skip_if_not_installed("ggplot2", "4.0.0")
+  config <- create_locations(20, 30, seed = 20)
+  models <- grid_blvim(config$costs, config$X,
+    seq(1.25, 2.25, by = 0.5), 1 / seq(0.1, 0.5, length.out = 3), config$Z,
+    iter_max = 5000, precision = 1e-6
+  )
+  origin_positions(models) <- config$pp
+  destination_positions(models) <- config$pd
+  ## the theme is added after the plot is built
+  plot <- ggplot2::autoplot(models, flow = "full", with_positions = TRUE)
+  expect_true(all(ggplot2::layer_data(plot, 2)$colour == "black"))
+  plot <- plot + dark_theme()
+  expect_true(all_white(ggplot2::layer_data(plot, 2)$colour))
+  ## the colour given for the medians is kept
+  plot <- ggplot2::autoplot(models,
+    flow = "full", with_positions = TRUE, colour = "red"
+  ) + dark_theme()
+  expect_true(all(ggplot2::layer_data(plot, 2)$colour == "red"))
+  ## outlines of the nested disks and squares, and keys of the legend
+  for (plot in list(
+    ggplot2::autoplot(models, flow = "destination", with_positions = TRUE),
+    ggplot2::autoplot(models, flow = "full")
+  )) {
+    plot <- plot + dark_theme()
+    layer <- ggplot2::layer_data(plot, 1)
+    medians <- is.na(layer$fill)
+    expect_true(any(medians))
+    expect_true(all_white(layer$colour[medians]))
+    expect_false(any(layer$colour[!medians] == "white"))
+  }
+  keys <- legend_point_colours(
+    ggplot2::autoplot(models, flow = "destination", with_positions = TRUE) +
+      dark_theme() + ggplot2::guides(size = "none")
+  )
+  expect_true(any(is.na(keys$fill)))
+  expect_true(all_white(keys$col[is.na(keys$fill)]))
+})

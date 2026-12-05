@@ -111,9 +111,10 @@ three quantiles:
 
 The nested squares and disks described below use the same encoding of the
 three quantiles: a light blue square or disk for the upper quantile, a dark
-blue one for the lower quantile, and the black outline of a square or disk
-for the median. Their areas are proportional to the represented values,
-and a zero quantile gives no square or disk: a destination with no dark
+blue one for the lower quantile, and the outline of a square or disk for
+the median, in the ink of the theme of the plot (black with the default
+theme). Their areas are proportional to the represented values, and a
+zero quantile gives no square or disk: a destination with no dark
 disk receives no flow in some of the models, and a destination with only a
 light disk in most of them. A legend explains the encoding, whose colours
 are given by manual fill and colour scales (adding another fill or colour
@@ -181,16 +182,17 @@ their median is below \code{cut_off}). The arrows are drawn by the layer used by
 \code{\link[=autoplot.sim]{autoplot.sim()}}, with the same parameters: \code{flow_transform},
 \code{flow_linewidth} and \code{flow_alpha}, and the parameters in \code{...} (they must
 be named), such as \code{arrow}, \code{separation}, \code{gap} or \code{exclusion_radius}, and
-\code{colour}, the colour of the medians (black by default). The flows can be
-normalised as in the matrix representation (\code{normalisation}).
+\code{colour}, the colour of the medians (the ink of the theme of the plot by
+default). The flows can be normalised as in the matrix representation
+(\code{normalisation}).
 \item \code{"destination"} and \code{"attractiveness"}: each destination location is
 represented by three nested disks centred on its position, representing
 respectively the lower quantile, the median and the upper quantile of the
 incoming flows or of the attractivenesses, as described above. Only the
 destinations whose upper quantile is above \code{cut_off} are drawn, and the
 quantiles below \code{cut_off} give no disk.
-\item \code{"activity"}: the function draws at each destination location a black
-disk whose area is proportional to the share of the models in which the
+\item \code{"activity"}: the function draws at each destination location a disk
+(of the default colour of the theme) whose area is proportional to the share of the models in which the
 destination is active. The scale goes from 0 to 1, so that a destination
 active in all the models has the largest disk, and the maps of different
 collections can be compared. Only the destinations whose share is above

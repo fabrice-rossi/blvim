@@ -200,10 +200,11 @@ models."
 
 #' Colours of the quantiles of the variability plots
 #'
-#' The upper quantile is light, the lower quantile dark and the median black
-#' (only an outline for the nested disks and squares).
+#' The upper quantile is light, the lower quantile dark and the median of the
+#' ink of the theme, given by `NA` (only an outline for the nested disks and
+#' squares).
 #' @noRd
-quantile_colours <- c(upper = "#9ecae1", median = "black", lower = "#3182bd")
+quantile_colours <- c(upper = "#9ecae1", median = NA, lower = "#3182bd")
 
 #' Label of a quantile level
 #'
@@ -219,14 +220,17 @@ quantile_label <- function(prob) {
 #' Builds manual scales for the `quantile` factor of the variability plots
 #' (levels `"upper"`, `"median"` and `"lower"`), with a common name and common
 #' labels so that ggplot2 merges their legends: the colours are given by
-#' `quantile_colours`, except that the median is not filled.
+#' `quantile_colours`, except that the median has the colour `median_colour`
+#' (by default the ink of the theme, black with the default theme: the layers
+#' must map `colour` with `ink_colour()`) and is not filled.
 #'
 #' @param qmin,qmax the levels of the lower and upper quantiles, for the
 #'   labels
 #' @param breaks the represented quantiles, in the order of the legend
 #' @param aesthetics the aesthetics mapped to the quantiles, among `"fill"`
 #'   and `"colour"`
-#' @param median_colour the colour of the median
+#' @param median_colour the colour of the median, `NA` for the ink of the
+#'   theme
 #' @param override aesthetics of the keys of the legend (`override.aes` of
 #'   `ggplot2::guide_legend()`), given to the guide of the first aesthetic
 #'   only, as ggplot2 ignores those of the merged guides
@@ -235,7 +239,7 @@ quantile_label <- function(prob) {
 quantile_scales <- function(qmin, qmax,
                             breaks = c("upper", "median", "lower"),
                             aesthetics = c("fill", "colour"),
-                            median_colour = "black",
+                            median_colour = NA,
                             override = list()) {
   labels <- c(
     upper = quantile_label(qmax), median = "median",
@@ -243,6 +247,7 @@ quantile_scales <- function(qmin, qmax,
   )
   colours <- quantile_colours
   colours[["median"]] <- median_colour
+  colours[is.na(colours)] <- NA_character_
   values <- list(fill = c(colours[c("upper", "lower")], median = NA))
   values$colour <- colours
   lapply(aesthetics, function(aesthetic) {
@@ -380,14 +385,15 @@ sim_list_flow_matrix <- function(sim_list, sim_data_stat, with_names, cut_off,
       y = .data[["origin_idx"]]
     )
   ) +
-    ggplot2::geom_tile(
+    ggplot2::layer(
+      geom = ink_geom("tile"), stat = "identity", position = "identity",
       mapping = ggplot2::aes(
         height = .data[["side"]],
         width = .data[["side"]],
         fill = .data[["quantile"]],
-        colour = .data[["quantile"]]
+        colour = !!ink_colour(.data[["quantile"]])
       ),
-      linewidth = 0.4,
+      params = list(linewidth = 0.4),
       ## keys for all the quantiles, even those that are not drawn
       show.legend = TRUE
     ) +
@@ -418,8 +424,8 @@ sim_list_flow_matrix <- function(sim_list, sim_data_stat, with_names, cut_off,
 #'
 #' Each individual flow whose upper quantile is above `cut_off` is drawn as
 #' an arrow from its origin to its destination, whose width is proportional
-#' to its median (black by default), over a light line whose width is
-#' proportional to its upper quantile. The medians below `cut_off` are not
+#' to its median (of the ink of the theme by default, see `ink_colour()`),
+#' over a light line whose width is proportional to its upper quantile. The medians below `cut_off` are not
 #' drawn, but they keep their place: both layers have the same segments, so
 #' that the two-way flows are shifted in the same way.
 #'
@@ -477,7 +483,7 @@ sim_list_flow_pos <- function(sim_list, sim_data_stat, with_names, cut_off,
   if (!rlang::has_name(segment_parameters, "linejoin")) {
     segment_parameters$linejoin <- "round"
   }
-  median_colour <- "black"
+  median_colour <- NA
   for (colour_name in c("colour", "color")) {
     if (rlang::has_name(segment_parameters, colour_name)) {
       median_colour <- segment_parameters[[colour_name]]
@@ -488,7 +494,9 @@ sim_list_flow_pos <- function(sim_list, sim_data_stat, with_names, cut_off,
   upper_data$flow <- upper_data$Q_max
   upper_params <- segment_parameters
   upper_params$data <- flow_segment_data(upper_data, facet_var = facet_var)
-  upper_params$mapping <- ggplot2::aes(colour = "upper")
+  ## both layers draw the keys of both quantiles: the key of the median drawn
+  ## by this layer also has the ink of the theme
+  upper_params$mapping <- ggplot2::aes(colour = !!ink_colour("upper"))
   upper_params$alpha <- flow_alpha
   ## keys for both quantiles, even when no median is drawn
   if (!rlang::has_name(segment_parameters, "show.legend")) {
@@ -501,7 +509,7 @@ sim_list_flow_pos <- function(sim_list, sim_data_stat, with_names, cut_off,
   median_alpha <- ifelse(sim_data$flow >= cut_off, flow_alpha, 0)
   median_params$data$.alpha <- median_alpha[median_params$data$.segment]
   median_params$mapping <- ggplot2::aes(
-    colour = "median",
+    colour = !!ink_colour("median"),
     alpha = .data[[".alpha"]]
   )
   pre <- ggplot2::ggplot(mapping = ggplot2::aes(
@@ -579,12 +587,13 @@ sim_list_destination_pos <- function(sim_list, sim_data_stat, flow_name,
       x = .data[[coordinate_names[1]]],
       y = .data[[coordinate_names[2]]],
       size = .data[["value"]],
-      fill = .data[["quantile"]],
-      colour = .data[["quantile"]]
+      fill = .data[["quantile"]]
     )
   ) +
-    ggplot2::geom_point(
-      shape = 21, stroke = 0.8, alpha = disk_alpha,
+    ggplot2::layer(
+      geom = ink_geom("point"), stat = "identity", position = "identity",
+      mapping = ggplot2::aes(colour = !!ink_colour(.data[["quantile"]])),
+      params = list(shape = 21, stroke = 0.8, alpha = disk_alpha),
       ## keys for all the quantiles, even those that are not drawn
       show.legend = TRUE
     ) +
@@ -716,9 +725,10 @@ sim_list_autoplot <- function(sim_list,
 #'
 #' The nested squares and disks described below use the same encoding of the
 #' three quantiles: a light blue square or disk for the upper quantile, a dark
-#' blue one for the lower quantile, and the black outline of a square or disk
-#' for the median. Their areas are proportional to the represented values,
-#' and a zero quantile gives no square or disk: a destination with no dark
+#' blue one for the lower quantile, and the outline of a square or disk for
+#' the median, in the ink of the theme of the plot (black with the default
+#' theme). Their areas are proportional to the represented values, and a
+#' zero quantile gives no square or disk: a destination with no dark
 #' disk receives no flow in some of the models, and a destination with only a
 #' light disk in most of them. A legend explains the encoding, whose colours
 #' are given by manual fill and colour scales (adding another fill or colour
@@ -783,16 +793,17 @@ sim_list_autoplot <- function(sim_list,
 #' [autoplot.sim()], with the same parameters: `flow_transform`,
 #' `flow_linewidth` and `flow_alpha`, and the parameters in `...` (they must
 #' be named), such as `arrow`, `separation`, `gap` or `exclusion_radius`, and
-#' `colour`, the colour of the medians (black by default). The flows can be
-#' normalised as in the matrix representation (`normalisation`).
+#' `colour`, the colour of the medians (the ink of the theme of the plot by
+#' default). The flows can be normalised as in the matrix representation
+#' (`normalisation`).
 #' -  `"destination"` and `"attractiveness"`: each destination location is
 #' represented by three nested disks centred on its position, representing
 #' respectively the lower quantile, the median and the upper quantile of the
 #' incoming flows or of the attractivenesses, as described above. Only the
 #' destinations whose upper quantile is above `cut_off` are drawn, and the
 #' quantiles below `cut_off` give no disk.
-#' -  `"activity"`: the function draws at each destination location a black
-#' disk whose area is proportional to the share of the models in which the
+#' -  `"activity"`: the function draws at each destination location a disk
+#' (of the default colour of the theme) whose area is proportional to the share of the models in which the
 #' destination is active. The scale goes from 0 to 1, so that a destination
 #' active in all the models has the largest disk, and the maps of different
 #' collections can be compared. Only the destinations whose share is above

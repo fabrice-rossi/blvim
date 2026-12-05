@@ -27,6 +27,69 @@ flow_stroke <- 96 / 25.4
 ## line width)
 flow_head_growth <- 1
 
+#' Default aesthetics with the ink of the theme
+#'
+#' Adds to default aesthetics of a geom an `ink` aesthetic, which is not drawn
+#' but gives the ink of the theme of the plot (`ggplot2::from_theme()`, black
+#' before ggplot2 4) to the modifiers of the aesthetics evaluated after the
+#' scales: see `ink_colour()`.
+#'
+#' @param default_aes the default aesthetics of a geom
+#' @returns `default_aes` with the `ink` aesthetic
+#' @noRd
+ink_default_aes <- function(default_aes) {
+  ink <- if (exists("from_theme", envir = asNamespace("ggplot2"))) {
+    ggplot2::aes(ink = ggplot2::from_theme(ink))
+  } else {
+    ggplot2::aes(ink = "black")
+  }
+  default_aes$ink <- ink$ink
+  default_aes
+}
+
+#' Geom with the ink of the theme
+#'
+#' Subclass of `ggplot2::GeomTile` or `ggplot2::GeomPoint` whose default
+#' aesthetics include the ink of the theme (see `ink_default_aes()`), created
+#' on first use and then kept in `ggproto_cache`.
+#'
+#' @param geom `"tile"` or `"point"`
+#' @returns the ggproto object
+#' @noRd
+ink_geom <- function(geom = c("tile", "point")) {
+  geom <- rlang::arg_match(geom)
+  name <- paste0("ink_", geom)
+  if (is.null(ggproto_cache[[name]])) {
+    parent <- switch(geom,
+      tile = ggplot2::GeomTile,
+      point = ggplot2::GeomPoint
+    )
+    ggproto_cache[[name]] <- ggplot2::ggproto(
+      switch(geom, tile = "GeomBlvimInkTile", point = "GeomBlvimInkPoint"),
+      parent,
+      default_aes = ink_default_aes(parent$default_aes)
+    )
+  }
+  ggproto_cache[[name]]
+}
+
+#' Colour aesthetic that defaults to the ink of the theme
+#'
+#' Maps `colour` to `value`, then replaces after the scales the missing
+#' colours (a scale value `NA`) by the ink of the theme, given by the `ink`
+#' aesthetic of the geom (see `ink_default_aes()`). The colour then follows
+#' the theme of the plot, including a theme added after the plot is built.
+#'
+#' @param value the mapped value, as in `ggplot2::aes()`
+#' @returns the quosure of the `colour` aesthetic, for an aesthetic mapping
+#' @noRd
+ink_colour <- function(value) {
+  value <- rlang::enquo(value)
+  ggplot2::aes(colour = ggplot2::stage(!!value,
+    after_scale = ifelse(is.na(.data$colour), .data$ink, .data$colour)
+  ))$colour
+}
+
 #' Radius in mm of a disk drawn by `ggplot2::geom_point()`
 #'
 #' Computes the radius in mm of the disk drawn by `ggplot2::geom_point()` with
@@ -294,7 +357,8 @@ flow_draw_panel <- function(self, data, panel_params, coord, arrow = NULL,
 #'
 #' Returns the flow geom, created on first use (ggplot2 being only suggested)
 #' and then kept in `ggproto_cache`. Its `size` aesthetic is the size of the
-#' disks drawn at the ends of the segments, not the width of the lines.
+#' disks drawn at the ends of the segments, not the width of the lines, and
+#' its `ink` aesthetic is the ink of the theme (see `ink_default_aes()`).
 #'
 #' @returns the ggproto object `GeomBlvimFlow`, a subclass of `ggplot2::Geom`
 #' @noRd
@@ -304,7 +368,7 @@ flow_geom <- function() {
       required_aes = c("x", "y"),
       non_missing_aes = c("linetype", "linewidth"),
       optional_aes = "size",
-      default_aes = ggplot2::GeomSegment$default_aes,
+      default_aes = ink_default_aes(ggplot2::GeomSegment$default_aes),
       ## size is the size of the disks, not the width of the lines
       rename_size = FALSE,
       draw_key = ggplot2::draw_key_path,
