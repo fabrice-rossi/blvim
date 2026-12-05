@@ -640,14 +640,17 @@ the flows divided by the total production.
 #| fig.alt: >
 #|   Matrix of nested squares, origins in rows and destinations in columns, for
 #|   the 20 models with 1/beta equal to 75 or 100 km. On the diagonal, Paris,
-#|   Marseille, Toulouse, Strasbourg and Bordeaux have large dark blue squares:
-#|   they keep their customers in all the models. The other cities have light
-#|   blue squares, outlined when their median is large, and Montpellier and
-#|   Saint-Étienne only light squares. Toulon always sends its customers to
-#|   Marseille (a large dark square), Nice and Montpellier in most models;
-#|   Lille, Reims and Le Havre send a part of their flow to Paris,
-#|   Saint-Étienne to Lyon, and Nantes and Rennes exchange flows in some
-#|   models.
+#|   Marseille, Lyon, Toulouse, Strasbourg, Bordeaux and Rennes have large dark
+#|   blue squares: they keep most of their trips in all the models. Nice,
+#|   Nantes, Lille, Reims and Le Havre have light blue squares with a large
+#|   black outline (they keep their trips in most models), and Montpellier,
+#|   Toulon and Saint-Étienne only light squares. Toulon sends almost all its
+#|   trips to Marseille in most models (a large dark square), Montpellier most
+#|   of them and Nice about half; Saint-Étienne sends most of its trips to Lyon.
+#|   Lille, Reims and Le Havre have small dark squares inside large light ones
+#|   in the Paris column: they send a small part of their trips to Paris, and
+#|   almost all of them in a few models. Nantes always sends a part of its
+#|   trips to Rennes, and Rennes to Nantes in most models.
 intermediate <- models[round(1 / models_df$beta) %in% c(75, 100)]
 autoplot(intermediate, with_names = TRUE)
 ```
