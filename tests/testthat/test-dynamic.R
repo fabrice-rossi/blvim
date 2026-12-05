@@ -235,8 +235,8 @@ test_that("blvim obeys to iteration control", {
 
 test_that("blvim reports consistently the logs and the runs", {
   config <- create_locations(40, 50, seed = 1)
-  kappas <- runif(length(config$Z), min = 0.5, max = 2)
   withr::local_seed(12)
+  kappas <- runif(length(config$Z), min = 0.5, max = 2)
   sample <- sample_weighted_simplex(kappas, C = sum(config$X), n = 75)
   model <- blvim(config$costs, config$X, 1.5, 20, sample$Z,
     keep_runs = TRUE
@@ -261,33 +261,41 @@ test_that("blvim reports consistently the logs and the runs", {
 
 test_that("blvim selects the best model", {
   config <- create_locations(40, 50, seed = 12)
-  kappas <- runif(length(config$Z), min = 0.5, max = 2)
   withr::local_seed(12)
+  kappas <- runif(length(config$Z), min = 0.5, max = 2)
   sample <- sample_weighted_simplex(kappas, C = sum(config$X), n = 75)
   model <- blvim(config$costs, config$X, 1.5, 20, sample$Z,
     keep_runs = TRUE
   )
   all_runs <- sim_runs(model)
-  expect_all_true(sim_potential(all_runs) <= sim_potential(model))
+  ## sim_potential() uses the productions recomputed from the flows, which
+  ## differ from X by rounding errors, while blvim() selects the run with X:
+  ## runs that reach the same maximum can exceed the selected one by about 1e-14
+  tolerance <- 1e-10 * abs(sim_potential(model))
+  expect_all_true(sim_potential(all_runs) <= sim_potential(model) + tolerance)
 })
 
 test_that("blvim selects the best model with the standard linear algorithm", {
   config <- create_locations(40, 50, seed = 12)
-  kappas <- runif(length(config$Z), min = 0.5, max = 2)
   withr::local_seed(12)
+  kappas <- runif(length(config$Z), min = 0.5, max = 2)
   sample <- sample_weighted_simplex(kappas, C = sum(config$X), n = 75)
   model <- blvim(config$costs, config$X, 1.5, 20, sample$Z,
     algorithm = "linear", keep_runs = TRUE
   )
   all_runs <- sim_runs(model)
-  expect_all_true(sim_potential(all_runs) <= sim_potential(model))
+  ## sim_potential() uses the productions recomputed from the flows, which
+  ## differ from X by rounding errors, while blvim() selects the run with X:
+  ## runs that reach the same maximum can exceed the selected one by about 1e-14
+  tolerance <- 1e-10 * abs(sim_potential(model))
+  expect_all_true(sim_potential(all_runs) <= sim_potential(model) + tolerance)
 })
 
 
 test_that("blvim fills run information with a single starting point", {
   config <- create_locations(40, 50, seed = 12)
-  kappas <- runif(length(config$Z), min = 0.5, max = 2)
   withr::local_seed(12)
+  kappas <- runif(length(config$Z), min = 0.5, max = 2)
   model <- blvim(config$costs, config$X, 1.5, 20, config$Z)
   all_runs <- sim_runs(model)
   expect_length(all_runs, 1)
