@@ -149,6 +149,12 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   the models of the grid.
 * `grid_blvim()` gains a `keep_runs` argument, passed to `blvim()`, to keep
   the complete fitted models of all the runs (see `sim_runs()`).
+* the runs of the multiple starting points of `blvim()` and the models of
+  `grid_blvim()` with the independent search are computed in parallel with
+  the future framework when the future.apply package is installed and the
+  plan set by `future::plan()` has several workers. The results do not
+  depend on the plan, and each worker uses a single thread of the linear
+  algebra library.
 * the logs of the runs of `blvim()` (see `sim_logs()`) identify the final
   configuration of each run (number of active destinations and identifier
   shared by the runs that reach the same configuration) and the selected run.

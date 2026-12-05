@@ -37,6 +37,8 @@ Suggests:
     callr,
     covr,
     dplyr,
+    future,
+    future.apply,
     ggplot2,
     ggrepel,
     knitr,

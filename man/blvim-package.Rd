@@ -65,11 +65,13 @@ to install \pkg{RhpcBLASctl}, or to set the environment variable of the
 library (such as \code{OPENBLAS_NUM_THREADS=1}) before starting R. The reference
 BLAS of R uses a single thread.
 
-When several models are computed in parallel (for instance with
-\code{\link[parallel:mclapply]{parallel::mclapply()}}), use \code{options(blvim.threads = 1)} (or the
-environment variable of the library), so that the parallel processes do
-not compete with the threads of the BLAS for the cores, whatever the size
-of the models.
+The parallel calculations of \code{\link[=blvim]{blvim()}} and \code{\link[=grid_blvim]{grid_blvim()}} with
+\pkg{future} (see the section "Parallel computation" of \code{\link[=blvim]{blvim()}}) use a
+single thread in each worker. When several models are computed in parallel
+by other means (for instance with \code{\link[parallel:mclapply]{parallel::mclapply()}}), use
+\code{options(blvim.threads = 1)} (or the environment variable of the library),
+so that the parallel processes do not compete with the threads of the BLAS
+for the cores, whatever the size of the models.
 }
 
 \seealso{

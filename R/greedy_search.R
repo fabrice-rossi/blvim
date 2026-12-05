@@ -1315,7 +1315,8 @@ check_greedy_control <- function(greedy_control, given, search, used_with,
 #' Local search of blvim()
 #'
 #' Computes the model of `blvim()` with `search = "local"`: the runs of the
-#' starting points, recorded with the move `"start"`, then the local search
+#' starting points (in parallel when a parallel plan is set, see
+#' `blvim_lapply()`), recorded with the move `"start"`, then the local search
 #' of the greedy search from the best of them, followed by the random restarts
 #' (see `greedy_improve()`). Only used when the potential has local maxima
 #' (see `greedy_with_moves()`). The local search draws its random numbers
@@ -1348,9 +1349,21 @@ blvim_local_search <- function(costs, X, alpha, beta, Z, kappa, all_kappa,
   if (!is.matrix(Z)) {
     Z <- matrix(Z, nrow = 1)
   }
+  starts <- lapply(seq_len(nrow(Z)), function(k) Z[k, ])
+  parallel <- parallel_plan() && length(starts) > 1L
+  run_task <- function(keep_flows) {
+    blvim_run_task(
+      costs, X, alpha, beta, all_kappa, epsilon, iter_max, precision,
+      algorithm, control, setup$with_kappa, active_tolerance,
+      keep_flows = keep_flows
+    )
+  }
+  pres <- blvim_lapply(starts, run_task(keep_runs || !parallel),
+    parallel = parallel
+  )
   model_runs <- greedy_runs()
-  for (k in seq_len(nrow(Z))) {
-    run <- greedy_ascent(setup, beta, Z[k, ])
+  for (k in seq_along(pres)) {
+    run <- greedy_run(setup, beta, pres[[k]], starts[[k]])
     better <- is.na(model_runs$best) ||
       run$potential > greedy_best_run(model_runs)$potential
     model_runs <- greedy_add_run(model_runs, run, "start", NA_character_)
@@ -1358,8 +1371,17 @@ blvim_local_search <- function(costs, X, alpha, beta, Z, kappa, all_kappa,
       model_runs$best <- k
     }
   }
+  rm(pres)
   model_runs <- greedy_improve(setup, beta, model_runs)
   model_runs <- greedy_compact_runs(model_runs, keep_runs)
+  best <- model_runs$best
+  if (is.null(model_runs$runs[[best]]$pre$Y)) {
+    ## flows of the best start, dropped by the parallel workers: run it
+    ## again, with a single thread as in the workers
+    model_runs$runs[[best]]$pre <- parallel_task(
+      model_runs$runs[[best]]$initial_Z, run_task(TRUE)
+    )
+  }
   greedy_sim(setup, beta, model_runs, keep_runs)
 }
 

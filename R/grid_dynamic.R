@@ -94,6 +94,7 @@
 #' corresponding models.
 #'
 #' @inheritSection blvim Threads
+#' @inheritSection blvim Parallel computation
 #' @inheritSection static_blvim Location data
 #' @inheritParams blvim
 #' @param alphas a vector of return to scale parameters
@@ -210,36 +211,110 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
     all_models <- computed$value
     single_starts <- computed$single_starts
   } else {
-    for (k in seq_along(all_models)) {
-      computed <- grid_one_blvim(
-        costs, X,
-        params$alpha[k],
-        params$beta[k],
-        Z,
-        kappa,
-        bipartite,
-        origin_data,
-        destination_data,
-        epsilon = epsilon,
-        iter_max = iter_max,
-        precision = precision,
-        algorithm = algorithm,
-        control = control,
-        keep_runs = keep_runs,
-        active_tolerance = active_tolerance
+    parallel <- parallel_plan()
+    model_starts <- grid_model_starts(
+      costs, X, params, Z, kappa, bipartite,
+      resolve = parallel
+    )
+    items <- lapply(seq_len(nrow(params)), function(k) {
+      list(
+        alpha = params$alpha[k], beta = params$beta[k], Z = model_starts[[k]]
       )
-      all_models[[k]] <- computed$value
-      single_starts <- c(single_starts, computed$single_starts)
-      if (progress) { # nocov start
-        cli::cli_progress_update()
-      } # nocov end
+    })
+    rm(model_starts)
+    task <- grid_independent_task(
+      costs, X, kappa, bipartite, origin_data, destination_data,
+      epsilon, iter_max, precision, algorithm, control, keep_runs,
+      active_tolerance
+    )
+    if (parallel) {
+      computed <- blvim_lapply(items, task, parallel = TRUE)
+    } else {
+      computed <- vector(mode = "list", length = length(items))
+      for (k in seq_along(items)) {
+        computed[[k]] <- task(items[[k]])
+        if (progress) { # nocov start
+          cli::cli_progress_update()
+        } # nocov end
+      }
     }
+    all_models <- lapply(computed, `[[`, "value")
+    single_starts <- as.numeric(
+      unlist(lapply(computed, `[[`, "single_starts"))
+    )
   }
   if (progress) { # nocov start
     cli::cli_progress_done()
   } # nocov end
   report_single_starts(single_starts)
   new_sim_list(all_models)
+}
+
+#' Starting points of the models of the independent search
+#'
+#' Returns the starting points of each model of `grid_blvim()` with the
+#' independent search. When `resolve` is `TRUE` and `Z` is a generator (a
+#' `blvim_initialise` object or a function), the generator is evaluated for
+#' each model, in the order of the models and with the context of each model,
+#' as `blvim()` does: the random numbers are drawn as in the sequential
+#' calculation, so that the parallel calculation gives the same results.
+#' Otherwise, `Z` is used as is for all the models (and evaluated by
+#' `blvim()` if it is a generator).
+#'
+#' @param costs,X,kappa,bipartite the model, as in `grid_blvim()`
+#' @param params the data frame of the parameters of the models (columns
+#'   `alpha` and `beta`)
+#' @param Z the starting points given to `grid_blvim()` (a generator only when
+#'   `shared_start` is `FALSE`)
+#' @param resolve whether to evaluate a generator
+#' @returns a list with the starting points of each model
+#' @noRd
+grid_model_starts <- function(costs, X, params, Z, kappa, bipartite, resolve) {
+  if (!resolve || !(inherits(Z, "blvim_initialise") || is.function(Z))) {
+    return(rep(list(Z), nrow(params)))
+  }
+  lapply(seq_len(nrow(params)), function(k) {
+    context <- blvim_context(
+      costs, X, params$alpha[k], params$beta[k], kappa, bipartite
+    )
+    resolve_blvim_initialise(Z, context)$Z
+  })
+}
+
+#' Calculation of a model of the independent search
+#'
+#' Returns the function that computes a model of `grid_blvim()` with the
+#' independent search, created in this function so that its environment
+#' contains only the data of the calculation (it is sent to the parallel
+#' workers, see `blvim_lapply()`).
+#'
+#' @param costs,X,kappa,bipartite,origin_data,destination_data the model, as
+#'   in `grid_blvim()`
+#' @param epsilon,iter_max,precision,algorithm,control the parameters of the
+#'   calculation, as in `grid_blvim()`
+#' @param keep_runs,active_tolerance the other parameters of the calculation,
+#'   as in `grid_blvim()`
+#' @returns a function of a list with components `alpha`, `beta` and `Z` (the
+#'   parameters and the starting points of a model), which returns the result
+#'   of `grid_one_blvim()`
+#' @noRd
+grid_independent_task <- function(costs, X, kappa, bipartite, origin_data,
+                                  destination_data, epsilon, iter_max,
+                                  precision, algorithm, control, keep_runs,
+                                  active_tolerance) {
+  function(item) {
+    grid_one_blvim(
+      costs, X, item$alpha, item$beta, item$Z, kappa, bipartite,
+      origin_data, destination_data,
+      epsilon = epsilon,
+      iter_max = iter_max,
+      precision = precision,
+      algorithm = algorithm,
+      control = control,
+      keep_runs = keep_runs,
+      active_tolerance = active_tolerance
+    )
+  }
 }
 
 #' Compute a model with blvim() without its grid conditions

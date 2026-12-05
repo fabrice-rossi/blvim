@@ -48,11 +48,13 @@
 #' library (such as `OPENBLAS_NUM_THREADS=1`) before starting R. The reference
 #' BLAS of R uses a single thread.
 #'
-#' When several models are computed in parallel (for instance with
-#' [parallel::mclapply()]), use `options(blvim.threads = 1)` (or the
-#' environment variable of the library), so that the parallel processes do
-#' not compete with the threads of the BLAS for the cores, whatever the size
-#' of the models.
+#' The parallel calculations of [blvim()] and [grid_blvim()] with
+#' \pkg{future} (see the section "Parallel computation" of [blvim()]) use a
+#' single thread in each worker. When several models are computed in parallel
+#' by other means (for instance with [parallel::mclapply()]), use
+#' `options(blvim.threads = 1)` (or the environment variable of the library),
+#' so that the parallel processes do not compete with the threads of the BLAS
+#' for the cores, whatever the size of the models.
 #'
 #' @keywords internal
 "_PACKAGE"
