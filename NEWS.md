@@ -347,6 +347,9 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   the Rényi diversity when the order tends to 0.
 * `grid_diversity()` ignored its `activity` argument and always used the
   destination flows.
+* `grid_autoplot()` failed when the data frame of a panel was empty, for
+  instance for the nodal flows of a model without nodal flow (all its
+  locations are terminals) or when no flow of a model was above `cut_off`.
 * `grid_autoplot()` failed for the position-based representations of the
   flows with `with_names = TRUE` when no disks were shown. It now shows the
   names of the destinations, as `autoplot()`.

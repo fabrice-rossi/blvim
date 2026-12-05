@@ -493,3 +493,26 @@ test_that("grid_autoplot sets the transparency of the segments and disks", {
   )
   expect_warning(grid_autoplot(models_df, disk_size = 3), "only used")
 })
+
+test_that("grid_autoplot draws panels without flows", {
+  skip_if_not_installed("ggplot2")
+  config <- create_locations(10, 10, seed = 5, symmetric = TRUE)
+  ## with a very small cost scale, all the locations are terminals: no nodal
+  ## flow in the first panels
+  models <- grid_blvim(config$costs, config$X, 1.5, c(50, 0.5),
+    config$Z,
+    bipartite = FALSE, iter_max = 5000, precision = 1e-6
+  )
+  origin_positions(models) <- config$pp
+  destination_positions(models) <- config$pd
+  nodal <- lapply(models, function(model) {
+    df <- ggplot2::fortify(model, flows = "nodal", with_positions = TRUE)
+    df[df$origin_idx != df$destination_idx, ]
+  })
+  sizes <- vapply(nodal, nrow, integer(1))
+  expect_equal(sizes[1], 0L)
+  expect_gt(sizes[2], 0L)
+  plot <- grid_autoplot(sim_df(models), flows = "nodal", with_positions = TRUE)
+  segments <- ggplot2::layer_data(plot, 1)
+  expect_equal(length(unique(segments$group)), sum(sizes))
+})
