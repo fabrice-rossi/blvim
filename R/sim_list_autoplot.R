@@ -854,11 +854,14 @@ sim_list_autoplot <- function(sim_list,
 #'   text. If `TRUE`, names are shown using labels.
 #' @param qmin lower quantile, see details (default: 0.05)
 #' @param qmax upper quantile, see details (default: 0.95)
-#' @param normalisation when `flows="full"`, the flows can be reported without
-#'   normalisation (`normalisation="none"`, the default value) or they can be
-#'   normalised, either to sum to one for each origin location
-#'   (`normalisation="origin"`) or to sum to one globally
-#'   (`normalisation="full"`).
+#' @param normalisation when `flows="full"`, the flows can be normalised to sum
+#'   to one for each origin location (`normalisation="origin"`, the default
+#'   value), normalised to sum to one globally (`normalisation="full"`) or
+#'   reported without normalisation (`normalisation="none"`). The default
+#'   shows the variability of the flows of each origin whatever its
+#'   production: without it, the origins with large productions set the scale
+#'   of the figure and can hide the variability of the other ones.
+#'   [fortify.sim_list()] returns the flows without normalisation by default.
 #' @param ... additional (named) parameters of the layer of the arrows, for
 #'   `flows = "full"` with positions, see details
 #' @param flow_transform transformation of the scale of the widths of the
@@ -916,7 +919,7 @@ sim_list_autoplot <- function(sim_list,
 #'   )
 #' )
 #' ggplot2::autoplot(all_flows, with_names = TRUE)
-#' ggplot2::autoplot(all_flows, with_names = TRUE, normalisation = "origin")
+#' ggplot2::autoplot(all_flows, with_names = TRUE, normalisation = "none")
 #' ggplot2::autoplot(all_flows,
 #'   flows = "destination", with_names = TRUE,
 #'   qmin = 0, qmax = 1
@@ -974,7 +977,7 @@ autoplot.sim_list <- function(object,
                               with_labels = FALSE,
                               qmin = 0.05,
                               qmax = 0.95,
-                              normalisation = c("none", "origin", "full"),
+                              normalisation = c("origin", "none", "full"),
                               ...,
                               flow_transform = "identity",
                               flow_linewidth = NULL,

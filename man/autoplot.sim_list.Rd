@@ -15,7 +15,7 @@ models}
   with_labels = FALSE,
   qmin = 0.05,
   qmax = 0.95,
-  normalisation = c("none", "origin", "full"),
+  normalisation = c("origin", "none", "full"),
   ...,
   flow_transform = "identity",
   flow_linewidth = NULL,
@@ -59,11 +59,14 @@ text. If \code{TRUE}, names are shown using labels.}
 
 \item{qmax}{upper quantile, see details (default: 0.95)}
 
-\item{normalisation}{when \code{flows="full"}, the flows can be reported without
-normalisation (\code{normalisation="none"}, the default value) or they can be
-normalised, either to sum to one for each origin location
-(\code{normalisation="origin"}) or to sum to one globally
-(\code{normalisation="full"}).}
+\item{normalisation}{when \code{flows="full"}, the flows can be normalised to sum
+to one for each origin location (\code{normalisation="origin"}, the default
+value), normalised to sum to one globally (\code{normalisation="full"}) or
+reported without normalisation (\code{normalisation="none"}). The default
+shows the variability of the flows of each origin whatever its
+production: without it, the origins with large productions set the scale
+of the figure and can hide the variability of the other ones.
+\code{\link[=fortify.sim_list]{fortify.sim_list()}} returns the flows without normalisation by default.}
 
 \item{...}{additional (named) parameters of the layer of the arrows, for
 \code{flows = "full"} with positions, see details}
@@ -254,7 +257,7 @@ all_flows <- grid_blvim(distances, production, seq(1.05, 1.45, by = 0.1),
   )
 )
 ggplot2::autoplot(all_flows, with_names = TRUE)
-ggplot2::autoplot(all_flows, with_names = TRUE, normalisation = "origin")
+ggplot2::autoplot(all_flows, with_names = TRUE, normalisation = "none")
 ggplot2::autoplot(all_flows,
   flows = "destination", with_names = TRUE,
   qmin = 0, qmax = 1

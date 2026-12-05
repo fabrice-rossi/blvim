@@ -48,6 +48,13 @@
   and `sign_colours` parameters (or with a fill scale, such as
   `ggplot2::scale_fill_manual()`), instead of a colour scale, which no longer
   applies to the disks.
+* `autoplot()` for a `sim_list` now normalises the flows by origin by default
+  (`normalisation = "origin"`, previously `"none"`), as
+  `grid_var_autoplot()`: each row of the flow matrix shows the shares of the
+  trips of an origin, so that the origins with large productions no longer
+  hide the variability of the other ones. Use `normalisation = "none"` for
+  the previous figures. `fortify()` and `quantile()` for a `sim_list` still
+  return the flows without normalisation by default.
 
 ## New features
 

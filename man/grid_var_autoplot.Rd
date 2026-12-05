@@ -144,8 +144,8 @@ The representations and their parameters are those of
 \code{\link[=autoplot.sim_list]{autoplot.sim_list()}}: in particular, \code{flows = "activity"} shows the share
 of the models of each group in which each destination is active, and the
 flows can be drawn as arrows on a map (\code{flows = "full"} with
-\code{with_positions = TRUE}). Unlike \code{\link[=autoplot.sim_list]{autoplot.sim_list()}}, the flows are
-normalised by origin by default (\code{normalisation = "origin"}).
+\code{with_positions = TRUE}). As there, the flows are normalised by origin by
+default (\code{normalisation = "origin"}).
 }
 \examples{
 \dontshow{if (requireNamespace("ggplot2", quietly = TRUE)) withAutoprint(\{ # examplesIf}

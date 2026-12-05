@@ -627,8 +627,12 @@ blue one for the lower quantile and the black outline of the median, their
 areas being proportional to the quantiles. A zero quantile gives no square:
 a cell without dark square corresponds to a flow that vanishes in some
 models, and a cell with only a light square to a flow that vanishes in most
-of them. When the productions are very different, the `normalisation`
-argument normalises the flows by origin or globally.
+of them. By default, the flows of each origin are divided by its production
+(`normalisation = "origin"`), so that each row shows the shares of the trips
+of an origin: the variability of the small origins stays visible when the
+productions are very different. `normalisation = "none"` shows the flows
+themselves, rescaled by their largest quantile, and `normalisation = "full"`
+the flows divided by the total production.
 
 ```{r sim_list_full}
 #| fig.width: 6
@@ -765,8 +769,7 @@ grid_autoplot(some_models, 1 / beta,
 
 `grid_var_autoplot()` partitions the models of a `sim_df` according to its
 `key` argument, and shows the variability of each group in its own panel,
-with the representations of `autoplot()` for a collection (its
-`normalisation` argument is `"origin"` by default, instead of `"none"`).
+with the representations of `autoplot()` for a collection.
 Here, we group the models by ranges of the cost scale, and show the share of
 the models of each group in which each destination is active.
 

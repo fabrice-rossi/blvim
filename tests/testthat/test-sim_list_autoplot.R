@@ -385,6 +385,11 @@ test_that("autoplot.sim_list works as expected (full flows no names)", {
       normalisation = "origin"
     ))
   )
+  ## the flows are normalised by origin by default
+  expect_equal(
+    ggplot2::autoplot(models)$data,
+    ggplot2::autoplot(models, normalisation = "origin")$data
+  )
   vdiffr::expect_doppelganger(
     "Full no names set quantiles",
     \() print(ggplot2::autoplot(models,
@@ -648,7 +653,10 @@ test_that("autoplot.sim_list draws the flows of a collection on a map", {
   plot <- ggplot2::autoplot(models, with_positions = TRUE, cut_off = 0.01)
   upper <- ggplot2::layer_data(plot, 1)
   median <- ggplot2::layer_data(plot, 2)
-  stats <- quantile(models, probs = c(0.05, 0.5, 0.95))
+  ## the flows are normalised by origin by default
+  stats <- quantile(models,
+    probs = c(0.05, 0.5, 0.95), normalisation = "origin"
+  )
   kept <- stats[["95%"]] >= 0.01 & stats$origin_idx != stats$destination_idx
   ## the same segments, with the upper quantiles and the medians
   expect_equal(nrow(upper), 2 * sum(kept))
@@ -684,7 +692,7 @@ test_that("autoplot.sim_list draws the flows of a collection on a map", {
     ))
   )
   custom <- ggplot2::autoplot(models,
-    with_positions = TRUE, cut_off = 0.05,
+    with_positions = TRUE, cut_off = 0.05, normalisation = "none",
     flow_transform = "sqrt", flow_linewidth = c(0.5, 3), flow_alpha = 0.5,
     quantile_colours = c(
       upper = "#9ecae1", median = "darkred", lower = "#3182bd"

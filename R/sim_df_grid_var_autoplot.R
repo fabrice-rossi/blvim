@@ -28,8 +28,8 @@
 #' [autoplot.sim_list()]: in particular, `flows = "activity"` shows the share
 #' of the models of each group in which each destination is active, and the
 #' flows can be drawn as arrows on a map (`flows = "full"` with
-#' `with_positions = TRUE`). Unlike [autoplot.sim_list()], the flows are
-#' normalised by origin by default (`normalisation = "origin"`).
+#' `with_positions = TRUE`). As there, the flows are normalised by origin by
+#' default (`normalisation = "origin"`).
 #'
 #' @param sim_df a data frame of spatial interaction models, an object of class
 #'   `sim_df`

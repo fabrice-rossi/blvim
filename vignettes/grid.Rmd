@@ -1170,7 +1170,8 @@ single city around Paris, generally Saint-Ouen-sur-Seine or Massy, which
 attracts in turn the flows of most of the other origins. This makes
 Vaulx-en-Velin less attractive, to the benefit of Saint-Ouen-sur-Seine (or
 Massy) and Arles. Overall, fewer cities receive flows. This is revealed in the
-graphical representation thanks to the origin-based normalisation.
+graphical representation thanks to the origin-based normalisation of the
+flows, the default of the variability plot.
 
 ```{r french_cities_pop_flow_vars_norm}
 #| fig.width: 7
@@ -1190,7 +1191,7 @@ graphical representation thanks to the origin-based normalisation.
 #|   full column, with full dark blue squares from Marseille, Montpellier and
 #|   Nîmes, and Saint-Herblain receives the flows of Nantes, Rennes and
 #|   Angers.
-autoplot(fr_models_direct, with_names = TRUE, normalisation = "origin") +
+autoplot(fr_models_direct, with_names = TRUE) +
   theme_light() +
   theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1)) +
   labs(title = "Population")
@@ -1250,8 +1251,8 @@ autoplot(fr_models_direct,
   labs(title = "Population")
 ```
 
-By default, the flows are not normalised in the variability plot,
-and the global normalisation emphasises Paris' dominance and its preferred
+The global normalisation, which divides all the flows by the total
+population, emphasises Paris' dominance and its preferred
 destinations, Saint-Ouen-sur-Seine and Massy, more strongly. This
 representation shows similar patterns for Marseille with Arles and to a lesser
 extent for Lyon with Vaulx-en-Velin, Toulouse with Albi and Nantes with
