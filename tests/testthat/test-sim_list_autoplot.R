@@ -247,6 +247,9 @@ test_that("autoplot.sim_list works as expected (destination with named positions
 })
 
 test_that("autoplot.sim_list works as expected (destination with positions and names) ggrepel", {
+  ## the ggrepel labels move slightly with the rounding errors on macOS; the
+  ## same plots are tested without ggrepel in the next test
+  skip_on_os("mac")
   config <- create_locations(15, 15, seed = 200)
   alphas <- seq(1.25, 2.25, by = 0.25)
   betas <- 1 / seq(0.1, 0.5, length.out = 5)
@@ -289,7 +292,6 @@ test_that("autoplot.sim_list works as expected (destination with positions and n
     ))
   )
   ## null names
-  skip_on_os("mac")
   destination_names(models) <- NULL
   vdiffr::expect_doppelganger(
     "Destination pos cut off null names",
