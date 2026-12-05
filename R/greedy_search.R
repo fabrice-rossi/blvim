@@ -34,9 +34,11 @@
 #'   values are rescaled to sum to 1). The active destinations with the
 #'   smallest \eqn{U_j} are tried first;
 #' - reactivate an inactive destination \eqn{j}: \eqn{U} is replaced by
-#'   \eqn{(1 - w) U + w e_j}, where \eqn{w} is `activation_weight`. The
-#'   inactive destinations with the largest score \eqn{g_j / \kappa_j} are
-#'   tried first (see below);
+#'   \eqn{(1 - w) U + w e_j}, where \eqn{w} is `activation_weight`. By
+#'   default (`"min"`), \eqn{w} is the smallest value of \eqn{U} among the
+#'   active destinations (at most 1/2): the reactivated destination starts as
+#'   the smallest active one. The inactive destinations with the largest score
+#'   \eqn{g_j / \kappa_j} are tried first (see below);
 #' - swap an active destination \eqn{i} and an inactive destination \eqn{j}:
 #'   the value of \eqn{U_i} is moved to \eqn{U_j}. Swaps are only tried when
 #'   no kill or reactivation improves the potential. The destinations
@@ -94,6 +96,15 @@
 #' new round from the new maximum. As each accepted move increases the
 #' potential by more than `tolerance`, the local search ends anyway:
 #' `max_moves` is a safeguard, and `max_moves = 0` disables the local search.
+#' The ascent that follows a reactivation starts with a short step, of length
+#' at most `activation_first_step` (see the `first_step` parameter of
+#' [blvim_gradient_control()]): the long first step of the line search can
+#' project the reactivated destination back to zero when its weight is above
+#' its value at the nearby maximum, and for \eqn{\alpha > 1} an inactive
+#' destination cannot recover. The kills and the swaps keep the line search of
+#' the `control` of [grid_blvim()]: they need long first steps to leave the
+#' basin of the current maximum.
+#'
 #' One local search therefore uses at most
 #' `3 * max_trials * (max_moves + 1)` ascents
 #' (`2 * max_trials * (max_moves + 1)` without swaps), far fewer in practice
@@ -117,7 +128,9 @@
 #'   swap) tried from a given maximum (width of the local search, see
 #'   details)
 #' @param activation_weight weight \eqn{w} of a reactivated destination in the
-#'   modified configuration (in \eqn{(0, 1)})
+#'   modified configuration: `"min"` (default) for the smallest value of
+#'   \eqn{U} among the active destinations (at most 1/2), or a number in
+#'   \eqn{(0, 1)}
 #' @param swaps whether to try swaps when no kill or reactivation improves
 #'   the potential
 #' @param max_moves maximum number of accepted moves for each local search
@@ -139,6 +152,11 @@
 #' @param random_spread maximal difference between the number of active
 #'   destinations of a random restart and the one of the current maximum (a
 #'   non negative integer, see details)
+#' @param activation_first_step a positive number (default `0.01`) or `NULL`:
+#'   the maximal length of the first step of the gradient ascents that follow
+#'   a reactivation, as the `first_step` parameter of
+#'   [blvim_gradient_control()], which it replaces for these ascents (see
+#'   details). `NULL` uses the `control` of [grid_blvim()] unchanged.
 #'
 #' @returns a list of class `blvim_greedy_control` with the parameters
 #' @seealso [grid_blvim()]
@@ -147,15 +165,34 @@
 #' blvim_greedy_control(max_trials = 10, swaps = FALSE)
 #' blvim_greedy_control(random_restarts = 5, random_spread = 1)
 blvim_greedy_control <- function(max_trials = 20L,
-                                 activation_weight = 0.1,
+                                 activation_weight = "min",
                                  swaps = TRUE,
                                  max_moves = 100L,
                                  neighbours = TRUE,
                                  tolerance = NULL,
                                  improvement = c("first", "best"),
                                  random_restarts = 0L,
-                                 random_spread = 2L) {
+                                 random_spread = 2L,
+                                 activation_first_step = 0.01) {
   improvement <- rlang::arg_match(improvement)
+  valid_first_step <- is.null(activation_first_step) || (
+    is.numeric(activation_first_step) && length(activation_first_step) == 1 &&
+      is.finite(activation_first_step) && activation_first_step > 0
+  )
+  if (!valid_first_step) {
+    cli::cli_abort(
+      c(
+        paste(
+          "{.arg activation_first_step} must be {.code NULL} or a positive",
+          "number"
+        ),
+        "x" = paste(
+          "{.arg activation_first_step} is",
+          "{.val {head(activation_first_step)}}"
+        )
+      )
+    )
+  }
   if (!rlang::is_scalar_integerish(max_trials) || max_trials < 1) {
     cli::cli_abort(
       c("{.arg max_trials} must be a positive integer",
@@ -163,13 +200,14 @@ blvim_greedy_control <- function(max_trials = 20L,
       )
     )
   }
-  valid_weight <- is.numeric(activation_weight) &&
-    length(activation_weight) == 1 && is.finite(activation_weight) &&
-    activation_weight > 0 && activation_weight < 1
+  valid_weight <- identical(activation_weight, "min") ||
+    (is.numeric(activation_weight) &&
+      length(activation_weight) == 1 && is.finite(activation_weight) &&
+      activation_weight > 0 && activation_weight < 1)
   if (!valid_weight) {
     cli::cli_abort(
-      c("{.arg activation_weight} must be a number in (0, 1)",
-        "x" = "{.arg activation_weight} is {.val {activation_weight}}"
+      c("{.arg activation_weight} must be {.val min} or a number in (0, 1)",
+        "x" = "{.arg activation_weight} is {.val {head(activation_weight)}}"
       )
     )
   }
@@ -213,14 +251,23 @@ blvim_greedy_control <- function(max_trials = 20L,
   structure(
     list(
       max_trials = as.integer(max_trials),
-      activation_weight = activation_weight,
+      activation_weight = if (is.character(activation_weight)) {
+        activation_weight
+      } else {
+        as.double(activation_weight)
+      },
       swaps = swaps,
       max_moves = as.integer(max_moves),
       neighbours = neighbours,
       tolerance = tolerance,
       improvement = improvement,
       random_restarts = as.integer(random_restarts),
-      random_spread = as.integer(random_spread)
+      random_spread = as.integer(random_spread),
+      activation_first_step = if (is.null(activation_first_step)) {
+        NULL
+      } else {
+        as.double(activation_first_step)
+      }
     ),
     class = "blvim_greedy_control"
   )
@@ -289,17 +336,24 @@ greedy_candidates <- function(ordered, max_trials) {
 #'   built by `greedy_alpha()`
 #' @param beta the inverse cost scale parameter
 #' @param Z a vector of starting attractivenesses (one value per destination)
+#' @param first_step `NULL` or the `first_step` parameter of the gradient
+#'   ascent (see `blvim_gradient_control()`), which replaces the one of the
+#'   `control` of the search for this ascent
 #' @returns a list describing the run, with components `pre` (the result of
 #'   `one_blvim()`), `Z` (the final attractivenesses), `initial_Z` (the
 #'   starting point `Z`), `U` (the final rescaled attractivenesses
 #'   `U_j = kappa_j Z_j / sum_k kappa_k Z_k`) and `potential` (the final
 #'   potential, computed by `internal_sim_potential()`)
 #' @noRd
-greedy_ascent <- function(setup, beta, Z) {
+greedy_ascent <- function(setup, beta, Z, first_step = NULL) {
+  control <- setup$control
+  if (!is.null(first_step)) {
+    control$first_step <- first_step
+  }
   pre <- one_blvim(
     setup$costs, setup$X, setup$alpha, beta, Z, setup$kappa,
     setup$epsilon, setup$iter_max, setup$precision, setup$algorithm,
-    setup$control, setup$with_kappa, setup$active_tolerance
+    control, setup$with_kappa, setup$active_tolerance
   )
   z_final <- pre$Z[, 1]
   list(
@@ -429,6 +483,24 @@ greedy_threshold <- function(setup, potential) {
   setup$tolerance * max(1, sum(setup$X), abs(potential))
 }
 
+#' Weight of a reactivated destination
+#'
+#' @param activation_weight the `activation_weight` option of
+#'   `blvim_greedy_control()`: `"min"` or a number in (0, 1)
+#' @param active_U the rescaled attractivenesses of the active destinations of
+#'   the current maximum (at least one value)
+#' @returns the weight `w` of the reactivation `(1 - w) U + w e_j`: the
+#'   number itself, or for `"min"` the smallest value of `active_U`, at most
+#'   1/2 (a single active destination has `U = 1`)
+#' @noRd
+greedy_activation_weight <- function(activation_weight, active_U) {
+  if (identical(activation_weight, "min")) {
+    min(min(active_U), 0.5)
+  } else {
+    activation_weight
+  }
+}
+
 #' Trial moves of one kind from the current maximum
 #'
 #' Tries the moves of one kind from the current maximum (the best run of
@@ -487,7 +559,7 @@ greedy_try_moves <- function(setup, beta, model_runs, kind, first = TRUE) {
     inactive <- inactive[order(scores[inactive], decreasing = TRUE)]
     if (kind == "activate") {
       moves <- greedy_candidates(inactive, options$max_trials)
-      w <- options$activation_weight
+      w <- greedy_activation_weight(options$activation_weight, U[active])
       starts <- lapply(moves, function(j) {
         V <- (1 - w) * U
         V[j] <- V[j] + w
@@ -514,11 +586,16 @@ greedy_try_moves <- function(setup, beta, model_runs, kind, first = TRUE) {
       labels <- paste(from, "->", to)
     }
   }
+  ## a short first step for the reactivations only (see
+  ## blvim_greedy_control())
+  first_step <- if (kind == "activate") options$activation_first_step
   threshold <- greedy_threshold(setup, current$potential)
   improved <- NA_integer_
   best_potential <- current$potential + threshold
   for (k in seq_along(starts)) {
-    run <- greedy_ascent(setup, beta, greedy_z(setup, starts[[k]]))
+    run <- greedy_ascent(setup, beta, greedy_z(setup, starts[[k]]),
+      first_step = first_step
+    )
     model_runs <- greedy_add_run(model_runs, run, kind, labels[k])
     if (run$potential > best_potential) {
       improved <- length(model_runs$runs)

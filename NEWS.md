@@ -173,6 +173,10 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   `improvement = "best"`, the best move of each round. Optional random
   restarts (`random_restarts`), from random faces of the simplex with about
   as many active destinations as the best maximum, follow the local search.
+  A reactivated destination starts by default as the smallest active one
+  (`activation_weight = "min"`), and the ascent that follows a reactivation
+  starts with a short step (`activation_first_step`), so that the
+  destination is not projected back to zero by a long first step.
   Each model is then restarted from the maxima of its neighbours on the
   grid. On the grids of `vignette("grid")`, it finds better maxima than 100
   random starts in less than half the time. Its options are set with the new

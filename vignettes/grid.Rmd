@@ -751,7 +751,7 @@ secondary destination: it disappears with the greedy search, as a
 configuration in which Stockholm keeps its own production instead has a higher
 potential. The greedy search is not guaranteed to find the global maximum
 either (the random starting points find a slightly better maximum, by less
-than 0.2 %, for 9 models), so the boundaries between the regions of the
+than 1 %, for 10 models), so the boundaries between the regions of the
 parameter space and the small clusters must still be interpreted with care:
 they may be artefacts of the optimisation rather than properties of the
 model.

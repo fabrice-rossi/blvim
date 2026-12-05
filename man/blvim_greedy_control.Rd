@@ -6,14 +6,15 @@
 \usage{
 blvim_greedy_control(
   max_trials = 20L,
-  activation_weight = 0.1,
+  activation_weight = "min",
   swaps = TRUE,
   max_moves = 100L,
   neighbours = TRUE,
   tolerance = NULL,
   improvement = c("first", "best"),
   random_restarts = 0L,
-  random_spread = 2L
+  random_spread = 2L,
+  activation_first_step = 0.01
 )
 }
 \arguments{
@@ -22,7 +23,9 @@ swap) tried from a given maximum (width of the local search, see
 details)}
 
 \item{activation_weight}{weight \eqn{w} of a reactivated destination in the
-modified configuration (in \eqn{(0, 1)})}
+modified configuration: \code{"min"} (default) for the smallest value of
+\eqn{U} among the active destinations (at most 1/2), or a number in
+\eqn{(0, 1)}}
 
 \item{swaps}{whether to try swaps when no kill or reactivation improves
 the potential}
@@ -51,6 +54,12 @@ each model (see details); \code{0} (default) disables them}
 \item{random_spread}{maximal difference between the number of active
 destinations of a random restart and the one of the current maximum (a
 non negative integer, see details)}
+
+\item{activation_first_step}{a positive number (default \code{0.01}) or \code{NULL}:
+the maximal length of the first step of the gradient ascents that follow
+a reactivation, as the \code{first_step} parameter of
+\code{\link[=blvim_gradient_control]{blvim_gradient_control()}}, which it replaces for these ascents (see
+details). \code{NULL} uses the \code{control} of \code{\link[=grid_blvim]{grid_blvim()}} unchanged.}
 }
 \value{
 a list of class \code{blvim_greedy_control} with the parameters
@@ -69,9 +78,11 @@ the ascent from a modified configuration of the rescaled attractivenesses
 values are rescaled to sum to 1). The active destinations with the
 smallest \eqn{U_j} are tried first;
 \item reactivate an inactive destination \eqn{j}: \eqn{U} is replaced by
-\eqn{(1 - w) U + w e_j}, where \eqn{w} is \code{activation_weight}. The
-inactive destinations with the largest score \eqn{g_j / \kappa_j} are
-tried first (see below);
+\eqn{(1 - w) U + w e_j}, where \eqn{w} is \code{activation_weight}. By
+default (\code{"min"}), \eqn{w} is the smallest value of \eqn{U} among the
+active destinations (at most 1/2): the reactivated destination starts as
+the smallest active one. The inactive destinations with the largest score
+\eqn{g_j / \kappa_j} are tried first (see below);
 \item swap an active destination \eqn{i} and an inactive destination \eqn{j}:
 the value of \eqn{U_i} is moved to \eqn{U_j}. Swaps are only tried when
 no kill or reactivation improves the potential. The destinations
@@ -130,6 +141,15 @@ its warm start or after a neighbour restart), each accepted move starting a
 new round from the new maximum. As each accepted move increases the
 potential by more than \code{tolerance}, the local search ends anyway:
 \code{max_moves} is a safeguard, and \code{max_moves = 0} disables the local search.
+The ascent that follows a reactivation starts with a short step, of length
+at most \code{activation_first_step} (see the \code{first_step} parameter of
+\code{\link[=blvim_gradient_control]{blvim_gradient_control()}}): the long first step of the line search can
+project the reactivated destination back to zero when its weight is above
+its value at the nearby maximum, and for \eqn{\alpha > 1} an inactive
+destination cannot recover. The kills and the swaps keep the line search of
+the \code{control} of \code{\link[=grid_blvim]{grid_blvim()}}: they need long first steps to leave the
+basin of the current maximum.
+
 One local search therefore uses at most
 \code{3 * max_trials * (max_moves + 1)} ascents
 (\code{2 * max_trials * (max_moves + 1)} without swaps), far fewer in practice

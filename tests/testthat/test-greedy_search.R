@@ -9,6 +9,13 @@ test_that("blvim_greedy_control validates its parameters", {
   expect_error(
     blvim_greedy_control(activation_weight = "a"), "activation_weight"
   )
+  expect_error(
+    blvim_greedy_control(activation_weight = c(0.1, 0.2)), "activation_weight"
+  )
+  expect_identical(control$activation_weight, "min")
+  expect_identical(
+    blvim_greedy_control(activation_weight = 0.05)$activation_weight, 0.05
+  )
   expect_error(blvim_greedy_control(swaps = NA), "swaps")
   expect_error(blvim_greedy_control(max_moves = -1), "max_moves")
   expect_error(blvim_greedy_control(neighbours = 1), "neighbours")
@@ -433,4 +440,65 @@ test_that("the greedy search keeps the flows of the best runs only", {
   without_runs <- grid(FALSE)
   expect_identical(flows(with_runs[[3]]), flows(without_runs[[3]]))
   expect_identical(sim_logs(with_runs[[2]]), sim_logs(without_runs[[2]]))
+})
+
+test_that("greedy_activation_weight gives the weight of a reactivation", {
+  expect_identical(greedy_activation_weight(0.05, c(0.2, 0.8)), 0.05)
+  expect_identical(greedy_activation_weight("min", c(0.3, 0.1, 0.6)), 0.1)
+  ## a single active destination has U = 1: the weight is capped at 1/2
+  expect_identical(greedy_activation_weight("min", 1), 0.5)
+})
+
+test_that("blvim_greedy_control validates the first step of the reactivations", {
+  expect_identical(blvim_greedy_control()$activation_first_step, 0.01)
+  expect_null(
+    blvim_greedy_control(activation_first_step = NULL)$activation_first_step
+  )
+  expect_identical(
+    blvim_greedy_control(activation_first_step = 1L)$activation_first_step, 1
+  )
+  for (wrong in list("a", c(1, 2), 0, -1, NA_real_, Inf)) {
+    expect_error(
+      blvim_greedy_control(activation_first_step = wrong),
+      "activation_first_step"
+    )
+  }
+})
+
+test_that("only the ascents of the reactivations use their first step", {
+  config <- create_locations(12, 10, seed = 5)
+  setup <- greedy_alpha(config$costs, config$X, 1.3, 10, config$Z,
+    1, TRUE, NULL, NULL, 0.01, 5000, 1e-6, "automatic",
+    blvim_gradient_control(history = TRUE),
+    blvim_greedy_control(max_moves = 0, activation_first_step = 1e-3),
+    active_tolerance = 1e-5
+  )$setup
+  ## the first step of an ascent is limited by first_step only
+  start <- greedy_ascent(setup, 10, config$Z)
+  limited <- greedy_ascent(setup, 10, config$Z, first_step = 1e-3)
+  free_steps <- start$pre$diagnostic$history$step_norm
+  limited_steps <- limited$pre$diagnostic$history$step_norm
+  expect_gt(free_steps[1], 1e-3)
+  expect_lte(limited_steps[1], 1e-3 * (1 + 1e-12))
+  ## the reactivations pass the option to their ascents, the other moves use
+  ## the control of the search
+  model_runs <- greedy_add_run(greedy_runs(), start, "start", NA)
+  model_runs$best <- 1L
+  expect_gt(sum(active_destinations(start$U, 1e-5)), 1)
+  first_steps <- list()
+  ascent <- greedy_ascent
+  local_mocked_bindings(greedy_ascent = function(setup, beta, Z,
+                                                 first_step = NULL) {
+    first_steps <<- c(first_steps, list(first_step))
+    ascent(setup, beta, Z, first_step)
+  })
+  for (kind in c("kill", "activate", "swap")) {
+    first_steps <- list()
+    moves <- greedy_try_moves(setup, 10, model_runs, kind, first = FALSE)
+    n_trials <- length(moves$model_runs$runs) - 1
+    expect_gt(n_trials, 0)
+    expect_length(first_steps, n_trials)
+    expected <- if (kind == "activate") 1e-3 else NULL
+    expect_true(all(vapply(first_steps, identical, TRUE, expected)))
+  }
 })
