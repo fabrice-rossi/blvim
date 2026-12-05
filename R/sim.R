@@ -284,6 +284,13 @@ production.sim <- function(sim, ...) {
 
 #' Extract the attractivenesses from a spatial interaction model object
 #'
+#' The attractivenesses are given for a static model ([static_blvim()]) and
+#' computed by the dynamic model ([blvim()]). At an equilibrium of the latter,
+#' the incoming flow of each destination ([destination_flow()]) is its
+#' attractiveness multiplied by its conversion factor ([sim_conversion()]):
+#' the attractivenesses equal the incoming flows only when the conversion
+#' factors are equal to one (the default).
+#'
 #' @param sim a spatial interaction model object
 #' @param ... additional parameters
 #'
@@ -348,6 +355,12 @@ initial_attractiveness.sim <- function(sim, ...) {
 }
 
 #' Compute the incoming flow at each destination location
+#'
+#' The incoming flow of a destination is the sum of the flows it receives from
+#' all the origins (the column sums of [flows()]). At an equilibrium of the
+#' dynamic model ([blvim()]), it is the attractiveness of the destination
+#' ([attractiveness()]) multiplied by its conversion factor
+#' ([sim_conversion()]).
 #'
 #' @param sim a spatial interaction model object
 #' @param ... additional parameters

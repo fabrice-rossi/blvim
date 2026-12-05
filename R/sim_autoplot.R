@@ -646,8 +646,12 @@ are both shown as disks (bipartite models)"
 #' attractivenesses of the destination locations (as given by
 #' [attractiveness()]). This is interesting for dynamic models where those
 #' values are updated during the iterations (see [blvim()] for details). When
-#' the calculation has converged (see [sim_converged()]), both `"destination"`
-#' and `"attractiveness"` graphics should be almost identical.
+#' the calculation has converged (see [sim_converged()]), the incoming flow of
+#' each destination is its attractiveness multiplied by its conversion factor
+#' (see [sim_conversion()]): the `"destination"` and `"attractiveness"`
+#' graphics are then almost identical when all the conversion factors are
+#' equal to one (the default), identical up to scale when they are equal, and
+#' different otherwise.
 #' -  `"nodal"`: as for `"full"`, the flow matrix is represented, but only
 #' with the nodal flows, the other flows being set to zero. The nodal flows are
 #' the largest flows of the locations that are not terminals, according to
@@ -735,9 +739,10 @@ are both shown as disks (bipartite models)"
 #' `disk_colour`), and the size of the largest disk is given by `disk_size`.
 #' -  `"attractiveness"`: the function draws a disk at each destination
 #' location, with an area proportional to the attractiveness of the
-#' destination. When
-#' the calculation has converged (see [sim_converged()]), both `"destination"`
-#' and `"attractiveness"` graphics should be almost identical. Only destinations
+#' destination. When the calculation has converged (see [sim_converged()]),
+#' the `"destination"` and `"attractiveness"` graphics are almost identical
+#' when all the conversion factors are equal to one (see [sim_conversion()]),
+#' and differ by these factors otherwise. Only destinations
 #' with an attractiveness above the `cut_off` value are included.
 #'
 #' For the position-based representations and when `with_names` is `TRUE`, the

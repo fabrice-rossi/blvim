@@ -15,7 +15,12 @@ attractiveness(sim, ...)
 a vector of attractivenesses at the destination locations
 }
 \description{
-Extract the attractivenesses from a spatial interaction model object
+The attractivenesses are given for a static model (\code{\link[=static_blvim]{static_blvim()}}) and
+computed by the dynamic model (\code{\link[=blvim]{blvim()}}). At an equilibrium of the latter,
+the incoming flow of each destination (\code{\link[=destination_flow]{destination_flow()}}) is its
+attractiveness multiplied by its conversion factor (\code{\link[=sim_conversion]{sim_conversion()}}):
+the attractivenesses equal the incoming flows only when the conversion
+factors are equal to one (the default).
 }
 \examples{
 distances <- french_cities_distances[1:10, 1:10] / 1000 ## convert to km

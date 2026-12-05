@@ -20,9 +20,12 @@
 #' to `"destination"`).
 #'
 #' For dynamic models produced by [blvim()], the destination attractivenesses
-#' can also be considered as activity measures. When convergence occurs,
-#' the values are identical, but prior to convergence they can be quite
-#' different. When `activity` is set to `"attractiveness"`, the diversity
+#' can also be considered as activity measures. At equilibrium, the
+#' destination flow of each destination is its attractiveness multiplied by
+#' its conversion factor, \eqn{D_j = \kappa_j Z_j} (see [sim_conversion()]):
+#' the two measures give the same diversity when all the conversion factors
+#' are equal (the normalisation below removes their common value), but not
+#' otherwise. Prior to convergence they can be quite different. When `activity` is set to `"attractiveness"`, the diversity
 #' measures are computed using the formulas below but with \eqn{D_j} replaced by
 #' \eqn{Z_j} (as given by [attractiveness()]).
 #'

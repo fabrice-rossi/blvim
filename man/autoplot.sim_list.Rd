@@ -167,8 +167,10 @@ collection of models of the attractiveness of each destination location (as
 given by \code{\link[=attractiveness]{attractiveness()}}). The graphical representation is the same as for
 \code{"destination"}. This is interesting for dynamic models where those values
 are updated during the iterations (see \code{\link[=blvim]{blvim()}} for details). When the
-calculation has converged (see \code{\link[=sim_converged]{sim_converged()}}), both \code{"destination"} and
-\code{"attractiveness"} graphics should be almost identical.
+calculations have converged (see \code{\link[=sim_converged]{sim_converged()}}), the \code{"destination"} and
+\code{"attractiveness"} graphics are almost identical when all the conversion
+factors are equal to one (the default, see \code{\link[=sim_conversion]{sim_conversion()}}), and differ
+by these factors otherwise.
 \item \code{"activity"}: the function displays with a bar plot the share of the
 models of the collection in which each destination is active (see
 \code{\link[=sim_active]{sim_active()}}, the share is computed with \code{\link[=grid_sim_active]{grid_sim_active()}}), from 0 to

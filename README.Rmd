@@ -222,7 +222,9 @@ $$
 Z_j =\sum_{i=1}^{n}Y_{ij}, 
 $$
 
-where the flows are given by the equations above. The model is estimated using
+where the flows are given by the equations above (more generally, the
+incoming flow is $\kappa_j Z_j$, with conversion factors $\kappa_j$ equal to 1
+by default, see `sim_conversion()`). The model is estimated using
 the `blvim()` function as follows. By default, `blvim()` computes the
 equilibrium by maximising a potential function, with a projected gradient
 ascent for $\alpha\geq1$ and a Newton method for $\alpha<1$ (see

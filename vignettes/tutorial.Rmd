@@ -139,8 +139,9 @@ scales are in between.
 ## A first equilibrium
 
 The BLV model lets the attractivenesses adapt to the visits they attract: at
-equilibrium, the attractiveness of each city equals its incoming flow, the
-number of visits it receives (when it is positive). `blvim()` computes such an equilibrium. We use $\alpha = 1.2$, a
+equilibrium, the incoming flow of each city, the number of visits it
+receives, is its attractiveness multiplied by a conversion factor, equal to
+one by default (see below). `blvim()` computes such an equilibrium. We use $\alpha = 1.2$, a
 moderate return to scale, and a cost scale of 4 minutes.
 
 ```{r}

@@ -137,10 +137,10 @@ autoplot(model, with_names = TRUE)
 The destination flows and the attractivenesses are shown as bar plots, here
 the destination flows. As in the flow matrix, the destinations are shown from
 left to right in their order, with vertical names when they would overlap. At
-equilibrium, the attractiveness of each destination is proportional to the
-flow it receives (equal here, as the conversion factors are equal to 1): the
-two bar plots are almost identical when the algorithm has converged (see
-`sim_converged()`).
+equilibrium, the flow received by each destination is its attractiveness
+multiplied by its conversion factor (see `sim_conversion()`). Here, the
+conversion factors are equal to 1: the two bar plots are almost identical
+when the algorithm has converged (see `sim_converged()`).
 
 ```{r destination_bars}
 #| fig.width: 6

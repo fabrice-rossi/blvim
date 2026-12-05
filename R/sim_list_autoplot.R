@@ -764,8 +764,10 @@ sim_list_autoplot <- function(sim_list,
 #' given by [attractiveness()]). The graphical representation is the same as for
 #' `"destination"`. This is interesting for dynamic models where those values
 #' are updated during the iterations (see [blvim()] for details). When the
-#' calculation has converged (see [sim_converged()]), both `"destination"` and
-#' `"attractiveness"` graphics should be almost identical.
+#' calculations have converged (see [sim_converged()]), the `"destination"` and
+#' `"attractiveness"` graphics are almost identical when all the conversion
+#' factors are equal to one (the default, see [sim_conversion()]), and differ
+#' by these factors otherwise.
 #' -  `"activity"`: the function displays with a bar plot the share of the
 #' models of the collection in which each destination is active (see
 #' [sim_active()], the share is computed with [grid_sim_active()]), from 0 to

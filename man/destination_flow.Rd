@@ -15,7 +15,11 @@ destination_flow(sim, ...)
 a vector of incoming flows, one per destination location
 }
 \description{
-Compute the incoming flow at each destination location
+The incoming flow of a destination is the sum of the flows it receives from
+all the origins (the column sums of \code{\link[=flows]{flows()}}). At an equilibrium of the
+dynamic model (\code{\link[=blvim]{blvim()}}), it is the attractiveness of the destination
+(\code{\link[=attractiveness]{attractiveness()}}) multiplied by its conversion factor
+(\code{\link[=sim_conversion]{sim_conversion()}}).
 }
 \examples{
 distances <- french_cities_distances[1:10, 1:10] / 1000 ## convert to km

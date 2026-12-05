@@ -158,8 +158,12 @@ flow);
 attractivenesses of the destination locations (as given by
 \code{\link[=attractiveness]{attractiveness()}}). This is interesting for dynamic models where those
 values are updated during the iterations (see \code{\link[=blvim]{blvim()}} for details). When
-the calculation has converged (see \code{\link[=sim_converged]{sim_converged()}}), both \code{"destination"}
-and \code{"attractiveness"} graphics should be almost identical.
+the calculation has converged (see \code{\link[=sim_converged]{sim_converged()}}), the incoming flow of
+each destination is its attractiveness multiplied by its conversion factor
+(see \code{\link[=sim_conversion]{sim_conversion()}}): the \code{"destination"} and \code{"attractiveness"}
+graphics are then almost identical when all the conversion factors are
+equal to one (the default), identical up to scale when they are equal, and
+different otherwise.
 \item \code{"nodal"}: as for \code{"full"}, the flow matrix is represented, but only
 with the nodal flows, the other flows being set to zero. The nodal flows are
 the largest flows of the locations that are not terminals, according to
@@ -248,9 +252,10 @@ and of the colour of the theme by default (see \code{disk_alpha} and
 \code{disk_colour}), and the size of the largest disk is given by \code{disk_size}.
 \item \code{"attractiveness"}: the function draws a disk at each destination
 location, with an area proportional to the attractiveness of the
-destination. When
-the calculation has converged (see \code{\link[=sim_converged]{sim_converged()}}), both \code{"destination"}
-and \code{"attractiveness"} graphics should be almost identical. Only destinations
+destination. When the calculation has converged (see \code{\link[=sim_converged]{sim_converged()}}),
+the \code{"destination"} and \code{"attractiveness"} graphics are almost identical
+when all the conversion factors are equal to one (see \code{\link[=sim_conversion]{sim_conversion()}}),
+and differ by these factors otherwise. Only destinations
 with an attractiveness above the \code{cut_off} value are included.
 }
 
