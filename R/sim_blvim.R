@@ -30,7 +30,7 @@ sim_cli_rep.sim_blvim <- function(sim, ...) {
     status <- "{cli::symbol$info} The BLV model converged after
 {.val {sim$iteration}} iterations."
   } else {
-    status <- "{cli::symbol$warning} The BLV model did not converged after
+    status <- "{cli::symbol$warning} The BLV model did not converge after
 {.val {sim$iteration-1}} iterations."
   }
   c(
