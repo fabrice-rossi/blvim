@@ -130,8 +130,15 @@ test_that("fortify.sim_stability extracts the spectrum and the eigenvectors", {
     type = "eigenvector", with_positions = TRUE,
     with_names = TRUE
   )
-  kept <- abs(stability$slowest_direction) >= 0.01
+  ## the cut-off is relative to the largest component
+  slowest <- stability$slowest_direction
+  kept <- abs(slowest) >= 0.01 * max(abs(slowest))
   expect_equal(nrow(vector_pos), sum(kept))
+  ## a cut-off of 1 keeps only the largest component
+  largest <- ggplot2::fortify(stability,
+    type = "eigenvector", with_positions = TRUE, cut_off = 1
+  )
+  expect_equal(largest$component, unname(slowest[which.max(abs(slowest))]))
   expect_equal(
     vector_pos$component,
     unname(stability$slowest_direction[kept])

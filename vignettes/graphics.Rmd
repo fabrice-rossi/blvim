@@ -66,9 +66,14 @@ below.
 | `qmin`, `qmax`, `normalisation` | quantiles of the variability | `autoplot()` for `sim_list`, `grid_var_autoplot()` |
 | `key`, `fw_params` | panels | `grid_autoplot()`, `grid_var_autoplot()` |
 
-The default value of `cut_off` is tiny (about $1.5\times10^{-6}$), except for
-the eigenvectors and the derivatives, for which it is 0.01 (relative to the
-largest derivative for the latter).
+`cut_off` follows two rules. For the values that have a unit (flows,
+destination flows, attractivenesses, the values of `location_autoplot()`),
+it is absolute, in that unit, and its default value is tiny (about
+$1.5\times10^{-6}$): it only removes the numerical zeros, such as the
+inactive destinations. For the eigenvectors of `sim_stability()` and the
+derivatives of `sim_sensitivity()`, whose scale is arbitrary or differs
+between the parameters, it is relative to the largest absolute value, with a
+default value of 0.01.
 
 ## A Running Example
 

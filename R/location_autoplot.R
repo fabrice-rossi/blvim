@@ -69,7 +69,10 @@
 #' @param with_positions specifies whether the graphical representation is a
 #'   map based on the location positions (`FALSE` by default)
 #' @param cut_off locations whose absolute value is below `cut_off` are not
-#'   drawn on the map (`with_positions = TRUE`, numeric values only)
+#'   drawn on the map (`with_positions = TRUE`, numeric values only). The
+#'   cut-off is absolute, in the unit of the values. The default value,
+#'   `100 * sqrt(.Machine$double.eps)` (about 1.5e-6), only removes the
+#'   numerical zeros.
 #' @inheritParams autoplot.sim
 #' @param disk_alpha transparency of the disks of the map
 #'   (`with_positions = TRUE`), a value between 0 (transparent) and 1 (opaque,

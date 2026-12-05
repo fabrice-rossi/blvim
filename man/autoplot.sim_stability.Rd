@@ -36,8 +36,9 @@ eigenvector includes destination names (\code{FALSE} by default)}
 \item{with_positions}{specifies whether the graphical representation of an
 eigenvector is based on destination positions (\code{FALSE} by default)}
 
-\item{cut_off}{cut-off limit for inclusion of a destination in the
-position-based representation of an eigenvector (default: 0.01)}
+\item{cut_off}{relative cut-off limit for inclusion of a destination in the
+position-based representation of an eigenvector (default: 0.01), see
+details}
 
 \item{adjust_limits}{if \code{FALSE} (default value), the limits of the
 position-based graph are not adjusted after removing graphical primitives.
@@ -110,9 +111,11 @@ overlap otherwise.
 If \code{with_positions} is \code{TRUE}, the function draws a disk at the position of
 each destination (see \code{\link[=destination_positions]{destination_positions()}}), whose area is
 proportional to the absolute value of the component and whose colour is its
-sign. Only destinations whose component is above the \code{cut_off} value in
-absolute value are included: as the eigenvectors have a unit Euclidean norm,
-the default value of 0.01 removes the negligible components. When
+sign. Only destinations whose component is above \code{cut_off} times the
+largest component in absolute value are included: as the scale of an
+eigenvector is arbitrary, \code{cut_off} is relative, as for
+\code{\link[=autoplot.sim_sensitivity]{autoplot.sim_sensitivity()}}, and its default value of 0.01 removes the
+negligible components. When
 \code{with_names} is \code{TRUE}, the names of those destinations are added as in
 \code{\link[=autoplot.sim]{autoplot.sim()}}. The largest component gives a disk of size \code{disk_size},
 and \code{disk_alpha} sets the transparency of the disks. \code{sign_colours} sets

@@ -46,11 +46,13 @@ on location positions (\code{FALSE} by default)}
 
 \item{cut_off}{cut-off limit for inclusion of a graphical primitive, see
 details. In the flow representations, the flows are removed when their
-upper quantile is below the cut-off (after normalisation in the matrix
-representation). In the destination flow or attractiveness maps, the
-disks are removed when the corresponding upper quantile is below the
-cut-off, and in the activity map when the share of the models in which
-the destination is active is below it.}
+upper quantile is below the cut-off (after normalisation). In the
+destination flow or attractiveness maps, the disks are removed when the
+corresponding upper quantile is below the cut-off, and in the activity
+map when the share of the models in which the destination is active is
+below it. The cut-off is absolute, in the unit of the represented values.
+The default value, \code{100 * sqrt(.Machine$double.eps)} (about 1.5e-6), only
+removes the numerical zeros.}
 
 \item{adjust_limits}{if \code{FALSE} (default value), the limits of the
 position-based graph are not adjusted after removing graphical primitives.

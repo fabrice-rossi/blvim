@@ -64,6 +64,18 @@ destinations."
   }
 }
 
+#' Absolute values relative to the largest one
+#'
+#' @param values a numeric vector
+#' @returns the absolute values of `values` divided by their maximum (the
+#'   absolute values themselves when they are all zero), the values compared
+#'   to the relative `cut_off` of the eigenvectors and of the derivatives
+#' @noRd
+relative_magnitude <- function(values) {
+  max_value <- max(abs(values))
+  if (max_value > 0) abs(values) / max_value else abs(values)
+}
+
 fortify_stability_internal <- function(object, type, which, with_names,
                                        with_positions, cut_off,
                                        with_variables = FALSE) {
@@ -83,7 +95,7 @@ fortify_stability_internal <- function(object, type, which, with_names,
     values <- object$eigenvectors[, which]
     destination_values_df(values, "component", with_names, with_positions,
       positions = object$positions, cut_off = cut_off,
-      cut_values = abs(values),
+      cut_values = relative_magnitude(values),
       variables = requested_variables(object$variables, with_variables)
     )
   }
@@ -112,7 +124,9 @@ fortify_stability_internal <- function(object, type, which, with_names,
 #' format as for [fortify.sim()] with `flows = "attractiveness"`: the
 #' components are in the `component` column. When
 #' `with_positions` is `TRUE`, the destinations whose component is smaller than
-#' `cut_off` in absolute value are excluded. When `with_variables` is `TRUE`,
+#' `cut_off` times the largest component in absolute value are excluded: as
+#' the scale of an eigenvector is arbitrary, `cut_off` is relative, as for
+#' [fortify.sim_sensitivity()]. When `with_variables` is `TRUE`,
 #' the variables of the destinations (see [destination_variables()]) are added
 #' as the last columns, prefixed by `destination_`, as in [fortify.sim()].
 #'
@@ -126,9 +140,9 @@ fortify_stability_internal <- function(object, type, which, with_names,
 #'   destination names when `type = "eigenvector"` (`FALSE` by default)
 #' @param with_positions specifies whether the extracted data frame is based on
 #'   destination positions when `type = "eigenvector"` (`FALSE` by default)
-#' @param cut_off cut-off limit for inclusion of a destination in the
-#'   position-based data frame (default: 0.01). As the eigenvectors have a unit
-#'   Euclidean norm, the default value removes the negligible components.
+#' @param cut_off relative cut-off limit for inclusion of a destination in the
+#'   position-based data frame (default: 0.01), see details. The default value
+#'   removes the negligible components.
 #' @param with_variables specifies whether the extracted data frame includes
 #'   the variables of the destinations when `type = "eigenvector"` (`FALSE` by
 #'   default)
@@ -226,12 +240,10 @@ fortify_sensitivity_internal <- function(object, parameters, with_names,
   variables <- requested_variables(attr(object, "variables"), with_variables)
   parts <- lapply(parameters, function(parameter) {
     values <- derivatives[, parameter]
-    max_value <- max(abs(values))
-    relative <- if (max_value > 0) abs(values) / max_value else abs(values)
     part <- destination_values_df(values, "derivative",
       with_names, with_positions,
       positions = attr(object, "positions"), cut_off = cut_off,
-      cut_values = relative, variables = variables
+      cut_values = relative_magnitude(values), variables = variables
     )
     part$parameter <- factor(rep(parameter, nrow(part)), levels = parameters)
     part

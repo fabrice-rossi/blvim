@@ -33,9 +33,9 @@ destination names when \code{type = "eigenvector"} (\code{FALSE} by default)}
 \item{with_positions}{specifies whether the extracted data frame is based on
 destination positions when \code{type = "eigenvector"} (\code{FALSE} by default)}
 
-\item{cut_off}{cut-off limit for inclusion of a destination in the
-position-based data frame (default: 0.01). As the eigenvectors have a unit
-Euclidean norm, the default value removes the negligible components.}
+\item{cut_off}{relative cut-off limit for inclusion of a destination in the
+position-based data frame (default: 0.01), see details. The default value
+removes the negligible components.}
 
 \item{with_variables}{specifies whether the extracted data frame includes
 the variables of the destinations when \code{type = "eigenvector"} (\code{FALSE} by
@@ -71,7 +71,9 @@ equilibrium for \code{which = 1}), with one row per destination, in the same
 format as for \code{\link[=fortify.sim]{fortify.sim()}} with \code{flows = "attractiveness"}: the
 components are in the \code{component} column. When
 \code{with_positions} is \code{TRUE}, the destinations whose component is smaller than
-\code{cut_off} in absolute value are excluded. When \code{with_variables} is \code{TRUE},
+\code{cut_off} times the largest component in absolute value are excluded: as
+the scale of an eigenvector is arbitrary, \code{cut_off} is relative, as for
+\code{\link[=fortify.sim_sensitivity]{fortify.sim_sensitivity()}}. When \code{with_variables} is \code{TRUE},
 the variables of the destinations (see \code{\link[=destination_variables]{destination_variables()}}) are added
 as the last columns, prefixed by \code{destination_}, as in \code{\link[=fortify.sim]{fortify.sim()}}.
 }

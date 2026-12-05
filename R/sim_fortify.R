@@ -506,7 +506,9 @@ fortify_sim_internal <- function(model,
 #' @param with_positions specifies whether the extracted data frame is based on
 #'   location positions (`FALSE` by default)
 #' @param cut_off cut-off limit for inclusion of a flow row in the final data
-#'   frame.
+#'   frame, absolute, in the unit of the extracted values. The default value,
+#'   `100 * sqrt(.Machine$double.eps)` (about 1.5e-6), only removes the
+#'   numerical zeros, such as the inactive destinations.
 #' @param with_variables specifies whether the extracted data frame includes
 #'   the variables of the locations (`FALSE` by default), see details
 #' @param ... additional parameters, not used currently

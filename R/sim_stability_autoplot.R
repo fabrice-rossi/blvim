@@ -119,9 +119,11 @@ bar_labels <- function(destination_names, n) {
 #' If `with_positions` is `TRUE`, the function draws a disk at the position of
 #' each destination (see [destination_positions()]), whose area is
 #' proportional to the absolute value of the component and whose colour is its
-#' sign. Only destinations whose component is above the `cut_off` value in
-#' absolute value are included: as the eigenvectors have a unit Euclidean norm,
-#' the default value of 0.01 removes the negligible components. When
+#' sign. Only destinations whose component is above `cut_off` times the
+#' largest component in absolute value are included: as the scale of an
+#' eigenvector is arbitrary, `cut_off` is relative, as for
+#' [autoplot.sim_sensitivity()], and its default value of 0.01 removes the
+#' negligible components. When
 #' `with_names` is `TRUE`, the names of those destinations are added as in
 #' [autoplot.sim()]. The largest component gives a disk of size `disk_size`,
 #' and `disk_alpha` sets the transparency of the disks. `sign_colours` sets
@@ -137,8 +139,9 @@ bar_labels <- function(destination_names, n) {
 #'   eigenvector includes destination names (`FALSE` by default)
 #' @param with_positions specifies whether the graphical representation of an
 #'   eigenvector is based on destination positions (`FALSE` by default)
-#' @param cut_off cut-off limit for inclusion of a destination in the
-#'   position-based representation of an eigenvector (default: 0.01)
+#' @param cut_off relative cut-off limit for inclusion of a destination in the
+#'   position-based representation of an eigenvector (default: 0.01), see
+#'   details
 #' @inheritParams autoplot.sim
 #' @param disk_alpha transparency of the disks of the position-based
 #'   representation of an eigenvector, a value between 0 (transparent) and 1

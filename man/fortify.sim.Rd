@@ -32,7 +32,9 @@ origin and of the destination locations for \code{"full"} and \code{"nodal"}}
 location positions (\code{FALSE} by default)}
 
 \item{cut_off}{cut-off limit for inclusion of a flow row in the final data
-frame.}
+frame, absolute, in the unit of the extracted values. The default value,
+\code{100 * sqrt(.Machine$double.eps)} (about 1.5e-6), only removes the
+numerical zeros, such as the inactive destinations.}
 
 \item{with_variables}{specifies whether the extracted data frame includes
 the variables of the locations (\code{FALSE} by default), see details}

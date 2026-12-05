@@ -38,7 +38,10 @@ location names (\code{FALSE} by default)}
 map based on the location positions (\code{FALSE} by default)}
 
 \item{cut_off}{locations whose absolute value is below \code{cut_off} are not
-drawn on the map (\code{with_positions = TRUE}, numeric values only)}
+drawn on the map (\code{with_positions = TRUE}, numeric values only). The
+cut-off is absolute, in the unit of the values. The default value,
+\code{100 * sqrt(.Machine$double.eps)} (about 1.5e-6), only removes the
+numerical zeros.}
 
 \item{adjust_limits}{if \code{FALSE} (default value), the limits of the
 position-based graph are not adjusted after removing graphical primitives.

@@ -61,7 +61,10 @@ on location positions (\code{FALSE} by default)}
 \code{with_positions = TRUE}. In the full flow matrix representation, segments
 are removed when their flow is smaller than the cut-off. In the
 attractiveness or destination representation, disks are removed when the
-corresponding value is below the cut-off.}
+corresponding value is below the cut-off. The cut-off is absolute, in
+the unit of the represented values. The default value,
+\code{100 * sqrt(.Machine$double.eps)} (about 1.5e-6), only removes the
+numerical zeros, such as the inactive destinations.}
 
 \item{adjust_limits}{if \code{FALSE} (default value), the limits of the
 position-based graph are not adjusted after removing graphical primitives.
