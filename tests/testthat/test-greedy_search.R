@@ -395,3 +395,42 @@ test_that("random restarts are recorded in the logs of the greedy search", {
     expect_gte(best, max(logs$potential) - threshold)
   }
 })
+
+test_that("the greedy search keeps the flows of the best runs only", {
+  config <- create_locations(12, 10, seed = 5)
+  ## the greedy search draws some of its candidates at random
+  search <- function(keep_runs) {
+    withr::local_seed(3)
+    greedy_alpha(config$costs, config$X, 1.3, c(1, 2), config$Z,
+      1, TRUE, NULL, NULL, 0.01, 5000, 1e-6, "automatic",
+      blvim_gradient_control(), blvim_greedy_control(),
+      active_tolerance = 1e-5, keep_runs = keep_runs
+    )$model_runs
+  }
+  compact <- search(FALSE)
+  for (model_runs in compact) {
+    expect_gt(length(model_runs$runs), 1)
+    has_flows <- vapply(model_runs$runs, function(r) !is.null(r$pre$Y), TRUE)
+    expect_identical(which(has_flows), model_runs$best)
+  }
+  complete <- search(TRUE)
+  for (model_runs in complete) {
+    has_flows <- vapply(model_runs$runs, function(r) !is.null(r$pre$Y), TRUE)
+    expect_true(all(has_flows))
+  }
+  ## the same runs, and the same models from grid_blvim()
+  expect_identical(
+    lapply(compact, function(m) vapply(m$runs, `[[`, 1, "potential")),
+    lapply(complete, function(m) vapply(m$runs, `[[`, 1, "potential"))
+  )
+  grid <- function(keep_runs) {
+    withr::local_seed(4)
+    grid_blvim(config$costs, config$X, c(1.2, 1.4), c(1, 2), config$Z,
+      search = "greedy", keep_runs = keep_runs
+    )
+  }
+  with_runs <- grid(TRUE)
+  without_runs <- grid(FALSE)
+  expect_identical(flows(with_runs[[3]]), flows(without_runs[[3]]))
+  expect_identical(sim_logs(with_runs[[2]]), sim_logs(without_runs[[2]]))
+})

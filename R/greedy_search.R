@@ -366,6 +366,34 @@ greedy_add_run <- function(model_runs, run, move, destinations,
   model_runs
 }
 
+#' Drop the flows of the runs of a model but the best one
+#'
+#' The logs of the greedy search use only the scalar results of the runs:
+#' unless all the runs are kept as models, the flow matrices (and the
+#' iteration histories, when they are recorded) of the runs other than the
+#' best one are dropped as soon as the runs of a model are stored, so that the
+#' memory used does not grow with the number of models times the number of
+#' ascents per model.
+#'
+#' @param model_runs the runs of the model (see `greedy_runs()`)
+#' @param keep_runs if `TRUE`, the runs are kept as models (see
+#'   `greedy_sim()`) and nothing is dropped
+#' @returns `model_runs`, compacted
+#' @noRd
+greedy_compact_runs <- function(model_runs, keep_runs) {
+  if (keep_runs) {
+    return(model_runs)
+  }
+  for (k in seq_along(model_runs$runs)) {
+    if (!isTRUE(k == model_runs$best)) {
+      model_runs$runs[[k]]$pre$Y <- NULL
+      model_runs$runs[[k]]$pre$history <- NULL
+      model_runs$runs[[k]]$pre$diagnostic$history <- NULL
+    }
+  }
+  model_runs
+}
+
 #' Potential of a run of a model
 #'
 #' @param model_runs the runs of the model (see `greedy_runs()`)
@@ -780,9 +808,12 @@ greedy_large_beta_z <- function(costs, X, kappa) {
 #'   the active destinations, as in `grid_blvim()`
 #' @param progress_update a function without argument, called after the
 #'   search of each `beta` (to update a progress bar)
+#' @param keep_runs if `TRUE`, the runs will be kept as models (see
+#'   `greedy_sim()`): their flows are kept (see `greedy_compact_runs()`)
 #' @returns a list with components `setup`, the settings of the search (a
 #'   list with the data of the model, the parameters of the ascents with the
-#'   resolved `algorithm`, the options `greedy`, the `active_tolerance`, the
+#'   resolved `algorithm`, the options `greedy`, the `active_tolerance`,
+#'   `keep_runs`, the
 #'   `destination_distances`
 #'   computed by `greedy_destination_distances()`, `with_moves`, whether the
 #'   local search is used, and the acceptance `tolerance`, by default ten
@@ -793,7 +824,8 @@ greedy_alpha <- function(costs, X, alpha, betas, Z, kappa, bipartite,
                          origin_data, destination_data, epsilon, iter_max,
                          precision, algorithm, control, greedy,
                          active_tolerance,
-                         progress_update = function() NULL) {
+                         progress_update = function() NULL,
+                         keep_runs = FALSE) {
   context <- blvim_context(costs, X, alpha, max(betas), kappa, bipartite)
   all_kappa <- context$kappa
   algorithm <- resolve_algorithm(algorithm, alpha)
@@ -803,7 +835,7 @@ greedy_alpha <- function(costs, X, alpha, betas, Z, kappa, bipartite,
     origin_data = origin_data, destination_data = destination_data,
     epsilon = epsilon, iter_max = iter_max, precision = precision,
     algorithm = algorithm, control = control, greedy = greedy,
-    active_tolerance = active_tolerance,
+    active_tolerance = active_tolerance, keep_runs = keep_runs,
     destination_distances = greedy_destination_distances(costs),
     ## local maxima only for alpha > 1 (and not for the Newton method)
     with_moves = alpha > 1 && algorithm != "newton",
@@ -853,7 +885,7 @@ greedy_alpha <- function(costs, X, alpha, betas, Z, kappa, bipartite,
       model_runs <- greedy_local_search(setup, beta, model_runs)
       model_runs <- greedy_random_restarts(setup, beta, model_runs)
     }
-    all_runs[[k]] <- model_runs
+    all_runs[[k]] <- greedy_compact_runs(model_runs, setup$keep_runs)
     previous <- greedy_best_run(model_runs)$Z
     progress_update()
   }
@@ -915,7 +947,7 @@ greedy_neighbour_restarts <- function(setups, betas, all_runs) {
           new_changed[k] <- TRUE
         }
       }
-      all_runs[[k]] <- model_runs
+      all_runs[[k]] <- greedy_compact_runs(model_runs, setup$keep_runs)
     }
     changed <- new_changed
   }
@@ -965,7 +997,8 @@ greedy_grid <- function(costs, X, alphas, betas, Z, kappa, bipartite,
     search <- greedy_alpha(
       costs, X, alphas[a], betas, Z, kappa, bipartite,
       origin_data, destination_data, epsilon, iter_max, precision,
-      algorithm, control, greedy, active_tolerance, progress_update
+      algorithm, control, greedy, active_tolerance, progress_update,
+      keep_runs = keep_runs
     )
     setups[[a]] <- search$setup
     ## rows of params for this alpha, in the order of betas
