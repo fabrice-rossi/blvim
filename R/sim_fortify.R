@@ -528,7 +528,8 @@ fortify_sim_internal <- function(model,
 #'   numerical zeros, such as the inactive destinations.
 #' @param with_variables specifies whether the extracted data frame includes
 #'   the variables of the locations (`FALSE` by default), see details
-#' @param ... additional parameters, not used currently
+#' @param ... not used, must be empty (an error is raised otherwise, e.g.
+#'   for a misspelled argument name)
 #'
 #' @exportS3Method ggplot2::fortify
 #' @seealso [autoplot.sim()], [flows_df()], [fortify.sim_list()],
@@ -578,6 +579,7 @@ fortify.sim <- function(model, data,
                         cut_off = 100 * .Machine$double.eps^0.5,
                         with_variables = FALSE,
                         ...) {
+  rlang::check_dots_empty()
   with_cut_off <- !missing(cut_off)
   flows <- rlang::arg_match(flows)
   check_with_variables(with_variables)

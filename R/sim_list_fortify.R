@@ -62,7 +62,8 @@
 #'   (`normalisation="full"`).
 #' @param with_variables specifies whether the extracted data frame includes
 #'   the variables of the locations (`FALSE` by default), see details.
-#' @param ... additional parameters, not used currently
+#' @param ... not used, must be empty (an error is raised otherwise, e.g.
+#'   for a misspelled argument name)
 #' @exportS3Method ggplot2::fortify
 #' @returns a data frame, see details
 #' @seealso [autoplot.sim_list()], [quantile.sim_list()], [fortify.sim()]
@@ -86,6 +87,7 @@ fortify.sim_list <- function(model, data,
                              normalisation = c("none", "origin", "full"),
                              with_variables = FALSE,
                              ...) {
+  rlang::check_dots_empty()
   flows <- rlang::arg_match(flows)
   with_normalisation <- !missing(normalisation)
   normalisation <- rlang::arg_match(normalisation)

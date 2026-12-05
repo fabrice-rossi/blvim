@@ -48,6 +48,12 @@
   and `sign_colours` parameters (or with a fill scale, such as
   `ggplot2::scale_fill_manual()`), instead of a colour scale, which no longer
   applies to the disks.
+* the `autoplot()` methods of `sim_df`, `blvim_logs`, `blvim_history`,
+  `sim_stability` and `sim_sensitivity` objects and the `fortify()` methods
+  of models, collections, stability analyses and sensitivities now reject
+  unused arguments (`rlang::check_dots_empty()`), which were ignored (with
+  a warning of the `fortify()` generic of recent versions of ggplot2): a
+  misspelled or misplaced argument is an error.
 * `autoplot()` for a `sim_list` now normalises the flows by origin by default
   (`normalisation = "origin"`, previously `"none"`), as
   `grid_var_autoplot()`: each row of the flow matrix shows the shares of the

@@ -315,7 +315,8 @@ history_quantities <- c(
 #'   `"potential"`, `"step"`, `"n_active"` and `"min_U"`
 #' @param max_colours the largest number of runs for which each run has its
 #'   own colour
-#' @param ... additional parameters (not used currently)
+#' @param ... not used, must be empty (an error is raised otherwise, e.g.
+#'   for a misspelled argument name)
 #' @returns a ggplot object
 #' @seealso [sim_history()], [summary.blvim_history()]
 #' @exportS3Method ggplot2::autoplot
@@ -335,6 +336,7 @@ autoplot.blvim_history <- function(
   max_colours = 8L,
   ...
 ) {
+  rlang::check_dots_empty()
   check_blvim_history(object)
   check_dots_named(list(...))
   what <- rlang::arg_match(what, names(history_quantities), multiple = TRUE)

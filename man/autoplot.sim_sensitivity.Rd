@@ -43,7 +43,8 @@ ggplot2 behaviour.}
 \item{with_labels}{if \code{FALSE} (default value) names are displayed using plain
 text. If \code{TRUE}, names are shown using labels.}
 
-\item{...}{additional parameters (not used currently)}
+\item{...}{not used, must be empty (an error is raised otherwise, e.g.
+for a misspelled argument name)}
 
 \item{disk_alpha}{transparency of the disks of the position-based
 representation, a value between 0 (transparent) and 1 (opaque, the

@@ -21,7 +21,8 @@
 \item{max_colours}{the largest number of runs for which each run has its
 own colour}
 
-\item{...}{additional parameters (not used currently)}
+\item{...}{not used, must be empty (an error is raised otherwise, e.g.
+for a misspelled argument name)}
 }
 \value{
 a ggplot object

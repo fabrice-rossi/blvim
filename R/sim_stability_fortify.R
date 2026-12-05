@@ -146,7 +146,8 @@ fortify_stability_internal <- function(object, type, which, with_names,
 #' @param with_variables specifies whether the extracted data frame includes
 #'   the variables of the destinations when `type = "eigenvector"` (`FALSE` by
 #'   default)
-#' @param ... additional parameters, not used currently
+#' @param ... not used, must be empty (an error is raised otherwise, e.g.
+#'   for a misspelled argument name)
 #'
 #' @exportS3Method ggplot2::fortify
 #' @seealso [sim_stability()], [autoplot.sim_stability()],
@@ -172,6 +173,7 @@ fortify.sim_stability <- function(model, data,
                                   cut_off = 0.01,
                                   with_variables = FALSE,
                                   ...) {
+  rlang::check_dots_empty()
   with_cut_off <- !missing(cut_off)
   check_autoplot_params(
     NULL, with_names, with_positions, FALSE, FALSE, FALSE,
@@ -290,7 +292,8 @@ fortify_sensitivity_internal <- function(object, parameters, with_names,
 #'   position-based data frame (default: 0.01), see details
 #' @param with_variables specifies whether the extracted data frame includes
 #'   the variables of the destinations (`FALSE` by default)
-#' @param ... additional parameters, not used currently
+#' @param ... not used, must be empty (an error is raised otherwise, e.g.
+#'   for a misspelled argument name)
 #'
 #' @exportS3Method ggplot2::fortify
 #' @seealso [sim_sensitivity()], [autoplot.sim_sensitivity()],
@@ -315,6 +318,7 @@ fortify.sim_sensitivity <- function(model, data,
                                     cut_off = 0.01,
                                     with_variables = FALSE,
                                     ...) {
+  rlang::check_dots_empty()
   with_cut_off <- !missing(cut_off)
   check_autoplot_params(
     NULL, with_names, with_positions, FALSE, FALSE, FALSE,

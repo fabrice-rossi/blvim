@@ -36,7 +36,8 @@ position-based data frame (default: 0.01), see details}
 \item{with_variables}{specifies whether the extracted data frame includes
 the variables of the destinations (\code{FALSE} by default)}
 
-\item{...}{additional parameters, not used currently}
+\item{...}{not used, must be empty (an error is raised otherwise, e.g.
+for a misspelled argument name)}
 }
 \value{
 a data frame, see details

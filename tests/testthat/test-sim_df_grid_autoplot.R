@@ -23,11 +23,11 @@ test_that("grid_autoplot works as expected", {
   )
   vdiffr::expect_doppelganger(
     "Default destination",
-    \() print(ggplot2::autoplot(models_df, flows = "destination"))
+    \() print(grid_autoplot(models_df, flows = "destination"))
   )
   vdiffr::expect_doppelganger(
     "Default attractiveness",
-    \() print(ggplot2::autoplot(models_df, flows = "attractiveness"))
+    \() print(grid_autoplot(models_df, flows = "attractiveness"))
   )
   ## with positions
   vdiffr::expect_doppelganger(

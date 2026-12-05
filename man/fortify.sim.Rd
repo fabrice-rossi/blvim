@@ -39,7 +39,8 @@ numerical zeros, such as the inactive destinations.}
 \item{with_variables}{specifies whether the extracted data frame includes
 the variables of the locations (\code{FALSE} by default), see details}
 
-\item{...}{additional parameters, not used currently}
+\item{...}{not used, must be empty (an error is raised otherwise, e.g.
+for a misspelled argument name)}
 }
 \value{
 a data frame, see details

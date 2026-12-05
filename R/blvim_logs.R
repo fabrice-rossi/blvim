@@ -336,7 +336,8 @@ print.summary_blvim_logs <- function(x, ...) {
 #' @param object a data frame of class `blvim_logs` produced by [sim_logs()]
 #' @param type the type of graphical representation, `"staircase"` or
 #'   `"scatter"`
-#' @param ... additional parameters (not used currently)
+#' @param ... not used, must be empty (an error is raised otherwise, e.g.
+#'   for a misspelled argument name)
 #' @returns a ggplot object
 #' @seealso [sim_logs()], [summary.blvim_logs()]
 #' @exportS3Method ggplot2::autoplot
@@ -352,6 +353,7 @@ print.summary_blvim_logs <- function(x, ...) {
 #' ggplot2::autoplot(sim_logs(model), "scatter")
 autoplot.blvim_logs <- function(object, type = c("staircase", "scatter"),
                                 ...) {
+  rlang::check_dots_empty()
   check_blvim_logs(object)
   check_dots_named(list(...))
   type <- rlang::arg_match(type)

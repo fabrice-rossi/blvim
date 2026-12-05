@@ -41,7 +41,8 @@ removes the negligible components.}
 the variables of the destinations when \code{type = "eigenvector"} (\code{FALSE} by
 default)}
 
-\item{...}{additional parameters, not used currently}
+\item{...}{not used, must be empty (an error is raised otherwise, e.g.
+for a misspelled argument name)}
 }
 \value{
 a data frame, see details

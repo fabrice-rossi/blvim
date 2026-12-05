@@ -106,3 +106,36 @@ test_that("autoplot.sim_df border cases", {
     \() print(ggplot2::autoplot(models_df))
   )
 })
+
+test_that("the graphics methods reject unused arguments", {
+  skip_if_not_installed("ggplot2")
+  config <- create_locations(5, 5, seed = 5, symmetric = TRUE)
+  models <- grid_blvim(config$costs, config$X, c(1.2, 1.5), c(2, 5),
+    config$Z,
+    bipartite = FALSE
+  )
+  models_df <- sim_df(models)
+  ## a misspelled or misplaced argument is an error, not silently ignored
+  ## (the fortify() generic of ggplot2 >= 3.5.0 also warns about it)
+  expect_error(
+    ggplot2::autoplot(models_df, flows = "destination"),
+    class = "rlib_error_dots_nonempty"
+  )
+  suppressWarnings(expect_error(
+    ggplot2::fortify(models[[1]], unknown = TRUE),
+    class = "rlib_error_dots_nonempty"
+  ))
+  suppressWarnings(expect_error(
+    ggplot2::fortify(models, unknown = TRUE),
+    class = "rlib_error_dots_nonempty"
+  ))
+  stability <- sim_stability(models[[1]])
+  expect_error(
+    ggplot2::autoplot(stability, unknown = TRUE),
+    class = "rlib_error_dots_nonempty"
+  )
+  suppressWarnings(expect_error(
+    ggplot2::fortify(sim_sensitivity(models[[1]]), unknown = TRUE),
+    class = "rlib_error_dots_nonempty"
+  ))
+})

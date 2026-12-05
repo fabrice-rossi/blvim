@@ -16,7 +16,8 @@
 \code{TRUE}) or the inverse cost scale parameter \eqn{\beta} (\code{FALSE}) on the
 horizontal axis}
 
-\item{...}{additional parameters (not used currently)}
+\item{...}{not used, must be empty (an error is raised otherwise, e.g.
+for a misspelled argument name)}
 }
 \value{
 a ggplot object

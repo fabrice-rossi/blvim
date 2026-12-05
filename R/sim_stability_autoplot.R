@@ -159,7 +159,8 @@ bar_labels <- function(destination_names, n) {
 #'   named `"+"` (positive components) and `"-"` (negative components), e.g.
 #'   `c("+" = "darkred", "-" = "steelblue")`. The default `NULL` gives the
 #'   colours of the default fill scale of ggplot2.
-#' @param ... additional parameters (not used currently)
+#' @param ... not used, must be empty (an error is raised otherwise, e.g.
+#'   for a misspelled argument name)
 #' @returns a ggplot object
 #' @seealso [sim_stability()], [fortify.sim_stability()],
 #'   [autoplot.sim_sensitivity()], [autoplot.sim()]
@@ -201,6 +202,7 @@ autoplot.sim_stability <- function(object,
                                    disk_size = 6,
                                    kind_colours = NULL,
                                    sign_colours = NULL) {
+  rlang::check_dots_empty()
   with_cut_off <- !missing(cut_off)
   with_adjust_limits <- !missing(adjust_limits)
   with_with_labels <- !missing(with_labels)
@@ -328,7 +330,8 @@ autoplot.sim_stability <- function(object,
 #'   derivatives) and `"-"` (negative derivatives), e.g.
 #'   `c("+" = "darkred", "-" = "steelblue")`. The default `NULL` gives the
 #'   colours of the default fill scale of ggplot2.
-#' @param ... additional parameters (not used currently)
+#' @param ... not used, must be empty (an error is raised otherwise, e.g.
+#'   for a misspelled argument name)
 #' @returns a ggplot object
 #' @seealso [sim_sensitivity()], [fortify.sim_sensitivity()],
 #'   [autoplot.sim_stability()], [autoplot.sim()]
@@ -363,6 +366,7 @@ autoplot.sim_sensitivity <- function(object,
                                      disk_alpha = 1,
                                      disk_size = 6,
                                      sign_colours = NULL) {
+  rlang::check_dots_empty()
   with_cut_off <- !missing(cut_off)
   with_adjust_limits <- !missing(adjust_limits)
   with_with_labels <- !missing(with_labels)

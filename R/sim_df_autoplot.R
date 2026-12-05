@@ -19,7 +19,8 @@
 #' @param inverse whether to use the cost scale parameter \eqn{1/\beta} (default,
 #'   `TRUE`) or the inverse cost scale parameter \eqn{\beta} (`FALSE`) on the
 #'   horizontal axis
-#' @param ... additional parameters (not used currently)
+#' @param ... not used, must be empty (an error is raised otherwise, e.g.
+#'   for a misspelled argument name)
 #' @seealso [sim_df()], [diversity()], [grid_autoplot()], [grid_var_autoplot()]
 #' @returns a ggplot object
 #' @exportS3Method ggplot2::autoplot
@@ -51,6 +52,7 @@ autoplot.sim_df <- function(object,
                             value,
                             inverse = TRUE,
                             ...) {
+  rlang::check_dots_empty()
   expr <- rlang::enquo(value)
   if (rlang::quo_is_missing(expr)) {
     val <- object$diversity
