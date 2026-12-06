@@ -54,6 +54,26 @@ every equilibrium satisfies the constraint
 $\sum_j \kappa_j Z_j = X_{\rm tot}$: the attractivenesses, converted into
 incoming flows by the conversion factors, sum to the total production.
 
+We also use the following terms, shared with the documentation of the
+functions of the package.
+
+- A destination is **active** when its attractiveness is positive
+  ($Z_j>0$), and **inactive** (or vanished) when $Z_j=0$. In the numerical
+  results, the inactive destinations can have tiny positive attractivenesses:
+  `sim_active()` identifies the active destinations with a small tolerance on
+  their rescaled attractivenesses $U_j$ (defined
+  [below](#reduction-to-the-unit-simplex)).
+- A **run** of `blvim()` is one execution of an algorithm from a
+  **starting point** (a vector of initial attractivenesses). Its final
+  attractivenesses, characterised by their active destinations, form the
+  **configuration** reached by the run: several runs can reach the same
+  configuration (see `sim_logs()`). With several starting points, `blvim()`
+  returns the **selected run**, the one with the largest potential.
+- In a non-bipartite model, a **terminal** is a locally dominant location,
+  which receives at least as much flow as the location to which it sends its
+  largest flow, in the nodal structure of Nystuen and Dacey (see
+  `terminals()` for this definition and its variants).
+
 ## The Potential Function
 
 In 2025, Osawa, Akamatsu and Kogure introduced a new interpretation of the HW
@@ -457,16 +477,16 @@ All the computations are done in logarithms. The Jacobian matrix of
 $\mathbf{F}$ is
 
 $$
-J=(1-\alpha)I+\alpha M,
+J_F=(1-\alpha)I+\alpha Q,
 \qquad
-M_{jk}=\sum_{i=1}^n\frac{X_iP_{ij}}{D_j}P_{ik}.
+Q_{jk}=\sum_{i=1}^n\frac{X_iP_{ij}}{D_j}P_{ik}.
 $$
-$M$ is row stochastic and similar to the symmetric positive semidefinite
+$Q$ is row stochastic and similar to the symmetric positive semidefinite
 matrix of entries $\sum_iX_iP_{ij}P_{ik}/\sqrt{D_jD_k}$, whose eigenvalues are
-between 0 and 1. The eigenvalues of $J$ are therefore between $1-\alpha$ and
-1: $J$ is invertible, and the Newton direction
-$\mathbf{d}=-J^{-1}\mathbf{F}$ is a descent direction for
-$\|\mathbf{F}\|^2$. The step along $\mathbf{d}$ is chosen by backtracking,
+between 0 and 1. The eigenvalues of $J_F$ are therefore between $1-\alpha$ and
+1: $J_F$ is invertible, and the Newton direction
+$\Delta\mathbf{v}=-J_F^{-1}\mathbf{F}$ is a descent direction for
+$\|\mathbf{F}\|^2$. The step along $\Delta\mathbf{v}$ is chosen by backtracking,
 with a sufficient decrease condition on $\|\mathbf{F}\|$. When the line
 search fails, the algorithm takes the fixed-point step
 $U_j\leftarrow D_j/X_{\rm tot}$, the linear update with $\epsilon=1$. This
@@ -478,8 +498,8 @@ resulting lower bound of $\Phi$, so that it never decreases the potential.
 
 The method stops with the duality gap criterion of the other algorithms,
 computed in logarithms. It converges in a few iterations, more when $\alpha$
-is very close to one, for which $J$ is close to singular. For $\alpha=1$,
-$J=M$ can indeed be singular: the potential is concave, but its maximum is not
+is very close to one, for which $J_F$ is close to singular. For $\alpha=1$,
+$J_F=Q$ can indeed be singular: the potential is concave, but its maximum is not
 unique in general (for instance in bipartite models with more destinations
 than origins), and it can lie on a face of the simplex. The `"automatic"`
 algorithm therefore uses the projected gradient ascent for $\alpha=1$.
@@ -488,13 +508,13 @@ The Boltzmann–Lotka–Volterra updates can be used for $\alpha<1$, unless
 $\alpha$ is close to one. Near the maximum, the linear update multiplies the
 error at each iteration by about $1+\epsilon m$, where $m$ is the stability
 margin of the maximum (see `vignette("stability")`). At the maximum, the
-linearised dynamics is similar to $-J$, so that, when all the destinations
+linearised dynamics is similar to $-J_F$, so that, when all the destinations
 are active, $m=\alpha-1-\alpha s$, where $s\geq0$ is the smallest eigenvalue
-of $M$. The factor is therefore at most $1-\epsilon(1-\alpha)$, and the
+of $Q$. The factor is therefore at most $1-\epsilon(1-\alpha)$, and the
 linear update needs up to about $\log\delta/\log(1-\epsilon(1-\alpha))$
 iterations, more than 100,000 for $\alpha=0.99$ with the default values of
 $\epsilon$ and $\delta$. This upper estimate is close to the actual number
-of iterations when $M$ is close to singular: when the rows of $P$ are
+of iterations when $Q$ is close to singular: when the rows of $P$ are
 similar, i.e. for a long range of interaction compared to the distances
 between the destinations, or when two of its columns are almost
 proportional, i.e. for two destinations close to each other. With a short
@@ -508,9 +528,9 @@ destinations that vanish at the equilibrium first decay very slowly. For
 $|1-\alpha|<0.1$, `blvim()` warns when the estimated number of iterations
 is larger than `iter_max` (with $|1-\alpha|$ instead of $1-\alpha$ for the
 linear update above one, a rough heuristic rather than a bound, and always
-for $\alpha=1$). Moreover, a destination
-with a zero attractiveness keeps it: started on a face of the simplex, they
-cannot reach the maximum, and they stop with the status `"stuck on a face"`.
+for $\alpha=1$). Moreover, with both updates, a destination with a zero
+attractiveness keeps it: started on a face of the simplex, the updates cannot
+reach the maximum, and they stop with the status `"stuck on a face"`.
 
 ## Local Maxima and Stability
 
@@ -565,8 +585,9 @@ compare_algorithms()
 ```
 
 The `active` column gives the number of active destinations, as identified
-by `sim_active()`: a destination is active when its rescaled attractiveness
-$U_j$ is larger than a small tolerance ($10^{-5}$ by default). As all the
+by `sim_active()` (see the [notations](#notations)): a destination is active
+when its rescaled attractiveness $U_j$ is larger than a small tolerance
+($10^{-5}$ by default). As all the
 $\kappa_j$ are equal, the two gradient algorithms are identical. They
 converge in a few dozen iterations to a configuration where two destinations
 have vanished, with exact zeros. The Boltzmann–Lotka–Volterra updates need
@@ -691,7 +712,7 @@ grid_autoplot(sim_df_runs(model, unique = TRUE), round(potential, 4),
 The figure shows small variations in flows between the different solutions. Those 
 differences are not massive, but they show that different but close configurations 
 can lead to quite different interpretations, for instance when the 
-exchange flow between two location reverses. This manifests in the two best 
+exchange flow between two locations reverses. This manifests in the two best 
 models where the flow from Toulon to Marseille (best configuration) turns into 
 a flow from Marseille to Toulon (second best configuration).
 

@@ -120,10 +120,10 @@ fr_models_df <- sim_df(fr_models)
 ```
 
 The diversities of the models are relatively small as shown below, despite
-relatively short cut-off distances (the smallest value of $\frac{1}{\beta}$ is 5
+relatively short cost scales (the smallest value of $\frac{1}{\beta}$ is 5
 km). The degenerate patterns with bipartite models are different from the
-diagonal ones obtained with non-bipartite models. If we decrease the cut-off
-distance too much (i.e. if we use large values of $\beta$), each origin location
+diagonal ones obtained with non-bipartite models. If we decrease the cost
+scale too much (i.e. if we use large values of $\beta$), each origin location
 will send all of its production to its nearest neighbours. Here this leads to a
 maximum diversity of `r round(max(fr_models_df$diversity), 2)` while in a
 non-bipartite case, we would expect a maximum around 20 (for 20 cities).

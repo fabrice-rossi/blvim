@@ -73,8 +73,10 @@ where $\alpha$ and $\beta$ are two parameters interpreted as follows:
 -   $\alpha$ is a *return to scale* parameter: if $Z_j$ grows above $1$, its 
 actual attractiveness can increase in a super-linear way ($\alpha>1$) or in a 
 sub-linear way ($\alpha<1$);
--   $\beta$ acts as the *inverse of the scale of the costs* $c_{ij}$. If those 
-costs are distances, for instance, $\frac{1}{\beta}$ can be seen as a cut-off distance.
+-   $\beta$ acts as the *inverse of the scale of the costs* $c_{ij}$: 
+$\frac{1}{\beta}$ is the *cost scale*, the increase of the cost that divides the 
+term $\exp(-\beta c_{ij})$ by $e$. If those costs are distances, for instance, 
+$\frac{1}{\beta}$ is a distance scale (sometimes called a cut-off distance).
 
 As with other spatial interaction models, maximum entropy models are constrained. 
 In `blvim`, we focus on production-constrained models and thus we have:

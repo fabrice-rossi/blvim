@@ -419,7 +419,8 @@ sim_stability_margin.sim_list <- function(sim, ...) {
 #' Compute the stability margins of a collection of spatial interaction models
 #'
 #' The function reports the stability margin of each spatial interaction model
-#' of its `sim_list` parameter (see [sim_stability_margin()]).
+#' of its `sim_list` parameter (see [sim_stability_margin()]): a negative
+#' value means that the equilibrium is stable.
 #'
 #' Note that [sim_stability_margin()] is generic and can be applied directly to
 #' `sim_list` objects. The current function is provided to be explicit in R code

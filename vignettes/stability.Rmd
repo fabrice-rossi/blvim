@@ -55,18 +55,16 @@ For $\alpha>1$, $g_j=0$ for an inactive destination.
 
 ## Hessian of the Potential Function
 
-Recall the softmax share $P_{ij} = Z_j^\alpha w_{ij}/S_i$ with
-$S_i = \sum_k Z_k^\alpha w_{ik}$, and record its derivative with respect
-to $Z_k$:
+The derivative of the shares $P_{ij}$ (see the [notations](#notations))
+with respect to $Z_k$ is
 $$
 \frac{\partial P_{ij}}{\partial Z_k}
   = \frac{\alpha}{Z_k}\,P_{ik}\bigl(\delta_{jk} - P_{ij}\bigr),
 $$
 where $\delta_{jk}$ is the Kronecker symbol.
 
-Recall that $\partial f/\partial Z_j = G_j/Z_j$, where
-$G_j = D_j - \kappa_j Z_j$ is the disequilibrium gap.
-Differentiating once more with respect to $Z_k$ yields the full Hessian
+Differentiating $\partial f/\partial Z_j = G_j/Z_j$ once more with respect
+to $Z_k$ yields the full Hessian
 $H = \bigl(\partial^2 f/\partial Z_j\,\partial Z_k\bigr)$
 at any interior point $\mathbf{Z} \gg 0$:
 

@@ -18,7 +18,8 @@ model (\code{NA} for models without a stability analysis)
 }
 \description{
 The function reports the stability margin of each spatial interaction model
-of its \code{sim_list} parameter (see \code{\link[=sim_stability_margin]{sim_stability_margin()}}).
+of its \code{sim_list} parameter (see \code{\link[=sim_stability_margin]{sim_stability_margin()}}): a negative
+value means that the equilibrium is stable.
 }
 \details{
 Note that \code{\link[=sim_stability_margin]{sim_stability_margin()}} is generic and can be applied directly to
