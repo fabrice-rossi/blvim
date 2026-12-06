@@ -785,8 +785,8 @@ sim_list_destination_pos <- function(sim_list, sim_data_stat, flow_name,
 #' @param name_avoid `NULL` when the names do not avoid the arrows, otherwise
 #'   a list with the `threshold` and the `size` of the repulsion (see
 #'   `check_name_params()`)
-#' @param ... the parameters of the layer of the arrows (see
-#'   `check_flow_dots()`)
+#' @param segment_parameters list of the parameters of the layer of the
+#'   arrows given in `...` (see `check_flow_dots()`)
 #' @returns a ggplot object
 #' @noRd
 sim_list_autoplot <- function(sim_list,
@@ -810,13 +810,14 @@ sim_list_autoplot <- function(sim_list,
                               disk_colour = NULL,
                               name_avoid = NULL,
                               name_locations = "values",
-                              ...) {
+                              segment_parameters = list()) {
   n_destinations <- ncol(costs(sim_list))
   if (flows %in% c("nodal", "main")) {
     if (with_positions) {
       sim_list_share_pos(
         sim_list, sim_data_stat, with_names, cut_off, adjust_limits,
-        with_labels, facet_var, flow_linewidth, flow_alpha, list(...),
+        with_labels, facet_var, flow_linewidth, flow_alpha,
+        segment_parameters,
         name_avoid = name_avoid, name_locations = name_locations
       )
     } else {
@@ -827,7 +828,7 @@ sim_list_autoplot <- function(sim_list,
       sim_list_flow_pos(
         sim_list, sim_data_stat, with_names, cut_off, adjust_limits,
         with_labels, qmin, qmax, facet_var, flow_transform, flow_linewidth,
-        flow_alpha, list(...), quantile_colours,
+        flow_alpha, segment_parameters, quantile_colours,
         name_avoid = name_avoid, name_locations = name_locations
       )
     } else {
@@ -1266,73 +1267,13 @@ autoplot.sim_list <- function(object,
                               name_locations = c("values", "all"),
                               main_tolerance = 0.1,
                               background = NULL) {
-  with_name_avoid_flows <- !missing(name_avoid_flows)
-  with_name_locations <- !missing(name_locations)
-  with_cut_off <- !missing(cut_off)
-  with_adjust_limits <- !missing(adjust_limits)
-  with_with_labels <- !missing(with_labels)
-  with_normalisation <- !missing(normalisation)
-  check_autoplot_params(
-    object,
-    with_names, with_positions,
-    FALSE, FALSE, FALSE,
-    cut_off, adjust_limits,
-    with_labels
-  )
-  check_quantiles(qmin, qmax)
+  given <- given_args()
   flows <- rlang::arg_match(flows)
-  check_main_tolerance(main_tolerance, !missing(main_tolerance), flows)
-  if (flows == "nodal") {
-    check_nodal(object[[1]])
-  }
   normalisation <- rlang::arg_match(normalisation)
-  if (with_positions) {
-    check_sim_list_positions(location_positions(object), flows)
-  }
-  flow_lines <- with_positions && flows %in% individual_flow_types()
-  check_sim_list_flow_params(
-    names(rlang::enquos(...)),
-    flow_transform, !missing(flow_transform),
-    flow_linewidth, !is.null(flow_linewidth),
-    flow_alpha, !missing(flow_alpha),
-    flow_lines, flows
-  )
-  check_disk_params(
-    disk_alpha, !missing(disk_alpha), disk_size, !missing(disk_size),
-    with_positions && !flows %in% individual_flow_types()
-  )
   name_locations <- rlang::arg_match(name_locations)
-  name_avoid <- check_name_params(
-    name_avoid_flows, with_name_avoid_flows, with_name_locations,
-    flow_lines && with_names
+  sim_list_plot(
+    object, plot_args(), given, rlang::enquos(...), "autoplot.sim_list"
   )
-  quantile_colours <- check_sim_list_colours(
-    list(...), quantile_colours, !missing(quantile_colours), disk_colour,
-    flows, with_positions, "autoplot.sim_list"
-  )
-  warn_unused_sim_list_args(
-    c(
-      cut_off = with_cut_off, adjust_limits = with_adjust_limits,
-      with_labels = with_with_labels, normalisation = with_normalisation,
-      qmin = !missing(qmin), qmax = !missing(qmax)
-    ),
-    flows, with_names, with_positions
-  )
-  background <- check_background(background, with_positions)
-  sim_data_stat <- sim_list_plot_data(object, flows, normalisation, qmin, qmax,
-    main_tolerance = main_tolerance
-  )
-  pre <- sim_list_autoplot(
-    object, sim_data_stat, flows, with_names, with_positions,
-    cut_off, adjust_limits, with_labels, normalisation,
-    qmin = qmin, qmax = qmax,
-    flow_transform = flow_transform, flow_linewidth = flow_linewidth,
-    flow_alpha = flow_alpha, disk_alpha = disk_alpha, disk_size = disk_size,
-    quantile_colours = quantile_colours, disk_colour = disk_colour,
-    name_avoid = name_avoid, name_locations = name_locations,
-    ...
-  )
-  add_background(pre, background)
 }
 
 #' Validate the colour parameters of the variability plots

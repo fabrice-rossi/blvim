@@ -144,108 +144,17 @@ grid_var_autoplot <- function(sim_df,
                               main_tolerance = 0.1,
                               background = NULL) {
   rlang::check_installed("ggplot2", reason = "to use `grid_var_autoplot()`")
-  with_name_avoid_flows <- !missing(name_avoid_flows)
-  with_name_locations <- !missing(name_locations)
-  with_cut_off <- !missing(cut_off)
-  with_adjust_limits <- !missing(adjust_limits)
-  with_with_labels <- !missing(with_labels)
-  with_normalisation <- !missing(normalisation)
+  given <- given_args()
   if (!inherits(sim_df, "sim_df")) {
     cli::cli_abort("{.arg sim_df} must be a {.cls sim_df} object")
   }
   rlang::check_required(key)
-  check_autoplot_params(
-    sim_column(sim_df),
-    with_names, with_positions,
-    FALSE, FALSE, FALSE,
-    cut_off, adjust_limits,
-    with_labels
-  )
-  check_quantiles(qmin, qmax)
   flows <- rlang::arg_match(flows)
-  check_main_tolerance(main_tolerance, !missing(main_tolerance), flows)
-  if (flows == "nodal") {
-    check_nodal(sim_column(sim_df)[[1]])
-  }
   normalisation <- rlang::arg_match(normalisation)
-  if (with_positions) {
-    check_sim_list_positions(location_positions(sim_column(sim_df)), flows)
-  }
-  flow_lines <- with_positions && flows %in% individual_flow_types()
-  check_sim_list_flow_params(
-    names(rlang::enquos(...)),
-    flow_transform, !missing(flow_transform),
-    flow_linewidth, !is.null(flow_linewidth),
-    flow_alpha, !missing(flow_alpha),
-    flow_lines, flows,
-    single_fn = "grid_autoplot"
-  )
-  check_disk_params(
-    disk_alpha, !missing(disk_alpha), disk_size, !missing(disk_size),
-    with_positions && !flows %in% individual_flow_types()
-  )
   name_locations <- rlang::arg_match(name_locations)
-  name_avoid <- check_name_params(
-    name_avoid_flows, with_name_avoid_flows, with_name_locations,
-    flow_lines && with_names
+  key <- rlang::enquo(key)
+  sim_list_plot(sim_column(sim_df), plot_args(), given, rlang::enquos(...),
+    "grid_var_autoplot",
+    facet = list(data = sim_df, key = key, fw_params = fw_params)
   )
-  quantile_colours <- check_sim_list_colours(
-    list(...), quantile_colours, !missing(quantile_colours), disk_colour,
-    flows, with_positions, "grid_var_autoplot"
-  )
-  warn_unused_sim_list_args(
-    c(
-      cut_off = with_cut_off, adjust_limits = with_adjust_limits,
-      with_labels = with_with_labels, normalisation = with_normalisation,
-      qmin = !missing(qmin), qmax = !missing(qmax)
-    ),
-    flows, with_names, with_positions
-  )
-  background <- check_background(background, with_positions)
-  expr <- rlang::enquo(key)
-  val <- rlang::eval_tidy({{ expr }}, sim_df)
-  val_name <- rlang::as_label(expr)
-  if (is.factor(val)) {
-    ## an unused level would give an empty group (a NULL cell of tapply())
-    val <- droplevels(val)
-  }
-  pre_data <- tapply(
-    sim_column(sim_df),
-    val,
-    sim_list_plot_data,
-    flows = flows, normalisation = normalisation, qmin = qmin, qmax = qmax,
-    main_tolerance = main_tolerance
-  )
-  if (is.factor(val)) {
-    panels <- factor(levels(val), levels(val))
-  } else {
-    panels <- sort(unique(val))
-  }
-  final_data <- combine_df(pre_data, panels, val_name)
-  pre <- sim_list_autoplot(
-    sim_column(sim_df),
-    final_data,
-    flows,
-    with_names,
-    with_positions,
-    cut_off,
-    adjust_limits,
-    with_labels,
-    normalisation,
-    qmin = qmin,
-    qmax = qmax,
-    facet_var = val_name,
-    flow_transform = flow_transform,
-    flow_linewidth = flow_linewidth,
-    flow_alpha = flow_alpha,
-    disk_alpha = disk_alpha,
-    disk_size = disk_size,
-    quantile_colours = quantile_colours,
-    disk_colour = disk_colour,
-    name_avoid = name_avoid,
-    name_locations = name_locations,
-    ...
-  )
-  pre <- add_facets(pre, panels, val_name, fw_params)
-  add_background(pre, background)
 }

@@ -650,8 +650,8 @@ destination_bar_plot <- function(sim_data, var_name, with_names, x_labels,
 #'   (validated)
 #' @param flow_colour_label,disk_colour_label,name_avoid,name_locations see
 #'   `sim_autoplot_flow_pos()`
-#' @param ... the parameters of the layer of the arrows (see
-#'   `check_flow_dots()`)
+#' @param segment_parameters list of the parameters of the layer of the
+#'   arrows given in `...` (see `check_flow_dots()`)
 #' @returns a ggplot object
 #' @noRd
 sim_autoplot <- function(sim, sim_data,
@@ -676,7 +676,7 @@ sim_autoplot <- function(sim, sim_data,
                          disk_colour_label = NULL,
                          name_avoid = NULL,
                          name_locations = "values",
-                         ...) {
+                         segment_parameters = list()) {
   if (with_positions) {
     if (flows == "destination" || flows == "attractiveness") {
       with_disk_colour <- !is.null(sim_data[[".disk_colour"]])
@@ -698,7 +698,7 @@ sim_autoplot <- function(sim, sim_data,
         with_names,
         adjust_limits,
         with_labels,
-        list(...),
+        segment_parameters,
         facet_var,
         flow_transform,
         flow_linewidth,
@@ -1384,112 +1384,12 @@ autoplot.sim <- function(object,
                          name_locations = c("values", "all"),
                          main_tolerance = 0.1,
                          background = NULL) {
+  given <- given_args()
+  flows <- rlang::arg_match(flows)
+  name_locations <- rlang::arg_match(name_locations)
   disk_colour_by <- rlang::enquo(disk_colour_by)
   flow_colour_by <- rlang::enquo(flow_colour_by)
-  with_name_avoid_flows <- !missing(name_avoid_flows)
-  with_name_locations <- !missing(name_locations)
-  with_cut_off <- !missing(cut_off)
-  with_adjust_limits <- !missing(adjust_limits)
-  with_with_labels <- !missing(with_labels)
-  with_show_dest <- !missing(show_destination)
-  with_show_att <- !missing(show_attractiveness)
-  with_show_prod <- !missing(show_production)
-  check_autoplot_params(
-    object,
-    with_names,
-    with_positions,
-    show_destination,
-    show_attractiveness,
-    show_production,
-    cut_off,
-    adjust_limits,
-    with_labels
+  sim_plot(
+    list(object), plot_args(), given, rlang::enquos(...), "autoplot.sim"
   )
-  flows <- rlang::arg_match(flows)
-  flow_lines <- with_positions && flows %in% individual_flow_types()
-  check_flow_dots(
-    names(rlang::enquos(...)), flow_lines,
-    deprecated = c("alpha", "colour", "color")
-  )
-  check_main_tolerance(main_tolerance, !missing(main_tolerance), flows)
-  check_flow_transform(flow_transform, !missing(flow_transform), flows)
-  check_flow_linewidth(
-    flow_linewidth, !is.null(flow_linewidth), flows, with_positions
-  )
-  with_flow_alpha <- !missing(flow_alpha)
-  flow_alpha <- dots_flow_alpha(
-    list(...), flow_alpha, with_flow_alpha, "autoplot.sim"
-  )
-  show_points <- show_destination || show_attractiveness || show_production
-  check_flow_alpha(
-    flow_alpha, with_flow_alpha || rlang::has_name(list(...), "alpha"),
-    flow_lines
-  )
-  check_disk_params(
-    disk_alpha, !missing(disk_alpha), disk_size, !missing(disk_size),
-    with_positions && (!flow_lines || show_points)
-  )
-  name_locations <- rlang::arg_match(name_locations)
-  name_avoid <- check_name_params(
-    name_avoid_flows, with_name_avoid_flows, with_name_locations,
-    flow_lines && with_names
-  )
-  flow_colour <- dots_colour(
-    list(...), flow_colour, !is.null(flow_colour), "autoplot.sim"
-  )
-  location_colours <- check_sim_colours(
-    flow_colour, !is.null(flow_colour), disk_colour, location_colours,
-    flows, with_positions, show_destination, show_attractiveness,
-    show_production,
-    with_flow_colour_by = !rlang::quo_is_null(flow_colour_by),
-    with_disk_colour_by = !rlang::quo_is_null(disk_colour_by)
-  )
-  disk_values <- map_disk_colour(
-    disk_colour_by, object, flows, with_positions,
-    show_destination, show_attractiveness, show_production
-  )
-  warn_unused_map_args(
-    c(
-      cut_off = with_cut_off, adjust_limits = with_adjust_limits,
-      with_labels = with_with_labels, show_destination = with_show_dest,
-      show_attractiveness = with_show_att, show_production = with_show_prod
-    ),
-    with_names, with_positions
-  )
-  background <- check_background(background, with_positions)
-  sim_data <- fortify_sim_internal(object,
-    flows = flows,
-    with_names = with_names,
-    with_positions = with_positions,
-    cut_off = cut_off,
-    disk_colour = disk_values,
-    main_tolerance = main_tolerance
-  )
-  if (flow_lines && !rlang::quo_is_null(flow_colour_by)) {
-    sim_data <- add_flow_colour(sim_data, object, flow_colour_by)
-  }
-  if (flow_lines && (show_points || with_names)) {
-    ## without disks, the names of the destinations are shown
-    sim_data_point <- fortify_sim_agg(
-      object, show_destination,
-      show_attractiveness, show_production,
-      cut_off, disk_colour = disk_values
-    )
-  } else {
-    sim_data_point <- NULL
-  }
-  pre <- sim_autoplot(
-    object, sim_data, sim_data_point, show_points, flows, with_names, with_positions,
-    cut_off,
-    adjust_limits, with_labels,
-    flow_transform = flow_transform, flow_linewidth = flow_linewidth,
-    flow_alpha = flow_alpha, disk_alpha = disk_alpha, disk_size = disk_size,
-    flow_colour = flow_colour, disk_colour = disk_colour,
-    location_colours = location_colours,
-    flow_colour_label = rlang::as_label(flow_colour_by),
-    disk_colour_label = rlang::as_label(disk_colour_by),
-    name_avoid = name_avoid, name_locations = name_locations,
-    ...
-  )
-  add_background(pre, background)
 }
