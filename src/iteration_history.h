@@ -14,7 +14,8 @@ namespace blvim {
     int line_search_reductions = 0;
     double reciprocal_condition = NA_REAL;
     double minimum_U = R_PosInf;
-    int active = NA_INTEGER;  // number of positive U_j (projected ascent only)
+    // number of active destinations, U_j > active_tolerance (all the solvers)
+    int active = NA_INTEGER;
     double beta = NA_REAL;
   };
 

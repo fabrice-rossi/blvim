@@ -3,7 +3,10 @@
 // The package does not use OpenMP itself: it is compiled with OpenMP to
 // control the threads of a BLAS built with OpenMP (such as the OpenMP build
 // of OpenBLAS), whose threads follow the number of threads of the OpenMP
-// runtime of the calling thread.
+// runtime of the calling thread. This works only when the package and the
+// BLAS share the same OpenMP runtime (e.g. both use libgomp): a BLAS linked to
+// another runtime (such as libomp or libiomp5) does not see the number of
+// threads set here.
 #include <Rcpp.h>
 #ifdef _OPENMP
 #include <omp.h>
