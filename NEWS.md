@@ -452,6 +452,10 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   large `beta`. `sim_potential()` returned `-Inf` and `blvim()` failed with
   several starting points when all the terms `exp(-beta * c_ij)` of an origin
   underflowed to zero (#36).
+* `static_blvim()` returned non-finite flows when all the terms
+  `exp(-beta * c_ij)` of an origin underflowed to zero (e.g. costs above 800
+  with `beta = 1`): the terms of each origin are now scaled by their maximum,
+  as in `blvim()`.
 
 * `blvim()`, `grid_blvim()` and `static_blvim()` reject costs with missing
   values or `-Inf`, as well as origins whose costs are all infinite. Infinite

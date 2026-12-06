@@ -115,3 +115,17 @@ test_that("production and destination flows are named by location", {
   expect_identical(names(production(model)), letters[1:10])
   expect_identical(names(destination_flow(model)), LETTERS[1:15])
 })
+
+test_that("static_blvim gives finite flows when exp(-beta c) underflows", {
+  ## all the terms exp(-beta c_ij) of the origins underflow to zero: the
+  ## kernel is scaled by the maximum of each row
+  costs <- matrix(800 + (1:100) / 100, 10)
+  X <- rep(1, 10)
+  Z <- (1:10) / 10
+  model <- static_blvim(costs, X, 1.2, 1, Z = Z)
+  Y <- flows(model)
+  expect_true(all(is.finite(Y)))
+  expect_equal(rowSums(Y), X, ignore_attr = TRUE)
+  ## the flows do not depend on a common shift of the costs of an origin
+  expect_equal(Y, flows(static_blvim(costs - 800, X, 1.2, 1, Z = Z)))
+})
