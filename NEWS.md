@@ -441,6 +441,11 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
 * the new section "Computing large grids" of `vignette("grid")` explains how
   to compute the models of `grid_blvim()` in parallel with a future plan,
   with a progress bar and reproducible results.
+* the "Get started" entry of the package website leads to
+  `vignette("tutorial")`, and its reference index gathers the functions of
+  the stability and sensitivity analyses in a new section. The README ends
+  with a guide to the vignettes, and `?blvim-package` gives an overview of
+  the main functions.
 * the documentation has been proofread, with more cross-references between
   related functions and corrections of several inaccuracies.
 
