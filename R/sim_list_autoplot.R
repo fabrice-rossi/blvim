@@ -2,7 +2,10 @@
 #'
 #' Issues a warning for each parameter of [autoplot.sim_list()] (or
 #' [grid_var_autoplot()], or [fortify.sim_list()] for `normalisation`) that
-#' was given but is not used by the requested representation.
+#' was given but is not used by the requested representation. Without
+#' positions, `cut_off` is used by the matrices of the flows and of the
+#' shares of the nodal or main flows, not by the bar plots and the
+#' crossbars of the destinations.
 #'
 #' @param flows the represented quantity
 #' @param with_names,with_positions the corresponding parameters of the
@@ -25,6 +28,18 @@ sim_list_autoplot_warning <- function(flows, with_names, with_positions,
                                       with_quantiles = FALSE,
                                       call = rlang::caller_env()) {
   if (!with_positions) {
+    ## the bar plots and the crossbars have no cut-off, contrarily to the
+    ## matrices of the flows and of the shares
+    bars <- flows %in% c("destination", "attractiveness", "activity")
+    if (with_cut_off && bars) {
+      cli::cli_warn(
+        c("{.arg cut_off} is not used when {.arg with_positions}
+is {.val {FALSE}} and {.arg flows} is {.str {flows}}",
+          "!" = "{.arg cut_off} is {.val {cut_off}}"
+        ),
+        call = call
+      )
+    }
     if (with_adjust_limits) {
       cli::cli_warn(
         c("{.arg adjust_limits} is not used when {.arg with_positions}
@@ -1159,7 +1174,9 @@ sim_list_autoplot <- function(sim_list,
 #'   cut-off is absolute, in the unit of the represented values. The default
 #'   value, `100 * sqrt(.Machine$double.eps)` (about 1.5e-6), only removes the
 #'   numerical zeros: all the flows that are nodal (or main) in at least one
-#'   model are represented.
+#'   model are represented. The bar plots and the crossbars of the
+#'   destinations (without positions) do not use the cut-off: a warning is
+#'   issued when it is given for them.
 #' @param adjust_limits if `FALSE` (default value), the limits of the
 #'   position-based graph are not adjusted after removing graphical primitives.
 #'   This eases comparison between graphical representations with different

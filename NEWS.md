@@ -535,6 +535,10 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   `show_destination` or `flow_colour`), is an error instead of being
   silently ignored, and a warning is issued when they are given for a
   figure that is not a flow map.
+* `autoplot()` for a collection and `grid_var_autoplot()` warn when
+  `cut_off` is given for the bar plots or the crossbars of the destinations
+  (without positions), which do not use it, as `autoplot()` does for a
+  single model.
 * Armadillo no longer parallelises the element-wise operations of the C++
   code with OpenMP. It brought no gain for the sizes of the models, and its
   threads competed with those of a multi-threaded BLAS: with both running as

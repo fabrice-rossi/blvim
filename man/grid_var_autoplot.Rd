@@ -16,7 +16,7 @@ grid_var_autoplot(
   with_labels = FALSE,
   qmin = 0.05,
   qmax = 0.95,
-  normalisation = c("origin", "full", "none"),
+  normalisation = c("origin", "none", "full"),
   fw_params = NULL,
   ...,
   flow_transform = "identity",
@@ -60,7 +60,9 @@ of locations are removed when their share is below the cut-off. The
 cut-off is absolute, in the unit of the represented values. The default
 value, \code{100 * sqrt(.Machine$double.eps)} (about 1.5e-6), only removes the
 numerical zeros: all the flows that are nodal (or main) in at least one
-model are represented.}
+model are represented. The bar plots and the crossbars of the
+destinations (without positions) do not use the cut-off: a warning is
+issued when it is given for them.}
 
 \item{adjust_limits}{if \code{FALSE} (default value), the limits of the
 position-based graph are not adjusted after removing graphical primitives.

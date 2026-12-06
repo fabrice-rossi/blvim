@@ -563,32 +563,6 @@ check_quantiles <- function(qmin, qmax, call = rlang::caller_env()) {
   }
 }
 
-#' Check that the additional parameters are named
-#'
-#' @param dot_list the list of the additional parameters (`list(...)`) of
-#'   the calling function
-#' @param call caller environment for proper error reporting
-#' @returns `NULL`, invisibly, when all the parameters are named (or when
-#'   there is none)
-#' @noRd
-check_dots_named <- function(dot_list, call = rlang::caller_env()) {
-  if (length(dot_list) > 0) {
-    dot_list_names <- names(dot_list)
-    if (is.null(dot_list_names)) {
-      cli::cli_abort(
-        "arguments in ... must be named",
-        call = call
-      )
-    }
-    if (any(dot_list_names == "")) {
-      cli::cli_abort(
-        "all arguments in ... must be named",
-        call = call
-      )
-    }
-  }
-}
-
 #' Validate the preconditioner of the gradient algorithms
 #'
 #' The preconditioner of the gradient algorithms must have one value per

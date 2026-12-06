@@ -367,7 +367,6 @@ autoplot.blvim_history <- function(
 ) {
   rlang::check_dots_empty()
   check_blvim_history(object)
-  check_dots_named(list(...))
   ## the quantities that can be shown and the titles of their panels
   history_quantities <- c(
     gap = "duality gap",

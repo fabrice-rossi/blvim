@@ -985,6 +985,32 @@ test_that("autoplot.sim_list accepts only the parameters of the arrows in ...", 
   )
 })
 
+test_that("autoplot.sim_list warns about cut_off without positions", {
+  models <- sim_list_test_models()
+  for (flows in c("destination", "attractiveness", "activity")) {
+    expect_warning(
+      ggplot2::autoplot(models, flows = flows, cut_off = 0.1),
+      "cut_off.*is not used"
+    )
+  }
+  ## the matrices of the flows and of the shares use the cut-off
+  for (flows in c("full", "nodal", "main")) {
+    expect_no_warning(ggplot2::autoplot(models, flows = flows, cut_off = 0.1))
+  }
+  expect_warning(
+    grid_var_autoplot(sim_df(models), alpha, flows = "activity", cut_off = 0.1),
+    "cut_off.*is not used"
+  )
+})
+
+test_that("the variability plots normalise the flows by origin by default", {
+  expect_equal(
+    eval(formals(autoplot.sim_list)$normalisation),
+    eval(formals(grid_var_autoplot)$normalisation)
+  )
+  expect_equal(eval(formals(autoplot.sim_list)$normalisation)[1], "origin")
+})
+
 test_that("the medians of the variability maps have the ink of the theme", {
   skip_if_not_installed("ggplot2", "4.0.0")
   config <- create_locations(20, 30, seed = 20)

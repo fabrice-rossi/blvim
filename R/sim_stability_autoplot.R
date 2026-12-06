@@ -212,7 +212,6 @@ autoplot.sim_stability <- function(object,
     NULL, with_names, with_positions, FALSE, FALSE, FALSE,
     cut_off, adjust_limits, with_labels
   )
-  check_dots_named(list(...))
   type <- rlang::arg_match(type)
   check_disk_params(
     disk_alpha, !missing(disk_alpha), disk_size, !missing(disk_size),
@@ -384,7 +383,6 @@ autoplot.sim_sensitivity <- function(object,
     NULL, with_names, with_positions, FALSE, FALSE, FALSE,
     cut_off, adjust_limits, with_labels
   )
-  check_dots_named(list(...))
   check_disk_params(
     disk_alpha, !missing(disk_alpha), disk_size, !missing(disk_size),
     with_positions

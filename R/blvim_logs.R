@@ -447,7 +447,6 @@ autoplot.blvim_logs <- function(object, type = c("staircase", "scatter"),
                                 ...) {
   rlang::check_dots_empty()
   check_blvim_logs(object)
-  check_dots_named(list(...))
   type <- rlang::arg_match(type)
   runs <- data.frame(
     potential = object$potential,
