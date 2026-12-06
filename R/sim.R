@@ -1,3 +1,38 @@
+#' Validate the location data of one side of a spatial interaction model
+#'
+#' Checks the components of the location data that are interpreted (`names`,
+#' `positions` and `variables`, see `location_field_check()`), converting the
+#' names to a character vector.
+#'
+#' @param data `NULL` or a list of data about the locations
+#' @param location_number the number of locations
+#' @param side `"origin"` or `"destination"`, for the error messages
+#' @param call caller environment for proper error reporting
+#' @returns the validated location data (an empty list for `NULL`)
+#' @noRd
+check_side_location_data <- function(data, location_number, side,
+                                     call = rlang::caller_env()) {
+  if (is.null(data)) {
+    return(list())
+  }
+  if (rlang::has_name(data, "names")) {
+    data$names <- check_names(data$names, location_number,
+      paste0(side, "_data$names"),
+      call = call
+    )
+  }
+  ## the positions and variables are not converted: a NULL component is kept
+  for (field in c("positions", "variables")) {
+    if (rlang::has_name(data, field)) {
+      location_field_check(field)(data[[field]], location_number,
+        paste0(side, "_data$", field),
+        call = call
+      )
+    }
+  }
+  data
+}
+
 #' Validate the location data of a spatial interaction model
 #'
 #' Checks the components of the location data that are interpreted (`names`,
@@ -13,47 +48,14 @@
 #'   validated location data (empty lists for `NULL`)
 #' @noRd
 check_location_data <- function(bipartite, origin_data, destination_data, Y) {
-  if (is.null(origin_data)) {
-    origin_data <- list()
-  } else {
-    if (rlang::has_name(origin_data, "names")) {
-      origin_data$names <- check_names(
-        origin_data$names, nrow(Y),
-        "origin_data$names"
-      )
-    }
-    if (rlang::has_name(origin_data, "positions")) {
-      check_positions(
-        origin_data$positions, nrow(Y),
-        "origin_data$positions"
-      )
-    }
-    if (rlang::has_name(origin_data, "variables")) {
-      check_variables(origin_data$variables, nrow(Y), "origin_data$variables")
-    }
-  }
-  if (is.null(destination_data)) {
-    destination_data <- list()
-  } else {
-    if (rlang::has_name(destination_data, "names")) {
-      destination_data$names <- check_names(
-        destination_data$names, ncol(Y),
-        "destination_data$names"
-      )
-    }
-    if (rlang::has_name(destination_data, "positions")) {
-      check_positions(
-        destination_data$positions, ncol(Y),
-        "destination_data$positions"
-      )
-    }
-    if (rlang::has_name(destination_data, "variables")) {
-      check_variables(
-        destination_data$variables, ncol(Y),
-        "destination_data$variables"
-      )
-    }
-  }
+  call <- rlang::current_env()
+  origin_data <- check_side_location_data(origin_data, nrow(Y), "origin",
+    call = call
+  )
+  destination_data <- check_side_location_data(destination_data, ncol(Y),
+    "destination",
+    call = call
+  )
   if (!bipartite) {
     if (length(origin_data) > 0) {
       ## we keep only origin_data after checking that it is equal
