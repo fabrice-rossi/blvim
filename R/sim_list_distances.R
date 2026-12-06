@@ -47,6 +47,13 @@ sim_distance <- function(sim_list,
   }
   flows <- rlang::arg_match(flows)
   method <- rlang::arg_match(method)
+  if (length(sim_list) < 2) {
+    ## collapse::fdist() needs at least two models
+    return(structure(numeric(),
+      Size = length(sim_list), Diag = FALSE, Upper = FALSE,
+      method = method, class = "dist"
+    ))
+  }
   if (flows == "full") {
     n_flows <- t(sapply(sim_list, function(x) as.vector(flows(x))))
   } else if (flows == "destination") {

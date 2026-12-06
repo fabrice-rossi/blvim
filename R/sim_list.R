@@ -186,6 +186,56 @@ without costs is unknown",
   }
 }
 
+#' Apply a function to each model of a sim_list
+#'
+#' @param sim_list a `sim_list` object
+#' @param fun the function to apply to each model
+#' @param ... additional parameters for `fun`
+#' @param empty the result for an empty `sim_list`
+#' @returns the result of `sapply()`, or `empty` if `sim_list` is empty
+#' @noRd
+sim_list_sapply <- function(sim_list, fun, ..., empty) {
+  if (length(sim_list) == 0) {
+    return(empty)
+  }
+  sapply(sim_list, fun, ...)
+}
+
+#' Collect values at the destinations of the models of a sim_list
+#'
+#' @param sim_list a `sim_list` object
+#' @param fun a function returning one value per destination for a model
+#' @param ... additional parameters for `fun`
+#' @param empty an empty vector of the type of the values
+#' @returns a matrix with one row per model and one column per destination
+#' @noRd
+grid_destination_values <- function(sim_list, fun, ..., empty = numeric()) {
+  if (length(sim_list) == 0) {
+    return(matrix(empty,
+      nrow = 0, ncol = sim_list_dim(sim_list)[2],
+      dimnames = list(NULL, destination_names(sim_list))
+    ))
+  }
+  t(sapply(sim_list, fun, ...))
+}
+
+#' Check that a sim_list is not empty
+#'
+#' @param sim_list a `sim_list` object
+#' @param arg the name of `sim_list`, used in the error message
+#' @param call caller environment for proper error reporting
+#' @returns nothing, aborts if `sim_list` is empty
+#' @noRd
+check_not_empty <- function(sim_list, arg = rlang::caller_arg(sim_list),
+                            call = rlang::caller_env()) {
+  if (length(sim_list) == 0) {
+    cli::cli_abort("{.arg {arg}} must contain at least one spatial
+interaction model",
+      call = call
+    )
+  }
+}
+
 #' Create a sim_list object without validation
 #'
 #' All the sims in a sim list must have a collection of common elements:
@@ -336,18 +386,26 @@ with length {.val {length(x)}}",
 
 #' @export
 format.sim_list <- function(x, ...) {
-  one_model <- x[[1]] # nolint
+  dims <- sim_list_dim(x) # nolint
   cli::cli_format_method({
-    cli::cli_text(
-      "Collection of {.val {length(x)}} spatial interaction models with ",
-      "{.val {nrow(one_model$Y)}} origin locations and ",
-      "{.val {ncol(one_model$Y)}} destination locations ",
-      "computed on the following grid: "
-    )
-    sl <- cli::cli_ul()
-    cli::cli_li("alpha: {.val {unique(sapply(unclass(x), return_to_scale))}}")
-    cli::cli_li("beta: {.val {unique(sapply(unclass(x), inverse_cost))}}")
-    cli::cli_end(sl)
+    if (length(x) == 0) {
+      cli::cli_text(
+        "Empty collection of spatial interaction models with ",
+        "{.val {dims[1]}} origin locations and ",
+        "{.val {dims[2]}} destination locations"
+      )
+    } else {
+      cli::cli_text(
+        "Collection of {.val {length(x)}} spatial interaction models with ",
+        "{.val {dims[1]}} origin locations and ",
+        "{.val {dims[2]}} destination locations ",
+        "computed on the following grid: "
+      )
+      sl <- cli::cli_ul()
+      cli::cli_li("alpha: {.val {unique(sapply(unclass(x), return_to_scale))}}")
+      cli::cli_li("beta: {.val {unique(sapply(unclass(x), inverse_cost))}}")
+      cli::cli_end(sl)
+    }
   })
 }
 
@@ -395,7 +453,7 @@ grid_attractiveness <- function(sim_list, ...) {
   if (!inherits(sim_list, "sim_list")) {
     cli::cli_abort("{.arg sim_list} must be an object of class {.cls sim_list}")
   }
-  t(sapply(sim_list, attractiveness, ...))
+  grid_destination_values(sim_list, attractiveness, ...)
 }
 
 #' Extract all the destination flows from a collection of spatial interaction
@@ -431,7 +489,7 @@ grid_destination_flow <- function(sim_list, ...) {
   if (!inherits(sim_list, "sim_list")) {
     cli::cli_abort("{.arg sim_list} must be an object of class {.cls sim_list}")
   }
-  t(sapply(sim_list, destination_flow, ...))
+  grid_destination_values(sim_list, destination_flow, ...)
 }
 
 #' Extract all terminal statuses from a collection of spatial interaction models
@@ -472,7 +530,9 @@ grid_is_terminal <- function(sim_list, definition = c("ND", "RW"), ...) {
   if (!inherits(sim_list, "sim_list")) {
     cli::cli_abort("{.arg sim_list} must be an object of class {.cls sim_list}")
   }
-  t(sapply(sim_list, is_terminal, definition, ...))
+  grid_destination_values(sim_list, is_terminal, definition, ...,
+    empty = logical()
+  )
 }
 
 #' Compute diversities for a collection of spatial interaction models
@@ -518,7 +578,7 @@ grid_diversity <- function(sim, definition = c("shannon", "renyi", "ND", "RW"),
 
 #' @export
 sim_converged.sim_list <- function(sim, ...) {
-  sapply(sim, sim_converged)
+  sim_list_sapply(sim, sim_converged, empty = logical())
 }
 
 #' Report the convergence statuses of a collection of spatial interaction
@@ -558,7 +618,7 @@ grid_sim_converged <- function(sim, ...) {
 
 #' @export
 sim_iterations.sim_list <- function(sim, ...) {
-  sapply(sim, sim_iterations)
+  sim_list_sapply(sim, sim_iterations, empty = integer())
 }
 
 #' Return the numbers of iterations used to produce a collection of spatial
@@ -791,5 +851,5 @@ grid_sim_potential <- function(sim, ...) {
 
 #' @export
 sim_potential.sim_list <- function(sim, ...) {
-  sapply(sim, sim_potential, ...)
+  sim_list_sapply(sim, sim_potential, ..., empty = numeric())
 }

@@ -50,6 +50,7 @@ median.sim_list <- function(x,
                             method = c("euclidean"),
                             return_distances = FALSE,
                             ...) {
+  check_not_empty(x)
   if (length(x) > 1) {
     xd <- sim_distance(x, flows, method)
     xdm <- as.matrix(xd)
@@ -215,6 +216,7 @@ quantile.sim_list <- function(x,
                               probs = seq(0, 1, 0.25),
                               normalisation = c("none", "origin", "full"),
                               ...) {
+  check_not_empty(x)
   flows <- rlang::arg_match(flows)
   with_normalisation <- !missing(normalisation)
   normalisation <- rlang::arg_match(normalisation)

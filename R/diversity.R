@@ -177,5 +177,7 @@ diversity.sim_list <- function(sim,
                                order = 1L,
                                activity = c("destination", "attractiveness"),
                                ...) {
-  sapply(sim, diversity, definition, order, activity, ...)
+  sim_list_sapply(sim, diversity, definition, order, activity, ...,
+    empty = numeric()
+  )
 }

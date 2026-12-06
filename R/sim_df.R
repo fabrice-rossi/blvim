@@ -7,8 +7,8 @@
 #' @noRd
 sim_df_core_columns <- function(sim_list) {
   list(
-    alpha = sapply(sim_list, return_to_scale),
-    beta = sapply(sim_list, inverse_cost),
+    alpha = sim_list_sapply(sim_list, return_to_scale, empty = numeric()),
+    beta = sim_list_sapply(sim_list, inverse_cost, empty = numeric()),
     diversity = grid_diversity(sim_list),
     potential = grid_sim_potential(sim_list),
     iterations = grid_sim_iterations(sim_list),

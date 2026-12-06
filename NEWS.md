@@ -549,6 +549,13 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   models once per collection instead of once per model, and no longer copy
   all the models: combining two collections of 100 models with 300
   locations takes less than a millisecond instead of about 100 ms.
+* empty `sim_list` objects (such as `models[integer()]`) can be printed,
+  their location data can be set, and `grid_attractiveness()`,
+  `grid_destination_flow()` and `grid_is_terminal()` return matrices with no
+  row and one column per destination, the other `grid_*()` functions empty
+  vectors and `sim_df()` an empty data frame. `median()`, `quantile()` and
+  `summary()` report clearly that they need at least one model.
+  `sim_distance()` failed for collections of less than two models.
 
 # blvim 0.1.1
 * Simplify examples in `grid_autoplot()` to have them run in less than 5 

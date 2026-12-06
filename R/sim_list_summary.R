@@ -69,6 +69,7 @@ terminal configuration{?s}")
 #' )
 #' summary(all_flows)
 summary.sim_list <- function(object, ...) {
+  check_not_empty(object)
   median_sim <- median(object, return_distances = TRUE)
   pre <- list(
     median = median_sim,

@@ -397,3 +397,60 @@ test_that("sim_list objects without a common bipartite status are supported", {
     summary(models)$nb_configurations
   )
 })
+
+test_that("empty sim_list objects are supported", {
+  config <- create_locations(10, 10, seed = 3, symmetric = TRUE)
+  models <- grid_blvim(config$costs, config$X, c(1.25, 1.5), c(2, 4),
+    config$Z,
+    bipartite = FALSE
+  )
+  empty <- models[integer()]
+  expect_length(empty, 0)
+  expect_snapshot(print(empty))
+  ## setters
+  origin_names(empty) <- letters[1:10]
+  expect_identical(destination_names(empty), letters[1:10])
+  destination_positions(empty) <- config$pd
+  expect_identical(origin_positions(empty), config$pd)
+  origin_variables(empty) <- data.frame(v = 1:10)
+  expect_identical(destination_variables(empty), data.frame(v = 1:10))
+  expect_error(origin_names(empty) <- letters[1:3])
+  ## the models can be added back
+  location_names(models) <- location_names(empty)
+  location_positions(models) <- location_positions(empty)
+  location_variables(models) <- location_variables(empty)
+  expect_identical(c(empty, models), models)
+  ## grid accessors
+  for (values in list(
+    grid_attractiveness(empty),
+    grid_destination_flow(empty),
+    grid_is_terminal(empty)
+  )) {
+    expect_identical(dim(values), c(0L, 10L))
+    expect_identical(colnames(values), letters[1:10])
+  }
+  expect_identical(grid_diversity(empty), numeric())
+  expect_identical(grid_sim_converged(empty), logical())
+  expect_identical(grid_sim_iterations(empty), integer())
+  expect_identical(grid_sim_potential(empty), numeric())
+  expect_length(sim_distance(empty), 0)
+  expect_s3_class(sim_distance(empty), "dist")
+  empty_df <- sim_df(empty)
+  expect_true(is_sim_df(empty_df))
+  expect_identical(nrow(empty_df), 0L)
+  ## statistics need at least one model
+  expect_error(median(empty), "at least one")
+  expect_error(quantile(empty), "at least one")
+  expect_error(summary(empty), "at least one")
+})
+
+test_that("sim_distance supports a single model", {
+  config <- create_locations(10, 15, seed = 3)
+  models <- grid_blvim(config$costs, config$X, c(1.25, 1.5), c(2, 4),
+    config$Z
+  )
+  one_dist <- sim_distance(models[2])
+  expect_s3_class(one_dist, "dist")
+  expect_identical(attr(one_dist, "Size"), 1L)
+  expect_identical(as.matrix(one_dist), matrix(0, 1, 1, dimnames = list(1, 1)))
+})
