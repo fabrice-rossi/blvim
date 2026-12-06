@@ -921,6 +921,70 @@ test_that("autoplot.sim_list checks the parameters of the flow maps", {
   )
 })
 
+test_that("autoplot.sim_list accepts only the parameters of the arrows in ...", {
+  models <- sim_list_test_models()
+  destination_variables(models) <- data.frame(region = rep(1:3, 4))
+  ## misspelt parameter
+  expect_error(
+    ggplot2::autoplot(models, with_positions = TRUE, seperation = 1),
+    "seperation"
+  )
+  ## parameters of autoplot.sim(), with or without positions, not evaluated
+  for (with_positions in c(TRUE, FALSE)) {
+    expect_error(
+      ggplot2::autoplot(models,
+        with_positions = with_positions, flow_colour = "red"
+      ),
+      "not supported for collections"
+    )
+  }
+  expect_error(
+    ggplot2::autoplot(models, with_positions = TRUE, show_destination = TRUE),
+    "show_destination.*not supported for collections"
+  )
+  expect_error(
+    ggplot2::autoplot(models,
+      with_positions = TRUE,
+      location_colours = c(origin = "red", destination = "blue")
+    ),
+    "location_colours.*not supported for collections"
+  )
+  expect_error(
+    ggplot2::autoplot(models, with_positions = TRUE, disk_colour_by = region),
+    "disk_colour_by.*not supported for collections"
+  )
+  ## unnamed parameters
+  expect_error(
+    ggplot2::autoplot(models, "full", FALSE, TRUE, 0.1, FALSE, FALSE, 0.05,
+      0.95, "origin", NULL
+    ),
+    "must be named"
+  )
+  ## the parameters of the arrows are only used by the flow maps
+  expect_warning(
+    ggplot2::autoplot(models, separation = 1),
+    "only used when the individual flows are drawn as arrows"
+  )
+  expect_warning(
+    ggplot2::autoplot(models,
+      flows = "destination", with_positions = TRUE, arrow = NULL
+    ),
+    "only used when the individual flows are drawn as arrows"
+  )
+  expect_no_warning(
+    ggplot2::autoplot(models,
+      with_positions = TRUE, arrow = NULL, separation = 1, gap = 1,
+      exclusion_radius = 2, lineend = "butt", linejoin = "mitre",
+      arrow.fill = "white", show.legend = FALSE
+    )
+  )
+  expect_no_warning(
+    ggplot2::autoplot(models, flows = "nodal", with_positions = TRUE,
+      arrow = NULL
+    )
+  )
+})
+
 test_that("the medians of the variability maps have the ink of the theme", {
   skip_if_not_installed("ggplot2", "4.0.0")
   config <- create_locations(20, 30, seed = 20)

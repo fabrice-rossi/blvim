@@ -90,7 +90,8 @@ the \code{sim_df} data frame}
 \item{fw_params}{parameters for the \code{\link[ggplot2:facet_wrap]{ggplot2::facet_wrap()}} call (if
 non-\code{NULL})}
 
-\item{...}{additional (named) parameters passed to \code{\link[=autoplot.sim]{autoplot.sim()}}}
+\item{...}{additional (named) parameters of the layer of the arrows of the
+flow maps, see \code{\link[=autoplot.sim]{autoplot.sim()}}}
 
 \item{flow_transform}{transformation of the scale that represents the
 individual flows (\code{flows = "full"}, \code{"nodal"} or \code{"main"}): the width of

@@ -79,7 +79,11 @@ of the figure and can hide the variability of the other ones.
 \code{\link[=fortify.sim_list]{fortify.sim_list()}} returns the flows without normalisation by default.}
 
 \item{...}{additional (named) parameters of the layer of the arrows, for
-\code{flows = "full"}, \code{"nodal"} or \code{"main"} with positions, see details}
+\code{flows = "full"}, \code{"nodal"} or \code{"main"} with positions, see details and
+\code{\link[=autoplot.sim]{autoplot.sim()}}. Any other name is an error (in particular the
+parameters of \code{\link[=autoplot.sim]{autoplot.sim()}} that this function does not have, such as
+\code{show_destination} or \code{flow_colour}), and a warning is issued when they
+are given for another representation.}
 
 \item{flow_transform}{transformation of the scale of the widths of the
 lines that represent the individual flows (\code{flows = "full"} with

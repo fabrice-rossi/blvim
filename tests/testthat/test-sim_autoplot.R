@@ -90,6 +90,42 @@ test_that("the flags and the cut-off of the plots are single values", {
   }
 })
 
+test_that("autoplot.sim accepts only the parameters of the arrows in ...", {
+  config <- create_locations(10, 10, seed = 25, symmetric = TRUE)
+  model <- blvim(config$costs, config$X, 1.2, 5, config$Z, bipartite = FALSE)
+  destination_positions(model) <- config$pd
+  origin_positions(model) <- config$pp
+  expect_error(
+    ggplot2::autoplot(model, "destination", cutoff = 3),
+    "cutoff.*is not a parameter"
+  )
+  ## not evaluated
+  expect_error(
+    ggplot2::autoplot(model, with_positions = TRUE, colour_by = region),
+    "colour_by.*is not a parameter"
+  )
+  expect_warning(
+    ggplot2::autoplot(model, "destination", arrow = NULL),
+    "only used when the individual flows are drawn as arrows"
+  )
+  expect_warning(
+    ggplot2::autoplot(model, separation = 1, gap = 1),
+    "separation.*gap.*only used"
+  )
+  expect_no_warning(
+    ggplot2::autoplot(model,
+      with_positions = TRUE, show_destination = TRUE, arrow = NULL,
+      separation = 1, gap = 1, exclusion_radius = 2, show.legend = FALSE
+    )
+  )
+  models_df <- sim_df(sim_list(list(model, model)))
+  expect_error(grid_autoplot(models_df, foo = 1), "foo.*is not a parameter")
+  expect_warning(
+    grid_autoplot(models_df, separation = 1),
+    "only used when the individual flows are drawn as arrows"
+  )
+})
+
 test_that("autoplot.sim warns about unused parameters", {
   config <- create_locations(25, 25, seed = 25, symmetric = TRUE)
   model <- blvim(config$costs, config$X, 1.2, 5, config$Z, bipartite = FALSE)

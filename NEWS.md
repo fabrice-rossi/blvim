@@ -527,6 +527,14 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   `grid_var_autoplot()` must be `TRUE` or `FALSE`, and `cut_off` a single non
   negative number: `NA` or several values gave a base R error or were partly
   ignored.
+* the additional parameters (`...`) of `autoplot()` (for a model or a
+  collection), `grid_autoplot()` and `grid_var_autoplot()` must be
+  parameters of the layer of the arrows of the flow maps (`arrow`,
+  `separation`, etc.): any other name, for instance a misspelt parameter or
+  a parameter of the plot of a single model given for a collection (such as
+  `show_destination` or `flow_colour`), is an error instead of being
+  silently ignored, and a warning is issued when they are given for a
+  figure that is not a flow map.
 * Armadillo no longer parallelises the element-wise operations of the C++
   code with OpenMP. It brought no gain for the sizes of the models, and its
   threads competed with those of a multi-threaded BLAS: with both running as

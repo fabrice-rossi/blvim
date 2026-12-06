@@ -77,7 +77,12 @@ ggplot2 behaviour.}
 \item{with_labels}{if \code{FALSE} (default value) names are displayed using plain
 text. If \code{TRUE}, names are shown using labels.}
 
-\item{...}{additional parameters, see details}
+\item{...}{additional (named) parameters of the layer of the arrows of the
+flow maps (\code{flows = "full"}, \code{"nodal"} or \code{"main"} with positions):
+\code{arrow}, \code{arrow.fill}, \code{lineend}, \code{linejoin}, \code{gap}, \code{separation},
+\code{exclusion_radius} and \code{show.legend}, see details. Any other name is an
+error, and a warning is issued when they are given for another
+representation.}
 
 \item{flow_transform}{transformation of the scale that represents the
 individual flows (\code{flows = "full"}, \code{"nodal"} or \code{"main"}): the width of

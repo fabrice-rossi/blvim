@@ -52,7 +52,8 @@
 #'   the `sim_df` data frame
 #' @param fw_params parameters for the [ggplot2::facet_wrap()] call (if
 #'   non-`NULL`)
-#' @param ... additional (named) parameters passed to [autoplot.sim()]
+#' @param ... additional (named) parameters of the layer of the arrows of the
+#'   flow maps, see [autoplot.sim()]
 #' @export
 #' @returns a ggplot object
 #' @seealso [autoplot.sim()], [autoplot.sim_df()], [grid_var_autoplot()],
@@ -175,8 +176,12 @@ grid_autoplot <- function(sim_df, key,
     cli::cli_abort("Too many spatial interaction models
 ({.val {nrow(sim_df)}} > {.arg max_sims} = {.val {max_sims}})")
   }
-  check_dots_named(list(...))
   flows <- rlang::arg_match(flows)
+  flow_lines <- with_positions && flows %in% individual_flow_types()
+  check_flow_dots(
+    names(rlang::enquos(...)), flow_lines,
+    deprecated = c("alpha", "colour", "color")
+  )
   check_main_tolerance(main_tolerance, !missing(main_tolerance), flows)
   check_flow_transform(flow_transform, !missing(flow_transform), flows)
   check_flow_linewidth(
@@ -187,7 +192,6 @@ grid_autoplot <- function(sim_df, key,
     list(...), flow_alpha, with_flow_alpha, "grid_autoplot"
   )
   show_points <- show_destination || show_attractiveness || show_production
-  flow_lines <- with_positions && flows %in% individual_flow_types()
   check_flow_alpha(
     flow_alpha, with_flow_alpha || rlang::has_name(list(...), "alpha"),
     flow_lines

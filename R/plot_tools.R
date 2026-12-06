@@ -285,3 +285,87 @@ add_background <- function(plot, background) {
   plot$layers <- c(layers[new_layers], layers[seq_len(n_layers)])
   plot
 }
+
+#' Parameters of the layer of the arrows accepted in `...`
+#'
+#' @returns the names of the parameters of `geom_flow()` that the plots of
+#'   the models (`autoplot.sim()`, `grid_autoplot()`, `autoplot.sim_list()`
+#'   and `grid_var_autoplot()`) pass from their `...` to the layer of the
+#'   arrows of the flow maps
+#' @noRd
+flow_layer_parameters <- function() {
+  c(
+    "arrow", "arrow.fill", "lineend", "linejoin", "gap", "separation",
+    "exclusion_radius", "show.legend"
+  )
+}
+
+#' Validate the additional parameters of the plots of the models
+#'
+#' The `...` of `autoplot.sim()`, `grid_autoplot()`, `autoplot.sim_list()`
+#' and `grid_var_autoplot()` contains the parameters of the layer of the
+#' arrows of the flow maps (see `flow_layer_parameters()`) and deprecated
+#' aliases (`deprecated`, handled by the calling function). The parameters
+#' must be named, and the function aborts on any other name, with a hint
+#' for the parameters of the plots of single models given to a plot of
+#' collections (`single_parameters`). It warns when parameters of the layer
+#' are given for a figure that is not a flow map (the deprecated aliases are
+#' checked by the calling function).
+#'
+#' The names must be obtained without evaluating the parameters (e.g. with
+#' `names(rlang::enquos(...))`), so that a misplaced argument evaluated in
+#' the data, such as `disk_colour_by = region`, gives this error rather than
+#' "object not found".
+#'
+#' @param dot_names the names of the parameters in `...` (`NULL` or `""`
+#'   for the unnamed ones)
+#' @param with_flow_lines `TRUE` when the representation is a flow map
+#' @param deprecated the names of the deprecated aliases accepted in `...`
+#' @param single_parameters the names of the parameters of the plot of
+#'   single models that the plot of collections does not have
+#' @param single_fn the name of the plot of single models, for the hint
+#' @param call caller environment for proper error reporting
+#' @returns `NULL`, invisibly
+#' @noRd
+check_flow_dots <- function(dot_names, with_flow_lines,
+                            deprecated = character(),
+                            single_parameters = character(),
+                            single_fn = NULL,
+                            call = rlang::caller_env()) {
+  if (length(dot_names) == 0) {
+    return(invisible(NULL))
+  }
+  if (any(dot_names == "")) {
+    cli::cli_abort(
+      "all arguments in ... must be named",
+      call = call
+    )
+  }
+  layer <- flow_layer_parameters()
+  unknown <- setdiff(dot_names, c(layer, deprecated))
+  if (length(unknown) > 0) {
+    single <- intersect(unknown, single_parameters)
+    hint_single <- if (length(single) > 0) {
+      c("i" = "{.arg {single}} {?is a parameter/are parameters} of
+{.fn {single_fn}}, not supported for collections.")
+    }
+    cli::cli_abort(
+      c("{.arg {unknown}} {?is not a parameter/are not parameters} of the
+plot",
+        hint_single,
+        "i" = "The additional parameters ({.arg ...}) are those of the layer of
+the arrows: {.arg {layer}}."
+      ),
+      call = call
+    )
+  }
+  unused <- intersect(dot_names, layer)
+  if (length(unused) > 0 && !with_flow_lines) {
+    cli::cli_warn(
+      "{.arg {unused}} {?is/are} only used when the individual flows are
+drawn as arrows, with {.code with_positions = TRUE}",
+      call = call
+    )
+  }
+  invisible(NULL)
+}

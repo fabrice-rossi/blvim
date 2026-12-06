@@ -58,7 +58,9 @@
 #'   non-`NULL`)
 #' @param ... additional (named) parameters of the layer of the arrows, for
 #'   `flows = "full"`, `"nodal"` or `"main"` with positions, see
-#'   [autoplot.sim_list()]
+#'   [autoplot.sim_list()]. Any other name is an error (in particular the
+#'   parameters of [grid_autoplot()] that this function does not have, such
+#'   as `show_destination` or `flow_colour`).
 #'
 #' @returns a ggplot object
 #' @seealso [autoplot.sim_list()], [grid_autoplot()], [autoplot.sim_df()],
@@ -174,11 +176,12 @@ grid_var_autoplot <- function(sim_df,
   }
   flow_lines <- with_positions && flows %in% individual_flow_types()
   check_sim_list_flow_params(
-    list(...),
+    names(rlang::enquos(...)),
     flow_transform, !missing(flow_transform),
     flow_linewidth, !is.null(flow_linewidth),
     flow_alpha, !missing(flow_alpha),
-    flow_lines, flows
+    flow_lines, flows,
+    single_fn = "grid_autoplot"
   )
   check_disk_params(
     disk_alpha, !missing(disk_alpha), disk_size, !missing(disk_size),

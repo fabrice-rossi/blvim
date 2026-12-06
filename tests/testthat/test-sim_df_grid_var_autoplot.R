@@ -416,6 +416,32 @@ test_that("grid_var_autoplot checks its parameters", {
   )
 })
 
+test_that("grid_var_autoplot accepts only the parameters of the arrows in ...", {
+  models_df <- grid_var_test_models()
+  destination_variables(models_df$sim) <- data.frame(region = rep(1:3, 4))
+  expect_error(
+    grid_var_autoplot(models_df, range, with_positions = TRUE, gpa = 1),
+    "gpa"
+  )
+  expect_error(
+    grid_var_autoplot(models_df, range,
+      with_positions = TRUE, flow_colour_by = region
+    ),
+    "flow_colour_by.*grid_autoplot.*not supported for collections"
+  )
+  expect_error(
+    grid_var_autoplot(models_df, range, max_sims = 10),
+    "max_sims.*grid_autoplot"
+  )
+  expect_warning(
+    grid_var_autoplot(models_df, range, flows = "activity", separation = 1),
+    "only used when the individual flows are drawn as arrows"
+  )
+  expect_no_warning(
+    grid_var_autoplot(models_df, range, with_positions = TRUE, arrow = NULL)
+  )
+})
+
 test_that("the names of grid_var_autoplot avoid the arrows of their panel", {
   skip_if_not_installed("ggplot2")
   skip_if_not_installed("ggrepel")

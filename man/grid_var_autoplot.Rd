@@ -85,7 +85,9 @@ non-\code{NULL})}
 
 \item{...}{additional (named) parameters of the layer of the arrows, for
 \code{flows = "full"}, \code{"nodal"} or \code{"main"} with positions, see
-\code{\link[=autoplot.sim_list]{autoplot.sim_list()}}}
+\code{\link[=autoplot.sim_list]{autoplot.sim_list()}}. Any other name is an error (in particular the
+parameters of \code{\link[=grid_autoplot]{grid_autoplot()}} that this function does not have, such
+as \code{show_destination} or \code{flow_colour}).}
 
 \item{flow_transform}{transformation of the scale of the widths of the
 lines that represent the individual flows (\code{flows = "full"} with

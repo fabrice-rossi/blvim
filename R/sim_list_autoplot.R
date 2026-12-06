@@ -84,26 +84,32 @@ is not {.str full}",
 #' a warning is issued for each of them that was given for another
 #' representation, and for `flow_transform` on the maps of the shares of the
 #' nodal or main flows, whose scale is fixed from 0 to 1. The deprecated
-#' `alpha` of the flow maps of single models is not accepted in `...`.
+#' `alpha` of the flow maps of single models is not accepted in `...`, and
+#' the other parameters in `...` are checked by `check_flow_dots()`.
 #'
-#' @param dots the list of the additional parameters of the calling function
+#' @param dot_names the names of the additional parameters of the calling
+#'   function, obtained without evaluating them
 #' @param flow_transform,flow_linewidth,flow_alpha the parameters of the flow
 #'   maps
 #' @param with_flow_transform,with_flow_linewidth,with_flow_alpha `TRUE` when
 #'   the corresponding parameter was given
 #' @param with_flow_lines `TRUE` when the representation is a flow map
 #' @param flows the represented quantity
+#' @param single_fn the name of the plot of single models that corresponds
+#'   to the calling function, `"autoplot.sim"` (default, for
+#'   `autoplot.sim_list()`) or `"grid_autoplot"` (for `grid_var_autoplot()`),
+#'   for the hint about its parameters given to the calling function
 #' @param call caller environment for proper error reporting
 #' @returns `NULL`, invisibly
 #' @noRd
-check_sim_list_flow_params <- function(dots,
+check_sim_list_flow_params <- function(dot_names,
                                        flow_transform, with_flow_transform,
                                        flow_linewidth, with_flow_linewidth,
                                        flow_alpha, with_flow_alpha,
                                        with_flow_lines, flows = "full",
+                                       single_fn = "autoplot.sim",
                                        call = rlang::caller_env()) {
-  check_dots_named(dots, call = call)
-  if (rlang::has_name(dots, "alpha")) {
+  if ("alpha" %in% dot_names) {
     cli::cli_abort(
       c("{.arg alpha} is not a parameter of the flow maps",
         "i" = "Use {.arg flow_alpha} for the transparency of the arrows."
@@ -111,6 +117,16 @@ check_sim_list_flow_params <- function(dots,
       call = call
     )
   }
+  collection_fn <- c(
+    autoplot.sim = "autoplot.sim_list", grid_autoplot = "grid_var_autoplot"
+  )[[single_fn]]
+  check_flow_dots(dot_names, with_flow_lines,
+    deprecated = c("colour", "color"),
+    single_parameters = setdiff(
+      names(formals(single_fn)), names(formals(collection_fn))
+    ),
+    single_fn = single_fn, call = call
+  )
   check_flow_transform(flow_transform, FALSE, "full", call = call)
   check_flow_linewidth(flow_linewidth, FALSE, "full", TRUE, call = call)
   check_flow_alpha(flow_alpha, with_flow_alpha, with_flow_lines, call = call)
@@ -1162,7 +1178,11 @@ sim_list_autoplot <- function(sim_list,
 #'   of the figure and can hide the variability of the other ones.
 #'   [fortify.sim_list()] returns the flows without normalisation by default.
 #' @param ... additional (named) parameters of the layer of the arrows, for
-#'   `flows = "full"`, `"nodal"` or `"main"` with positions, see details
+#'   `flows = "full"`, `"nodal"` or `"main"` with positions, see details and
+#'   [autoplot.sim()]. Any other name is an error (in particular the
+#'   parameters of [autoplot.sim()] that this function does not have, such as
+#'   `show_destination` or `flow_colour`), and a warning is issued when they
+#'   are given for another representation.
 #' @param flow_transform transformation of the scale of the widths of the
 #'   lines that represent the individual flows (`flows = "full"` with
 #'   positions), see [autoplot.sim()]
@@ -1361,7 +1381,7 @@ autoplot.sim_list <- function(object,
   }
   flow_lines <- with_positions && flows %in% individual_flow_types()
   check_sim_list_flow_params(
-    list(...),
+    names(rlang::enquos(...)),
     flow_transform, !missing(flow_transform),
     flow_linewidth, !is.null(flow_linewidth),
     flow_alpha, !missing(flow_alpha),

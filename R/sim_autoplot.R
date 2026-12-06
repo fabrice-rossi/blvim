@@ -1277,7 +1277,12 @@ are both shown as disks (bipartite models)"
 #'   `TRUE`, the limits of the map remain those of the locations, whatever
 #'   the extent of the background; otherwise, they include the background
 #'   (the limits of [ggplot2::coord_sf()], `xlim` and `ylim`, restrict them).
-#' @param ... additional parameters, see details
+#' @param ... additional (named) parameters of the layer of the arrows of the
+#'   flow maps (`flows = "full"`, `"nodal"` or `"main"` with positions):
+#'   `arrow`, `arrow.fill`, `lineend`, `linejoin`, `gap`, `separation`,
+#'   `exclusion_radius` and `show.legend`, see details. Any other name is an
+#'   error, and a warning is issued when they are given for another
+#'   representation.
 #' @seealso [fortify.sim()] for the underlying data, [autoplot.sim_list()] for
 #'   collections of models, [grid_autoplot()] for models in a data frame,
 #'   [nd_graph()] for the nodal flows and [main_flows()] for the main flows.
@@ -1485,8 +1490,12 @@ autoplot.sim <- function(object,
     adjust_limits,
     with_labels
   )
-  check_dots_named(list(...))
   flows <- rlang::arg_match(flows)
+  flow_lines <- with_positions && flows %in% individual_flow_types()
+  check_flow_dots(
+    names(rlang::enquos(...)), flow_lines,
+    deprecated = c("alpha", "colour", "color")
+  )
   check_main_tolerance(main_tolerance, !missing(main_tolerance), flows)
   check_flow_transform(flow_transform, !missing(flow_transform), flows)
   check_flow_linewidth(
@@ -1497,7 +1506,6 @@ autoplot.sim <- function(object,
     list(...), flow_alpha, with_flow_alpha, "autoplot.sim"
   )
   show_points <- show_destination || show_attractiveness || show_production
-  flow_lines <- with_positions && flows %in% individual_flow_types()
   check_flow_alpha(
     flow_alpha, with_flow_alpha || rlang::has_name(list(...), "alpha"),
     flow_lines
