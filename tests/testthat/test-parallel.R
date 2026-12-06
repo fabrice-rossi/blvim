@@ -226,6 +226,29 @@ test_that("parallel calculations do not depend on the plan (multisession)", {
   compare_runs(run_grids(config), sequential)
 })
 
+test_that("the greedy search does not depend on the generator of the session", {
+  ## a backend may draw from the generator of the session during the
+  ## parallel calculation (future.batchtools draws the seed of its registries)
+  ## a configuration whose neighbour restarts draw random numbers
+  costs <- french_cities_distances[1:20, 1:20] / 1000
+  run_greedy <- function() {
+    withr::local_seed(42)
+    grid_blvim(costs, rep(1, 20), c(1.1, 1.2, 1.4),
+      c(0.005, 0.01, 0.02, 0.05),
+      bipartite = FALSE, search = "greedy",
+      greedy_control = blvim_greedy_control(max_trials = 2)
+    )
+  }
+  reference <- run_greedy()
+  local_mocked_bindings(blvim_lapply = function(items, fun, parallel) {
+    stats::runif(1)
+    lapply(items, fun)
+  })
+  drawing <- run_greedy()
+  compare_grids(drawing, reference)
+  expect_identical(lapply(drawing, sim_logs), lapply(reference, sim_logs))
+})
+
 test_that("grid_blvim() reports the single starts of parallel calculations", {
   skip_if_not_installed("future.apply")
   config <- parallel_config()

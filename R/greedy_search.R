@@ -1191,8 +1191,11 @@ greedy_neighbour_restarts <- function(setups, betas, all_runs) {
 #' `expand.grid(alpha = alphas, beta = betas)`.
 #'
 #' The search of each `alpha` draws its random numbers from its own stream
-#' (see `rng_streams()`), so that the results do not depend on the plan. The
-#' neighbour restarts use the generator of the session.
+#' (see `rng_streams()`), and so do the neighbour restarts, with one more
+#' stream, so that the results do not depend on the plan: the streams are
+#' drawn before the parallel calculation, whose backend may use the
+#' generator of the session (future.batchtools draws the seed of each of its
+#' registries from it). The generator of the session is advanced by one draw.
 #'
 #' @param costs a cost matrix with one row per origin and one column per
 #'   destination
@@ -1231,9 +1234,11 @@ greedy_grid <- function(costs, X, alphas, betas, Z, kappa, bipartite,
                         active_tolerance,
                         progress_update = no_progress,
                         parallel = parallel_plan()) {
+  ## one stream per alpha, then one for the neighbour restarts
+  streams <- rng_streams(length(alphas) + 1L)
   items <- Map(
     function(alpha, stream) list(alpha = alpha, stream = stream),
-    alphas, rng_streams(length(alphas))
+    alphas, streams[seq_along(alphas)]
   )
   task <- greedy_alpha_task(
     costs, X, betas, Z, kappa, bipartite, origin_data, destination_data,
@@ -1253,7 +1258,9 @@ greedy_grid <- function(costs, X, alphas, betas, Z, kappa, bipartite,
   )
   rm(searches)
   if (greedy$neighbours) {
-    all_runs <- greedy_neighbour_restarts(setups, betas, all_runs)
+    all_runs <- with_rng_stream(streams[[length(alphas) + 1L]], function() {
+      greedy_neighbour_restarts(setups, betas, all_runs)
+    })
   }
   models <- lapply(seq_along(all_runs), function(k) {
     a <- (k - 1L) %% length(alphas) + 1L
