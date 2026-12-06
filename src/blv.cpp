@@ -75,8 +75,16 @@ Rcpp::List blv(const arma::mat& costs,
 
   BlvResult out;
   arma::vec Z(Z_init);
-  std::vector<double> log_residuals;
-  log_residuals.reserve(iter_max + 1);
+  // logarithms of the residuals of the last rate_window + 1 iterations, the
+  // one of iteration k at index k % (rate_window + 1)
+  std::vector<double> log_residuals(rate_window + 1);
+  const auto log_residual = [&log_residuals](int k) -> double& {
+    return log_residuals[k % (rate_window + 1)];
+  };
+  // Z^alpha and X / A of the last valid iterate, from which the flows are
+  // built after the iterations
+  arma::vec last_Z_alpha;
+  arma::vec last_XA;
   int slow_windows = 0;
   bool converged = false;
   blvim::SolverCode code = blvim::SolverCode::maximum_iterations;
@@ -93,10 +101,15 @@ Rcpp::List blv(const arma::mat& costs,
       message = "invalid state";
       break;
     }
-    // one step of the production constrained model
-    out.Y = ((X / A) * Z_alpha.t()) % W;
+    // one step of the production constrained model: the flows received by
+    // the destinations, D_j = Z_j^alpha sum_i W_ij X_i / A_i, without the
+    // flow matrix
+    const arma::vec XA = X / A;
+    const arma::vec weights = W.t() * XA;
+    const arma::vec D = Z_alpha % weights;
     ++out.evaluations;
-    const arma::vec D = (arma::sum(out.Y, 0)).t();
+    last_Z_alpha = Z_alpha;
+    last_XA = XA;
     // convergence assessment on the unit simplex
     const arma::vec kZ = kappa % Z;
     const double total = arma::sum(kZ);
@@ -112,7 +125,6 @@ Rcpp::List blv(const arma::mat& costs,
       if(alpha < 1.0) {
         gradient.elem(vanishing).fill(R_PosInf);
       } else {
-        const arma::vec weights = W.t() * (X / A);
         gradient.elem(vanishing) =
             total * weights.elem(vanishing) / kappa.elem(vanishing);
       }
@@ -123,11 +135,11 @@ Rcpp::List blv(const arma::mat& costs,
         quadratic ? std::abs(total - X_tot) / X_tot : 0.0;
     const double residual =
         std::max(out.gap / (1.0 + scale), out.constraint_residual);
-    log_residuals.push_back(std::log(std::max(
-        residual, std::numeric_limits<double>::min())));
+    log_residual(iter) =
+        std::log(std::max(residual, std::numeric_limits<double>::min()));
     if(iter >= rate_window) {
-      out.rate = std::exp((log_residuals[iter] -
-                           log_residuals[iter - rate_window]) / rate_window);
+      out.rate = std::exp((log_residual(iter) -
+                           log_residual(iter - rate_window)) / rate_window);
     }
     if(record_history) {
       blvim::IterationRecord record;
@@ -162,7 +174,7 @@ Rcpp::List blv(const arma::mat& costs,
       bool slow = false;
       if(out.rate < 1.0) {
         const double needed =
-            (std::log(precision) - log_residuals[iter]) / std::log(out.rate);
+            (std::log(precision) - log_residual(iter)) / std::log(out.rate);
         slow = needed > slow_factor * (iter_max - iter);
       }
       slow_windows = slow ? slow_windows + 1 : 0;
@@ -192,6 +204,10 @@ Rcpp::List blv(const arma::mat& costs,
   }
   out.iterations = iter;
   out.Z = Z;
+  // flows of the last valid iterate (the last evaluated one, unless the
+  // iterations stopped on an invalid state)
+  if(out.evaluations > 0)
+    out.Y = (last_XA * last_Z_alpha.t()) % W;
   if(converged)
     blvim::set_solver_status(out, blvim::SolverCode::converged, "converged");
   else
