@@ -287,7 +287,8 @@ sim_stability.sim_blvim <- function(sim, tolerance = 1e-6,
   active <- model$active
   JG <- residual_jacobian(
     model$costs[, active, drop = FALSE], model$X, model$alpha,
-    model$beta, model$Z, model$kappa[active]
+    model$beta, model$Z, model$kappa[active],
+    log_s = model$log_S, P = model$P
   )
   spectrum <- tangent_spectrum(JG, model$Z, model$kappa[active])
   eigenvectors <- matrix(0,
@@ -535,7 +536,8 @@ sim_sensitivity.sim_blvim <- function(sim, active_tolerance = NULL, ...) {
   dD_dalpha <- colSums(XP * outer(-mean_log_Z, log_Z, "+"))
   JG <- residual_jacobian(
     costs, model$X, model$alpha, model$beta, model$Z,
-    model$kappa[active]
+    model$kappa[active],
+    log_s = model$log_S, P = model$P
   )
   result <- matrix(0,
     nrow = length(active), ncol = 2,

@@ -142,13 +142,16 @@ sim_potential.sim_blvim <- function(sim, ...) {
 #'   `costs`)
 #' @param kappa a vector of conversion factors between attractivenesses and
 #'   incoming flows (one value per column of `costs`)
+#' @param log_s,P the logarithms of the `S_i` (see `log_s_origins()`) and the
+#'   shares `P_ij` of the model, computed by default (given by the callers
+#'   that already hold them, see `restricted_model()`)
 #' @returns a square matrix with one row and one column per destination
 #'   considered, without dimension names, whose entry `(k, j)` is the
 #'   derivative of `G_k` with respect to `Z_j`
 #' @noRd
-residual_jacobian <- function(costs, X, alpha, beta, Z, kappa) {
-  log_s <- log_s_origins(costs, alpha, beta, Z)
-  P <- model_shares(costs, beta, Z, log_s, alpha)
+residual_jacobian <- function(costs, X, alpha, beta, Z, kappa,
+                              log_s = log_s_origins(costs, alpha, beta, Z),
+                              P = model_shares(costs, beta, Z, log_s, alpha)) {
   Q <- model_shares(costs, beta, Z, log_s, alpha - 1)
   JG <- -alpha * crossprod(X * P, Q)
   diag(JG) <- diag(JG) - kappa + alpha * colSums(X * Q)
