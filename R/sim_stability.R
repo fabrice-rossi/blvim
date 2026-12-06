@@ -198,7 +198,12 @@ transverse_rates <- function(model) {
 #' equilibrium. This rate is `Inf` (unstable) for a zero attractiveness,
 #' except in a converged model, where a zero is a positive value too small to be
 #' represented (for \eqn{\alpha} very close to one) and has the rate
-#' \eqn{\alpha-1}.
+#' \eqn{\alpha-1}. The analysis is thus restricted to the destinations above
+#' `active_tolerance` for \eqn{\alpha<1} too, although the maximum of the
+#' potential is then unique and interior: the tiny destinations only
+#' contribute their transverse rates, and their negligible flows are left out
+#' of the restricted model, whose eigenvalues neglect their coupling with the
+#' other destinations.
 #'
 #' The stability margin is the largest of all these rates. When it is negative,
 #' the equilibrium is stable and \eqn{-1/\text{margin}} is its slowest
@@ -465,7 +470,11 @@ grid_sim_stability_margin <- function(sim, ...) {
 #' flows \eqn{\mathbf{D}} are taken at fixed attractivenesses. The computation is
 #' done on the model restricted to the active destinations, as inactive
 #' destinations remain inactive for small changes of the parameters (for
-#' \eqn{\alpha>1}): their derivatives are zero. The derivatives satisfy
+#' \eqn{\alpha>1}): their derivatives are zero. For \eqn{\alpha<1}, all the
+#' attractivenesses are positive at the equilibrium, but the destinations
+#' below `active_tolerance` (see [sim_active()]) are also left out of the
+#' restricted model, with their negligible flows, as in [sim_stability()]:
+#' their derivatives are set to zero. The derivatives satisfy
 #' \eqn{\sum_j\kappa_j dZ^*_j/d\theta=0}, as \eqn{\sum_j\kappa_j Z^*_j} is equal
 #' to the total production whatever the parameters.
 #'

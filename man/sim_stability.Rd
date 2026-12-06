@@ -88,7 +88,12 @@ the rate
 equilibrium. This rate is \code{Inf} (unstable) for a zero attractiveness,
 except in a converged model, where a zero is a positive value too small to be
 represented (for \eqn{\alpha} very close to one) and has the rate
-\eqn{\alpha-1}.
+\eqn{\alpha-1}. The analysis is thus restricted to the destinations above
+\code{active_tolerance} for \eqn{\alpha<1} too, although the maximum of the
+potential is then unique and interior: the tiny destinations only
+contribute their transverse rates, and their negligible flows are left out
+of the restricted model, whose eigenvalues neglect their coupling with the
+other destinations.
 
 The stability margin is the largest of all these rates. When it is negative,
 the equilibrium is stable and \eqn{-1/\text{margin}} is its slowest

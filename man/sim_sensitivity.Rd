@@ -57,7 +57,11 @@ where \eqn{J_G} is the Jacobian of the residual map
 flows \eqn{\mathbf{D}} are taken at fixed attractivenesses. The computation is
 done on the model restricted to the active destinations, as inactive
 destinations remain inactive for small changes of the parameters (for
-\eqn{\alpha>1}): their derivatives are zero. The derivatives satisfy
+\eqn{\alpha>1}): their derivatives are zero. For \eqn{\alpha<1}, all the
+attractivenesses are positive at the equilibrium, but the destinations
+below \code{active_tolerance} (see \code{\link[=sim_active]{sim_active()}}) are also left out of the
+restricted model, with their negligible flows, as in \code{\link[=sim_stability]{sim_stability()}}:
+their derivatives are set to zero. The derivatives satisfy
 \eqn{\sum_j\kappa_j dZ^*_j/d\theta=0}, as \eqn{\sum_j\kappa_j Z^*_j} is equal
 to the total production whatever the parameters.
 
