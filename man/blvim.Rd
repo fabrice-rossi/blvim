@@ -381,26 +381,20 @@ algorithm is much faster and more reliable.
 
 For \eqn{\alpha<1}, near the equilibrium, the \code{"linear"} update multiplies
 the distance to the equilibrium by about \eqn{1+\epsilon m} at each
-iteration, where \eqn{m} is the stability margin of the equilibrium (see
-\code{\link[=sim_stability]{sim_stability()}}). As \eqn{m\leq\alpha-1}, this factor is at most
-\eqn{1-\epsilon(1-\alpha)}, and the algorithm needs up to about
+iteration, where \eqn{m\leq\alpha-1} is the stability margin of the
+equilibrium (see \code{\link[=sim_stability]{sim_stability()}}): it needs up to about
 \eqn{\log\delta/\log(1-\epsilon(1-\alpha))} iterations (where
 \eqn{\delta} is \code{precision}), more than 100,000 for \eqn{\alpha=0.99}
-with the default values of \code{epsilon} and \code{precision}. This upper estimate
-is close to the actual number of iterations when \eqn{m} is close to
-\eqn{\alpha-1}, which is the case when the range of interaction is long
-compared to the distances between the destinations, or when some
-destinations are close to each other. With a short range of interaction,
-the convergence can be much faster. The \code{"quadratic"} update multiplies the
-corrections by the attractivenesses: its speed depends on their scale, and
-it is much slower when some of them are small, as is common for
-\eqn{\alpha} close to one. For \eqn{\alpha=1}, the convergence of both
-algorithms can be arbitrarily slow. The \code{"linear"} algorithm is also slow
-for \eqn{\alpha} slightly above one, where the destinations that vanish at
-the equilibrium first decay very slowly: the same formula with
-\eqn{|1-\alpha|} then gives a rough estimate of the number of iterations
-(a heuristic, not a bound). When \eqn{|1-\alpha|<0.1}, \code{blvim()} warns if
-the estimated number of iterations is larger than \code{iter_max}, and always for
+with the default values of \code{epsilon} and \code{precision}, and fewer with a short
+range of interaction. The \code{"quadratic"} update is much slower when some
+attractivenesses are small, as is common for \eqn{\alpha} close to one.
+For \eqn{\alpha=1}, the convergence of both algorithms can be arbitrarily
+slow, and the \code{"linear"} algorithm is also slow for \eqn{\alpha} slightly
+above one, where the destinations that vanish at the equilibrium first
+decay very slowly (the same estimate with \eqn{|1-\alpha|} is then a
+heuristic, not a bound; see \code{vignette("potential")} for the details). When
+\eqn{|1-\alpha|<0.1}, \code{blvim()} warns if the estimated number of
+iterations is larger than \code{iter_max}, and always for
 \eqn{\alpha=1}: with the \code{"linear"} update for \eqn{\alpha} on both sides
 of one, with the \code{"quadratic"} update only for \eqn{\alpha\leq 1}.
 
