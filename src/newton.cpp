@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <utility>
 
 #include "iteration_history.h"
 #include "model_kernels.h"
@@ -21,20 +22,14 @@ namespace {
   // coordinates into the interior of the simplex.
   constexpr double interior_lift = 1e-6;
 
-  // log(sum(exp(m_ij))) over each row of m, robust to underflows.
-  arma::vec log_sum_exp_rows(const arma::mat& m) {
-    const arma::vec m_max = arma::max(m, 1);
-    arma::mat shifted = m;
-    shifted.each_col() -= m_max;
-    return m_max + arma::log(arma::sum(arma::exp(shifted), 1));
-  }
-
-  // log(sum(exp(m_ij))) over each column of m, as a column vector.
-  arma::vec log_sum_exp_cols(const arma::mat& m) {
+  // log(sum(exp(m_ij))) over each column of m, as a column vector, robust to
+  // underflows. m is taken by value and overwritten (pass a temporary or move
+  // it to avoid a copy).
+  arma::vec log_sum_exp_cols(arma::mat m) {
     const arma::rowvec m_max = arma::max(m, 0);
-    arma::mat shifted = m;
-    shifted.each_row() -= m_max;
-    return (m_max + arma::log(arma::sum(arma::exp(shifted), 0))).t();
+    m.each_row() -= m_max;
+    m = arma::exp(m);
+    return (m_max + arma::log(arma::sum(m, 0))).t();
   }
 
   double log_sum_exp(const arma::vec& v) {
@@ -49,6 +44,7 @@ namespace {
   struct LogState {
     arma::vec v;      // log U_j
     arma::mat log_P;  // log P_ij, P_ij = W_ij U_j^alpha / A_i
+    arma::mat P;      // P_ij
     arma::vec log_A;  // log A_i, A_i = sum_j W_ij U_j^alpha
     arma::vec log_D;  // log D_j, D_j = sum_i X_i P_ij
     arma::vec F;      // F_j = log(X_tot U_j / D_j)
@@ -63,6 +59,7 @@ namespace {
              double beta, const arma::vec& kappa)
         : alpha_(alpha),
           log_W_(blvim::log_kernel(costs, beta, alpha, kappa)),
+          X_(X),
           log_X_(arma::log(X)),
           X_tot_(arma::accu(X)) {
       log_X_tot_ = std::log(X_tot_);
@@ -73,11 +70,19 @@ namespace {
       s.v = v_raw - log_sum_exp(v_raw);
       s.log_P = log_W_;
       s.log_P.each_row() += alpha_ * s.v.t();
-      s.log_A = log_sum_exp_rows(s.log_P);
-      s.log_P.each_col() -= s.log_A;
+      // log A_i = m_i + log(sum_j exp(log_P_ij - m_i)), m_i the maximum of
+      // the row (robust to underflows); the exponentials give P
+      const arma::vec row_max = arma::max(s.log_P, 1);
+      s.log_P.each_col() -= row_max;
+      s.P = arma::exp(s.log_P);
+      const arma::vec row_sum = arma::sum(s.P, 1);
+      const arma::vec log_row_sum = arma::log(row_sum);
+      s.log_A = row_max + log_row_sum;
+      s.log_P.each_col() -= log_row_sum;
+      s.P.each_col() /= row_sum;
       arma::mat log_XP = s.log_P;
       log_XP.each_col() += log_X_;
-      s.log_D = log_sum_exp_cols(log_XP);
+      s.log_D = log_sum_exp_cols(std::move(log_XP));
       s.F = log_X_tot_ + s.v - s.log_D;
       s.norm_F = arma::norm(s.F, 2);
       return s;
@@ -87,10 +92,12 @@ namespace {
     // M_jk = sum_i q_ij P_ik and q_ij = X_i P_ij / D_j. M is row stochastic,
     // so that the inverse of J has an infinity norm of at most 1 / (1 - alpha).
     arma::mat jacobian(const LogState& s) const {
-      arma::mat log_Q = s.log_P;
-      log_Q.each_col() += log_X_;
-      log_Q.each_row() -= s.log_D.t();
-      arma::mat J = alpha_ * (arma::exp(log_Q).t() * arma::exp(s.log_P));
+      // q_ij computed in logs: D_j can underflow with P_ij
+      arma::mat Q = s.log_P;
+      Q.each_col() += log_X_;
+      Q.each_row() -= s.log_D.t();
+      Q = arma::exp(Q);
+      arma::mat J = alpha_ * (Q.t() * s.P);
       J.diag() += 1.0 - alpha_;
       return J;
     }
@@ -117,13 +124,13 @@ namespace {
 
     // Minus the potential, up to a constant (see ascent_history()).
     double merit(const LogState& s) const {
-      return -blvim::origin_potential(arma::exp(log_X_), s.log_A, alpha_);
+      return -blvim::origin_potential(X_, s.log_A, alpha_);
     }
 
     arma::mat flows(const LogState& s) const {
-      arma::mat log_Y = s.log_P;
-      log_Y.each_col() += log_X_;
-      return arma::exp(log_Y);
+      arma::mat Y = s.P;
+      Y.each_col() %= X_;
+      return Y;
     }
 
     double X_tot() const { return X_tot_; }
@@ -131,6 +138,7 @@ namespace {
    private:
     double alpha_;
     arma::mat log_W_;
+    arma::vec X_;
     arma::vec log_X_;
     double X_tot_;
     double log_X_tot_;
