@@ -1,3 +1,12 @@
+#' Number of proper faces of a simplex, capped
+#'
+#' Computes the number of proper nonempty faces of a simplex with `d`
+#' vertices, \eqn{2^d - 2}, capped at `cap`, without overflow for large `d`.
+#'
+#' @param d the number of vertices of the simplex
+#' @param cap the cap, a non negative integer
+#' @returns an integer, `min(2^d - 2, cap)` (0 when `cap` is not positive)
+#' @noRd
 number_of_faces_capped <- function(d, cap) {
   if (cap <= 0L) {
     return(0L)
@@ -10,6 +19,16 @@ number_of_faces_capped <- function(d, cap) {
   as.integer(min(2^d - 2, cap))
 }
 
+#' Number of proper faces of a simplex that are not vertices, capped
+#'
+#' Computes the number of proper faces of a simplex with `d` vertices that
+#' are not vertices, \eqn{2^d - d - 2}, capped at `cap`, without overflow for
+#' large `d`.
+#'
+#' @inheritParams number_of_faces_capped
+#' @returns an integer, `min(2^d - d - 2, cap)` (0 when `cap` is not
+#'   positive)
+#' @noRd
 number_of_nonvertex_faces_capped <- function(d, cap) {
   if (cap <= 0L) {
     return(0L)

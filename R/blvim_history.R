@@ -16,6 +16,15 @@ new_blvim_history <- function(history, active_tolerance = NULL) {
   history
 }
 
+#' Check the columns of an iteration history
+#'
+#' Aborts when `object` lacks one of the columns of the iteration histories
+#' used by `summary.blvim_history()` and `autoplot.blvim_history()`.
+#'
+#' @param object a data frame, normally of class `blvim_history`
+#' @returns `NULL`, invisibly; called for its side effect of aborting when a
+#'   column is missing
+#' @noRd
 check_blvim_history <- function(object) {
   needed <- c("iteration", "gap", "potential", "step", "min_U")
   missing_columns <- setdiff(needed, names(object))

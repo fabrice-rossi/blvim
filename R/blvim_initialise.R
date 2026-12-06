@@ -259,7 +259,18 @@ blvim_simplex_initialise <- function(
 }
 
 
-# Validate and standardise the value returned by a starting-point generator.
+#' Validate and standardise the value returned by a starting point generator
+#'
+#' Extracts the starting points from the value of a generator (see
+#' `blvim_initialise()`) and checks their type, dimension and values.
+#'
+#' @param result the value returned by the generator: a numeric vector, a
+#'   numeric matrix (or data frame) with one starting point per row, or a list
+#'   with one of them in its `Z` component
+#' @param n_destinations the number of destinations of the model
+#' @returns the starting points, a numeric vector or a numeric matrix with one
+#'   starting point per row
+#' @noRd
 normalise_generated_Z <- function(result, n_destinations) {
   if (is.list(result) && !is.data.frame(result)) {
     if (is.null(result$Z)) {
@@ -326,7 +337,17 @@ normalise_generated_Z <- function(result, n_destinations) {
 }
 
 
-# Model context passed to starting-point generators.
+#' Model context passed to the starting point generators
+#'
+#' Builds the `context` argument of the generators of starting points (see
+#' `blvim_initialise()`).
+#'
+#' @param costs,X,alpha,beta,kappa,bipartite the model, as in `blvim()`
+#'   (`alpha` and `beta` can be vectors, see `grid_blvim()`)
+#' @returns a list with components `costs`, `X`, `alpha`, `beta`, `kappa`
+#'   (one value per destination), `C` (the total production), `bipartite`,
+#'   `n_origins` and `n_destinations`
+#' @noRd
 blvim_context <- function(costs, X, alpha, beta, kappa, bipartite) {
   all_kappa <- rep(1, ncol(costs))
   if (!isTRUE(kappa == 1)) {

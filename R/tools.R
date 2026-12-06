@@ -1,3 +1,13 @@
+#' Convert location positions into a data frame
+#'
+#' @param positions a matrix of positions, with one row per location and two
+#'   or three columns
+#' @param prefix `NULL` or a prefix added to the names of the columns (with an
+#'   underscore), e.g. `"origin"`
+#' @returns a data frame with one row per location, whose columns are named
+#'   after the columns of `positions`, or `x`, `y` (and `z`) when they have no
+#'   name, possibly prefixed
+#' @noRd
 positions_as_df <- function(positions, prefix) {
   pos_df <- as.data.frame(positions)
   if (is.null(colnames(positions))) {

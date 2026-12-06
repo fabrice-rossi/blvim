@@ -199,11 +199,25 @@ check_potential_gap <- function(potential_gap, call = rlang::caller_env()) {
   invisible(NULL)
 }
 
+#' Create a blvim_logs object
+#'
+#' @param logs a data frame with the columns produced by `sim_logs()`
+#' @returns the data frame, with class `blvim_logs`
+#' @noRd
 new_blvim_logs <- function(logs) {
   class(logs) <- c("blvim_logs", setdiff(class(logs), "blvim_logs"))
   logs
 }
 
+#' Check the columns of the logs of the runs
+#'
+#' Aborts when `object` lacks one of the columns of the logs used by
+#' `summary.blvim_logs()` and `autoplot.blvim_logs()`.
+#'
+#' @param object a data frame, normally of class `blvim_logs`
+#' @returns `NULL`, invisibly; called for its side effect of aborting when a
+#'   column is missing
+#' @noRd
 check_blvim_logs <- function(object) {
   needed <- c(
     "run", "potential", "iterations", "converged", "status", "gap",
@@ -236,6 +250,12 @@ run_status <- function(logs) {
   status
 }
 
+#' Minimum, median and maximum of a vector
+#'
+#' @param x a numeric vector, possibly with missing values (ignored)
+#' @returns a named numeric vector with components `min`, `median` and `max`,
+#'   or `NULL` when `x` has no non-missing value
+#' @noRd
 range_summary <- function(x) {
   x <- x[!is.na(x)]
   if (length(x) == 0) {
@@ -329,6 +349,14 @@ summary.blvim_logs <- function(object, ...) {
   )
 }
 
+#' Print a range summary as a cli list item
+#'
+#' @param label the label of the item
+#' @param values a range summary computed by `range_summary()`, or `NULL`
+#'   (nothing is printed)
+#' @returns `NULL`, invisibly; called for its side effect of printing the
+#'   item
+#' @noRd
 cli_range <- function(label, values) {
   if (!is.null(values)) {
     values <- signif(values, 4)
