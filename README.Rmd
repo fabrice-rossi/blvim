@@ -323,28 +323,44 @@ autoplot(b_blv_model, with_names = TRUE) +
 
 `blvim` offers a collection of graphical representations that can leverage
 the data associated with the origin and destination locations. For instance, 
-we can display the full flows using geographical coordinates of the cities.
+we can display the full flows using geographical coordinates of the cities,
+over the country borders of [Natural Earth](https://www.naturalearthdata.com/)
+given by the rnaturalearth and rnaturalearthdata packages (when they are
+installed), drawn below the flows without changing the limits of the map.
 
 ```{r b_blv_france}
 #| fig.height: 8
 #| fig.width: 10
 #| fig.alt: >
 #|   A geographical representation of the flows with dots showing the locations
-#|   and arrows between them representation the flows. The figure tells the
-#|   same story of the previous ones. It shows in particular star patterns with
-#|   a central destination location that receives flows for all the surrounding
-#|   origin locations. The figure confirms that flows are organised in a
-#|   geographical way as most of the flow goes from one origin to its closests
-#|   destination. However, the figure shows also destination locations that
-#|   do not receive any flow, emphasizing the concentration effects associated
-#|   to the return to scale parameter.
+#|   and arrows between them representing the flows, over the country borders
+#|   drawn in light grey. The figure tells the same story as the previous ones.
+#|   It shows in particular star patterns with a central destination location
+#|   that receives flows from all the surrounding origin locations. The figure
+#|   confirms that flows are organised in a geographical way as most of the
+#|   flow goes from one origin to its closest destination. However, the figure
+#|   also shows destination locations that do not receive any flow,
+#|   emphasising the concentration effects associated with the return to scale
+#|   parameter.
 origin_positions(b_blv_model) <- as.matrix(origins)
 destination_positions(b_blv_model) <- as.matrix(destinations)
+has_borders <- requireNamespace("rnaturalearth", quietly = TRUE) &&
+  requireNamespace("rnaturalearthdata", quietly = TRUE)
+country_borders <- if (has_borders) {
+  geom_sf(
+    data = rnaturalearth::ne_countries(
+      scale = "medium", continent = "Europe", returnclass = "sf"
+    ),
+    fill = "grey95", colour = "grey70", linewidth = 0.2,
+    inherit.aes = FALSE
+  )
+}
 autoplot(b_blv_model,
   with_positions = TRUE,
   show_destination = TRUE,
   show_production = TRUE,
-  cut_off = 0
+  cut_off = 0,
+  background = country_borders
 ) +
   coord_sf(crs = "epsg:4326") +
   scale_fill_discrete(type = c("darkorange", "blueviolet"))
