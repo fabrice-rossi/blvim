@@ -34,3 +34,12 @@
       Warning in `grid_autoplot()`:
       `name_locations` is only used when the names are shown on the flow maps, with `with_positions = TRUE` and `with_names = TRUE`
 
+# grid_autoplot represents the main flows
+
+    Code
+      plot <- grid_autoplot(models_df, flows = "full", main_tolerance = 0.3)
+    Condition
+      Warning in `grid_autoplot()`:
+      `main_tolerance` is only used when `flows` is "main"
+      ! `flows` is "full"
+

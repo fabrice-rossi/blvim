@@ -236,30 +236,11 @@ add_flow_variables <- function(sim_data, variables,
   )
 }
 
-#' Full flow matrix or its restriction to the nodal flows
-#'
-#' The nodal flows are only defined for non bipartite models: the function
-#' aborts for a bipartite model when `flows` is `"nodal"`.
-#'
-#' @param model a spatial interaction model
-#' @param flows `"nodal"` for the nodal flows, `"full"` for the full flow
-#'   matrix (any value other than `"nodal"` gives the full flow matrix)
-#' @param call caller environment for proper error reporting
-#' @returns the flow matrix (origins in rows, destinations in columns), with
-#'   all the flows but the nodal ones set to zero when `flows` is `"nodal"`
-#' @noRd
-full_or_nodal_flows <- function(model, flows, call = rlang::caller_env()) {
-  if (flows == "nodal") {
-    nodal_flows(model, call = call)
-  } else {
-    flows(model)
-  }
-}
-
 #' Data frame of the individual flows
 #'
 #' Builds the data frame of the individual flows (full flow matrix or its
-#' restriction to the nodal flows), one row per pair of locations in the
+#' restriction to the nodal or main flows, see `individual_flow_matrix()`),
+#' one row per pair of locations in the
 #' order of the flow matrix (`as.vector()`), with the `origin_idx`,
 #' `destination_idx` and `flow` columns, as `flows_df()`, and, if
 #' `with_names` is `TRUE`, `origin_name` and `destination_name` (indexes for
@@ -274,7 +255,7 @@ full_or_nodal_flows <- function(model, flows, call = rlang::caller_env()) {
 #' `add_flow_variables()`).
 #'
 #' @param model a spatial interaction model
-#' @param flows `"full"` or `"nodal"` (non bipartite models only)
+#' @param flows `"full"`, `"nodal"` (non bipartite models only) or `"main"`
 #' @param with_names if `TRUE`, the names of the locations are included
 #' @param with_positions if `TRUE`, the coordinates of the locations are
 #'   included and the small flows are removed
@@ -282,13 +263,16 @@ full_or_nodal_flows <- function(model, flows, call = rlang::caller_env()) {
 #'   is `TRUE`
 #' @param with_variables if `TRUE`, the variables of the locations are
 #'   included
+#' @param main_tolerance the tolerance of the main flows (see
+#'   `main_flows()`), used when `flows` is `"main"`
 #' @param call caller environment for proper error reporting
 #' @returns a data frame, as described above
 #' @noRd
 individual_flows_df <- function(model, flows, with_names, with_positions,
                                 cut_off, with_variables = FALSE,
+                                main_tolerance = 0.1,
                                 call = rlang::caller_env()) {
-  full_f <- full_or_nodal_flows(model, flows, call)
+  full_f <- individual_flow_matrix(model, flows, main_tolerance, call)
   sim_data <- expand.grid(
     origin_idx = seq_len(nrow(full_f)),
     destination_idx = seq_len(ncol(full_f))
@@ -349,18 +333,19 @@ location_labels <- function(location_names, n) {
 fortify_sim_internal <- function(model,
                                  flows = c(
                                    "full", "destination", "attractiveness",
-                                   "nodal"
+                                   "nodal", "main"
                                  ),
                                  with_names = FALSE,
                                  with_positions = FALSE,
                                  cut_off = 100 * .Machine$double.eps^0.5,
                                  with_variables = FALSE,
                                  call = rlang::caller_env(),
-                                 disk_colour = NULL) {
-  if (flows == "full" || flows == "nodal") {
+                                 disk_colour = NULL,
+                                 main_tolerance = 0.1) {
+  if (flows %in% individual_flow_types()) {
     return(individual_flows_df(
       model, flows, with_names, with_positions, cut_off, with_variables,
-      call
+      main_tolerance, call
     ))
   }
   variables <- requested_variables(
@@ -438,6 +423,12 @@ fortify_sim_internal <- function(model,
 #' flows are the largest flows of the locations that are not terminals,
 #' according to Nystuen and Dacey's definition (see [nd_graph()] and
 #' [terminals()]). They are only defined for non bipartite models.
+#' -  `"main"`: the data frame has the same structure as for `"full"`, but
+#' only the main flows are kept, the other flows being set to zero. The main
+#' flows of an origin are its flows that are at least `1 - main_tolerance`
+#' times its largest flow (see [main_flows()]), including the flow of a
+#' location to itself in non bipartite models. They are defined for all the
+#' models.
 #'
 #' When the  `with_positions` parameter is `TRUE`, the location positions
 #' ([location_positions()]) are used to produce more "geographically informed"
@@ -460,9 +451,11 @@ fortify_sim_internal <- function(model,
 #'    The flows of the locations to themselves are kept (as zero length
 #'    segments) in non bipartite models, while [autoplot.sim()] does not draw
 #'    them.
-#' -  `"nodal"`: the data frame has the same structure as for `"full"`, but
-#' contains only the nodal flows (see above). As the other flows are zero,
-#' they are excluded by the `cut_off`.
+#' -  `"nodal"` and `"main"`: the data frame has the same structure as for
+#' `"full"`, but contains only the nodal or main flows (see above). As the
+#' other flows are zero, they are excluded by the `cut_off`. The main flows of
+#' the locations to themselves are kept (as zero length segments), as for
+#' `"full"`.
 #' - `"destination"` and `"attractiveness"` both produce a data frame with four
 #' or five columns: the first two columns are the coordinates of the
 #' destination locations, named after the columns of their positions
@@ -481,11 +474,11 @@ fortify_sim_internal <- function(model,
 #' When `with_variables` is `TRUE`, the variables of the locations (see
 #' [location_variables()]) are added as the last columns of the data frame,
 #' named after the variables prefixed by `origin_` or `destination_`: for
-#' `"full"` and `"nodal"`, the variables of the origin and of the destination
-#' of each flow (e.g. `origin_region` and `destination_region` for a `region`
-#' variable), for `"destination"` and `"attractiveness"`, the variables of the
-#' destination (e.g. `destination_region`). The function aborts when the
-#' locations have no variables (for `"full"` and `"nodal"`, when neither the
+#' `"full"`, `"nodal"` and `"main"`, the variables of the origin and of the
+#' destination of each flow (e.g. `origin_region` and `destination_region` for a
+#' `region` variable), for `"destination"` and `"attractiveness"`, the variables
+#' of the destination (e.g. `destination_region`). The function aborts when the
+#' locations have no variables (for the individual flows, when neither the
 #' origins nor the destinations have variables), and when the column of a
 #' variable would replace another column, for instance a `name` variable with
 #' `with_names = TRUE` for `"full"` (`origin_name` and `destination_name`), or
@@ -493,12 +486,13 @@ fortify_sim_internal <- function(model,
 #'
 #' @param model a spatial interaction model object
 #' @param data not used
-#' @param flows `"full"` (default), `"destination"`, `"attractiveness"` or
-#'   `"nodal"`, see details.
+#' @param flows `"full"` (default), `"destination"`, `"attractiveness"`,
+#'   `"nodal"` (non bipartite models only) or `"main"`, see details.
 #' @param with_names specifies whether the extracted data frame includes
 #'   location names (`FALSE` by default): the names of the destination
 #'   locations for `"destination"` and `"attractiveness"`, the names of the
-#'   origin and of the destination locations for `"full"` and `"nodal"`
+#'   origin and of the destination locations for `"full"`, `"nodal"` and
+#'   `"main"`
 #' @param with_positions specifies whether the extracted data frame is based on
 #'   location positions (`FALSE` by default)
 #' @param cut_off cut-off limit for inclusion of a flow row in the final data
@@ -507,12 +501,17 @@ fortify_sim_internal <- function(model,
 #'   numerical zeros, such as the inactive destinations.
 #' @param with_variables specifies whether the extracted data frame includes
 #'   the variables of the locations (`FALSE` by default), see details
+#' @param main_tolerance the relative tolerance of the main flows
+#'   (`flows = "main"`), a single number in \eqn{[0, 1)} (0.1 by default): the
+#'   main flows of an origin are its flows that are at least
+#'   `1 - main_tolerance` times its largest flow, see [main_flows()]. A
+#'   warning is issued when it is given for another representation.
 #' @param ... not used, must be empty (an error is raised otherwise, e.g.
 #'   for a misspelled argument name)
 #'
 #' @exportS3Method ggplot2::fortify
 #' @seealso [autoplot.sim()], [flows_df()], [fortify.sim_list()],
-#'   [nd_graph()], [location_variables()]
+#'   [nd_graph()], [main_flows()], [location_variables()]
 #' @returns a data frame, see details
 #' @examplesIf requireNamespace("ggplot2", quietly = TRUE)
 #' positions <- matrix(rnorm(10 * 2), ncol = 2)
@@ -548,20 +547,24 @@ fortify_sim_internal <- function(model,
 #' )
 #' ggplot2::fortify(flows, flows = "destination", with_variables = TRUE)
 #' ggplot2::fortify(flows, with_variables = TRUE)
+#' ## main flows
+#' ggplot2::fortify(flows, flows = "main", with_positions = TRUE)
 fortify.sim <- function(model, data,
                         flows = c(
                           "full", "destination", "attractiveness",
-                          "nodal"
+                          "nodal", "main"
                         ),
                         with_names = FALSE,
                         with_positions = FALSE,
                         cut_off = 100 * .Machine$double.eps^0.5,
                         with_variables = FALSE,
+                        main_tolerance = 0.1,
                         ...) {
   rlang::check_dots_empty()
   with_cut_off <- !missing(cut_off)
   flows <- rlang::arg_match(flows)
   check_with_variables(with_variables)
+  check_main_tolerance(main_tolerance, !missing(main_tolerance), flows)
   sim_autoplot_warning(
     with_names, with_positions,
     FALSE, FALSE, FALSE, NA, NA, NA,
@@ -570,6 +573,7 @@ fortify.sim <- function(model, data,
   )
   fortify_sim_internal(
     model, flows, with_names, with_positions, cut_off,
-    with_variables
+    with_variables,
+    main_tolerance = main_tolerance
   )
 }

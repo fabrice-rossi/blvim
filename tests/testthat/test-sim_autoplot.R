@@ -260,6 +260,123 @@ test_that("autoplot.sim rejects nodal flows for bipartite models", {
   expect_error(ggplot2::autoplot(model, "nodal"), "non bipartite")
 })
 
+test_that("autoplot.sim represents the main flows", {
+  model <- main_test_model(0.95)
+  Y <- flows(model)
+  ## abstract representation: the flow matrix restricted to the main flows
+  matrix_plot <- ggplot2::autoplot(model, "main")
+  expected <- Y * (Y >= 0.9 * apply(Y, 1, max))
+  expect_equal(matrix_plot$data$flow, as.vector(expected))
+  expect_equal(
+    ggplot2::autoplot(model, "main", main_tolerance = 0)$data$flow,
+    as.vector(Y * (Y >= apply(Y, 1, max)))
+  )
+  ## map: the near tie gives two arrows from A, the self flows are not drawn
+  positions <- origin_positions(model)
+  arrows <- function(model, ...) {
+    data <- ggplot2::autoplot(model, "main", with_positions = TRUE, ...)$data
+    ## each segment is given by its start and its end
+    start <- data[seq(1, nrow(data), by = 2), ]
+    end <- data[seq(2, nrow(data), by = 2), ]
+    locate <- function(x, y) {
+      c("A", "B", "C", "D")[
+        match(paste(x, y), paste(positions[, 1], positions[, 2]))
+      ]
+    }
+    paste0(locate(start$x, start$y), locate(end$x, end$y))
+  }
+  expect_equal(arrows(model), c("AB", "AC"))
+  expect_equal(arrows(model, main_tolerance = 0), "AB")
+  expect_equal(arrows(model, main_tolerance = 0.01), "AB")
+  ## exact ties are kept with a zero tolerance
+  expect_equal(arrows(main_test_model(1), main_tolerance = 0), c("AB", "AC"))
+  ## the lines of the main flows start at 0.25, as the nodal flows
+  widths <- ggplot2::layer_data(
+    ggplot2::autoplot(model, "main", with_positions = TRUE), 1
+  )$linewidth
+  expect_equal(range(widths), c(0.25, 1.5))
+  ## the indexes of the flows are available to flow_colour_by
+  coloured <- ggplot2::autoplot(model, "main",
+    with_positions = TRUE, flow_colour_by = factor(destination_idx)
+  )
+  expect_setequal(as.character(coloured$data$.flow_colour), c("2", "3"))
+  ## the main flows are named as the other flow maps (without ggrepel)
+  local_mocked_bindings(has_ggrepel = function() FALSE)
+  every <- ggplot2::autoplot(model, "main",
+    with_positions = TRUE, with_names = TRUE, show_destination = TRUE,
+    name_locations = "all"
+  )
+  expect_setequal(names_layer(every)$data$name, c("A", "B", "C", "D"))
+  vdiffr::expect_doppelganger(
+    "Main flow matrix",
+    \() print(ggplot2::autoplot(model, "main", with_names = TRUE))
+  )
+  vdiffr::expect_doppelganger(
+    "Main flow graph with names",
+    \() print(every)
+  )
+})
+
+test_that("autoplot.sim represents the main flows of larger models", {
+  config <- create_locations(20, 20, seed = 124, symmetric = TRUE)
+  model <- blvim(config$costs, config$X, 1.2, 5, config$Z,
+    bipartite = FALSE, precision = 1e-6
+  )
+  origin_positions(model) <- config$pp
+  vdiffr::expect_doppelganger(
+    "Main flow graph with attractivenesses",
+    \() print(ggplot2::autoplot(model, "main",
+      with_positions = TRUE, show_attractiveness = TRUE,
+      main_tolerance = 0.5
+    ))
+  )
+  ## bipartite models
+  config <- create_locations(20, 15, seed = 12)
+  bipartite <- blvim(config$costs, config$X, 1.2, 5, config$Z,
+    precision = 1e-6,
+    origin_data = list(positions = config$pp),
+    destination_data = list(positions = config$pd)
+  )
+  plot <- ggplot2::autoplot(bipartite, "main",
+    with_positions = TRUE, show_production = TRUE, show_destination = TRUE
+  )
+  ## at least one main flow per origin, all drawn
+  starts <- plot$data[seq(1, nrow(plot$data), by = 2), ]
+  expect_equal(nrow(starts), nrow(main_flows(bipartite)))
+  expect_setequal(
+    paste(starts$x, starts$y),
+    paste(config$pp[, 1], config$pp[, 2])
+  )
+  vdiffr::expect_doppelganger(
+    "Main flow graph bipartite",
+    \() print(plot)
+  )
+  vdiffr::expect_doppelganger(
+    "Main flow matrix bipartite",
+    \() print(ggplot2::autoplot(bipartite, "main"))
+  )
+})
+
+test_that("autoplot.sim checks the tolerance of the main flows", {
+  model <- main_test_model()
+  expect_snapshot(error = TRUE, {
+    ggplot2::autoplot(model, "main", main_tolerance = 1)
+  })
+  expect_snapshot(error = TRUE, {
+    ggplot2::autoplot(model, "main", main_tolerance = "large")
+  })
+  expect_snapshot({
+    plot <- ggplot2::autoplot(model, "nodal", main_tolerance = 0.2)
+  })
+  expect_snapshot({
+    plot <- ggplot2::autoplot(model,
+      with_positions = TRUE, main_tolerance = 0
+    )
+  })
+  ## not given: no warning
+  expect_no_warning(ggplot2::autoplot(model, with_positions = TRUE))
+})
+
 test_that("autoplot.sim tolerates duplicate names", {
   config <- create_locations(20, 15, seed = 12)
   model <- blvim(config$costs, config$X, 1.2, 5, config$Z)

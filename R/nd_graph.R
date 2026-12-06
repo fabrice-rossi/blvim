@@ -39,7 +39,8 @@
 #' @export
 #'
 #' @seealso [terminals()], [is_terminal()], [diversity()], [sim_is_bipartite()],
-#'   and [autoplot.sim()] with `flows = "nodal"` for a graphical representation
+#'   [main_flows()] for the main flows of all the models, and [autoplot.sim()]
+#'   with `flows = "nodal"` for a graphical representation
 #' @examples
 #' distances <- french_cities_distances[1:10, 1:10] / 1000 ## convert to km
 #' production <- rep(1, 10)
@@ -79,29 +80,6 @@ nd_graph.sim <- function(sim, definition = c("ND", "RW"), ...) {
   links <- data.frame(from = seq_len(nrow(Y))[is_dominated], to = to_max_flow[is_dominated])
   links$flow <- Y[as.matrix(links)]
   links
-}
-
-#' Flow matrix restricted to the nodal flows
-#'
-#' Computes the flow matrix restricted to the nodal flows of a non bipartite
-#' model (all the other flows are set to zero), used by the `"nodal"`
-#' graphical representations. The nodal flows are those of `nd_graph()` with
-#' its default definition of the terminals (`"ND"`). The function aborts
-#' (via `check_nodal()`) when `sim` is bipartite.
-#'
-#' @param sim a non bipartite spatial interaction model (an object of class
-#'   `sim`)
-#' @param call caller environment for proper error reporting
-#' @returns a matrix with the dimensions and the dimension names of
-#'   `flows(sim)`, whose only non zero entries are the nodal flows
-#' @noRd
-nodal_flows <- function(sim, call = rlang::caller_env()) {
-  check_nodal(sim, call)
-  Y <- flows(sim)
-  links <- nd_graph(sim)
-  nodal <- matrix(0, nrow = nrow(Y), ncol = ncol(Y), dimnames = dimnames(Y))
-  nodal[cbind(links$from, links$to)] <- links$flow
-  nodal
 }
 
 check_nodal <- function(sim, call = rlang::caller_env()) {

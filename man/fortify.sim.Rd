@@ -7,11 +7,12 @@
 \method{fortify}{sim}(
   model,
   data,
-  flows = c("full", "destination", "attractiveness", "nodal"),
+  flows = c("full", "destination", "attractiveness", "nodal", "main"),
   with_names = FALSE,
   with_positions = FALSE,
   cut_off = 100 * .Machine$double.eps^0.5,
   with_variables = FALSE,
+  main_tolerance = 0.1,
   ...
 )
 }
@@ -20,13 +21,14 @@
 
 \item{data}{not used}
 
-\item{flows}{\code{"full"} (default), \code{"destination"}, \code{"attractiveness"} or
-\code{"nodal"}, see details.}
+\item{flows}{\code{"full"} (default), \code{"destination"}, \code{"attractiveness"},
+\code{"nodal"} (non bipartite models only) or \code{"main"}, see details.}
 
 \item{with_names}{specifies whether the extracted data frame includes
 location names (\code{FALSE} by default): the names of the destination
 locations for \code{"destination"} and \code{"attractiveness"}, the names of the
-origin and of the destination locations for \code{"full"} and \code{"nodal"}}
+origin and of the destination locations for \code{"full"}, \code{"nodal"} and
+\code{"main"}}
 
 \item{with_positions}{specifies whether the extracted data frame is based on
 location positions (\code{FALSE} by default)}
@@ -38,6 +40,12 @@ numerical zeros, such as the inactive destinations.}
 
 \item{with_variables}{specifies whether the extracted data frame includes
 the variables of the locations (\code{FALSE} by default), see details}
+
+\item{main_tolerance}{the relative tolerance of the main flows
+(\code{flows = "main"}), a single number in \eqn{[0, 1)} (0.1 by default): the
+main flows of an origin are its flows that are at least
+\code{1 - main_tolerance} times its largest flow, see \code{\link[=main_flows]{main_flows()}}. A
+warning is issued when it is given for another representation.}
 
 \item{...}{not used, must be empty (an error is raised otherwise, e.g.
 for a misspelled argument name)}
@@ -98,6 +106,12 @@ only the nodal flows are kept, the other flows being set to zero. The nodal
 flows are the largest flows of the locations that are not terminals,
 according to Nystuen and Dacey's definition (see \code{\link[=nd_graph]{nd_graph()}} and
 \code{\link[=terminals]{terminals()}}). They are only defined for non bipartite models.
+\item \code{"main"}: the data frame has the same structure as for \code{"full"}, but
+only the main flows are kept, the other flows being set to zero. The main
+flows of an origin are its flows that are at least \code{1 - main_tolerance}
+times its largest flow (see \code{\link[=main_flows]{main_flows()}}), including the flow of a
+location to itself in non bipartite models. They are defined for all the
+models.
 }
 
 When the  \code{with_positions} parameter is \code{TRUE}, the location positions
@@ -123,9 +137,11 @@ names are not specified
 The flows of the locations to themselves are kept (as zero length
 segments) in non bipartite models, while \code{\link[=autoplot.sim]{autoplot.sim()}} does not draw
 them.
-\item \code{"nodal"}: the data frame has the same structure as for \code{"full"}, but
-contains only the nodal flows (see above). As the other flows are zero,
-they are excluded by the \code{cut_off}.
+\item \code{"nodal"} and \code{"main"}: the data frame has the same structure as for
+\code{"full"}, but contains only the nodal or main flows (see above). As the
+other flows are zero, they are excluded by the \code{cut_off}. The main flows of
+the locations to themselves are kept (as zero length segments), as for
+\code{"full"}.
 \item \code{"destination"} and \code{"attractiveness"} both produce a data frame with four
 or five columns: the first two columns are the coordinates of the
 destination locations, named after the columns of their positions
@@ -145,11 +161,11 @@ identified by \code{origin_idx} and \code{destination_idx}.
 When \code{with_variables} is \code{TRUE}, the variables of the locations (see
 \code{\link[=location_variables]{location_variables()}}) are added as the last columns of the data frame,
 named after the variables prefixed by \code{origin_} or \code{destination_}: for
-\code{"full"} and \code{"nodal"}, the variables of the origin and of the destination
-of each flow (e.g. \code{origin_region} and \code{destination_region} for a \code{region}
-variable), for \code{"destination"} and \code{"attractiveness"}, the variables of the
-destination (e.g. \code{destination_region}). The function aborts when the
-locations have no variables (for \code{"full"} and \code{"nodal"}, when neither the
+\code{"full"}, \code{"nodal"} and \code{"main"}, the variables of the origin and of the
+destination of each flow (e.g. \code{origin_region} and \code{destination_region} for a
+\code{region} variable), for \code{"destination"} and \code{"attractiveness"}, the variables
+of the destination (e.g. \code{destination_region}). The function aborts when the
+locations have no variables (for the individual flows, when neither the
 origins nor the destinations have variables), and when the column of a
 variable would replace another column, for instance a \code{name} variable with
 \code{with_names = TRUE} for \code{"full"} (\code{origin_name} and \code{destination_name}), or
@@ -190,9 +206,11 @@ destination_variables(flows) <- data.frame(
 )
 ggplot2::fortify(flows, flows = "destination", with_variables = TRUE)
 ggplot2::fortify(flows, with_variables = TRUE)
+## main flows
+ggplot2::fortify(flows, flows = "main", with_positions = TRUE)
 \dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=autoplot.sim]{autoplot.sim()}}, \code{\link[=flows_df]{flows_df()}}, \code{\link[=fortify.sim_list]{fortify.sim_list()}},
-\code{\link[=nd_graph]{nd_graph()}}, \code{\link[=location_variables]{location_variables()}}
+\code{\link[=nd_graph]{nd_graph()}}, \code{\link[=main_flows]{main_flows()}}, \code{\link[=location_variables]{location_variables()}}
 }

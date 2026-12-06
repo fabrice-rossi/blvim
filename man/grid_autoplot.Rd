@@ -7,7 +7,7 @@
 grid_autoplot(
   sim_df,
   key,
-  flows = c("full", "destination", "attractiveness", "nodal"),
+  flows = c("full", "destination", "attractiveness", "nodal", "main"),
   with_names = FALSE,
   with_positions = FALSE,
   show_destination = FALSE,
@@ -30,7 +30,8 @@ grid_autoplot(
   disk_colour_by = NULL,
   flow_colour_by = NULL,
   name_avoid_flows = getOption("blvim.name_avoid_flows", 0.25),
-  name_locations = c("values", "all")
+  name_locations = c("values", "all"),
+  main_tolerance = 0.1
 )
 }
 \arguments{
@@ -40,8 +41,8 @@ grid_autoplot(
 \item{key}{the wrapping variable which acts as an identifier for spatial
 interaction models}
 
-\item{flows}{\code{"full"} (default), \code{"destination"}, \code{"attractiveness"} or
-\code{"nodal"} (non bipartite models only), see details.}
+\item{flows}{\code{"full"} (default), \code{"destination"}, \code{"attractiveness"},
+\code{"nodal"} (non bipartite models only) or \code{"main"}, see details.}
 
 \item{with_names}{specifies whether the graphical representation includes
 location names (\code{FALSE} by default)}
@@ -50,15 +51,18 @@ location names (\code{FALSE} by default)}
 on location positions (\code{FALSE} by default)}
 
 \item{show_destination}{specifies whether the position-based \code{"full"} or
-\code{"nodal"} flow figure includes a representation of the destination flows
+\code{"nodal"} or \code{"main"} flow figure includes a representation of the
+destination flows
 (\code{FALSE} by default)}
 
 \item{show_attractiveness}{specifies whether the position-based \code{"full"} or
-\code{"nodal"} flow figure includes a representation of the attractivenesses
+\code{"nodal"} or \code{"main"} flow figure includes a representation of the
+attractivenesses
 (\code{FALSE} by default)}
 
 \item{show_production}{specifies whether the position-based \code{"full"} or
-\code{"nodal"} flow figure includes a representation of the productions
+\code{"nodal"} or \code{"main"} flow figure includes a representation of the
+productions
 (\code{FALSE} by default)}
 
 \item{cut_off}{cut-off limit for inclusion of a graphical primitive when
@@ -88,7 +92,8 @@ non-\code{NULL})}
 \item{...}{additional (named) parameters passed to \code{\link[=autoplot.sim]{autoplot.sim()}}}
 
 \item{flow_transform}{transformation of the scale that represents the
-individual flows (\code{flows = "full"} or \code{"nodal"}): the width of the lines
+individual flows (\code{flows = "full"}, \code{"nodal"} or \code{"main"}): the width of
+the lines
 when \code{with_positions} is \code{TRUE}, the colour of the cells otherwise. It is
 the name of a transformation (e.g. \code{"sqrt"}, or \code{"log10"} for which zero
 flows are missing values) or a transformation object, as for the
@@ -99,18 +104,19 @@ are often concentrated on a few destinations, \code{"sqrt"} can reveal the
 smaller flows, which are hardly visible otherwise.}
 
 \item{flow_linewidth}{range of the widths of the lines that represent the
-individual flows when \code{with_positions} is \code{TRUE} (\code{flows = "full"} or
-\code{"nodal"}): two non negative values, the widths of the smallest and of the
-largest flows, as for the \code{range} parameter of
+individual flows when \code{with_positions} is \code{TRUE} (\code{flows = "full"},
+\code{"nodal"} or \code{"main"}): two non negative values, the widths of the
+smallest and of the largest flows, as for the \code{range} parameter of
 \code{\link[ggplot2:scale_linewidth_continuous]{ggplot2::scale_linewidth_continuous()}}. The default \code{NULL} uses
-\code{c(0, 1.5)} for \code{"full"} and \code{c(0.25, 1.5)} for \code{"nodal"}. Use this
-parameter rather than adding a linewidth scale to the plot, which would
-replace the scale built from \code{flow_transform} and \code{flow_linewidth}.}
+\code{c(0, 1.5)} for \code{"full"} and \code{c(0.25, 1.5)} for \code{"nodal"} and \code{"main"}.
+Use this parameter rather than adding a linewidth scale to the plot,
+which would replace the scale built from \code{flow_transform} and
+\code{flow_linewidth}.}
 
 \item{flow_alpha}{transparency of the lines that represent the individual
-flows when \code{with_positions} is \code{TRUE} (\code{flows = "full"} or \code{"nodal"}), a
-value between 0 (transparent) and 1 (opaque, the default). It replaces
-the deprecated \code{alpha} parameter in \code{...}.}
+flows when \code{with_positions} is \code{TRUE} (\code{flows = "full"}, \code{"nodal"} or
+\code{"main"}), a value between 0 (transparent) and 1 (opaque, the default).
+It replaces the deprecated \code{alpha} parameter in \code{...}.}
 
 \item{disk_alpha}{transparency of the disks when \code{with_positions} is \code{TRUE}
 (\code{flows = "destination"} or \code{"attractiveness"}, or disks added with
@@ -124,12 +130,12 @@ disk of this size, as with the \code{max_size} parameter of
 \code{\link[ggplot2:scale_size_area]{ggplot2::scale_size_area()}}}
 
 \item{flow_colour}{colour of the lines that represent the individual flows
-when \code{with_positions} is \code{TRUE} (\code{flows = "full"} or \code{"nodal"}): a single
-colour, a name such as \code{"darkblue"} or a hexadecimal code such as
-\code{"#08519c"}. The default \code{NULL} gives the default colour of the theme of
-the plot (its ink, black with the default theme), even when the theme is
-added after the plot is built. It replaces the deprecated \code{colour}
-parameter in \code{...}.}
+when \code{with_positions} is \code{TRUE} (\code{flows = "full"}, \code{"nodal"} or
+\code{"main"}): a single colour, a name such as \code{"darkblue"} or a hexadecimal
+code such as \code{"#08519c"}. The default \code{NULL} gives the default colour of
+the theme of the plot (its ink, black with the default theme), even when
+the theme is added after the plot is built. It replaces the deprecated
+\code{colour} parameter in \code{...}.}
 
 \item{disk_colour}{colour of the disks when \code{with_positions} is \code{TRUE} and
 the disks have a single kind: \code{flows = "destination"} or
@@ -154,23 +160,24 @@ the attractivenesses, those of the origins for the productions. It must
 give one value per location, e.g. \code{region} or \code{population > 1e5}.}
 
 \item{flow_colour_by}{an expression whose value colours the arrows of the
-flow maps (\code{flows = "full"} or \code{"nodal"} with \code{with_positions = TRUE}),
-see "Colours mapped to values" below. It is evaluated with data masking
-in the \strong{columns of the individual flows}, those of
+flow maps (\code{flows = "full"}, \code{"nodal"} or \code{"main"} with
+\code{with_positions = TRUE}), see "Colours mapped to values" below. It is
+evaluated with data masking in the \strong{columns of the individual flows},
+those of
 \code{fortify(object, flows, with_positions = TRUE, with_names = TRUE, with_variables = TRUE)}: \code{origin_idx}, \code{destination_idx}, \code{flow},
 \code{origin_name}, \code{destination_name}, the coordinates and the variables of
 both ends of the flows \strong{prefixed} by \code{origin_} and \code{destination_} (e.g.
 \code{destination_region}). It must give one value per drawn flow.}
 
 \item{name_avoid_flows}{the arrows avoided by the names on the flow maps
-with names (\code{flows = "full"} or \code{"nodal"} with \code{with_positions = TRUE}
-and \code{with_names = TRUE}): a single number between 0 and 1, the names
-avoid the drawn arrows whose flow is at least this fraction of the
-largest drawn flow (0 for all the drawn arrows). \code{NULL} or \code{NA} disables
-this repulsion. The default value is given by the package option
-\code{blvim.name_avoid_flows}, 0.25 when it is not set: use
-\code{options(blvim.name_avoid_flows = NA)} to disable the repulsion
-globally. The width of the zones avoided along the arrows is set by the
+with names (\code{flows = "full"}, \code{"nodal"} or \code{"main"} with
+\code{with_positions = TRUE} and \code{with_names = TRUE}): a single number between 0
+and 1, the names avoid the drawn arrows whose flow is at least this
+fraction of the largest drawn flow (0 for all the drawn arrows). \code{NULL} or
+\code{NA} disables this repulsion. The default value is given by the package
+option \code{blvim.name_avoid_flows}, 0.25 when it is not set: use
+\code{options(blvim.name_avoid_flows = NA)} to disable the repulsion globally.
+The width of the zones avoided along the arrows is set by the
 option \code{blvim.name_avoid_size} (the \code{point.size} of ggrepel, 1 by
 default, see \link{blvim-package}). This argument has no effect without the
 ggrepel package, as the names are then placed next to the locations
@@ -183,6 +190,14 @@ locations of the disks, or without disks the destinations whose
 destination flow is above \code{cut_off}, while \code{"all"} also names every
 location at an end (origin or destination) of a drawn arrow, each
 location being named once (in each panel of \code{\link[=grid_autoplot]{grid_autoplot()}}).}
+
+\item{main_tolerance}{the relative tolerance of the main flows
+(\code{flows = "main"}), a single number in \eqn{[0, 1)} (0.1 by default): the
+main flows of an origin are its flows that are at least
+\code{1 - main_tolerance} times its largest flow, see \code{\link[=main_flows]{main_flows()}}. With 0,
+only the largest flow of each origin is kept (all of them when they are
+exactly tied). A warning is issued when it is given for another
+representation.}
 }
 \value{
 a ggplot object
@@ -252,6 +267,13 @@ grid_autoplot(all_flows_df, flows = "attractiveness")
 grid_autoplot(all_flows_df,
   with_positions = TRUE, show_destination = TRUE,
   flow_linewidth = c(0, 1), disk_size = 2
+) +
+  ggplot2::coord_sf(crs = "epsg:4326")
+## main flows (the destinations that receive at least 90\% of the largest
+## flow of each city)
+grid_autoplot(all_flows_df,
+  flows = "main", with_positions = TRUE, show_destination = TRUE,
+  disk_size = 2
 ) +
   ggplot2::coord_sf(crs = "epsg:4326")
 ## catchment areas: nodal flows coloured by their destination, disks by

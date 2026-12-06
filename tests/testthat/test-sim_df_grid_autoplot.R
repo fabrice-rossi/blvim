@@ -594,3 +594,36 @@ test_that("grid_autoplot checks the parameters of the names", {
     )
   })
 })
+
+test_that("grid_autoplot represents the main flows", {
+  config <- create_locations(12, 12, seed = 2828, symmetric = TRUE)
+  models <- grid_blvim(config$costs, config$X, c(1.25, 1.5), 1 / c(0.2, 0.4),
+    config$Z,
+    bipartite = FALSE, precision = 1e-6,
+    origin_data = list(names = LETTERS[1:12], positions = config$pp),
+    destination_data = list(names = LETTERS[1:12], positions = config$pp)
+  )
+  models_df <- sim_df(models)
+  plot <- grid_autoplot(models_df, flows = "main", main_tolerance = 0.3)
+  for (k in seq_along(models)) {
+    Y <- flows(models[[k]])
+    expected <- Y * (Y >= 0.7 * apply(Y, 1, max))
+    expect_equal(plot$data$flow[plot$data$id == k], as.vector(expected))
+  }
+  coloured <- grid_autoplot(models_df,
+    flows = "main", with_positions = TRUE, main_tolerance = 0.3,
+    flow_colour_by = factor(destination_idx)
+  )
+  expect_false(anyNA(coloured$data$.flow_colour))
+  local_mocked_bindings(has_ggrepel = function() FALSE)
+  vdiffr::expect_doppelganger(
+    "Main flows with destination flows",
+    \() print(grid_autoplot(models_df,
+      flows = "main", with_positions = TRUE, show_destination = TRUE,
+      with_names = TRUE, main_tolerance = 0.3
+    ))
+  )
+  expect_snapshot({
+    plot <- grid_autoplot(models_df, flows = "full", main_tolerance = 0.3)
+  })
+})

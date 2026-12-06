@@ -78,5 +78,6 @@ London: Routledge.
 }
 \seealso{
 \code{\link[=terminals]{terminals()}}, \code{\link[=is_terminal]{is_terminal()}}, \code{\link[=diversity]{diversity()}}, \code{\link[=sim_is_bipartite]{sim_is_bipartite()}},
-and \code{\link[=autoplot.sim]{autoplot.sim()}} with \code{flows = "nodal"} for a graphical representation
+\code{\link[=main_flows]{main_flows()}} for the main flows of all the models, and \code{\link[=autoplot.sim]{autoplot.sim()}}
+with \code{flows = "nodal"} for a graphical representation
 }

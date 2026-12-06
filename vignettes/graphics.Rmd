@@ -37,13 +37,13 @@ that produce them and the functions that represent them.
 
 | Object | Obtained with | Represented with | Representations |
 |:-------|:--------------|:-----------------|:----------------|
-| `sim` | `static_blvim()`, `blvim()` | `autoplot()` | flows, destination flows, attractivenesses, nodal flows |
+| `sim` | `static_blvim()`, `blvim()` | `autoplot()` | flows, destination flows, attractivenesses, nodal flows, main flows |
 | `sim` and a vector | | `location_autoplot()` | any value of the destinations or of the origins |
 | `blvim_logs` | `sim_logs()` | `autoplot()` | final potentials of the runs of `blvim()` |
 | `blvim_history` | `sim_history()` | `autoplot()` | iterations of the runs of `blvim()` |
 | `sim_stability` | `sim_stability()` | `autoplot()` | rates and eigenvectors of the linear dynamics |
 | `sim_sensitivity` | `sim_sensitivity()` | `autoplot()` | derivatives of the attractivenesses |
-| `sim_list` | `grid_blvim()`, `sim_list()` | `autoplot()` | variability of the flows, destination flows or attractivenesses, activity of the destinations |
+| `sim_list` | `grid_blvim()`, `sim_list()` | `autoplot()` | variability of the flows, destination flows or attractivenesses, activity of the destinations, shares of the nodal and main flows |
 | `sim_df` | `sim_df()` | `autoplot()` | one value per model on the parameter grid |
 | `sim_df` | `sim_df()` | `grid_autoplot()` | one model per panel |
 | `sim_df` | `sim_df()` | `grid_var_autoplot()` | variability of a group of models per panel |
@@ -64,6 +64,7 @@ below.
 | `...` | parameters of the layer of the flow maps | same |
 | `name_avoid_flows`, `name_locations` | arrows avoided by the names and named locations on the flow maps | same |
 | `disk_size`, `disk_alpha` | size of the largest disk and transparency of the disks | all the functions that draw maps with disks |
+| `main_tolerance` | tolerance of the main flows | `autoplot()` for `sim` and `sim_list`, `grid_autoplot()`, `grid_var_autoplot()` |
 | `qmin`, `qmax`, `normalisation` | quantiles of the variability | `autoplot()` for `sim_list`, `grid_var_autoplot()` |
 | `key`, `fw_params` | panels | `grid_autoplot()`, `grid_var_autoplot()` |
 
@@ -111,8 +112,8 @@ model <- blvim(distances, production, 1.25, 1 / 125, blvim_initialise(n = 20),
 The `autoplot()` method of a model represents, according to its `flows`
 argument, the flows between the locations (`"full"`, the default), the flows
 received by the destinations (`"destination"`), their attractivenesses
-(`"attractiveness"`) or the nodal flows (`"nodal"`, non-bipartite models
-only). Each of them has an abstract representation and, with
+(`"attractiveness"`), the nodal flows (`"nodal"`, non-bipartite models
+only) or the main flows (`"main"`). Each of them has an abstract representation and, with
 `with_positions = TRUE`, a map.
 
 ### Abstract Representations
@@ -168,6 +169,18 @@ is the flow matrix restricted to them: each row has at most one non-zero cell.
 #|   active cities are empty.
 autoplot(model, "nodal", with_names = TRUE)
 ```
+
+The main flows of an origin are its flows to its main destinations, those
+that receive at least `1 - main_tolerance` times its largest flow (0.9 with
+the default `main_tolerance = 0.1`, see `main_flows()`). Contrarily to the
+nodal flows, they are defined for all the models, bipartite or not, and for
+all the origins, terminals included. The `"main"` representation is the flow
+matrix restricted to them: each row has at least one non-zero cell, and
+several ones when the largest flows of an origin are tied or almost tied. In
+a non-bipartite model, the flow of a location to itself competes as any
+other flow: here, `autoplot(model, "main", with_names = TRUE)` shows the
+nodal flows of the previous matrix and the diagonal cells of the seven
+active cities, which are their own main destinations.
 
 ### Maps
 
@@ -280,11 +293,67 @@ autoplot(model, "nodal",
   labs(x = NULL, y = NULL)
 ```
 
+The map of the main flows links each origin to its main destinations, also
+in bipartite models. As the zero-length segments of the flow maps, the main
+flow of a location to itself is not drawn: a city whose main destination is
+itself has no outgoing arrow. With the default tolerance (0.1), the main
+destinations of this model are unique, and the seven active cities are their
+own main destinations: they keep most of their trips and have no arrow. The
+eight arrows are those of the cities that mainly go elsewhere, here the
+nodal flows.
+
+```{r main_map_default}
+#| fig.width: 6
+#| fig.height: 5
+#| fig.alt: >
+#|   Map of the main flows with the default tolerance, with the destination
+#|   flows as disks on the seven active cities and the names of the 15
+#|   cities. Thick arrows converge on Paris from Lille, Le Havre and Reims,
+#|   and on Marseille from Montpellier and Nice (the arrow from the nearby
+#|   Toulon is hidden by the disk of Marseille); thin arrows join Rennes to
+#|   Nantes and Saint-Étienne to Lyon. Paris, Marseille, Lyon, Toulouse,
+#|   Nantes, Strasbourg and Bordeaux, their own main destinations, have no
+#|   outgoing arrow.
+autoplot(model, "main",
+  with_positions = TRUE, show_destination = TRUE, with_names = TRUE,
+  name_locations = "all"
+) +
+  coord_sf(crs = "epsg:4326") +
+  labs(x = NULL, y = NULL)
+```
+
+A larger tolerance reveals the secondary destinations that receive almost as
+much as the main one. With `main_tolerance = 0.7`, the destinations that
+receive at least 30% of the largest flow of an origin are also drawn: Rennes
+and Saint-Étienne send their trips to two cities, and Toulouse, its own main
+destination, now has an arrow to its second destination.
+
+```{r main_map}
+#| fig.width: 6
+#| fig.height: 5
+#| fig.alt: >
+#|   Map of the main flows with a tolerance of 0.7, with the destination flows
+#|   as disks and the names of the 15 cities. As on the map of the nodal
+#|   flows, thick arrows converge on Paris from Lille, Le Havre and Reims, and
+#|   on Marseille from Montpellier, Nice and the nearby Toulon, an arrow joins
+#|   Rennes to Nantes and a short one Saint-Étienne to Lyon. Thinner arrows
+#|   show secondary destinations: from Rennes to Paris, from Saint-Étienne to
+#|   Marseille and from Toulouse to Marseille. Bordeaux, Strasbourg and the
+#|   other active cities have no outgoing arrow.
+autoplot(model, "main",
+  with_positions = TRUE, show_destination = TRUE, with_names = TRUE,
+  name_locations = "all", main_tolerance = 0.7
+) +
+  coord_sf(crs = "epsg:4326") +
+  labs(x = NULL, y = NULL)
+```
+
 ### Selecting and Scaling the Flows
 
 The flows of the BLV models are often concentrated on a few destinations, and
 the smaller flows are hardly visible. Two arguments change the scale of the
-individual flows (`"full"` and `"nodal"`): `flow_transform` transforms it,
+individual flows (`"full"`, `"nodal"` and `"main"`): `flow_transform`
+transforms it,
 for instance with `"sqrt"`, which reveals the smaller flows, and
 `flow_linewidth` sets the widths of the thinnest and of the thickest lines on
 the maps (from 0 to 1.5 by default).
@@ -489,6 +558,11 @@ location_autoplot(model, main_destination, "origin",
   coord_sf(crs = "epsg:4326") +
   labs(x = NULL, y = NULL, fill = "main destination")
 ```
+
+This map complements the map of the main flows (`flows = "main"` with
+`main_tolerance = 0`, see above), which draws the arrows from each city to
+its main destination but no arrow for the cities that are their own main
+destination: here, each city has a colour, including the active cities.
 
 The value is evaluated with data masking in the variables of the locations
 (see `location_variables()`), as in dplyr: with a `population` variable,
@@ -775,6 +849,62 @@ autoplot(intermediate, "activity", with_positions = TRUE, with_names = TRUE) +
   labs(x = NULL, y = NULL)
 ```
 
+### Nodal and Main Flows of a Collection
+
+`flows = "nodal"` (non-bipartite models only) and `flows = "main"` show, for
+each pair of locations, the share of the models of the collection in which
+the flow is a nodal flow or a main flow (with the tolerance
+`main_tolerance`). Without positions, the shares are shown as a matrix, with
+the origins in rows and the destinations in columns, the pairs that are
+never nodal or main being empty. On a map, each pair is drawn as an arrow
+whose width gives the share, on a fixed scale from 0 to 1 (legend "share"),
+so that the maps of different collections can be compared. As for the other
+representations of the collections, `cut_off` removes the pairs whose share
+is below it: by default, every flow that is nodal (or main) in at least one
+model is drawn. The quantiles and the normalisation are not used.
+
+```{r sim_list_nodal_map}
+#| fig.width: 6
+#| fig.height: 5
+#| fig.alt: >
+#|   Map of the share of the 20 models in which each flow is a nodal flow, as
+#|   arrows whose width gives the share, with the names of their ends.
+#|   Thick arrows join Toulon to Marseille (0.9) and Saint-Étienne to Lyon
+#|   (0.8), medium ones Montpellier (0.65) and Nice (0.5) to Marseille, and
+#|   thin ones Lille, Reims and Le Havre to Paris and Nantes to Rennes (0.25 to
+#|   0.3). The other cities send no nodal flow in any model.
+autoplot(intermediate, "nodal",
+  with_positions = TRUE, with_names = TRUE, name_locations = "all"
+) +
+  coord_sf(crs = "epsg:4326") +
+  labs(x = NULL, y = NULL)
+```
+
+The matrix of the main flows also shows the flows of the cities to
+themselves, on its diagonal: the share of the models in which a city is its
+own main destination. Each row adds up to at least one, as each city has at
+least one main destination in each model, and to more when a city splits
+its trips almost evenly between several destinations (here Nice, in one
+model).
+
+```{r sim_list_main_matrix}
+#| fig.width: 6
+#| fig.height: 5
+#| fig.alt: >
+#|   Matrix of the share of the 20 models in which each flow is a main flow,
+#|   origins in rows and destinations in columns, from light blue (small
+#|   shares) to dark blue (all the models), the other cells being empty. The
+#|   diagonal cells of Paris, Marseille, Lyon, Toulouse, Strasbourg, Bordeaux
+#|   and Rennes are dark: these cities are always their own main destination.
+#|   The diagonal cells of Lille, Nantes, Reims and Le Havre are medium dark
+#|   (about 0.7), those of Nice and Montpellier medium, and those of
+#|   Saint-Étienne and Toulon light. Off the diagonal, the cells of the nodal
+#|   flows: Toulon and Saint-Étienne to Marseille and Lyon (dark), Montpellier
+#|   and Nice to Marseille (medium), Lille, Reims and Le Havre to Paris and
+#|   Nantes to Rennes (light).
+autoplot(intermediate, "main", with_names = TRUE)
+```
+
 ### One Panel per Model
 
 `grid_autoplot()` represents each model of a `sim_df` in its own panel, with
@@ -858,8 +988,9 @@ with `with_names = TRUE`.
 head(fortify(model, flows = "full", with_positions = TRUE, cut_off = 0.01))
 ```
 
-`flows_df()` gives more control on the extraction of the flows, and
-`nd_graph()` gives the graph of the nodal flows.
+`flows_df()` gives more control on the extraction of the flows,
+`nd_graph()` gives the graph of the nodal flows and `main_flows()` the main
+flows.
 
 ## Customising the Figures
 

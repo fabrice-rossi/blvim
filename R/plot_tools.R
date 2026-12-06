@@ -103,9 +103,11 @@ is_identity_transform <- function(transform) {
 #' Builds the linewidth scale for flows represented by segments, with the
 #' transformation `flow_transform` and the range of widths `flow_linewidth`:
 #' by default, the smallest flows vanish (widths from 0 to 1.5), except for
-#' nodal flows which are all significant (widths from 0.25 to 1.5).
+#' the nodal and main flows which are all significant (widths from 0.25 to
+#' 1.5).
 #'
-#' @param flows type of the individual flows, `"full"` or `"nodal"`
+#' @param flows type of the individual flows, `"full"`, `"nodal"` or
+#'   `"main"`
 #' @param flow_transform transformation of the scale, given by name or as a
 #'   transformation object of the scales package (`"identity"` by default)
 #' @param flow_linewidth range of the widths of the lines, two non negative
@@ -117,7 +119,7 @@ flow_linewidth_scale <- function(flows, flow_transform = "identity",
                                  flow_linewidth = NULL) {
   if (!is.null(flow_linewidth)) {
     linewidth_range <- flow_linewidth
-  } else if (flows == "nodal") {
+  } else if (flows %in% c("nodal", "main")) {
     linewidth_range <- c(0.25, 1.5)
   } else {
     linewidth_range <- c(0, 1.5)
@@ -125,6 +127,28 @@ flow_linewidth_scale <- function(flows, flow_transform = "identity",
   do.call(
     ggplot2::scale_linewidth_continuous,
     c(list(range = linewidth_range), transform_arg(flow_transform))
+  )
+}
+
+#' Linewidth scale of the shares of the nodal or main flows of a collection
+#'
+#' Builds the linewidth scale of the arrows of the maps of the shares of the
+#' models of a collection in which each flow is nodal or main: the scale goes
+#' from 0 to 1, so that the maps of different collections can be compared,
+#' and all the drawn shares are visible (widths from 0.25 to 1.5 by default).
+#'
+#' @param flow_linewidth range of the widths of the lines, two non negative
+#'   values, or `NULL` (default) for `c(0.25, 1.5)`
+#' @returns a continuous linewidth scale of ggplot2
+#'   (`ggplot2::scale_linewidth_continuous()`)
+#' @noRd
+share_linewidth_scale <- function(flow_linewidth = NULL) {
+  if (is.null(flow_linewidth)) {
+    flow_linewidth <- c(0.25, 1.5)
+  }
+  ggplot2::scale_linewidth_continuous("share",
+    range = flow_linewidth, limits = c(0, 1),
+    breaks = c(0.25, 0.5, 0.75, 1)
   )
 }
 

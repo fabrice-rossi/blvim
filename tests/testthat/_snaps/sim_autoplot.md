@@ -1,3 +1,39 @@
+# autoplot.sim checks the tolerance of the main flows
+
+    Code
+      ggplot2::autoplot(model, "main", main_tolerance = 1)
+    Condition
+      Error in `ggplot2::autoplot()`:
+      ! `main_tolerance` must be a single number in [0, 1)
+      x `main_tolerance` is 1
+
+---
+
+    Code
+      ggplot2::autoplot(model, "main", main_tolerance = "large")
+    Condition
+      Error in `ggplot2::autoplot()`:
+      ! `main_tolerance` must be a single number in [0, 1)
+      x `main_tolerance` is a string
+
+---
+
+    Code
+      plot <- ggplot2::autoplot(model, "nodal", main_tolerance = 0.2)
+    Condition
+      Warning in `ggplot2::autoplot()`:
+      `main_tolerance` is only used when `flows` is "main"
+      ! `flows` is "nodal"
+
+---
+
+    Code
+      plot <- ggplot2::autoplot(model, with_positions = TRUE, main_tolerance = 0)
+    Condition
+      Warning in `ggplot2::autoplot()`:
+      `main_tolerance` is only used when `flows` is "main"
+      ! `flows` is "full"
+
 # autoplot.sim sets the transparency of the segments and disks
 
     Code

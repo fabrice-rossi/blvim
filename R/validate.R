@@ -252,7 +252,8 @@ logical) vector with one value per {locations} ({.val {n}})",
 #'
 #' `flow_transform` must name a transformation or be a transformation object of
 #' the scales package: the function aborts otherwise. It is only used by the
-#' representations of the individual flows (`"full"` and `"nodal"`): a warning
+#' representations of the individual flows (`"full"`, `"nodal"` and `"main"`,
+#' see `individual_flow_types()`): a warning
 #' is issued when it is given (`with_flow_transform`) for another
 #' representation.
 #'
@@ -277,7 +278,7 @@ transformation object",
       call = call
     )
   }
-  if (with_flow_transform && !flows %in% c("full", "nodal")) {
+  if (with_flow_transform && !flows %in% individual_flow_types()) {
     cli::cli_warn(
       "{.arg flow_transform} is not used when {.arg flows} is {.val {flows}}",
       call = call
@@ -300,7 +301,7 @@ transformation object",
 #'   not `NULL`
 #' @param flows the type of representation of the flows (the `flows` parameter
 #'   of `autoplot.sim()` or `grid_autoplot()`): the individual flows are
-#'   represented by `"full"` and `"nodal"`
+#'   represented by `"full"`, `"nodal"` and `"main"`
 #' @param with_positions whether the representation is based on the positions
 #'   of the locations (the `with_positions` parameter of the calling function)
 #' @param call caller environment for proper error reporting
@@ -321,13 +322,58 @@ in increasing order",
     )
   }
   if (with_flow_linewidth &&
-    (!with_positions || !flows %in% c("full", "nodal"))) {
+    (!with_positions || !flows %in% individual_flow_types())) {
     cli::cli_warn(
-      "{.arg flow_linewidth} is only used for the {.val full} and {.val nodal}
-flows with {.code with_positions = TRUE}",
+      "{.arg flow_linewidth} is only used for the {.val full}, {.val nodal}
+and {.val main} flows with {.code with_positions = TRUE}",
       call = call
     )
   }
+}
+
+#' Validate the tolerance of the main flows
+#'
+#' The tolerance of the main flows (`main_tolerance` of the graphical
+#' functions, `tolerance` of `main_flows()`) must be a single number in
+#' \eqn{[0, 1)}: the function aborts otherwise. It is only used by the
+#' representations of the main flows: a warning is issued when it is given
+#' (`with_value`) for another representation.
+#'
+#' @param value the tolerance
+#' @param with_value `TRUE` when the tolerance was given (not missing) in the
+#'   call of the calling function
+#' @param flows the representation (the `flows` parameter of the calling
+#'   function), `"main"` by default
+#' @param arg the name of the parameter, for the messages
+#' @param call caller environment for proper error reporting
+#' @returns `NULL`, invisibly, when the check passes without a warning
+#' @noRd
+check_main_tolerance <- function(value, with_value = FALSE, flows = "main",
+                                 arg = "main_tolerance",
+                                 call = rlang::caller_env()) {
+  is_number <- rlang::is_scalar_double(value) || rlang::is_scalar_integer(value)
+  if (!is_number || is.na(value) || value < 0 || value >= 1) {
+    problem <- if (is_number) {
+      "{.arg {arg}} is {.val {value}}"
+    } else {
+      "{.arg {arg}} is {.obj_type_friendly {value}}"
+    }
+    cli::cli_abort(
+      c("{.arg {arg}} must be a single number in [0, 1)",
+        "x" = problem
+      ),
+      call = call
+    )
+  }
+  if (with_value && flows != "main") {
+    cli::cli_warn(
+      c("{.arg {arg}} is only used when {.arg flows} is {.val main}",
+        "!" = "{.arg flows} is {.val {flows}}"
+      ),
+      call = call
+    )
+  }
+  invisible(NULL)
 }
 
 #' Validate a transparency parameter

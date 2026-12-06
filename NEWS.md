@@ -201,6 +201,14 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   Dacey (see `nd_graph()`) are drawn, which shows the catchment areas of the
   destinations, for instance combined with their attractivenesses
   (`show_attractiveness = TRUE`). `fortify()` extracts the corresponding data.
+* `autoplot()` and `grid_autoplot()` represent the main flows of all the
+  models, bipartite or not, with `flows = "main"`: the flows of each origin to
+  its main destinations, those that receive at least `1 - main_tolerance`
+  times its largest flow (new argument `main_tolerance`, 0.1 by default), so
+  that ties and near ties give several flows from the same origin. The flow of
+  a location to itself competes as any other flow, but is not drawn on the
+  maps. The new function `main_flows()` extracts the main flows, in the format
+  of `nd_graph()`, and `fortify()` the corresponding data.
 * in the position-based representations of the flows of `autoplot()` and
   `grid_autoplot()`, the segments stop at the border of the disks drawn with
   `show_destination`, `show_attractiveness` or `show_production`, whatever
@@ -282,7 +290,13 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
     parameters in `...`);
   - the new `flows = "activity"` shows the share of the models in which each
     destination is active (see `sim_active()`), with a bar plot or a map,
-    often the main variation of the destinations in a collection of models.
+    often the main variation of the destinations in a collection of models;
+  - the new `flows = "nodal"` (non bipartite models) and `flows = "main"`
+    (with `main_tolerance`) show the share of the models in which each flow
+    is a nodal or a main flow, with a matrix or, with
+    `with_positions = TRUE`, arrows whose width gives the share on a fixed
+    scale from 0 to 1. `fortify()` for a `sim_list` extracts the nodal and
+    main flows of each model.
 * `location_autoplot()` represents any value attached to the destinations
   or to the origins of a model (`locations`), with a bar plot or a map, for
   instance the difference between the incoming flows of two models or the

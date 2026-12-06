@@ -27,6 +27,7 @@ reference:
   - diversity
   - flows
   - flows_df
+  - main_flows
   - production
   - sim_potential
   - sim_residual_jacobian

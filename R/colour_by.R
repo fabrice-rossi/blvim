@@ -105,19 +105,22 @@ disk_colour_values <- function(quo, sim, locations,
 #' @param sim_data the data frame of the drawn flows (see
 #'   `individual_flows_df()`, with positions)
 #' @param model the spatial interaction model of the flows
-#' @param flows `"full"` or `"nodal"`
+#' @param flows `"full"`, `"nodal"` or `"main"`
 #' @param cut_off the cut-off used to build `sim_data`
 #' @param quo the expression of `flow_colour_by`, a quosure
+#' @param main_tolerance the tolerance of the main flows used to build
+#'   `sim_data` (see `main_flows()`)
 #' @param call caller environment for proper error reporting
 #' @returns `sim_data` with the `.flow_colour` column
 #' @noRd
 add_flow_colour <- function(sim_data, model, flows, cut_off, quo,
+                            main_tolerance = 0.1,
                             call = rlang::caller_env()) {
   variables <- location_variables(model)
   with_variables <- !is.null(variables$origin) ||
     !is.null(variables$destination)
   data <- individual_flows_df(
-    model, flows, TRUE, TRUE, cut_off, with_variables, call
+    model, flows, TRUE, TRUE, cut_off, with_variables, main_tolerance, call
   )
   value <- eval_colour_by(quo, data, "flow_colour_by",
     "columns of the flows",

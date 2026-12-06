@@ -11,7 +11,9 @@
 #'   `TRUE` when the corresponding parameter was given
 #' @param cut_off,adjust_limits,with_labels,normalisation the values of the
 #'   corresponding parameters, for the messages
-#' @param with_quantiles `TRUE` when `qmin` or `qmax` was given
+#' @param with_quantiles `TRUE` when `qmin` or `qmax` was given (not used
+#'   for the activity of the destinations and the shares of the nodal or main
+#'   flows)
 #' @param call caller environment for proper error reporting
 #' @returns `NULL`, invisibly
 #' @noRd
@@ -63,10 +65,10 @@ is not {.str full}",
       call = call
     )
   }
-  if (flows == "activity" && with_quantiles) {
+  if (flows %in% c("activity", "nodal", "main") && with_quantiles) {
     cli::cli_warn(
       "{.arg qmin} and {.arg qmax} are not used when {.arg flows} is
-{.str activity}",
+{.str {flows}}",
       call = call
     )
   }
@@ -78,8 +80,10 @@ is not {.str full}",
 #' Validates `flow_transform`, `flow_linewidth` and `flow_alpha` (see
 #' `check_flow_transform()`, `check_flow_linewidth()` and
 #' `check_flow_alpha()`), which are only used by the flow maps of the
-#' variability plots (`flows = "full"` with positions): a warning is issued
-#' for each of them that was given for another representation. The deprecated
+#' variability plots (`flows = "full"`, `"nodal"` or `"main"` with positions):
+#' a warning is issued for each of them that was given for another
+#' representation, and for `flow_transform` on the maps of the shares of the
+#' nodal or main flows, whose scale is fixed from 0 to 1. The deprecated
 #' `alpha` of the flow maps of single models is not accepted in `...`.
 #'
 #' @param dots the list of the additional parameters of the calling function
@@ -88,6 +92,7 @@ is not {.str full}",
 #' @param with_flow_transform,with_flow_linewidth,with_flow_alpha `TRUE` when
 #'   the corresponding parameter was given
 #' @param with_flow_lines `TRUE` when the representation is a flow map
+#' @param flows the represented quantity
 #' @param call caller environment for proper error reporting
 #' @returns `NULL`, invisibly
 #' @noRd
@@ -95,7 +100,7 @@ check_sim_list_flow_params <- function(dots,
                                        flow_transform, with_flow_transform,
                                        flow_linewidth, with_flow_linewidth,
                                        flow_alpha, with_flow_alpha,
-                                       with_flow_lines,
+                                       with_flow_lines, flows = "full",
                                        call = rlang::caller_env()) {
   check_dots_named(dots, call = call)
   if (rlang::has_name(dots, "alpha")) {
@@ -121,6 +126,14 @@ arrows, with {.code with_positions = TRUE}",
         call = call
       )
     }
+  } else if (with_flow_transform && flows != "full") {
+    cli::cli_warn(
+      c("{.arg flow_transform} is not used when {.arg flows} is {.val {flows}}",
+        "i" = "The widths of the arrows show shares, on a fixed scale from 0
+to 1."
+      ),
+      call = call
+    )
   }
   invisible(NULL)
 }
@@ -130,24 +143,32 @@ arrows, with {.code with_positions = TRUE}",
 #' Computes the data represented by the variability plots of a collection of
 #' spatial interaction models. For `flows = "activity"`, the share of the
 #' models in which each destination is active (see `activity_sim_data()`).
-#' Otherwise, the quantiles of the flows (normalised according to
-#' `normalisation` for `flows = "full"`), see `quantile_sim_data()`, in the
-#' columns `min`, `Q_min` (quantile `qmin`), `flow` or `attractiveness` (the
-#' median), `Q_max` (quantile `qmax`) and `max`.
+#' For `flows = "nodal"` or `"main"`, the share of the models in which each flow
+#' is a nodal or a main flow (see `flow_link_shares()`). Otherwise, the
+#' quantiles of the flows (normalised according to `normalisation` for
+#' `flows = "full"`), see `quantile_sim_data()`, in the columns `min`, `Q_min`
+#' (quantile `qmin`), `flow` or `attractiveness` (the median), `Q_max`
+#' (quantile `qmax`) and `max`.
 #'
 #' @param sim_list a collection of spatial interaction models
 #' @param flows the represented quantity
 #' @param normalisation the normalisation of the flows, for `flows = "full"`
 #' @param qmin,qmax the levels of the lower and upper quantiles
 #' @param call caller environment for proper error reporting
+#' @param main_tolerance the tolerance of the main flows, for
+#'   `flows = "main"`
 #' @returns a data frame with one row per destination (`destination_idx`
 #'   column) or per pair of locations (`origin_idx` and `destination_idx`
 #'   columns)
 #' @noRd
 sim_list_plot_data <- function(sim_list, flows, normalisation, qmin, qmax,
-                               call = rlang::caller_env()) {
+                               call = rlang::caller_env(),
+                               main_tolerance = 0.1) {
   if (flows == "activity") {
     return(activity_sim_data(sim_list, call = call))
+  }
+  if (flows %in% c("nodal", "main")) {
+    return(flow_link_shares(sim_list, flows, main_tolerance, call = call))
   }
   if (flows == "full") {
     sim_data <- fortify.sim_list(sim_list,
@@ -366,16 +387,9 @@ sim_list_flow_matrix <- function(sim_list, sim_data_stat, with_names, cut_off,
   ## areas proportional to the quantiles, the largest square leaving a gap
   ## between the cells
   long$side <- 0.9 * sqrt(long$value)
-  x_pos <- seq_len(ncol(one_flow))
-  y_pos <- seq_len(nrow(one_flow))
-  x_labels <- as.character(x_pos)
-  y_labels <- as.character(y_pos)
-  if (with_names) {
-    x_labels <- location_labels(destination_names(sim_list), ncol(one_flow))
-    y_labels <- location_labels(origin_names(sim_list), nrow(one_flow))
-  }
+  ## the first origin at the top
   long$origin_idx <- nrow(one_flow) + 1 - long$origin_idx
-  pre <- ggplot2::ggplot(
+  ggplot2::ggplot(
     long,
     ggplot2::aes(
       x = .data[["destination_idx"]],
@@ -395,26 +409,88 @@ sim_list_flow_matrix <- function(sim_list, sim_data_stat, with_names, cut_off,
       show.legend = TRUE
     ) +
     quantile_scales(qmin, qmax, colours = quantile_colours) +
+    collection_matrix_axes(sim_list, with_names)
+}
+
+#' Axes of the matrices of a collection
+#'
+#' Builds the axes of the matrix representations of the collections, with
+#' the origins in rows and the destinations in columns: the layers place each
+#' pair at `x = destination_idx` and `y = n + 1 - origin_idx`, where `n` is
+#' the number of origins, so that the first origin is at the top. The cells
+#' are square (`ggplot2::coord_fixed()`). With names, the axes are labelled
+#' by the names of the locations (vertical names of the destinations when
+#' they would overlap), otherwise they have neither ticks nor labels.
+#'
+#' @param sim_list a collection of spatial interaction models
+#' @param with_names if `TRUE`, the axes are labelled by the names of the
+#'   locations
+#' @returns a list of ggplot2 components, to add to a plot
+#' @noRd
+collection_matrix_axes <- function(sim_list, with_names) {
+  dims <- dim(costs(sim_list))
+  x_pos <- seq_len(dims[2])
+  y_pos <- seq_len(dims[1])
+  x_labels <- as.character(x_pos)
+  y_labels <- as.character(y_pos)
+  if (with_names) {
+    x_labels <- location_labels(destination_names(sim_list), dims[2])
+    y_labels <- location_labels(origin_names(sim_list), dims[1])
+  }
+  axes <- list(
     ggplot2::scale_x_discrete("destination",
       breaks = x_pos,
       labels = x_labels,
       limits = as.character(x_pos)
-    ) +
+    ),
     ggplot2::scale_y_discrete("origin",
       breaks = y_pos,
       labels = y_labels,
       limits = rev(as.character(y_pos))
-    ) +
+    ),
     ggplot2::coord_fixed()
+  )
   if (with_names) {
-    pre + rotate_x_names(x_labels)
+    c(axes, list(rotate_x_names(x_labels)))
   } else {
-    pre +
-      ggplot2::theme(
-        axis.ticks = ggplot2::element_blank(),
-        axis.text = ggplot2::element_blank()
-      )
+    c(axes, list(ggplot2::theme(
+      axis.ticks = ggplot2::element_blank(),
+      axis.text = ggplot2::element_blank()
+    )))
   }
+}
+
+#' Matrix of the shares of the nodal or main flows of a collection
+#'
+#' Each pair of an origin (row) and a destination (column) whose share is at
+#' least `cut_off` is a tile whose colour gives the share of the models in
+#' which the flow is nodal or main, on a fixed scale from 0 to 1, from light
+#' blue to dark blue; the other cells are empty.
+#'
+#' @param sim_list a collection of spatial interaction models
+#' @param sim_data the shares, see `flow_link_shares()` (and the facet column)
+#' @param with_names if `TRUE`, the axes are labelled by the names of the
+#'   locations
+#' @param cut_off the smallest share represented
+#' @returns a ggplot object
+#' @noRd
+sim_list_share_matrix <- function(sim_list, sim_data, with_names, cut_off) {
+  sim_data <- sim_data[sim_data$share >= cut_off, , drop = FALSE]
+  ## the first origin at the top
+  sim_data$origin_idx <- nrow(costs(sim_list)) + 1 - sim_data$origin_idx
+  ggplot2::ggplot(
+    sim_data,
+    ggplot2::aes(
+      x = .data[["destination_idx"]],
+      y = .data[["origin_idx"]],
+      fill = .data[["share"]]
+    )
+  ) +
+    ggplot2::geom_tile() +
+    ggplot2::scale_fill_gradient("share",
+      low = "#9ecae1", high = "#08306b", limits = c(0, 1)
+    ) +
+    collection_matrix_axes(sim_list, with_names)
 }
 
 #' Map of the quantiles of the flows of a collection
@@ -457,20 +533,9 @@ sim_list_flow_pos <- function(sim_list, sim_data_stat, with_names, cut_off,
                               flow_alpha, segment_parameters,
                               quantile_colours, name_avoid = NULL,
                               name_locations = "values") {
-  positions <- location_positions(sim_list)
-  op <- positions[["origin"]]
-  dp <- positions[["destination"]]
-  coordinates <- data.frame(
-    op[sim_data_stat$origin_idx, 1], op[sim_data_stat$origin_idx, 2],
-    xend = dp[sim_data_stat$destination_idx, 1],
-    yend = dp[sim_data_stat$destination_idx, 2]
-  )
-  coordinate_names <- colnames(op)
-  if (is.null(coordinate_names)) {
-    coordinate_names <- c("x", "y")
-  }
-  names(coordinates)[1:2] <- coordinate_names[1:2]
-  sim_data <- cbind(coordinates, sim_data_stat)
+  segments <- collection_segment_data(sim_list, sim_data_stat)
+  sim_data <- segments$data
+  coordinate_names <- names(sim_data)[1:2]
   sim_data <- sim_data[sim_data$Q_max >= cut_off, , drop = FALSE]
   ## the destinations of the represented flows (including self flows)
   name_data <- sim_data[
@@ -480,17 +545,7 @@ sim_list_flow_pos <- function(sim_list, sim_data_stat, with_names, cut_off,
   ## zero length segments (self flows of non bipartite models)
   sim_data <- sim_data[sim_data[[1]] != sim_data$xend |
     sim_data[[2]] != sim_data$yend, , drop = FALSE]
-  if (!rlang::has_name(segment_parameters, "arrow")) {
-    ## heads of the thinnest lines, they grow with the line width
-    segment_parameters$arrow <-
-      ggplot2::arrow(length = ggplot2::unit(1.5, "mm"))
-  }
-  if (!rlang::has_name(segment_parameters, "lineend")) {
-    segment_parameters$lineend <- "round"
-  }
-  if (!rlang::has_name(segment_parameters, "linejoin")) {
-    segment_parameters$linejoin <- "round"
-  }
+  segment_parameters <- default_segment_parameters(segment_parameters)
   ## the colours are given by quantile_colours (see dots_colour())
   segment_parameters$colour <- NULL
   segment_parameters$color <- NULL
@@ -531,45 +586,207 @@ sim_list_flow_pos <- function(sim_list, sim_data_stat, with_names, cut_off,
       colours = quantile_colours,
       override = list(linewidth = c(2, 0.75))
     )
-  ranges <- list(
-    x = range(dp[, 1], op[, 1]),
-    y = range(dp[, 2], op[, 2])
-  )
+  ranges <- segments$ranges
   if (with_names) {
-    name_positions <- data.frame(
-      dp[name_data$destination_idx, 1], dp[name_data$destination_idx, 2]
-    )
-    names(name_positions) <- coordinate_names[1:2]
-    name_positions$name <- location_labels(
-      destination_names(sim_list), nrow(dp)
-    )[name_data$destination_idx]
-    if (!is.null(facet_var)) {
-      name_positions[[facet_var]] <- name_data[[facet_var]]
-    }
-    if (name_locations == "all") {
-      sim_data$origin_name <- location_labels(
-        origin_names(sim_list), nrow(op)
-      )[sim_data$origin_idx]
-      sim_data$destination_name <- location_labels(
-        destination_names(sim_list), nrow(dp)
-      )[sim_data$destination_idx]
-      name_positions <- add_arrow_end_names(
-        name_positions, sim_data, facet_var
-      )
-    }
     ## the names avoid the drawn arrows of the medians
-    plot_with_names <- sim_autoplot_add_names(
-      name_positions, with_labels, pre, ranges,
-      avoid_points = name_avoid_points(
-        sim_data[sim_data$flow >= cut_off, , drop = FALSE],
-        name_avoid, ranges, facet_var
-      ),
-      avoid_size = name_avoid$size
+    plot_with_names <- add_collection_flow_names(
+      pre, ranges, sim_list, name_data, sim_data,
+      sim_data[sim_data$flow >= cut_off, , drop = FALSE],
+      with_labels, facet_var, name_avoid, name_locations
     )
     pre <- plot_with_names$plot
     ranges <- plot_with_names$ranges
   }
   position_limits(pre, ranges, adjust_limits)
+}
+
+#' Map of the shares of the nodal or main flows of a collection
+#'
+#' Each pair of locations whose share (of the models of the collection in
+#' which the flow is nodal or main) is at least `cut_off` is drawn as an arrow
+#' from the origin to the destination, whose width gives the share on a fixed
+#' scale from 0 to 1 (see `share_linewidth_scale()`), of the ink of the theme.
+#' The pairs of a location with itself (main flows of non bipartite models)
+#' are not drawn.
+#'
+#' @param sim_list a collection of spatial interaction models with location
+#'   positions
+#' @param sim_data the shares, see `flow_link_shares()` (and the facet column)
+#' @param with_names if `TRUE`, the names of the destinations of the drawn
+#'   flows are added (see `add_collection_flow_names()`)
+#' @param cut_off the smallest share represented
+#' @param adjust_limits,with_labels as in `sim_autoplot_flow_pos()`
+#' @param facet_var name of the facet column of `sim_data`, `NULL` without
+#'   facets
+#' @param flow_linewidth,flow_alpha range of the widths and transparency of
+#'   the lines, see `autoplot.sim_list()`
+#' @param segment_parameters list of the parameters of the segments (see
+#'   `geom_flow()`)
+#' @param name_avoid `NULL` when the names do not avoid the arrows, otherwise
+#'   a list with the `threshold` and the `size` of the repulsion from the
+#'   drawn arrows, whose "flow" is the share (see `check_name_params()`)
+#' @param name_locations `"values"` (default) to name the destinations of the
+#'   drawn flows, `"all"` to name also their origins
+#' @returns a ggplot object
+#' @noRd
+sim_list_share_pos <- function(sim_list, sim_data, with_names, cut_off,
+                               adjust_limits, with_labels, facet_var,
+                               flow_linewidth, flow_alpha,
+                               segment_parameters, name_avoid = NULL,
+                               name_locations = "values") {
+  segments <- collection_segment_data(sim_list, sim_data)
+  sim_data <- segments$data
+  coordinate_names <- names(sim_data)[1:2]
+  sim_data <- sim_data[sim_data$share >= cut_off, , drop = FALSE]
+  ## the shares are the "flows" of the arrows (see flow_avoid_points())
+  sim_data$flow <- sim_data$share
+  ## the destinations of the represented flows (including self flows)
+  name_data <- sim_data[
+    !duplicated(sim_data[c("destination_idx", facet_var)]), ,
+    drop = FALSE
+  ]
+  ## zero length segments (self flows of non bipartite models)
+  sim_data <- sim_data[sim_data[[1]] != sim_data$xend |
+    sim_data[[2]] != sim_data$yend, , drop = FALSE]
+  segment_parameters <- default_segment_parameters(segment_parameters)
+  ## the deprecated colour of ... is the colour of the medians, not used here
+  segment_parameters$colour <- NULL
+  segment_parameters$color <- NULL
+  segment_parameters$alpha <- flow_alpha
+  segment_parameters$data <- flow_segment_data(sim_data, facet_var = facet_var)
+  pre <- ggplot2::ggplot(mapping = ggplot2::aes(
+    x = .data[[coordinate_names[1]]],
+    y = .data[[coordinate_names[2]]],
+    group = .data[[".segment"]],
+    linewidth = .data[["flow"]]
+  )) +
+    do.call(geom_flow, segment_parameters) +
+    share_linewidth_scale(flow_linewidth)
+  ranges <- segments$ranges
+  if (with_names) {
+    plot_with_names <- add_collection_flow_names(
+      pre, ranges, sim_list, name_data, sim_data, sim_data,
+      with_labels, facet_var, name_avoid, name_locations
+    )
+    pre <- plot_with_names$plot
+    ranges <- plot_with_names$ranges
+  }
+  position_limits(pre, ranges, adjust_limits)
+}
+
+#' Segments of the flow maps of a collection
+#'
+#' @param sim_list a collection of spatial interaction models with location
+#'   positions
+#' @param sim_data data frame with `origin_idx` and `destination_idx` columns
+#' @returns a list with `data`, `sim_data` preceded by the coordinates of the
+#'   origins (named after the columns of their positions, `"x"` and `"y"` by
+#'   default) and of the destinations (`xend` and `yend`), and `ranges`, the
+#'   ranges `x` and `y` of the positions of all the locations
+#' @noRd
+collection_segment_data <- function(sim_list, sim_data) {
+  positions <- location_positions(sim_list)
+  op <- positions[["origin"]]
+  dp <- positions[["destination"]]
+  coordinates <- data.frame(
+    op[sim_data$origin_idx, 1], op[sim_data$origin_idx, 2],
+    xend = dp[sim_data$destination_idx, 1],
+    yend = dp[sim_data$destination_idx, 2]
+  )
+  coordinate_names <- colnames(op)
+  if (is.null(coordinate_names)) {
+    coordinate_names <- c("x", "y")
+  }
+  names(coordinates)[1:2] <- coordinate_names[1:2]
+  list(
+    data = cbind(coordinates, sim_data),
+    ranges = list(
+      x = range(dp[, 1], op[, 1]),
+      y = range(dp[, 2], op[, 2])
+    )
+  )
+}
+
+#' Default parameters of the arrows of the flow maps
+#'
+#' @param segment_parameters list of the parameters of the segments (see
+#'   `geom_flow()`)
+#' @returns `segment_parameters` completed with the default `arrow` (heads of
+#'   1.5 mm for the thinnest lines, which grow with the line width),
+#'   `lineend` and `linejoin` (both `"round"`), when they are not given
+#' @noRd
+default_segment_parameters <- function(segment_parameters) {
+  if (!rlang::has_name(segment_parameters, "arrow")) {
+    ## heads of the thinnest lines, they grow with the line width
+    segment_parameters$arrow <-
+      ggplot2::arrow(length = ggplot2::unit(1.5, "mm"))
+  }
+  if (!rlang::has_name(segment_parameters, "lineend")) {
+    segment_parameters$lineend <- "round"
+  }
+  if (!rlang::has_name(segment_parameters, "linejoin")) {
+    segment_parameters$linejoin <- "round"
+  }
+  segment_parameters
+}
+
+#' Add the names of the locations to a flow map of a collection
+#'
+#' Names the destinations of `name_data` and, with `name_locations = "all"`,
+#' the ends of the segments of `segments` (see `add_arrow_end_names()`). With
+#' ggrepel, the names avoid the arrows of `avoided` (see
+#' `name_avoid_points()`).
+#'
+#' @param pre the ggplot object of the map
+#' @param ranges list with the ranges `x` and `y` of the map
+#' @param sim_list a collection of spatial interaction models with location
+#'   positions
+#' @param name_data data frame of the named destinations (`destination_idx`
+#'   column, and the facet column)
+#' @param segments data frame of the represented segments (see
+#'   `collection_segment_data()`), whose ends are named with
+#'   `name_locations = "all"`
+#' @param avoided data frame of the drawn arrows avoided by the names, with
+#'   their values in the `flow` column
+#' @param with_labels if `TRUE`, the names are shown as labels
+#' @param facet_var name of the facet column, `NULL` without facets
+#' @param name_avoid `NULL` or the parameters of the repulsion from the arrows
+#'   (see `check_name_params()`)
+#' @param name_locations `"values"` or `"all"`
+#' @returns a list with `plot` and `ranges` (see `sim_autoplot_add_names()`)
+#' @noRd
+add_collection_flow_names <- function(pre, ranges, sim_list, name_data,
+                                      segments, avoided, with_labels,
+                                      facet_var, name_avoid, name_locations) {
+  positions <- location_positions(sim_list)
+  op <- positions[["origin"]]
+  dp <- positions[["destination"]]
+  name_positions <- data.frame(
+    dp[name_data$destination_idx, 1], dp[name_data$destination_idx, 2]
+  )
+  names(name_positions) <- names(segments)[1:2]
+  name_positions$name <- location_labels(
+    destination_names(sim_list), nrow(dp)
+  )[name_data$destination_idx]
+  if (!is.null(facet_var)) {
+    name_positions[[facet_var]] <- name_data[[facet_var]]
+  }
+  if (name_locations == "all") {
+    segments$origin_name <- location_labels(
+      origin_names(sim_list), nrow(op)
+    )[segments$origin_idx]
+    segments$destination_name <- location_labels(
+      destination_names(sim_list), nrow(dp)
+    )[segments$destination_idx]
+    name_positions <- add_arrow_end_names(
+      name_positions, segments, facet_var
+    )
+  }
+  sim_autoplot_add_names(
+    name_positions, with_labels, pre, ranges,
+    avoid_points = name_avoid_points(avoided, name_avoid, ranges, facet_var),
+    avoid_size = name_avoid$size
+  )
 }
 
 #' Map of the quantiles of the destination values of a collection
@@ -663,7 +880,17 @@ sim_list_autoplot <- function(sim_list,
                               name_locations = "values",
                               ...) {
   n_destinations <- ncol(costs(sim_list))
-  if (flows == "full") {
+  if (flows %in% c("nodal", "main")) {
+    if (with_positions) {
+      sim_list_share_pos(
+        sim_list, sim_data_stat, with_names, cut_off, adjust_limits,
+        with_labels, facet_var, flow_linewidth, flow_alpha, list(...),
+        name_avoid = name_avoid, name_locations = name_locations
+      )
+    } else {
+      sim_list_share_matrix(sim_list, sim_data_stat, with_names, cut_off)
+    }
+  } else if (flows == "full") {
     if (with_positions) {
       sim_list_flow_pos(
         sim_list, sim_data_stat, with_names, cut_off, adjust_limits,
@@ -744,8 +971,9 @@ sim_list_autoplot <- function(sim_list,
 #' object).
 #'
 #' The graphical representation depends on the values of `flows` and
-#' `with_positions`. Except for `flows = "activity"`, it is based on the data
-#' frame representation produced by [fortify.sim_list()]: the variations of
+#' `with_positions`. Except for `flows = "activity"`, `"nodal"` and `"main"`,
+#' it is based on the data frame representation produced by
+#' [fortify.sim_list()]: the variations of
 #' the flows are represented via quantiles of their distribution over the
 #' collection of models (computed with [quantile.sim_list()]). For instance,
 #' when `flows` is `"destination"`, the function computes the quantiles of the
@@ -801,6 +1029,27 @@ sim_list_autoplot <- function(sim_list,
 #' by [blvim()]. In the collections of models of the
 #' Boltzmann-Lotka-Volterra model, the main variation of the destinations is
 #' often whether they are active: this representation shows it directly.
+#' -  `"nodal"`: for each pair of an origin and a destination, the function
+#' computes the share of the models of the collection in which the flow from
+#' the origin to the destination is a nodal flow (see [nd_graph()] and the
+#' `"nodal"` representation of [autoplot.sim()]), and displays these shares as
+#' a matrix with origin locations in rows and destination locations in
+#' columns. The colour of a cell gives the share, on a fixed scale from 0 to
+#' 1, from light blue to dark blue (the legend is titled "share"), and the
+#' pairs whose share is below `cut_off` give empty cells: with the default
+#' `cut_off`, every flow that is nodal in at least one model is shown. The
+#' nodal flows are only defined for non bipartite models.
+#' -  `"main"`: the same representation for the main flows (see [main_flows()]
+#' and the `"main"` representation of [autoplot.sim()]): the share of the
+#' models in which the flow is a main flow of its origin, i.e. is at least
+#' `1 - main_tolerance` times its largest flow. The main flows are defined for
+#' all the collections, bipartite or not. In non bipartite collections, the
+#' diagonal cells show the share of the models in which a location is a main
+#' destination of itself.
+#'
+#' The quantiles are not used by `"activity"`, `"nodal"` and `"main"`: a
+#' warning is issued when `qmin` or `qmax` is given for them, as for
+#' `normalisation` with any representation but `"full"`.
 #'
 #' When the `with_names` parameter is `TRUE`, the location names
 #' ([location_names()]) are used to label the axes of the graphical
@@ -844,6 +1093,19 @@ sim_list_autoplot <- function(sim_list,
 #' active in all the models has the largest disk, and the maps of different
 #' collections can be compared. Only the destinations whose share is above
 #' `cut_off` are drawn.
+#' -  `"nodal"` and `"main"`: each pair of locations whose share (see above)
+#' is at least `cut_off` is drawn as an arrow from the origin to the
+#' destination, as in [autoplot.sim()], whose width gives the share on a fixed
+#' scale from 0 to 1 (from 0.25 to 1.5 by default, see `flow_linewidth`), so
+#' that the maps of different collections can be compared; the legend of the
+#' widths is titled "share". The arrows have the ink of the theme (black with
+#' the default theme), the transparency `flow_alpha` and the parameters in
+#' `...` (`flow_transform` is not used, as the scale of the shares is fixed).
+#' As the zero-length segments of the other flow maps, the main flows of the
+#' locations to themselves are not drawn. With the default `cut_off`, every
+#' flow that is nodal (or main) in at least one model is drawn: a larger
+#' `cut_off`, e.g. 0.5, keeps only the flows that are nodal (or main) in a
+#' given share of the models.
 #'
 #' The size of the largest disk is given by `disk_size` (6 by default), and
 #' their transparency by `disk_alpha` (1, opaque disks, by default): use these
@@ -852,19 +1114,20 @@ sim_list_autoplot <- function(sim_list,
 #' it).
 #'
 #' When both `with_positions` and `with_names` are `TRUE`, the names of the
-#' destinations are added to the graphical representation (the destinations
-#' of the drawn flows for `flows = "full"`). If `with_labels` is `TRUE` the
-#' names are represented as labels instead of plain text (see
-#' [ggplot2::geom_label()]). If the `ggrepel` package is installed, its
-#' functions are used instead of `ggplot2` native functions, and the names are
-#' kept away from the disks, whatever their size. On the flow maps, they are
+#' destinations are added to the graphical representation (the destinations of
+#' the drawn flows for `flows = "full"`, `"nodal"` and `"main"`). If
+#' `with_labels` is `TRUE` the names are represented as labels instead of plain
+#' text (see [ggplot2::geom_label()]). If the `ggrepel` package is installed,
+#' its functions are used instead of `ggplot2` native functions, and the names
+#' are kept away from the disks, whatever their size. On the flow maps, they are
 #' also kept away from the largest arrows of the medians (see
-#' `name_avoid_flows`), and `name_locations = "all"` also names the origins
-#' of the drawn flows.
+#' `name_avoid_flows`), or of the shares for `"nodal"` and `"main"`, and
+#' `name_locations = "all"` also names the origins of the drawn flows.
 #'
 #' @param object a collection of spatial interaction models, a `sim_list`
-#' @param flows `"full"` (default), `"destination"`, `"attractiveness"` or
-#'   `"activity"`, see details.
+#' @param flows `"full"` (default), `"destination"`, `"attractiveness"`,
+#'   `"activity"`, `"nodal"` (non bipartite models only) or `"main"`, see
+#'   details.
 #' @param with_names specifies whether the graphical representation includes
 #'   location names (`FALSE` by default)
 #' @param with_positions specifies whether the graphical representation is based
@@ -875,9 +1138,12 @@ sim_list_autoplot <- function(sim_list,
 #'   destination flow or attractiveness maps, the disks are removed when the
 #'   corresponding upper quantile is below the cut-off, and in the activity
 #'   map when the share of the models in which the destination is active is
-#'   below it. The cut-off is absolute, in the unit of the represented values.
-#'   The default value, `100 * sqrt(.Machine$double.eps)` (about 1.5e-6), only
-#'   removes the numerical zeros.
+#'   below it. In the representations of the nodal and main flows, the pairs
+#'   of locations are removed when their share is below the cut-off. The
+#'   cut-off is absolute, in the unit of the represented values. The default
+#'   value, `100 * sqrt(.Machine$double.eps)` (about 1.5e-6), only removes the
+#'   numerical zeros: all the flows that are nodal (or main) in at least one
+#'   model are represented.
 #' @param adjust_limits if `FALSE` (default value), the limits of the
 #'   position-based graph are not adjusted after removing graphical primitives.
 #'   This eases comparison between graphical representations with different
@@ -896,19 +1162,22 @@ sim_list_autoplot <- function(sim_list,
 #'   of the figure and can hide the variability of the other ones.
 #'   [fortify.sim_list()] returns the flows without normalisation by default.
 #' @param ... additional (named) parameters of the layer of the arrows, for
-#'   `flows = "full"` with positions, see details
+#'   `flows = "full"`, `"nodal"` or `"main"` with positions, see details
 #' @param flow_transform transformation of the scale of the widths of the
 #'   lines that represent the individual flows (`flows = "full"` with
 #'   positions), see [autoplot.sim()]
 #' @param flow_linewidth range of the widths of the lines that represent the
-#'   individual flows (`flows = "full"` with positions), see [autoplot.sim()]:
-#'   two non negative values, `NULL` (default) for `c(0, 1.5)`
+#'   individual flows (`flows = "full"`, `"nodal"` or `"main"` with
+#'   positions), see [autoplot.sim()]: two non negative values, `NULL`
+#'   (default) for `c(0, 1.5)` for `"full"`, and for `c(0.25, 1.5)` for
+#'   `"nodal"` and `"main"` (whose widths go from a share of 0 to a share
+#'   of 1)
 #' @param flow_alpha transparency of the lines that represent the individual
-#'   flows (`flows = "full"` with positions), a value between 0 (transparent)
-#'   and 1 (opaque, the default)
-#' @param disk_alpha transparency of the disks of the maps (all the values of
-#'   `flows` but `"full"`, with positions), a value between 0 (transparent)
-#'   and 1 (opaque, the default)
+#'   flows (`flows = "full"`, `"nodal"` or `"main"` with positions), a value
+#'   between 0 (transparent) and 1 (opaque, the default)
+#' @param disk_alpha transparency of the disks of the maps
+#'   (`flows = "destination"`, `"attractiveness"` or `"activity"`, with
+#'   positions), a value between 0 (transparent) and 1 (opaque, the default)
 #' @param disk_size size of the largest disk of the maps (same cases as
 #'   `disk_alpha`), a positive number (6 by default), as with the `max_size`
 #'   parameter of [ggplot2::scale_size_area()]
@@ -927,10 +1196,12 @@ sim_list_autoplot <- function(sim_list,
 #'   (`flows = "activity"` with `with_positions = TRUE`): a single colour,
 #'   `NULL` (default) for the default colour of the theme
 #' @param name_avoid_flows the arrows avoided by the names on the flow maps
-#'   with names (`flows = "full"` with `with_positions = TRUE` and
-#'   `with_names = TRUE`): a single number between 0 and 1, the names avoid
-#'   the drawn arrows of the medians whose median is at least this fraction
-#'   of the largest drawn median (0 for all the drawn arrows). `NULL` or `NA`
+#'   with names (`flows = "full"`, `"nodal"` or `"main"` with
+#'   `with_positions = TRUE` and `with_names = TRUE`): a single number between
+#'   0 and 1, the names avoid the drawn arrows of the medians whose median is
+#'   at least this fraction of the largest drawn median (of the shares whose
+#'   share is at least this fraction of the largest drawn share for `"nodal"`
+#'   and `"main"`; 0 for all the drawn arrows). `NULL` or `NA`
 #'   disables this repulsion. The default value is given by the package
 #'   option `blvim.name_avoid_flows`, 0.25 when it is not set: use
 #'   `options(blvim.name_avoid_flows = NA)` to disable the repulsion
@@ -944,10 +1215,15 @@ sim_list_autoplot <- function(sim_list,
 #'   destinations of the drawn flows, while `"all"` also names their origins,
 #'   each location being named once (in each panel of
 #'   [grid_var_autoplot()]).
+#' @param main_tolerance the relative tolerance of the main flows
+#'   (`flows = "main"`), a single number in \eqn{[0, 1)} (0.1 by default): the
+#'   main flows of an origin are its flows that are at least
+#'   `1 - main_tolerance` times its largest flow, see [main_flows()]. A
+#'   warning is issued when it is given for another representation.
 #'
 #' @returns a ggplot object
 #' @seealso [fortify.sim_list()], [quantile.sim_list()], [grid_sim_active()],
-#'   [autoplot.sim()], [grid_var_autoplot()]
+#'   [nd_graph()], [main_flows()], [autoplot.sim()], [grid_var_autoplot()]
 #' @exportS3Method ggplot2::autoplot
 #'
 #' @examplesIf requireNamespace("ggplot2", quietly = TRUE)
@@ -1016,10 +1292,23 @@ sim_list_autoplot <- function(sim_list,
 #'   with_names = TRUE, disk_size = 4
 #' ) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
+#' ## share of the models in which each flow is a nodal flow
+#' ggplot2::autoplot(all_flows, flows = "nodal", with_names = TRUE)
+#' ggplot2::autoplot(all_flows,
+#'   flows = "nodal", with_positions = TRUE, with_names = TRUE
+#' ) +
+#'   ggplot2::coord_sf(crs = "epsg:4326")
+#' ## main flows present in at least half of the models
+#' ggplot2::autoplot(all_flows,
+#'   flows = "main", with_positions = TRUE, with_names = TRUE,
+#'   cut_off = 0.5
+#' ) +
+#'   ggplot2::coord_sf(crs = "epsg:4326")
 autoplot.sim_list <- function(object,
                               flows = c(
                                 "full", "destination",
-                                "attractiveness", "activity"
+                                "attractiveness", "activity",
+                                "nodal", "main"
                               ),
                               with_names = FALSE,
                               with_positions = FALSE,
@@ -1042,7 +1331,8 @@ autoplot.sim_list <- function(object,
                               disk_colour = NULL,
                               name_avoid_flows =
                                 getOption("blvim.name_avoid_flows", 0.25),
-                              name_locations = c("values", "all")) {
+                              name_locations = c("values", "all"),
+                              main_tolerance = 0.1) {
   with_name_avoid_flows <- !missing(name_avoid_flows)
   with_name_locations <- !missing(name_locations)
   with_cut_off <- !missing(cut_off)
@@ -1058,25 +1348,30 @@ autoplot.sim_list <- function(object,
   )
   check_quantiles(qmin, qmax)
   flows <- rlang::arg_match(flows)
+  check_main_tolerance(main_tolerance, !missing(main_tolerance), flows)
+  if (flows == "nodal") {
+    check_nodal(object[[1]])
+  }
   normalisation <- rlang::arg_match(normalisation)
   if (with_positions) {
     check_sim_list_positions(location_positions(object), flows)
   }
+  flow_lines <- with_positions && flows %in% individual_flow_types()
   check_sim_list_flow_params(
     list(...),
     flow_transform, !missing(flow_transform),
     flow_linewidth, !is.null(flow_linewidth),
     flow_alpha, !missing(flow_alpha),
-    with_positions && flows == "full"
+    flow_lines, flows
   )
   check_disk_params(
     disk_alpha, !missing(disk_alpha), disk_size, !missing(disk_size),
-    with_positions && flows != "full"
+    with_positions && !flows %in% individual_flow_types()
   )
   name_locations <- rlang::arg_match(name_locations)
   name_avoid <- check_name_params(
     name_avoid_flows, with_name_avoid_flows, with_name_locations,
-    with_positions && with_names && flows == "full"
+    flow_lines && with_names
   )
   quantile_colours <- check_sim_list_colours(
     list(...), quantile_colours, !missing(quantile_colours), disk_colour,
@@ -1089,7 +1384,9 @@ autoplot.sim_list <- function(object,
     with_labels, with_normalisation, normalisation,
     with_quantiles = !missing(qmin) || !missing(qmax)
   )
-  sim_data_stat <- sim_list_plot_data(object, flows, normalisation, qmin, qmax)
+  sim_data_stat <- sim_list_plot_data(object, flows, normalisation, qmin, qmax,
+    main_tolerance = main_tolerance
+  )
   sim_list_autoplot(
     object, sim_data_stat, flows, with_names, with_positions,
     cut_off, adjust_limits, with_labels, normalisation,
@@ -1167,9 +1464,9 @@ and for the maps of the destination values (with
 
 #' Check the positions needed by a variability plot
 #'
-#' The flow maps (`flows = "full"`) need the positions of the origins and of
-#' the destinations, the other maps the positions of the destinations: the
-#' function aborts when they are missing.
+#' The flow maps (`flows = "full"`, `"nodal"` or `"main"`) need the positions
+#' of the origins and of the destinations, the other maps the positions of
+#' the destinations: the function aborts when they are missing.
 #'
 #' @param positions the positions of the locations (see
 #'   [location_positions()])
@@ -1179,7 +1476,7 @@ and for the maps of the destination values (with
 #' @noRd
 check_sim_list_positions <- function(positions, flows,
                                      call = rlang::caller_env()) {
-  if (flows == "full") {
+  if (flows %in% individual_flow_types()) {
     if (is.null(positions[["origin"]]) || is.null(positions[["destination"]])) {
       cli::cli_abort("Missing location positions", call = call)
     }

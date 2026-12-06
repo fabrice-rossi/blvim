@@ -41,3 +41,40 @@ create_locations <- function(nprod, ndest, seed = 0, symmetric = FALSE,
     pp = pos_prod, pd = pos_dest, scale = d_scale
   )
 }
+
+#' A small non bipartite model with a near tie of the largest flows
+#'
+#' Four locations A (0, 0), B (1, 0), C (-1, 0) and D (0, 3), with unit
+#' productions, costs equal to the distances, `alpha = beta = 1` and the
+#' attractivenesses `c(0.2, 1, z_c, 1)` (static model). The largest flow of A
+#' goes to B, and its flow to C is `z_c` times this flow (an exact tie for
+#' `z_c = 1`); B, C and D send their largest flow to themselves.
+#'
+#' @param z_c the attractiveness of C
+#' @returns a `sim_wpc` object with names and positions
+#' @noRd
+main_test_model <- function(z_c = 0.95) {
+  positions <- matrix(c(0, 1, -1, 0, 0, 0, 0, 3), ncol = 2)
+  locations <- list(names = c("A", "B", "C", "D"), positions = positions)
+  static_blvim(as.matrix(dist(positions)), rep(1, 4), 1, 1,
+    c(0.2, 1, z_c, 1),
+    bipartite = FALSE, origin_data = locations, destination_data = locations
+  )
+}
+
+#' A small collection of non bipartite models with positions and names
+#'
+#' @returns a `sim_list` of 6 models of `grid_blvim()` on 10 locations,
+#'   computed with `precision = 1e-6`
+#' @noRd
+main_test_models <- function() {
+  config <- create_locations(10, 10, seed = 2026, symmetric = TRUE)
+  locations <- list(names = LETTERS[1:10], positions = config$pp)
+  grid_blvim(config$costs, config$X,
+    alphas = c(1.1, 1.3, 1.5),
+    betas = 1 / c(0.5, 1),
+    config$Z,
+    bipartite = FALSE, precision = 1e-6,
+    origin_data = locations, destination_data = locations
+  )
+}

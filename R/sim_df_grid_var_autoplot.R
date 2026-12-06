@@ -26,8 +26,11 @@
 #'
 #' The representations and their parameters are those of
 #' [autoplot.sim_list()]: in particular, `flows = "activity"` shows the share
-#' of the models of each group in which each destination is active, and the
-#' flows can be drawn as arrows on a map (`flows = "full"` with
+#' of the models of each group in which each destination is active,
+#' `flows = "nodal"` and `flows = "main"` the share of the models of each group
+#' in which each flow is a nodal flow (see [nd_graph()], non bipartite models
+#' only) or a main flow (see [main_flows()]), and the flows can be drawn as
+#' arrows on a map (`flows = "full"`, `"nodal"` or `"main"` with
 #' `with_positions = TRUE`). As there, the flows are normalised by origin by
 #' default (`normalisation = "origin"`).
 #'
@@ -43,7 +46,8 @@
 #' @param fw_params parameters for the [ggplot2::facet_wrap()] call (if
 #'   non-`NULL`)
 #' @param ... additional (named) parameters of the layer of the arrows, for
-#'   `flows = "full"` with positions, see [autoplot.sim_list()]
+#'   `flows = "full"`, `"nodal"` or `"main"` with positions, see
+#'   [autoplot.sim_list()]
 #'
 #' @returns a ggplot object
 #' @seealso [autoplot.sim_list()], [grid_autoplot()], [autoplot.sim_df()],
@@ -90,11 +94,18 @@
 #'   with_positions = TRUE, disk_size = 3
 #' ) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
+#' ## share of the models in which each flow is a main flow, by value of alpha
+#' grid_var_autoplot(all_flows_df, alpha,
+#'   flows = "main",
+#'   with_positions = TRUE
+#' ) +
+#'   ggplot2::coord_sf(crs = "epsg:4326")
 grid_var_autoplot <- function(sim_df,
                               key,
                               flows = c(
                                 "full", "destination",
-                                "attractiveness", "activity"
+                                "attractiveness", "activity",
+                                "nodal", "main"
                               ),
                               with_names = FALSE,
                               with_positions = FALSE,
@@ -118,7 +129,8 @@ grid_var_autoplot <- function(sim_df,
                               disk_colour = NULL,
                               name_avoid_flows =
                                 getOption("blvim.name_avoid_flows", 0.25),
-                              name_locations = c("values", "all")) {
+                              name_locations = c("values", "all"),
+                              main_tolerance = 0.1) {
   rlang::check_installed("ggplot2", reason = "to use `grid_var_autoplot()`")
   with_name_avoid_flows <- !missing(name_avoid_flows)
   with_name_locations <- !missing(name_locations)
@@ -139,25 +151,30 @@ grid_var_autoplot <- function(sim_df,
   )
   check_quantiles(qmin, qmax)
   flows <- rlang::arg_match(flows)
+  check_main_tolerance(main_tolerance, !missing(main_tolerance), flows)
+  if (flows == "nodal") {
+    check_nodal(sim_column(sim_df)[[1]])
+  }
   normalisation <- rlang::arg_match(normalisation)
   if (with_positions) {
     check_sim_list_positions(location_positions(sim_column(sim_df)), flows)
   }
+  flow_lines <- with_positions && flows %in% individual_flow_types()
   check_sim_list_flow_params(
     list(...),
     flow_transform, !missing(flow_transform),
     flow_linewidth, !is.null(flow_linewidth),
     flow_alpha, !missing(flow_alpha),
-    with_positions && flows == "full"
+    flow_lines, flows
   )
   check_disk_params(
     disk_alpha, !missing(disk_alpha), disk_size, !missing(disk_size),
-    with_positions && flows != "full"
+    with_positions && !flows %in% individual_flow_types()
   )
   name_locations <- rlang::arg_match(name_locations)
   name_avoid <- check_name_params(
     name_avoid_flows, with_name_avoid_flows, with_name_locations,
-    with_positions && with_names && flows == "full"
+    flow_lines && with_names
   )
   quantile_colours <- check_sim_list_colours(
     list(...), quantile_colours, !missing(quantile_colours), disk_colour,
@@ -177,7 +194,8 @@ grid_var_autoplot <- function(sim_df,
     sim_column(sim_df),
     val,
     sim_list_plot_data,
-    flows = flows, normalisation = normalisation, qmin = qmin, qmax = qmax
+    flows = flows, normalisation = normalisation, qmin = qmin, qmax = qmax,
+    main_tolerance = main_tolerance
   )
   if (is.factor(val)) {
     final_data <- combine_df(

@@ -103,17 +103,7 @@ sim_autoplot_flow_pos <- function(sim, sim_data, flows,
     sim_data <- sim_data[sim_data[[sim_data_names[1]]] != sim_data$xend |
       sim_data[[sim_data_names[2]]] != sim_data$yend, ]
   }
-  if (!rlang::has_name(segment_parameters, "arrow")) {
-    ## heads of the thinnest lines, they grow with the line width
-    segment_parameters$arrow <-
-      ggplot2::arrow(length = ggplot2::unit(1.5, "mm"))
-  }
-  if (!rlang::has_name(segment_parameters, "lineend")) {
-    segment_parameters$lineend <- "round"
-  }
-  if (!rlang::has_name(segment_parameters, "linejoin")) {
-    segment_parameters$linejoin <- "round"
-  }
+  segment_parameters <- default_segment_parameters(segment_parameters)
   ## replaces the deprecated alpha of ... (see dots_flow_alpha())
   segment_parameters$alpha <- flow_alpha
   ## replaces the deprecated colour of ... (see dots_colour())
@@ -890,7 +880,7 @@ check_sim_colours <- function(flow_colour, with_flow_colour,
       call = call
     )
   }
-  flow_lines <- with_positions && flows %in% c("full", "nodal")
+  flow_lines <- with_positions && flows %in% individual_flow_types()
   disk_kinds <- show_production + (show_destination || show_attractiveness)
   if (with_disk_colour_by && flow_lines && disk_kinds == 2) {
     cli::cli_abort(
@@ -973,6 +963,16 @@ are both shown as disks (bipartite models)"
 #' the largest flows of the locations that are not terminals, according to
 #' Nystuen and Dacey's definition (see [nd_graph()] and [terminals()]). They
 #' are only defined for non bipartite models.
+#' -  `"main"`: as for `"nodal"`, the flow matrix is represented, but only with
+#' the main flows, the other flows being set to zero. The main flows of an
+#' origin are the flows to its main destinations, those to which it sends at
+#' least `1 - main_tolerance` times its largest flow (see [main_flows()]): each
+#' row has at least one non zero cell, and several ones when the largest flows
+#' of the origin are tied or almost tied. Contrarily to the nodal flows, the
+#' main flows are defined for all the models, bipartite or not, and for all
+#' the origins. In non bipartite models, the flow of a location to itself
+#' competes as any other flow: the main destination of a location can be
+#' itself (a cell of the diagonal).
 #'
 #' When the `with_names` parameter is `TRUE`, the location names
 #' ([location_names()]) are used to label the axes of the graphical
@@ -1051,6 +1051,14 @@ are both shown as disks (bipartite models)"
 #' this shows the catchment areas of the destinations. As all the
 #' nodal flows are significant, the thickness of the lines starts by default
 #' at 0.25 instead of 0.
+#' -  `"main"`: the representation is the one of `"nodal"` (including the
+#' optional disks and the thickness of the lines starting at 0.25), restricted
+#' to the main flows (see above): each origin is linked to its main
+#' destinations, which shows where the trips of each location mainly go, also
+#' in bipartite models. As the zero-length segments of `"full"`, the main flow
+#' of a location to itself (in non bipartite models) is not drawn: a location
+#' whose main destination is itself has no outgoing arrow (it has outgoing
+#' arrows when other destinations are almost tied with itself).
 #' -  `"destination"`: the function draws a disk at each destination location,
 #' with an area proportional to the incoming flow at this destination
 #' location (using [destination_flow()]). Only destinations with an incoming
@@ -1074,7 +1082,8 @@ are both shown as disks (bipartite models)"
 #' used to show aggregated flows, the names match the chosen locations: for
 #' destination flow and attractiveness, destination locations are named, while
 #' for production, origin locations are named (they can be both named when the
-#' model is bipartite). On the flow maps (`"full"` and `"nodal"`), the named
+#' model is bipartite). On the flow maps (`"full"`, `"nodal"` and `"main"`),
+#' the named
 #' locations are those whose represented value is above `cut_off` (the disks,
 #' or the destinations whose destination flow is above `cut_off` without
 #' disks): `name_locations = "all"` also names the locations at an end of a
@@ -1100,7 +1109,8 @@ are both shown as disks (bipartite models)"
 #'   flows within the regions from the flows between them. The indexes of the
 #'   locations are always available, even without variables: with
 #'   `flows = "nodal"`, `flow_colour_by = factor(destination_idx)` shows the
-#'   catchment area of each terminal.
+#'   catchment area of each terminal, and with `flows = "main"` the main
+#'   destination of each origin.
 #'
 #' Both arguments use data masking, as in dplyr: they accept a name, an
 #' expression of the names (computed values), or a vector with one value per
@@ -1130,20 +1140,23 @@ are both shown as disks (bipartite models)"
 #' of the disks gives then their kind (see `location_colours`).
 #'
 #' @param object a spatial interaction model object
-#' @param flows `"full"` (default), `"destination"`, `"attractiveness"` or
-#'   `"nodal"` (non bipartite models only), see details.
+#' @param flows `"full"` (default), `"destination"`, `"attractiveness"`,
+#'   `"nodal"` (non bipartite models only) or `"main"`, see details.
 #' @param with_names specifies whether the graphical representation includes
 #'   location names (`FALSE` by default)
 #' @param with_positions specifies whether the graphical representation is based
 #'   on location positions (`FALSE` by default)
 #' @param show_destination specifies whether the position-based `"full"` or
-#'   `"nodal"` flow figure includes a representation of the destination flows
+#'   `"nodal"` or `"main"` flow figure includes a representation of the
+#'   destination flows
 #'   (`FALSE` by default)
 #' @param show_attractiveness specifies whether the position-based `"full"` or
-#'   `"nodal"` flow figure includes a representation of the attractivenesses
+#'   `"nodal"` or `"main"` flow figure includes a representation of the
+#'   attractivenesses
 #'   (`FALSE` by default)
 #' @param show_production specifies whether the position-based `"full"` or
-#'   `"nodal"` flow figure includes a representation of the productions
+#'   `"nodal"` or `"main"` flow figure includes a representation of the
+#'   productions
 #'   (`FALSE` by default)
 #' @param cut_off cut-off limit for inclusion of a graphical primitive when
 #'   `with_positions = TRUE`. In the full flow matrix representation, segments
@@ -1161,7 +1174,8 @@ are both shown as disks (bipartite models)"
 #' @param with_labels if `FALSE` (default value) names are displayed using plain
 #'   text. If `TRUE`, names are shown using labels.
 #' @param flow_transform transformation of the scale that represents the
-#'   individual flows (`flows = "full"` or `"nodal"`): the width of the lines
+#'   individual flows (`flows = "full"`, `"nodal"` or `"main"`): the width of
+#'   the lines
 #'   when `with_positions` is `TRUE`, the colour of the cells otherwise. It is
 #'   the name of a transformation (e.g. `"sqrt"`, or `"log10"` for which zero
 #'   flows are missing values) or a transformation object, as for the
@@ -1171,17 +1185,18 @@ are both shown as disks (bipartite models)"
 #'   are often concentrated on a few destinations, `"sqrt"` can reveal the
 #'   smaller flows, which are hardly visible otherwise.
 #' @param flow_linewidth range of the widths of the lines that represent the
-#'   individual flows when `with_positions` is `TRUE` (`flows = "full"` or
-#'   `"nodal"`): two non negative values, the widths of the smallest and of the
-#'   largest flows, as for the `range` parameter of
+#'   individual flows when `with_positions` is `TRUE` (`flows = "full"`,
+#'   `"nodal"` or `"main"`): two non negative values, the widths of the
+#'   smallest and of the largest flows, as for the `range` parameter of
 #'   [ggplot2::scale_linewidth_continuous()]. The default `NULL` uses
-#'   `c(0, 1.5)` for `"full"` and `c(0.25, 1.5)` for `"nodal"`. Use this
-#'   parameter rather than adding a linewidth scale to the plot, which would
-#'   replace the scale built from `flow_transform` and `flow_linewidth`.
+#'   `c(0, 1.5)` for `"full"` and `c(0.25, 1.5)` for `"nodal"` and `"main"`.
+#'   Use this parameter rather than adding a linewidth scale to the plot,
+#'   which would replace the scale built from `flow_transform` and
+#'   `flow_linewidth`.
 #' @param flow_alpha transparency of the lines that represent the individual
-#'   flows when `with_positions` is `TRUE` (`flows = "full"` or `"nodal"`), a
-#'   value between 0 (transparent) and 1 (opaque, the default). It replaces
-#'   the deprecated `alpha` parameter in `...`.
+#'   flows when `with_positions` is `TRUE` (`flows = "full"`, `"nodal"` or
+#'   `"main"`), a value between 0 (transparent) and 1 (opaque, the default).
+#'   It replaces the deprecated `alpha` parameter in `...`.
 #' @param disk_alpha transparency of the disks when `with_positions` is `TRUE`
 #'   (`flows = "destination"` or `"attractiveness"`, or disks added with
 #'   `show_destination`, `show_attractiveness` or `show_production`), a value
@@ -1192,12 +1207,12 @@ are both shown as disks (bipartite models)"
 #'   disk of this size, as with the `max_size` parameter of
 #'   [ggplot2::scale_size_area()]
 #' @param flow_colour colour of the lines that represent the individual flows
-#'   when `with_positions` is `TRUE` (`flows = "full"` or `"nodal"`): a single
-#'   colour, a name such as `"darkblue"` or a hexadecimal code such as
-#'   `"#08519c"`. The default `NULL` gives the default colour of the theme of
-#'   the plot (its ink, black with the default theme), even when the theme is
-#'   added after the plot is built. It replaces the deprecated `colour`
-#'   parameter in `...`.
+#'   when `with_positions` is `TRUE` (`flows = "full"`, `"nodal"` or
+#'   `"main"`): a single colour, a name such as `"darkblue"` or a hexadecimal
+#'   code such as `"#08519c"`. The default `NULL` gives the default colour of
+#'   the theme of the plot (its ink, black with the default theme), even when
+#'   the theme is added after the plot is built. It replaces the deprecated
+#'   `colour` parameter in `...`.
 #' @param disk_colour colour of the disks when `with_positions` is `TRUE` and
 #'   the disks have a single kind: `flows = "destination"` or
 #'   `"attractiveness"`, or disks of a single kind added with
@@ -1218,23 +1233,24 @@ are both shown as disks (bipartite models)"
 #'   the attractivenesses, those of the origins for the productions. It must
 #'   give one value per location, e.g. `region` or `population > 1e5`.
 #' @param flow_colour_by an expression whose value colours the arrows of the
-#'   flow maps (`flows = "full"` or `"nodal"` with `with_positions = TRUE`),
-#'   see "Colours mapped to values" below. It is evaluated with data masking
-#'   in the **columns of the individual flows**, those of
+#'   flow maps (`flows = "full"`, `"nodal"` or `"main"` with
+#'   `with_positions = TRUE`), see "Colours mapped to values" below. It is
+#'   evaluated with data masking in the **columns of the individual flows**,
+#'   those of
 #'   `fortify(object, flows, with_positions = TRUE, with_names = TRUE,
 #'   with_variables = TRUE)`: `origin_idx`, `destination_idx`, `flow`,
 #'   `origin_name`, `destination_name`, the coordinates and the variables of
 #'   both ends of the flows **prefixed** by `origin_` and `destination_` (e.g.
 #'   `destination_region`). It must give one value per drawn flow.
 #' @param name_avoid_flows the arrows avoided by the names on the flow maps
-#'   with names (`flows = "full"` or `"nodal"` with `with_positions = TRUE`
-#'   and `with_names = TRUE`): a single number between 0 and 1, the names
-#'   avoid the drawn arrows whose flow is at least this fraction of the
-#'   largest drawn flow (0 for all the drawn arrows). `NULL` or `NA` disables
-#'   this repulsion. The default value is given by the package option
-#'   `blvim.name_avoid_flows`, 0.25 when it is not set: use
-#'   `options(blvim.name_avoid_flows = NA)` to disable the repulsion
-#'   globally. The width of the zones avoided along the arrows is set by the
+#'   with names (`flows = "full"`, `"nodal"` or `"main"` with
+#'   `with_positions = TRUE` and `with_names = TRUE`): a single number between 0
+#'   and 1, the names avoid the drawn arrows whose flow is at least this
+#'   fraction of the largest drawn flow (0 for all the drawn arrows). `NULL` or
+#'   `NA` disables this repulsion. The default value is given by the package
+#'   option `blvim.name_avoid_flows`, 0.25 when it is not set: use
+#'   `options(blvim.name_avoid_flows = NA)` to disable the repulsion globally.
+#'   The width of the zones avoided along the arrows is set by the
 #'   option `blvim.name_avoid_size` (the `point.size` of ggrepel, 1 by
 #'   default, see [blvim-package]). This argument has no effect without the
 #'   ggrepel package, as the names are then placed next to the locations
@@ -1246,10 +1262,17 @@ are both shown as disks (bipartite models)"
 #'   destination flow is above `cut_off`, while `"all"` also names every
 #'   location at an end (origin or destination) of a drawn arrow, each
 #'   location being named once (in each panel of [grid_autoplot()]).
+#' @param main_tolerance the relative tolerance of the main flows
+#'   (`flows = "main"`), a single number in \eqn{[0, 1)} (0.1 by default): the
+#'   main flows of an origin are its flows that are at least
+#'   `1 - main_tolerance` times its largest flow, see [main_flows()]. With 0,
+#'   only the largest flow of each origin is kept (all of them when they are
+#'   exactly tied). A warning is issued when it is given for another
+#'   representation.
 #' @param ... additional parameters, see details
 #' @seealso [fortify.sim()] for the underlying data, [autoplot.sim_list()] for
-#'   collections of models, [grid_autoplot()] for models in a data frame, and
-#'   [nd_graph()] for the nodal flows.
+#'   collections of models, [grid_autoplot()] for models in a data frame,
+#'   [nd_graph()] for the nodal flows and [main_flows()] for the main flows.
 #' @exportS3Method ggplot2::autoplot
 #' @returns a ggplot object
 #' @examplesIf requireNamespace("ggplot2", quietly = TRUE)
@@ -1385,6 +1408,15 @@ are both shown as disks (bipartite models)"
 #'   ) +
 #'   ggplot2::labs(colour = "flows") +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
+#' ## main flows: the destinations that receive at least 90% of the largest
+#' ## flow of each city (the arrows of the cities whose main destination is
+#' ## themselves are not drawn)
+#' ggplot2::autoplot(two_way, "main",
+#'   with_positions = TRUE, show_destination = TRUE, with_names = TRUE
+#' ) +
+#'   ggplot2::coord_sf(crs = "epsg:4326")
+#' ## only the largest flow of each city
+#' ggplot2::autoplot(two_way, "main", main_tolerance = 0, with_names = TRUE)
 #' ## catchment areas: each nodal flow coloured by its destination (no variable
 #' ## needed), with a computed value for the disks
 #' ggplot2::autoplot(two_way, "nodal",
@@ -1397,7 +1429,7 @@ are both shown as disks (bipartite models)"
 autoplot.sim <- function(object,
                          flows = c(
                            "full", "destination", "attractiveness",
-                           "nodal"
+                           "nodal", "main"
                          ),
                          with_names = FALSE,
                          with_positions = FALSE,
@@ -1420,7 +1452,8 @@ autoplot.sim <- function(object,
                          flow_colour_by = NULL,
                          name_avoid_flows =
                            getOption("blvim.name_avoid_flows", 0.25),
-                         name_locations = c("values", "all")) {
+                         name_locations = c("values", "all"),
+                         main_tolerance = 0.1) {
   disk_colour_by <- rlang::enquo(disk_colour_by)
   flow_colour_by <- rlang::enquo(flow_colour_by)
   with_name_avoid_flows <- !missing(name_avoid_flows)
@@ -1444,6 +1477,7 @@ autoplot.sim <- function(object,
   )
   check_dots_named(list(...))
   flows <- rlang::arg_match(flows)
+  check_main_tolerance(main_tolerance, !missing(main_tolerance), flows)
   check_flow_transform(flow_transform, !missing(flow_transform), flows)
   check_flow_linewidth(
     flow_linewidth, !is.null(flow_linewidth), flows, with_positions
@@ -1453,7 +1487,7 @@ autoplot.sim <- function(object,
     list(...), flow_alpha, with_flow_alpha, "autoplot.sim"
   )
   show_points <- show_destination || show_attractiveness || show_production
-  flow_lines <- with_positions && flows %in% c("full", "nodal")
+  flow_lines <- with_positions && flows %in% individual_flow_types()
   check_flow_alpha(
     flow_alpha, with_flow_alpha || rlang::has_name(list(...), "alpha"),
     flow_lines
@@ -1496,15 +1530,15 @@ autoplot.sim <- function(object,
     with_names = with_names,
     with_positions = with_positions,
     cut_off = cut_off,
-    disk_colour = disk_values
+    disk_colour = disk_values,
+    main_tolerance = main_tolerance
   )
   if (flow_lines && !rlang::quo_is_null(flow_colour_by)) {
     sim_data <- add_flow_colour(
-      sim_data, object, flows, cut_off, flow_colour_by
+      sim_data, object, flows, cut_off, flow_colour_by, main_tolerance
     )
   }
-  if (with_positions && flows %in% c("full", "nodal") &&
-    (show_points || with_names)) {
+  if (flow_lines && (show_points || with_names)) {
     ## without disks, the names of the destinations are shown
     sim_data_point <- fortify_sim_agg(
       object, show_destination,

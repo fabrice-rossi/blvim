@@ -37,3 +37,60 @@
       ! `flows = "activity"` needs models computed by `blvim()`
       x The activity of the destinations is not defined for some models.
 
+# autoplot.sim_list checks the parameters of the shares
+
+    Code
+      ggplot2::autoplot(models, flows = "main", main_tolerance = -1)
+    Condition
+      Error in `ggplot2::autoplot()`:
+      ! `main_tolerance` must be a single number in [0, 1)
+      x `main_tolerance` is -1
+
+---
+
+    Code
+      plot <- ggplot2::autoplot(models, flows = "nodal", main_tolerance = 0.2)
+    Condition
+      Warning in `ggplot2::autoplot()`:
+      `main_tolerance` is only used when `flows` is "main"
+      ! `flows` is "nodal"
+    Code
+      plot <- ggplot2::autoplot(models, flows = "main", qmin = 0.1)
+    Condition
+      Warning in `ggplot2::autoplot()`:
+      `qmin` and `qmax` are not used when `flows` is "main"
+    Code
+      plot <- ggplot2::autoplot(models, flows = "nodal", normalisation = "full")
+    Condition
+      Warning in `ggplot2::autoplot()`:
+      `normalisation` is not used when `flows` is not "full"
+      ! `flows` is "nodal" and `normalisation` is "full"
+    Code
+      plot <- ggplot2::autoplot(models, flows = "main", with_positions = TRUE,
+        flow_transform = "sqrt")
+    Condition
+      Warning in `ggplot2::autoplot()`:
+      `flow_transform` is not used when `flows` is "main"
+      i The widths of the arrows show shares, on a fixed scale from 0 to 1.
+    Code
+      plot <- ggplot2::autoplot(models, flows = "main", with_positions = TRUE,
+        disk_size = 3)
+    Condition
+      Warning in `ggplot2::autoplot()`:
+      `disk_size` is only used when disks are shown, with `with_positions = TRUE`
+    Code
+      plot <- ggplot2::autoplot(models, flows = "main", quantile_colours = c(upper = "grey80",
+        median = "black", lower = "grey40"))
+    Condition
+      Warning in `ggplot2::autoplot()`:
+      `quantile_colours` is only used for the individual flows (`flows = "full"`) and for the maps of the destination values (with `with_positions = TRUE`)
+
+---
+
+    Code
+      ggplot2::autoplot(bipartite, flows = "nodal")
+    Condition
+      Error in `ggplot2::autoplot()`:
+      ! `flows = "nodal"` is only available for non bipartite models
+      i The nodal structure is based on terminals, see `terminals()`.
+

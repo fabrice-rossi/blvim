@@ -78,6 +78,13 @@
 #'   flow_linewidth = c(0, 1), disk_size = 2
 #' ) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
+#' ## main flows (the destinations that receive at least 90% of the largest
+#' ## flow of each city)
+#' grid_autoplot(all_flows_df,
+#'   flows = "main", with_positions = TRUE, show_destination = TRUE,
+#'   disk_size = 2
+#' ) +
+#'   ggplot2::coord_sf(crs = "epsg:4326")
 #' ## catchment areas: nodal flows coloured by their destination, disks by
 #' ## the region of the destinations (a variable of the locations)
 #' destination_variables(all_flows_df$sim) <- data.frame(
@@ -92,7 +99,7 @@
 grid_autoplot <- function(sim_df, key,
                           flows = c(
                             "full", "destination", "attractiveness",
-                            "nodal"
+                            "nodal", "main"
                           ),
                           with_names = FALSE,
                           with_positions = FALSE,
@@ -117,7 +124,8 @@ grid_autoplot <- function(sim_df, key,
                           flow_colour_by = NULL,
                           name_avoid_flows =
                             getOption("blvim.name_avoid_flows", 0.25),
-                          name_locations = c("values", "all")) {
+                          name_locations = c("values", "all"),
+                          main_tolerance = 0.1) {
   rlang::check_installed("ggplot2", reason = "to use `grid_autoplot()`")
   disk_colour_by <- rlang::enquo(disk_colour_by)
   flow_colour_by <- rlang::enquo(flow_colour_by)
@@ -156,6 +164,7 @@ grid_autoplot <- function(sim_df, key,
   }
   check_dots_named(list(...))
   flows <- rlang::arg_match(flows)
+  check_main_tolerance(main_tolerance, !missing(main_tolerance), flows)
   check_flow_transform(flow_transform, !missing(flow_transform), flows)
   check_flow_linewidth(
     flow_linewidth, !is.null(flow_linewidth), flows, with_positions
@@ -165,7 +174,7 @@ grid_autoplot <- function(sim_df, key,
     list(...), flow_alpha, with_flow_alpha, "grid_autoplot"
   )
   show_points <- show_destination || show_attractiveness || show_production
-  flow_lines <- with_positions && flows %in% c("full", "nodal")
+  flow_lines <- with_positions && flows %in% individual_flow_types()
   check_flow_alpha(
     flow_alpha, with_flow_alpha || rlang::has_name(list(...), "alpha"),
     flow_lines
@@ -220,19 +229,21 @@ grid_autoplot <- function(sim_df, key,
     flows,
     with_names,
     with_positions, cut_off,
-    disk_colour = disk_values
+    disk_colour = disk_values,
+    main_tolerance = main_tolerance
   )
   if (flow_lines && !rlang::quo_is_null(flow_colour_by)) {
     pre_data <- Map(
       function(sim_data, model) {
-        add_flow_colour(sim_data, model, flows, cut_off, flow_colour_by)
+        add_flow_colour(
+          sim_data, model, flows, cut_off, flow_colour_by, main_tolerance
+        )
       },
       pre_data, as.list(sim_column(sim_df))
     )
   }
   final_df <- combine_df(pre_data, val, val_name)
-  if (with_positions && flows %in% c("full", "nodal") &&
-    (show_points || with_names)) {
+  if (flow_lines && (show_points || with_names)) {
     pre_data_point <- lapply(
       sim_column(sim_df),
       function(x) {

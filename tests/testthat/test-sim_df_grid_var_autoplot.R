@@ -450,3 +450,66 @@ test_that("the names of grid_var_autoplot avoid the arrows of their panel", {
     "name_avoid_flows"
   )
 })
+
+test_that("grid_var_autoplot shows the shares of the nodal and main flows", {
+  models_df <- grid_var_test_models()
+  ## share of the models of each group in which each flow is nodal or main
+  group_shares <- function(models, flows) {
+    counts <- 0
+    for (k in seq_along(models)) {
+      Y <- flows(models[[k]])
+      if (flows == "nodal") {
+        links <- nd_graph(models[[k]])
+      } else {
+        links <- main_flows(models[[k]])
+      }
+      is_link <- matrix(FALSE, nrow(Y), ncol(Y))
+      is_link[cbind(links$from, links$to)] <- TRUE
+      counts <- counts + is_link
+    }
+    as.vector(counts / length(models))
+  }
+  for (flows in c("nodal", "main")) {
+    plot <- grid_var_autoplot(models_df, range, flows = flows)
+    for (panel in c("short", "long")) {
+      expected <- group_shares(
+        sim_column(models_df)[models_df$range == panel], flows
+      )
+      panel_data <- plot$data[plot$data$range == panel, ]
+      expect_equal(panel_data$share, expected[expected > 0])
+    }
+  }
+  map <- grid_var_autoplot(models_df, range,
+    flows = "main", with_positions = TRUE, with_names = TRUE,
+    cut_off = 0.2, name_avoid_flows = NA
+  )
+  expect_setequal(unique(names_layer(map)$data$range), c("short", "long"))
+  local_mocked_bindings(has_ggrepel = function() FALSE)
+  vdiffr::expect_doppelganger(
+    "Main share maps by range",
+    \() print(grid_var_autoplot(models_df, range,
+      flows = "main", with_positions = TRUE, with_names = TRUE,
+      cut_off = 0.2
+    ))
+  )
+  vdiffr::expect_doppelganger(
+    "Nodal share matrices by range",
+    \() print(grid_var_autoplot(models_df, range, flows = "nodal"))
+  )
+  ## warnings and errors
+  expect_snapshot({
+    plot <- grid_var_autoplot(models_df, range,
+      flows = "nodal", main_tolerance = 0.2
+    )
+    plot <- grid_var_autoplot(models_df, range, flows = "main", qmax = 0.9)
+  })
+  config <- create_locations(8, 5, seed = 12)
+  bipartite <- sim_df(grid_blvim(config$costs, config$X, c(1.2, 1.4),
+    c(2, 4), config$Z,
+    precision = 1e-6
+  ))
+  expect_snapshot(error = TRUE, {
+    grid_var_autoplot(bipartite, alpha, flows = "nodal")
+  })
+  expect_no_error(grid_var_autoplot(bipartite, alpha, flows = "main"))
+})

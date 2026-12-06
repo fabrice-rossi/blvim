@@ -957,3 +957,185 @@ test_that("the medians of the variability maps have the ink of the theme", {
   expect_true(any(is.na(keys$fill)))
   expect_true(all_white(keys$col[is.na(keys$fill)]))
 })
+
+## share of the models of a collection in which each flow is nodal (or
+## main), computed directly from nd_graph() and the definition of the main
+## flows
+r_link_shares <- function(models, flows, tolerance = 0.1) {
+  counts <- 0
+  for (k in seq_along(models)) {
+    Y <- flows(models[[k]])
+    if (flows == "nodal") {
+      links <- nd_graph(models[[k]])
+      is_link <- matrix(FALSE, nrow(Y), ncol(Y))
+      is_link[cbind(links$from, links$to)] <- TRUE
+    } else {
+      is_link <- Y > 0 & Y >= (1 - tolerance) * apply(Y, 1, max)
+    }
+    counts <- counts + is_link
+  }
+  counts / length(models)
+}
+
+test_that("autoplot.sim_list shows the shares of the nodal and main flows", {
+  models <- main_test_models()
+  for (flows in c("nodal", "main")) {
+    expected <- r_link_shares(models, flows)
+    matrix_plot <- ggplot2::autoplot(models, flows = flows)
+    ## the pairs that are nodal (or main) in at least one model
+    kept <- as.vector(expected) > 0
+    expect_equal(matrix_plot$data$share, as.vector(expected)[kept])
+    expect_equal(
+      matrix_plot$data$destination_idx,
+      as.vector(col(expected))[kept]
+    )
+    ## the first origin is at the top
+    expect_equal(
+      matrix_plot$data$origin_idx,
+      11 - as.vector(row(expected))[kept]
+    )
+    expect_equal(matrix_plot$scales$get_scales("fill")$limits, c(0, 1))
+    ## the cut-off applies to the shares
+    half <- ggplot2::autoplot(models, flows = flows, cut_off = 0.5)
+    expect_equal(
+      half$data$share, as.vector(expected)[as.vector(expected) >= 0.5]
+    )
+    ## maps: one arrow per pair of distinct locations
+    map <- ggplot2::autoplot(models, flows = flows, with_positions = TRUE)
+    drawn <- kept & as.vector(row(expected)) != as.vector(col(expected))
+    segments <- map$layers[[1]]$data
+    expect_equal(nrow(segments), 2 * sum(drawn))
+    expect_setequal(segments$flow, as.vector(expected)[drawn])
+    expect_equal(map$scales$get_scales("linewidth")$limits, c(0, 1))
+    expect_equal(map$scales$get_scales("linewidth")$name, "share")
+    widths <- ggplot2::layer_data(map, 1)$linewidth
+    expect_equal(widths, 0.25 + 1.25 * segments$flow)
+  }
+  ## the tolerance of the main flows
+  strict <- ggplot2::autoplot(models, flows = "main", main_tolerance = 0)
+  expected <- r_link_shares(models, "main", 0)
+  expect_equal(strict$data$share, as.vector(expected)[as.vector(expected) > 0])
+  large <- ggplot2::autoplot(models, flows = "main", main_tolerance = 0.5)
+  expected <- r_link_shares(models, "main", 0.5)
+  expect_equal(large$data$share, as.vector(expected)[as.vector(expected) > 0])
+  ## parameters of the arrows
+  custom <- ggplot2::autoplot(models,
+    flows = "nodal", with_positions = TRUE,
+    flow_linewidth = c(1, 3), flow_alpha = 0.5, arrow = NULL
+  )
+  built <- ggplot2::layer_data(custom, 1)
+  expect_true(all(built$linewidth >= 1 & built$linewidth <= 3))
+  expect_true(all(built$alpha == 0.5))
+  expect_null(custom$layers[[1]]$geom_params$arrow)
+})
+
+test_that("the shares of the nodal and main flows are named on the maps", {
+  models <- main_test_models()
+  local_mocked_bindings(has_ggrepel = function() FALSE)
+  expected <- r_link_shares(models, "nodal")
+  named <- ggplot2::autoplot(models,
+    flows = "nodal", with_positions = TRUE, with_names = TRUE
+  )
+  ## the destinations of the drawn arrows
+  expect_setequal(
+    names_layer(named)$data$name,
+    LETTERS[unique(as.vector(col(expected))[as.vector(expected) > 0])]
+  )
+  every <- ggplot2::autoplot(models,
+    flows = "nodal", with_positions = TRUE, with_names = TRUE,
+    name_locations = "all"
+  )
+  ends <- c(
+    as.vector(col(expected))[as.vector(expected) > 0],
+    as.vector(row(expected))[as.vector(expected) > 0]
+  )
+  expect_setequal(names_layer(every)$data$name, LETTERS[unique(ends)])
+  vdiffr::expect_doppelganger(
+    "Nodal share map with names",
+    \() print(every)
+  )
+  vdiffr::expect_doppelganger(
+    "Nodal share matrix",
+    \() print(ggplot2::autoplot(models, flows = "nodal", with_names = TRUE))
+  )
+  vdiffr::expect_doppelganger(
+    "Main share matrix",
+    \() print(ggplot2::autoplot(models, flows = "main"))
+  )
+  vdiffr::expect_doppelganger(
+    "Main share map",
+    \() print(ggplot2::autoplot(models,
+      flows = "main", with_positions = TRUE, cut_off = 0.3
+    ))
+  )
+})
+
+test_that("the names avoid the arrows of the shares", {
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggrepel")
+  models <- main_test_models()
+  plot_names <- function(...) {
+    ggplot2::autoplot(models,
+      flows = "main", with_positions = TRUE, with_names = TRUE, ...
+    )
+  }
+  labels <- names_layer(plot_names())$data$name
+  expect_true(any(labels == ""))
+  none <- names_layer(plot_names(name_avoid_flows = NA))$data$name
+  expect_false(any(none == ""))
+  ## the largest shares only
+  largest <- names_layer(plot_names(name_avoid_flows = 0.9))$data$name
+  expect_gt(sum(largest == ""), 0)
+  expect_lt(sum(largest == ""), sum(labels == ""))
+})
+
+test_that("autoplot.sim_list checks the parameters of the shares", {
+  models <- main_test_models()
+  expect_snapshot(error = TRUE, {
+    ggplot2::autoplot(models, flows = "main", main_tolerance = -1)
+  })
+  expect_snapshot({
+    plot <- ggplot2::autoplot(models, flows = "nodal", main_tolerance = 0.2)
+    plot <- ggplot2::autoplot(models, flows = "main", qmin = 0.1)
+    plot <- ggplot2::autoplot(models, flows = "nodal", normalisation = "full")
+    plot <- ggplot2::autoplot(models,
+      flows = "main", with_positions = TRUE, flow_transform = "sqrt"
+    )
+    plot <- ggplot2::autoplot(models,
+      flows = "main", with_positions = TRUE, disk_size = 3
+    )
+    plot <- ggplot2::autoplot(models,
+      flows = "main", quantile_colours = c(
+        upper = "grey80", median = "black", lower = "grey40"
+      )
+    )
+  })
+  ## the parameters of the maps are not used by the matrices
+  expect_warning(
+    ggplot2::autoplot(models, flows = "nodal", flow_alpha = 0.5),
+    "only used"
+  )
+  ## not given: no warning
+  expect_no_warning(ggplot2::autoplot(models,
+    flows = "main", with_positions = TRUE, with_names = TRUE
+  ))
+  ## the nodal flows need non bipartite models, the main flows do not
+  config <- create_locations(8, 5, seed = 12)
+  bipartite <- grid_blvim(config$costs, config$X, c(1.2, 1.4), c(2, 4),
+    config$Z,
+    precision = 1e-6,
+    origin_data = list(positions = config$pp),
+    destination_data = list(positions = config$pd)
+  )
+  expect_snapshot(error = TRUE, ggplot2::autoplot(bipartite, flows = "nodal"))
+  plot <- ggplot2::autoplot(bipartite, flows = "main", with_positions = TRUE)
+  expected <- r_link_shares(bipartite, "main")
+  ## no self flow in bipartite models: all the main flows are drawn
+  expect_equal(nrow(plot$layers[[1]]$data), 2 * sum(expected > 0))
+  ## the maps need the positions of the origins
+  origin_positions(bipartite) <- NULL
+  expect_error(
+    ggplot2::autoplot(bipartite, flows = "main", with_positions = TRUE),
+    "Missing location positions"
+  )
+})

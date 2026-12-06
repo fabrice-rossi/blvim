@@ -8,7 +8,7 @@ frame}
 grid_var_autoplot(
   sim_df,
   key,
-  flows = c("full", "destination", "attractiveness", "activity"),
+  flows = c("full", "destination", "attractiveness", "activity", "nodal", "main"),
   with_names = FALSE,
   with_positions = FALSE,
   cut_off = 100 * .Machine$double.eps^0.5,
@@ -27,7 +27,8 @@ grid_var_autoplot(
   quantile_colours = c(upper = "#9ecae1", median = NA, lower = "#3182bd"),
   disk_colour = NULL,
   name_avoid_flows = getOption("blvim.name_avoid_flows", 0.25),
-  name_locations = c("values", "all")
+  name_locations = c("values", "all"),
+  main_tolerance = 0.1
 )
 }
 \arguments{
@@ -37,8 +38,9 @@ grid_var_autoplot(
 \item{key}{the wrapping variable which acts as a group identifier for spatial
 interaction models}
 
-\item{flows}{\code{"full"} (default), \code{"destination"}, \code{"attractiveness"} or
-\code{"activity"}, see details.}
+\item{flows}{\code{"full"} (default), \code{"destination"}, \code{"attractiveness"},
+\code{"activity"}, \code{"nodal"} (non bipartite models only) or \code{"main"}, see
+details.}
 
 \item{with_names}{specifies whether the graphical representation includes
 location names (\code{FALSE} by default)}
@@ -52,9 +54,12 @@ upper quantile is below the cut-off (after normalisation). In the
 destination flow or attractiveness maps, the disks are removed when the
 corresponding upper quantile is below the cut-off, and in the activity
 map when the share of the models in which the destination is active is
-below it. The cut-off is absolute, in the unit of the represented values.
-The default value, \code{100 * sqrt(.Machine$double.eps)} (about 1.5e-6), only
-removes the numerical zeros.}
+below it. In the representations of the nodal and main flows, the pairs
+of locations are removed when their share is below the cut-off. The
+cut-off is absolute, in the unit of the represented values. The default
+value, \code{100 * sqrt(.Machine$double.eps)} (about 1.5e-6), only removes the
+numerical zeros: all the flows that are nodal (or main) in at least one
+model are represented.}
 
 \item{adjust_limits}{if \code{FALSE} (default value), the limits of the
 position-based graph are not adjusted after removing graphical primitives.
@@ -78,23 +83,27 @@ reported without normalisation (\code{normalisation="none"}).}
 non-\code{NULL})}
 
 \item{...}{additional (named) parameters of the layer of the arrows, for
-\code{flows = "full"} with positions, see \code{\link[=autoplot.sim_list]{autoplot.sim_list()}}}
+\code{flows = "full"}, \code{"nodal"} or \code{"main"} with positions, see
+\code{\link[=autoplot.sim_list]{autoplot.sim_list()}}}
 
 \item{flow_transform}{transformation of the scale of the widths of the
 lines that represent the individual flows (\code{flows = "full"} with
 positions), see \code{\link[=autoplot.sim]{autoplot.sim()}}}
 
 \item{flow_linewidth}{range of the widths of the lines that represent the
-individual flows (\code{flows = "full"} with positions), see \code{\link[=autoplot.sim]{autoplot.sim()}}:
-two non negative values, \code{NULL} (default) for \code{c(0, 1.5)}}
+individual flows (\code{flows = "full"}, \code{"nodal"} or \code{"main"} with
+positions), see \code{\link[=autoplot.sim]{autoplot.sim()}}: two non negative values, \code{NULL}
+(default) for \code{c(0, 1.5)} for \code{"full"}, and for \code{c(0.25, 1.5)} for
+\code{"nodal"} and \code{"main"} (whose widths go from a share of 0 to a share
+of 1)}
 
 \item{flow_alpha}{transparency of the lines that represent the individual
-flows (\code{flows = "full"} with positions), a value between 0 (transparent)
-and 1 (opaque, the default)}
+flows (\code{flows = "full"}, \code{"nodal"} or \code{"main"} with positions), a value
+between 0 (transparent) and 1 (opaque, the default)}
 
-\item{disk_alpha}{transparency of the disks of the maps (all the values of
-\code{flows} but \code{"full"}, with positions), a value between 0 (transparent)
-and 1 (opaque, the default)}
+\item{disk_alpha}{transparency of the disks of the maps
+(\code{flows = "destination"}, \code{"attractiveness"} or \code{"activity"}, with
+positions), a value between 0 (transparent) and 1 (opaque, the default)}
 
 \item{disk_size}{size of the largest disk of the maps (same cases as
 \code{disk_alpha}), a positive number (6 by default), as with the \code{max_size}
@@ -117,10 +126,12 @@ colour of the arrows: it replaces the deprecated \code{colour} parameter in
 \code{NULL} (default) for the default colour of the theme}
 
 \item{name_avoid_flows}{the arrows avoided by the names on the flow maps
-with names (\code{flows = "full"} with \code{with_positions = TRUE} and
-\code{with_names = TRUE}): a single number between 0 and 1, the names avoid
-the drawn arrows of the medians whose median is at least this fraction
-of the largest drawn median (0 for all the drawn arrows). \code{NULL} or \code{NA}
+with names (\code{flows = "full"}, \code{"nodal"} or \code{"main"} with
+\code{with_positions = TRUE} and \code{with_names = TRUE}): a single number between
+0 and 1, the names avoid the drawn arrows of the medians whose median is
+at least this fraction of the largest drawn median (of the shares whose
+share is at least this fraction of the largest drawn share for \code{"nodal"}
+and \code{"main"}; 0 for all the drawn arrows). \code{NULL} or \code{NA}
 disables this repulsion. The default value is given by the package
 option \code{blvim.name_avoid_flows}, 0.25 when it is not set: use
 \code{options(blvim.name_avoid_flows = NA)} to disable the repulsion
@@ -135,6 +146,12 @@ without repulsion.}
 destinations of the drawn flows, while \code{"all"} also names their origins,
 each location being named once (in each panel of
 \code{\link[=grid_var_autoplot]{grid_var_autoplot()}}).}
+
+\item{main_tolerance}{the relative tolerance of the main flows
+(\code{flows = "main"}), a single number in \eqn{[0, 1)} (0.1 by default): the
+main flows of an origin are its flows that are at least
+\code{1 - main_tolerance} times its largest flow, see \code{\link[=main_flows]{main_flows()}}. A
+warning is issued when it is given for another representation.}
 }
 \value{
 a ggplot object
@@ -166,8 +183,11 @@ parameter (in a list).
 
 The representations and their parameters are those of
 \code{\link[=autoplot.sim_list]{autoplot.sim_list()}}: in particular, \code{flows = "activity"} shows the share
-of the models of each group in which each destination is active, and the
-flows can be drawn as arrows on a map (\code{flows = "full"} with
+of the models of each group in which each destination is active,
+\code{flows = "nodal"} and \code{flows = "main"} the share of the models of each group
+in which each flow is a nodal flow (see \code{\link[=nd_graph]{nd_graph()}}, non bipartite models
+only) or a main flow (see \code{\link[=main_flows]{main_flows()}}), and the flows can be drawn as
+arrows on a map (\code{flows = "full"}, \code{"nodal"} or \code{"main"} with
 \code{with_positions = TRUE}). As there, the flows are normalised by origin by
 default (\code{normalisation = "origin"}).
 }
@@ -210,6 +230,12 @@ grid_var_autoplot(all_flows_df, iterations,
 grid_var_autoplot(all_flows_df, alpha,
   flows = "activity",
   with_positions = TRUE, disk_size = 3
+) +
+  ggplot2::coord_sf(crs = "epsg:4326")
+## share of the models in which each flow is a main flow, by value of alpha
+grid_var_autoplot(all_flows_df, alpha,
+  flows = "main",
+  with_positions = TRUE
 ) +
   ggplot2::coord_sf(crs = "epsg:4326")
 \dontshow{\}) # examplesIf}
