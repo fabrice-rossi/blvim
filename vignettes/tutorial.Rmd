@@ -169,9 +169,10 @@ equilibrium (see `vignette("potential")`).
 
 ## Several starting points
 
-The equilibria of the BLV model are the local maxima of a potential function,
-and there are in general many of them: the result depends on the starting
-point of the algorithm. `blvim_initialise()` generates several starting
+The stable equilibria of the BLV model are the local maxima of a potential
+function (its other equilibria are unstable critical points), and there are
+in general many of them: the result depends on the starting point of the
+algorithm. `blvim_initialise()` generates several starting
 points, `blvim()` runs the algorithm from each of them and keeps the result
 with the largest potential. Here, we use 50 points sampled by the default
 generator.
@@ -241,15 +242,17 @@ configurations[c("configuration", "potential", "n_active", "n_runs")]
 ## Reading the equilibrium
 
 The attractivenesses at equilibrium show which cities host retail centres.
+`sim_active()` identifies the *active* destinations, whose attractiveness is
+not negligible (see `sim_active()` for the precise definition: the other
+attractivenesses are zero or vanishingly small).
 
 ```{r}
 Z <- attractiveness(model)
-active <- Z > 1e-6 * sum(Z)
+active <- sim_active(model)
 round(sort(Z[active], decreasing = TRUE))
 ```
 
-Only `r sum(active)` of the `r nrow(cities)` cities keep a positive
-attractiveness. As the conversion factors are all equal to one (see below),
+Only `r sum(active)` of the `r nrow(cities)` cities are active. As the conversion factors are all equal to one (see below),
 the attractiveness of a city equals its incoming flow at equilibrium: Paris
 attracts `r round(100 * Z[1] / sum(Z))`% of the trips of the region, more
 than its share of the residents of the region
@@ -280,8 +283,8 @@ Paris receives visitors from most cities:
 But where do the residents of each city shop *mainly*? Central place theory
 answers with the nodal structure of Nystuen and Dacey. `terminals()` finds
 the dominant cities, i.e. the cities that receive more than the city to which
-they send their largest flow. In this model, they are exactly the cities with
-a positive attractiveness.
+they send their largest flow. In this model, they are exactly the active
+cities.
 
 ```{r}
 setequal(names(terminals(model)), names(which(active)))
@@ -405,9 +408,7 @@ models <- grid_blvim(times, trips,
 )
 models_df <- sim_df(models)
 models_df$scale <- 1 / models_df$beta
-models_df$active <- sapply(models, function(m) {
-  sum(attractiveness(m) > 1e-6 * sum(attractiveness(m)))
-})
+models_df$active <- rowSums(grid_sim_active(models))
 models_df$paris_share <- sapply(models, function(m) {
   attractiveness(m)[1] / sum(attractiveness(m))
 })
@@ -485,7 +486,7 @@ compare <- function(model) {
   flow <- destination_flow(model)
   c(
     paris_share = flow[[1]] / sum(flow),
-    active = sum(flow > 1e-6 * sum(flow)),
+    active = sum(sim_active(model)),
     diversity = diversity(model)
   )
 }

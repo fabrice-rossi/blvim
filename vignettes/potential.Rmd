@@ -557,20 +557,26 @@ compare_algorithms <- function(kappa = 1) {
     potential = sapply(models, sim_potential),
     iterations = sapply(models, sim_iterations),
     status = sapply(models, function(model) sim_diagnostic(model)$cd$status),
-    active = sapply(models, function(model) sum(attractiveness(model) > 0)),
+    active = sapply(models, function(model) sum(sim_active(model))),
     diversity = sapply(models, diversity)
   )
 }
 compare_algorithms()
 ```
 
-As all the $\kappa_j$ are equal, the two gradient algorithms are identical. They
+The `active` column gives the number of active destinations, as identified
+by `sim_active()`: a destination is active when its rescaled attractiveness
+$U_j$ is larger than a small tolerance ($10^{-5}$ by default). As all the
+$\kappa_j$ are equal, the two gradient algorithms are identical. They
 converge in a few dozen iterations to a configuration where two destinations
-have vanished. The Boltzmann–Lotka–Volterra updates need many more iterations:
-the attractivenesses of the vanishing destinations only tend to zero. The
-linear update reaches the same equilibrium, with two attractivenesses that are
-small but positive. The quadratic update is stopped for slow convergence,
-far from the requested precision.
+have vanished, with exact zeros. The Boltzmann–Lotka–Volterra updates need
+many more iterations: the attractivenesses of the vanishing destinations only
+tend to zero. The linear update reaches the same equilibrium, with the same
+active destinations: its two vanishing attractivenesses are small but
+positive, far below the tolerance (counting the positive attractivenesses
+would give all the destinations). The quadratic update is stopped for slow
+convergence, far from the requested precision: its two vanishing
+destinations are still above the tolerance, and thus active.
 
 With conversion factors that vary between destinations, the geometry of the
 gradient steps matters.
