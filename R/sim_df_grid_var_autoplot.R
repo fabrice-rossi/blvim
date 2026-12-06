@@ -193,12 +193,13 @@ grid_var_autoplot <- function(sim_df,
     list(...), quantile_colours, !missing(quantile_colours), disk_colour,
     flows, with_positions, "grid_var_autoplot"
   )
-  sim_list_autoplot_warning(
-    flows,
-    with_names, with_positions, with_cut_off, cut_off,
-    with_adjust_limits, adjust_limits, with_with_labels,
-    with_labels, with_normalisation, normalisation,
-    with_quantiles = !missing(qmin) || !missing(qmax)
+  warn_unused_sim_list_args(
+    c(
+      cut_off = with_cut_off, adjust_limits = with_adjust_limits,
+      with_labels = with_with_labels, normalisation = with_normalisation,
+      qmin = !missing(qmin), qmax = !missing(qmax)
+    ),
+    flows, with_names, with_positions
   )
   background <- check_background(background, with_positions)
   expr <- rlang::enquo(key)

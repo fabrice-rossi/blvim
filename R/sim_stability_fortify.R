@@ -35,10 +35,11 @@ eigenvector on a map."
         call = call
       )
     }
-    if (with_names) {
-      cli::cli_warn("{.arg with_names} is not used when {.arg type} is
-{.str spectrum}", call = call)
-    }
+    warn_unused_args(
+      c(with_names = with_names), FALSE,
+      "when {.arg type} is {.val eigenvector}",
+      call = call
+    )
   } else {
     n_vectors <- length(object$eigenvalues)
     if (n_vectors == 0) {
@@ -202,17 +203,12 @@ fortify.sim_stability <- function(model, data,
     model, type, which, with_names, with_positions,
     cut_off
   )
-  if (type == "spectrum" && with_variables) {
-    cli::cli_warn("{.arg with_variables} is not used when {.arg type} is
-{.str spectrum}")
-  }
+  warn_unused_args(
+    c(with_variables = with_variables), type == "eigenvector",
+    "when {.arg type} is {.val eigenvector}"
+  )
   if (type == "eigenvector") {
-    sim_autoplot_warning(
-      with_names, with_positions,
-      FALSE, FALSE, FALSE, NA, NA, NA,
-      with_cut_off, cut_off,
-      FALSE, NA, FALSE, NA
-    )
+    warn_unused_map_args(c(cut_off = with_cut_off), with_names, with_positions)
   }
   fortify_stability_internal(
     model, type, which, with_names, with_positions,
@@ -372,12 +368,7 @@ fortify.sim_sensitivity <- function(model, data,
   if (with_positions && is.null(attr(model, "positions"))) {
     cli::cli_abort("Missing destination location positions")
   }
-  sim_autoplot_warning(
-    with_names, with_positions,
-    FALSE, FALSE, FALSE, NA, NA, NA,
-    with_cut_off, cut_off,
-    FALSE, NA, FALSE, NA
-  )
+  warn_unused_map_args(c(cut_off = with_cut_off), with_names, with_positions)
   fortify_sensitivity_internal(
     model, parameter, with_names, with_positions,
     cut_off, with_variables

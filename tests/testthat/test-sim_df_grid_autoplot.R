@@ -442,7 +442,7 @@ test_that("grid_autoplot transforms the scale of the flows", {
   )
   expect_warning(
     grid_autoplot(models_df, flows = "attractiveness", flow_transform = "sqrt"),
-    "not used"
+    "only used"
   )
 })
 

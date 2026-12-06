@@ -259,6 +259,6 @@ test_that("location_autoplot represents categorical values", {
   ## the cut-off does not apply
   expect_warning(
     location_autoplot(model, group, with_positions = TRUE, cut_off = 1),
-    "categorical"
+    "numeric values"
   )
 })

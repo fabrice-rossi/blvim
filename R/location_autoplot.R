@@ -201,20 +201,23 @@ location_autoplot <- function(sim, value,
     disk_alpha, !missing(disk_alpha), disk_size, !missing(disk_size),
     with_positions
   )
-  sim_autoplot_warning(
-    with_names, with_positions,
-    FALSE, FALSE, FALSE, FALSE, FALSE, FALSE,
-    with_cut_off, cut_off,
-    with_adjust_limits, adjust_limits,
-    with_with_labels, with_labels
-  )
   categorical <- !is.numeric(value)
+  warn_unused_map_args(
+    c(
+      cut_off = with_cut_off, adjust_limits = with_adjust_limits,
+      with_labels = with_with_labels
+    ),
+    with_names, with_positions,
+    used = c(cut_off = with_positions && !categorical),
+    reasons = c(cut_off = "for the maps of numeric values, with
+{.code with_positions = TRUE}")
+  )
   check_colour_param(disk_colour, "disk_colour")
   sign_colours <- check_colour_param(sign_colours, "sign_colours",
     levels = c("+", "-")
   )
   signed <- !categorical && any(value < 0)
-  warn_unused_colours(
+  warn_unused_args(
     given = c(
       disk_colour = !is.null(disk_colour),
       sign_colours = !is.null(sign_colours)
@@ -230,13 +233,6 @@ location_autoplot <- function(sim, value,
 with {.code with_positions = TRUE}"
     )
   )
-  if (categorical && with_positions && with_cut_off) {
-    cli::cli_warn(
-      c("{.arg cut_off} is not used for categorical values",
-        "!" = "{.arg cut_off} is {.val {cut_off}}"
-      )
-    )
-  }
   background <- check_background(background, with_positions)
   value <- unname(value)
   if (locations == "origin") {

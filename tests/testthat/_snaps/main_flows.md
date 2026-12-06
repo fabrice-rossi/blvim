@@ -50,7 +50,6 @@
     Condition
       Warning in `ggplot2::fortify()`:
       `main_tolerance` is only used when `flows` is "main"
-      ! `flows` is "nodal"
 
 ---
 
@@ -67,14 +66,12 @@
       df <- ggplot2::fortify(models, flows = "main", normalisation = "origin")
     Condition
       Warning in `ggplot2::fortify()`:
-      `normalisation` is not used when `flows` is not "full"
-      ! `flows` is "main" and `normalisation` is "origin"
+      `normalisation` is only used when `flows` is "full"
     Code
       df <- ggplot2::fortify(models, main_tolerance = 0.3)
     Condition
       Warning in `ggplot2::fortify()`:
       `main_tolerance` is only used when `flows` is "main"
-      ! `flows` is "full"
 
 ---
 

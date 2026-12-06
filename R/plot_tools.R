@@ -234,7 +234,7 @@ check_background <- function(background, used,
     )
   }
   if (!used) {
-    warn_unused_colours(
+    warn_unused_args(
       given = c(background = TRUE), used = c(background = FALSE),
       reasons = c(background = reason), call = call
     )
@@ -367,8 +367,7 @@ the arrows: {.arg {layer}}."
   unused <- intersect(dot_names, layer)
   if (length(unused) > 0 && !with_flow_lines) {
     cli::cli_warn(
-      "{.arg {unused}} {?is/are} only used when the individual flows are
-drawn as arrows, with {.code with_positions = TRUE}",
+      paste("{.arg {unused}} {?is/are} only used", flow_lines_reason()),
       call = call
     )
   }

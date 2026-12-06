@@ -664,12 +664,23 @@ transformation object",
       call = call
     )
   }
-  if (with_flow_transform && !flows %in% individual_flow_types()) {
-    cli::cli_warn(
-      "{.arg flow_transform} is not used when {.arg flows} is {.val {flows}}",
-      call = call
-    )
-  }
+  warn_unused_args(
+    c(flow_transform = with_flow_transform),
+    flows %in% individual_flow_types(),
+    "for the individual flows, when {.arg flows} is {.val full}, {.val nodal}
+or {.val main}",
+    call = call
+  )
+}
+
+#' Condition of use of the parameters of the arrows of the flow maps
+#'
+#' @returns the end of the warnings about the parameters of the arrows given
+#'   for a figure that is not a flow map (see `warn_unused_args()`)
+#' @noRd
+flow_lines_reason <- function() {
+  "when the individual flows are drawn as arrows, with
+{.code with_positions = TRUE}"
 }
 
 #' Validate the range of the widths of the lines of the individual flows
@@ -707,14 +718,12 @@ in increasing order",
       call = call
     )
   }
-  if (with_flow_linewidth &&
-    (!with_positions || !flows %in% individual_flow_types())) {
-    cli::cli_warn(
-      "{.arg flow_linewidth} is only used for the {.val full}, {.val nodal}
-and {.val main} flows with {.code with_positions = TRUE}",
-      call = call
-    )
-  }
+  warn_unused_args(
+    c(flow_linewidth = with_flow_linewidth),
+    with_positions && flows %in% individual_flow_types(),
+    flow_lines_reason(),
+    call = call
+  )
 }
 
 #' Validate the tolerance of the main flows
@@ -751,15 +760,11 @@ check_main_tolerance <- function(value, with_value = FALSE, flows = "main",
       call = call
     )
   }
-  if (with_value && flows != "main") {
-    cli::cli_warn(
-      c("{.arg {arg}} is only used when {.arg flows} is {.val main}",
-        "!" = "{.arg flows} is {.val {flows}}"
-      ),
-      call = call
-    )
-  }
-  invisible(NULL)
+  warn_unused_args(
+    rlang::set_names(with_value, arg), flows == "main",
+    "when {.arg flows} is {.val main}",
+    call = call
+  )
 }
 
 #' Validate a transparency parameter
@@ -809,14 +814,10 @@ check_alpha_value <- function(value, arg, call = rlang::caller_env()) {
 check_flow_alpha <- function(flow_alpha, with_flow_alpha, with_flow_lines,
                              call = rlang::caller_env()) {
   check_alpha_value(flow_alpha, "flow_alpha", call = call)
-  if (with_flow_alpha && !with_flow_lines) {
-    cli::cli_warn(
-      "{.arg flow_alpha} is only used when the individual flows are drawn as
-arrows, with {.code with_positions = TRUE}",
-      call = call
-    )
-  }
-  invisible(NULL)
+  warn_unused_args(
+    c(flow_alpha = with_flow_alpha), with_flow_lines, flow_lines_reason(),
+    call = call
+  )
 }
 
 #' Validate the parameters of the disks
@@ -856,17 +857,11 @@ check_disk_params <- function(disk_alpha, with_disk_alpha,
       call = call
     )
   }
-  given <- c(disk_alpha = with_disk_alpha, disk_size = with_disk_size)
-  if (!with_disks) {
-    for (arg in names(given)[given]) {
-      cli::cli_warn(
-        "{.arg {arg}} is only used when disks are shown, with
-{.code with_positions = TRUE}",
-        call = call
-      )
-    }
-  }
-  invisible(NULL)
+  warn_unused_args(
+    c(disk_alpha = with_disk_alpha, disk_size = with_disk_size), with_disks,
+    "when disks are shown, with {.code with_positions = TRUE}",
+    call = call
+  )
 }
 
 #' Validate the parameters of the names of the flow maps
@@ -919,19 +914,16 @@ check_name_params <- function(name_avoid_flows, with_name_avoid_flows,
       )
     }
   }
-  given <- c(
-    name_avoid_flows = with_name_avoid_flows,
-    name_locations = with_name_locations
+  warn_unused_args(
+    c(
+      name_avoid_flows = with_name_avoid_flows,
+      name_locations = with_name_locations
+    ),
+    used,
+    "when the names are shown on the flow maps, with
+{.code with_positions = TRUE} and {.code with_names = TRUE}",
+    call = call
   )
-  if (!used) {
-    for (arg in names(given)[given]) {
-      cli::cli_warn(
-        "{.arg {arg}} is only used when the names are shown on the flow maps,
-with {.code with_positions = TRUE} and {.code with_names = TRUE}",
-        call = call
-      )
-    }
-  }
   if (disabled || !used) {
     return(NULL)
   }
@@ -1076,26 +1068,88 @@ is_colour <- function(x) {
   )
 }
 
-#' Warn about colour parameters that are not used
+#' Warn about parameters that are not used
 #'
-#' @param given named logical vector: `TRUE` for the colour parameters given
-#'   in the call of the calling function
-#' @param used named logical vector: `TRUE` for the colour parameters used by
-#'   the requested representation (same names as `given`)
-#' @param reasons named character vector: for each parameter, when it is used
-#'   (completes "`arg` is only used ...", with cli markup)
+#' Issues a warning "`arg` is only used ..." for each parameter that was
+#' given in the call of the calling function but is not used by the
+#' requested representation: the single message style of the unused
+#' parameters of the graphical functions.
+#'
+#' @param given named logical vector: `TRUE` for the parameters given in the
+#'   call of the calling function
+#' @param used `TRUE` for the parameters used by the requested
+#'   representation: a single logical value for all the parameters of
+#'   `given`, or a named logical vector (with all the names of `given`)
+#' @param reasons for each parameter, when it is used (completes "`arg` is
+#'   only used ...", with cli markup): a single string for all the
+#'   parameters, or a named character vector (with all the names of `given`)
 #' @param call caller environment for proper error reporting
 #' @returns `NULL`, invisibly
 #' @noRd
-warn_unused_colours <- function(given, used, reasons,
-                                call = rlang::caller_env()) {
-  for (arg in names(given)[given & !used[names(given)]]) {
+warn_unused_args <- function(given, used, reasons,
+                             call = rlang::caller_env()) {
+  args <- names(given)
+  if (is.null(names(used))) {
+    used <- rlang::set_names(rep_len(used, length(args)), args)
+  }
+  if (is.null(names(reasons))) {
+    reasons <- rlang::set_names(rep_len(reasons, length(args)), args)
+  }
+  for (arg in args[given & !used[args]]) {
     ## the reasons contain cli markup, they are part of the message format
     cli::cli_warn(paste("{.arg {arg}} is only used", reasons[[arg]]),
       call = call
     )
   }
   invisible(NULL)
+}
+
+#' Warn about the unused parameters of the maps
+#'
+#' Warns (see `warn_unused_args()`) about the parameters of the maps that
+#' were given for a figure that does not use them: `cut_off`,
+#' `adjust_limits` and the `show_*` parameters are only used by the maps
+#' (`with_positions = TRUE`), and `with_labels` by the maps with names.
+#'
+#' @param given named logical vector: `TRUE` for the parameters given in the
+#'   call of the calling function, among `cut_off`, `adjust_limits`,
+#'   `with_labels`, `show_destination`, `show_attractiveness` and
+#'   `show_production`
+#' @param with_names,with_positions the corresponding parameters of the
+#'   calling function
+#' @param used named logical vector overriding the default use of some
+#'   parameters (e.g. `cut_off`, also used by some figures without
+#'   positions)
+#' @param reasons named character vector overriding the default reasons of
+#'   the parameters of `used`
+#' @param call caller environment for proper error reporting
+#' @returns `NULL`, invisibly
+#' @noRd
+warn_unused_map_args <- function(given, with_names, with_positions,
+                                 used = logical(), reasons = character(),
+                                 call = rlang::caller_env()) {
+  map_reason <- "for the maps, with {.code with_positions = TRUE}"
+  default_used <- c(
+    cut_off = with_positions,
+    adjust_limits = with_positions,
+    with_labels = with_positions && with_names,
+    show_destination = with_positions,
+    show_attractiveness = with_positions,
+    show_production = with_positions
+  )
+  default_reasons <- c(
+    cut_off = map_reason,
+    adjust_limits = map_reason,
+    with_labels = "when the names are shown on the maps, with
+{.code with_positions = TRUE} and {.code with_names = TRUE}",
+    show_destination = "for the flow maps, with {.code with_positions = TRUE}",
+    show_attractiveness = "for the flow maps, with
+{.code with_positions = TRUE}",
+    show_production = "for the flow maps, with {.code with_positions = TRUE}"
+  )
+  default_used[names(used)] <- used
+  default_reasons[names(reasons)] <- reasons
+  warn_unused_args(given, default_used, default_reasons, call = call)
 }
 
 #' Colour of the segments given by the deprecated colour in ...

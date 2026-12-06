@@ -226,15 +226,13 @@ grid_autoplot <- function(sim_df, key,
   if (flows == "nodal") {
     check_nodal(sim_column(sim_df)[[1]])
   }
-  sim_autoplot_warning(
-    with_names, with_positions,
-    with_show_dest, with_show_att, with_show_prod,
-    show_destination,
-    show_attractiveness,
-    show_production,
-    with_cut_off, cut_off,
-    with_adjust_limits, adjust_limits, with_with_labels,
-    with_labels
+  warn_unused_map_args(
+    c(
+      cut_off = with_cut_off, adjust_limits = with_adjust_limits,
+      with_labels = with_with_labels, show_destination = with_show_dest,
+      show_attractiveness = with_show_att, show_production = with_show_prod
+    ),
+    with_names, with_positions
   )
   background <- check_background(background, with_positions)
   expr <- rlang::enquo(key)

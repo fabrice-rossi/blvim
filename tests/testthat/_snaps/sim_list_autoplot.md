@@ -53,25 +53,22 @@
     Condition
       Warning in `ggplot2::autoplot()`:
       `main_tolerance` is only used when `flows` is "main"
-      ! `flows` is "nodal"
     Code
       plot <- ggplot2::autoplot(models, flows = "main", qmin = 0.1)
     Condition
       Warning in `ggplot2::autoplot()`:
-      `qmin` and `qmax` are not used when `flows` is "main"
+      `qmin` is only used when `flows` is "full", "destination" or "attractiveness"
     Code
       plot <- ggplot2::autoplot(models, flows = "nodal", normalisation = "full")
     Condition
       Warning in `ggplot2::autoplot()`:
-      `normalisation` is not used when `flows` is not "full"
-      ! `flows` is "nodal" and `normalisation` is "full"
+      `normalisation` is only used when `flows` is "full"
     Code
       plot <- ggplot2::autoplot(models, flows = "main", with_positions = TRUE,
         flow_transform = "sqrt")
     Condition
       Warning in `ggplot2::autoplot()`:
-      `flow_transform` is not used when `flows` is "main"
-      i The widths of the arrows show shares, on a fixed scale from 0 to 1.
+      `flow_transform` is only used when the quantiles of the flows are drawn as arrows, with `flows = "full"` and `with_positions = TRUE`
     Code
       plot <- ggplot2::autoplot(models, flows = "main", with_positions = TRUE,
         disk_size = 3)

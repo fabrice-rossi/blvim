@@ -851,7 +851,7 @@ test_that("autoplot.sim transforms the scale of the flows", {
   )
   expect_warning(
     ggplot2::autoplot(model, "destination", flow_transform = "sqrt"),
-    "not used"
+    "only used"
   )
   expect_no_warning(ggplot2::autoplot(model, "destination"))
   vdiffr::expect_doppelganger(

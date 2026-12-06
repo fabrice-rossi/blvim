@@ -119,10 +119,8 @@ fortify.sim_list <- function(model, data,
   with_normalisation <- !missing(normalisation)
   normalisation <- rlang::arg_match(normalisation)
   check_with_variables(with_variables)
-  sim_list_autoplot_warning(
-    flows,
-    with_names, FALSE, FALSE, NA_real_, FALSE, NA, FALSE, NA,
-    with_normalisation, normalisation
+  warn_unused_sim_list_args(
+    c(normalisation = with_normalisation), flows, with_names, FALSE
   )
   if (flows %in% individual_flow_types()) {
     fl_1 <- flows(model[[1]])

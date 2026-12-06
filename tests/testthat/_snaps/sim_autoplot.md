@@ -23,7 +23,6 @@
     Condition
       Warning in `ggplot2::autoplot()`:
       `main_tolerance` is only used when `flows` is "main"
-      ! `flows` is "nodal"
 
 ---
 
@@ -32,7 +31,6 @@
     Condition
       Warning in `ggplot2::autoplot()`:
       `main_tolerance` is only used when `flows` is "main"
-      ! `flows` is "full"
 
 # autoplot.sim sets the transparency of the segments and disks
 

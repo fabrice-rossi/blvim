@@ -1,93 +1,48 @@
 #' Warnings about the unused parameters of the variability plots
 #'
-#' Issues a warning for each parameter of [autoplot.sim_list()] (or
-#' [grid_var_autoplot()], or [fortify.sim_list()] for `normalisation`) that
-#' was given but is not used by the requested representation. Without
-#' positions, `cut_off` is used by the matrices of the flows and of the
-#' shares of the nodal or main flows, not by the bar plots and the
-#' crossbars of the destinations.
+#' Warns (see `warn_unused_args()`) about each parameter of
+#' [autoplot.sim_list()] (or [grid_var_autoplot()], or [fortify.sim_list()]
+#' for `normalisation`) that was given but is not used by the requested
+#' representation. Without positions, `cut_off` is used by the matrices of
+#' the flows and of the shares of the nodal or main flows, not by the bar
+#' plots and the crossbars of the destinations; `adjust_limits` and
+#' `with_labels` are used as in `warn_unused_map_args()`; `normalisation` is
+#' only used for the full flows, `qmin` and `qmax` for the quantiles (not for
+#' the activity of the destinations and the shares of the nodal or main
+#' flows).
 #'
+#' @param given named logical vector: `TRUE` for the parameters given in the
+#'   call of the calling function, among `cut_off`, `adjust_limits`,
+#'   `with_labels`, `normalisation`, `qmin` and `qmax`
 #' @param flows the represented quantity
 #' @param with_names,with_positions the corresponding parameters of the
 #'   calling function
-#' @param with_cut_off,with_adjust_limits,with_with_labels,with_normalisation
-#'   `TRUE` when the corresponding parameter was given
-#' @param cut_off,adjust_limits,with_labels,normalisation the values of the
-#'   corresponding parameters, for the messages
-#' @param with_quantiles `TRUE` when `qmin` or `qmax` was given (not used
-#'   for the activity of the destinations and the shares of the nodal or main
-#'   flows)
 #' @param call caller environment for proper error reporting
 #' @returns `NULL`, invisibly
 #' @noRd
-sim_list_autoplot_warning <- function(flows, with_names, with_positions,
-                                      with_cut_off, cut_off,
-                                      with_adjust_limits, adjust_limits,
-                                      with_with_labels, with_labels,
-                                      with_normalisation, normalisation,
-                                      with_quantiles = FALSE,
+warn_unused_sim_list_args <- function(given, flows, with_names,
+                                      with_positions,
                                       call = rlang::caller_env()) {
-  if (!with_positions) {
-    ## the bar plots and the crossbars have no cut-off, contrarily to the
-    ## matrices of the flows and of the shares
-    bars <- flows %in% c("destination", "attractiveness", "activity")
-    if (with_cut_off && bars) {
-      cli::cli_warn(
-        c("{.arg cut_off} is not used when {.arg with_positions}
-is {.val {FALSE}} and {.arg flows} is {.str {flows}}",
-          "!" = "{.arg cut_off} is {.val {cut_off}}"
-        ),
-        call = call
-      )
-    }
-    if (with_adjust_limits) {
-      cli::cli_warn(
-        c("{.arg adjust_limits} is not used when {.arg with_positions}
-is {.val {FALSE}}",
-          "!" = "{.arg adjust_limits} is {.val {adjust_limits}}"
-        ),
-        call = call
-      )
-    }
-    if (with_with_labels) {
-      cli::cli_warn(
-        c("{.arg with_labels} is not used when {.arg with_positions}
-is {.val {FALSE}}",
-          "!" = "{.arg with_labels} is {.val {with_labels}}"
-        ),
-        call = call
-      )
-    }
-  }
-  if (!with_names && with_positions) {
-    if (with_with_labels) {
-      cli::cli_warn(
-        c("{.arg with_labels} is not used when {.arg with_names}
-is {.val {FALSE}}",
-          "!" = "{.arg with_labels} is {.val {with_labels}}"
-        ),
-        call = call
-      )
-    }
-  }
-  if (flows != "full" && with_normalisation) {
-    cli::cli_warn(
-      c("{.arg normalisation} is not used when {.arg flows}
-is not {.str full}",
-        "!" = "{.arg flows} is {.val {flows}} and
-{.arg normalisation} is {.val {normalisation}}"
-      ),
-      call = call
-    )
-  }
-  if (flows %in% c("activity", "nodal", "main") && with_quantiles) {
-    cli::cli_warn(
-      "{.arg qmin} and {.arg qmax} are not used when {.arg flows} is
-{.str {flows}}",
-      call = call
-    )
-  }
-  invisible(NULL)
+  ## the bar plots and the crossbars have no cut-off, contrarily to the
+  ## matrices of the flows and of the shares
+  bars <- flows %in% c("destination", "attractiveness", "activity")
+  quantiles <- !flows %in% c("activity", "nodal", "main")
+  quantile_reason <- "when {.arg flows} is {.val full}, {.val destination}
+or {.val attractiveness}"
+  warn_unused_map_args(
+    given, with_names, with_positions,
+    used = c(
+      cut_off = with_positions || !bars,
+      normalisation = flows == "full", qmin = quantiles, qmax = quantiles
+    ),
+    reasons = c(
+      cut_off = "for the maps, with {.code with_positions = TRUE}, and for
+the matrices of the flows and of their shares",
+      normalisation = "when {.arg flows} is {.val full}",
+      qmin = quantile_reason, qmax = quantile_reason
+    ),
+    call = call
+  )
 }
 
 #' Validate the parameters of the flow maps of collections
@@ -145,28 +100,23 @@ check_sim_list_flow_params <- function(dot_names,
   check_flow_transform(flow_transform, FALSE, "full", call = call)
   check_flow_linewidth(flow_linewidth, FALSE, "full", TRUE, call = call)
   check_flow_alpha(flow_alpha, with_flow_alpha, with_flow_lines, call = call)
-  given <- c(
-    flow_transform = with_flow_transform,
-    flow_linewidth = with_flow_linewidth
+  ## the widths of the arrows of the shares have a fixed scale
+  warn_unused_args(
+    c(
+      flow_transform = with_flow_transform,
+      flow_linewidth = with_flow_linewidth
+    ),
+    c(
+      flow_transform = with_flow_lines && flows == "full",
+      flow_linewidth = with_flow_lines
+    ),
+    c(
+      flow_transform = "when the quantiles of the flows are drawn as arrows,
+with {.code flows = \"full\"} and {.code with_positions = TRUE}",
+      flow_linewidth = flow_lines_reason()
+    ),
+    call = call
   )
-  if (!with_flow_lines) {
-    for (arg in names(given)[given]) {
-      cli::cli_warn(
-        "{.arg {arg}} is only used when the individual flows are drawn as
-arrows, with {.code with_positions = TRUE}",
-        call = call
-      )
-    }
-  } else if (with_flow_transform && flows != "full") {
-    cli::cli_warn(
-      c("{.arg flow_transform} is not used when {.arg flows} is {.val {flows}}",
-        "i" = "The widths of the arrows show shares, on a fixed scale from 0
-to 1."
-      ),
-      call = call
-    )
-  }
-  invisible(NULL)
 }
 
 #' Data of the variability plots
@@ -1436,12 +1386,13 @@ autoplot.sim_list <- function(object,
     list(...), quantile_colours, !missing(quantile_colours), disk_colour,
     flows, with_positions, "autoplot.sim_list"
   )
-  sim_list_autoplot_warning(
-    flows,
-    with_names, with_positions, with_cut_off, cut_off,
-    with_adjust_limits, adjust_limits, with_with_labels,
-    with_labels, with_normalisation, normalisation,
-    with_quantiles = !missing(qmin) || !missing(qmax)
+  warn_unused_sim_list_args(
+    c(
+      cut_off = with_cut_off, adjust_limits = with_adjust_limits,
+      with_labels = with_with_labels, normalisation = with_normalisation,
+      qmin = !missing(qmin), qmax = !missing(qmax)
+    ),
+    flows, with_names, with_positions
   )
   background <- check_background(background, with_positions)
   sim_data_stat <- sim_list_plot_data(object, flows, normalisation, qmin, qmax,
@@ -1501,7 +1452,7 @@ check_sim_list_colours <- function(dots, quantile_colours,
   check_colour_param(disk_colour, "disk_colour", call = call)
   with_quantiles <- flows == "full" ||
     (with_positions && flows %in% c("destination", "attractiveness"))
-  warn_unused_colours(
+  warn_unused_args(
     given = c(
       quantile_colours = with_quantile_colours ||
         any(c("colour", "color") %in% names(dots)),

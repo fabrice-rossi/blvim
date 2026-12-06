@@ -851,7 +851,7 @@ test_that("autoplot.sim_list shows the activity of the destinations", {
   )
   expect_warning(
     ggplot2::autoplot(models, flows = "activity", qmin = 0.1),
-    "not used"
+    "qmin.*only used"
   )
   ## static models have no activity
   config <- create_locations(5, 5, seed = 1)
@@ -990,7 +990,7 @@ test_that("autoplot.sim_list warns about cut_off without positions", {
   for (flows in c("destination", "attractiveness", "activity")) {
     expect_warning(
       ggplot2::autoplot(models, flows = flows, cut_off = 0.1),
-      "cut_off.*is not used"
+      "cut_off.*is only used"
     )
   }
   ## the matrices of the flows and of the shares use the cut-off
@@ -999,7 +999,7 @@ test_that("autoplot.sim_list warns about cut_off without positions", {
   }
   expect_warning(
     grid_var_autoplot(sim_df(models), alpha, flows = "activity", cut_off = 0.1),
-    "cut_off.*is not used"
+    "cut_off.*is only used"
   )
 })
 

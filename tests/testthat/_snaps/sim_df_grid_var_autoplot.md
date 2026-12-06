@@ -5,12 +5,11 @@
     Condition
       Warning in `grid_var_autoplot()`:
       `main_tolerance` is only used when `flows` is "main"
-      ! `flows` is "nodal"
     Code
       plot <- grid_var_autoplot(models_df, range, flows = "main", qmax = 0.9)
     Condition
       Warning in `grid_var_autoplot()`:
-      `qmin` and `qmax` are not used when `flows` is "main"
+      `qmax` is only used when `flows` is "full", "destination" or "attractiveness"
 
 ---
 

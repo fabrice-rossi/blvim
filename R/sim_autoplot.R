@@ -1,104 +1,3 @@
-#' Warnings about the unused parameters of the plots of a model
-#'
-#' Issues a warning for each parameter of [autoplot.sim()] (or of
-#' [grid_autoplot()], [location_autoplot()] and the plots of the stability
-#' and of the sensitivity) that was given but is not used by the requested
-#' representation: without positions, `cut_off`, `adjust_limits`,
-#' `with_labels` and the `show_*` parameters; with positions but without
-#' names, `with_labels`.
-#'
-#' @param with_names,with_positions the corresponding parameters of the
-#'   calling function
-#' @param with_show_dest,with_show_att,with_show_prod `TRUE` when the
-#'   corresponding parameter was given
-#' @param with_cut_off,with_adjust_limits,with_with_labels `TRUE` when the
-#'   corresponding parameter was given
-#' @param show_destination,show_attractiveness,show_production the values of
-#'   the corresponding parameters, for the messages
-#' @param cut_off,adjust_limits,with_labels the values of the corresponding
-#'   parameters, for the messages
-#' @param call caller environment for proper error reporting
-#' @returns `NULL`, invisibly
-#' @noRd
-sim_autoplot_warning <- function(with_names, with_positions,
-                                 with_show_dest, with_show_att, with_show_prod,
-                                 show_destination,
-                                 show_attractiveness,
-                                 show_production,
-                                 with_cut_off, cut_off,
-                                 with_adjust_limits, adjust_limits,
-                                 with_with_labels, with_labels,
-                                 call = rlang::caller_env()) {
-  if (!with_positions) {
-    if (with_cut_off) {
-      cli::cli_warn(
-        c("{.arg cut_off} is not used when {.arg with_positions}
-is {.val {FALSE}}",
-          "!" = "{.arg cut_off} is {.val {cut_off}}"
-        ),
-        call = call
-      )
-    }
-    if (with_adjust_limits) {
-      cli::cli_warn(
-        c("{.arg adjust_limits} is not used when {.arg with_positions}
-is {.val {FALSE}}",
-          "!" = "{.arg adjust_limits} is {.val {adjust_limits}}"
-        ),
-        call = call
-      )
-    }
-    if (with_with_labels) {
-      cli::cli_warn(
-        c("{.arg with_labels} is not used when {.arg with_positions}
-is {.val {FALSE}}",
-          "!" = "{.arg with_labels} is {.val {with_labels}}"
-        ),
-        call = call
-      )
-    }
-    if (with_show_dest) {
-      cli::cli_warn(
-        c("{.arg show_destination} is not used when {.arg with_positions}
-is {.val {FALSE}}",
-          "!" = "{.arg show_destination} is {.val {show_destination}}"
-        ),
-        call = call
-      )
-    }
-    if (with_show_att) {
-      cli::cli_warn(
-        c("{.arg show_attractiveness} is not used when {.arg with_positions}
-is {.val {FALSE}}",
-          "!" = "{.arg show_attractiveness} is {.val {show_attractiveness}}"
-        ),
-        call = call
-      )
-    }
-    if (with_show_prod) {
-      cli::cli_warn(
-        c("{.arg show_production} is not used when {.arg with_positions}
-is {.val {FALSE}}",
-          "!" = "{.arg show_production} is {.val {show_production}}"
-        ),
-        call = call
-      )
-    }
-  }
-  if (!with_names && with_positions) {
-    if (with_with_labels) {
-      cli::cli_warn(
-        c("{.arg with_labels} is not used when {.arg with_names}
-is {.val {FALSE}}",
-          "!" = "{.arg with_labels} is {.val {with_labels}}"
-        ),
-        call = call
-      )
-    }
-  }
-  invisible(NULL)
-}
-
 #' Flow map of a model
 #'
 #' Draws the individual flows of `sim_data` as arrows (see `geom_flow()`),
@@ -973,7 +872,7 @@ destination values are both shown as disks",
     )
   }
   disk_used <- with_positions && (!flow_lines || disk_kinds == 1)
-  warn_unused_colours(
+  warn_unused_args(
     given = c(
       flow_colour = with_flow_colour,
       flow_colour_by = with_flow_colour_by,
@@ -1575,15 +1474,13 @@ autoplot.sim <- function(object,
     disk_colour_by, object, flows, with_positions,
     show_destination, show_attractiveness, show_production
   )
-  sim_autoplot_warning(
-    with_names, with_positions,
-    with_show_dest, with_show_att, with_show_prod,
-    show_destination,
-    show_attractiveness,
-    show_production,
-    with_cut_off, cut_off,
-    with_adjust_limits, adjust_limits, with_with_labels,
-    with_labels
+  warn_unused_map_args(
+    c(
+      cut_off = with_cut_off, adjust_limits = with_adjust_limits,
+      with_labels = with_with_labels, show_destination = with_show_dest,
+      show_attractiveness = with_show_att, show_production = with_show_prod
+    ),
+    with_names, with_positions
   )
   background <- check_background(background, with_positions)
   sim_data <- fortify_sim_internal(object,

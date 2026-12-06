@@ -384,7 +384,7 @@ test_that("the fortify methods of the equilibria include the variables", {
   expect_equal(vector_pos$destination_size, dv$size[kept])
   expect_warning(
     ggplot2::fortify(stability, with_variables = TRUE),
-    "not used"
+    "only used"
   )
   expect_error(
     ggplot2::fortify(stability, type = "eigenvector", with_variables = 1),

@@ -58,3 +58,27 @@ test_that("check_attractiveness checks the reached destinations", {
     reach = TRUE
   ))
 })
+
+test_that("warn_unused_args warns about the given and unused parameters", {
+  expect_no_warning(warn_unused_args(c(a = FALSE, b = FALSE), FALSE, "here"))
+  expect_no_warning(warn_unused_args(c(a = TRUE, b = TRUE), TRUE, "here"))
+  expect_warning(
+    warn_unused_args(c(a = FALSE, b = TRUE), FALSE, "for the maps"),
+    "`b` is only used for the maps"
+  )
+  ## named use and reasons
+  warnings <- testthat::capture_warnings(warn_unused_args(
+    c(a = TRUE, b = TRUE, c = TRUE),
+    c(a = FALSE, b = TRUE, c = FALSE),
+    c(a = "for A", b = "for B", c = "for C")
+  ))
+  expect_equal(warnings, c("`a` is only used for A", "`c` is only used for C"))
+  ## the defaults of the maps can be overridden
+  expect_warning(
+    warn_unused_map_args(c(with_labels = TRUE), FALSE, TRUE),
+    "`with_labels` is only used when the names are shown"
+  )
+  expect_no_warning(warn_unused_map_args(
+    c(cut_off = TRUE), FALSE, FALSE, used = c(cut_off = TRUE)
+  ))
+})

@@ -588,12 +588,10 @@ fortify.sim <- function(model, data,
   flows <- rlang::arg_match(flows)
   check_with_variables(with_variables)
   check_main_tolerance(main_tolerance, !missing(main_tolerance), flows)
-  sim_autoplot_warning(
-    with_names, with_positions,
-    FALSE, FALSE, FALSE, NA, NA, NA,
-    with_cut_off, cut_off,
-    FALSE, NA, FALSE, NA
-  )
+  warn_unused_map_args(c(cut_off = with_cut_off), with_names, with_positions)
+  ## the fortify() generic of ggplot2 warns about the arguments that are
+  ## never evaluated, as an unused cut_off without positions
+  force(cut_off)
   fortify_sim_internal(
     model, flows, with_names, with_positions, cut_off,
     with_variables,

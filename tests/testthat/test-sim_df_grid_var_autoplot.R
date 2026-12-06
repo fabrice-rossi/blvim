@@ -400,7 +400,7 @@ test_that("grid_var_autoplot checks its parameters", {
   )
   expect_warning(
     grid_var_autoplot(models_df, range, flows = "activity", qmax = 0.9),
-    "not used"
+    "qmax.*only used"
   )
   expect_warning(
     grid_var_autoplot(models_df, range, flow_linewidth = c(0, 2)),

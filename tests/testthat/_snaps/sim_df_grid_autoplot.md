@@ -41,5 +41,4 @@
     Condition
       Warning in `grid_autoplot()`:
       `main_tolerance` is only used when `flows` is "main"
-      ! `flows` is "full"
 

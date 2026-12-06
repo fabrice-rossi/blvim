@@ -223,7 +223,7 @@ autoplot.sim_stability <- function(object,
   sign_colours <- check_colour_param(sign_colours, "sign_colours",
     levels = c("+", "-")
   )
-  warn_unused_colours(
+  warn_unused_args(
     given = c(
       kind_colours = !is.null(kind_colours),
       sign_colours = !is.null(sign_colours)
@@ -248,12 +248,12 @@ autoplot.sim_stability <- function(object,
 {.code type = \"eigenvector\"} and {.code with_positions = TRUE}"
   )
   if (type == "eigenvector") {
-    sim_autoplot_warning(
-      with_names, with_positions,
-      FALSE, FALSE, FALSE, FALSE, FALSE, FALSE,
-      with_cut_off, cut_off,
-      with_adjust_limits, adjust_limits,
-      with_with_labels, with_labels
+    warn_unused_map_args(
+      c(
+        cut_off = with_cut_off, adjust_limits = with_adjust_limits,
+        with_labels = with_with_labels
+      ),
+      with_names, with_positions
     )
   }
   sim_data <- fortify_stability_internal(
@@ -390,7 +390,7 @@ autoplot.sim_sensitivity <- function(object,
   sign_colours <- check_colour_param(sign_colours, "sign_colours",
     levels = c("+", "-")
   )
-  warn_unused_colours(
+  warn_unused_args(
     given = c(sign_colours = !is.null(sign_colours)),
     used = c(sign_colours = with_positions),
     reasons = c(sign_colours = "for the maps, with
@@ -402,12 +402,12 @@ autoplot.sim_sensitivity <- function(object,
   if (with_positions && is.null(positions)) {
     cli::cli_abort("Missing destination location positions")
   }
-  sim_autoplot_warning(
-    with_names, with_positions,
-    FALSE, FALSE, FALSE, FALSE, FALSE, FALSE,
-    with_cut_off, cut_off,
-    with_adjust_limits, adjust_limits,
-    with_with_labels, with_labels
+  warn_unused_map_args(
+    c(
+      cut_off = with_cut_off, adjust_limits = with_adjust_limits,
+      with_labels = with_with_labels
+    ),
+    with_names, with_positions
   )
   background <- check_background(background, with_positions)
   sim_data <- fortify_sensitivity_internal(
