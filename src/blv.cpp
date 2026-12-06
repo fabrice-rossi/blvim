@@ -26,6 +26,7 @@ namespace {
     int iterations = 0;
     int evaluations = 0;
     double gap = R_PosInf;
+    double potential = NA_REAL;
     double constraint_residual = 0.0;
     double rate = NA_REAL;
     blvim::SolverStatus status;
@@ -45,7 +46,7 @@ namespace {
 // relative constraint residual |sum(kappa Z) - sum(X)| / sum(X) must also be
 // small. The iterations stop when the normalised residual
 // max(gap / (1 + scale), constraint_residual) is below precision. The
-// returned Z and Y correspond to the same (last evaluated) iterate.
+// returned Z, Y and potential correspond to the same (last evaluated) iterate.
 //
 // The convergence rate of the normalised residual is estimated over windows of
 // rate_window iterations. When it is below one but so close to one that the
@@ -81,9 +82,10 @@ Rcpp::List blv(const arma::mat& costs,
   const auto log_residual = [&log_residuals](int k) -> double& {
     return log_residuals[k % (rate_window + 1)];
   };
-  // Z^alpha and X / A of the last valid iterate, from which the flows are
-  // built after the iterations
+  // Z^alpha, A and X / A of the last valid iterate, from which the flows
+  // and the potential are computed after the iterations
   arma::vec last_Z_alpha;
+  arma::vec last_A;
   arma::vec last_XA;
   int slow_windows = 0;
   bool converged = false;
@@ -109,6 +111,7 @@ Rcpp::List blv(const arma::mat& costs,
     const arma::vec D = Z_alpha % weights;
     ++out.evaluations;
     last_Z_alpha = Z_alpha;
+    last_A = A;
     last_XA = XA;
     // convergence assessment on the unit simplex
     const arma::vec kZ = kappa % Z;
@@ -209,6 +212,14 @@ Rcpp::List blv(const arma::mat& costs,
   // iterations stopped on an invalid state)
   if(out.evaluations > 0)
     out.Y = blvim::assemble_flows(W, last_XA, last_Z_alpha);
+  // potential of the returned Z, the last valid iterate unless the
+  // iterations stopped on an invalid state
+  const arma::vec A_final = code == blvim::SolverCode::invalid_state
+                                ? arma::vec(W * arma::pow(Z, alpha))
+                                : last_A;
+  out.potential =
+      blvim::origin_potential(X, arma::log(A_final) + log_row_scale, alpha) -
+      arma::dot(kappa, Z);
   if(converged)
     blvim::set_solver_status(out, blvim::SolverCode::converged, "converged");
   else
@@ -218,6 +229,7 @@ Rcpp::List blv(const arma::mat& costs,
       Rcpp::Named("Y") = out.Y, Rcpp::Named("iter") = out.iterations,
       Rcpp::Named("Z") = out.Z, Rcpp::Named("eval") = out.evaluations,
       Rcpp::Named("gap") = out.gap,
+      Rcpp::Named("potential") = out.potential,
       Rcpp::Named("constraint_residual") = out.constraint_residual,
       Rcpp::Named("rate") = out.rate,
       Rcpp::Named("status") = out.status.message,

@@ -20,7 +20,7 @@
 #' @noRd
 log_s_origins <- function(costs, alpha, beta, Z) {
   A <- -beta * costs + rep(alpha * log(Z), each = nrow(costs))
-  m <- apply(A, 1, max)
+  m <- A[cbind(seq_len(nrow(A)), max.col(A, ties.method = "first"))]
   log_s <- m + log(rowSums(exp(A - m)))
   log_s[m == -Inf] <- -Inf
   log_s

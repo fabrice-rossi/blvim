@@ -70,6 +70,7 @@ struct AscentResult {
   int iterations = 0;
   int evaluations = 0;  // evaluations of A, including the initial one
   double gap = R_PosInf;
+  double potential = NA_REAL;  // potential of the model at U
   SolverStatus status;
   IterationHistory history;
 };

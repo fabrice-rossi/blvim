@@ -361,7 +361,7 @@ greedy_max_trials <- function(max_trials, p) {
 #'   `one_blvim()`), `Z` (the final attractivenesses), `initial_Z` (the
 #'   starting point `Z`), `U` (the final rescaled attractivenesses
 #'   `U_j = kappa_j Z_j / sum_k kappa_k Z_k`) and `potential` (the final
-#'   potential, computed by `internal_sim_potential()`)
+#'   potential, computed by the solver)
 #' @noRd
 greedy_ascent <- function(setup, beta, Z, first_step = NULL) {
   control <- setup$control
@@ -391,9 +391,7 @@ greedy_run <- function(setup, beta, pre, Z) {
     Z = z_final,
     initial_Z = Z,
     U = rescaled_attractiveness(z_final, setup$kappa),
-    potential = internal_sim_potential(
-      setup$costs, setup$X, setup$alpha, beta, z_final, setup$kappa
-    )
+    potential = pre$potential
   )
 }
 

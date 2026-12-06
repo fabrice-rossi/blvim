@@ -1024,7 +1024,7 @@ blvim <- function(costs, X, alpha, beta, Z = NULL,
     }
     for (k in seq_len(nrow(Z))) {
       pre <- if (parallel) parallel_runs[[k]] else run_task(Z[k, ])
-      pre_potential <- internal_sim_potential(costs, X, alpha, beta, pre$Z[, 1], all_kappa)
+      pre_potential <- pre$potential
       logs$potential[k] <- pre_potential
       logs$iterations[k] <- pre$iter + 1L
       logs$converged[k] <- pre$converged

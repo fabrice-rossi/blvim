@@ -95,7 +95,8 @@ test_that("projected ascent output is unchanged without history", {
   result <- run_ascent(fixture_ascent())
 
   expect_named(
-    result, c("Z", "Y", "iter", "eval", "gap", "status", "converged")
+    result,
+    c("Z", "Y", "iter", "eval", "gap", "potential", "status", "converged")
   )
 })
 

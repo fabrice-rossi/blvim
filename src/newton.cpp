@@ -289,11 +289,15 @@ Rcpp::List blv_newton(const arma::mat& costs,
   Z.elem(reachable) = model.X_tot() * arma::exp(state.v) / kappa_reachable;
   arma::mat Y(costs.n_rows, costs.n_cols, arma::fill::zeros);
   Y.cols(reachable) = model.flows(state);
+  // the unreachable destinations do not contribute to the S_i
+  const double potential = blvim::potential_on_simplex(
+      X, state.log_A, alpha, arma::accu(arma::exp(state.v)));
   Rcpp::List output = Rcpp::List::create(
       Rcpp::Named("Z") = Z, Rcpp::Named("Y") = Y,
       Rcpp::Named("iter") = out.iterations,
       Rcpp::Named("eval") = out.evaluations,
       Rcpp::Named("gap") = out.gap,
+      Rcpp::Named("potential") = potential,
       Rcpp::Named("status") = out.status.message,
       Rcpp::Named("converged") = out.status.converged);
   if(record_history) {

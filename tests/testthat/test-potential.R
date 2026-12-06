@@ -204,3 +204,37 @@ test_that("stability and sensitivity work at large beta (#36)", {
     )
   }
 })
+
+test_that("the solvers return the potential of their result", {
+  config <- create_locations(10, 15, seed = 4)
+  withr::local_seed(5)
+  kappa <- runif(15, min = 0.5, max = 1.5)
+  X <- config$X
+  ## an origin without production
+  X[2] <- 0
+  shift <- seq(1000, 2000, length.out = 10)
+  for (algorithm in c("gradient", "gradient_z", "linear", "quadratic",
+                      "newton")) {
+    alpha <- if (algorithm == "newton") 0.8 else 1.3
+    for (costs in list(config$costs, config$costs + shift)) {
+      pre <- one_blvim(costs, X, alpha, 5, config$Z, kappa,
+        epsilon = 0.05, iter_max = 2000L, precision = 1e-6,
+        algorithm = algorithm, control = blvim_gradient_control(),
+        with_kappa = TRUE, active_tolerance = 1e-5
+      )
+      expect_equal(
+        pre$potential,
+        internal_sim_potential(costs, X, alpha, 5, pre$Z[, 1], kappa)
+      )
+    }
+  }
+  ## the potentials of the logs are those of the runs
+  Z <- matrix(runif(3 * 15, min = 0.5, max = 1.5), nrow = 3)
+  model <- blvim(config$costs, config$X, 1.3, 5, Z, kappa = kappa,
+    keep_runs = TRUE
+  )
+  expect_equal(
+    sim_logs(model)$potential,
+    vapply(sim_runs(model), sim_potential, numeric(1))
+  )
+})

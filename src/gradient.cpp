@@ -72,6 +72,7 @@ Rcpp::List blv_gradient(const arma::mat& costs,
       Rcpp::Named("iter") = result.iterations,
       Rcpp::Named("eval") = result.evaluations,
       Rcpp::Named("gap") = result.gap,
+      Rcpp::Named("potential") = result.potential,
       Rcpp::Named("status") = result.status.message,
       Rcpp::Named("converged") = result.status.converged);
   if(record_history) {
