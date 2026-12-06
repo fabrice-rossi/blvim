@@ -1063,6 +1063,12 @@ blvim <- function(costs, X, alpha, beta, Z = NULL,
 #'   each distinct final configuration, the one with the largest potential
 #'   (see details).
 #' @inheritParams sim_logs
+#' @param top `NULL` (default) or a positive integer: the number of best runs
+#'   to keep (the number of best distinct final configurations when `unique`
+#'   is `TRUE`), see the Selection of the best runs section.
+#' @param potential_gap `NULL` (default) or a non-negative number: the largest
+#'   relative gap between the potential of a kept run and the best potential,
+#'   see the Selection of the best runs section.
 #'
 #' @returns A `sim_list` containing the available spatial interaction models
 #'   produced by the algorithm runs.
@@ -1071,7 +1077,8 @@ blvim <- function(costs, X, alpha, beta, Z = NULL,
 #'   multiple runs retained with `keep_runs = TRUE`, the models are returned in
 #'   the same order as the starting points supplied to [blvim()] when `unique`
 #'   is `FALSE`, and in the order of the final configurations when `unique` is
-#'   `TRUE`.
+#'   `TRUE`. When `top` or `potential_gap` is given, the models are returned
+#'   by decreasing potential.
 #'
 #'   When multiple runs were performed with `keep_runs = FALSE`, only the
 #'   model associated with the largest final potential was retained: the
@@ -1095,6 +1102,28 @@ blvim <- function(costs, X, alpha, beta, Z = NULL,
 #'
 #' Use [sim_logs()] to extract the summary information recorded for multiple
 #' runs.
+#'
+#' @section Selection of the best runs:
+#' Distinct local maxima of the potential can be very similar: they often
+#' differ only by the activity of a few small destinations. As two runs reach
+#' the same final configuration only when they have the same active
+#' destinations (see [sim_logs()]), no value of `configuration_tolerance` can
+#' group such maxima. `top` and `potential_gap` select instead the runs (or
+#' the final configurations when `unique` is `TRUE`) by their potential, which
+#' [blvim()] maximises.
+#'
+#' When `top` or `potential_gap` is given, the runs are sorted by decreasing
+#' potential, the runs with the same potential being kept in their original
+#' order. Let \eqn{P^*} be the largest potential of the runs. `potential_gap`
+#' keeps the runs whose potential \eqn{P} satisfies
+#' \deqn{\frac{P^* - P}{|P^*|} \leq \textrm{potential\_gap},}{(P* - P) /
+#' |P*| <= potential_gap,}
+#' a relative gap that does not depend on the sign of the potential (which is
+#' often negative). When \eqn{P^* = 0}, the absolute gap \eqn{P^* - P} is
+#' used instead. `top` then keeps (at most) the `top` first runs. For
+#' instance, `potential_gap = 1e-3` keeps the runs whose potential is within
+#' 0.1% of the best one and `potential_gap = 0` the runs that reach exactly
+#' the best potential.
 #'
 #' @examples
 #' distances <- french_cities_distances[1:10, 1:10] / 1000
@@ -1139,6 +1168,10 @@ blvim <- function(costs, X, alpha, beta, Z = NULL,
 #' length(distinct)
 #' grid_sim_potential(distinct)
 #'
+#' # The three best runs, and the configurations within 20% of the best one
+#' grid_sim_potential(sim_runs(many, top = 3))
+#' grid_sim_potential(sim_runs(many, unique = TRUE, potential_gap = 0.2))
+#'
 #' @seealso
 #' [blvim()] for computing equilibrium spatial interaction models,
 #' [sim_logs()] for summaries of the individual runs, and [sim_list()] for
@@ -1146,7 +1179,8 @@ blvim <- function(costs, X, alpha, beta, Z = NULL,
 #'
 #' @export
 sim_runs <- function(sim, unique = FALSE, configuration_tolerance = NULL,
-                     active_tolerance = NULL) {
+                     active_tolerance = NULL, top = NULL,
+                     potential_gap = NULL) {
   if (!inherits(sim, "sim_blvim")) {
     cli::cli_abort("{.arg sim} must be an object of class {.cls sim_blvim}")
   }
@@ -1155,30 +1189,33 @@ sim_runs <- function(sim, unique = FALSE, configuration_tolerance = NULL,
   }
   check_tolerance(configuration_tolerance)
   check_tolerance(active_tolerance)
+  check_top(top)
+  check_potential_gap(potential_gap)
   if (is.null(sim$logs)) {
-    ## single run
+    ## single run (kept by any selection)
     return(sim_list(list(sim), validate = FALSE))
   }
   runs <- sim$runs
-  if (!is.null(runs)) {
-    ## location data may have been modified after the call to blvim()
-    attr(runs, "common")$origin <- sim$origin
-    attr(runs, "common")$destination <- sim$destination
-  }
-  if (!unique) {
-    return(runs)
-  }
   if (is.null(runs)) {
+    if (!unique) {
+      return(NULL)
+    }
     cli::cli_abort(c(
       "The models of the individual runs are not available",
       "i" = "Use {.code keep_runs = TRUE} in {.fn blvim} to keep them."
     ))
   }
+  ## location data may have been modified after the call to blvim()
+  attr(runs, "common")$origin <- sim$origin
+  attr(runs, "common")$destination <- sim$destination
+  if (!unique && is.null(top) && is.null(potential_gap)) {
+    return(runs)
+  }
   logs <- sim_logs(sim,
     configuration_tolerance = configuration_tolerance,
     active_tolerance = active_tolerance
   )
-  runs[best_configuration_runs(logs)]
+  runs[selected_runs(logs, unique, top, potential_gap)]
 }
 
 

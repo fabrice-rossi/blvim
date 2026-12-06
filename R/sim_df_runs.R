@@ -8,9 +8,10 @@
 #' @inheritParams sim_df
 #'
 #' @returns A `sim_df` with one row per run (or per final configuration when
-#'   `unique` is `TRUE`). In addition to the standard columns of [sim_df()],
-#'   it contains the following columns, inserted before the `sim_list`
-#'   column:
+#'   `unique` is `TRUE`), restricted to the best ones when `top` or
+#'   `potential_gap` is given. In addition to the standard columns of
+#'   [sim_df()], it contains the following columns, inserted before the
+#'   `sim_list` column:
 #'
 #'   * `run`: index of the run (with `unique = TRUE`, the best run of the
 #'     configuration);
@@ -31,6 +32,17 @@
 #' [sim_logs()], with the tolerances `configuration_tolerance` and
 #' `active_tolerance`.
 #'
+#' Distinct but similar local maxima generally have different active
+#' destinations, so that no tolerance can group them. `top` and
+#' `potential_gap` keep instead the best runs (or final configurations), by
+#' decreasing potential, as explained in the Selection of the best runs
+#' section of [sim_runs()]: `potential_gap` keeps the runs whose potential
+#' \eqn{P} satisfies \eqn{(P^* - P) / |P^*| \leq} `potential_gap`, where
+#' \eqn{P^*} is the best potential (the absolute gap \eqn{P^* - P} is used
+#' when \eqn{P^* = 0}), then `top` keeps the `top` first ones. The columns
+#' are the same, in particular `n_runs` still counts all the runs of each
+#' configuration.
+#'
 #' As the complete models are needed, multiple runs must be retained with
 #' `keep_runs = TRUE` in [blvim()].
 #'
@@ -46,12 +58,19 @@
 #' )
 #' sim_df_runs(model)
 #' sim_df_runs(model, unique = TRUE)
+#' # the final configurations within 20% of the best one
+#' sim_df_runs(model, unique = TRUE, potential_gap = 0.2)
+#' # the three best runs
+#' sim_df_runs(model, top = 3)
 sim_df_runs <- function(sim, unique = FALSE, configuration_tolerance = NULL,
-                        active_tolerance = NULL, sim_column = "sim") {
+                        active_tolerance = NULL, top = NULL,
+                        potential_gap = NULL, sim_column = "sim") {
   runs <- sim_runs(sim,
     unique = unique,
     configuration_tolerance = configuration_tolerance,
-    active_tolerance = active_tolerance
+    active_tolerance = active_tolerance,
+    top = top,
+    potential_gap = potential_gap
   )
   if (is.null(runs)) {
     cli::cli_abort(c(
@@ -67,10 +86,9 @@ sim_df_runs <- function(sim, unique = FALSE, configuration_tolerance = NULL,
     "run", "configuration", "n_active", "selected", "status", "gap",
     "evaluations"
   )
-  extra <- logs[run_columns]
+  extra <- logs[selected_runs(logs, unique, top, potential_gap), run_columns]
   if (unique) {
     n_runs <- tabulate(logs$configuration)
-    extra <- extra[best_configuration_runs(logs), ]
     extra <- cbind(
       extra[c("run", "configuration")],
       n_runs = n_runs[extra$configuration],

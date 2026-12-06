@@ -360,6 +360,124 @@ test_that("sim_runs with unique = TRUE handles the special cases", {
   )
 })
 
+## multiple start model with 18 runs, the last three starting from the same
+## points as the first three
+best_runs_model <- function() {
+  config <- create_locations(20, 25, seed = 21)
+  withr::local_seed(21)
+  sample <- sample_weighted_simplex(rep(1, 25), C = sum(config$X), n = 15)
+  starts <- rbind(sample$Z, sample$Z[1:3, ])
+  blvim(config$costs, config$X, 1.5, 20, starts, keep_runs = TRUE)
+}
+
+test_that("sim_runs keeps the best runs with top", {
+  model <- best_runs_model()
+  logs <- sim_logs(model)
+  all_runs <- sim_runs(model)
+  by_potential <- order(-logs$potential)
+  expect_equal(sim_runs(model, top = 5), all_runs[by_potential[1:5]])
+  expect_equal(sim_runs(model, top = 100), all_runs[by_potential])
+  expect_equal(sim_runs(model, top = 1)[[1]], all_runs[[by_potential[1]]])
+  ## identical starting points give exact ties, kept in the order of the runs
+  expect_identical(logs$potential[16:18], logs$potential[1:3])
+  expect_all_true(match(1:3, by_potential) < match(16:18, by_potential))
+  ## with unique = TRUE, the best configurations
+  distinct <- sim_runs(model, unique = TRUE)
+  expect_equal(sim_runs(model, unique = TRUE, top = 2), distinct[1:2])
+  expect_equal(sim_runs(model, unique = TRUE, top = 100), distinct)
+})
+
+test_that("sim_runs keeps the runs within potential_gap of the best one", {
+  model <- best_runs_model()
+  logs <- sim_logs(model)
+  all_runs <- sim_runs(model)
+  best <- max(logs$potential)
+  expect_lt(best, 0)
+  relative_gap <- (best - logs$potential) / abs(best)
+  gap <- stats::median(relative_gap)
+  expected <- order(-logs$potential)
+  expected <- expected[relative_gap[expected] <= gap]
+  expect_gt(length(expected), 1)
+  expect_lt(length(expected), nrow(logs))
+  expect_equal(sim_runs(model, potential_gap = gap), all_runs[expected])
+  expect_equal(
+    sim_runs(model, potential_gap = gap, top = 2),
+    all_runs[expected[1:2]]
+  )
+  ## with unique = TRUE, the configurations are already sorted
+  distinct <- sim_runs(model, unique = TRUE)
+  distinct_gap <- (best - grid_sim_potential(distinct)) / abs(best)
+  ## sim_potential() can differ from the potential of the logs by rounding
+  ## errors: avoid configurations at the boundary
+  gap <- mean(sort(distinct_gap)[2:3])
+  expect_equal(
+    sim_runs(model, unique = TRUE, potential_gap = gap),
+    distinct[1:2]
+  )
+  expect_equal(
+    sim_runs(model, unique = TRUE, potential_gap = gap, top = 1),
+    distinct[1]
+  )
+  expect_equal(
+    sim_runs(model, unique = TRUE, potential_gap = 10),
+    distinct
+  )
+})
+
+test_that("potential_gap is relative to the absolute best potential", {
+  model <- best_runs_model()
+  all_runs <- sim_runs(model)
+  relative_gap <- rep(1, 18)
+  relative_gap[c(11, 4, 9, 2)] <- c(0.02, 0, 0, 0.005)
+  for (best in c(-10, 10, 0)) {
+    modified <- model
+    modified$logs$potential <- if (best == 0) {
+      -relative_gap
+    } else {
+      best - abs(best) * relative_gap
+    }
+    ## ties (runs 4 and 9) in the order of the runs
+    expect_equal(
+      sim_runs(modified, potential_gap = 0.01),
+      all_runs[c(4, 9, 2)]
+    )
+    expect_equal(
+      sim_runs(modified, potential_gap = 0.05),
+      all_runs[c(4, 9, 2, 11)]
+    )
+    expect_equal(sim_runs(modified, potential_gap = 0), all_runs[c(4, 9)])
+    expect_equal(sim_runs(modified, top = 3), all_runs[c(4, 9, 2)])
+    expect_equal(
+      sim_runs(modified, potential_gap = 0.05, top = 3),
+      all_runs[c(4, 9, 2)]
+    )
+    expect_equal(
+      sim_runs(modified, potential_gap = 0.01, top = 10),
+      all_runs[c(4, 9, 2)]
+    )
+  }
+})
+
+test_that("sim_runs with top and potential_gap handles the special cases", {
+  config <- create_locations(20, 25, seed = 22)
+  single <- blvim(config$costs, config$X, 1.5, 20, config$Z)
+  runs <- sim_runs(single, top = 1, potential_gap = 0)
+  expect_length(runs, 1)
+  expect_equal(flows(runs[[1]]), flows(single))
+  withr::local_seed(22)
+  sample <- sample_weighted_simplex(rep(1, 25), C = sum(config$X), n = 3)
+  model <- blvim(config$costs, config$X, 1.5, 20, sample$Z)
+  expect_null(sim_runs(model, top = 2))
+  expect_null(sim_runs(model, potential_gap = 0.1))
+  expect_error(sim_runs(model, unique = TRUE, top = 2), "keep_runs")
+  for (top in list(0, -1, 1.5, NA, Inf, "a", c(1, 2))) {
+    expect_error(sim_runs(single, top = top), "positive integer")
+  }
+  for (gap in list(-0.1, NA, Inf, "a", c(0.1, 0.2))) {
+    expect_error(sim_runs(single, potential_gap = gap), "non-negative number")
+  }
+})
+
 test_that("reporting error cases", {
   expect_error(sim_runs(list()))
   expect_error(sim_logs(list()))

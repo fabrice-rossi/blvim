@@ -9,6 +9,8 @@ sim_df_runs(
   unique = FALSE,
   configuration_tolerance = NULL,
   active_tolerance = NULL,
+  top = NULL,
+  potential_gap = NULL,
   sim_column = "sim"
 )
 }
@@ -30,13 +32,22 @@ rescaled attractivenesses above which a destination is active (see
 details). The default \code{NULL} uses the tolerance of the model (see the
 Tolerance of the active destinations section of \code{\link[=sim_active]{sim_active()}}).}
 
+\item{top}{\code{NULL} (default) or a positive integer: the number of best runs
+to keep (the number of best distinct final configurations when \code{unique}
+is \code{TRUE}), see the Selection of the best runs section.}
+
+\item{potential_gap}{\code{NULL} (default) or a non-negative number: the largest
+relative gap between the potential of a kept run and the best potential,
+see the Selection of the best runs section.}
+
 \item{sim_column}{the name of the \code{sim_list} column (default \code{"sim"})}
 }
 \value{
 A \code{sim_df} with one row per run (or per final configuration when
-\code{unique} is \code{TRUE}). In addition to the standard columns of \code{\link[=sim_df]{sim_df()}},
-it contains the following columns, inserted before the \code{sim_list}
-column:
+\code{unique} is \code{TRUE}), restricted to the best ones when \code{top} or
+\code{potential_gap} is given. In addition to the standard columns of
+\code{\link[=sim_df]{sim_df()}}, it contains the following columns, inserted before the
+\code{sim_list} column:
 \itemize{
 \item \code{run}: index of the run (with \code{unique = TRUE}, the best run of the
 configuration);
@@ -64,6 +75,17 @@ and in the order of the final configurations when \code{unique} is \code{TRUE} (
 \code{\link[=sim_logs]{sim_logs()}}, with the tolerances \code{configuration_tolerance} and
 \code{active_tolerance}.
 
+Distinct but similar local maxima generally have different active
+destinations, so that no tolerance can group them. \code{top} and
+\code{potential_gap} keep instead the best runs (or final configurations), by
+decreasing potential, as explained in the Selection of the best runs
+section of \code{\link[=sim_runs]{sim_runs()}}: \code{potential_gap} keeps the runs whose potential
+\eqn{P} satisfies \eqn{(P^* - P) / |P^*| \leq} \code{potential_gap}, where
+\eqn{P^*} is the best potential (the absolute gap \eqn{P^* - P} is used
+when \eqn{P^* = 0}), then \code{top} keeps the \code{top} first ones. The columns
+are the same, in particular \code{n_runs} still counts all the runs of each
+configuration.
+
 As the complete models are needed, multiple runs must be retained with
 \code{keep_runs = TRUE} in \code{\link[=blvim]{blvim()}}.
 }
@@ -77,6 +99,10 @@ model <- blvim(distances, production, 1.5, 1 / 50,
 )
 sim_df_runs(model)
 sim_df_runs(model, unique = TRUE)
+# the final configurations within 20\% of the best one
+sim_df_runs(model, unique = TRUE, potential_gap = 0.2)
+# the three best runs
+sim_df_runs(model, top = 3)
 }
 \seealso{
 \code{\link[=sim_runs]{sim_runs()}}, \code{\link[=sim_logs]{sim_logs()}}, \code{\link[=sim_df]{sim_df()}}, \code{\link[=blvim]{blvim()}}

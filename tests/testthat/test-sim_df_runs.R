@@ -68,7 +68,61 @@ test_that("sim_df_runs supports a custom sim column and a single run", {
   expect_true(single_df$selected)
 })
 
+test_that("sim_df_runs keeps the best runs with top and potential_gap", {
+  model <- multiple_start_model()
+  logs <- sim_logs(model)
+  all_df <- sim_df_runs(model)
+  best <- max(logs$potential)
+  relative_gap <- (best - logs$potential) / abs(best)
+  gap <- stats::median(relative_gap)
+  expected <- order(-logs$potential)
+  expected <- expected[relative_gap[expected] <= gap]
+  cases <- list(
+    list(args = list(top = 4), rows = order(-logs$potential)[1:4]),
+    list(args = list(potential_gap = gap), rows = expected),
+    list(args = list(potential_gap = gap, top = 2), rows = expected[1:2])
+  )
+  for (case in cases) {
+    args <- case$args
+    rows <- case$rows
+    best_df <- do.call(sim_df_runs, c(list(model), args))
+    expect_named(best_df, names(all_df))
+    expect_equal(best_df$run, rows)
+    expect_equal(best_df$potential, logs$potential[rows])
+    expect_equal(best_df$configuration, logs$configuration[rows])
+    expect_equal(
+      sim_column(best_df),
+      do.call(sim_runs, c(list(model), args))
+    )
+  }
+})
+
+test_that("sim_df_runs keeps the best configurations", {
+  model <- multiple_start_model()
+  distinct_df <- sim_df_runs(model, unique = TRUE)
+  best_df <- sim_df_runs(model, unique = TRUE, top = 2)
+  expect_named(best_df, names(distinct_df))
+  expect_equal(best_df$configuration, 1:2)
+  ## n_runs counts all the runs of the configurations
+  expect_equal(best_df$n_runs, distinct_df$n_runs[1:2])
+  expect_equal(best_df$run, distinct_df$run[1:2])
+  expect_equal(sim_column(best_df), sim_runs(model, unique = TRUE, top = 2))
+  all_df <- sim_df_runs(model, unique = TRUE, potential_gap = 10)
+  expect_equal(all_df$run, distinct_df$run)
+  best_only <- sim_df_runs(model, unique = TRUE, potential_gap = 0)
+  expect_equal(best_only$configuration, 1L)
+  expect_true(best_only$selected)
+})
+
 test_that("sim_df_runs reports errors", {
+  expect_error(
+    sim_df_runs(multiple_start_model(), top = 0),
+    "positive integer"
+  )
+  expect_error(
+    sim_df_runs(multiple_start_model(), potential_gap = -1),
+    "non-negative number"
+  )
   model <- multiple_start_model(keep_runs = FALSE)
   expect_error(sim_df_runs(model), "keep_runs")
   expect_error(sim_df_runs(model, unique = TRUE), "keep_runs")

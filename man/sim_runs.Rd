@@ -8,7 +8,9 @@ sim_runs(
   sim,
   unique = FALSE,
   configuration_tolerance = NULL,
-  active_tolerance = NULL
+  active_tolerance = NULL,
+  top = NULL,
+  potential_gap = NULL
 )
 }
 \arguments{
@@ -28,6 +30,14 @@ value chosen by \code{\link[=blvim]{blvim()}}, the square root of its \code{prec
 rescaled attractivenesses above which a destination is active (see
 details). The default \code{NULL} uses the tolerance of the model (see the
 Tolerance of the active destinations section of \code{\link[=sim_active]{sim_active()}}).}
+
+\item{top}{\code{NULL} (default) or a positive integer: the number of best runs
+to keep (the number of best distinct final configurations when \code{unique}
+is \code{TRUE}), see the Selection of the best runs section.}
+
+\item{potential_gap}{\code{NULL} (default) or a non-negative number: the largest
+relative gap between the potential of a kept run and the best potential,
+see the Selection of the best runs section.}
 }
 \value{
 A \code{sim_list} containing the available spatial interaction models
@@ -37,7 +47,8 @@ For a single run, a one-element \code{sim_list} containing \code{sim} is returne
 multiple runs retained with \code{keep_runs = TRUE}, the models are returned in
 the same order as the starting points supplied to \code{\link[=blvim]{blvim()}} when \code{unique}
 is \code{FALSE}, and in the order of the final configurations when \code{unique} is
-\code{TRUE}.
+\code{TRUE}. When \code{top} or \code{potential_gap} is given, the models are returned
+by decreasing potential.
 
 When multiple runs were performed with \code{keep_runs = FALSE}, only the
 model associated with the largest final potential was retained: the
@@ -67,6 +78,30 @@ modifications made after the call to \code{\link[=blvim]{blvim()}}, for instance
 Use \code{\link[=sim_logs]{sim_logs()}} to extract the summary information recorded for multiple
 runs.
 }
+\section{Selection of the best runs}{
+
+Distinct local maxima of the potential can be very similar: they often
+differ only by the activity of a few small destinations. As two runs reach
+the same final configuration only when they have the same active
+destinations (see \code{\link[=sim_logs]{sim_logs()}}), no value of \code{configuration_tolerance} can
+group such maxima. \code{top} and \code{potential_gap} select instead the runs (or
+the final configurations when \code{unique} is \code{TRUE}) by their potential, which
+\code{\link[=blvim]{blvim()}} maximises.
+
+When \code{top} or \code{potential_gap} is given, the runs are sorted by decreasing
+potential, the runs with the same potential being kept in their original
+order. Let \eqn{P^*} be the largest potential of the runs. \code{potential_gap}
+keeps the runs whose potential \eqn{P} satisfies
+\deqn{\frac{P^* - P}{|P^*|} \leq \textrm{potential\_gap},}{(P* - P) /
+|P*| <= potential_gap,}
+a relative gap that does not depend on the sign of the potential (which is
+often negative). When \eqn{P^* = 0}, the absolute gap \eqn{P^* - P} is
+used instead. \code{top} then keeps (at most) the \code{top} first runs. For
+instance, \code{potential_gap = 1e-3} keeps the runs whose potential is within
+0.1\% of the best one and \code{potential_gap = 0} the runs that reach exactly
+the best potential.
+}
+
 \examples{
 distances <- french_cities_distances[1:10, 1:10] / 1000
 production <- rep(1, 10)
@@ -109,6 +144,10 @@ many <- blvim(distances, production, 1.5, 1 / 50, blvim_initialise(n = 10),
 distinct <- sim_runs(many, unique = TRUE)
 length(distinct)
 grid_sim_potential(distinct)
+
+# The three best runs, and the configurations within 20\% of the best one
+grid_sim_potential(sim_runs(many, top = 3))
+grid_sim_potential(sim_runs(many, unique = TRUE, potential_gap = 0.2))
 
 }
 \seealso{

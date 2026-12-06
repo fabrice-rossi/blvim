@@ -92,6 +92,94 @@ best_configuration_runs <- function(logs) {
   best[!duplicated(logs$configuration[best])]
 }
 
+#' Best runs by potential
+#'
+#' Orders runs (or final configurations) by decreasing potential, keeps those
+#' within a relative gap of the best potential and then the first ones.
+#'
+#' @param potential a numeric vector of potentials, one per run or
+#'   configuration
+#' @param top `NULL` or a positive integer: the number of best elements to
+#'   keep
+#' @param potential_gap `NULL` or a non-negative number: largest relative gap
+#'   to the best potential, \eqn{(P^* - P) / |P^*|}, or absolute gap
+#'   \eqn{P^* - P} when the best potential \eqn{P^*} is zero
+#' @returns an integer vector of indices of `potential`, by decreasing
+#'   potential, ties in their original order
+#' @noRd
+select_best_runs <- function(potential, top = NULL, potential_gap = NULL) {
+  selected <- order(-potential)
+  if (!is.null(potential_gap)) {
+    best <- max(potential, na.rm = TRUE)
+    gap <- best - potential[selected]
+    if (best != 0) {
+      gap <- gap / abs(best)
+    }
+    selected <- selected[!is.na(gap) & gap <= potential_gap]
+  }
+  if (!is.null(top)) {
+    selected <- utils::head(selected, top)
+  }
+  selected
+}
+
+#' Runs selected by sim_runs()
+#'
+#' Computes the indices of the runs returned by `sim_runs()`: all the runs or
+#' the best run of each final configuration, optionally restricted to the
+#' best ones by potential (see `select_best_runs()`).
+#'
+#' @param logs a `blvim_logs` data frame produced by `sim_logs()`
+#' @param unique whether to keep one run per final configuration
+#' @inheritParams select_best_runs
+#' @returns an integer vector of row indices of `logs`
+#' @noRd
+selected_runs <- function(logs, unique, top = NULL, potential_gap = NULL) {
+  index <- if (unique) best_configuration_runs(logs) else seq_len(nrow(logs))
+  if (!is.null(top) || !is.null(potential_gap)) {
+    index <- index[select_best_runs(logs$potential[index], top, potential_gap)]
+  }
+  index
+}
+
+#' Check the top argument of sim_runs()
+#'
+#' @param top the value to check
+#' @param call the environment of the call, for the error message
+#' @returns `NULL`, invisibly; called for its side effect (an error when `top`
+#'   is neither `NULL` nor a positive integer)
+#' @noRd
+check_top <- function(top, call = rlang::caller_env()) {
+  valid <- is.null(top) ||
+    (rlang::is_scalar_integerish(top, finite = TRUE) && top >= 1)
+  if (!valid) {
+    cli::cli_abort("{.arg top} must be {.code NULL} or a positive integer",
+      call = call
+    )
+  }
+  invisible(NULL)
+}
+
+#' Check the potential_gap argument of sim_runs()
+#'
+#' @param potential_gap the value to check
+#' @param call the environment of the call, for the error message
+#' @returns `NULL`, invisibly; called for its side effect (an error when
+#'   `potential_gap` is neither `NULL` nor a non-negative number)
+#' @noRd
+check_potential_gap <- function(potential_gap, call = rlang::caller_env()) {
+  valid <- is.null(potential_gap) ||
+    (is.numeric(potential_gap) && length(potential_gap) == 1L &&
+      is.finite(potential_gap) && potential_gap >= 0)
+  if (!valid) {
+    cli::cli_abort(
+      "{.arg potential_gap} must be {.code NULL} or a non-negative number",
+      call = call
+    )
+  }
+  invisible(NULL)
+}
+
 #' Check a positive number
 #'
 #' Checks that a value is a positive number (not `NULL`).

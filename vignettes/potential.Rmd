@@ -689,6 +689,29 @@ exchange flow between two location reverses. This manifests in the two best
 models where the flow from Toulon to Marseille (best configuration) turns into 
 a flow from Marseille to Toulon (second best configuration).
 
+Maxima this close cannot be grouped with a larger `configuration_tolerance`:
+two runs reach the same final configuration only when they have the same
+active destinations (see `sim_logs()`), and the configurations of this
+example all differ by their active destinations. The `top` and
+`potential_gap` arguments of `sim_runs()` and `sim_df_runs()` select instead
+the best runs, or the best configurations with `unique = TRUE`, by their
+potential. Here, four configurations have a potential within 0.1% of the best
+one (`potential_gap` is a relative gap, see `?sim_runs`).
+
+```{r}
+near_optimal <- sim_df_runs(model, unique = TRUE, potential_gap = 1e-3)
+near_optimal[c("potential", "configuration", "n_runs", "n_active")]
+active <- grid_sim_active(sim_column(near_optimal))
+colnames(active) <- french_cities$name[1:15]
+## Marseille, Toulon, Lyon and Saint-Étienne
+active[, c(2, 12, 3, 14)]
+```
+
+The four configurations have 13 active destinations and combine two choices,
+Marseille or Toulon and Saint-Étienne or Lyon: the two best ones keep
+Saint-Étienne, with Marseille (best configuration) or Toulon (second best
+configuration), the next two keep Lyon instead.
+
 Random starting points give no guarantee of reaching the global maximum. With
 `search = "local"` (see the Local search section of `?blvim`), `blvim()`
 improves the best run with the local search of the greedy search of

@@ -159,6 +159,11 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   configuration, the best run of each. `sim_df_runs()` combines these models
   with their summaries in a `sim_df`. The models returned by `sim_runs()` use
   the location data (names, positions and variables) of the main model.
+  As distinct but similar maxima generally have different active
+  destinations, which no tolerance can group, `sim_runs()` and
+  `sim_df_runs()` also select the best runs (or configurations) by their
+  potential: `top` keeps the `top` best ones and `potential_gap` those whose
+  potential is within this relative gap of the best one.
   `summary()` methods for the results of `sim_logs()` and `sim_history()`
   describe the runs (distinct configurations found, share of the runs that
   reach the best one, convergence) and the iterations (convergence rate of
