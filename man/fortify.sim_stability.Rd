@@ -84,6 +84,7 @@ as the last columns, prefixed by \code{destination_}, as in \code{\link[=fortify
 \examples{
 \dontshow{if (requireNamespace("ggplot2", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 positions <- as.matrix(french_cities[1:15, c("th_longitude", "th_latitude")])
+colnames(positions) <- c("longitude", "latitude")
 distances <- french_cities_distances[1:15, 1:15] / 1000 ## convert to km
 locations <- list(names = french_cities$name[1:15], positions = positions)
 model <- blvim(distances, rep(1, 15), 1.5, 1 / 50, rep(1, 15),

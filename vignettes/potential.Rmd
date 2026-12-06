@@ -671,8 +671,9 @@ reveal the smaller ones.
 #|   A grid of maps of the 15 French cities, one panel per distinct final
 #|   configuration labelled by its potential, showing the flows between the
 #|   cities with line widths proportional to their square roots.
-destination_positions(model) <-
-  as.matrix(french_cities[1:15, c("th_longitude", "th_latitude")])
+positions <- as.matrix(french_cities[1:15, c("th_longitude", "th_latitude")])
+colnames(positions) <- c("longitude", "latitude")
+destination_positions(model) <- positions
 grid_autoplot(sim_df_runs(model, unique = TRUE), round(potential, 4),
   with_positions = TRUE, flow_transform = "sqrt"
 ) +

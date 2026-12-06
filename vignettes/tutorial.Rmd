@@ -79,13 +79,14 @@ are needed by most of the representations of the results. They can be given
 at creation with the `origin_data` and `destination_data` arguments, which
 saves setting them on each model with `origin_positions<-()` and
 `destination_positions<-()`. For a non-bipartite model, both must be
-identical.
+identical. The positions are the longitudes and latitudes of the town halls,
+whose columns are renamed `longitude` and `latitude`: the axis titles of the
+maps come from these names.
 
 ```{r}
-locations <- list(
-  names = cities$name,
-  positions = as.matrix(cities[c("th_longitude", "th_latitude")])
-)
+positions <- as.matrix(cities[c("th_longitude", "th_latitude")])
+colnames(positions) <- c("longitude", "latitude")
+locations <- list(names = cities$name, positions = positions)
 ```
 
 ## The cost scale
@@ -269,8 +270,7 @@ autoplot(model,
   with_positions = TRUE, show_destination = TRUE, with_names = TRUE,
   cut_off = 1
 ) +
-  coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL)
+  coord_sf(crs = "epsg:4326")
 ```
 
 Paris receives visitors from most cities:
@@ -320,7 +320,7 @@ autoplot(model, "nodal",
   flow_colour_by = destination_name
 ) +
   coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL, colour = "centre")
+  labs(colour = "centre")
 ```
 
 Paris is the main destination of only a few of its neighbours: the residents
@@ -362,7 +362,7 @@ autoplot(model, "nodal",
     labels = c("TRUE" = "same department", "FALSE" = "other department")
   ) +
   coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL, colour = "nodal flow")
+  labs(colour = "nodal flow")
 ```
 
 `r sum(cities$department[nodal$from] != cities$department[nodal$to])` of
@@ -434,7 +434,6 @@ grid_autoplot(models_df,
   flows = "destination", with_positions = TRUE
 ) +
   coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL) +
   theme(axis.text = element_blank(), axis.ticks = element_blank())
 ```
 
@@ -516,7 +515,6 @@ grid_autoplot(kappa_df, paris,
   with_positions = TRUE, show_destination = TRUE, cut_off = 1
 ) +
   coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL) +
   theme(axis.text = element_blank(), axis.ticks = element_blank())
 ```
 
@@ -537,7 +535,6 @@ location_autoplot(paris_kappa,
   with_positions = TRUE, with_names = TRUE, cut_off = 1
 ) +
   coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL) +
   theme(axis.text = element_blank(), axis.ticks = element_blank())
 ```
 

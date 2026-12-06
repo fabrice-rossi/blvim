@@ -125,6 +125,7 @@ the colours of the two signs.
 \examples{
 \dontshow{if (requireNamespace("ggplot2", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 positions <- as.matrix(french_cities[1:15, c("th_longitude", "th_latitude")])
+colnames(positions) <- c("longitude", "latitude")
 distances <- french_cities_distances[1:15, 1:15] / 1000 ## convert to km
 production <- rep(1, 15)
 attractiveness <- rep(1, 15)

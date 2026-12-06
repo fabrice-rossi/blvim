@@ -58,6 +58,7 @@ model <- static_blvim(distances, production, 1.5, 1 / 500, attractiveness)
 head(flows_df(model))
 ## with location data
 positions <- as.matrix(french_cities[1:10, c("th_longitude", "th_latitude")])
+colnames(positions) <- c("longitude", "latitude")
 model <- static_blvim(distances, production, 1.5, 1 / 500, attractiveness,
   origin_data = list(positions = positions),
   destination_data = list(positions = positions)

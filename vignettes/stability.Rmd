@@ -441,8 +441,9 @@ model <- blvim(distances, production, 1.5, 1 / 50, blvim_initialise(n = 20),
   bipartite = FALSE
 )
 destination_names(model) <- french_cities$name[1:15]
-destination_positions(model) <-
-  as.matrix(french_cities[1:15, c("th_longitude", "th_latitude")])
+positions <- as.matrix(french_cities[1:15, c("th_longitude", "th_latitude")])
+colnames(positions) <- c("longitude", "latitude")
+destination_positions(model) <- positions
 ```
 
 ### The Equilibrium
@@ -464,8 +465,7 @@ autoplot(model,
   flows = "full", with_positions = TRUE,
   show_attractiveness = TRUE, with_names = TRUE
 ) +
-  coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL)
+  coord_sf(crs = "epsg:4326")
 ```
 
 Marseille and Saint-Étienne are the most attractive cities: they receive
@@ -560,8 +560,7 @@ its sign. Only the relative signs are meaningful.
 #|   Havre has a tiny disk of the same sign as Nantes and the other cities are
 #|   not shown.
 autoplot(stability, "eigenvector", with_positions = TRUE, with_names = TRUE) +
-  coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL)
+  coord_sf(crs = "epsg:4326")
 ```
 
 The slowest direction opposes Nantes and Rennes, the two most interdependent
@@ -619,8 +618,7 @@ opposite effect. The other cities are much less affected.
 #|   positive. A few small disks appear elsewhere, mainly in the north for
 #|   beta.
 autoplot(sensitivity, with_positions = TRUE, with_names = TRUE) +
-  coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL)
+  coord_sf(crs = "epsg:4326")
 ```
 
 We check the derivatives with respect to $\beta$ with centred finite

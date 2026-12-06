@@ -979,19 +979,15 @@ ggplot(
 ```{r}
 frcosts <- french_cities_distances[1:20, 102:121] / 1000
 fr_prod <- french_cities$population[1:20]
+positions <- as.matrix(french_cities[c("th_longitude", "th_latitude")])
+colnames(positions) <- c("longitude", "latitude")
 origin_data <- list(
   names = french_cities$name[1:20],
-  positions = as.matrix(french_cities[
-    1:20,
-    c("th_longitude", "th_latitude")
-  ])
+  positions = positions[1:20, ]
 )
 destination_data <- list(
   names = french_cities$name[102:121],
-  positions = as.matrix(french_cities[
-    102:121,
-    c("th_longitude", "th_latitude")
-  ])
+  positions = positions[102:121, ]
 )
 ```
 

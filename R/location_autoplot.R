@@ -97,6 +97,7 @@
 #' @examplesIf requireNamespace("ggplot2", quietly = TRUE)
 #' cities <- french_cities[1:10, ]
 #' positions <- as.matrix(cities[c("th_longitude", "th_latitude")])
+#' colnames(positions) <- c("longitude", "latitude")
 #' distances <- french_cities_distances[1:10, 1:10] / 1000 ## convert to km
 #' production <- rep(1, 10)
 #' attractiveness <- log(cities$area)

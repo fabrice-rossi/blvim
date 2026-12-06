@@ -158,6 +158,7 @@ fortify_stability_internal <- function(object, type, which, with_names,
 #' @returns a data frame, see details
 #' @examplesIf requireNamespace("ggplot2", quietly = TRUE)
 #' positions <- as.matrix(french_cities[1:15, c("th_longitude", "th_latitude")])
+#' colnames(positions) <- c("longitude", "latitude")
 #' distances <- french_cities_distances[1:15, 1:15] / 1000 ## convert to km
 #' locations <- list(names = french_cities$name[1:15], positions = positions)
 #' model <- blvim(distances, rep(1, 15), 1.5, 1 / 50, rep(1, 15),
@@ -304,6 +305,7 @@ fortify_sensitivity_internal <- function(object, parameters, with_names,
 #' @returns a data frame, see details
 #' @examplesIf requireNamespace("ggplot2", quietly = TRUE)
 #' positions <- as.matrix(french_cities[1:15, c("th_longitude", "th_latitude")])
+#' colnames(positions) <- c("longitude", "latitude")
 #' distances <- french_cities_distances[1:15, 1:15] / 1000 ## convert to km
 #' locations <- list(names = french_cities$name[1:15], positions = positions)
 #' model <- blvim(distances, rep(1, 15), 1.5, 1 / 50, rep(1, 15),

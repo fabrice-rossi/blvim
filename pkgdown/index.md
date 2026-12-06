@@ -85,6 +85,8 @@ destinations <- french_cities[
   (nrow(french_cities) - 19):nrow(french_cities),
   c("th_longitude", "th_latitude")
 ]
+colnames(origins) <- c("longitude", "latitude")
+colnames(destinations) <- c("longitude", "latitude")
 ## cost matrix
 cost_matrix <-
   french_cities_distances[

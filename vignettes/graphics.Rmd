@@ -90,16 +90,18 @@ We use the first 15 French cities of the `french_cities` data set, as in
 with $\alpha=1.25$ and a cost scale $1/\beta$ of 125 km, and the best of 20
 runs of `blvim()` from random starting points. The graphical representations
 use the names and the positions of the cities, given here when the model is
-built. The other runs are kept (`keep_runs = TRUE`) and the iterations of the
-gradient ascent are recorded (`history = TRUE`), for the diagnostics.
+built. The positions are the longitudes and latitudes of the town halls,
+whose columns are renamed `longitude` and `latitude`: the axis titles of the
+maps come from these names. The other runs are kept (`keep_runs = TRUE`) and
+the iterations of the gradient ascent are recorded (`history = TRUE`), for
+the diagnostics.
 
 ```{r}
 distances <- french_cities_distances[1:15, 1:15] / 1000 ## convert to km
 production <- rep(1, 15)
-locations <- list(
-  names = french_cities$name[1:15],
-  positions = as.matrix(french_cities[1:15, c("th_longitude", "th_latitude")])
-)
+positions <- as.matrix(french_cities[1:15, c("th_longitude", "th_latitude")])
+colnames(positions) <- c("longitude", "latitude")
+locations <- list(names = french_cities$name[1:15], positions = positions)
 set.seed(1)
 model <- blvim(distances, production, 1.25, 1 / 125, blvim_initialise(n = 20),
   bipartite = FALSE, origin_data = locations, destination_data = locations,
@@ -188,8 +190,7 @@ With `with_positions = TRUE`, the flows are drawn as arrows from the origins
 to the destinations, whose width is proportional to the flow. The positions
 of the French cities are longitudes and latitudes: `coord_sf()` gives the
 map a correct aspect ratio (it needs the sf package). The axes are named
-after the columns of the positions: we remove these names from the next maps
-with `labs(x = NULL, y = NULL)`.
+after the columns of the positions, here `longitude` and `latitude`.
 
 ```{r full_map}
 #| fig.width: 6
@@ -224,8 +225,7 @@ above the cut-off (see below): here, only the active cities are named.
 autoplot(model,
   with_positions = TRUE, show_attractiveness = TRUE, with_names = TRUE
 ) +
-  coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL)
+  coord_sf(crs = "epsg:4326")
 ```
 
 The destination flows and the attractivenesses alone are shown as disks
@@ -239,8 +239,7 @@ whose area is proportional to the value: a zero value gives no disk.
 #|   and their names. Paris and Marseille have the largest disks, Nantes and
 #|   Lyon medium ones, Bordeaux, Strasbourg and Toulouse small ones.
 autoplot(model, "destination", with_positions = TRUE, with_names = TRUE) +
-  coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL)
+  coord_sf(crs = "epsg:4326")
 ```
 
 The nodal flows link each location that is not a terminal to the location to
@@ -259,8 +258,7 @@ destinations, and the map shows their catchment areas.
 autoplot(model, "nodal",
   with_positions = TRUE, show_destination = TRUE, with_names = TRUE
 ) +
-  coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL)
+  coord_sf(crs = "epsg:4326")
 ```
 
 If the ggrepel package is installed, the names of the flow maps are kept
@@ -289,8 +287,7 @@ autoplot(model, "nodal",
   with_positions = TRUE, show_attractiveness = TRUE, with_names = TRUE,
   name_locations = "all"
 ) +
-  coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL)
+  coord_sf(crs = "epsg:4326")
 ```
 
 The map of the main flows links each origin to its main destinations, also
@@ -318,8 +315,7 @@ autoplot(model, "main",
   with_positions = TRUE, show_destination = TRUE, with_names = TRUE,
   name_locations = "all"
 ) +
-  coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL)
+  coord_sf(crs = "epsg:4326")
 ```
 
 A larger tolerance reveals the secondary destinations that receive almost as
@@ -344,8 +340,7 @@ autoplot(model, "main",
   with_positions = TRUE, show_destination = TRUE, with_names = TRUE,
   name_locations = "all", main_tolerance = 0.7
 ) +
-  coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL)
+  coord_sf(crs = "epsg:4326")
 ```
 
 ### Selecting and Scaling the Flows
@@ -369,8 +364,7 @@ autoplot(model,
   with_positions = TRUE, show_attractiveness = TRUE,
   flow_transform = "sqrt", flow_linewidth = c(0, 2)
 ) +
-  coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL)
+  coord_sf(crs = "epsg:4326")
 ```
 
 `flow_transform` applies also to the colours of the flow matrix.
@@ -399,8 +393,7 @@ the disks of the destinations whose value is below it).
 autoplot(model,
   with_positions = TRUE, show_attractiveness = TRUE, cut_off = 0.05
 ) +
-  coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL)
+  coord_sf(crs = "epsg:4326")
 ```
 
 The limits of the map are those of all the locations, whatever the cut-off,
@@ -421,8 +414,7 @@ the northern and eastern cities.
 autoplot(model, "destination",
   with_positions = TRUE, with_names = TRUE, cut_off = 1.5
 ) +
-  coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL)
+  coord_sf(crs = "epsg:4326")
 ```
 
 With `adjust_limits = TRUE`, the limits are adjusted by ggplot2 to the
@@ -440,8 +432,7 @@ autoplot(model, "destination",
   with_positions = TRUE, with_names = TRUE, cut_off = 1.5,
   adjust_limits = TRUE
 ) +
-  coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL)
+  coord_sf(crs = "epsg:4326")
 ```
 
 ### The Arrows
@@ -486,8 +477,7 @@ autoplot(model,
   separation = 1, exclusion_radius = 3, flow_colour = "darkblue",
   flow_alpha = 0.6
 ) +
-  coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL)
+  coord_sf(crs = "epsg:4326")
 ```
 
 ### Names and Labels
@@ -507,8 +497,7 @@ above).
 autoplot(model, "attractiveness",
   with_positions = TRUE, with_names = TRUE, with_labels = TRUE
 ) +
-  coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL)
+  coord_sf(crs = "epsg:4326")
 ```
 
 ### Any Value of the Locations
@@ -532,8 +521,7 @@ minus its production, shows which cities attract visitors from the others.
 #|   Toulouse tiny negative ones.
 balance <- destination_flow(model) - production(model)
 location_autoplot(model, balance, with_positions = TRUE, with_names = TRUE) +
-  coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL)
+  coord_sf(crs = "epsg:4326")
 ```
 
 The values can also be categorical (a factor, a character or a logical
@@ -556,7 +544,7 @@ location_autoplot(model, main_destination, "origin",
   with_positions = TRUE, with_names = TRUE
 ) +
   coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL, fill = "main destination")
+  labs(fill = "main destination")
 ```
 
 This map complements the map of the main flows (`flows = "main"` with
@@ -657,8 +645,7 @@ autoplot(stability)
 #|   largest), Nantes and Lyon, of negative sign on Bordeaux (large), Marseille
 #|   and Paris (small). Strasbourg is not shown.
 autoplot(stability, "eigenvector", with_positions = TRUE, with_names = TRUE) +
-  coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL)
+  coord_sf(crs = "epsg:4326")
 ```
 
 `sim_sensitivity()` computes the derivatives of the attractivenesses with
@@ -800,8 +787,7 @@ nested squares. The names avoid the largest disks, as on the maps of a model.
 autoplot(intermediate, "destination",
   with_positions = TRUE, with_names = TRUE
 ) +
-  coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL)
+  coord_sf(crs = "epsg:4326")
 ```
 
 The map of the flows draws the median flows as black arrows, over light blue
@@ -824,8 +810,7 @@ arguments of the maps of a model (`cut_off`, `flow_transform`,
 autoplot(intermediate,
   with_positions = TRUE, with_names = TRUE, cut_off = 0.02
 ) +
-  coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL)
+  coord_sf(crs = "epsg:4326")
 ```
 
 In the collections of models of the Boltzmann-Lotka-Volterra model, the main
@@ -845,8 +830,7 @@ largest disk corresponds to a destination active in all the models.
 #|   the models, Montpellier and Saint-Étienne in about a third, and Toulon in
 #|   one model.
 autoplot(intermediate, "activity", with_positions = TRUE, with_names = TRUE) +
-  coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL)
+  coord_sf(crs = "epsg:4326")
 ```
 
 ### Nodal and Main Flows of a Collection
@@ -876,8 +860,7 @@ model is drawn. The quantiles and the normalisation are not used.
 autoplot(intermediate, "nodal",
   with_positions = TRUE, with_names = TRUE, name_locations = "all"
 ) +
-  coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL)
+  coord_sf(crs = "epsg:4326")
 ```
 
 The matrix of the main flows also shows the flows of the cities to
@@ -931,7 +914,6 @@ grid_autoplot(some_models, 1 / beta,
   flow_transform = "sqrt", fw_params = list(labeller = "label_both")
 ) +
   coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL) +
   theme(axis.text = element_blank(), axis.ticks = element_blank())
 ```
 
@@ -961,7 +943,6 @@ grid_var_autoplot(models_df, scale,
   flows = "activity", with_positions = TRUE, disk_size = 4
 ) +
   coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL) +
   theme(axis.text = element_blank(), axis.ticks = element_blank())
 ```
 
@@ -1009,7 +990,7 @@ autoplot(model, "attractiveness",
   with_positions = TRUE, with_names = TRUE, disk_size = 10
 ) +
   coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL, title = "Attractiveness") +
+  labs(title = "Attractiveness") +
   theme_light()
 ```
 
@@ -1071,8 +1052,7 @@ autoplot(model,
   with_positions = TRUE, show_attractiveness = TRUE, with_names = TRUE,
   flow_colour = "grey50", disk_colour = "darkred"
 ) +
-  coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL)
+  coord_sf(crs = "epsg:4326")
 ```
 
 The named vectors need all their names: here, the slowest direction of the
@@ -1089,8 +1069,7 @@ autoplot(sim_stability(model), "eigenvector",
   with_positions = TRUE, with_names = TRUE,
   sign_colours = c("+" = "darkred", "-" = "steelblue")
 ) +
-  coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL)
+  coord_sf(crs = "epsg:4326")
 ```
 
 The disks of the maps are drawn with the shape 21 of `geom_point()`, and their
@@ -1163,8 +1142,7 @@ autoplot(model, "nodal",
   with_positions = TRUE, show_destination = TRUE, with_names = TRUE,
   disk_colour_by = region
 ) +
-  coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL)
+  coord_sf(crs = "epsg:4326")
 ```
 
 The arrows are coloured by the region of the destination of the flows with
@@ -1190,7 +1168,7 @@ autoplot(model, "nodal",
 ) +
   scale_colour_discrete(aesthetics = c("colour", "fill")) +
   coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL, colour = "region", fill = "region")
+  labs(colour = "region", fill = "region")
 ```
 
 Both arguments accept any expression of their names, evaluated with data
@@ -1220,7 +1198,7 @@ autoplot(model,
     labels = c("TRUE" = "within a region", "FALSE" = "between regions")
   ) +
   coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL, colour = "flows")
+  labs(colour = "flows")
 ```
 
 An unknown name gives an error that lists the available names. A mapping
