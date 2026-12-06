@@ -39,8 +39,8 @@ NumericVector cpp_test_project_weighted_simplex(const arma::vec& y,
                                                 double C,
                                                 double tol = 1e-9,
                                                 int max_iter = 50) {
-  return blvim_test::as_r_vector(project_weighted_simplex(
-      y, kappa, arma::dot(kappa, kappa), C, tol, max_iter));
+  return blvim_test::as_r_vector(
+      project_weighted_simplex(y, kappa, C, tol, max_iter));
 }
 
 // [[Rcpp::export(rng = false)]]

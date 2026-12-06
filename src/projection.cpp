@@ -1,186 +1,261 @@
 // [[Rcpp::depends(RcppArmadillo)]]
+#include "projection.h"
+
 #include <RcppArmadillo.h>
 #include <cmath>
 #include <iomanip>
 #include <limits>
 #include <sstream>
 
-inline void eval_g_and_gprime(double lambda,
-                              const arma::vec& y,
-                              const arma::vec& kappa,
-                              double C,
-                              double& g,
-                              double& g_prime) {
-  g = -C;
-  g_prime = 0.0;
-  arma::uword p = y.n_elem;
-  for(arma::uword i = 0; i < p; ++i) {
-    double val = y[i] - lambda * kappa[i];
-    if(val > 0.0) {
-      g += kappa[i] * val;
-      g_prime -= kappa[i] * kappa[i];
-    }
-  }
-}
+// The three projections compute
+//
+//   z_j = max(y_j - lambda m_j, 0) with sum_j w_j z_j = C
+//
+// for a nonnegative "metric" m and positive weights w: the Euclidean
+// projection onto the unit simplex (m = w = 1, C = 1), the projection onto the
+// unit simplex for the norm sum_j v_j^2 / metric_j (m = metric, w = 1, C = 1;
+// the coordinates with a zero metric are fixed: they are not moved, apart from
+// clipping at zero) and the projection onto the weighted simplex
+// sum_j kappa_j z_j = C (m = w = kappa). They share a single implementation,
+// project_onto_simplex(): the policies below only give m and w (and the
+// weighted mass), the unit case being specialised at compile time so that it
+// accesses no metric vector at all.
+//
+// g(lambda) = sum_j w_j max(y_j - lambda m_j, 0) - C is convex, nonincreasing
+// and piecewise linear: on the set A of the active coordinates (those with a
+// positive y_j - lambda m_j), it is sum_A w_j y_j - lambda sum_A w_j m_j - C,
+// hence the Newton step lambda = (sum_A w_j y_j - C) / sum_A w_j m_j, which
+// finds the root in a finite number of steps.
+namespace {
 
-// Projection onto the weighted simplex
+  struct UnitSimplex {
+    static constexpr bool unit = true;
+    static constexpr bool has_fixed = false;
+    double m(arma::uword) const { return 1.0; }
+    double w(arma::uword) const { return 1.0; }
+    double wm(arma::uword) const { return 1.0; }
+    double mass(const arma::vec& z) const { return arma::accu(z); }
+  };
+
+  struct MetricSimplex {
+    static constexpr bool unit = false;
+    static constexpr bool has_fixed = true;
+    const arma::vec& metric;
+    double m(arma::uword j) const { return metric[j]; }
+    double w(arma::uword) const { return 1.0; }
+    double wm(arma::uword j) const { return metric[j]; }
+    double mass(const arma::vec& z) const { return arma::accu(z); }
+  };
+
+  struct WeightedSimplex {
+    static constexpr bool unit = false;
+    static constexpr bool has_fixed = false;
+    const arma::vec& kappa;
+    double m(arma::uword j) const { return kappa[j]; }
+    double w(arma::uword j) const { return kappa[j]; }
+    double wm(arma::uword j) const { return kappa[j] * kappa[j]; }
+    double mass(const arma::vec& z) const { return arma::dot(kappa, z); }
+  };
+
+  // a coordinate is free when it can move, that is when m_j > 0
+  template <typename Policy>
+  inline bool is_free(const Policy& policy, arma::uword j) {
+    if constexpr(Policy::has_fixed)
+      return policy.m(j) > 0.0;
+    else
+      return true;
+  }
+
+  // value of g(lambda) + C given sum_A w_j y_j, the fixed coordinates
+  // contributing their (constant) mass
+  template <typename Policy>
+  inline double active_mass(double sum_wy, double fixed_mass) {
+    if constexpr(Policy::has_fixed)
+      return sum_wy + fixed_mass;
+    else
+      return sum_wy;
+  }
+
+  // y_j - lambda m_j > 0, that is coordinate j is active, tested without the
+  // subtraction
+  template <typename Policy>
+  inline bool is_active(const Policy& policy,
+                        double y_j,
+                        double lambda,
+                        arma::uword j) {
+    return y_j > lambda * policy.m(j);
+  }
+
+  inline double positive_part(double v) {
+    return v > 0.0 ? v : 0.0;
+  }
+
+  template <typename Policy>
+  arma::vec project_onto_simplex(const arma::vec& y_in,
+                                 const Policy& policy,
+                                 double C,
+                                 double tol,
+                                 int max_iter) {
+    const arma::uword p = y_in.n_elem;
+    if(p == 0)
+      return arma::vec();
+    if(p == 1)
+      return arma::vec({C / policy.w(0)});
+
+    // The projection of y + c m is the one of y. When max(y) is huge (huge
+    // gradients in the projected ascent), the rounding errors of y - lambda m
+    // exceed the tolerance (catastrophic cancellations): we shift the free
+    // coordinates so that their max(y / m) is 0. The shift changes the
+    // rounding errors of the projection, so it is only used when needed, to
+    // keep the results unchanged otherwise. The criterion is relative to the
+    // total mass C.
+    double max_ratio = -std::numeric_limits<double>::infinity();
+    double max_free = -std::numeric_limits<double>::infinity();
+    if constexpr(Policy::unit) {
+      // the two maxima are equal: Armadillo's max() is faster than the loop
+      max_free = max_ratio = y_in.max();
+    } else {
+      for(arma::uword j = 0; j < p; ++j) {
+        if(is_free(policy, j)) {
+          const double ratio = y_in[j] / policy.m(j);
+          if(ratio > max_ratio)
+            max_ratio = ratio;
+          if(y_in[j] > max_free)
+            max_free = y_in[j];
+        }
+      }
+    }
+    const bool shifted =
+        max_free * std::numeric_limits<double>::epsilon() > tol * std::abs(C);
+    const double shift = shifted ? max_ratio : 0.0;
+    arma::vec y = y_in;
+    if(shifted)
+      for(arma::uword j = 0; j < p; ++j)
+        if(is_free(policy, j))
+          y[j] -= shift * policy.m(j);
+
+    // 1. Initialise lambda at a lower bound of the root: with all the free
+    // coordinates active, g(lambda) >= 0, and Newton steps then increase
+    // lambda monotonically to the root.
+    double sum_wy = 0.0;
+    double sum_wm = 0.0;
+    double fixed_mass = 0.0;
+    arma::uword count_active = 0;
+    for(arma::uword j = 0; j < p; ++j) {
+      if(is_free(policy, j)) {
+        sum_wy += policy.w(j) * y[j];
+        if constexpr(!Policy::unit)
+          sum_wm += policy.wm(j);
+        count_active++;
+      } else {
+        fixed_mass += positive_part(y[j]);
+      }
+    }
+    if constexpr(Policy::unit)
+      sum_wm = static_cast<double>(count_active);
+    double lambda = (active_mass<Policy>(sum_wy, fixed_mass) - C) / sum_wm;
+
+    // 2. Newton iterations
+    for(int iter = 0; iter < max_iter; ++iter) {
+      sum_wy = 0.0;
+      sum_wm = 0.0;
+      arma::uword count = 0;
+      // Scalar loop avoids intermediate memory allocation
+      for(arma::uword j = 0; j < p; ++j) {
+        if(is_free(policy, j) && is_active(policy, y[j], lambda, j)) {
+          sum_wy += policy.w(j) * y[j];
+          if constexpr(!Policy::unit)
+            sum_wm += policy.wm(j);
+          count++;
+        }
+      }
+      // an unchanged active set means that lambda is the root
+      if(count == 0 || count == count_active)
+        break;
+      count_active = count;
+      if constexpr(Policy::unit)
+        sum_wm = static_cast<double>(count);
+      const double lambda_new =
+          (active_mass<Policy>(sum_wy, fixed_mass) - C) / sum_wm;
+      if(!(lambda_new > lambda))
+        break;
+      lambda = lambda_new;
+    }
+
+    // 3. Construct the final z (no memory allocation)
+    arma::vec z(p);
+    sum_wm = 0.0;
+    arma::uword count = 0;
+    for(arma::uword j = 0; j < p; ++j) {
+      if(!is_free(policy, j)) {
+        z[j] = positive_part(y[j]);
+        continue;
+      }
+      if(is_active(policy, y[j], lambda, j)) {
+        // (the positive part protects against a contraction of the
+        // subtraction into a fused multiply-add, impossible when m = 1)
+        if constexpr(Policy::unit)
+          z[j] = y[j] - lambda;
+        else
+          z[j] = positive_part(y[j] - lambda * policy.m(j));
+        if constexpr(!Policy::unit)
+          sum_wm += policy.wm(j);
+        count++;
+      } else {
+        z[j] = 0.0;
+      }
+    }
+    if constexpr(Policy::unit)
+      sum_wm = static_cast<double>(count);
+
+    // 4. Remove the rounding error on the mass, keeping the structure of the
+    // solution (this is a small change of lambda)
+    const double correction =
+        sum_wm > 0.0 ? (C - policy.mass(z)) / sum_wm : 0.0;
+    if(std::abs(correction) < std::numeric_limits<double>::epsilon() *
+                                  std::abs(C)) {
+      // a correction below the precision would be lost when spread: apply it
+      // only to the largest value
+      const arma::uword pivot = z.index_max();
+      z[pivot] += sum_wm * correction / policy.w(pivot);
+    } else {
+      for(arma::uword j = 0; j < p; ++j) {
+        if(is_free(policy, j) && z[j] > 0.0)
+          z[j] = positive_part(z[j] + correction * policy.m(j));
+      }
+    }
+
+    // final check of the returned point. z >= 0 is guaranteed by the
+    // construction above we just need to test the mass
+    const double tolerance = tol * std::abs(C);
+    const double mass_error = std::abs(policy.mass(z) - C);
+    if(mass_error > tolerance) {
+      // # nocov start
+      std::ostringstream message;
+      message << std::scientific
+              << "Cannot project within the specified precision: "
+              << "mass error = " << mass_error << ", tolerance = " << tolerance
+              << ", correction = " << correction;
+      Rcpp::stop(message.str());
+      // # nocov end
+    }
+    return z;
+  }
+
+}  // namespace
+
+// Projection onto the weighted simplex sum(kappa * z) = C
 arma::vec project_weighted_simplex(const arma::vec& y_in,
                                    const arma::vec& kappa,
-                                   double sum_kappa_sq,
                                    double C,
                                    double tol,
                                    int max_iter) {
-  arma::uword p = y_in.n_elem;
-  if(p == 0)
-    return arma::vec();
-  if(p == 1)
-    return arma::vec({C / kappa[0]});
-
-  // The projection of y + c kappa is the one of y: when some values are
-  // huge, shifting y so that max(y / kappa) = 0 avoids cancellations (see
-  // project_simplex(), the criterion is relative to the total mass C).
-  const double shift =
-      y_in.max() * std::numeric_limits<double>::epsilon() > tol * std::abs(C)
-          ? arma::max(y_in / kappa)
-          : 0.0;
-  const arma::vec y = y_in - shift * kappa;
-
-  // 1. Analytical bounds calculation in O(p)
-  double sum_kappa_y = arma::dot(kappa, y);
-  double max_ratio = y[0] / kappa[0];
-  for(arma::uword i = 1; i < p; ++i) {
-    double ratio = y[i] / kappa[i];
-    if(ratio > max_ratio)
-      max_ratio = ratio;
-  }
-
-  double lambda_low = (sum_kappa_y - C) / sum_kappa_sq;
-  double lambda_high = max_ratio - (C / sum_kappa_sq);
-
-  // Initial guess at the midpoint of analytical bounds
-  double lambda = 0.5 * (lambda_low + lambda_high);
-
-  for(int iter = 0; iter < max_iter; ++iter) {
-    double g, g_prime;
-    eval_g_and_gprime(lambda, y, kappa, C, g, g_prime);
-
-    // Tighten active bracket
-    if(g > 0.0) {
-      lambda_low = lambda;
-    } else {
-      lambda_high = lambda;
-    }
-
-    // Convergence check on function value or interval width
-    if(std::abs(g) < tol || (lambda_high - lambda_low) < tol)
-      break;
-
-    // 2. Proposed Newton-Raphson Step
-    double lambda_next;
-    if(g_prime < -1e-12) {
-      lambda_next = lambda - (g / g_prime);
-      if(lambda_next <= lambda_low || lambda_next >= lambda_high) {
-        lambda_next = 0.5 * (lambda_low + lambda_high);
-      }
-    } else {
-      lambda_next = 0.5 * (lambda_low + lambda_high);  // Force safeguard
-    }
-
-    lambda = lambda_next;
-  }
-
-  // Construct final Z
-  arma::vec z(p);
-  for(arma::uword i = 0; i < p; ++i) {
-    z[i] = std::max(y[i] - lambda * kappa[i], 0.0);
-  }
-  return z;
+  return project_onto_simplex(y_in, WeightedSimplex{kappa}, C, tol, max_iter);
 }
 
-// Projection onto the simplex
+// Projection onto the unit simplex
 arma::vec project_simplex(const arma::vec& y_in, double tol, int max_iter) {
-  arma::uword p = y_in.n_elem;
-  if(p == 0)
-    return arma::vec();
-  if(p == 1)
-    return arma::vec({1.0});
-
-  // The projection of y + c is the one of y. When max(y) is huge (huge
-  // gradients in the projected ascent), the rounding errors of y - lambda
-  // exceed the tolerance (catastrophic cancellations): we shift y so that
-  // max(y) = 0. The shift changes the rounding errors of the projection, so it
-  // is only used when needed, to keep the results unchanged otherwise.
-  const double max_y_in = y_in.max();
-  const double shift =
-      max_y_in * std::numeric_limits<double>::epsilon() > tol ? max_y_in : 0.0;
-  const arma::vec y = y_in - shift;
-
-  // 1. Initialize lambda
-  double lambda = (max_y_in - shift) - 1.0 / static_cast<double>(p);
-
-  // 2. Newton Iterations
-  for(int iter = 0; iter < max_iter; ++iter) {
-    double sum_active = 0.0;
-    arma::uword count_active = 0;
-
-    // Scalar loop avoids intermediate memory allocation
-    for(arma::uword j = 0; j < p; ++j) {
-      if(y[j] > lambda) {
-        sum_active += y[j];
-        count_active++;
-      }
-    }
-
-    double lambda_new = (sum_active - 1.0) / static_cast<double>(count_active);
-
-    if(std::abs(lambda - lambda_new) < tol) {
-      lambda = lambda_new;
-      break;
-    }
-    lambda = lambda_new;
-  }
-
-  // Construct final Z
-  // no memory allocation
-  arma::vec z(p);
-  arma::uword count_active = 0;
-  for(size_t i = 0; i < p; ++i) {
-    if(y[i] > lambda) {
-      z[i] = y[i] - lambda;
-      count_active++;
-    } else {
-      z[i] = 0.0;
-    }
-  }
-  const double correction =
-      (1.0 - arma::accu(z)) / static_cast<double>(count_active);
-
-  if(std::abs(correction) < std::numeric_limits<double>::epsilon()) {
-    // apply only to the largest value
-    const arma::uword pivot = z.index_max();
-    z[pivot] += static_cast<double>(count_active) * correction;
-  } else {
-    // spread the correction
-    for(arma::uword j = 0; j < p; ++j) {
-      if(z(j) > 0.0) {
-        z(j) += correction;
-      }
-    }
-  }
-  // final check of the returned point. z>=0 is guaranteed by the construction
-  // above we just need to test the sum
-  double mass_error = std::abs(arma::accu(z) - 1.0);
-  if(mass_error > tol) {
-    // # nocov start
-    std::ostringstream message;
-    message << std::scientific
-            << "Cannot project within the specified precision: "
-            << "mass error = " << mass_error << ", tolerance = " << tol
-            << ", correction = " << correction;
-    Rcpp::stop(message.str());
-    // # nocov end
-  }
-  return z;
+  return project_onto_simplex(y_in, UnitSimplex{}, 1.0, tol, max_iter);
 }
 
 // Projection onto the unit simplex for the norm sum_j v_j^2 / metric_j, that is
@@ -191,98 +266,7 @@ arma::vec project_simplex_metric(const arma::vec& y_in,
                                  const arma::vec& metric,
                                  double tol,
                                  int max_iter) {
-  arma::uword p = y_in.n_elem;
-  if(p == 0)
-    return arma::vec();
-  if(p == 1)
-    return arma::vec({1.0});
-
-  // The projection of y + c metric is the one of y: when some values are
-  // huge, shifting the free coordinates so that their max(y / metric) is 0
-  // avoids cancellations (see project_simplex(), same criterion).
-  arma::vec y = y_in;
-  {
-    double shift = -std::numeric_limits<double>::infinity();
-    double max_free = -std::numeric_limits<double>::infinity();
-    for(arma::uword j = 0; j < p; ++j)
-      if(metric[j] > 0.0) {
-        shift = std::max(shift, y[j] / metric[j]);
-        max_free = std::max(max_free, y[j]);
-      }
-    if(max_free * std::numeric_limits<double>::epsilon() > tol)
-      for(arma::uword j = 0; j < p; ++j)
-        if(metric[j] > 0.0)
-          y[j] -= shift * metric[j];
-  }
-
-  // g(lambda) = sum_j max(y_j - lambda metric_j, 0) - 1 is convex and
-  // nonincreasing. Starting with all free coordinates active gives g >= 0, and
-  // Newton steps then increase lambda monotonically to the root, in a finite
-  // number of steps as g is piecewise linear.
-  double fixed_mass = 0.0;
-  double sum_y = 0.0;
-  double sum_metric = 0.0;
-  arma::uword count_active = 0;
-  for(arma::uword j = 0; j < p; ++j) {
-    if(metric[j] > 0.0) {
-      sum_y += y[j];
-      sum_metric += metric[j];
-      count_active++;
-    } else {
-      fixed_mass += std::max(y[j], 0.0);
-    }
-  }
-  double lambda = (sum_y + fixed_mass - 1.0) / sum_metric;
-  for(int iter = 0; iter < max_iter; ++iter) {
-    sum_y = 0.0;
-    sum_metric = 0.0;
-    arma::uword count = 0;
-    for(arma::uword j = 0; j < p; ++j) {
-      if(metric[j] > 0.0 && y[j] - lambda * metric[j] > 0.0) {
-        sum_y += y[j];
-        sum_metric += metric[j];
-        count++;
-      }
-    }
-    if(count == 0 || count == count_active)
-      break;
-    count_active = count;
-    const double lambda_new = (sum_y + fixed_mass - 1.0) / sum_metric;
-    if(!(lambda_new > lambda))
-      break;
-    lambda = lambda_new;
-  }
-
-  arma::vec z(p);
-  sum_metric = 0.0;
-  for(arma::uword j = 0; j < p; ++j) {
-    if(metric[j] > 0.0) {
-      z[j] = std::max(y[j] - lambda * metric[j], 0.0);
-      if(z[j] > 0.0)
-        sum_metric += metric[j];
-    } else {
-      z[j] = std::max(y[j], 0.0);
-    }
-  }
-  // remove the rounding error on the mass, keeping the structure of the
-  // solution (this is a small change of lambda)
-  const double correction =
-      sum_metric > 0.0 ? (1.0 - arma::accu(z)) / sum_metric : 0.0;
-  for(arma::uword j = 0; j < p; ++j) {
-    if(metric[j] > 0.0 && z[j] > 0.0)
-      z[j] = std::max(z[j] + correction * metric[j], 0.0);
-  }
-  double mass_error = std::abs(arma::accu(z) - 1.0);
-  if(mass_error > tol) {
-    // # nocov start
-    std::ostringstream message;
-    message << std::scientific
-            << "Cannot project within the specified precision: "
-            << "mass error = " << mass_error << ", tolerance = " << tol;
-    Rcpp::stop(message.str());
-    // # nocov end
-  }
-  return z;
+  return project_onto_simplex(y_in, MetricSimplex{metric}, 1.0, tol, max_iter);
 }
 
 // Starting points of the ascent. The flows depend only on the ratios of the
@@ -320,8 +304,7 @@ arma::vec start_on_weighted_simplex(const arma::vec& y,
   arma::vec z;
   if(rescale_nonnegative_point(y, kappa, C, z))
     return z;
-  return project_weighted_simplex(y, kappa, arma::dot(kappa, kappa), C, tol,
-                                  max_iter);
+  return project_onto_simplex(y, WeightedSimplex{kappa}, C, tol, max_iter);
 }
 
 // Starting point on the unit simplex.
