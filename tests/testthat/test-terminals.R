@@ -2,8 +2,8 @@ test_that("terminals detects errors", {
   config <- create_locations(40, 40, seed = 0, symmetric = TRUE)
   ## declared as bipartite
   model <- blvim(config$costs, config$X, 1.5, 2, config$Z)
-  expect_error(terminals(model))
-  expect_error(is_terminal(model))
+  expect_snapshot(terminals(model), error = TRUE)
+  expect_snapshot(is_terminal(model), error = TRUE)
   config <- create_locations(40, 40, seed = 0, symmetric = TRUE)
   model <- blvim(config$costs, config$X, 1.5, 2, config$Z, bipartite = TRUE)
   ## unexpected definition

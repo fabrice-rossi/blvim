@@ -99,10 +99,8 @@ terminals <- function(sim, definition = c("ND", "RW"), ...) {
 #' @export
 terminals.sim <- function(sim, definition = c("ND", "RW"), ...) {
   definition <- rlang::arg_match(definition, c("ND", "RW"))
-  if (sim_is_bipartite(sim)) {
-    cli::cli_abort("Terminals can only be extracted when the spatial interactive model is not bipartite")
-  }
-  which(is_terminal(sim, definition, ...))
+  check_not_bipartite(sim, "The extraction of terminals")
+  which(sim_is_terminal(sim, definition))
 }
 
 #' Report whether locations are terminals
@@ -140,10 +138,22 @@ is_terminal <- function(sim, definition = c("ND", "RW"), ...) {
 #' @export
 is_terminal.sim <- function(sim, definition = c("ND", "RW"), ...) {
   definition <- rlang::arg_match(definition, c("ND", "RW"))
-  if (sim_is_bipartite(sim)) {
-    cli::cli_abort("Terminals can only be extracted when the spatial interactive model is not bipartite")
-  }
-  Y <- flows(sim)
+  check_not_bipartite(sim, "The extraction of terminals")
+  sim_is_terminal(sim, definition)
+}
+
+#' Compute the terminal statuses of the locations of a model
+#'
+#' Implementation of [is_terminal()] without the validation of its arguments.
+#'
+#' @param sim a non bipartite spatial interaction model, an object of class
+#'   `sim`
+#' @param definition the definition of the terminals, `"ND"` or `"RW"`
+#' @returns a logical vector with one value per location, `TRUE` for the
+#'   terminals, named by the destination names (if any)
+#' @noRd
+sim_is_terminal <- function(sim, definition) {
+  Y <- sim$Y
   if (definition == "ND") {
     # Nystuen and Dacey definition
     # maximum output
@@ -167,4 +177,23 @@ is_terminal.sim <- function(sim, definition = c("ND", "RW"), ...) {
     names(is_terminal) <- destination_names(sim)
   }
   is_terminal
+}
+
+#' Check that a spatial interaction model is not bipartite
+#'
+#' @param sim a spatial interaction model, an object of class `sim`
+#' @param what a description of the operation that needs a non bipartite
+#'   model, the subject of the error message (with cli markup)
+#' @param info additional bullets for the error message
+#' @param call caller environment for proper error reporting
+#' @returns nothing, aborts if `sim` is bipartite
+#' @noRd
+check_not_bipartite <- function(sim, what, info = NULL,
+                                call = rlang::caller_env()) {
+  if (sim_is_bipartite(sim)) {
+    cli::cli_abort(
+      c(paste(what, "is only available for non bipartite models"), info),
+      call = call
+    )
+  }
 }

@@ -65,30 +65,27 @@ nd_graph <- function(sim, definition = c("ND", "RW"), ...) {
 #' @rdname nd_graph
 nd_graph.sim <- function(sim, definition = c("ND", "RW"), ...) {
   definition <- rlang::arg_match(definition, c("ND", "RW"))
-  if (sim_is_bipartite(sim)) {
-    cli::cli_abort("Nystuen & Dacey graph can only be extracted when the spatial interactive model is not bipartite")
-  }
+  check_not_bipartite(sim, "The Nystuen & Dacey graph")
   Y <- flows(sim)
   to_max_flow <- apply(Y, 1, which.max)
-  max_flow <- apply(Y, 1, max)
-  inputs <- destination_flow(sim)
-  if (definition == "ND") {
-    is_dominated <- inputs < inputs[to_max_flow]
-  } else {
-    is_dominated <- inputs < max_flow
-  }
+  ## the dominated locations are the non terminal ones
+  is_dominated <- !sim_is_terminal(sim, definition)
   links <- data.frame(from = seq_len(nrow(Y))[is_dominated], to = to_max_flow[is_dominated])
   links$flow <- Y[as.matrix(links)]
   links
 }
 
+#' Check that the nodal flows of a model can be computed
+#'
+#' @param sim a spatial interaction model, an object of class `sim`
+#' @param call caller environment for proper error reporting
+#' @returns nothing, aborts if `sim` is bipartite
+#' @noRd
 check_nodal <- function(sim, call = rlang::caller_env()) {
-  if (sim_is_bipartite(sim)) {
-    cli::cli_abort(
-      c("{.code flows = \"nodal\"} is only available for non bipartite models",
-        "i" = "The nodal structure is based on terminals, see {.fn terminals}."
-      ),
-      call = call
-    )
-  }
+  check_not_bipartite(sim, "{.code flows = \"nodal\"}",
+    info = c(
+      "i" = "The nodal structure is based on terminals, see {.fn terminals}."
+    ),
+    call = call
+  )
 }
