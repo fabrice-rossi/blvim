@@ -79,23 +79,12 @@
 #'   )
 #' )
 #' all_flows_df <- sim_df(all_flows)
-#' ## default display: flows as matrices
-#' grid_autoplot(all_flows_df)
-#' ## custom wrapping variable
+#' ## default display (flows as matrices) with a custom wrapping variable
 #' grid_autoplot(all_flows_df, paste(alpha, "~", beta))
-#' ## bar plots
-#' grid_autoplot(all_flows_df, flows = "attractiveness")
 #' ## with positions
 #' grid_autoplot(all_flows_df,
 #'   with_positions = TRUE, show_destination = TRUE,
 #'   flow_linewidth = c(0, 1), disk_size = 2
-#' ) +
-#'   ggplot2::coord_sf(crs = "epsg:4326")
-#' ## main flows (the destinations that receive at least 90% of the largest
-#' ## flow of each city)
-#' grid_autoplot(all_flows_df,
-#'   flows = "main", with_positions = TRUE, show_destination = TRUE,
-#'   disk_size = 2
 #' ) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
 #' ## catchment areas: nodal flows coloured by their destination, disks by
@@ -109,6 +98,17 @@
 #'   disk_size = 2
 #' ) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
+#' \donttest{
+#' ## bar plots
+#' grid_autoplot(all_flows_df, flows = "attractiveness")
+#' ## main flows (the destinations that receive at least 90% of the largest
+#' ## flow of each city)
+#' grid_autoplot(all_flows_df,
+#'   flows = "main", with_positions = TRUE, show_destination = TRUE,
+#'   disk_size = 2
+#' ) +
+#'   ggplot2::coord_sf(crs = "epsg:4326")
+#' }
 grid_autoplot <- function(sim_df, key,
                           flows = c(
                             "full", "destination", "attractiveness",

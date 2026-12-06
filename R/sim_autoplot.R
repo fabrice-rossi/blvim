@@ -1391,62 +1391,26 @@ are both shown as disks (bipartite models)"
 #'   ),
 #'   bipartite = FALSE
 #' )
-#' ggplot2::autoplot(flows)
+#' ## flow matrix
+#' ggplot2::autoplot(flows, with_names = TRUE)
 #' ## bar plots should be almost identical if convergence occurred
 #' sim_converged(flows)
-#' ggplot2::autoplot(flows, "destination")
-#' ggplot2::autoplot(flows, "attractiveness")
-#' ## names inclusion
 #' ggplot2::autoplot(flows, "destination", with_names = TRUE)
-#' ggplot2::autoplot(flows, with_names = TRUE)
-#' ## positions
-#' ggplot2::autoplot(flows, "attractiveness", with_positions = TRUE) +
-#'   ggplot2::coord_sf(crs = "epsg:4326")
+#' ggplot2::autoplot(flows, "attractiveness", with_names = TRUE)
+#' ## positions (see the graphics vignette for the other maps and options)
 #' ggplot2::autoplot(flows, "destination",
 #'   with_positions = TRUE,
 #'   with_names = TRUE
 #' ) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
-#' ggplot2::autoplot(flows, "destination",
-#'   with_positions = TRUE,
-#'   with_names = TRUE, with_labels = TRUE
-#' ) +
-#'   ggplot2::coord_sf(crs = "epsg:4326")
 #' ggplot2::autoplot(flows, with_positions = TRUE) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
-#' ## line widths proportional to the square root of the flows
-#' ggplot2::autoplot(flows, with_positions = TRUE, flow_transform = "sqrt") +
-#'   ggplot2::coord_sf(crs = "epsg:4326")
-#' ## thicker lines
-#' ggplot2::autoplot(flows, with_positions = TRUE, flow_linewidth = c(0, 3)) +
-#'   ggplot2::coord_sf(crs = "epsg:4326")
-#' ## longer and closed arrowheads
-#' ggplot2::autoplot(flows,
-#'   with_positions = TRUE,
-#'   arrow = ggplot2::arrow(length = ggplot2::unit(2.5, "mm"), type = "closed")
-#' ) +
-#'   ggplot2::coord_sf(crs = "epsg:4326")
 #' ## individual flows combined with destination flows: the segments stop at
-#' ## the border of the disks, whatever their size (here larger disks)
-#' ggplot2::autoplot(flows,
-#'   with_positions = TRUE,
-#'   show_destination = TRUE, disk_size = 10
-#' ) +
-#'   ggplot2::coord_sf(crs = "epsg:4326")
-#' ## colours of the arrows and of the disks
+#' ## the border of the disks, here with closed arrowheads
 #' ggplot2::autoplot(flows,
 #'   with_positions = TRUE, show_destination = TRUE,
-#'   flow_colour = "grey40", disk_colour = "darkred"
+#'   arrow = ggplot2::arrow(length = ggplot2::unit(2.5, "mm"), type = "closed")
 #' ) +
-#'   ggplot2::coord_sf(crs = "epsg:4326")
-#' ## semi-transparent arrows and disks, under the names
-#' ggplot2::autoplot(flows,
-#'   with_positions = TRUE, show_destination = TRUE, with_names = TRUE,
-#'   flow_alpha = 0.5, disk_alpha = 0.5
-#' ) +
-#'   ggplot2::coord_sf(crs = "epsg:4326")
-#' ## more space around the locations for the arrowheads
-#' ggplot2::autoplot(flows, with_positions = TRUE, exclusion_radius = 3) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
 #' ## two-way flows, drawn side by side: a model with more active destinations,
 #' ## without the smallest flows, with thicker lines and a wider separation
@@ -1466,47 +1430,12 @@ are both shown as disks (bipartite models)"
 #'   flow_linewidth = c(0.5, 2.5), separation = 1
 #' ) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
-#' ## no arrowheads, two-way flows on top of each other
-#' ggplot2::autoplot(flows,
-#'   with_positions = TRUE,
-#'   show_destination = TRUE,
-#'   arrow = NULL, separation = NULL
-#' ) +
-#'   ggplot2::coord_sf(crs = "epsg:4326")
 #' ## nodal flows (largest flows of the non terminal locations) combined with
 #' ## the attractivenesses
 #' ggplot2::autoplot(flows, "nodal",
 #'   with_positions = TRUE,
 #'   show_attractiveness = TRUE, with_names = TRUE
 #' ) +
-#'   ggplot2::coord_sf(crs = "epsg:4326")
-#' ## colours mapped to values (see the section "Colours mapped to values"):
-#' ## variables of the locations, here the region of each city as a factor
-#' destination_variables(two_way) <- data.frame(
-#'   region = factor(french_cities$region[1:10]),
-#'   population = french_cities$population[1:10]
-#' )
-#' ## the names available to flow_colour_by: the columns of the flows
-#' names(ggplot2::fortify(two_way,
-#'   with_positions = TRUE, with_names = TRUE, with_variables = TRUE
-#' ))
-#' ## disks coloured by the region of the destinations (unprefixed variable),
-#' ## arrows by the region of the destination of the flows (prefixed column)
-#' ggplot2::autoplot(two_way,
-#'   with_positions = TRUE, show_destination = TRUE, cut_off = 0.05,
-#'   disk_colour_by = region, flow_colour_by = destination_region
-#' ) +
-#'   ggplot2::coord_sf(crs = "epsg:4326")
-#' ## flows within a region or between regions, with chosen colours
-#' ggplot2::autoplot(two_way,
-#'   with_positions = TRUE, cut_off = 0.05,
-#'   flow_colour_by = origin_region == destination_region
-#' ) +
-#'   ggplot2::scale_colour_manual(
-#'     values = c("TRUE" = "darkred", "FALSE" = "grey60"),
-#'     labels = c("TRUE" = "within", "FALSE" = "between")
-#'   ) +
-#'   ggplot2::labs(colour = "flows") +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
 #' ## main flows: the destinations that receive at least 90% of the largest
 #' ## flow of each city (the arrows of the cities whose main destination is
@@ -1515,17 +1444,29 @@ are both shown as disks (bipartite models)"
 #'   with_positions = TRUE, show_destination = TRUE, with_names = TRUE
 #' ) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
-#' ## only the largest flow of each city
-#' ggplot2::autoplot(two_way, "main", main_tolerance = 0, with_names = TRUE)
-#' ## catchment areas: each nodal flow coloured by its destination (no variable
-#' ## needed), with a computed value for the disks
-#' ggplot2::autoplot(two_way, "nodal",
-#'   with_positions = TRUE, show_destination = TRUE,
-#'   flow_colour_by = factor(destination_idx),
-#'   disk_colour_by = population > 3e5
+#' ## colours mapped to values (see the section "Colours mapped to values"):
+#' ## variables of the locations, here the region of each city as a factor
+#' destination_variables(two_way) <- data.frame(
+#'   region = factor(french_cities$region[1:10])
+#' )
+#' ## disks coloured by the region of the destinations (unprefixed variable),
+#' ## arrows by the region of the destination of the flows (prefixed column)
+#' ggplot2::autoplot(two_way,
+#'   with_positions = TRUE, show_destination = TRUE, cut_off = 0.05,
+#'   disk_colour_by = region, flow_colour_by = destination_region
 #' ) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
-#'
+#' \donttest{
+#' ## no arrowheads, two-way flows on top of each other
+#' ggplot2::autoplot(flows,
+#'   with_positions = TRUE,
+#'   show_destination = TRUE,
+#'   arrow = NULL, separation = NULL
+#' ) +
+#'   ggplot2::coord_sf(crs = "epsg:4326")
+#' ## only the largest flow of each city
+#' ggplot2::autoplot(two_way, "main", main_tolerance = 0, with_names = TRUE)
+#' }
 autoplot.sim <- function(object,
                          flows = c(
                            "full", "destination", "attractiveness",
