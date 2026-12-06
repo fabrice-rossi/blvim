@@ -5,7 +5,7 @@
 \title{Options of the greedy search of \code{grid_blvim()}}
 \usage{
 blvim_greedy_control(
-  max_trials = 20L,
+  max_trials = NULL,
   activation_weight = "min",
   swaps = TRUE,
   max_moves = 100L,
@@ -18,9 +18,10 @@ blvim_greedy_control(
 )
 }
 \arguments{
-\item{max_trials}{maximum number of moves of each kind (kill, reactivation,
-swap) tried from a given maximum (width of the local search, see
-details)}
+\item{max_trials}{\code{NULL} (default) or a positive integer: the maximum
+number of moves of each kind (kill, reactivation, swap) tried from a
+given maximum (width of the local search, see details). \code{NULL} uses the
+number of destinations, but at least 20 and at most 100.}
 
 \item{activation_weight}{weight \eqn{w} of a reactivated destination in the
 modified configuration: \code{"min"} (default) for the smallest value of
@@ -135,7 +136,15 @@ search then depend on the state of the random number generator.
 The local search has two limits. \code{max_trials} sets its width: at each
 round, at most \code{max_trials} moves of each kind are tried from the current
 maximum (all of them with \code{improvement = "best"}), each trial being a
-complete ascent. \code{max_moves} sets its depth:
+complete ascent. By default (\code{max_trials = NULL}), \code{max_trials} is the
+number of destinations \eqn{p}, but at least 20 and at most 100: all the
+kills and all the reactivations are tried for up to 100 destinations, and
+at least 20 swaps. More trials find better maxima: on a grid of 2170 models
+with 109 destinations, the search with 109 trials of each kind (all the
+kills and reactivations) misses the best known maximum for about 80
+models, against about 510 with 20 trials, in a comparable time. The limit
+of 100 bounds the cost of the search for large problems.
+\code{max_moves} sets its depth:
 the maximum number of accepted moves of one local search (one model, after
 its warm start or after a neighbour restart), each accepted move starting a
 new round from the new maximum. As each accepted move increases the
@@ -152,8 +161,10 @@ basin of the current maximum.
 
 One local search therefore uses at most
 \code{3 * max_trials * (max_moves + 1)} ascents
-(\code{2 * max_trials * (max_moves + 1)} without swaps), far fewer in practice
-with \code{improvement = "first"}, as the first improving move ends a round.
+(\code{2 * max_trials * (max_moves + 1)} without swaps), where \code{max_trials} is
+the resolved value (\eqn{\max(20, \min(p, 100))} by default), far fewer
+in practice with \code{improvement = "first"}, as the first improving move ends
+a round.
 
 When \code{random_restarts} is positive, the local search of each model of the
 sweep over \code{beta} is followed by \code{random_restarts} random restarts (an

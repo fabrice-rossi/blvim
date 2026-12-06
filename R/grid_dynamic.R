@@ -73,8 +73,10 @@
 #' The moves and their number are set by `greedy_control` (see
 #' [blvim_greedy_control()], which also describes the order in which they are
 #' tried, based on the derivatives of the potential for the reactivations):
-#' with many destinations, only a part of the possible moves is tried, partly
-#' at random. The active and inactive
+#' by default, all the kills and all the reactivations are tried for up to 100
+#' destinations, but when the possible moves of a kind (often the swaps) are
+#' more numerous than `max_trials`, only a part of them is tried, partly at
+#' random. The active and inactive
 #' destinations of the moves are defined by `active_tolerance` (see
 #' [sim_active()]). The local search is only used for
 #' \eqn{\alpha > 1}: for \eqn{\alpha \leq 1}, the potential is concave and

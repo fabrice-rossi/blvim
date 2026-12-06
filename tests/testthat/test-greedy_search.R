@@ -1,10 +1,12 @@
 test_that("blvim_greedy_control validates its parameters", {
   control <- blvim_greedy_control()
   expect_s3_class(control, "blvim_greedy_control")
-  expect_equal(control$max_trials, 20L)
+  expect_null(control$max_trials)
+  expect_identical(blvim_greedy_control(max_trials = 7)$max_trials, 7L)
   expect_null(control$tolerance)
   expect_error(blvim_greedy_control(max_trials = 0), "max_trials")
   expect_error(blvim_greedy_control(max_trials = 1.5), "max_trials")
+  expect_error(blvim_greedy_control(max_trials = c(5, 6)), "max_trials")
   expect_error(blvim_greedy_control(activation_weight = 1), "activation_weight")
   expect_error(
     blvim_greedy_control(activation_weight = "a"), "activation_weight"
@@ -501,4 +503,39 @@ test_that("only the ascents of the reactivations use their first step", {
     expected <- if (kind == "activate") 1e-3 else NULL
     expect_true(all(vapply(first_steps, identical, TRUE, expected)))
   }
+})
+
+test_that("greedy_max_trials resolves the default number of trials", {
+  ## the number of destinations, between 20 and 100
+  expect_identical(greedy_max_trials(NULL, 5), 20L)
+  expect_identical(greedy_max_trials(NULL, 20), 20L)
+  expect_identical(greedy_max_trials(NULL, 21), 21L)
+  expect_identical(greedy_max_trials(NULL, 100), 100L)
+  expect_identical(greedy_max_trials(NULL, 109), 100L)
+  expect_identical(greedy_max_trials(7L, 109), 7L)
+  expect_identical(greedy_max_trials(200L, 10), 200L)
+})
+
+test_that("the default trials include all the kills and reactivations", {
+  config <- create_locations(20, 30, seed = 8)
+  setup <- greedy_alpha(config$costs, config$X, 1.3, 1, config$Z,
+    1, TRUE, NULL, NULL, 0.01, 5000, 1e-6, "automatic",
+    blvim_gradient_control(), blvim_greedy_control(),
+    active_tolerance = 1e-5
+  )$setup
+  ## from a vertex, the 29 reactivations are tried (more than 20)
+  vertex <- greedy_ascent(setup, 1, replace(rep(0, 30), 1, sum(config$X)))
+  model_runs <- greedy_add_run(greedy_runs(), vertex, "start", NA)
+  model_runs$best <- 1L
+  withr::local_seed(1)
+  seed <- .Random.seed
+  moves <- greedy_try_moves(setup, 1, model_runs, "activate", first = FALSE)
+  activated <- vapply(moves$model_runs$runs[-1], `[[`, "", "destinations")
+  expect_setequal(as.integer(activated), 2:30)
+  ## all the candidates are tried in their order: no random number is drawn
+  expect_identical(.Random.seed, seed)
+  ## with 20 trials, a part of them only
+  setup$greedy <- blvim_greedy_control(max_trials = 20)
+  moves <- greedy_try_moves(setup, 1, model_runs, "activate", first = FALSE)
+  expect_length(moves$model_runs$runs, 21)
 })

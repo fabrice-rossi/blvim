@@ -90,7 +90,15 @@
 #' The local search has two limits. `max_trials` sets its width: at each
 #' round, at most `max_trials` moves of each kind are tried from the current
 #' maximum (all of them with `improvement = "best"`), each trial being a
-#' complete ascent. `max_moves` sets its depth:
+#' complete ascent. By default (`max_trials = NULL`), `max_trials` is the
+#' number of destinations \eqn{p}, but at least 20 and at most 100: all the
+#' kills and all the reactivations are tried for up to 100 destinations, and
+#' at least 20 swaps. More trials find better maxima: on a grid of 2170 models
+#' with 109 destinations, the search with 109 trials of each kind (all the
+#' kills and reactivations) misses the best known maximum for about 80
+#' models, against about 510 with 20 trials, in a comparable time. The limit
+#' of 100 bounds the cost of the search for large problems.
+#' `max_moves` sets its depth:
 #' the maximum number of accepted moves of one local search (one model, after
 #' its warm start or after a neighbour restart), each accepted move starting a
 #' new round from the new maximum. As each accepted move increases the
@@ -107,8 +115,10 @@
 #'
 #' One local search therefore uses at most
 #' `3 * max_trials * (max_moves + 1)` ascents
-#' (`2 * max_trials * (max_moves + 1)` without swaps), far fewer in practice
-#' with `improvement = "first"`, as the first improving move ends a round.
+#' (`2 * max_trials * (max_moves + 1)` without swaps), where `max_trials` is
+#' the resolved value (\eqn{\max(20, \min(p, 100))} by default), far fewer
+#' in practice with `improvement = "first"`, as the first improving move ends
+#' a round.
 #'
 #' When `random_restarts` is positive, the local search of each model of the
 #' sweep over `beta` is followed by `random_restarts` random restarts (an
@@ -124,9 +134,10 @@
 #' cost of `random_restarts` ascents per model (plus the local searches of the
 #' accepted restarts). They are not used after the neighbour restarts.
 #'
-#' @param max_trials maximum number of moves of each kind (kill, reactivation,
-#'   swap) tried from a given maximum (width of the local search, see
-#'   details)
+#' @param max_trials `NULL` (default) or a positive integer: the maximum
+#'   number of moves of each kind (kill, reactivation, swap) tried from a
+#'   given maximum (width of the local search, see details). `NULL` uses the
+#'   number of destinations, but at least 20 and at most 100.
 #' @param activation_weight weight \eqn{w} of a reactivated destination in the
 #'   modified configuration: `"min"` (default) for the smallest value of
 #'   \eqn{U} among the active destinations (at most 1/2), or a number in
@@ -164,7 +175,7 @@
 #' @examples
 #' blvim_greedy_control(max_trials = 10, swaps = FALSE)
 #' blvim_greedy_control(random_restarts = 5, random_spread = 1)
-blvim_greedy_control <- function(max_trials = 20L,
+blvim_greedy_control <- function(max_trials = NULL,
                                  activation_weight = "min",
                                  swaps = TRUE,
                                  max_moves = 100L,
@@ -193,9 +204,11 @@ blvim_greedy_control <- function(max_trials = 20L,
       )
     )
   }
-  if (!rlang::is_scalar_integerish(max_trials) || max_trials < 1) {
+  valid_trials <- is.null(max_trials) ||
+    (rlang::is_scalar_integerish(max_trials) && max_trials >= 1)
+  if (!valid_trials) {
     cli::cli_abort(
-      c("{.arg max_trials} must be a positive integer",
+      c("{.arg max_trials} must be {.code NULL} or a positive integer",
         "x" = "{.arg max_trials} is {.val {max_trials}}"
       )
     )
@@ -250,7 +263,7 @@ blvim_greedy_control <- function(max_trials = 20L,
   }
   structure(
     list(
-      max_trials = as.integer(max_trials),
+      max_trials = if (is.null(max_trials)) NULL else as.integer(max_trials),
       activation_weight = if (is.character(activation_weight)) {
         activation_weight
       } else {
@@ -324,6 +337,29 @@ greedy_candidates <- function(ordered, max_trials) {
   rest <- ordered[-seq_len(n_first)]
   sampled <- rest[sample.int(length(rest), max_trials - n_first)]
   c(ordered[seq_len(n_first)], sampled)
+}
+
+#' Number of trials of each kind of move
+#'
+#' Resolves the `max_trials` option of `blvim_greedy_control()`: the default
+#' `NULL` gives `p` trials, where `p` is the number of destinations, but at
+#' least 20 and at most 100. All the kills and all the reactivations (at most
+#' `p` candidates each) are therefore tried for up to 100 destinations, and
+#' at least 20 swaps (whose number of candidates can exceed `p`) on small
+#' problems.
+#'
+#' @param max_trials the `max_trials` option of `blvim_greedy_control()`:
+#'   `NULL` or a positive integer
+#' @param p the number of destinations
+#' @returns the maximum number of trials of each kind of move, a positive
+#'   integer: `max_trials` itself when it is not `NULL`
+#' @noRd
+greedy_max_trials <- function(max_trials, p) {
+  if (is.null(max_trials)) {
+    as.integer(max(20, min(p, 100)))
+  } else {
+    max_trials
+  }
 }
 
 #' Ascent of the potential with the settings of the search
@@ -538,11 +574,12 @@ greedy_try_moves <- function(setup, beta, model_runs, kind, first = TRUE) {
   active <- which(is_active)
   inactive <- which(!is_active)
   options <- setup$greedy
+  max_trials <- greedy_max_trials(options$max_trials, length(U))
   if (kind == "kill") {
     if (length(active) < 2) {
       return(none)
     }
-    moves <- greedy_candidates(active[order(U[active])], options$max_trials)
+    moves <- greedy_candidates(active[order(U[active])], max_trials)
     starts <- lapply(moves, function(j) {
       V <- U
       V[j] <- 0
@@ -558,7 +595,7 @@ greedy_try_moves <- function(setup, beta, model_runs, kind, first = TRUE) {
     )
     inactive <- inactive[order(scores[inactive], decreasing = TRUE)]
     if (kind == "activate") {
-      moves <- greedy_candidates(inactive, options$max_trials)
+      moves <- greedy_candidates(inactive, max_trials)
       w <- greedy_activation_weight(options$activation_weight, U[active])
       starts <- lapply(moves, function(j) {
         V <- (1 - w) * U
@@ -574,7 +611,7 @@ greedy_try_moves <- function(setup, beta, model_runs, kind, first = TRUE) {
       proximity <- setup$destination_distances[cbind(pairs$i, pairs$j)]
       rank_j <- match(pairs$j, inactive)
       pairs <- pairs[order(proximity, rank_j), , drop = FALSE]
-      chosen <- greedy_candidates(seq_len(nrow(pairs)), options$max_trials)
+      chosen <- greedy_candidates(seq_len(nrow(pairs)), max_trials)
       from <- pairs$i[chosen]
       to <- pairs$j[chosen]
       starts <- Map(function(i, j) {

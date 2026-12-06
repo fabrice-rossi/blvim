@@ -180,7 +180,10 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   Each model is then restarted from the maxima of its neighbours on the
   grid. On the grids of `vignette("grid")`, it finds better maxima than 100
   random starts in less than half the time. Its options are set with the new
-  function `blvim_greedy_control()`.
+  function `blvim_greedy_control()`. By default, each round of the local
+  search tries all the kills and all the reactivations of destinations for
+  up to 100 destinations (`max_trials` is the number of destinations, between
+  20 and 100).
 * `blvim()` and `grid_blvim()` now support conversion factors between 
   attractivenesses and incoming flows, together with the new function 
   `sim_conversion()`.
