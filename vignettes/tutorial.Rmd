@@ -521,7 +521,9 @@ grid_autoplot(kappa_df, paris,
 `location_autoplot()` maps any value attached to the destinations. The
 difference of the incoming flows of the two models shows in a single map the
 visitors that the suburban centres take from Paris: the total number of trips
-is the same in both models, so the gains balance the loss of Paris.
+is the same in both models, so the gains balance the loss of Paris. The
+default title of the size legend is the expression of the value, too long
+here: `labs()` replaces it, and the legends go below the map.
 
 ```{r idf_kappa_difference, fig.width = 6, fig.height = 5}
 #| fig.alt: >
@@ -529,13 +531,18 @@ is the same in both models, so the gains balance the loss of Paris.
 #|   changes by more than 1 between the two models. Paris has the largest
 #|   disc, coloured as a loss. Eight suburban centres around it, the largest
 #|   being Vitry-sur-Seine and Boulogne-Billancourt, have smaller discs
-#|   coloured as gains.
+#|   coloured as gains. The legends of the sign and of the size of the change
+#|   in visits are below the map.
 location_autoplot(paris_kappa,
   destination_flow(paris_kappa) - destination_flow(same_kappa),
   with_positions = TRUE, with_names = TRUE, cut_off = 1
 ) +
   coord_sf(crs = "epsg:4326") +
-  theme(axis.text = element_blank(), axis.ticks = element_blank())
+  theme(
+    axis.text = element_blank(), axis.ticks = element_blank(),
+    legend.position = "bottom"
+  ) +
+  labs(size = "change in visits")
 ```
 
 Note that the generator of starting points takes the conversion factors into
