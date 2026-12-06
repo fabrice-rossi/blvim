@@ -8,8 +8,9 @@ blvim_initialise(generator = blvim_simplex_initialise, ...)
 }
 \arguments{
 \item{generator}{A function used to generate initial attractivenesses.
-Its first argument must be \code{context}. The default uses
-\code{\link[=sample_weighted_simplex]{sample_weighted_simplex()}}.}
+Its first argument must be \code{context}. The default,
+\code{\link[=blvim_simplex_initialise]{blvim_simplex_initialise()}}, samples starting points on the weighted
+simplex with \code{\link[=sample_weighted_simplex]{sample_weighted_simplex()}}.}
 
 \item{...}{Arguments stored in the specification and passed to \code{generator}.}
 }
@@ -40,7 +41,8 @@ The \code{context} argument is a named list containing:
 the grid when the generator is shared by the models computed by
 \code{\link[=grid_blvim]{grid_blvim()}} with \code{shared_start = TRUE});
 \item \code{kappa}: the conversion factors expanded to one value per destination;
-\item \code{C}: total production, equal to \code{sum(X)};
+\item \code{C}: the total production, equal to \code{sum(X)} (denoted \eqn{X_{\rm tot}}
+in the vignettes);
 \item \code{bipartite}: whether the model is bipartite;
 \item \code{n_origins}: number of origins;
 \item \code{n_destinations}: number of destinations.
@@ -56,6 +58,13 @@ and passed to \code{generator} when starting points are generated.
 \examples{
 # Ten starting points from the default simplex generator
 initialise <- blvim_initialise(n = 10)
+
+# The generator is evaluated by blvim() with the context of the model
+distances <- french_cities_distances[1:10, 1:10] / 1000
+production <- rep(1, 10)
+set.seed(1)
+model <- blvim(distances, production, 1.5, 1 / 100, Z = initialise)
+summary(sim_logs(model))
 
 # Emphasise proper faces of the simplex
 boundary_initialise <- blvim_initialise(
@@ -82,6 +91,7 @@ initialise <- blvim_initialise(
   n = 50,
   concentration = 20
 )
+model <- blvim(distances, production, 1.5, 1 / 100, Z = initialise)
 
 }
 \seealso{
