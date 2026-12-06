@@ -453,8 +453,9 @@ its sensitivity to the parameters.
 So far, one unit of attractiveness was sustained by one visit in all the
 cities. In practice, the number of visits needed to sustain the same
 attractiveness varies between places: when the attractiveness is
-interpreted as a shopping floor space, for instance, a unit of floor space
-needs more visitors where it is more costly to run. The conversion factors
+interpreted as a shopping floor space, for instance, the large stores of a
+city centre can need more visitors per unit of floor space than the smaller
+shops of the suburbs to remain attractive. The conversion factors
 $\kappa_j$ of `blvim()` model this: at equilibrium, the incoming flow of city
 $j$ is $\kappa_j Z_j$. Let us assume that a unit of attractiveness needs
 twice as many visits in Paris as in the suburbs.

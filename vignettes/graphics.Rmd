@@ -212,7 +212,8 @@ having the size `disk_size` (6 by default), and the arrows stop before the
 disks, so that their heads remain visible. With
 `with_names = TRUE`, the names of the destinations are added (of the origins
 when only the productions are shown), limited, as the disks, to the values
-above the cut-off (see below): here, only the active cities are named.
+above the cut-off (see the [overview](#overview); its default value only
+removes the numerical zeros): here, only the active cities are named.
 
 ```{r full_map_disks}
 #| fig.width: 6
