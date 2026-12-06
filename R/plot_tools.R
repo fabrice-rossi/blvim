@@ -31,7 +31,12 @@ to_rect <- function(x, inverse = FALSE) {
   }
 }
 
-# this function is introduced only to ease mocking in tests
+#' Is ggrepel installed?
+#'
+#' This function is introduced only to ease mocking in tests.
+#'
+#' @returns `TRUE` when the ggrepel package is installed
+#' @noRd
 has_ggrepel <- function() {
   rlang::is_installed("ggrepel")
 }

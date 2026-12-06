@@ -330,6 +330,22 @@ location_labels <- function(location_names, n) {
   }
 }
 
+#' Data of the plots of a model
+#'
+#' Computes the data frame of [fortify.sim()] (see its documentation for the
+#' columns) without validating the parameters: the individual flows (see
+#' `individual_flows_df()`) or the values of the destinations (see
+#' `destination_values_df()`).
+#'
+#' @param model the spatial interaction model
+#' @param flows,with_names,with_positions,cut_off,with_variables,main_tolerance
+#'   as in [fortify.sim()]
+#' @param call caller environment for proper error reporting
+#' @param disk_colour `NULL` or the values of `disk_colour_by` for the
+#'   destinations (see `map_disk_colour()`), added in the `.disk_colour`
+#'   column of the maps of the destination values
+#' @returns a data frame
+#' @noRd
 fortify_sim_internal <- function(model,
                                  flows = c(
                                    "full", "destination", "attractiveness",

@@ -888,6 +888,33 @@ sim_list_destination_pos <- function(sim_list, sim_data_stat, flow_name,
   position_limits(pre, ranges, adjust_limits)
 }
 
+#' Variability plot of a collection from its data
+#'
+#' Builds the plot of [autoplot.sim_list()] (the panels of
+#' [grid_var_autoplot()]) from the data computed by `sim_list_plot_data()`:
+#' the flow maps, the maps of the shares, the maps of the destination values
+#' and the activity map with positions; the matrices of the flows and of
+#' the shares, the crossbars and the bar plots of the destinations without
+#' positions.
+#'
+#' @param sim_list the collection of spatial interaction models
+#' @param sim_data_stat the data of the plot, see `sim_list_plot_data()`
+#'   (with the facet column for [grid_var_autoplot()])
+#' @param flows,with_names,with_positions,cut_off,adjust_limits as in
+#'   [autoplot.sim_list()]
+#' @param with_labels,normalisation,qmin,qmax as in [autoplot.sim_list()]
+#' @param facet_var name of the facet column, `NULL` without facets
+#' @param flow_transform,flow_linewidth,flow_alpha,disk_alpha,disk_size as in
+#'   [autoplot.sim_list()] (validated)
+#' @param quantile_colours,disk_colour,name_locations as in
+#'   [autoplot.sim_list()] (validated)
+#' @param name_avoid `NULL` when the names do not avoid the arrows, otherwise
+#'   a list with the `threshold` and the `size` of the repulsion (see
+#'   `check_name_params()`)
+#' @param ... the parameters of the layer of the arrows (see
+#'   `check_flow_dots()`)
+#' @returns a ggplot object
+#' @noRd
 sim_list_autoplot <- function(sim_list,
                               sim_data_stat,
                               flows,

@@ -1,3 +1,25 @@
+#' Warnings about the unused parameters of the plots of a model
+#'
+#' Issues a warning for each parameter of [autoplot.sim()] (or of
+#' [grid_autoplot()], [location_autoplot()] and the plots of the stability
+#' and of the sensitivity) that was given but is not used by the requested
+#' representation: without positions, `cut_off`, `adjust_limits`,
+#' `with_labels` and the `show_*` parameters; with positions but without
+#' names, `with_labels`.
+#'
+#' @param with_names,with_positions the corresponding parameters of the
+#'   calling function
+#' @param with_show_dest,with_show_att,with_show_prod `TRUE` when the
+#'   corresponding parameter was given
+#' @param with_cut_off,with_adjust_limits,with_with_labels `TRUE` when the
+#'   corresponding parameter was given
+#' @param show_destination,show_attractiveness,show_production the values of
+#'   the corresponding parameters, for the messages
+#' @param cut_off,adjust_limits,with_labels the values of the corresponding
+#'   parameters, for the messages
+#' @param call caller environment for proper error reporting
+#' @returns `NULL`, invisibly
+#' @noRd
 sim_autoplot_warning <- function(with_names, with_positions,
                                  with_show_dest, with_show_att, with_show_prod,
                                  show_destination,
@@ -74,8 +96,46 @@ is {.val {FALSE}}",
       )
     }
   }
+  invisible(NULL)
 }
 
+#' Flow map of a model
+#'
+#' Draws the individual flows of `sim_data` as arrows (see `geom_flow()`),
+#' without the zero length segments of non bipartite models, optionally with
+#' the disks of `sim_data_point` (the segments then stop at their border) and
+#' the names of the locations. The limits of the map are those of the
+#' locations (extended by the names without ggrepel) unless `adjust_limits`
+#' is `TRUE`.
+#'
+#' @param sim the spatial interaction model (only its positions and whether
+#'   it is bipartite are used: for [grid_autoplot()], the first model of the
+#'   collection)
+#' @param sim_data the individual flows, see `individual_flows_df()` (with
+#'   the facet column and the `.flow_colour` column of `flow_colour_by` when
+#'   needed)
+#' @param flows the represented flows (`"full"`, `"nodal"` or `"main"`)
+#' @param sim_data_point `NULL` or a list with `data`, the data of the disks
+#'   and of the names (see `fortify_sim_agg()`), and `flows`, the name of the
+#'   column of the values of the disks
+#' @param show_points `TRUE` when the disks are drawn
+#' @param with_names,adjust_limits,with_labels as in [autoplot.sim()]
+#' @param segment_parameters list of the parameters of the layer of the
+#'   arrows given in `...` (see `check_flow_dots()`)
+#' @param facet_var name of the facet column, `NULL` without facets
+#' @param flow_transform,flow_linewidth,flow_alpha,disk_alpha,disk_size as in
+#'   [autoplot.sim()] (validated)
+#' @param flow_colour,disk_colour,location_colours as in [autoplot.sim()]
+#'   (validated)
+#' @param flow_colour_label,disk_colour_label the titles of the colour
+#'   legends of `flow_colour_by` and `disk_colour_by`
+#' @param name_avoid `NULL` when the names do not avoid the arrows, otherwise
+#'   a list with the `threshold` and the `size` of the repulsion (see
+#'   `check_name_params()`)
+#' @param name_locations `"values"` (default) to name the destinations, `"all"`
+#'   to name also the origins of the drawn flows
+#' @returns a ggplot object
+#' @noRd
 sim_autoplot_flow_pos <- function(sim, sim_data, flows,
                                   sim_data_point,
                                   show_points,
@@ -207,7 +267,6 @@ sim_autoplot_flow_pos <- function(sim, sim_data, flows,
     ranges <- plot_with_names$ranges
   }
   if (!adjust_limits) {
-    positions <- location_positions(sim)
     pre <- pre + map_limits(ranges)
   }
   pre
@@ -695,6 +754,33 @@ destination_bar_plot <- function(sim_data, var_name, with_names, x_labels,
   }
 }
 
+#' Plot of a model from its data
+#'
+#' Builds the plot of [autoplot.sim()] (one panel of [grid_autoplot()])
+#' from the data computed by `fortify_sim_internal()`: a map of the values
+#' of the destinations or a flow map (see `sim_autoplot_flow_pos()`) with
+#' positions, a bar plot of the destinations or a matrix of the flows
+#' without positions.
+#'
+#' @param sim the spatial interaction model (for [grid_autoplot()], the first
+#'   model of the collection, which gives the names and positions of the
+#'   locations)
+#' @param sim_data the data of the plot, see `fortify_sim_internal()`
+#' @param sim_data_point,show_points the disks of the flow maps, see
+#'   `sim_autoplot_flow_pos()`
+#' @param flows,with_names,with_positions,cut_off,adjust_limits,with_labels
+#'   as in [autoplot.sim()]
+#' @param facet_var name of the facet column, `NULL` without facets
+#' @param flow_transform,flow_linewidth,flow_alpha,disk_alpha,disk_size as in
+#'   [autoplot.sim()] (validated)
+#' @param flow_colour,disk_colour,location_colours as in [autoplot.sim()]
+#'   (validated)
+#' @param flow_colour_label,disk_colour_label,name_avoid,name_locations see
+#'   `sim_autoplot_flow_pos()`
+#' @param ... the parameters of the layer of the arrows (see
+#'   `check_flow_dots()`)
+#' @returns a ggplot object
+#' @noRd
 sim_autoplot <- function(sim, sim_data,
                          sim_data_point,
                          show_points,

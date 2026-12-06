@@ -76,6 +76,19 @@ relative_magnitude <- function(values) {
   if (max_value > 0) abs(values) / max_value else abs(values)
 }
 
+#' Data of the plots of the stability of an equilibrium
+#'
+#' Computes the data frame of [fortify.sim_stability()] (see its
+#' documentation for the columns) without validating the parameters: the
+#' rates of the linear dynamics in decreasing order (`type = "spectrum"`) or
+#' the components of the eigenvector of rank `which`, with the format of
+#' `destination_values_df()`.
+#'
+#' @param object the stability analysis, a `sim_stability` object
+#' @param type,which,with_names,with_positions,cut_off,with_variables as in
+#'   [fortify.sim_stability()]
+#' @returns a data frame
+#' @noRd
 fortify_stability_internal <- function(object, type, which, with_names,
                                        with_positions, cut_off,
                                        with_variables = FALSE) {
@@ -207,6 +220,15 @@ fortify.sim_stability <- function(model, data,
   )
 }
 
+#' Check that the derivatives of a sensitivity are available
+#'
+#' The derivatives of [sim_sensitivity()] are `NA` when the Jacobian of the
+#' residual map is singular: the function then aborts.
+#'
+#' @param object the sensitivity, a `sim_sensitivity` object
+#' @param call caller environment for proper error reporting
+#' @returns `NULL`, invisibly, when the derivatives are available
+#' @noRd
 check_sensitivity <- function(object, call = rlang::caller_env()) {
   if (anyNA(object)) {
     cli::cli_abort(
@@ -216,6 +238,7 @@ check_sensitivity <- function(object, call = rlang::caller_env()) {
       call = call
     )
   }
+  invisible(NULL)
 }
 
 #' Match the parameters selected for a sensitivity
@@ -239,6 +262,20 @@ match_sensitivity_parameter <- function(parameter,
   intersect(c("alpha", "beta"), parameter)
 }
 
+#' Data of the plots of the sensitivity of an equilibrium
+#'
+#' Computes the data frame of [fortify.sim_sensitivity()] (see its
+#' documentation for the columns) without validating the parameters: the
+#' derivatives with respect to each parameter of `parameters`, stacked, in
+#' the format of `destination_values_df()` plus the `parameter` factor.
+#'
+#' @param object the sensitivity, a `sim_sensitivity` object
+#' @param parameters the parameters, `"alpha"`, `"beta"` or both, in this
+#'   order (see `match_sensitivity_parameter()`)
+#' @param with_names,with_positions,cut_off,with_variables as in
+#'   [fortify.sim_sensitivity()]
+#' @returns a data frame
+#' @noRd
 fortify_sensitivity_internal <- function(object, parameters, with_names,
                                          with_positions, cut_off,
                                          with_variables = FALSE) {
