@@ -1,11 +1,14 @@
 #' Compute a collection of Boltzmann-Lotka-Volterra model solutions
 #'
 #' This function computes a collection of flows between origin locations and
-#' destination locations using [blvim()] on a grid of parameters. The flows use
-#' the same costs, the same production constraints and the same initial
-#' attractivenesses. One model is computed for each combination of an alpha
-#' value from `alphas` and a beta value from `betas`. The function returns an
-#' object of class `sim_list` which contains the resulting models.
+#' destination locations using [blvim()] on a grid of parameters. The models
+#' share the costs, the production constraints, the conversion factors and the
+#' specification of the starting points `Z` (see the Initial attractivenesses
+#' section). One model is computed for each combination of an alpha value from
+#' `alphas` and a beta value from `betas`. The function returns an object of
+#' class `sim_list` which contains the resulting models, in the order of the
+#' rows of `expand.grid(alpha = alphas, beta = betas)` (the values of `alphas`
+#' vary fastest).
 #'
 #' ## Initial attractivenesses
 #'
@@ -20,7 +23,11 @@
 #' generator is evaluated only once and the resulting starting points are used
 #' for all the models. In this case, the `alpha` and `beta` components of the
 #' context given to the generator contain all the values of `alphas` and
-#' `betas` rather than a single pair of parameters.
+#' `betas` rather than a single pair of parameters. With `search = "greedy"`,
+#' the starting points are only used for the largest value of `beta` (see the
+#' Greedy search section): a generator is evaluated once for each value of
+#' `alpha` (unless `shared_start = TRUE`), with the largest value of `betas`
+#' in its context.
 #'
 #' For \eqn{\alpha < 1}, the default algorithm uses only the first of
 #' several starting points, as the equilibrium does not depend on the starting
@@ -67,9 +74,14 @@
 #'   restart improves a model.
 #'
 #' This search finds better maxima than many random starts, at a lower cost:
-#' on the grids of `vignette("grid")`, it uses fewer than 50 ascents per
-#' model and misses the best known maximum for less than 1 % of the models,
-#' against 12 % to 16 % with 100 random starts.
+#' in our runs on the grids of 900 models of the European cities of
+#' `vignette("grid")` and of the French cities article of the package
+#' website, 100 random starting points per model gave a lower potential than
+#' the greedy search for 12 % to 16 % of the models, and took about twice as
+#' long on the European cities. The greedy search is not guaranteed to find
+#' the global maximum
+#' either: the random starting points found a slightly better maximum for
+#' about 1 % of the models.
 #'
 #' The moves and their number are set by `greedy_control` (see
 #' [blvim_greedy_control()], which also describes the order in which they are
@@ -140,8 +152,8 @@
 #' @inheritSection blvim Threads
 #' @inheritSection static_blvim Location data
 #' @inheritParams blvim
-#' @param alphas a vector of return to scale parameters
-#' @param betas a vector of inverse cost scale parameters
+#' @param alphas A numeric vector of return to scale parameters.
+#' @param betas A numeric vector of inverse cost scale parameters.
 #' @param shared_start if `TRUE` and `Z` is a generator, the generator is
 #'   evaluated once and the same starting points are used for all the models
 #'   (defaults to `FALSE`, see the Initial attractivenesses section)
@@ -161,10 +173,16 @@
 #' @param greedy_control the options of the greedy search, see
 #'   [blvim_greedy_control()] (only used with `search = "greedy"`)
 #' @returns an object of class `sim_list` containing one spatial interaction
-#'   model per pair of parameters
-#' @seealso [blvim()] for the underlying model, [sim_df()] to turn the result
-#'   into a data frame, and [grid_attractiveness()], [grid_sim_converged()] or
-#'   [grid_diversity()] for extracting information from the collection.
+#'   model per pair of parameters, in the order of the rows of
+#'   `expand.grid(alpha = alphas, beta = betas)`: the first model uses
+#'   `alphas[1]` and `betas[1]`, the second one `alphas[2]` and `betas[1]`,
+#'   and so on.
+#' @seealso [blvim()] for the underlying model, [blvim_greedy_control()] for
+#'   the options of the greedy search, [sim_df()] to turn the result into a
+#'   data frame, [grid_attractiveness()], [grid_sim_converged()] or
+#'   [grid_diversity()] for extracting information from the collection,
+#'   [grid_autoplot()] to represent its models, and `vignette("grid")` for a
+#'   systematic exploration of the parameter space.
 #' @export
 #' @examples
 #' distances <- french_cities_distances[1:10, 1:10] / 1000 ## convert to km
@@ -184,6 +202,16 @@
 #'   c(1, 2, 3, 4) / 500, blvim_initialise(n = 5),
 #'   shared_start = TRUE
 #' )
+#'
+#' # Greedy search: warm starts along beta and local search (some candidate
+#' # moves can be drawn at random)
+#' set.seed(1)
+#' greedy_flows <- grid_blvim(
+#'   distances, production, c(1.25, 1.5),
+#'   c(1, 2, 3, 4) / 500,
+#'   bipartite = FALSE, search = "greedy"
+#' )
+#' grid_sim_potential(greedy_flows)
 grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
                        kappa = 1,
                        bipartite = TRUE, origin_data = NULL,

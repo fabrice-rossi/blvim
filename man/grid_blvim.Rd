@@ -35,9 +35,9 @@ reach at least one destination.}
 
 \item{X}{a vector of positive production constraints, one per origin}
 
-\item{alphas}{a vector of return to scale parameters}
+\item{alphas}{A numeric vector of return to scale parameters.}
 
-\item{betas}{a vector of inverse cost scale parameters}
+\item{betas}{A numeric vector of inverse cost scale parameters.}
 
 \item{Z}{Initial destination attractivenesses. This can be \code{NULL} for
 automatic single-point initialisation, a numeric vector with one value per
@@ -46,7 +46,7 @@ object created by \code{\link[=blvim_initialise]{blvim_initialise()}}. The numbe
 must equal \code{ncol(costs)}. The values must be finite and non-negative,
 and not all zero in a starting point. For \eqn{\alpha<1}, the default
 algorithm uses only the first starting point (see the Default algorithm
-section).}
+section of \code{\link[=blvim]{blvim()}}).}
 
 \item{kappa}{A strictly positive numeric vector of conversion factors
 between destination attractivenesses and incoming flows, with one value
@@ -76,12 +76,13 @@ for each run.}
 and this argument is ignored.}
 
 \item{precision}{A positive numeric scalar giving the convergence
-tolerance, used by all the algorithms; see the Convergence section.}
+tolerance, used by all the algorithms; see the Convergence section of
+\code{\link[=blvim]{blvim()}}.}
 
 \item{algorithm}{A character string selecting the equilibrium algorithm. It
 must be one of \code{"automatic"} (default), \code{"gradient_z"} (for
-\eqn{\alpha\geq 1}), \code{"linear"}, or \code{"quadratic"}; see the sections
-below.}
+\eqn{\alpha\geq 1}), \code{"linear"}, or \code{"quadratic"}; see the Default
+algorithm section of \code{\link[=blvim]{blvim()}} and the following ones.}
 
 \item{control}{A list of parameters for the algorithms, normally produced
 by \code{\link[=blvim_gradient_control]{blvim_gradient_control()}}. Only its \code{history} parameter is used by
@@ -121,15 +122,21 @@ default of the functions that analyse it. Defaults to the value of the
 }
 \value{
 an object of class \code{sim_list} containing one spatial interaction
-model per pair of parameters
+model per pair of parameters, in the order of the rows of
+\code{expand.grid(alpha = alphas, beta = betas)}: the first model uses
+\code{alphas[1]} and \code{betas[1]}, the second one \code{alphas[2]} and \code{betas[1]},
+and so on.
 }
 \description{
 This function computes a collection of flows between origin locations and
-destination locations using \code{\link[=blvim]{blvim()}} on a grid of parameters. The flows use
-the same costs, the same production constraints and the same initial
-attractivenesses. One model is computed for each combination of an alpha
-value from \code{alphas} and a beta value from \code{betas}. The function returns an
-object of class \code{sim_list} which contains the resulting models.
+destination locations using \code{\link[=blvim]{blvim()}} on a grid of parameters. The models
+share the costs, the production constraints, the conversion factors and the
+specification of the starting points \code{Z} (see the Initial attractivenesses
+section). One model is computed for each combination of an alpha value from
+\code{alphas} and a beta value from \code{betas}. The function returns an object of
+class \code{sim_list} which contains the resulting models, in the order of the
+rows of \code{expand.grid(alpha = alphas, beta = betas)} (the values of \code{alphas}
+vary fastest).
 }
 \details{
 \subsection{Initial attractivenesses}{
@@ -145,7 +152,11 @@ reached from different starting points. With \code{shared_start = TRUE}, the
 generator is evaluated only once and the resulting starting points are used
 for all the models. In this case, the \code{alpha} and \code{beta} components of the
 context given to the generator contain all the values of \code{alphas} and
-\code{betas} rather than a single pair of parameters.
+\code{betas} rather than a single pair of parameters. With \code{search = "greedy"},
+the starting points are only used for the largest value of \code{beta} (see the
+Greedy search section): a generator is evaluated once for each value of
+\code{alpha} (unless \code{shared_start = TRUE}), with the largest value of \code{betas}
+in its context.
 
 For \eqn{\alpha < 1}, the default algorithm uses only the first of
 several starting points, as the equilibrium does not depend on the starting
@@ -194,9 +205,14 @@ restart improves a model.
 }
 
 This search finds better maxima than many random starts, at a lower cost:
-on the grids of \code{vignette("grid")}, it uses fewer than 50 ascents per
-model and misses the best known maximum for less than 1 \% of the models,
-against 12 \% to 16 \% with 100 random starts.
+in our runs on the grids of 900 models of the European cities of
+\code{vignette("grid")} and of the French cities article of the package
+website, 100 random starting points per model gave a lower potential than
+the greedy search for 12 \% to 16 \% of the models, and took about twice as
+long on the European cities. The greedy search is not guaranteed to find
+the global maximum
+either: the random starting points found a slightly better maximum for
+about 1 \% of the models.
 
 The moves and their number are set by \code{greedy_control} (see
 \code{\link[=blvim_greedy_control]{blvim_greedy_control()}}, which also describes the order in which they are
@@ -341,9 +357,22 @@ shared_flows <- grid_blvim(
   c(1, 2, 3, 4) / 500, blvim_initialise(n = 5),
   shared_start = TRUE
 )
+
+# Greedy search: warm starts along beta and local search (some candidate
+# moves can be drawn at random)
+set.seed(1)
+greedy_flows <- grid_blvim(
+  distances, production, c(1.25, 1.5),
+  c(1, 2, 3, 4) / 500,
+  bipartite = FALSE, search = "greedy"
+)
+grid_sim_potential(greedy_flows)
 }
 \seealso{
-\code{\link[=blvim]{blvim()}} for the underlying model, \code{\link[=sim_df]{sim_df()}} to turn the result
-into a data frame, and \code{\link[=grid_attractiveness]{grid_attractiveness()}}, \code{\link[=grid_sim_converged]{grid_sim_converged()}} or
-\code{\link[=grid_diversity]{grid_diversity()}} for extracting information from the collection.
+\code{\link[=blvim]{blvim()}} for the underlying model, \code{\link[=blvim_greedy_control]{blvim_greedy_control()}} for
+the options of the greedy search, \code{\link[=sim_df]{sim_df()}} to turn the result into a
+data frame, \code{\link[=grid_attractiveness]{grid_attractiveness()}}, \code{\link[=grid_sim_converged]{grid_sim_converged()}} or
+\code{\link[=grid_diversity]{grid_diversity()}} for extracting information from the collection,
+\code{\link[=grid_autoplot]{grid_autoplot()}} to represent its models, and \code{vignette("grid")} for a
+systematic exploration of the parameter space.
 }

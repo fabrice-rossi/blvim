@@ -44,7 +44,7 @@ object created by \code{\link[=blvim_initialise]{blvim_initialise()}}. The numbe
 must equal \code{ncol(costs)}. The values must be finite and non-negative,
 and not all zero in a starting point. For \eqn{\alpha<1}, the default
 algorithm uses only the first starting point (see the Default algorithm
-section).}
+section of \code{\link[=blvim]{blvim()}}).}
 
 \item{kappa}{A strictly positive numeric vector of conversion factors
 between destination attractivenesses and incoming flows, with one value
@@ -74,12 +74,13 @@ for each run.}
 and this argument is ignored.}
 
 \item{precision}{A positive numeric scalar giving the convergence
-tolerance, used by all the algorithms; see the Convergence section.}
+tolerance, used by all the algorithms; see the Convergence section of
+\code{\link[=blvim]{blvim()}}.}
 
 \item{algorithm}{A character string selecting the equilibrium algorithm. It
 must be one of \code{"automatic"} (default), \code{"gradient_z"} (for
-\eqn{\alpha\geq 1}), \code{"linear"}, or \code{"quadratic"}; see the sections
-below.}
+\eqn{\alpha\geq 1}), \code{"linear"}, or \code{"quadratic"}; see the Default
+algorithm section of \code{\link[=blvim]{blvim()}} and the following ones.}
 
 \item{control}{A list of parameters for the algorithms, normally produced
 by \code{\link[=blvim_gradient_control]{blvim_gradient_control()}}. Only its \code{history} parameter is used by
@@ -113,30 +114,11 @@ An object inheriting from \code{sim} and \code{sim_blvim}. It contains the
 equilibrium flow matrix, final destination attractivenesses, initial
 attractivenesses of the selected run, and convergence information.
 
-When multiple starting points are used, the returned object represents the
-run with the largest final potential. Run summaries are available through
-\code{\link[=sim_logs]{sim_logs()}} and contain:
-\itemize{
-\item \code{run}: index of the starting point;
-\item \code{potential}: final potential;
-\item \code{iterations}: number of reported iterations;
-\item \code{converged}: whether the run converged (see the Convergence section);
-\item \code{status}: stopping status of the algorithm;
-\item \code{gap}: final duality gap;
-\item \code{evaluations}: number of evaluations of the potential (gradient
-algorithms) or of the flows (Newton method, \code{"linear"} and
-\code{"quadratic"});
-\item \code{n_active}: number of active destinations of the final configuration;
-\item \code{configuration}: identifier of the final configuration, shared by the
-runs that reach the same configuration and numbered by decreasing
-potential (see \code{\link[=sim_logs]{sim_logs()}} for the tolerances used to compare the
-final configurations);
-\item \code{selected}: whether the run is the returned one.
-}
-
-With \code{search = "local"}, the logs also contain the runs of the local
-search, with the additional columns \code{move}, \code{destinations} and
-\code{accepted} (see the Local search section).
+When multiple starting points are used (or with \code{search = "local"}), the
+returned object represents the run with the largest final potential.
+Summaries of all the runs (potential, convergence, number of active
+destinations, final configuration and, with \code{search = "local"}, the moves
+of the local search) are available through \code{\link[=sim_logs]{sim_logs()}}.
 
 If \code{keep_runs = TRUE}, the complete fitted models are additionally
 available through \code{\link[=sim_runs]{sim_runs()}}, in the same order as the runs.
@@ -252,9 +234,11 @@ keeps the corresponding models.
 
 \subsection{Default algorithm}{
 
-Computing an equilibrium is equivalent to finding a local maximum of the
-potential function; see \code{\link[=sim_potential]{sim_potential()}}. The default \code{"automatic"}
-algorithm selects its method according to \eqn{\alpha}:
+The equilibria are the critical points of the potential function on the
+simplex (see \code{\link[=sim_potential]{sim_potential()}}), and the stable equilibria are its local
+maxima (see \code{\link[=sim_stability]{sim_stability()}}): the algorithms search for a local maximum.
+The default \code{"automatic"} algorithm selects its method according to
+\eqn{\alpha}:
 \itemize{
 \item for \eqn{\alpha\geq 1}, it maximises the potential with a projected
 gradient ascent, reported as \code{"gradient"} by \code{\link[=sim_diagnostic]{sim_diagnostic()}} (see
@@ -416,9 +400,9 @@ for \eqn{\alpha} slightly above one, where the destinations that vanish at
 the equilibrium first decay very slowly: the same formula with
 \eqn{|1-\alpha|} then gives a rough estimate of the number of iterations
 (a heuristic, not a bound). When \eqn{|1-\alpha|<0.1}, \code{blvim()} warns if
-the estimated number of iterations is larger than \code{iter_max} (for
-\eqn{\alpha\leq 1} only with the \code{"quadratic"} update), and always for
-\eqn{\alpha=1}.
+the estimated number of iterations is larger than \code{iter_max}, and always for
+\eqn{\alpha=1}: with the \code{"linear"} update for \eqn{\alpha} on both sides
+of one, with the \code{"quadratic"} update only for \eqn{\alpha\leq 1}.
 
 For \eqn{\alpha<1}, a destination whose attractiveness is zero keeps a
 zero attractiveness with both update rules, while the equilibrium has

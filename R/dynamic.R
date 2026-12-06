@@ -499,9 +499,11 @@ one_blvim <- function(costs, X, alpha, beta, Z,
 #'
 #' ## Default algorithm
 #'
-#' Computing an equilibrium is equivalent to finding a local maximum of the
-#' potential function; see [sim_potential()]. The default `"automatic"`
-#' algorithm selects its method according to \eqn{\alpha}:
+#' The equilibria are the critical points of the potential function on the
+#' simplex (see [sim_potential()]), and the stable equilibria are its local
+#' maxima (see [sim_stability()]): the algorithms search for a local maximum.
+#' The default `"automatic"` algorithm selects its method according to
+#' \eqn{\alpha}:
 #'
 #' * for \eqn{\alpha\geq 1}, it maximises the potential with a projected
 #'   gradient ascent, reported as `"gradient"` by [sim_diagnostic()] (see
@@ -659,9 +661,9 @@ one_blvim <- function(costs, X, alpha, beta, Z,
 #' the equilibrium first decay very slowly: the same formula with
 #' \eqn{|1-\alpha|} then gives a rough estimate of the number of iterations
 #' (a heuristic, not a bound). When \eqn{|1-\alpha|<0.1}, `blvim()` warns if
-#' the estimated number of iterations is larger than `iter_max` (for
-#' \eqn{\alpha\leq 1} only with the `"quadratic"` update), and always for
-#' \eqn{\alpha=1}.
+#' the estimated number of iterations is larger than `iter_max`, and always for
+#' \eqn{\alpha=1}: with the `"linear"` update for \eqn{\alpha} on both sides
+#' of one, with the `"quadratic"` update only for \eqn{\alpha\leq 1}.
 #'
 #' For \eqn{\alpha<1}, a destination whose attractiveness is zero keeps a
 #' zero attractiveness with both update rules, while the equilibrium has
@@ -724,7 +726,7 @@ one_blvim <- function(costs, X, alpha, beta, Z,
 #'   must equal `ncol(costs)`. The values must be finite and non-negative,
 #'   and not all zero in a starting point. For \eqn{\alpha<1}, the default
 #'   algorithm uses only the first starting point (see the Default algorithm
-#'   section).
+#'   section of [blvim()]).
 #'
 #' @param kappa A strictly positive numeric vector of conversion factors
 #'   between destination attractivenesses and incoming flows, with one value
@@ -743,12 +745,13 @@ one_blvim <- function(costs, X, alpha, beta, Z,
 #'   and this argument is ignored.
 #'
 #' @param precision A positive numeric scalar giving the convergence
-#'   tolerance, used by all the algorithms; see the Convergence section.
+#'   tolerance, used by all the algorithms; see the Convergence section of
+#'   [blvim()].
 #'
 #' @param algorithm A character string selecting the equilibrium algorithm. It
 #'   must be one of `"automatic"` (default), `"gradient_z"` (for
-#'   \eqn{\alpha\geq 1}), `"linear"`, or `"quadratic"`; see the sections
-#'   below.
+#'   \eqn{\alpha\geq 1}), `"linear"`, or `"quadratic"`; see the Default
+#'   algorithm section of [blvim()] and the following ones.
 #'
 #' @param control A list of parameters for the algorithms, normally produced
 #'   by [blvim_gradient_control()]. Only its `history` parameter is used by
@@ -783,29 +786,11 @@ one_blvim <- function(costs, X, alpha, beta, Z,
 #'   equilibrium flow matrix, final destination attractivenesses, initial
 #'   attractivenesses of the selected run, and convergence information.
 #'
-#'   When multiple starting points are used, the returned object represents the
-#'   run with the largest final potential. Run summaries are available through
-#'   [sim_logs()] and contain:
-#'
-#'   * `run`: index of the starting point;
-#'   * `potential`: final potential;
-#'   * `iterations`: number of reported iterations;
-#'   * `converged`: whether the run converged (see the Convergence section);
-#'   * `status`: stopping status of the algorithm;
-#'   * `gap`: final duality gap;
-#'   * `evaluations`: number of evaluations of the potential (gradient
-#'     algorithms) or of the flows (Newton method, `"linear"` and
-#'     `"quadratic"`);
-#'   * `n_active`: number of active destinations of the final configuration;
-#'   * `configuration`: identifier of the final configuration, shared by the
-#'     runs that reach the same configuration and numbered by decreasing
-#'     potential (see [sim_logs()] for the tolerances used to compare the
-#'     final configurations);
-#'   * `selected`: whether the run is the returned one.
-#'
-#'   With `search = "local"`, the logs also contain the runs of the local
-#'   search, with the additional columns `move`, `destinations` and
-#'   `accepted` (see the Local search section).
+#'   When multiple starting points are used (or with `search = "local"`), the
+#'   returned object represents the run with the largest final potential.
+#'   Summaries of all the runs (potential, convergence, number of active
+#'   destinations, final configuration and, with `search = "local"`, the moves
+#'   of the local search) are available through [sim_logs()].
 #'
 #'   If `keep_runs = TRUE`, the complete fitted models are additionally
 #'   available through [sim_runs()], in the same order as the runs.
@@ -1174,7 +1159,8 @@ blvim_run_task <- function(costs, X, alpha, beta, all_kappa, epsilon,
 #'
 #'   For a single run, a one-element `sim_list` containing `sim` is returned. For
 #'   multiple runs retained with `keep_runs = TRUE`, the models are returned in
-#'   the same order as the starting points supplied to [blvim()] when `unique`
+#'   the order of the runs given by [sim_logs()] (the order of the starting
+#'   points supplied to [blvim()] without local or greedy search) when `unique`
 #'   is `FALSE`, and in the order of the final configurations when `unique` is
 #'   `TRUE`. When `top` or `potential_gap` is given, the models are returned
 #'   by decreasing potential.
@@ -1334,10 +1320,10 @@ sim_runs <- function(sim, unique = FALSE, configuration_tolerance = NULL,
 #'   details). The default `NULL` uses the tolerance of the model (see the
 #'   Tolerance of the active destinations section of [sim_active()]).
 #'
-#' @returns A data frame of class `blvim_logs` with one row per starting point
-#'   and the following columns:
+#' @returns A data frame of class `blvim_logs` with one row per run (ascent)
+#'   of the algorithm and the following columns:
 #'
-#'   * `run`: index of the run, from 1 to the number of starting points;
+#'   * `run`: index of the run, from 1 to the number of runs;
 #'   * `potential`: final value of the potential;
 #'   * `iterations`: number of iterations;
 #'   * `converged`: whether the run converged;
@@ -1350,10 +1336,30 @@ sim_runs <- function(sim, unique = FALSE, configuration_tolerance = NULL,
 #'   * `configuration`: identifier of the final configuration (see details);
 #'   * `selected`: whether the run is the one returned by [blvim()].
 #'
+#'   With `search = "local"` in [blvim()] and for the models computed by the
+#'   greedy search of [grid_blvim()], three additional columns describe the
+#'   moves of the search:
+#'
+#'   * `move`: the kind of move that gave the starting point of the run
+#'     (`"start"` for a starting point given by `Z`, `"large beta"`,
+#'     `"warm start"`, `"kill"`, `"activate"`, `"swap"`, `"random"` or
+#'     `"neighbour"`, see the Local search section of [blvim()] and the Greedy
+#'     search section of [grid_blvim()]);
+#'   * `destinations`: the destinations concerned by the move, as a character
+#'     string (for instance `"2 -> 12"` for a swap of the active destination 2
+#'     and the inactive destination 12), the number of active destinations of
+#'     the starting point for `"random"`, `NA` for the other moves;
+#'   * `accepted`: whether the move was accepted, i.e. whether the run
+#'     improved the potential of the search and became its current maximum.
+#'
 #' @details
-#' The rows are in the same order as the starting points supplied to
-#' [blvim()]. Run summaries are retained independently of the value of
-#' `keep_runs`.
+#' Without local or greedy search, the rows are in the same order as the
+#' starting points supplied to [blvim()]. With `search = "local"`, they give
+#' the runs of the starting points, in their order, followed by those of the
+#' local search, in the order in which they were computed; for a model of the
+#' greedy search of [grid_blvim()], they give all its ascents, in the order in
+#' which they were computed. Run summaries are retained independently of the
+#' value of `keep_runs`.
 #'
 #' The final configuration of a run is described by its rescaled
 #' attractivenesses \eqn{U_j = \kappa_j Z_j / \sum_k \kappa_k Z_k}. A

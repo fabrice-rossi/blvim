@@ -45,7 +45,8 @@ produced by the algorithm runs.
 
 For a single run, a one-element \code{sim_list} containing \code{sim} is returned. For
 multiple runs retained with \code{keep_runs = TRUE}, the models are returned in
-the same order as the starting points supplied to \code{\link[=blvim]{blvim()}} when \code{unique}
+the order of the runs given by \code{\link[=sim_logs]{sim_logs()}} (the order of the starting
+points supplied to \code{\link[=blvim]{blvim()}} without local or greedy search) when \code{unique}
 is \code{FALSE}, and in the order of the final configurations when \code{unique} is
 \code{TRUE}. When \code{top} or \code{potential_gap} is given, the models are returned
 by decreasing potential.

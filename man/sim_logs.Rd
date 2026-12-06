@@ -21,10 +21,10 @@ details). The default \code{NULL} uses the tolerance of the model (see the
 Tolerance of the active destinations section of \code{\link[=sim_active]{sim_active()}}).}
 }
 \value{
-A data frame of class \code{blvim_logs} with one row per starting point
-and the following columns:
+A data frame of class \code{blvim_logs} with one row per run (ascent)
+of the algorithm and the following columns:
 \itemize{
-\item \code{run}: index of the run, from 1 to the number of starting points;
+\item \code{run}: index of the run, from 1 to the number of runs;
 \item \code{potential}: final value of the potential;
 \item \code{iterations}: number of iterations;
 \item \code{converged}: whether the run converged;
@@ -37,15 +37,36 @@ algorithms) or of the flows (Newton method, \code{"linear"} and
 \item \code{configuration}: identifier of the final configuration (see details);
 \item \code{selected}: whether the run is the one returned by \code{\link[=blvim]{blvim()}}.
 }
+
+With \code{search = "local"} in \code{\link[=blvim]{blvim()}} and for the models computed by the
+greedy search of \code{\link[=grid_blvim]{grid_blvim()}}, three additional columns describe the
+moves of the search:
+\itemize{
+\item \code{move}: the kind of move that gave the starting point of the run
+(\code{"start"} for a starting point given by \code{Z}, \code{"large beta"},
+\code{"warm start"}, \code{"kill"}, \code{"activate"}, \code{"swap"}, \code{"random"} or
+\code{"neighbour"}, see the Local search section of \code{\link[=blvim]{blvim()}} and the Greedy
+search section of \code{\link[=grid_blvim]{grid_blvim()}});
+\item \code{destinations}: the destinations concerned by the move, as a character
+string (for instance \code{"2 -> 12"} for a swap of the active destination 2
+and the inactive destination 12), the number of active destinations of
+the starting point for \code{"random"}, \code{NA} for the other moves;
+\item \code{accepted}: whether the move was accepted, i.e. whether the run
+improved the potential of the search and became its current maximum.
+}
 }
 \description{
 Extracts the summary information recorded for the individual algorithm runs
 performed by \code{\link[=blvim]{blvim()}}.
 }
 \details{
-The rows are in the same order as the starting points supplied to
-\code{\link[=blvim]{blvim()}}. Run summaries are retained independently of the value of
-\code{keep_runs}.
+Without local or greedy search, the rows are in the same order as the
+starting points supplied to \code{\link[=blvim]{blvim()}}. With \code{search = "local"}, they give
+the runs of the starting points, in their order, followed by those of the
+local search, in the order in which they were computed; for a model of the
+greedy search of \code{\link[=grid_blvim]{grid_blvim()}}, they give all its ascents, in the order in
+which they were computed. Run summaries are retained independently of the
+value of \code{keep_runs}.
 
 The final configuration of a run is described by its rescaled
 attractivenesses \eqn{U_j = \kappa_j Z_j / \sum_k \kappa_k Z_k}. A
