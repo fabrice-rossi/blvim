@@ -251,3 +251,32 @@ test_that("sensitivity matches finite differences", {
     expect_equal(sensitivity[, "alpha"], fd_alpha, tolerance = 1e-6)
   }
 })
+
+test_that("sensitivity handles infinite costs", {
+  h <- 1e-4
+  alpha <- 0.9
+  beta <- 0.25
+  config <- create_locations(6, 5, seed = 1)
+  ## destination 2, unreachable from origin 1, close to the other origins
+  config$costs[1, 2] <- Inf
+  config$costs[-1, 2] <- 0.01
+  config$kappa <- rep(1, 5)
+  model <- blvim(config$costs, config$X, alpha, beta, config$Z,
+    precision = 1e-10
+  )
+  Z <- refine_equilibrium(config, alpha, beta, attractiveness(model))
+  expect_true(all(Z > 0.1))
+  model$Z <- Z
+  sensitivity <- sim_sensitivity(model)
+  expect_false(anyNA(sensitivity))
+  fd_beta <- (
+    refine_equilibrium(config, alpha, beta + h, Z) -
+      refine_equilibrium(config, alpha, beta - h, Z)
+  ) / (2 * h)
+  fd_alpha <- (
+    refine_equilibrium(config, alpha + h, beta, Z) -
+      refine_equilibrium(config, alpha - h, beta, Z)
+  ) / (2 * h)
+  expect_equal(sensitivity[, "beta"], fd_beta, tolerance = 1e-6)
+  expect_equal(sensitivity[, "alpha"], fd_alpha, tolerance = 1e-6)
+})

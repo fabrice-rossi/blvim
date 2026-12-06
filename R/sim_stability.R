@@ -524,9 +524,12 @@ sim_sensitivity.sim_blvim <- function(sim, active_tolerance = NULL, ...) {
   active <- model$active
   costs <- model$costs[, active, drop = FALSE]
   XP <- model$X * model$P
-  ## partial derivatives of D at fixed Z
-  mean_cost <- rowSums(model$P * costs)
-  dD_dbeta <- -colSums(XP * (costs - mean_cost))
+  ## partial derivatives of D at fixed Z; the shares are zero for the
+  ## infinite costs, which are set to zero to avoid 0 * Inf = NaN
+  finite_costs <- costs
+  finite_costs[is.infinite(finite_costs)] <- 0
+  mean_cost <- rowSums(model$P * finite_costs)
+  dD_dbeta <- -colSums(XP * (finite_costs - mean_cost))
   log_Z <- log(model$Z)
   mean_log_Z <- as.vector(model$P %*% log_Z)
   dD_dalpha <- colSums(XP * outer(-mean_log_Z, log_Z, "+"))
