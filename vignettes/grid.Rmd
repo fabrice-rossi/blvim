@@ -601,14 +601,13 @@ the concentrated ones.
 #|   from 1.05 to 1.75) and one over beta (cost scale) on the x-axis (ranging
 #|   from 50 to 750). Iteration numbers are represented by a colour gradient,
 #|   where dark purple indicates fast convergence (a few iterations) and bright
-#|   yellow indicates slow convergence (up to about 300 iterations). The upper
+#|   yellow indicates slow convergence (up to about 230 iterations). The upper
 #|   right triangle (large cost scale, especially for large return to scale) is
 #|   uniformly dark: convergence takes a few iterations. Slower convergence
 #|   (100 to 200 iterations) occurs in a diagonal band going from a cost scale
-#|   of about 250 for the largest return to scale to about 750 for the
-#|   smallest one. The two slowest models (about 300 iterations) are isolated,
-#|   at a cost scale of about 280 and a return to scale of about 1.05 and
-#|   1.14.
+#|   of about 230 for the largest return to scale to about 750 for the
+#|   smallest one. The slowest model (about 230 iterations) lies in this band,
+#|   at a cost scale of about 510 and a return to scale of about 1.15.
 autoplot(euro_models_df, iterations) +
   scale_fill_viridis_c()
 ```
@@ -998,9 +997,9 @@ grid_autoplot(euro_models_cl4_sample_df,
 
 ## Computing large grids
 
-The grids of this vignette take a few seconds to compute. Larger grids (more
-values of the parameters, more locations, more starting points) can be
-computed in parallel with the
+The grids of this vignette are small enough to be computed sequentially.
+Larger grids (more values of the parameters, more locations, more starting
+points) can be computed in parallel with the
 [future](https://future.futureverse.org/) framework: when the `future.apply`
 package is installed, `grid_blvim()` (as well as the multiple starting points
 of `blvim()`) spreads its calculations over the workers of the plan set with
