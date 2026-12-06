@@ -290,6 +290,36 @@ autoplot(model, "nodal",
   coord_sf(crs = "epsg:4326")
 ```
 
+The terminals can also be shown on a map of all the flows, by colouring the
+disks with `disk_colour_by` (see [Colours Mapped to
+Values](#colours-mapped-to-values) below) and the logical vector given by
+`is_terminal()` (`terminals()` gives their indexes). The disks of the
+attractivenesses and of the destination flows are limited to the active
+destinations, all terminals here: the disks of the productions
+(`show_production = TRUE`), equal for all the cities, mark them all. The
+vector is taken from the calling environment, as the locations have no
+variable of this name (`.env$terminal` designates it otherwise).
+
+```{r full_map_terminals}
+#| fig.width: 6
+#| fig.height: 5
+#| fig.alt: >
+#|   Map of all the flows with a disk of the same size on each of the 15
+#|   cities, coloured by whether the city is a terminal (legend terminal,
+#|   FALSE in red and TRUE in blue), and their names. The seven terminals,
+#|   Paris, Marseille, Lyon, Toulouse, Nantes, Strasbourg and Bordeaux, are
+#|   blue. The eight other cities are red: Lille, Le Havre and Reims, with
+#|   thick arrows to Paris, Nice and Montpellier, with thick arrows to
+#|   Marseille, Toulon, next to Marseille, Rennes, with an arrow to Nantes,
+#|   and Saint-Étienne, next to Lyon.
+terminal <- is_terminal(model)
+autoplot(model,
+  with_positions = TRUE, show_production = TRUE, with_names = TRUE,
+  disk_colour_by = terminal, disk_size = 4
+) +
+  coord_sf(crs = "epsg:4326")
+```
+
 The map of the main flows links each origin to its main destinations, also
 in bipartite models. As the zero-length segments of the flow maps, the main
 flow of a location to itself is not drawn: a city whose main destination is
@@ -557,7 +587,9 @@ The value is evaluated with data masking in the variables of the locations
 `location_autoplot(model, population / 1000, with_positions = TRUE)` maps
 the population of the cities in thousands, and with a `region` factor,
 `location_autoplot(model, region, with_positions = TRUE)` colours them by
-region. The legends are named after the expression given as value.
+region. As with `aes()`, the legends are named after the expression given
+as value: `labs()` changes their titles, as `labs(fill = "main destination")`
+in the previous map (`size` for the disks of numeric values).
 
 ## Diagnostics of the Algorithms
 
@@ -701,7 +733,8 @@ autoplot(models_df)
 
 The value is an expression evaluated in the data frame, for instance a
 column added to it, here the number of active destinations of each model
-(see `sim_active()`).
+(see `sim_active()`). The legend is named after the expression, and
+`labs(fill = )` changes its title.
 
 ```{r sim_df_active}
 #| fig.width: 6
@@ -711,7 +744,8 @@ column added to it, here the number of active destinations of each model
 #|   on the left, decreasing to one or two on the right, faster for large
 #|   alpha.
 models_df$active <- rowSums(grid_sim_active(models_df$sim))
-autoplot(models_df, active)
+autoplot(models_df, active) +
+  labs(fill = "active\ndestinations")
 ```
 
 ### Variability of a Collection
@@ -917,6 +951,16 @@ grid_autoplot(some_models, 1 / beta,
   theme(axis.text = element_blank(), axis.ticks = element_blank())
 ```
 
+On the maps of neighbouring panels, the labels of the longitudes can overlap
+(e.g. "8°E" and "2°W" side by side), and `guide_axis(check.overlap = TRUE)`
+has no effect with `coord_sf()`. The previous figure removes the graduations
+of the axes, with `theme(axis.text = element_blank(), axis.ticks =
+element_blank())`. Fewer breaks also avoid the overlap, with
+`scale_x_continuous(n.breaks = 3)`, which works with `coord_sf()`, as in the
+next figure. This scale replaces the one that holds the limits of the maps
+(ggplot2 reports it), whose limits are then adjusted to the drawn elements,
+as with `adjust_limits = TRUE`.
+
 ### One Panel per Group of Models
 
 `grid_var_autoplot()` partitions the models of a `sim_df` according to its
@@ -931,11 +975,12 @@ the models of each group in which each destination is active.
 #| fig.alt: >
 #|   Three maps of the share of the models in which each city is active, for the
 #|   short, medium and long cost scales. Short: disks on all the cities, the
-#|   largest on Paris, Marseille, Toulouse, Strasbourg and Bordeaux. Medium:
-#|   large disks on Paris and Marseille, medium ones on Bordeaux, Strasbourg,
-#|   Lyon, Nantes and Toulouse, tiny or no disks on the other cities. Long:
-#|   large disks on Paris and Marseille, small ones on Bordeaux, Lyon and
-#|   Nantes, and a tiny one on Strasbourg.
+#|   largest on Paris, Marseille, Toulouse, Strasbourg, Bordeaux and Rennes.
+#|   Medium: large disks on Paris and Marseille, medium ones on Bordeaux,
+#|   Strasbourg, Lyon, Toulouse and Rennes, a small one on Nantes, tiny or no
+#|   disks on the other cities. Long: large disks on Paris and Marseille and a
+#|   tiny one on Lyon. The longitude axis of each panel has only two labels,
+#|   2.5°E and 7.5°E.
 models_df$scale <- cut(1 / models_df$beta, c(0, 100, 175, 250),
   labels = c("short", "medium", "long")
 )
@@ -943,7 +988,7 @@ grid_var_autoplot(models_df, scale,
   flows = "activity", with_positions = TRUE, disk_size = 4
 ) +
   coord_sf(crs = "epsg:4326") +
-  theme(axis.text = element_blank(), axis.ticks = element_blank())
+  scale_x_continuous(n.breaks = 3)
 ```
 
 ## The Data behind the Figures
@@ -1004,6 +1049,10 @@ scale is added for the same aesthetic, and their settings are lost:
   not the identity;
 - the discrete position scales of the abstract representations order the
   locations and give their names;
+- the continuous position scales of the maps hold their limits, those of
+  all the locations (unless `adjust_limits = TRUE`): with another position
+  scale, such as `scale_x_continuous(n.breaks = 3)` for panels (see above),
+  the limits are adjusted to the drawn elements;
 - all the disks use an area scale (`ggplot2::scale_size_area()`): use
   `disk_size` to change the size of the largest disk, as in the previous
   figure;

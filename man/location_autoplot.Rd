@@ -93,7 +93,12 @@ name in the calling environment: use \code{.env$x} to designate the object and
 
 \code{value} can be numeric (without missing or infinite values) or categorical
 (a factor, a character vector or a logical vector, possibly with missing
-values).
+values). As with \code{\link[ggplot2:aes]{ggplot2::aes()}}, the expression gives the title of the
+legend (between vertical bars for signed values) or of the vertical axis
+of the bar and dot plots: change it with \code{\link[ggplot2:labs]{ggplot2::labs()}}, e.g.
+\code{labs(size = "...")} for the disks of numeric values,
+\code{labs(fill = "...")} for categorical values and \code{labs(y = "...")} for the
+bar and dot plots.
 
 If \code{with_positions} is \code{FALSE} (default value), numeric values are
 displayed with a bar plot (one bar per location), as the \code{"destination"}

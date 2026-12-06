@@ -32,6 +32,17 @@
 #' [location_variables()]) or in its individual flows, and all the panels
 #' share the same colour scales.
 #'
+#' On the maps of neighbouring panels, the labels of the longitudes can
+#' overlap, and `ggplot2::guide_axis(check.overlap = TRUE)` has no effect
+#' with [ggplot2::coord_sf()]. Fewer breaks avoid the overlap, e.g.
+#' `ggplot2::scale_x_continuous(n.breaks = 3)`, which works with
+#' [ggplot2::coord_sf()]: this scale replaces the one that holds the limits
+#' of the maps (ggplot2 reports it), whose limits are then adjusted to the
+#' drawn elements, as with `adjust_limits = TRUE`. Alternatively,
+#' `ggplot2::theme(axis.text = ggplot2::element_blank(),
+#' axis.ticks = ggplot2::element_blank())` removes the graduations of the
+#' axes.
+#'
 #' @param sim_df a data frame of spatial interaction models, an object of class
 #'   `sim_df`
 #' @param key the wrapping variable which acts as an identifier for spatial

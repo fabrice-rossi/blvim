@@ -17,7 +17,12 @@
 #'
 #' `value` can be numeric (without missing or infinite values) or categorical
 #' (a factor, a character vector or a logical vector, possibly with missing
-#' values).
+#' values). As with [ggplot2::aes()], the expression gives the title of the
+#' legend (between vertical bars for signed values) or of the vertical axis
+#' of the bar and dot plots: change it with [ggplot2::labs()], e.g.
+#' `labs(size = "...")` for the disks of numeric values,
+#' `labs(fill = "...")` for categorical values and `labs(y = "...")` for the
+#' bar and dot plots.
 #'
 #' If `with_positions` is `FALSE` (default value), numeric values are
 #' displayed with a bar plot (one bar per location), as the `"destination"`

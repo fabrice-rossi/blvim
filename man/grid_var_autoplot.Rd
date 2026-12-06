@@ -190,6 +190,16 @@ only) or a main flow (see \code{\link[=main_flows]{main_flows()}}), and the flow
 arrows on a map (\code{flows = "full"}, \code{"nodal"} or \code{"main"} with
 \code{with_positions = TRUE}). As there, the flows are normalised by origin by
 default (\code{normalisation = "origin"}).
+
+On the maps of neighbouring panels, the labels of the longitudes can
+overlap, and \code{ggplot2::guide_axis(check.overlap = TRUE)} has no effect
+with \code{\link[ggplot2:coord_sf]{ggplot2::coord_sf()}}. Fewer breaks avoid the overlap, e.g.
+\code{ggplot2::scale_x_continuous(n.breaks = 3)}, which works with
+\code{\link[ggplot2:coord_sf]{ggplot2::coord_sf()}}: this scale replaces the one that holds the limits
+of the maps (ggplot2 reports it), whose limits are then adjusted to the
+drawn elements, as with \code{adjust_limits = TRUE}. Alternatively,
+\code{ggplot2::theme(axis.text = ggplot2::element_blank(), axis.ticks = ggplot2::element_blank())} removes the graduations of the
+axes.
 }
 \examples{
 \dontshow{if (requireNamespace("ggplot2", quietly = TRUE)) withAutoprint(\{ # examplesIf}

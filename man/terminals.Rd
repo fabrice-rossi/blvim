@@ -60,6 +60,16 @@ large as the flow it sends to any other location. It is easy to see that each
 Nystuen & Dacey terminal is a Rihll & Wilson terminal, but the converse does
 not hold in general. The function uses the Rihll & Wilson definition when
 \code{definition} is \code{"RW"}.
+
+On a map of the flows of the model, the terminals can be coloured with the
+\code{disk_colour_by} argument of \code{\link[=autoplot.sim]{autoplot.sim()}} and the logical vector given
+by \code{\link[=is_terminal]{is_terminal()}}, e.g. \code{terminal <- is_terminal(model)} then
+\code{autoplot(model, with_positions = TRUE, show_production = TRUE, disk_colour_by = terminal)}. The disks of the productions mark all the
+locations, while those of the attractivenesses (\code{show_attractiveness = TRUE}) or of the destination flows are limited to the active destinations,
+which are often all terminals. \code{disk_colour_by} is evaluated in the
+variables of the locations: use \code{.env$terminal} when they include a
+\code{terminal} variable. With \code{flows = "nodal"}, the map links each location
+that is not a terminal to the destination of its largest flow.
 }
 \examples{
 distances <- french_cities_distances[1:10, 1:10] / 1000 ## convert to km

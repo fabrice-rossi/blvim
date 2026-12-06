@@ -6,7 +6,8 @@
 #'
 #' The value to display is specified via an expression evaluated in the context
 #' of the data frame. It defaults to the diversity as computed by [diversity()].
-#' See below for examples of use.
+#' See below for examples of use. As with [ggplot2::aes()], the title of the
+#' legend is the expression: change it with `ggplot2::labs(fill = "...")`.
 #'
 #' The horizontal axis is used by default for the cost scale parameter, that is
 #' \eqn{1/\beta}. This is generally easier to read than the inverse cost
