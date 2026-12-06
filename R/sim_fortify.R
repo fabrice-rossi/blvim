@@ -300,24 +300,12 @@ individual_flows_df <- function(model, flows, with_names, with_positions,
     return(sim_data)
   }
   positions <- location_positions(model)
-  op <- positions[["origin"]]
-  dp <- positions[["destination"]]
-  if (is.null(op) || is.null(dp)) {
+  if (is.null(positions[["origin"]]) || is.null(positions[["destination"]])) {
     cli::cli_abort("Missing location positions",
       call = call
     )
   }
-  coordinates <- data.frame(
-    op[sim_data$origin_idx, 1], op[sim_data$origin_idx, 2],
-    xend = dp[sim_data$destination_idx, 1],
-    yend = dp[sim_data$destination_idx, 2]
-  )
-  coordinate_names <- colnames(op)
-  if (is.null(coordinate_names)) {
-    coordinate_names <- c("x", "y")
-  }
-  names(coordinates)[1:2] <- coordinate_names[1:2]
-  sim_data <- cbind(coordinates, sim_data)
+  sim_data <- segment_coordinates(positions, sim_data)
   sim_data <- sim_data[sim_data$flow >= cut_off, ]
   rownames(sim_data) <- NULL
   sim_data

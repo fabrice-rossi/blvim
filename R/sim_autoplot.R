@@ -55,19 +55,13 @@ sim_autoplot_flow_pos <- function(sim, sim_data, flows,
                                   disk_colour_label = NULL,
                                   name_avoid = NULL,
                                   name_locations = "values") {
-  ## coordinates of the origins (see individual_flows_df())
-  sim_data_names <- names(sim_data)[1:2]
   if (!sim_is_bipartite(sim)) {
-    ## we remove zero length segments
-    sim_data <- sim_data[sim_data[[sim_data_names[1]]] != sim_data$xend |
-      sim_data[[sim_data_names[2]]] != sim_data$yend, ]
+    sim_data <- drop_self_segments(sim_data)
   }
+  ## without the deprecated colour of ... (see dots_colour())
   segment_parameters <- default_segment_parameters(segment_parameters)
   ## replaces the deprecated alpha of ... (see dots_flow_alpha())
   segment_parameters$alpha <- flow_alpha
-  ## replaces the deprecated colour of ... (see dots_colour())
-  segment_parameters$colour <- NULL
-  segment_parameters$color <- NULL
   if (!is.null(flow_colour)) {
     segment_parameters$colour <- flow_colour
   }
@@ -85,34 +79,18 @@ sim_autoplot_flow_pos <- function(sim, sim_data, flows,
   } else {
     segment_data <- flow_segment_data(sim_data, facet_var = facet_var)
   }
-  segment_mapping <- ggplot2::aes(
-    x = .data[[sim_data_names[1]]],
-    y = .data[[sim_data_names[2]]],
-    group = .data[[".segment"]],
-    linewidth = .data[["flow"]]
-  )
+  mapping <- segment_mapping(sim_data)
   if (!is.null(segment_data[[".flow_colour"]])) {
     ## flow_colour_by (see add_flow_colour())
-    segment_mapping$colour <-
-      ggplot2::aes(colour = .data[[".flow_colour"]])$colour
+    mapping$colour <- ggplot2::aes(colour = .data[[".flow_colour"]])$colour
   }
-  pre <- ggplot2::ggplot(segment_data, segment_mapping) +
+  pre <- ggplot2::ggplot(segment_data, mapping) +
     do.call(geom_flow, segment_parameters) +
     flow_linewidth_scale(flows, flow_transform, flow_linewidth)
   if (!is.null(segment_data[[".flow_colour"]])) {
     pre <- pre + ggplot2::labs(colour = flow_colour_label)
   }
-  positions <- location_positions(sim)
-  ranges <- list(
-    x = range(
-      positions[["destination"]][, 1],
-      positions[["origin"]][, 1]
-    ),
-    y = range(
-      positions[["destination"]][, 2],
-      positions[["origin"]][, 2]
-    )
-  )
+  ranges <- location_ranges(location_positions(sim))
   if (show_points) {
     sim_data_pos_names <- names(sim_data_point$data)
     if (!is.null(sim_data_point$data[["type"]])) {
@@ -155,20 +133,20 @@ sim_autoplot_flow_pos <- function(sim, sim_data, flows,
     if (name_locations == "all") {
       name_data <- add_arrow_end_names(name_data, sim_data, facet_var)
     }
-    plot_with_names <- sim_autoplot_add_names(
-      name_data, with_labels,
-      pre, ranges,
-      size_var = if (show_points) sim_data_point$flows,
-      avoid_points = name_avoid_points(sim_data, name_avoid, ranges, facet_var),
-      avoid_size = name_avoid$size
-    )
-    pre <- plot_with_names$plot
-    ranges <- plot_with_names$ranges
   }
-  if (!adjust_limits) {
-    pre <- pre + map_limits(ranges)
-  }
-  pre
+  finish_map(
+    pre, ranges, adjust_limits,
+    if (with_names) {
+      sim_autoplot_add_names(
+        name_data, with_labels, pre, ranges,
+        size_var = if (show_points) sim_data_point$flows,
+        avoid_points = name_avoid_points(
+          sim_data, name_avoid, ranges, facet_var
+        ),
+        avoid_size = name_avoid$size
+      )
+    }
+  )
 }
 
 #' Add the names of the locations to a position-based plot
@@ -586,19 +564,15 @@ sim_autoplot_destination_pos <- function(positions, sim_data, size_var,
     x = range(positions[, 1]),
     y = range(positions[, 2])
   )
-  if (with_names) {
-    plot_with_names <- sim_autoplot_add_names(
-      sim_data, with_labels, pre, ranges,
-      size_var = size_var,
-      point_size = if (is.null(size_var)) disk_size
-    )
-    pre <- plot_with_names$plot
-    ranges <- plot_with_names$ranges
-  }
-  if (!adjust_limits) {
-    pre <- pre + map_limits(ranges)
-  }
-  pre
+  finish_map(
+    pre, ranges, adjust_limits,
+    if (with_names) {
+      sim_autoplot_add_names(sim_data, with_labels, pre, ranges,
+        size_var = size_var,
+        point_size = if (is.null(size_var)) disk_size
+      )
+    }
+  )
 }
 
 #' Bar plot of values attached to the destinations

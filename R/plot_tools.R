@@ -196,6 +196,128 @@ map_limits <- function(ranges) {
   )
 }
 
+#' Names and limits of a map
+#'
+#' Finishes a map: replaces it by its version with the names of the
+#' locations (see `sim_autoplot_add_names()`), if any, and sets its limits to
+#' the ranges of the locations, extended by the names without ggrepel,
+#' unless `adjust_limits` is `TRUE`.
+#'
+#' @param plot a ggplot object, a map
+#' @param ranges list with the ranges `x` and `y` of the locations of the map
+#' @param adjust_limits if `FALSE`, the limits of the map are set to the
+#'   ranges, if `TRUE`, they are left to ggplot2
+#' @param named `NULL` (default) for a map without names, otherwise the result
+#'   of `sim_autoplot_add_names()` applied to `plot` and `ranges`
+#' @returns the map, with its names and its limits
+#' @noRd
+finish_map <- function(plot, ranges, adjust_limits, named = NULL) {
+  if (!is.null(named)) {
+    plot <- named$plot
+    ranges <- named$ranges
+  }
+  if (adjust_limits) {
+    plot
+  } else {
+    plot + map_limits(ranges)
+  }
+}
+
+#' Coordinates of the ends of the individual flows
+#'
+#' @param positions the positions of the locations, a list with `origin` and
+#'   `destination` matrices (see [location_positions()])
+#' @param sim_data data frame with `origin_idx` and `destination_idx` columns
+#' @returns `sim_data` preceded by the coordinates of the origins (named after
+#'   the columns of their positions, `"x"` and `"y"` by default) and of the
+#'   destinations (`xend` and `yend`)
+#' @noRd
+segment_coordinates <- function(positions, sim_data) {
+  op <- positions[["origin"]]
+  dp <- positions[["destination"]]
+  coordinates <- data.frame(
+    op[sim_data$origin_idx, 1], op[sim_data$origin_idx, 2],
+    xend = dp[sim_data$destination_idx, 1],
+    yend = dp[sim_data$destination_idx, 2]
+  )
+  coordinate_names <- colnames(op)
+  if (is.null(coordinate_names)) {
+    coordinate_names <- c("x", "y")
+  }
+  names(coordinates)[1:2] <- coordinate_names[1:2]
+  cbind(coordinates, sim_data)
+}
+
+#' Ranges of the positions of all the locations
+#'
+#' @param positions the positions of the locations, a list with `origin` and
+#'   `destination` matrices (see [location_positions()])
+#' @returns a list with the ranges `x` and `y` of the positions of the
+#'   origins and of the destinations
+#' @noRd
+location_ranges <- function(positions) {
+  op <- positions[["origin"]]
+  dp <- positions[["destination"]]
+  list(x = range(dp[, 1], op[, 1]), y = range(dp[, 2], op[, 2]))
+}
+
+#' Remove the zero length segments of a flow map
+#'
+#' @param sim_data data frame of the segments, see `segment_coordinates()`
+#' @returns `sim_data` without the segments whose ends have the same
+#'   coordinates (the flows of the locations to themselves in non bipartite
+#'   models)
+#' @noRd
+drop_self_segments <- function(sim_data) {
+  self <- sim_data[[1]] == sim_data$xend & sim_data[[2]] == sim_data$yend
+  sim_data[!self, , drop = FALSE]
+}
+
+#' Aesthetic mapping of the segments of the flow maps
+#'
+#' @param sim_data data frame of the segments, whose first two columns are
+#'   the coordinates of their origins, see `segment_coordinates()`
+#' @returns the mapping of the coordinates, of the segments (`group`, see
+#'   `flow_segment_data()`) and of their widths (`linewidth`, the `flow`
+#'   column)
+#' @noRd
+segment_mapping <- function(sim_data) {
+  coordinate_names <- names(sim_data)[1:2]
+  ggplot2::aes(
+    x = .data[[coordinate_names[1]]],
+    y = .data[[coordinate_names[2]]],
+    group = .data[[".segment"]],
+    linewidth = .data[["flow"]]
+  )
+}
+
+#' Default parameters of the arrows of the flow maps
+#'
+#' @param segment_parameters list of the parameters of the segments (see
+#'   `geom_flow()`)
+#' @returns `segment_parameters` completed with the default `arrow` (heads of
+#'   1.5 mm for the thinnest lines, which grow with the line width),
+#'   `lineend` and `linejoin` (both `"round"`), when they are not given, and
+#'   without the deprecated `colour` (or `color`) of `...`, which the calling
+#'   function replaces (see `dots_colour()`)
+#' @noRd
+default_segment_parameters <- function(segment_parameters) {
+  if (!rlang::has_name(segment_parameters, "arrow")) {
+    ## heads of the thinnest lines, they grow with the line width
+    segment_parameters$arrow <-
+      ggplot2::arrow(length = ggplot2::unit(1.5, "mm"))
+  }
+  if (!rlang::has_name(segment_parameters, "lineend")) {
+    segment_parameters$lineend <- "round"
+  }
+  if (!rlang::has_name(segment_parameters, "linejoin")) {
+    segment_parameters$linejoin <- "round"
+  }
+  segment_parameters$colour <- NULL
+  segment_parameters$color <- NULL
+  segment_parameters
+}
+
 #' Validate the background of a map
 #'
 #' Validates the `background` argument of the maps: `NULL`, a ggplot2 layer

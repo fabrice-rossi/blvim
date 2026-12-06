@@ -318,22 +318,6 @@ destination_positions_data <- function(sim_list, sim_data, with_names) {
   full_data
 }
 
-#' Limits of a position-based plot
-#'
-#' @param current_plot a ggplot object
-#' @param ranges list with the ranges `x` and `y` of the plot
-#' @param adjust_limits if `FALSE`, the limits of the plot are set to
-#'   `ranges`, if `TRUE`, they are left to ggplot2
-#' @returns the plot, with its limits
-#' @noRd
-position_limits <- function(current_plot, ranges, adjust_limits) {
-  if (adjust_limits) {
-    current_plot
-  } else {
-    current_plot + map_limits(ranges)
-  }
-}
-
 #' Matrix of the quantiles of the flows of a collection
 #'
 #' Each pair of an origin (row) and a destination (column) is represented by
@@ -514,22 +498,12 @@ sim_list_flow_pos <- function(sim_list, sim_data_stat, with_names, cut_off,
                               flow_alpha, segment_parameters,
                               quantile_colours, name_avoid = NULL,
                               name_locations = "values") {
-  segments <- collection_segment_data(sim_list, sim_data_stat)
+  segments <- collection_segment_data(
+    sim_list, sim_data_stat, sim_data_stat$Q_max >= cut_off, facet_var
+  )
   sim_data <- segments$data
-  coordinate_names <- names(sim_data)[1:2]
-  sim_data <- sim_data[sim_data$Q_max >= cut_off, , drop = FALSE]
-  ## the destinations of the represented flows (including self flows)
-  name_data <- sim_data[
-    !duplicated(sim_data[c("destination_idx", facet_var)]), ,
-    drop = FALSE
-  ]
-  ## zero length segments (self flows of non bipartite models)
-  sim_data <- sim_data[sim_data[[1]] != sim_data$xend |
-    sim_data[[2]] != sim_data$yend, , drop = FALSE]
-  segment_parameters <- default_segment_parameters(segment_parameters)
   ## the colours are given by quantile_colours (see dots_colour())
-  segment_parameters$colour <- NULL
-  segment_parameters$color <- NULL
+  segment_parameters <- default_segment_parameters(segment_parameters)
   upper_data <- sim_data
   upper_data$flow <- upper_data$Q_max
   upper_params <- segment_parameters
@@ -552,12 +526,7 @@ sim_list_flow_pos <- function(sim_list, sim_data_stat, with_names, cut_off,
     colour = !!ink_colour("median"),
     alpha = .data[[".alpha"]]
   )
-  pre <- ggplot2::ggplot(mapping = ggplot2::aes(
-    x = .data[[coordinate_names[1]]],
-    y = .data[[coordinate_names[2]]],
-    group = .data[[".segment"]],
-    linewidth = .data[["flow"]]
-  )) +
+  pre <- ggplot2::ggplot(mapping = segment_mapping(sim_data)) +
     do.call(geom_flow, upper_params) +
     do.call(geom_flow, median_params) +
     flow_linewidth_scale("full", flow_transform, flow_linewidth) +
@@ -567,18 +536,17 @@ sim_list_flow_pos <- function(sim_list, sim_data_stat, with_names, cut_off,
       colours = quantile_colours,
       override = list(linewidth = c(2, 0.75))
     )
-  ranges <- segments$ranges
-  if (with_names) {
-    ## the names avoid the drawn arrows of the medians
-    plot_with_names <- add_collection_flow_names(
-      pre, ranges, sim_list, name_data, sim_data,
-      sim_data[sim_data$flow >= cut_off, , drop = FALSE],
-      with_labels, facet_var, name_avoid, name_locations
-    )
-    pre <- plot_with_names$plot
-    ranges <- plot_with_names$ranges
-  }
-  position_limits(pre, ranges, adjust_limits)
+  ## the names avoid the drawn arrows of the medians
+  finish_map(
+    pre, segments$ranges, adjust_limits,
+    if (with_names) {
+      add_collection_flow_names(
+        pre, segments$ranges, sim_list, segments$name_data, sim_data,
+        sim_data[sim_data$flow >= cut_off, , drop = FALSE],
+        with_labels, facet_var, name_avoid, name_locations
+      )
+    }
+  )
 }
 
 #' Map of the shares of the nodal or main flows of a collection
@@ -615,44 +583,28 @@ sim_list_share_pos <- function(sim_list, sim_data, with_names, cut_off,
                                flow_linewidth, flow_alpha,
                                segment_parameters, name_avoid = NULL,
                                name_locations = "values") {
-  segments <- collection_segment_data(sim_list, sim_data)
-  sim_data <- segments$data
-  coordinate_names <- names(sim_data)[1:2]
-  sim_data <- sim_data[sim_data$share >= cut_off, , drop = FALSE]
   ## the shares are the "flows" of the arrows (see flow_avoid_points())
   sim_data$flow <- sim_data$share
-  ## the destinations of the represented flows (including self flows)
-  name_data <- sim_data[
-    !duplicated(sim_data[c("destination_idx", facet_var)]), ,
-    drop = FALSE
-  ]
-  ## zero length segments (self flows of non bipartite models)
-  sim_data <- sim_data[sim_data[[1]] != sim_data$xend |
-    sim_data[[2]] != sim_data$yend, , drop = FALSE]
-  segment_parameters <- default_segment_parameters(segment_parameters)
+  segments <- collection_segment_data(
+    sim_list, sim_data, sim_data$share >= cut_off, facet_var
+  )
+  sim_data <- segments$data
   ## the deprecated colour of ... is the colour of the medians, not used here
-  segment_parameters$colour <- NULL
-  segment_parameters$color <- NULL
+  segment_parameters <- default_segment_parameters(segment_parameters)
   segment_parameters$alpha <- flow_alpha
   segment_parameters$data <- flow_segment_data(sim_data, facet_var = facet_var)
-  pre <- ggplot2::ggplot(mapping = ggplot2::aes(
-    x = .data[[coordinate_names[1]]],
-    y = .data[[coordinate_names[2]]],
-    group = .data[[".segment"]],
-    linewidth = .data[["flow"]]
-  )) +
+  pre <- ggplot2::ggplot(mapping = segment_mapping(sim_data)) +
     do.call(geom_flow, segment_parameters) +
     share_linewidth_scale(flow_linewidth)
-  ranges <- segments$ranges
-  if (with_names) {
-    plot_with_names <- add_collection_flow_names(
-      pre, ranges, sim_list, name_data, sim_data, sim_data,
-      with_labels, facet_var, name_avoid, name_locations
-    )
-    pre <- plot_with_names$plot
-    ranges <- plot_with_names$ranges
-  }
-  position_limits(pre, ranges, adjust_limits)
+  finish_map(
+    pre, segments$ranges, adjust_limits,
+    if (with_names) {
+      add_collection_flow_names(
+        pre, segments$ranges, sim_list, segments$name_data, sim_data,
+        sim_data, with_labels, facet_var, name_avoid, name_locations
+      )
+    }
+  )
 }
 
 #' Segments of the flow maps of a collection
@@ -660,55 +612,28 @@ sim_list_share_pos <- function(sim_list, sim_data, with_names, cut_off,
 #' @param sim_list a collection of spatial interaction models with location
 #'   positions
 #' @param sim_data data frame with `origin_idx` and `destination_idx` columns
-#' @returns a list with `data`, `sim_data` preceded by the coordinates of the
-#'   origins (named after the columns of their positions, `"x"` and `"y"` by
-#'   default) and of the destinations (`xend` and `yend`), and `ranges`, the
-#'   ranges `x` and `y` of the positions of all the locations
+#'   (and the facet column)
+#' @param kept logical vector, the rows of `sim_data` that are represented
+#' @param facet_var name of the facet column of `sim_data`, `NULL` without
+#'   facets
+#' @returns a list with `data`, the represented rows of `sim_data` preceded
+#'   by the coordinates of their ends (see `segment_coordinates()`), without
+#'   the zero length segments (see `drop_self_segments()`), `name_data`, one
+#'   row per destination of the represented flows (including the flows of the
+#'   locations to themselves) and per facet, and `ranges`, the ranges `x` and
+#'   `y` of the positions of all the locations
 #' @noRd
-collection_segment_data <- function(sim_list, sim_data) {
+collection_segment_data <- function(sim_list, sim_data, kept, facet_var) {
   positions <- location_positions(sim_list)
-  op <- positions[["origin"]]
-  dp <- positions[["destination"]]
-  coordinates <- data.frame(
-    op[sim_data$origin_idx, 1], op[sim_data$origin_idx, 2],
-    xend = dp[sim_data$destination_idx, 1],
-    yend = dp[sim_data$destination_idx, 2]
-  )
-  coordinate_names <- colnames(op)
-  if (is.null(coordinate_names)) {
-    coordinate_names <- c("x", "y")
-  }
-  names(coordinates)[1:2] <- coordinate_names[1:2]
+  sim_data <- segment_coordinates(positions, sim_data)[kept, , drop = FALSE]
   list(
-    data = cbind(coordinates, sim_data),
-    ranges = list(
-      x = range(dp[, 1], op[, 1]),
-      y = range(dp[, 2], op[, 2])
-    )
+    data = drop_self_segments(sim_data),
+    name_data = sim_data[
+      !duplicated(sim_data[c("destination_idx", facet_var)]), ,
+      drop = FALSE
+    ],
+    ranges = location_ranges(positions)
   )
-}
-
-#' Default parameters of the arrows of the flow maps
-#'
-#' @param segment_parameters list of the parameters of the segments (see
-#'   `geom_flow()`)
-#' @returns `segment_parameters` completed with the default `arrow` (heads of
-#'   1.5 mm for the thinnest lines, which grow with the line width),
-#'   `lineend` and `linejoin` (both `"round"`), when they are not given
-#' @noRd
-default_segment_parameters <- function(segment_parameters) {
-  if (!rlang::has_name(segment_parameters, "arrow")) {
-    ## heads of the thinnest lines, they grow with the line width
-    segment_parameters$arrow <-
-      ggplot2::arrow(length = ggplot2::unit(1.5, "mm"))
-  }
-  if (!rlang::has_name(segment_parameters, "lineend")) {
-    segment_parameters$lineend <- "round"
-  }
-  if (!rlang::has_name(segment_parameters, "linejoin")) {
-    segment_parameters$linejoin <- "round"
-  }
-  segment_parameters
 }
 
 #' Add the names of the locations to a flow map of a collection
@@ -827,15 +752,14 @@ sim_list_destination_pos <- function(sim_list, sim_data_stat, flow_name,
     ) +
     ggplot2::labs(size = flow_name)
   ranges <- list(x = range(positions[, 1]), y = range(positions[, 2]))
-  if (with_names) {
-    plot_with_names <- sim_autoplot_add_names(
-      full_data, with_labels, pre, ranges,
-      size_var = "Q_max"
-    )
-    pre <- plot_with_names$plot
-    ranges <- plot_with_names$ranges
-  }
-  position_limits(pre, ranges, adjust_limits)
+  finish_map(
+    pre, ranges, adjust_limits,
+    if (with_names) {
+      sim_autoplot_add_names(full_data, with_labels, pre, ranges,
+        size_var = "Q_max"
+      )
+    }
+  )
 }
 
 #' Variability plot of a collection from its data
