@@ -33,52 +33,6 @@ check_names <- function(value, location_number, arg = "value",
   as.character(value)
 }
 
-#' Validate the names of the origin and destination locations
-#'
-#' Checks the value given to `location_names<-()`: `NULL` or a list with
-#' exactly two components, `origin` and `destination`, each `NULL` or a
-#' vector with one name per location (see `check_names()`). For a non
-#' bipartite model, the two components must be identical.
-#'
-#' @param value the location names to validate
-#' @param dims the numbers of origin and destination locations
-#' @param bipartite whether the model is bipartite
-#' @param call caller environment for proper error reporting
-#' @returns `value` with its components converted to character vectors
-#' @noRd
-check_location_names <- function(value, dims, bipartite,
-                                 call = rlang::caller_env()) {
-  if (!is.null(value)) {
-    if (!is.list(value)) {
-      cli::cli_abort("{.arg value} must be a {.cls list}",
-        call = call
-      )
-    }
-    if (!identical(names(value), c("origin", "destination"))) {
-      cli::cli_abort("{.arg value} must have exactly two elements:
-{.field origin} and {.field destination}",
-        call = call
-      )
-    }
-    value <- list(
-      origin = check_names(value$origin, dims[1], "value$origin", call = call),
-      destination = check_names(value$destination, dims[2],
-        "value$destination",
-        call = call
-      )
-    )
-  }
-  if (!bipartite) {
-    if (!identical(value$origin, value$destination)) {
-      cli::cli_abort("{.arg sim} is not bipartite but origin and destination
-location names differ.",
-        call = call
-      )
-    }
-  }
-  value
-}
-
 #' Names of origin and destination locations in a spatial interaction model
 #'
 #' These functions provide low-level access to origin and destination location
@@ -115,8 +69,11 @@ location_names <- function(sim) {
 
 #' @export
 location_names.sim <- function(sim) {
-  list(origin = sim$origin[["names"]], destination = sim$destination[["names"]])
+  get_location_field(sim, "names", "both")
 }
+
+#' @export
+location_names.sim_list <- location_names.sim
 
 #' @rdname location_names
 #' @param value a list with two components (see the returned value) or `NULL`
@@ -128,11 +85,11 @@ location_names.sim <- function(sim) {
 
 #' @export
 `location_names<-.sim` <- function(sim, value) {
-  value <- check_location_names(value, dim(sim$Y), sim_is_bipartite(sim))
-  sim$origin[["names"]] <- value$origin
-  sim$destination[["names"]] <- value$destination
-  sim
+  set_location_field(sim, "names", "both", value)
 }
+
+#' @export
+`location_names<-.sim_list` <- `location_names<-.sim`
 
 #' Names of origin locations in a spatial interaction model
 #'
@@ -163,8 +120,11 @@ origin_names <- function(sim) {
 
 #' @export
 origin_names.sim <- function(sim) {
-  sim$origin[["names"]]
+  get_location_field(sim, "names", "origin")
 }
+
+#' @export
+origin_names.sim_list <- origin_names.sim
 
 
 #' @export
@@ -178,12 +138,11 @@ origin_names.sim <- function(sim) {
 
 #' @export
 `origin_names<-.sim` <- function(sim, value) {
-  sim$origin[["names"]] <- check_names(value, nrow(sim$Y))
-  if (!sim_is_bipartite(sim)) {
-    sim$destination[["names"]] <- sim$origin[["names"]]
-  }
-  sim
+  set_location_field(sim, "names", "origin", value)
 }
+
+#' @export
+`origin_names<-.sim_list` <- `origin_names<-.sim`
 
 #' Names of destination locations in a spatial interaction model
 #'
@@ -214,8 +173,11 @@ destination_names <- function(sim) {
 
 #' @export
 destination_names.sim <- function(sim) {
-  sim$destination[["names"]]
+  get_location_field(sim, "names", "destination")
 }
+
+#' @export
+destination_names.sim_list <- destination_names.sim
 
 #' @export
 #' @rdname destination_names
@@ -228,9 +190,8 @@ destination_names.sim <- function(sim) {
 
 #' @export
 `destination_names<-.sim` <- function(sim, value) {
-  sim$destination[["names"]] <- check_names(value, ncol(sim$Y))
-  if (!sim_is_bipartite(sim)) {
-    sim$origin[["names"]] <- sim$destination[["names"]]
-  }
-  sim
+  set_location_field(sim, "names", "destination", value)
 }
+
+#' @export
+`destination_names<-.sim_list` <- `destination_names<-.sim`

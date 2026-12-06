@@ -7,12 +7,12 @@
 #' @param location_number the number of locations
 #' @param arg the name of the argument, for the error messages
 #' @param call caller environment for proper error reporting
-#' @returns `NULL`, invisibly, when `value` is valid
+#' @returns `value` (`NULL` for `NULL`), aborts when it is not valid
 #' @noRd
 check_positions <- function(value, location_number, arg = "value",
                             call = rlang::caller_env()) {
   if (is.null(value)) {
-    return(invisible(NULL))
+    return(NULL)
   }
   if (!is.matrix(value) || !is.numeric(value)) {
     cli::cli_abort(
@@ -33,50 +33,7 @@ check_positions <- function(value, location_number, arg = "value",
   if (ncol(value) < 2 || ncol(value) > 3) {
     cli::cli_abort("{.arg {arg}} must have 2 or 3 columns", call = call)
   }
-  invisible(NULL)
-}
-
-#' Validate the positions of the origin and destination locations
-#'
-#' Checks the value given to `location_positions<-()`: `NULL` or a list with
-#' exactly two components, `origin` and `destination`, each `NULL` or a
-#' matrix of positions with one row per location (see `check_positions()`).
-#' For a non bipartite model, the two components must be identical.
-#'
-#' @param value the location positions to validate
-#' @param dims the numbers of origin and destination locations
-#' @param bipartite whether the model is bipartite
-#' @param call caller environment for proper error reporting
-#' @returns `NULL`, invisibly, when `value` is valid
-#' @noRd
-check_location_positions <- function(value, dims, bipartite,
-                                     call = rlang::caller_env()) {
-  if (!is.null(value)) {
-    if (!is.list(value)) {
-      cli::cli_abort("{.arg value} must be a {.cls list}",
-        call = call
-      )
-    }
-    if (!identical(names(value), c("origin", "destination"))) {
-      cli::cli_abort("{.arg value} must have exactly two elements:
-{.field origin} and {.field destination}",
-        call = call
-      )
-    }
-    check_positions(value$origin, dims[1], "value$origin", call = call)
-    check_positions(value$destination, dims[2], "value$destination",
-      call = call
-    )
-  }
-  if (!bipartite) {
-    if (!identical(value$origin, value$destination)) {
-      cli::cli_abort("{.arg sim} is not bipartite but origin and destination
-location positions differ.",
-        call = call
-      )
-    }
-  }
-  invisible(NULL)
+  value
 }
 
 #' Positions of origin and destination locations in a spatial interaction model
@@ -125,11 +82,11 @@ location_positions <- function(sim) {
 
 #' @export
 location_positions.sim <- function(sim) {
-  list(
-    origin = sim$origin[["positions"]],
-    destination = sim$destination[["positions"]]
-  )
+  get_location_field(sim, "positions", "both")
 }
+
+#' @export
+location_positions.sim_list <- location_positions.sim
 
 #' @rdname location_positions
 #' @param value a list with two components (see the returned value) or `NULL`
@@ -140,11 +97,11 @@ location_positions.sim <- function(sim) {
 
 #' @export
 `location_positions<-.sim` <- function(sim, value) {
-  check_location_positions(value, dim(sim$Y), sim_is_bipartite(sim))
-  sim$origin[["positions"]] <- value$origin
-  sim$destination[["positions"]] <- value$destination
-  sim
+  set_location_field(sim, "positions", "both", value)
 }
+
+#' @export
+`location_positions<-.sim_list` <- `location_positions<-.sim`
 
 #' Positions of origin locations in a spatial interaction model
 #'
@@ -177,8 +134,11 @@ origin_positions <- function(sim) {
 
 #' @export
 origin_positions.sim <- function(sim) {
-  sim$origin[["positions"]]
+  get_location_field(sim, "positions", "origin")
 }
+
+#' @export
+origin_positions.sim_list <- origin_positions.sim
 
 
 #' @export
@@ -191,13 +151,11 @@ origin_positions.sim <- function(sim) {
 
 #' @export
 `origin_positions<-.sim` <- function(sim, value) {
-  check_positions(value, nrow(sim$Y))
-  sim$origin[["positions"]] <- value
-  if (!sim_is_bipartite(sim)) {
-    sim$destination[["positions"]] <- value
-  }
-  sim
+  set_location_field(sim, "positions", "origin", value)
 }
+
+#' @export
+`origin_positions<-.sim_list` <- `origin_positions<-.sim`
 
 #' Positions of destination locations in a spatial interaction model
 #'
@@ -230,8 +188,11 @@ destination_positions <- function(sim) {
 
 #' @export
 destination_positions.sim <- function(sim) {
-  sim$destination[["positions"]]
+  get_location_field(sim, "positions", "destination")
 }
+
+#' @export
+destination_positions.sim_list <- destination_positions.sim
 
 #' @export
 #' @rdname destination_positions
@@ -243,10 +204,8 @@ destination_positions.sim <- function(sim) {
 
 #' @export
 `destination_positions<-.sim` <- function(sim, value) {
-  check_positions(value, ncol(sim$Y))
-  sim$destination[["positions"]] <- value
-  if (!sim_is_bipartite(sim)) {
-    sim$origin[["positions"]] <- value
-  }
-  sim
+  set_location_field(sim, "positions", "destination", value)
 }
+
+#' @export
+`destination_positions<-.sim_list` <- `destination_positions<-.sim`

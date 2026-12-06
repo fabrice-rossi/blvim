@@ -7,12 +7,12 @@
 #' @param location_number the number of locations
 #' @param arg the name of the argument, for the error messages
 #' @param call caller environment for proper error reporting
-#' @returns `NULL`, invisibly, when `value` is valid
+#' @returns `value` (`NULL` for `NULL`), aborts when it is not valid
 #' @noRd
 check_variables <- function(value, location_number, arg = "value",
                             call = rlang::caller_env()) {
   if (is.null(value)) {
-    return(invisible(NULL))
+    return(NULL)
   }
   if (!is.data.frame(value)) {
     cli::cli_abort(
@@ -38,48 +38,7 @@ check_variables <- function(value, location_number, arg = "value",
       call = call
     )
   }
-  invisible(NULL)
-}
-
-#' Validate the variables of the origin and destination locations
-#'
-#' Checks the value given to `location_variables<-()`: `NULL` or a list with
-#' exactly two components, `origin` and `destination`, each `NULL` or a data
-#' frame with one row per location (see `check_variables()`). For a non
-#' bipartite model, the two components must be identical.
-#'
-#' @param value the location variables to validate
-#' @param dims the numbers of origin and destination locations
-#' @param bipartite whether the model is bipartite
-#' @param call caller environment for proper error reporting
-#' @returns `NULL`, invisibly, when `value` is valid
-#' @noRd
-check_location_variables <- function(value, dims, bipartite,
-                                     call = rlang::caller_env()) {
-  if (!is.null(value)) {
-    if (!is.list(value) || is.data.frame(value)) {
-      cli::cli_abort("{.arg value} must be a {.cls list}", call = call)
-    }
-    if (!identical(names(value), c("origin", "destination"))) {
-      cli::cli_abort("{.arg value} must have exactly two elements:
-{.field origin} and {.field destination}",
-        call = call
-      )
-    }
-    check_variables(value$origin, dims[1], "value$origin", call = call)
-    check_variables(value$destination, dims[2], "value$destination",
-      call = call
-    )
-  }
-  if (!bipartite) {
-    if (!identical(value$origin, value$destination)) {
-      cli::cli_abort("{.arg sim} is not bipartite but origin and destination
-location variables differ.",
-        call = call
-      )
-    }
-  }
-  invisible(NULL)
+  value
 }
 
 #' Variables of origin and destination locations in a spatial interaction model
@@ -130,11 +89,11 @@ location_variables <- function(sim) {
 
 #' @export
 location_variables.sim <- function(sim) {
-  list(
-    origin = sim$origin[["variables"]],
-    destination = sim$destination[["variables"]]
-  )
+  get_location_field(sim, "variables", "both")
 }
+
+#' @export
+location_variables.sim_list <- location_variables.sim
 
 #' @rdname location_variables
 #' @param value a list with two components (see the returned value) or `NULL`
@@ -145,11 +104,11 @@ location_variables.sim <- function(sim) {
 
 #' @export
 `location_variables<-.sim` <- function(sim, value) {
-  check_location_variables(value, dim(sim$Y), sim_is_bipartite(sim))
-  sim$origin[["variables"]] <- value$origin
-  sim$destination[["variables"]] <- value$destination
-  sim
+  set_location_field(sim, "variables", "both", value)
 }
+
+#' @export
+`location_variables<-.sim_list` <- `location_variables<-.sim`
 
 #' Variables of origin locations in a spatial interaction model
 #'
@@ -181,8 +140,11 @@ origin_variables <- function(sim) {
 
 #' @export
 origin_variables.sim <- function(sim) {
-  sim$origin[["variables"]]
+  get_location_field(sim, "variables", "origin")
 }
+
+#' @export
+origin_variables.sim_list <- origin_variables.sim
 
 #' @export
 #' @rdname origin_variables
@@ -193,13 +155,11 @@ origin_variables.sim <- function(sim) {
 
 #' @export
 `origin_variables<-.sim` <- function(sim, value) {
-  check_variables(value, nrow(sim$Y))
-  sim$origin[["variables"]] <- value
-  if (!sim_is_bipartite(sim)) {
-    sim$destination[["variables"]] <- value
-  }
-  sim
+  set_location_field(sim, "variables", "origin", value)
 }
+
+#' @export
+`origin_variables<-.sim_list` <- `origin_variables<-.sim`
 
 #' Variables of destination locations in a spatial interaction model
 #'
@@ -231,8 +191,11 @@ destination_variables <- function(sim) {
 
 #' @export
 destination_variables.sim <- function(sim) {
-  sim$destination[["variables"]]
+  get_location_field(sim, "variables", "destination")
 }
+
+#' @export
+destination_variables.sim_list <- destination_variables.sim
 
 #' @export
 #' @rdname destination_variables
@@ -243,10 +206,8 @@ destination_variables.sim <- function(sim) {
 
 #' @export
 `destination_variables<-.sim` <- function(sim, value) {
-  check_variables(value, ncol(sim$Y))
-  sim$destination[["variables"]] <- value
-  if (!sim_is_bipartite(sim)) {
-    sim$origin[["variables"]] <- value
-  }
-  sim
+  set_location_field(sim, "variables", "destination", value)
 }
+
+#' @export
+`destination_variables<-.sim_list` <- `destination_variables<-.sim`
