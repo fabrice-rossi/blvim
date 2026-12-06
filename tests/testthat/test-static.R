@@ -12,6 +12,63 @@ test_that("static_blvim detects errors", {
   expect_error(static_blvim(config$costs, config$X, 1.5, -1, config$Z))
 })
 
+test_that("static_blvim validates the attractivenesses", {
+  config <- create_locations(4, 5, seed = 2)
+  for (k in c(NA, -1, Inf)) {
+    Z <- config$Z
+    Z[2] <- k
+    expect_error(
+      static_blvim(config$costs, config$X, 1.5, 1, Z),
+      "non-negative"
+    )
+  }
+  expect_error(
+    static_blvim(config$costs, config$X, 1.5, 1, rep(0, 5)),
+    "positive value"
+  )
+  expect_error(
+    static_blvim(config$costs, config$X, 1.5, 1, matrix(config$Z, nrow = 1)),
+    "numeric vector"
+  )
+  ## an origin that reaches only a destination with a zero attractiveness
+  costs <- config$costs
+  costs[1, -2] <- Inf
+  Z <- config$Z
+  Z[2] <- 0
+  expect_error(
+    static_blvim(costs, config$X, 1.5, 1, Z),
+    "Origin 1 reaches only destinations with zero attractiveness"
+  )
+  ## zero attractivenesses are allowed otherwise
+  model <- static_blvim(config$costs, config$X, 1.5, 1, Z)
+  expect_true(all(is.finite(flows(model))))
+  expect_equal(unname(flows(model)[, 2]), rep(0, 4))
+})
+
+test_that("static_blvim validates its parameters before the calculation", {
+  config <- create_locations(4, 5, seed = 2)
+  expect_error(
+    static_blvim(as.vector(config$costs), config$X, 1.5, 1, config$Z),
+    "numeric matrix"
+  )
+  expect_error(
+    static_blvim(config$costs, config$X, c(1.5, 2), 1, config$Z),
+    "alpha"
+  )
+  expect_error(
+    static_blvim(config$costs, config$X, 1.5, c(1, 2), config$Z),
+    "beta"
+  )
+  expect_error(
+    static_blvim(config$costs, config$X, 1.5, 1, config$Z, bipartite = NA),
+    "bipartite"
+  )
+  expect_error(
+    static_blvim(config$costs, config$X, 1.5, 1, config$Z, bipartite = FALSE),
+    "numbers of origins and destinations"
+  )
+})
+
 test_that("static_blvim fulfills its contracts", {
   config <- create_locations(40, 50, seed = 0)
   model <- static_blvim(config$costs, config$X, 1.5, 1, config$Z)

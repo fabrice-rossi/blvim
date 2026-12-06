@@ -19,7 +19,7 @@ test_that("check_flag accepts only TRUE and FALSE", {
   expect_error(check_flag(flag), "`flag`")
 })
 
-test_that("check_positive_number and check_number_or_null detect wrong values", {
+test_that("check_positive_number and check_number_or_null detect errors", {
   expect_no_error(check_positive_number(1e-3))
   expect_no_error(check_number_or_null(1e-3))
   expect_no_error(check_number_or_null(NULL))
@@ -38,4 +38,23 @@ test_that("check_count detects wrong values", {
   for (wrong in list(-1, 1.5, NA_real_, Inf, c(1, 2), "a")) {
     expect_error(check_count(wrong), "non negative integer")
   }
+})
+
+test_that("check_attractiveness checks the reached destinations", {
+  ## origin 1 reaches only destination 1, origin 3 only destination 2
+  costs <- matrix(c(1, Inf, 1, 1, Inf, 1), 3, 2, byrow = TRUE)
+  expect_no_error(check_attractiveness(c(0, 1), costs))
+  expect_error(
+    check_attractiveness(c(0, 1), costs, reach = TRUE),
+    "Origin 1 reaches only"
+  )
+  expect_error(
+    check_attractiveness(rbind(c(1, 1), c(1, 1), c(0, 1)), costs,
+      reach = TRUE
+    ),
+    "Origin 1 reaches only destinations with zero attractiveness .in row 3"
+  )
+  expect_no_error(check_attractiveness(rbind(c(1, 1), c(2, 1)), costs,
+    reach = TRUE
+  ))
 })

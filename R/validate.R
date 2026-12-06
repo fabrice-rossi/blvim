@@ -1,34 +1,69 @@
-#' Validate inputs of interaction models
+#' Validate the inputs of the interaction models
 #'
-#' This function validates its inputs and abort in case of problems.
+#' Validates the model given to `static_blvim()`, `blvim()` or
+#' `grid_blvim()`, before any calculation, and aborts in case of problems:
+#' the costs (a numeric matrix without missing values or `-Inf`, in which
+#' each origin reaches at least one destination), the productions, the return
+#' to scale and inverse cost parameters (single values, or non-empty vectors
+#' for `grid_blvim()`), the conversion factors, the starting points or
+#' attractivenesses (see `check_attractiveness()`) and `bipartite`.
 #'
-#' @param costs a cost matrix of size (n,p)
-#' @param X a vector of production constraints of size n
-#' @param alpha a positive return to scale parameter
-#' @param beta a positive inverse cost scale parameter
-#' @param Z a vector of destination attractivenesses of size p
+#' @param costs a cost matrix of size \eqn{(n, p)}
+#' @param X a vector of production constraints of size \eqn{n} (positive
+#'   values)
+#' @param alpha a positive return to scale parameter (a vector of such
+#'   parameters for `grid_blvim()`)
+#' @param beta a positive inverse cost scale parameter (a vector of such
+#'   parameters for `grid_blvim()`)
+#' @param Z the destination attractivenesses of `static_blvim()` (a vector of
+#'   size \eqn{p}), or the starting points of `blvim()` and `grid_blvim()`:
+#'   `NULL`, a vector of size \eqn{p}, a matrix with \eqn{p} columns (one
+#'   starting point per row) or a generator (a function or an object created
+#'   by `blvim_initialise()`, evaluated later and checked by
+#'   `resolve_blvim_initialise()`)
+#' @param kappa the conversion factors of the destinations: a single positive
+#'   value or a vector of \eqn{p} positive values
+#' @param bipartite whether the origin and destination locations are
+#'   distinct; when `FALSE`, the numbers of origins and destinations must be
+#'   equal
+#' @param model the function whose inputs are checked: `"static"` for
+#'   `static_blvim()`, `"dynamic"` for `blvim()` and `"grid"` for
+#'   `grid_blvim()` (where `alpha` and `beta` are the vectors `alphas` and
+#'   `betas`)
 #' @param call caller environment for proper error reporting
 #'
+#' @returns `NULL`, invisibly; called for its side effect
 #' @noRd
-#' @returns nothing
-check_configuration <- function(costs, X, alpha, beta, Z, kappa, bipartite,
-                                call = rlang::caller_env()) {
-  if (is.matrix(Z)) {
-    len_Z <- ncol(Z)
-  } else {
-    len_Z <- length(Z)
-  }
-  ## basic check for bipartite
-  if (!bipartite && length(X) != len_Z) {
+check_model_inputs <- function(costs, X, alpha, beta, Z, kappa, bipartite,
+                               model = c("dynamic", "static", "grid"),
+                               call = rlang::caller_env()) {
+  model <- match.arg(model)
+  if (!is.matrix(costs) || !is.numeric(costs)) {
     cli::cli_abort(
-      c("If {.arg bipartite} is {.val FALSE}, origin and location data must be equal.",
-        "x" = "the model has {.val {length(X)}} origin locations and {.val {len_Z}} destination locations"
+      c("{.arg costs} must be a numeric matrix",
+        "x" = "{.arg costs} is {.obj_type_friendly {costs}}"
       ),
       call = call
     )
   }
-  if (!is.matrix(costs)) {
-    cli::cli_abort("{.arg costs} must be a matrix",
+  if (anyNA(costs) || any(costs == -Inf)) {
+    cli::cli_abort(
+      paste(
+        "{.arg costs} must contain numbers or {.code Inf},",
+        "without missing values"
+      ),
+      call = call
+    )
+  }
+  if (!is.numeric(X) || length(X) == 0L || !all(is.finite(X) & X > 0)) {
+    cli::cli_abort(
+      c("{.arg X} must be a vector of finite positive numbers",
+        "x" = if (length(X) == 0L) {
+          "{.arg X} is empty"
+        } else {
+          "{.arg X} is {.val {head(X)}}"
+        }
+      ),
       call = call
     )
   }
@@ -36,23 +71,6 @@ check_configuration <- function(costs, X, alpha, beta, Z, kappa, bipartite,
     cli::cli_abort(
       c("{.arg costs} must have {.val {length(X)}} rows",
         "x" = "{.arg costs} has {.val {nrow(costs)}} rows"
-      ),
-      call = call
-    )
-  }
-  if (ncol(costs) != len_Z) {
-    cli::cli_abort(
-      c("{.arg costs} must have {.val {len_Z}} columns",
-        "x" = "{.arg costs} has {.val {ncol(costs)}} columns"
-      ),
-      call = call
-    )
-  }
-  if (!is.numeric(costs) || anyNA(costs) || any(costs == -Inf)) {
-    cli::cli_abort(
-      paste(
-        "{.arg costs} must contain numbers or {.code Inf},",
-        "without missing values"
       ),
       call = call
     )
@@ -69,38 +87,267 @@ check_configuration <- function(costs, X, alpha, beta, Z, kappa, bipartite,
       call = call
     )
   }
-  if (!is.numeric(alpha) || length(alpha) != 1 || is.na(alpha) || !is.finite(alpha) || alpha <= 0) {
+  check_flag(bipartite, call = call)
+  if (!bipartite && nrow(costs) != ncol(costs)) {
     cli::cli_abort(
-      c("{.arg alpha} must be a finite positive number",
-        "x" = "{.arg alpha} is {.val {head(alpha)}}"
+      c(
+        paste(
+          "If {.arg bipartite} is {.val FALSE}, the numbers of origins and",
+          "destinations must be equal."
+        ),
+        "x" = paste(
+          "The model has {.val {nrow(costs)}} origin locations and",
+          "{.val {ncol(costs)}} destination locations."
+        )
       ),
       call = call
     )
   }
-  if (!is.numeric(beta) || length(beta) != 1 || is.na(beta) || !is.finite(beta) || beta <= 0) {
+  grid <- model == "grid"
+  check_model_parameter(alpha, if (grid) "alphas" else "alpha", grid, call)
+  check_model_parameter(beta, if (grid) "betas" else "beta", grid, call)
+  check_kappa(kappa, ncol(costs), call)
+  is_generator <- inherits(Z, "blvim_initialise") || is.function(Z)
+  if (model == "static") {
+    if (is.null(Z) || is_generator || is.matrix(Z)) {
+      cli::cli_abort(
+        c("{.arg Z} must be a numeric vector",
+          "x" = "{.arg Z} is {.obj_type_friendly {Z}}"
+        ),
+        call = call
+      )
+    }
+  }
+  if (!is.null(Z) && !is_generator) {
+    check_attractiveness(Z, costs, reach = model == "static", call = call)
+  }
+  invisible(NULL)
+}
+
+#' Validate the parameters of the calculations of the dynamic models
+#'
+#' Validates the parameters shared by `blvim()` and `grid_blvim()` that
+#' control the calculation of the models.
+#'
+#' @param epsilon the update intensity of the Boltzmann-Lotka-Volterra
+#'   algorithms (a positive number)
+#' @param iter_max the maximum number of iterations (a positive integer)
+#' @param precision the convergence tolerance (a positive number)
+#' @param keep_runs whether to keep the runs (a flag)
+#' @param active_tolerance the threshold on the rescaled attractivenesses of
+#'   the active destinations (a positive number)
+#' @param call caller environment for proper error reporting
+#' @returns `NULL`, invisibly; called for its side effect
+#' @noRd
+check_run_parameters <- function(epsilon, iter_max, precision, keep_runs,
+                                 active_tolerance,
+                                 call = rlang::caller_env()) {
+  check_positive_number(epsilon, call = call)
+  check_count(iter_max, positive = TRUE, call = call)
+  check_positive_number(precision, call = call)
+  check_flag(keep_runs, call = call)
+  check_positive_number(active_tolerance, call = call)
+  invisible(NULL)
+}
+
+#' Validate the return to scale or the inverse cost parameter
+#'
+#' @param value the value to check
+#' @param arg the name of the argument, for the error message
+#' @param several whether `value` can contain several values (a non-empty
+#'   vector of parameters for `grid_blvim()`); otherwise it must be a single
+#'   value
+#' @param call caller environment for proper error reporting
+#' @returns `NULL`, invisibly; called for its side effect (an error when
+#'   `value` does not contain finite positive numbers)
+#' @noRd
+check_model_parameter <- function(value, arg, several,
+                                  call = rlang::caller_env()) {
+  valid <- is.numeric(value) && length(value) >= 1L &&
+    (several || length(value) == 1L) && all(is.finite(value) & value > 0)
+  if (!valid) {
+    if (several && is.numeric(value) && length(value) > 0L) {
+      wrong <- value[!(is.finite(value) & value > 0)]
+      bullet <- "{.arg {arg}} contains {.val {head(wrong)}}"
+    } else {
+      bullet <- wrong_value_bullet(value)
+    }
     cli::cli_abort(
-      c("{.arg beta} must be a finite positive number",
-        "x" = "{.arg beta} is {.val {head(beta)}}"
+      c(
+        if (several) {
+          "{.arg {arg}} must be a non-empty vector of finite positive numbers"
+        } else {
+          "{.arg {arg}} must be a finite positive number"
+        },
+        "x" = bullet
       ),
       call = call
     )
   }
-  if (!is.numeric(kappa) || anyNA(kappa) || any(!is.finite(kappa)) || any(kappa <= 0)) {
+  invisible(NULL)
+}
+
+#' Validate the conversion factors
+#'
+#' @param kappa the conversion factors, as given to `blvim()` or
+#'   `grid_blvim()`: a single value or one value per destination, finite and
+#'   positive
+#' @param p the number of destinations
+#' @param call caller environment for proper error reporting
+#' @returns `NULL`, invisibly; called for its side effect
+#' @noRd
+check_kappa <- function(kappa, p, call = rlang::caller_env()) {
+  valid <- is.numeric(kappa) && length(kappa) > 0L &&
+    all(is.finite(kappa) & kappa > 0)
+  if (!valid) {
     cli::cli_abort(
       c("{.arg kappa} must be a vector of finite positive numbers",
-        "x" = "{.arg kappa} is {.val {head(kappa)}}"
+        "x" = if (length(kappa) == 0L) {
+          "{.arg kappa} is empty"
+        } else {
+          "{.arg kappa} is {.val {head(kappa)}}"
+        }
       ),
       call = call
     )
   }
-  if (!is.numeric(X) || anyNA(X) || any(!is.finite(X)) || any(X <= 0)) {
+  if (!length(kappa) %in% c(1L, p)) {
     cli::cli_abort(
-      c("{.arg X} must be a vector of finite positive numbers",
-        "x" = "{.arg X} is {.val {head(X)}}"
+      c(
+        paste(
+          "{.arg kappa} must have a single value or one value per",
+          "destination ({p})"
+        ),
+        "x" = "{.arg kappa} has {length(kappa)} values"
       ),
       call = call
     )
   }
+  invisible(NULL)
+}
+
+#' Validate attractivenesses
+#'
+#' Checks attractivenesses given by the user (or generated by a starting point
+#' generator): a numeric vector with one value per destination, or a numeric
+#' matrix with one column per destination and one row per starting point. The
+#' values must be finite and non-negative, and not all zero (in each starting
+#' point). With `reach = TRUE`, each origin must also reach (with a finite
+#' cost) at least one destination with a positive attractiveness, otherwise
+#' its flows are not defined. This is not required from the starting points of
+#' `blvim()`: the Newton method used for \eqn{\alpha<1} does not depend on
+#' them.
+#'
+#' @param Z the attractivenesses to check
+#' @param costs the cost matrix of the model (checked)
+#' @param reach whether each origin must reach a destination with a positive
+#'   attractiveness
+#' @param what the description of `Z` in the error messages, a cli template
+#'   (capitalised at the start of the sentences)
+#' @param call caller environment for proper error reporting
+#' @returns `NULL`, invisibly; called for its side effect
+#' @noRd
+check_attractiveness <- function(Z, costs, reach = FALSE, what = "{.arg Z}",
+                                 call = rlang::caller_env()) {
+  p <- ncol(costs)
+  ## what, at the start of a sentence
+  what_start <- paste0(toupper(substr(what, 1L, 1L)), substring(what, 2L))
+  if (!is.numeric(Z) || (is.array(Z) && length(dim(Z)) != 2L)) {
+    cli::cli_abort(
+      c(
+        paste(
+          what_start, "must be a numeric vector, a numeric matrix, a",
+          "function or a {.cls blvim_initialise} object"
+        ),
+        "x" = paste(what_start, "is {.obj_type_friendly {Z}}")
+      ),
+      call = call
+    )
+  }
+  if (is.matrix(Z)) {
+    if (nrow(Z) == 0L || ncol(Z) != p) {
+      cli::cli_abort(
+        c(
+          paste(
+            what_start, "must have at least one row and one column per",
+            "destination ({p})"
+          ),
+          "x" = paste(what_start, "has {nrow(Z)} rows and {ncol(Z)} columns")
+        ),
+        call = call
+      )
+    }
+  } else if (length(Z) != p) {
+    cli::cli_abort(
+      c(paste(what_start, "must have one value per destination ({p})"),
+        "x" = paste(what_start, "has {length(Z)} values")
+      ),
+      call = call
+    )
+  }
+  wrong <- Z[!(is.finite(Z) & Z >= 0)]
+  if (length(wrong) > 0L) {
+    cli::cli_abort(
+      c(paste(what_start, "must contain finite non-negative numbers"),
+        "x" = paste(what_start, "contains {.val {head(unique(wrong))}}")
+      ),
+      call = call
+    )
+  }
+  starts <- if (is.matrix(Z)) Z else matrix(Z, nrow = 1L)
+  null_starts <- which(rowSums(starts > 0) == 0L)
+  if (length(null_starts) > 0L) {
+    cli::cli_abort(
+      c(
+        if (is.matrix(Z)) {
+          paste(
+            "Each row of", what, "(a starting point) must contain a",
+            "positive value"
+          )
+        } else {
+          paste(what_start, "must contain a positive value")
+        },
+        "x" = if (is.matrix(Z)) {
+          paste(
+            "All the values of {cli::qty(length(null_starts))}row{?s}",
+            "{.val {null_starts}} are zero"
+          )
+        } else {
+          "All its values are zero"
+        }
+      ),
+      call = call
+    )
+  }
+  if (!reach) {
+    return(invisible(NULL))
+  }
+  ## origins that reach only destinations with zero attractiveness
+  isolated <- which((starts > 0) %*% t(is.finite(costs)) == 0, arr.ind = TRUE)
+  if (length(isolated) > 0L) {
+    row <- min(isolated[, 1])
+    origins <- sort(isolated[isolated[, 1] == row, 2])
+    cli::cli_abort(
+      c(
+        paste(
+          "Each origin must reach a destination with a positive",
+          "attractiveness in", what
+        ),
+        "x" = paste(
+          "{cli::qty(length(origins))}Origin{?s} {.val {head(origins)}}",
+          "{cli::qty(length(origins))}reach{?es/} only destinations with",
+          "zero attractiveness",
+          if (is.matrix(Z)) {
+            "(in row {.val {row}})"
+          } else {
+            ""
+          }
+        )
+      ),
+      call = call
+    )
+  }
+  invisible(NULL)
 }
 
 #' Description of a wrong value in an error message
@@ -115,8 +362,9 @@ check_configuration <- function(costs, X, alpha, beta, Z, kappa, bipartite,
 #' @returns a character string, a cli template
 #' @noRd
 wrong_value_bullet <- function(value) {
-  if ((is.numeric(value) || is.logical(value) || is.character(value)) &&
-    length(value) >= 1L && length(value) <= 5L) {
+  atomic <- is.numeric(value) || is.logical(value) || is.character(value)
+  short_atomic <- atomic && length(value) >= 1L && length(value) <= 5L
+  if (short_atomic) {
     "{.arg {arg}} is {.val {value}}"
   } else {
     "{.arg {arg}} is {.obj_type_friendly {value}}"

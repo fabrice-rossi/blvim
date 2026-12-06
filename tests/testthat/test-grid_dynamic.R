@@ -128,6 +128,48 @@ test_that("grid_blvim validates shared_start", {
   )
 })
 
+test_that("grid_blvim validates its inputs before the calculation", {
+  config <- create_locations(10, 8, seed = 3)
+  costs <- config$costs
+  X <- config$X
+  for (search in c("independent", "greedy")) {
+    expect_error(
+      grid_blvim(costs, X, numeric(), 2, search = search),
+      "alphas"
+    )
+    expect_error(
+      grid_blvim(costs, X, 1.5, numeric(), search = search),
+      "betas"
+    )
+    ## all the values are checked (only the largest beta was checked by the
+    ## greedy search)
+    expect_error(
+      grid_blvim(costs, X, 1.5, c(-1, 2), search = search),
+      "betas. contains -1"
+    )
+    expect_error(
+      grid_blvim(costs, X, 1.5, c(NA, 2), search = search),
+      "betas"
+    )
+    expect_error(
+      grid_blvim(costs, X, c(1.5, -1), 2, search = search),
+      "alphas"
+    )
+    expect_error(
+      grid_blvim(costs, X, 1.5, 2, kappa = c(1, 2), search = search),
+      "kappa"
+    )
+    Z <- config$Z
+    Z[1] <- NA
+    expect_error(
+      grid_blvim(costs, X, 1.5, 2, Z, search = search),
+      "non-negative"
+    )
+  }
+  expect_error(grid_blvim(costs, X, 1.5, 2, progress = NA), "progress")
+  expect_error(grid_blvim(costs, X, 1.5, 2, iter_max = 1.5), "iter_max")
+})
+
 test_that("grid_blvim keeps the runs when asked to", {
   config <- create_locations(10, 8, seed = 3)
   withr::local_seed(5)

@@ -20,13 +20,15 @@ static_blvim(
 allowed (an origin does not reach a destination) but each origin must
 reach at least one destination.}
 
-\item{X}{a vector of production constraints}
+\item{X}{a vector of positive production constraints, one per origin}
 
 \item{alpha}{the return to scale parameter}
 
 \item{beta}{the inverse cost scale parameter}
 
-\item{Z}{a vector of destination attractivenesses}
+\item{Z}{a vector of non-negative destination attractivenesses, one per
+destination. Each origin must reach (with a finite cost) at least one
+destination with a positive attractiveness.}
 
 \item{bipartite}{when \code{TRUE} (default value), the origin and destination
 locations are considered to be distinct. When \code{FALSE}, a single set of
@@ -56,14 +58,14 @@ The model computes flows using the following parameters:
 \item \code{costs} (\eqn{c}) is an \eqn{n\times p} matrix whose \eqn{(i,j)} entry is
 the cost of having a "unitary" flow from origin location \eqn{i} to
 destination location \eqn{j}
-\item \code{X} (\eqn{X}) is a vector of size \eqn{n} containing non-negative
+\item \code{X} (\eqn{X}) is a vector of size \eqn{n} containing positive
 production constraints for the \eqn{n} origin locations
 \item \code{alpha} (\eqn{\alpha}) is a return to scale parameter that enhances (or
 reduces if smaller than 1) the attractivenesses of destination locations when
 they are larger than 1
 \item \code{beta} (\eqn{\beta}) is the inverse of a cost scale parameter, i.e., costs
 are multiplied by \code{beta} in the model
-\item \code{Z} (\eqn{Z}) is a vector of size \eqn{p} containing the positive
+\item \code{Z} (\eqn{Z}) is a vector of size \eqn{p} containing the non-negative
 attractivenesses of the \eqn{p} destination locations
 }
 

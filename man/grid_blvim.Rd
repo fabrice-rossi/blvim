@@ -33,7 +33,7 @@ grid_blvim(
 allowed (an origin does not reach a destination) but each origin must
 reach at least one destination.}
 
-\item{X}{a vector of production constraints}
+\item{X}{a vector of positive production constraints, one per origin}
 
 \item{alphas}{a vector of return to scale parameters}
 
@@ -43,13 +43,16 @@ reach at least one destination.}
 automatic single-point initialisation, a numeric vector with one value per
 destination, a numeric matrix with one starting point per row, or an
 object created by \code{\link[=blvim_initialise]{blvim_initialise()}}. The number of columns of a matrix
-must equal \code{ncol(costs)}. For \eqn{\alpha<1}, the default algorithm uses
-only the first starting point (see the Default algorithm section).}
+must equal \code{ncol(costs)}. The values must be finite and non-negative,
+and not all zero in a starting point. For \eqn{\alpha<1}, the default
+algorithm uses only the first starting point (see the Default algorithm
+section).}
 
 \item{kappa}{A strictly positive numeric vector of conversion factors
-between destination attractivenesses and incoming flows. A scalar is
-recycled to all destinations. The default \code{1} gives the standard balance
-equations without destination-specific conversion factors.}
+between destination attractivenesses and incoming flows, with one value
+per destination, or a single value used for all destinations. The
+default \code{1} gives the standard balance equations without
+destination-specific conversion factors.}
 
 \item{bipartite}{when \code{TRUE} (default value), the origin and destination
 locations are considered to be distinct. When \code{FALSE}, a single set of

@@ -456,6 +456,14 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
 * `blvim()`, `grid_blvim()` and `static_blvim()` reject costs with missing
   values or `-Inf`, as well as origins whose costs are all infinite. Infinite
   costs remain allowed.
+* `blvim()`, `grid_blvim()` and `static_blvim()` validate all their inputs
+  before any calculation. The attractivenesses (or starting points) `Z` must
+  be finite and non-negative, and not all zero: a missing value gave an error
+  of the C++ code and a negative value missing flows. In `static_blvim()`,
+  each origin must reach a destination with a positive attractiveness, as its
+  flows are not defined otherwise. The productions `X` must be positive, as
+  documented, `iter_max` must be a positive integer and `precision` and
+  `epsilon` positive numbers.
 * the quantiles of the flows of a collection (`quantile()` for a `sim_list`,
   variability plots of `autoplot()` and `grid_var_autoplot()`) are computed
   with a single sort instead of one call to `stats::quantile()` per flow,

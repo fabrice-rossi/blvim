@@ -204,7 +204,14 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
                        active_tolerance = getOption(
                          "blvim.active_tolerance", 1e-5
                        )) {
-  check_positive_number(active_tolerance)
+  check_model_inputs(costs, X, alphas, betas, Z, kappa, bipartite,
+    model = "grid"
+  )
+  check_run_parameters(
+    epsilon, iter_max, precision, keep_runs, active_tolerance
+  )
+  check_flag(shared_start)
+  check_flag(progress)
   if (lifecycle::is_present(conv_check)) {
     lifecycle::deprecate_soft(
       "0.2.0", "grid_blvim(conv_check)",
@@ -217,16 +224,6 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
   check_greedy_control(
     greedy_control, !missing(greedy_control), search, "greedy"
   )
-  if (!rlang::is_bool(shared_start)) {
-    cli::cli_abort(
-      "{.arg shared_start} must be {.code TRUE} or {.code FALSE}."
-    )
-  }
-  if (!rlang::is_bool(keep_runs)) {
-    cli::cli_abort(
-      "{.arg keep_runs} must be {.code TRUE} or {.code FALSE}."
-    )
-  }
   if (shared_start && (inherits(Z, "blvim_initialise") || is.function(Z))) {
     context <- blvim_context(costs, X, alphas, betas, kappa, bipartite)
     Z <- resolve_blvim_initialise(Z, context)$Z

@@ -694,13 +694,16 @@ one_blvim <- function(costs, X, alpha, beta, Z,
 #'   automatic single-point initialisation, a numeric vector with one value per
 #'   destination, a numeric matrix with one starting point per row, or an
 #'   object created by [blvim_initialise()]. The number of columns of a matrix
-#'   must equal `ncol(costs)`. For \eqn{\alpha<1}, the default algorithm uses
-#'   only the first starting point (see the Default algorithm section).
+#'   must equal `ncol(costs)`. The values must be finite and non-negative,
+#'   and not all zero in a starting point. For \eqn{\alpha<1}, the default
+#'   algorithm uses only the first starting point (see the Default algorithm
+#'   section).
 #'
 #' @param kappa A strictly positive numeric vector of conversion factors
-#'   between destination attractivenesses and incoming flows. A scalar is
-#'   recycled to all destinations. The default `1` gives the standard balance
-#'   equations without destination-specific conversion factors.
+#'   between destination attractivenesses and incoming flows, with one value
+#'   per destination, or a single value used for all destinations. The
+#'   default `1` gives the standard balance equations without
+#'   destination-specific conversion factors.
 #'
 #' @param epsilon A positive numeric scalar giving the update intensity for
 #'   the `"linear"` and `"quadratic"` algorithms. It is not used by the other
@@ -933,7 +936,10 @@ blvim <- function(costs, X, alpha, beta, Z = NULL,
                   active_tolerance = getOption(
                     "blvim.active_tolerance", 1e-5
                   )) {
-  check_positive_number(active_tolerance)
+  check_model_inputs(costs, X, alpha, beta, Z, kappa, bipartite)
+  check_run_parameters(
+    epsilon, iter_max, precision, keep_runs, active_tolerance
+  )
   if (lifecycle::is_present(conv_check)) {
     lifecycle::deprecate_soft(
       "0.2.0", "blvim(conv_check)",
@@ -965,7 +971,6 @@ blvim <- function(costs, X, alpha, beta, Z = NULL,
     resolved <- resolve_blvim_initialise(Z, context)
     Z <- resolved$Z
   }
-  check_configuration(costs, X, alpha, beta, Z, kappa, bipartite)
   if (algorithm == "newton" && is.matrix(Z) && nrow(Z) > 1) {
     ## the unique equilibrium is reached from any starting point: keep a
     ## single run (as a one row matrix, to keep its logs)

@@ -31,6 +31,54 @@ test_that("blvim detects errors", {
   ))
 })
 
+test_that("blvim validates its inputs before the calculation", {
+  config <- create_locations(4, 5, seed = 2)
+  costs <- config$costs
+  X <- config$X
+  ## kappa of the wrong length (it was recycled)
+  expect_error(blvim(costs, X, 1.5, 1, kappa = c(1, 2)), "kappa")
+  expect_error(blvim(costs, X, 1.5, 1, kappa = c(1, NA, 1, 1, 1)), "kappa")
+  expect_no_error(blvim(costs, X, 1.5, 1, kappa = 1:5))
+  ## vectors instead of single values
+  expect_error(blvim(costs, X, c(1.5, 2), 1), "alpha")
+  expect_error(blvim(costs, X, 1.5, c(1, 2)), "beta")
+  expect_error(blvim(as.vector(costs), X, 1.5, 1), "numeric matrix")
+  expect_error(blvim(costs, X, 1.5, 1, bipartite = "no"), "bipartite")
+  ## starting points
+  for (k in c(NA, -1, Inf)) {
+    Z <- config$Z
+    Z[3] <- k
+    expect_error(blvim(costs, X, 1.5, 1, Z), "non-negative")
+    expect_error(blvim(costs, X, 1.5, 1, rbind(config$Z, Z)), "non-negative")
+  }
+  expect_error(blvim(costs, X, 1.5, 1, rep(0, 5)), "positive value")
+  expect_error(
+    blvim(costs, X, 1.5, 1, rbind(config$Z, 0)),
+    "row 2 are zero"
+  )
+  expect_error(blvim(costs, X, 1.5, 1, matrix(1, 2, 4)), "one column per")
+  expect_error(blvim(costs, X, 1.5, 1, matrix(1, 0, 5)), "at least one row")
+  expect_error(blvim(costs, X, 1.5, 1, "a"), "numeric vector")
+  ## parameters of the calculation
+  expect_error(blvim(costs, X, 1.5, 1, keep_runs = NA), "keep_runs")
+  expect_error(blvim(costs, X, 1.5, 1, precision = -1), "precision")
+  expect_error(blvim(costs, X, 1.5, 1, iter_max = 2.5), "iter_max")
+  expect_error(blvim(costs, X, 1.5, 1, iter_max = 0), "iter_max")
+  expect_error(blvim(costs, X, 1.5, 1, epsilon = 0), "epsilon")
+  expect_error(blvim(costs, X, 1.5, 1, active_tolerance = -1), "active_tol")
+})
+
+test_that("blvim checks the generated starting points", {
+  config <- create_locations(4, 5, seed = 2)
+  negative <- blvim_initialise(generator = function(context) {
+    rep(-1, context$n_destinations)
+  })
+  expect_error(
+    blvim(config$costs, config$X, 1.5, 1, negative),
+    "generated.*non-negative"
+  )
+})
+
 test_that("blvim uses the gradient algorithm by default", {
   config <- create_locations(10, 12, seed = 3)
   model <- blvim(config$costs, config$X, 1.5, 5, config$Z)

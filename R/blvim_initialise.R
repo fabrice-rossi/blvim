@@ -335,7 +335,20 @@ blvim_context <- function(costs, X, alpha, beta, kappa, bipartite) {
   )
 }
 
-
+#' Evaluate a starting point generator
+#'
+#' Evaluates `Z` when it is a generator (an object created by
+#' `blvim_initialise()` or a function of the model context) and checks the
+#' generated attractivenesses (see `normalise_generated_Z()` and
+#' `check_attractiveness()`). Other values of `Z` are returned unchanged.
+#'
+#' @param Z the starting points given to `blvim()` or `grid_blvim()`
+#' @param context the model context given to the generators, built by
+#'   `blvim_context()`
+#' @returns a list with components `Z`, the starting points (a numeric vector
+#'   or a matrix with one starting point per row), and `generation`, the
+#'   value returned by the generator (`NULL` when `Z` is not a generator)
+#' @noRd
 resolve_blvim_initialise <- function(Z, context) {
   generation <- NULL
   if (inherits(Z, "blvim_initialise")) {
@@ -343,16 +356,15 @@ resolve_blvim_initialise <- function(Z, context) {
       Z$generator,
       c(list(context = context), Z$args)
     )
-    Z <- normalise_generated_Z(
-      generation,
-      n_destinations = context$n_destinations
-    )
   } else if (is.function(Z)) {
     generation <- Z(context)
-    Z <- normalise_generated_Z(
-      generation,
-      n_destinations = context$n_destinations
-    )
+  } else {
+    return(list(Z = Z, generation = generation))
   }
+  Z <- normalise_generated_Z(
+    generation,
+    n_destinations = context$n_destinations
+  )
+  check_attractiveness(Z, context$costs, what = "the generated {.field Z}")
   list(Z = Z, generation = generation)
 }

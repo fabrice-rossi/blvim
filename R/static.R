@@ -8,14 +8,14 @@
 #' * `costs` (\eqn{c}) is an \eqn{n\times p} matrix whose \eqn{(i,j)} entry is
 #' the cost of having a "unitary" flow from origin location \eqn{i} to
 #' destination location \eqn{j}
-#' * `X` (\eqn{X}) is a vector of size \eqn{n} containing non-negative
+#' * `X` (\eqn{X}) is a vector of size \eqn{n} containing positive
 #' production constraints for the \eqn{n} origin locations
 #' * `alpha` (\eqn{\alpha}) is a return to scale parameter that enhances (or
 #' reduces if smaller than 1) the attractivenesses of destination locations when
 #' they are larger than 1
 #' * `beta` (\eqn{\beta}) is the inverse of a cost scale parameter, i.e., costs
 #' are multiplied by `beta` in the model
-#' * `Z` (\eqn{Z}) is a vector of size \eqn{p} containing the positive
+#' * `Z` (\eqn{Z}) is a vector of size \eqn{p} containing the non-negative
 #' attractivenesses of the \eqn{p} destination locations
 #'
 #' According to Wilson's model, the flow from origin location \eqn{i} to
@@ -76,10 +76,12 @@
 #' @param costs a cost matrix, without missing values. Infinite costs are
 #'   allowed (an origin does not reach a destination) but each origin must
 #'   reach at least one destination.
-#' @param X a vector of production constraints
+#' @param X a vector of positive production constraints, one per origin
 #' @param alpha the return to scale parameter
 #' @param beta the inverse cost scale parameter
-#' @param Z a vector of destination attractivenesses
+#' @param Z a vector of non-negative destination attractivenesses, one per
+#'   destination. Each origin must reach (with a finite cost) at least one
+#'   destination with a positive attractiveness.
 #' @param bipartite when `TRUE` (default value), the origin and destination
 #'   locations are considered to be distinct. When `FALSE`, a single set of
 #'   locations plays both roles. This only affects functions specific to this
@@ -124,7 +126,7 @@
 #'   for location data.
 static_blvim <- function(costs, X, alpha, beta, Z, bipartite = TRUE,
                          origin_data = NULL, destination_data = NULL) {
-  check_configuration(costs, X, alpha, beta, Z, 1, bipartite)
+  check_model_inputs(costs, X, alpha, beta, Z, 1, bipartite, model = "static")
   Y <- we_oc(costs, X, alpha, beta, Z)
   new_sim_wpc(
     Y, Z, costs, alpha, beta, bipartite, origin_data,

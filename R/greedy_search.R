@@ -1059,7 +1059,6 @@ greedy_alpha <- function(costs, X, alpha, betas, Z, kappa, bipartite,
     if (is.null(previous)) {
       ## largest beta: large beta configuration and starting points of Z
       starts <- resolve_greedy_starts(Z, X, kappa, bipartite, context)
-      check_configuration(costs, X, alpha, beta, starts, kappa, bipartite)
       if (algorithm == "newton") {
         ## unique maximum, reached from any starting point (as in blvim())
         if (nrow(starts) > 1) {
