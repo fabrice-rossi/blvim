@@ -204,6 +204,10 @@ grid_var_autoplot <- function(sim_df,
   expr <- rlang::enquo(key)
   val <- rlang::eval_tidy({{ expr }}, sim_df)
   val_name <- rlang::as_label(expr)
+  if (is.factor(val)) {
+    ## an unused level would give an empty group (a NULL cell of tapply())
+    val <- droplevels(val)
+  }
   pre_data <- tapply(
     sim_column(sim_df),
     val,

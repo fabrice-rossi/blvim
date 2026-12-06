@@ -320,6 +320,21 @@ test_that("grid_var_autoplot normalises the flows by origin by default", {
   expect_false(identical(by_default$data$value, unnormalised$data$value))
 })
 
+test_that("grid_var_autoplot ignores the unused levels of a factor key", {
+  models_df <- grid_var_test_models()
+  models_df$extra <- factor(models_df$range,
+    levels = c("short", "unused", "long")
+  )
+  for (flows in c("full", "destination", "activity")) {
+    plot <- grid_var_autoplot(models_df, extra, flows = flows)
+    reference <- grid_var_autoplot(models_df, range, flows = flows)
+    expect_equal(levels(plot$data$extra), c("short", "long"))
+    expect_equal(
+      as.character(plot$data$extra), as.character(reference$data$range)
+    )
+  }
+})
+
 test_that("grid_var_autoplot shows the activity of the destinations", {
   withr::local_seed(42)
   ## names without ggrepel, whose labels move slightly with the rounding errors

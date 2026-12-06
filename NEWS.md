@@ -520,6 +520,8 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   given: with unequal productions, the squares of its flow matrices could
   exceed their cells. It now checks `qmin`, `qmax` and the common parameters
   of the plots as `autoplot()` does for a `sim_list`.
+* `grid_var_autoplot()` failed with "invalid 'times' argument" when `key` was
+  a factor with an unused level. The unused levels are now ignored.
 * Armadillo no longer parallelises the element-wise operations of the C++
   code with OpenMP. It brought no gain for the sizes of the models, and its
   threads competed with those of a multi-threaded BLAS: with both running as
