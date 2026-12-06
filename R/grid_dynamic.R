@@ -302,12 +302,71 @@ grid_independent <- function(costs, X, alphas, betas, Z, kappa, bipartite,
     active_tolerance, progress_update
   )
   computed <- blvim_lapply(items, task, parallel = parallel)
+  common <- grid_common(costs, bipartite, origin_data, destination_data)
   list(
-    value = lapply(computed, `[[`, "value"),
+    value = lapply(computed, function(model) {
+      grid_restore_model(model$value, common)
+    }),
     single_starts = as.numeric(
       unlist(lapply(computed, `[[`, "single_starts"))
     )
   )
+}
+
+#' Common content of the models of a grid
+#'
+#' Computes the content shared by all the models of a grid, the cost matrix
+#' and the origin and destination location data, as stored in a model (see
+#' `sims_compress()`): the models computed by the independent search are
+#' returned without it (see `grid_independent_task()`). It is extracted from
+#' a model built with the same data, whose flows and attractivenesses are
+#' placeholders.
+#'
+#' @param costs,bipartite,origin_data,destination_data the models, as in
+#'   `grid_blvim()`
+#' @returns a list with components `costs`, `origin` and `destination`, as
+#'   the `common` attribute of a `sim_list`
+#' @noRd
+grid_common <- function(costs, bipartite, origin_data, destination_data) {
+  template <- new_sim_wpc(costs, rep(1, ncol(costs)), costs, 1, 1, bipartite,
+    origin_data, destination_data
+  )
+  sims_compress(list(template))$common
+}
+
+#' Remove the common content of a model of a grid
+#'
+#' Removes from a model computed by `blvim()` the content shared by all the
+#' models of a grid (see `grid_common()`), also from its runs when they are
+#' kept: the model is then sent by a parallel worker without the costs and
+#' the location data, which the main process already has.
+#'
+#' @param sim an object of class `sim_blvim`
+#' @returns `sim` without its `costs`, `origin` and `destination` elements and
+#'   without the `common` attribute of its `runs` (if any)
+#' @noRd
+grid_strip_model <- function(sim) {
+  sim <- sims_compress(list(sim))$sims[[1]]
+  if (!is.null(sim$runs)) {
+    attr(sim$runs, "common") <- NULL
+  }
+  sim
+}
+
+#' Restore the common content of a model of a grid
+#'
+#' Reverse of `grid_strip_model()`.
+#'
+#' @param sim a model stripped by `grid_strip_model()`
+#' @param common the common content of the models (see `grid_common()`)
+#' @returns the model, with its common content and the one of its runs
+#' @noRd
+grid_restore_model <- function(sim, common) {
+  sim <- sim_restore(sim, common)
+  if (!is.null(sim$runs)) {
+    attr(sim$runs, "common") <- common
+  }
+  sim
 }
 
 #' Progress update that does nothing
@@ -601,7 +660,8 @@ grid_model_starts <- function(costs, X, params, Z, kappa, bipartite, resolve) {
 #'   calculation of the model (see `grid_progress()`)
 #' @returns a function of a list with components `alpha`, `beta` and `Z` (the
 #'   parameters and the starting points of a model), which returns the result
-#'   of `grid_one_blvim()`
+#'   of `grid_one_blvim()`, whose model is stripped of the content common to
+#'   all the models (see `grid_strip_model()`)
 #' @noRd
 grid_independent_task <- function(costs, X, kappa, bipartite, origin_data,
                                   destination_data, epsilon, iter_max,
@@ -611,7 +671,7 @@ grid_independent_task <- function(costs, X, kappa, bipartite, origin_data,
   force_arguments()
   function(item) {
     on.exit(progress_update())
-    grid_one_blvim(
+    computed <- grid_one_blvim(
       costs, X, item$alpha, item$beta, item$Z, kappa, bipartite,
       origin_data, destination_data,
       epsilon = epsilon,
@@ -622,6 +682,8 @@ grid_independent_task <- function(costs, X, kappa, bipartite, origin_data,
       keep_runs = keep_runs,
       active_tolerance = active_tolerance
     )
+    computed$value <- grid_strip_model(computed$value)
+    computed
   }
 }
 

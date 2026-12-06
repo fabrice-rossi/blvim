@@ -201,3 +201,44 @@ test_that("grid_blvim keeps the runs when asked to", {
     "keep_runs"
   )
 })
+
+test_that("the workers do not send back the content common to the models", {
+  config <- list(
+    costs = french_cities_distances[1:15, 1:15] / 1000, X = rep(1, 15)
+  )
+  withr::local_seed(1)
+  origin_data <- list(positions = matrix(stats::runif(30), ncol = 2))
+  Z <- matrix(stats::runif(3 * 15, min = 0.5, max = 1.5), nrow = 3)
+  ## independent search: the models without costs and location data
+  task <- grid_independent_task(
+    config$costs, config$X, 1, FALSE, origin_data, origin_data, 0.01, 5000,
+    1e-6,
+    "automatic", blvim_gradient_control(),
+    keep_runs = TRUE, active_tolerance = 1e-5
+  )
+  computed <- task(list(alpha = 1.3, beta = 0.02, Z = Z))$value
+  expect_null(computed$costs)
+  expect_null(computed$origin)
+  expect_null(computed$destination)
+  expect_null(attr(computed$runs, "common"))
+  restored <- grid_restore_model(
+    computed, grid_common(config$costs, FALSE, origin_data, origin_data)
+  )
+  model <- blvim(config$costs, config$X, 1.3, 0.02, Z,
+    bipartite = FALSE, origin_data = origin_data,
+    destination_data = origin_data, keep_runs = TRUE
+  )
+  sorted <- function(sim) unclass(sim)[sort(names(sim))]
+  expect_identical(sorted(restored), sorted(model))
+  ## greedy search: the runs of the models without the settings
+  task <- greedy_alpha_task(
+    config$costs, config$X, c(0.01, 0.05), Z, 1, FALSE, NULL, NULL, 0.01,
+    5000, 1e-6, "automatic", blvim_gradient_control(),
+    blvim_greedy_control(random_restarts = 0),
+    active_tolerance = 1e-5, keep_runs = FALSE,
+    destination_distances = NULL
+  )
+  searched <- task(list(alpha = 1.3, stream = rng_streams(1L)[[1L]]))
+  expect_length(searched$value, 2L)
+  expect_named(searched$value[[1L]], c("runs", "best"))
+})

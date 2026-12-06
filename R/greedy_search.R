@@ -1081,12 +1081,12 @@ greedy_alpha <- function(costs, X, alpha, betas, Z, kappa, bipartite,
                          destination_distances = NULL) {
   context <- blvim_context(costs, X, alpha, max(betas), kappa, bipartite)
   all_kappa <- context$kappa
-  algorithm <- resolve_algorithm(algorithm, alpha)
-  setup <- greedy_setup(
-    costs, X, alpha, kappa, all_kappa, bipartite, origin_data,
-    destination_data, epsilon, iter_max, precision, algorithm, control,
-    greedy, active_tolerance, keep_runs, destination_distances
+  setup <- greedy_alpha_setup(
+    costs, X, alpha, betas, kappa, bipartite, origin_data, destination_data,
+    epsilon, iter_max, precision, algorithm, control, greedy,
+    active_tolerance, keep_runs, destination_distances
   )
+  algorithm <- setup$algorithm
   all_runs <- vector(mode = "list", length = length(betas))
   previous <- NULL
   for (k in order(betas, decreasing = TRUE)) {
@@ -1128,6 +1128,30 @@ greedy_alpha <- function(costs, X, alpha, betas, Z, kappa, bipartite,
     progress_update()
   }
   list(setup = setup, model_runs = all_runs)
+}
+
+#' Settings of the greedy search of one value of alpha of a grid
+#'
+#' Calls `greedy_setup()` with the conversion factors of the model and the
+#' algorithm resolved for `alpha`. Used by `greedy_alpha()` and by
+#' `greedy_grid()`, which rebuilds the settings of each value of `alpha`
+#' rather than receiving them from the parallel workers.
+#'
+#' @inheritParams greedy_alpha
+#' @returns the settings of the search, see `greedy_setup()`
+#' @noRd
+greedy_alpha_setup <- function(costs, X, alpha, betas, kappa, bipartite,
+                               origin_data, destination_data, epsilon,
+                               iter_max, precision, algorithm, control,
+                               greedy, active_tolerance, keep_runs,
+                               destination_distances = NULL) {
+  context <- blvim_context(costs, X, alpha, max(betas), kappa, bipartite)
+  greedy_setup(
+    costs, X, alpha, kappa, context$kappa, bipartite, origin_data,
+    destination_data, epsilon, iter_max, precision,
+    resolve_algorithm(algorithm, alpha), control, greedy, active_tolerance,
+    keep_runs, destination_distances
+  )
 }
 
 #' Neighbours of a model on the grid
@@ -1306,12 +1330,19 @@ greedy_grid <- function(costs, X, alphas, betas, Z, kappa, bipartite,
       blvim_lapply(items, task, parallel = parallel)
     }
   )
-  setups <- lapply(searches, function(s) s$value$setup)
+  ## the settings of the searches are not sent back by the workers
+  setups <- lapply(alphas, function(alpha) {
+    greedy_alpha_setup(
+      costs, X, alpha, betas, kappa, bipartite, origin_data,
+      destination_data, epsilon, iter_max, precision, algorithm, control,
+      greedy, active_tolerance, keep_runs, destination_distances
+    )
+  })
   all_runs <- vector(mode = "list", length = length(alphas) * length(betas))
   for (a in seq_along(alphas)) {
     ## rows of params for this alpha, in the order of betas
     all_runs[a + (seq_along(betas) - 1L) * length(alphas)] <-
-      searches[[a]]$value$model_runs
+      searches[[a]]$value
   }
   single_starts <- as.numeric(
     unlist(lapply(searches, `[[`, "single_starts"))
@@ -1344,8 +1375,9 @@ greedy_grid <- function(costs, X, alphas, betas, Z, kappa, bipartite,
 #'   search of each `beta` (see `grid_progress()`)
 #' @returns a function of a list with components `alpha` and `stream` (the
 #'   random stream of the search, see `rng_streams()`), which returns a list
-#'   with components `value`,
-#'   the result of `greedy_alpha()`, and `single_starts` (see
+#'   with components `value`, the runs of the models (the `model_runs`
+#'   component of the result of `greedy_alpha()`, without its settings, which
+#'   `greedy_grid()` rebuilds), and `single_starts` (see
 #'   `with_grid_conditions()`)
 #' @noRd
 greedy_alpha_task <- function(costs, X, betas, Z, kappa, bipartite,
@@ -1357,13 +1389,15 @@ greedy_alpha_task <- function(costs, X, betas, Z, kappa, bipartite,
   force_arguments()
   function(item) {
     with_rng_stream(item$stream, function() {
-      with_grid_conditions(greedy_alpha(
+      searched <- with_grid_conditions(greedy_alpha(
         costs, X, item$alpha, betas, Z, kappa, bipartite,
         origin_data, destination_data, epsilon, iter_max, precision,
         algorithm, control, greedy, active_tolerance, progress_update,
         keep_runs = keep_runs,
         destination_distances = destination_distances
       ))
+      searched$value <- searched$value$model_runs
+      searched
     })
   }
 }
