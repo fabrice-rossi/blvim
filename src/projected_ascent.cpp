@@ -165,7 +165,8 @@ namespace blvim {
 
     out.potential = potential_on_simplex(X, arma::log(A) + log_row_scale,
                                          alpha, arma::accu(U));
-    out.flows = assemble_flows(W, X / A, U_alpha);
+    if(control.return_flows)
+      out.flows = assemble_flows(W, X / A, U_alpha);
     out.U = std::move(U);
     return out;
   }

@@ -358,7 +358,8 @@ greedy_max_trials <- function(max_trials, p) {
 #'   ascent (see `blvim_gradient_control()`), which replaces the one of the
 #'   `control` of the search for this ascent
 #' @returns a list describing the run, with components `pre` (the result of
-#'   `one_blvim()`), `Z` (the final attractivenesses), `initial_Z` (the
+#'   `one_blvim()`, without the flows, see `greedy_sim()`), `Z` (the final
+#'   attractivenesses), `initial_Z` (the
 #'   starting point `Z`), `U` (the final rescaled attractivenesses
 #'   `U_j = kappa_j Z_j / sum_k kappa_k Z_k`) and `potential` (the final
 #'   potential, computed by the solver)
@@ -371,7 +372,8 @@ greedy_ascent <- function(setup, beta, Z, first_step = NULL) {
   pre <- one_blvim(
     setup$costs, setup$X, setup$alpha, beta, Z, setup$kappa,
     setup$epsilon, setup$iter_max, setup$precision, setup$algorithm,
-    control, setup$with_kappa, setup$active_tolerance
+    control, setup$with_kappa, setup$active_tolerance,
+    return_flows = FALSE
   )
   greedy_run(setup, beta, pre, Z)
 }
@@ -448,14 +450,14 @@ greedy_add_run <- function(model_runs, run, move, destinations,
   model_runs
 }
 
-#' Drop the flows of the runs of a model but the best one
+#' Drop the histories of the runs of a model but the best one
 #'
 #' The logs of the greedy search use only the scalar results of the runs:
-#' unless all the runs are kept as models, the flow matrices (and the
-#' iteration histories, when they are recorded) of the runs other than the
-#' best one are dropped as soon as the runs of a model are stored, so that the
-#' memory used does not grow with the number of models times the number of
-#' ascents per model.
+#' unless all the runs are kept as models, the iteration histories (when they
+#' are recorded) of the runs other than the best one are dropped as soon as
+#' the runs of a model are stored, so that the memory used does not grow with
+#' the number of models times the number of ascents per model. The runs never
+#' carry their flows (see `greedy_sim()`).
 #'
 #' @param model_runs the runs of the model (see `greedy_runs()`)
 #' @param keep_runs if `TRUE`, the runs are kept as models (see
@@ -468,7 +470,6 @@ greedy_compact_runs <- function(model_runs, keep_runs) {
   }
   for (k in seq_along(model_runs$runs)) {
     if (!isTRUE(k == model_runs$best)) {
-      model_runs$runs[[k]]$pre$Y <- NULL
       model_runs$runs[[k]]$pre$history <- NULL
       model_runs$runs[[k]]$pre$diagnostic$history <- NULL
     }
@@ -750,7 +751,9 @@ greedy_random_restarts <- function(setup, beta, model_runs) {
 #'
 #' Builds the `sim_blvim` of one model of the greedy search, with all its
 #' ascents as runs: the model is the one of the best run of `model_runs` and
-#' its logs describe all the recorded runs, in their order.
+#' its logs describe all the recorded runs, in their order. The ascents do
+#' not build their flows: those of the model and of the kept runs are
+#' computed from their attractivenesses by `we_oc()`.
 #'
 #' @param setup the settings of the greedy search of one value of `alpha` (see
 #'   `greedy_setup()`)
@@ -795,7 +798,9 @@ greedy_sim <- function(setup, beta, model_runs, keep_runs) {
   all_sims <- NULL
   if (keep_runs) {
     all_sims <- sim_list(lapply(runs, function(r) {
-      new_sim_blvim(r$pre$Y, r$Z, setup$costs, setup$alpha, beta,
+      new_sim_blvim(
+        we_oc(setup$costs, setup$X, setup$alpha, beta, r$Z), r$Z,
+        setup$costs, setup$alpha, beta,
         setup$bipartite, setup$origin_data, setup$destination_data,
         iteration = r$pre$iter + 1L,
         converged = r$pre$converged,
@@ -810,7 +815,9 @@ greedy_sim <- function(setup, beta, model_runs, keep_runs) {
     }), validate = FALSE)
   }
   pre <- runs[[best]]$pre
-  new_sim_blvim(pre$Y, runs[[best]]$Z, setup$costs, setup$alpha, beta,
+  new_sim_blvim(
+    we_oc(setup$costs, setup$X, setup$alpha, beta, runs[[best]]$Z),
+    runs[[best]]$Z, setup$costs, setup$alpha, beta,
     setup$bipartite, setup$origin_data, setup$destination_data,
     iteration = pre$iter + 1L,
     converged = pre$converged,
@@ -1029,7 +1036,7 @@ greedy_improve <- function(setup, beta, model_runs) {
 #' @param progress_update a function without argument, called after the
 #'   search of each `beta` (to update a progress bar)
 #' @param keep_runs if `TRUE`, the runs will be kept as models (see
-#'   `greedy_sim()`): their flows are kept (see `greedy_compact_runs()`)
+#'   `greedy_sim()`): their histories are kept (see `greedy_compact_runs()`)
 #' @returns a list with components `setup`, the settings of the search (see
 #'   `greedy_setup()`, with the resolved `algorithm`), and `model_runs`, the
 #'   list of the runs of the models (see `greedy_runs()`) in the order of
@@ -1432,17 +1439,12 @@ blvim_local_search <- function(costs, X, alpha, beta, Z, kappa, all_kappa,
   }
   starts <- lapply(seq_len(nrow(Z)), function(k) Z[k, ])
   parallel <- parallel_plan() && length(starts) > 1L
-  run_task <- function(keep_flows) {
-    blvim_run_task(
-      costs, X, alpha, beta, all_kappa, epsilon, iter_max, precision,
-      algorithm, control, setup$with_kappa, active_tolerance,
-      keep_flows = keep_flows
-    )
-  }
-  stream <- rng_streams(1L)[[1L]]
-  pres <- blvim_lapply(starts, run_task(keep_runs || !parallel),
-    parallel = parallel
+  run_task <- blvim_run_task(
+    costs, X, alpha, beta, all_kappa, epsilon, iter_max, precision,
+    algorithm, control, setup$with_kappa, active_tolerance
   )
+  stream <- rng_streams(1L)[[1L]]
+  pres <- blvim_lapply(starts, run_task, parallel = parallel)
   model_runs <- greedy_runs()
   for (k in seq_along(pres)) {
     run <- greedy_run(setup, beta, pres[[k]], starts[[k]])
@@ -1458,14 +1460,6 @@ blvim_local_search <- function(costs, X, alpha, beta, Z, kappa, all_kappa,
     greedy_improve(setup, beta, model_runs)
   })
   model_runs <- greedy_compact_runs(model_runs, keep_runs)
-  best <- model_runs$best
-  if (is.null(model_runs$runs[[best]]$pre$Y)) {
-    ## flows of the best start, dropped by the parallel workers: run it
-    ## again, with a single thread as in the workers
-    model_runs$runs[[best]]$pre <- parallel_task(
-      model_runs$runs[[best]]$initial_Z, run_task(TRUE)
-    )
-  }
   greedy_sim(setup, beta, model_runs, keep_runs)
 }
 

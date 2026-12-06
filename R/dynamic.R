@@ -299,6 +299,29 @@ signal_single_start <- function(alpha, n_starts) {
   )
 }
 
+#' Run of an equilibrium algorithm from one starting point
+#'
+#' Calls the C++ solver of the algorithm (`blv_gradient()`, `blv_newton()` or
+#' `blv()`) from the starting point `Z` and collects its convergence
+#' diagnostic.
+#'
+#' @param costs,X,alpha,beta the model, as in `blvim()`
+#' @param Z a vector of starting attractivenesses (one value per destination)
+#' @param all_kappa the conversion factors, one value per destination
+#' @param epsilon,iter_max,precision,control,active_tolerance the parameters
+#'   of the calculation, as in `blvim()`
+#' @param algorithm the algorithm, resolved by `resolve_algorithm()`
+#' @param with_kappa whether there are real conversion factors (`kappa`
+#'   different from 1), used by the `"linear"` and `"quadratic"` algorithms
+#' @param return_flows whether the solver builds the flows `Y`: without them,
+#'   the flows of the result can be computed by
+#'   `we_oc(costs, X, alpha, beta, Z)` from its attractivenesses
+#' @returns the list returned by the solver, with components `Z` (a one
+#'   column matrix of the final attractivenesses), `Y` (the flows, `NULL`
+#'   when `return_flows` is `FALSE`), `iter`, `converged`, `potential` (the
+#'   final potential), ..., and `diagnostic`, the convergence diagnostic of
+#'   the run (see `sim_diagnostic()`)
+#' @noRd
 one_blvim <- function(costs, X, alpha, beta, Z,
                       all_kappa,
                       epsilon,
@@ -307,7 +330,8 @@ one_blvim <- function(costs, X, alpha, beta, Z,
                       algorithm,
                       control,
                       with_kappa,
-                      active_tolerance) {
+                      active_tolerance,
+                      return_flows = TRUE) {
   record_history <- isTRUE(control$history)
   if (algorithm %in% c("gradient", "gradient_z")) {
     ## "gradient" is the Euclidean ascent in U, "gradient_z" is the ascent in Z,
@@ -335,19 +359,22 @@ one_blvim <- function(costs, X, alpha, beta, Z,
       precision = precision,
       record_history = record_history,
       active_tolerance = active_tolerance,
-      first_step = if (is.null(control$first_step)) 0 else control$first_step
+      first_step = if (is.null(control$first_step)) 0 else control$first_step,
+      return_flows = return_flows
     )
   } else if (algorithm == "newton") {
     pre <- blv_newton(costs, X, alpha, beta, Z, all_kappa, iter_max, precision,
       record_history = record_history,
-      active_tolerance = active_tolerance
+      active_tolerance = active_tolerance,
+      return_flows = return_flows
     )
   } else {
     pre <- blv(
       costs, X, alpha, beta, Z, all_kappa, epsilon, iter_max, precision,
       quadratic = algorithm == "quadratic", with_kappa,
       record_history = record_history,
-      active_tolerance = active_tolerance
+      active_tolerance = active_tolerance,
+      return_flows = return_flows
     )
   }
   convergence_diagnostic <- list(
@@ -1013,8 +1040,7 @@ blvim <- function(costs, X, alpha, beta, Z = NULL,
     parallel <- parallel_plan()
     run_task <- blvim_run_task(
       costs, X, alpha, beta, all_kappa, epsilon, iter_max, precision,
-      algorithm, control, with_kappa, active_tolerance,
-      keep_flows = keep_runs || !parallel
+      algorithm, control, with_kappa, active_tolerance
     )
     if (parallel) {
       parallel_runs <- blvim_lapply(
@@ -1042,7 +1068,9 @@ blvim <- function(costs, X, alpha, beta, Z = NULL,
         best_run <- k
       }
       if (keep_runs) {
-        all_sims[[k]] <- new_sim_blvim(pre$Y, pre$Z[, 1], costs, alpha, beta,
+        all_sims[[k]] <- new_sim_blvim(
+          we_oc(costs, X, alpha, beta, pre$Z[, 1]), pre$Z[, 1], costs,
+          alpha, beta,
           bipartite, origin_data, destination_data,
           iteration = pre$iter + 1L,
           converged = pre$converged,
@@ -1057,15 +1085,8 @@ blvim <- function(costs, X, alpha, beta, Z = NULL,
       }
     }
     pre <- best_sim
-    if (is.null(pre$Y)) {
-      ## flows of the best run, dropped by the parallel workers: run it again,
-      ## with a single thread as in the workers
-      pre <- parallel_task(Z[best_run, ], blvim_run_task(
-        costs, X, alpha, beta, all_kappa, epsilon, iter_max, precision,
-        algorithm, control, with_kappa, active_tolerance,
-        keep_flows = TRUE
-      ))
-    }
+    ## the runs do not build their flows: those of the best run only
+    pre$Y <- we_oc(costs, X, alpha, beta, pre$Z[, 1])
     logs <- cbind(
       logs,
       run_configurations(final_U, logs$potential,
@@ -1112,25 +1133,21 @@ blvim <- function(costs, X, alpha, beta, Z = NULL,
 #'   calculation, as in `one_blvim()`
 #' @param with_kappa,active_tolerance the other parameters of the
 #'   calculation, as in `one_blvim()`
-#' @param keep_flows whether to keep the flows `Y` in the result: they are
-#'   dropped in the parallel workers (when the runs are not kept), so that
-#'   the memory used does not grow with the number of starting points
 #' @returns a function of a starting point, which returns the result of
-#'   `one_blvim()`, without its component `Y` when `keep_flows` is `FALSE`
+#'   `one_blvim()` without the flows `Y` (`NULL`), so that the memory used
+#'   does not grow with the number of starting points: the flows of the runs
+#'   that are kept are computed from their attractivenesses by `we_oc()`
 #' @noRd
 blvim_run_task <- function(costs, X, alpha, beta, all_kappa, epsilon,
                            iter_max, precision, algorithm, control,
-                           with_kappa, active_tolerance, keep_flows) {
+                           with_kappa, active_tolerance) {
   force_arguments()
   function(Z) {
-    pre <- one_blvim(
+    one_blvim(
       costs, X, alpha, beta, Z, all_kappa, epsilon, iter_max,
-      precision, algorithm, control, with_kappa, active_tolerance
+      precision, algorithm, control, with_kappa, active_tolerance,
+      return_flows = FALSE
     )
-    if (!keep_flows) {
-      pre$Y <- NULL
-    }
-    pre
   }
 }
 

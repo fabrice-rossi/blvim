@@ -535,7 +535,7 @@ test_that("random restarts are recorded in the logs of the greedy search", {
   }
 })
 
-test_that("the greedy search keeps the flows of the best runs only", {
+test_that("the runs of the greedy search do not keep their flows", {
   config <- create_locations(12, 10, seed = 5)
   ## the greedy search draws some of its candidates at random
   search <- function(keep_runs) {
@@ -547,15 +547,12 @@ test_that("the greedy search keeps the flows of the best runs only", {
     )$model_runs
   }
   compact <- search(FALSE)
-  for (model_runs in compact) {
-    expect_gt(length(model_runs$runs), 1)
-    has_flows <- vapply(model_runs$runs, function(r) !is.null(r$pre$Y), TRUE)
-    expect_identical(which(has_flows), model_runs$best)
-  }
   complete <- search(TRUE)
-  for (model_runs in complete) {
+  for (model_runs in c(compact, complete)) {
+    expect_gt(length(model_runs$runs), 1)
+    ## the flows are computed for the models only (see greedy_sim())
     has_flows <- vapply(model_runs$runs, function(r) !is.null(r$pre$Y), TRUE)
-    expect_true(all(has_flows))
+    expect_false(any(has_flows))
   }
   ## the same runs, and the same models from grid_blvim()
   expect_identical(
@@ -572,6 +569,19 @@ test_that("the greedy search keeps the flows of the best runs only", {
   without_runs <- grid(FALSE)
   expect_identical(flows(with_runs[[3]]), flows(without_runs[[3]]))
   expect_identical(sim_logs(with_runs[[2]]), sim_logs(without_runs[[2]]))
+  ## the flows of a model and of its runs are those of their attractivenesses
+  model <- with_runs[[3]]
+  expect_equal(
+    flows(model),
+    we_oc(config$costs, config$X, 1.2, 2, attractiveness(model)),
+    ignore_attr = TRUE
+  )
+  runs <- sim_runs(model)
+  expect_equal(
+    flows(runs[[2]]),
+    we_oc(config$costs, config$X, 1.2, 2, attractiveness(runs[[2]])),
+    ignore_attr = TRUE
+  )
 })
 
 test_that("greedy_activation_weight gives the weight of a reactivation", {

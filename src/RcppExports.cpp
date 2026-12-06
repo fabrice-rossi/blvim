@@ -12,8 +12,8 @@ Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
 // blv
-Rcpp::List blv(const arma::mat& costs, const arma::vec& X, double alpha, double beta, const arma::vec& Z_init, const arma::vec& kappa, double epsilon, int iter_max, double precision, bool quadratic, bool use_kappa, bool record_history, double active_tolerance);
-RcppExport SEXP _blvim_blv(SEXP costsSEXP, SEXP XSEXP, SEXP alphaSEXP, SEXP betaSEXP, SEXP Z_initSEXP, SEXP kappaSEXP, SEXP epsilonSEXP, SEXP iter_maxSEXP, SEXP precisionSEXP, SEXP quadraticSEXP, SEXP use_kappaSEXP, SEXP record_historySEXP, SEXP active_toleranceSEXP) {
+Rcpp::List blv(const arma::mat& costs, const arma::vec& X, double alpha, double beta, const arma::vec& Z_init, const arma::vec& kappa, double epsilon, int iter_max, double precision, bool quadratic, bool use_kappa, bool record_history, double active_tolerance, bool return_flows);
+RcppExport SEXP _blvim_blv(SEXP costsSEXP, SEXP XSEXP, SEXP alphaSEXP, SEXP betaSEXP, SEXP Z_initSEXP, SEXP kappaSEXP, SEXP epsilonSEXP, SEXP iter_maxSEXP, SEXP precisionSEXP, SEXP quadraticSEXP, SEXP use_kappaSEXP, SEXP record_historySEXP, SEXP active_toleranceSEXP, SEXP return_flowsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::traits::input_parameter< const arma::mat& >::type costs(costsSEXP);
@@ -29,7 +29,8 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< bool >::type use_kappa(use_kappaSEXP);
     Rcpp::traits::input_parameter< bool >::type record_history(record_historySEXP);
     Rcpp::traits::input_parameter< double >::type active_tolerance(active_toleranceSEXP);
-    rcpp_result_gen = Rcpp::wrap(blv(costs, X, alpha, beta, Z_init, kappa, epsilon, iter_max, precision, quadratic, use_kappa, record_history, active_tolerance));
+    Rcpp::traits::input_parameter< bool >::type return_flows(return_flowsSEXP);
+    rcpp_result_gen = Rcpp::wrap(blv(costs, X, alpha, beta, Z_init, kappa, epsilon, iter_max, precision, quadratic, use_kappa, record_history, active_tolerance, return_flows));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -99,8 +100,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // blv_gradient
-Rcpp::List blv_gradient(const arma::mat& costs, const arma::vec& X, double alpha, double beta, const arma::vec& Z_init, const arma::vec& kappa, Rcpp::Nullable<Rcpp::NumericVector> metric, double rho_init, double shrink, double c, int iter_max, int ls_iter_max, double precision, bool record_history, double active_tolerance, double first_step);
-RcppExport SEXP _blvim_blv_gradient(SEXP costsSEXP, SEXP XSEXP, SEXP alphaSEXP, SEXP betaSEXP, SEXP Z_initSEXP, SEXP kappaSEXP, SEXP metricSEXP, SEXP rho_initSEXP, SEXP shrinkSEXP, SEXP cSEXP, SEXP iter_maxSEXP, SEXP ls_iter_maxSEXP, SEXP precisionSEXP, SEXP record_historySEXP, SEXP active_toleranceSEXP, SEXP first_stepSEXP) {
+Rcpp::List blv_gradient(const arma::mat& costs, const arma::vec& X, double alpha, double beta, const arma::vec& Z_init, const arma::vec& kappa, Rcpp::Nullable<Rcpp::NumericVector> metric, double rho_init, double shrink, double c, int iter_max, int ls_iter_max, double precision, bool record_history, double active_tolerance, double first_step, bool return_flows);
+RcppExport SEXP _blvim_blv_gradient(SEXP costsSEXP, SEXP XSEXP, SEXP alphaSEXP, SEXP betaSEXP, SEXP Z_initSEXP, SEXP kappaSEXP, SEXP metricSEXP, SEXP rho_initSEXP, SEXP shrinkSEXP, SEXP cSEXP, SEXP iter_maxSEXP, SEXP ls_iter_maxSEXP, SEXP precisionSEXP, SEXP record_historySEXP, SEXP active_toleranceSEXP, SEXP first_stepSEXP, SEXP return_flowsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::traits::input_parameter< const arma::mat& >::type costs(costsSEXP);
@@ -119,13 +120,14 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< bool >::type record_history(record_historySEXP);
     Rcpp::traits::input_parameter< double >::type active_tolerance(active_toleranceSEXP);
     Rcpp::traits::input_parameter< double >::type first_step(first_stepSEXP);
-    rcpp_result_gen = Rcpp::wrap(blv_gradient(costs, X, alpha, beta, Z_init, kappa, metric, rho_init, shrink, c, iter_max, ls_iter_max, precision, record_history, active_tolerance, first_step));
+    Rcpp::traits::input_parameter< bool >::type return_flows(return_flowsSEXP);
+    rcpp_result_gen = Rcpp::wrap(blv_gradient(costs, X, alpha, beta, Z_init, kappa, metric, rho_init, shrink, c, iter_max, ls_iter_max, precision, record_history, active_tolerance, first_step, return_flows));
     return rcpp_result_gen;
 END_RCPP
 }
 // blv_newton
-Rcpp::List blv_newton(const arma::mat& costs, const arma::vec& X, double alpha, double beta, const arma::vec& Z_init, const arma::vec& kappa, int iter_max, double precision, bool record_history, double active_tolerance);
-RcppExport SEXP _blvim_blv_newton(SEXP costsSEXP, SEXP XSEXP, SEXP alphaSEXP, SEXP betaSEXP, SEXP Z_initSEXP, SEXP kappaSEXP, SEXP iter_maxSEXP, SEXP precisionSEXP, SEXP record_historySEXP, SEXP active_toleranceSEXP) {
+Rcpp::List blv_newton(const arma::mat& costs, const arma::vec& X, double alpha, double beta, const arma::vec& Z_init, const arma::vec& kappa, int iter_max, double precision, bool record_history, double active_tolerance, bool return_flows);
+RcppExport SEXP _blvim_blv_newton(SEXP costsSEXP, SEXP XSEXP, SEXP alphaSEXP, SEXP betaSEXP, SEXP Z_initSEXP, SEXP kappaSEXP, SEXP iter_maxSEXP, SEXP precisionSEXP, SEXP record_historySEXP, SEXP active_toleranceSEXP, SEXP return_flowsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::traits::input_parameter< const arma::mat& >::type costs(costsSEXP);
@@ -138,7 +140,8 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< double >::type precision(precisionSEXP);
     Rcpp::traits::input_parameter< bool >::type record_history(record_historySEXP);
     Rcpp::traits::input_parameter< double >::type active_tolerance(active_toleranceSEXP);
-    rcpp_result_gen = Rcpp::wrap(blv_newton(costs, X, alpha, beta, Z_init, kappa, iter_max, precision, record_history, active_tolerance));
+    Rcpp::traits::input_parameter< bool >::type return_flows(return_flowsSEXP);
+    rcpp_result_gen = Rcpp::wrap(blv_newton(costs, X, alpha, beta, Z_init, kappa, iter_max, precision, record_history, active_tolerance, return_flows));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -207,14 +210,14 @@ END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
-    {"_blvim_blv", (DL_FUNC) &_blvim_blv, 13},
+    {"_blvim_blv", (DL_FUNC) &_blvim_blv, 14},
     {"_blvim_cpp_test_project_simplex", (DL_FUNC) &_blvim_cpp_test_project_simplex, 3},
     {"_blvim_cpp_test_project_simplex_metric", (DL_FUNC) &_blvim_cpp_test_project_simplex_metric, 4},
     {"_blvim_cpp_test_project_weighted_simplex", (DL_FUNC) &_blvim_cpp_test_project_weighted_simplex, 5},
     {"_blvim_cpp_test_start_on_simplex", (DL_FUNC) &_blvim_cpp_test_start_on_simplex, 3},
     {"_blvim_cpp_test_start_on_weighted_simplex", (DL_FUNC) &_blvim_cpp_test_start_on_weighted_simplex, 5},
-    {"_blvim_blv_gradient", (DL_FUNC) &_blvim_blv_gradient, 16},
-    {"_blvim_blv_newton", (DL_FUNC) &_blvim_blv_newton, 10},
+    {"_blvim_blv_gradient", (DL_FUNC) &_blvim_blv_gradient, 17},
+    {"_blvim_blv_newton", (DL_FUNC) &_blvim_blv_newton, 11},
     {"_blvim_sample_weighted_simplex_low_codim_cpp", (DL_FUNC) &_blvim_sample_weighted_simplex_low_codim_cpp, 7},
     {"_blvim_sample_weighted_simplex_support_cpp", (DL_FUNC) &_blvim_sample_weighted_simplex_support_cpp, 4},
     {"_blvim_openmp_max_threads_cpp", (DL_FUNC) &_blvim_openmp_max_threads_cpp, 0},

@@ -60,13 +60,15 @@ struct AscentControl {
     10.0 * std::numeric_limits<double>::epsilon();
   int projection_max_iterations = 50;
   bool record_history = false;
+  // whether to build the flows of the result
+  bool return_flows = true;
   // a destination is active in the history when U_j > active_tolerance
   double active_tolerance = 1e-5;
 };
 
 struct AscentResult {
   arma::vec U;
-  arma::mat flows;
+  arma::mat flows;  // empty when control.return_flows is false
   int iterations = 0;
   int evaluations = 0;  // evaluations of A, including the initial one
   double gap = R_PosInf;

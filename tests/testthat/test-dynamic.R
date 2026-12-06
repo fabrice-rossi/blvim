@@ -594,3 +594,28 @@ test_that("the calculations do not touch the random number generator", {
   potential <- sim_potential(model)
   expect_false(exists(".Random.seed", globalenv()))
 })
+
+test_that("the flows of the runs are those computed by the solvers", {
+  config <- create_locations(12, 10, seed = 6)
+  withr::local_seed(7)
+  Z <- matrix(runif(3 * 10, min = 0.5, max = 1.5), nrow = 3)
+  for (algorithm in c("automatic", "linear")) {
+    model <- blvim(config$costs, config$X, 1.3, 4, Z,
+      algorithm = algorithm, keep_runs = TRUE
+    )
+    runs <- sim_runs(model)
+    for (k in seq_len(nrow(Z))) {
+      ## the runs do not build their flows, computed from their
+      ## attractivenesses afterwards
+      pre <- one_blvim(config$costs, config$X, 1.3, 4, Z[k, ], rep(1, 10),
+        epsilon = 0.01, iter_max = 50000, precision = 1e-6,
+        algorithm = sim_diagnostic(model)$algorithm,
+        control = blvim_gradient_control(), with_kappa = FALSE,
+        active_tolerance = 1e-5
+      )
+      expect_equal(flows(runs[[k]]), pre$Y, ignore_attr = TRUE)
+    }
+    best <- which(sim_logs(model)$selected)
+    expect_equal(flows(model), flows(runs[[best]]))
+  }
+})

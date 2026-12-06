@@ -51,7 +51,8 @@ namespace {
 // The convergence rate of the normalised residual is estimated over windows of
 // rate_window iterations. When it is below one but so close to one that the
 // precision cannot be reached within the remaining iterations, the iterations
-// stop early with a "slow convergence" status.
+// stop early with a "slow convergence" status. The flows Y are NULL when
+// return_flows is false.
 // [[Rcpp::export(rng = false)]]
 Rcpp::List blv(const arma::mat& costs,
                const arma::vec& X,
@@ -65,7 +66,8 @@ Rcpp::List blv(const arma::mat& costs,
                bool quadratic,
                bool use_kappa,
                bool record_history = false,
-               double active_tolerance = 1e-5) {
+               double active_tolerance = 1e-5,
+               bool return_flows = true) {
   // exp(-beta c_ij), with each row scaled by its maximum to avoid underflows.
   // The row scaling cancels from the flows.
   const blvim::ScaledKernel kernel = blvim::scaled_kernel(costs, beta);
@@ -210,7 +212,7 @@ Rcpp::List blv(const arma::mat& costs,
   out.Z = Z;
   // flows of the last valid iterate (the last evaluated one, unless the
   // iterations stopped on an invalid state)
-  if(out.evaluations > 0)
+  if(return_flows && out.evaluations > 0)
     out.Y = blvim::assemble_flows(W, last_XA, last_Z_alpha);
   // potential of the returned Z, the last valid iterate unless the
   // iterations stopped on an invalid state
@@ -226,7 +228,8 @@ Rcpp::List blv(const arma::mat& costs,
     blvim::set_solver_status(out, code, message);
 
   Rcpp::List output = Rcpp::List::create(
-      Rcpp::Named("Y") = out.Y, Rcpp::Named("iter") = out.iterations,
+      Rcpp::Named("Y") = return_flows ? Rcpp::wrap(out.Y) : R_NilValue,
+      Rcpp::Named("iter") = out.iterations,
       Rcpp::Named("Z") = out.Z, Rcpp::Named("eval") = out.evaluations,
       Rcpp::Named("gap") = out.gap,
       Rcpp::Named("potential") = out.potential,

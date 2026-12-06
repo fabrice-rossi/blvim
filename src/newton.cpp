@@ -163,7 +163,8 @@ namespace {
 // duality gap of the potential maximisation, as for the other algorithms.
 // Destinations that no origin can reach (infinite costs) receive no flow:
 // their attractiveness is zero at the maximum, which is the one of the model
-// restricted to the other destinations.
+// restricted to the other destinations. The flows Y are NULL when
+// return_flows is false.
 // [[Rcpp::export(rng = false)]]
 Rcpp::List blv_newton(const arma::mat& costs,
                       const arma::vec& X,
@@ -174,7 +175,8 @@ Rcpp::List blv_newton(const arma::mat& costs,
                       int iter_max,
                       double precision,
                       bool record_history = false,
-                      double active_tolerance = 1e-5) {
+                      double active_tolerance = 1e-5,
+                      bool return_flows = true) {
   if(!(alpha > 0.0 && alpha < 1.0))
     Rcpp::stop("The Newton method requires 0 < alpha < 1.");
   const arma::vec U_init = kappa % Z_init;
@@ -287,8 +289,12 @@ Rcpp::List blv_newton(const arma::mat& costs,
   // Z = X_tot U / kappa, zero for the unreachable destinations
   arma::vec Z(costs.n_cols, arma::fill::zeros);
   Z.elem(reachable) = model.X_tot() * arma::exp(state.v) / kappa_reachable;
-  arma::mat Y(costs.n_rows, costs.n_cols, arma::fill::zeros);
-  Y.cols(reachable) = model.flows(state);
+  SEXP Y = R_NilValue;
+  if(return_flows) {
+    arma::mat flows(costs.n_rows, costs.n_cols, arma::fill::zeros);
+    flows.cols(reachable) = model.flows(state);
+    Y = Rcpp::wrap(flows);
+  }
   // the unreachable destinations do not contribute to the S_i
   const double potential = blvim::potential_on_simplex(
       X, state.log_A, alpha, arma::accu(arma::exp(state.v)));
