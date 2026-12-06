@@ -299,8 +299,12 @@ with length {.val {length(x)}}",
     cli::cli_abort("{.arg value} must be of class {.class sim_list}")
   }
   common <- sim_list_common(x)
-  compatible_sim_list(value, common, first_index = 1, arg = "value")
-  new_sim_list(NextMethod(), common)
+  ## all the models of value share its common part
+  check_compatible(common, sim_list_common(value), "value")
+  ## NextMethod() would make a deep copy of the models
+  sims <- unclass(x)
+  sims[i] <- unclass(value)
+  new_sim_list(sims, common)
 }
 
 #' @export
@@ -323,7 +327,10 @@ with length {.val {length(x)}}",
       x = "out of range value(s): {.val {i[out_of_range]}}"
     ))
   }
-  new_sim_list(NextMethod(), common = common)
+  ## NextMethod() would make a deep copy of the models
+  sims <- unclass(x)
+  sims[[i]] <- value
+  new_sim_list(sims, common = common)
 }
 
 
@@ -692,15 +699,11 @@ c.sim_list <- function(...) {
   for (k in seq_len(length(args) - 1)) {
     current_sl <- args[[k + 1]]
     if (inherits(current_sl, "sim_list")) {
-      compatible_sim_list(current_sl, common,
-        first_index = 1, arg = paste0("..", k + 1)
-      )
+      ## all the models of current_sl share its common part
+      check_compatible(common, sim_list_common(current_sl), paste0("..", k + 1))
     } else if (inherits(current_sl, "sim")) {
-      current_sl <- sim_list(list(current_sl))
-      compatible_sim_list(current_sl, common,
-        first_index = 1, arg = paste0("..", k + 1)
-      )
-      args[[k + 1]] <- current_sl
+      check_compatible(common, sim_common(current_sl), paste0("..", k + 1))
+      args[[k + 1]] <- new_sim_list(list(current_sl))
     } else {
       cli::cli_abort("All arguments passed to {.fn c} must be of class
 {.cls sim_list} or {.cls sim}.")

@@ -545,6 +545,10 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   (`sim_list()`, `c()`, `[<-` and `[[<-` reject them). The setters of the
   location data of a mixed collection broke the identical origin and
   destination data of its non-bipartite models.
+* `c()`, `[<-` and `[[<-` for a `sim_list` check the compatibility of the
+  models once per collection instead of once per model, and no longer copy
+  all the models: combining two collections of 100 models with 300
+  locations takes less than a millisecond instead of about 100 ms.
 
 # blvim 0.1.1
 * Simplify examples in `grid_autoplot()` to have them run in less than 5 
