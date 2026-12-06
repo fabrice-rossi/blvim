@@ -799,7 +799,8 @@ grid_var_autoplot(euro_models_df, cluster,
   flows = "destination",
   with_positions = TRUE, background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326")
+  coord_sf(crs = "epsg:4326") +
+  theme(axis.text = element_blank(), axis.ticks = element_blank())
 ```
 
 Those behaviours are visible both at the destination flow level (above)
@@ -887,7 +888,8 @@ grid_autoplot(euro_models_centre_df,
   flows = "destination",
   with_positions = TRUE, background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326")
+  coord_sf(crs = "epsg:4326") +
+  theme(axis.text = element_blank(), axis.ticks = element_blank())
 ```
 
 ```{r euro_cities_cluster_medoid_flow_geo}
@@ -910,7 +912,8 @@ grid_autoplot(euro_models_centre_df,
   with_positions = TRUE, arrow = arrow(length = unit(0.015, "npc")),
   flow_linewidth = c(0, 0.75), background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326")
+  coord_sf(crs = "epsg:4326") +
+  theme(axis.text = element_blank(), axis.ticks = element_blank())
 ```
 
 To further the analysis, one can focus on a particular medoid, for instance
@@ -980,7 +983,8 @@ grid_autoplot(euro_models_cl4_sample_df,
   with_positions = TRUE,
   flow_linewidth = c(0, 1), background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326")
+  coord_sf(crs = "epsg:4326") +
+  theme(axis.text = element_blank(), axis.ticks = element_blank())
 ```
 
 ### French cities 
@@ -1014,7 +1018,8 @@ ggplot(
     crs = "epsg:4326",
     xlim = range(fr_cities$th_longitude) + c(-1, 1),
     ylim = range(fr_cities$th_latitude) + c(-0.5, 0.5)
-  )
+  ) +
+  labs(x = "longitude", y = "latitude")
 ```
 
 #### Production effects
@@ -1434,6 +1439,7 @@ grid_var_autoplot(fr_models_df, cluster,
   with_positions = TRUE, background = country_borders
 ) +
   coord_sf(crs = "epsg:4326") +
+  theme(axis.text = element_blank(), axis.ticks = element_blank()) +
   labs(title = "Log population")
 ```
 
@@ -1460,6 +1466,7 @@ grid_var_autoplot(fr_models_direct_df, cluster,
   with_positions = TRUE, background = country_borders
 ) +
   coord_sf(crs = "epsg:4326") +
+  theme(axis.text = element_blank(), axis.ticks = element_blank()) +
   labs(title = "Population")
 ```
 One could extend the analysis by investigating individual clusters, for instance
