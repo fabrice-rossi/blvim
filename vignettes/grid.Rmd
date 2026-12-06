@@ -503,6 +503,30 @@ eurodist_coord <- data.frame(
 )
 ```
 
+The maps are drawn over the country borders of
+[Natural Earth](https://www.naturalearthdata.com/) (public domain data), given
+by the rnaturalearth and rnaturalearthdata packages when they are installed.
+They are given to the maps of the models as a background layer
+(`background` argument), drawn below the flows and the disks, without
+changing the limits of the maps. The layer does not inherit the aesthetics
+of the plot (`inherit.aes = FALSE`), so that it can also be added to an
+ordinary ggplot, as in the next figure, where the limits of `coord_sf()`
+restrict the map to the cities.
+
+```{r}
+has_borders <- requireNamespace("rnaturalearth", quietly = TRUE) &&
+  requireNamespace("rnaturalearthdata", quietly = TRUE)
+country_borders <- if (has_borders) {
+  geom_sf(
+    data = rnaturalearth::ne_countries(
+      scale = "medium", continent = "Europe", returnclass = "sf"
+    ),
+    fill = "grey95", colour = "grey70", linewidth = 0.2,
+    inherit.aes = FALSE
+  )
+}
+```
+
 This yields the following map. 
 
 ```{r european_city_map}
@@ -511,10 +535,16 @@ This yields the following map.
 #|   Lyon and Geneva. On the extreme east, we have Stockholm in the north and
 #|   Athens in the south. On the extreme west, we have Gibraltar and Lisbon, both
 #|   in the south of the region.
+#|   The country borders are drawn in light grey under the map.
 ggplot(eurodist_coord, aes(longitude, latitude, label = name)) +
+  country_borders +
   geom_point() +
   ggrepel::geom_label_repel() +
-  coord_sf(crs = "epsg:4326")
+  coord_sf(
+    crs = "epsg:4326",
+    xlim = range(eurodist_coord$longitude) + c(-2, 2),
+    ylim = range(eurodist_coord$latitude) + c(-1, 1)
+  )
 ```
 
 #### Models
@@ -664,9 +694,10 @@ autoplot(euro_models, flows = "destination", with_names = TRUE)
 #|   the central position of Lyon, as well as the extreme position of Athens,
 #|   the other city with a non-zero median incoming flow, and of Stockholm,
 #|   which also keeps its own production in many models.
+#|   The country borders are drawn in light grey under the map.
 autoplot(euro_models,
   flows = "destination", with_positions = TRUE,
-  with_names = TRUE
+  with_names = TRUE, background = country_borders
 ) +
   coord_sf(crs = "epsg:4326")
 ```
@@ -763,9 +794,10 @@ good idea of typical behaviours.
 #|   clusters 11, 12, 14 and 15, a single large disk at Lyon dominates the map,
 #|   with only small disks at Stockholm, Athens and Gibraltar (11), at Athens
 #|   and Stockholm (12), at Athens (14) or none (15).
+#|   The country borders are drawn in light grey under the map.
 grid_var_autoplot(euro_models_df, cluster,
   flows = "destination",
-  with_positions = TRUE
+  with_positions = TRUE, background = country_borders
 ) +
   coord_sf(crs = "epsg:4326")
 ```
@@ -850,9 +882,10 @@ grid_autoplot(euro_models_centre_df) +
 #|   4-by-4 faceted grid of destination flows geographical representation, one
 #|   per cluster medoid. The representation is very similar to the variability
 #|   plots of the clusters confirming previous analyses.
+#|   The country borders are drawn in light grey under the map.
 grid_autoplot(euro_models_centre_df,
   flows = "destination",
-  with_positions = TRUE
+  with_positions = TRUE, background = country_borders
 ) +
   coord_sf(crs = "epsg:4326")
 ```
@@ -872,9 +905,10 @@ grid_autoplot(euro_models_centre_df,
 #|   more and more flows from cluster to cluster. Clusters 11, 13, 14 and 15
 #|   display the other regime, a star centred on Lyon which receives almost all
 #|   the circulating flow.
+#|   The country borders are drawn in light grey under the map.
 grid_autoplot(euro_models_centre_df,
   with_positions = TRUE, arrow = arrow(length = unit(0.015, "npc")),
-  flow_linewidth = c(0, 0.75)
+  flow_linewidth = c(0, 0.75), background = country_borders
 ) +
   coord_sf(crs = "epsg:4326")
 ```
@@ -891,9 +925,10 @@ cluster 1:
 #|   arrows reaching a few nearby cities. Flow values are very small (below
 #|   0.05), as almost all the global flow is self-directed and not shown on the
 #|   figure.
+#|   The country borders are drawn in light grey under the map.
 autoplot(euro_models_centre[[1]],
   flows = "full", with_positions = TRUE,
-  arrow = arrow(length = unit(0.015, "npc"))
+  arrow = arrow(length = unit(0.015, "npc")), background = country_borders
 ) +
   coord_sf(crs = "epsg:4326")
 ```
@@ -909,9 +944,10 @@ Or cluster 5:
 #|   such as Lisbon, Madrid, Gibraltar, Rome and Vienna are connected by only
 #|   very thin, faint lines, as they keep most of their own production. This
 #|   illustrates a typical case of north and south exchanges.
+#|   The country borders are drawn in light grey under the map.
 autoplot(euro_models_centre[[5]],
   flows = "full", with_positions = TRUE,
-  arrow = arrow(length = unit(0.015, "npc"))
+  arrow = arrow(length = unit(0.015, "npc")), background = country_borders
 ) +
   coord_sf(crs = "epsg:4326")
 ```
@@ -935,13 +971,14 @@ instance).
 #|   the north and Lyon in the centre, illustrating that the cluster is largely
 #|   homogeneous. Some panels (for instance 3, 7 and 8) show additional thin
 #|   arrows towards peripheral cities such as Lisbon, Gibraltar and Stockholm.
+#|   The country borders are drawn in light grey under the map.
 set.seed(0)
 euro_models_idx <- sample(which(euro_models_df$cluster == 4), 16)
 euro_models_cl4_sample <- euro_models[euro_models_idx]
 euro_models_cl4_sample_df <- sim_df(euro_models_cl4_sample)
 grid_autoplot(euro_models_cl4_sample_df,
   with_positions = TRUE,
-  flow_linewidth = c(0, 1)
+  flow_linewidth = c(0, 1), background = country_borders
 ) +
   coord_sf(crs = "epsg:4326")
 ```
@@ -962,6 +999,7 @@ large ones, especially around Paris.
 #|   are destination locations. Half of them are clustered around Paris. Nine
 #|   of the remaining ones are located south of Paris, generally in the vicinity
 #|   of a large city.
+#|   The country borders are drawn in light grey under the map.
 big_cities <- french_cities[1:20, ]
 small_cities <- french_cities[102:121, ]
 fr_cities <- rbind(big_cities, small_cities)
@@ -970,8 +1008,13 @@ ggplot(
   fr_cities,
   aes(x = th_longitude, y = th_latitude, color = type)
 ) +
+  country_borders +
   geom_point() +
-  coord_sf(crs = "epsg:4326")
+  coord_sf(
+    crs = "epsg:4326",
+    xlim = range(fr_cities$th_longitude) + c(-1, 1),
+    ylim = range(fr_cities$th_latitude) + c(-0.5, 0.5)
+  )
 ```
 
 #### Production effects
@@ -1115,9 +1158,10 @@ receive a significant incoming flow.
 #|   Albi, Arles (the second largest disk) and Cagnes-sur-Mer in the south.
 #|   Only Vaulx-en-Velin, Arles and Saint-Herblain have a black median outline,
 #|   the other cities are light blue disks only (zero median flow).
+#|   The country borders are drawn in light grey under the map.
 autoplot(fr_models,
   flows = "destination", with_names = TRUE,
-  with_positions = TRUE
+  with_positions = TRUE, background = country_borders
 ) +
   coord_sf(crs = "epsg:4326") +
   labs(title = "Log population")
@@ -1238,10 +1282,11 @@ on fewer cities.
 #|   are dark blue disks with a black outline, as they receive flows in all the
 #|   models, Vaulx-en-Velin and Saint-Herblain small light blue disks with a
 #|   black median outline, and the other cities small light blue disks only.
+#|   The country borders are drawn in light grey under the map.
 options("ggrepel.max.overlaps" = 20)
 autoplot(fr_models_direct,
   flows = "destination", with_names = TRUE,
-  with_positions = TRUE
+  with_positions = TRUE, background = country_borders
 ) +
   coord_sf(crs = "epsg:4326") +
   labs(title = "Population")
@@ -1383,9 +1428,10 @@ direct population model).
 #|   first in reducing local redundancy (two close cities are replaced
 #|   by a single one) and then reducing the flow to cities on the border of the
 #|   map.
+#|   The country borders are drawn in light grey under the map.
 grid_var_autoplot(fr_models_df, cluster,
   flows = "destination",
-  with_positions = TRUE
+  with_positions = TRUE, background = country_borders
 ) +
   coord_sf(crs = "epsg:4326") +
   labs(title = "Log population")
@@ -1408,9 +1454,10 @@ grid_var_autoplot(fr_models_df, cluster,
 #|   difference with the log population model is that there is always a single
 #|   active city around Paris, Saint-Ouen-sur-Seine (Massy in cluster 16),
 #|   whose disk is the largest of the map in all the clusters.
+#|   The country borders are drawn in light grey under the map.
 grid_var_autoplot(fr_models_direct_df, cluster,
   flows = "destination",
-  with_positions = TRUE
+  with_positions = TRUE, background = country_borders
 ) +
   coord_sf(crs = "epsg:4326") +
   labs(title = "Population")

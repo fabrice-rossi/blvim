@@ -42,6 +42,8 @@ Suggests:
     knitr,
     pkgload,
     rmarkdown,
+    rnaturalearth,
+    rnaturalearthdata,
     scales (>= 1.3.0),
     sf,
     sloop,
