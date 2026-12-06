@@ -190,15 +190,18 @@ test_that("grid_blvim gives a single message about the starting points", {
   ## greedy search: a single ascent from the first starting point at the
   ## largest beta
   messages <- 0L
-  models <- withCallingHandlers(
-    grid_blvim(config$costs, config$X, c(0.5, 0.8, 1.5), c(1, 3), starts,
-      search = "greedy", keep_runs = TRUE
+  expect_message(
+    models <- withCallingHandlers(
+      grid_blvim(config$costs, config$X, c(0.5, 0.8, 1.5), c(1, 3), starts,
+        search = "greedy", keep_runs = TRUE
+      ),
+      blvim_single_start = function(cnd) {
+        messages <<- messages + 1L
+        expect_equal(cnd$n_models, 2L)
+        rlang::cnd_muffle(cnd)
+      }
     ),
-    blvim_single_start = function(cnd) {
-      messages <<- messages + 1L
-      expect_equal(cnd$n_models, 2L)
-      rlang::cnd_muffle(cnd)
-    }
+    class = "blvim_local_search_skipped"
   )
   expect_equal(messages, 1L)
   for (k in 4:5) {
@@ -212,10 +215,14 @@ test_that("grid_blvim gives a single message about the starting points", {
   for (k in 1:2) {
     expect_equal(sim_logs(models[[k]])$move, "warm start")
   }
-  ## without several starting points, the single ascent starts from Z
+  ## without several starting points, the single ascent starts from Z (and
+  ## the only message is about the local search)
   expect_no_message(
-    models <- grid_blvim(config$costs, config$X, 0.5, c(1, 3), config$Z,
-      search = "greedy"
+    expect_message(
+      models <- grid_blvim(config$costs, config$X, 0.5, c(1, 3), config$Z,
+        search = "greedy"
+      ),
+      class = "blvim_local_search_skipped"
     )
   )
   expect_equal(sim_logs(models[[2]])$move, "start")

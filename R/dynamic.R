@@ -440,6 +440,44 @@ one_blvim <- function(costs, X, alpha, beta, Z,
 #' with [sim_logs()]. If `keep_runs = TRUE`, the complete fitted models are
 #' retained and can be obtained with [sim_runs()].
 #'
+#' ## Local search
+#'
+#' For \eqn{\alpha>1}, the potential has in general many local maxima, which
+#' differ by their set of active destinations (see `vignette("potential")`),
+#' and many starting points can be needed to reach the global maximum. With
+#' `search = "local"`, the best run of the starting points is improved by the
+#' local search of the greedy search of [grid_blvim()]: the ascent is
+#' restarted from the current maximum modified by killing an active
+#' destination or by reactivating an inactive one, and the first move that
+#' increases the potential is accepted (or the best one, with the
+#' `improvement` option of [blvim_greedy_control()]). When no kill or
+#' reactivation improves the potential, swaps of an active and an inactive
+#' destination are tried. The search stops when no move improves the
+#' potential. Optionally (`random_restarts` option), it is followed by ascents
+#' from random starting points with about as many active destinations as the
+#' best maximum, each improvement being followed by a new local search.
+#'
+#' The options of the search are set by `greedy_control` (see
+#' [blvim_greedy_control()], which describes the moves and the order in which
+#' they are tried; its `neighbours` option is not used). The active and
+#' inactive destinations of the moves are defined by `active_tolerance`. When
+#' the possible moves of a kind are more numerous than the `max_trials`
+#' option, a part of them is drawn at random, as are the starting points of
+#' the random restarts: the result can then depend on the state of the random
+#' number generator. The local search is also used with a single starting
+#' point. For \eqn{\alpha\leq 1}, the potential is concave and all its local
+#' maxima are global: the local search is skipped, with a message of class
+#' `blvim_local_search_skipped`, and `search = "local"` gives the same result
+#' as `search = "independent"`.
+#'
+#' The ascents of the local search are recorded as runs of the model:
+#' [sim_logs()] gives the runs of the starting points (in their order) followed
+#' by those of the local search, with the kind of `move` (`"start"`,
+#' `"kill"`, `"activate"`, `"swap"` or `"random"`), the `destinations`
+#' concerned (the number of active destinations of the starting point for
+#' `"random"`) and whether the move was `accepted`, and `keep_runs = TRUE`
+#' keeps the corresponding models.
+#'
 #' ## Default algorithm
 #'
 #' Computing an equilibrium is equivalent to finding a local maximum of the
@@ -699,7 +737,15 @@ one_blvim <- function(costs, X, alpha, beta, Z,
 #'   are retained when multiple starting points are used. If `FALSE`, only the
 #'   selected model and the run summaries are retained. If `TRUE`, all fitted
 #'   models are stored in a `sim_list`. This argument has no effect for a
-#'   single starting point.
+#'   single starting point (unless `search = "local"`).
+#'
+#' @param search A character string: `"independent"` (default) to keep the
+#'   best of the runs of the starting points, or `"local"` to improve it with
+#'   a local search over the active destinations, for \eqn{\alpha>1} (see the
+#'   Local search section).
+#'
+#' @param greedy_control The options of the local search, created by
+#'   [blvim_greedy_control()] (only used with `search = "local"`).
 #'
 #' @param active_tolerance A positive number: a destination is active when its
 #'   rescaled attractiveness is larger than `active_tolerance` (see
@@ -735,8 +781,12 @@ one_blvim <- function(costs, X, alpha, beta, Z,
 #'     final configurations);
 #'   * `selected`: whether the run is the returned one.
 #'
+#'   With `search = "local"`, the logs also contain the runs of the local
+#'   search, with the additional columns `move`, `destinations` and
+#'   `accepted` (see the Local search section).
+#'
 #'   If `keep_runs = TRUE`, the complete fitted models are additionally
-#'   available through [sim_runs()], in the same order as the starting points.
+#'   available through [sim_runs()], in the same order as the runs.
 #'
 #'   When the `history` parameter of [blvim_gradient_control()] is `TRUE`, the
 #'   iteration history of the algorithm is available through
@@ -806,6 +856,18 @@ one_blvim <- function(costs, X, alpha, beta, Z,
 #'   Z = blvim_initialise(n = 20, face_fraction = 0.5)
 #' )
 #'
+#' # Local search from the maximum reached from attractiveness (some
+#' # candidate moves can be drawn at random)
+#' set.seed(1)
+#' local_flows <- blvim(
+#'   distances, production, 1.5, 1 / 250, attractiveness,
+#'   search = "local"
+#' )
+#' c(sim_potential(gradient_flows), sim_potential(local_flows))
+#' logs <- sim_logs(local_flows)
+#' table(logs$move)
+#' logs[logs$accepted, c("potential", "move", "destinations")]
+#'
 #' @references
 #' Harris, B., & Wilson, A. G. (1978). "Equilibrium Values and Dynamics of
 #' Attractiveness Terms in Production-Constrained Spatial-Interaction Models",
@@ -842,6 +904,8 @@ blvim <- function(costs, X, alpha, beta, Z = NULL,
                   ),
                   control = blvim_gradient_control(),
                   keep_runs = FALSE,
+                  search = c("independent", "local"),
+                  greedy_control = blvim_greedy_control(),
                   active_tolerance = getOption(
                     "blvim.active_tolerance", 1e-5
                   )) {
@@ -853,6 +917,10 @@ blvim <- function(costs, X, alpha, beta, Z = NULL,
     )
   }
   algorithm <- match.arg(algorithm)
+  search <- match.arg(search)
+  check_greedy_control(
+    greedy_control, !missing(greedy_control), search, "local"
+  )
   check_algorithm_alpha(algorithm, alpha, epsilon, precision, iter_max)
   algorithm <- resolve_algorithm(algorithm, alpha)
   check_preconditioner(algorithm, control, costs)
@@ -878,6 +946,16 @@ blvim <- function(costs, X, alpha, beta, Z = NULL,
     ## single run (as a one row matrix, to keep its logs)
     signal_single_start(alpha, nrow(Z))
     Z <- Z[1, , drop = FALSE]
+  }
+  if (search == "local") {
+    if (greedy_with_moves(alpha, algorithm)) {
+      return(blvim_local_search(
+        costs, X, alpha, beta, Z, kappa, all_kappa, bipartite, origin_data,
+        destination_data, epsilon, iter_max, precision, algorithm, control,
+        greedy_control, active_tolerance, keep_runs
+      ))
+    }
+    report_local_search_skipped(alpha)
   }
   logs <- NULL
   all_sims <- NULL

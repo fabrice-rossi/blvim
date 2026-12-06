@@ -102,7 +102,7 @@ starting points given by \code{Z}, or \code{"greedy"} to follow the values of
 search over the active destinations (see the Greedy search section)}
 
 \item{greedy_control}{the options of the greedy search, see
-\code{\link[=blvim_greedy_control]{blvim_greedy_control()}}}
+\code{\link[=blvim_greedy_control]{blvim_greedy_control()}} (only used with \code{search = "greedy"})}
 
 \item{active_tolerance}{A positive number: a destination is active when its
 rescaled attractiveness is larger than \code{active_tolerance} (see
@@ -196,13 +196,16 @@ tried, based on the derivatives of the potential for the reactivations):
 by default, all the kills and all the reactivations are tried for up to 100
 destinations, but when the possible moves of a kind (often the swaps) are
 more numerous than \code{max_trials}, only a part of them is tried, partly at
-random. The active and inactive
+random. The local search alone is available in \code{\link[=blvim]{blvim()}}
+(\code{search = "local"}). The active and inactive
 destinations of the moves are defined by \code{active_tolerance} (see
 \code{\link[=sim_active]{sim_active()}}). The local search is only used for
 \eqn{\alpha > 1}: for \eqn{\alpha \leq 1}, the potential is concave and
 all its local maxima are global, so that the warm start only speeds up the
-calculation. Each ascent is recorded as a run
-of the model: \code{\link[=sim_logs]{sim_logs()}} gives them in order, with the kind of \code{move}
+calculation. A single message (of class \code{blvim_local_search_skipped}) then
+lists the values of \code{alpha} for which the local search is skipped. Each
+ascent is recorded as a run of the model: \code{\link[=sim_logs]{sim_logs()}} gives them in order,
+with the kind of \code{move}
 (\code{"large beta"}, \code{"start"}, \code{"warm start"}, \code{"kill"}, \code{"activate"},
 \code{"swap"}, \code{"random"} or \code{"neighbour"}), the \code{destinations} concerned (the
 number of active destinations of the starting point for \code{"random"}) and

@@ -689,6 +689,31 @@ exchange flow between two location reverses. This manifests in the two best
 models where the flow from Toulon to Marseille (best configuration) turns into 
 a flow from Marseille to Toulon (second best configuration).
 
+Random starting points give no guarantee of reaching the global maximum. With
+`search = "local"` (see the Local search section of `?blvim`), `blvim()`
+improves the best run with the local search of the greedy search of
+`grid_blvim()`: it restarts the ascent after killing an active destination,
+reactivating an inactive one or swapping an active destination and an
+inactive one, and accepts the moves that increase the potential. Here, none
+of the moves tried from the best of the 20 runs improves it. Starting
+instead from the worst final configuration of the 20 runs, the local search
+reaches the best configuration in two moves, a reactivation and a swap. The
+search can draw some candidate moves at random, hence the seed.
+
+```{r}
+worst <- which.min(sim_logs(model)$potential)
+set.seed(2)
+local_model <- blvim(distances, production, 1.5, 1 / 50,
+  attractiveness(sim_runs(model)[[worst]]),
+  bipartite = FALSE, search = "local"
+)
+local_logs <- sim_logs(local_model)
+local_logs[
+  local_logs$move == "start" | local_logs$accepted,
+  c("potential", "move", "destinations", "n_active")
+]
+```
+
 ### Unique Maximum for $\alpha<1$
 
 For $\alpha<1$, `blvim()` uses the Newton method, which reaches the unique

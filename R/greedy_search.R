@@ -24,7 +24,10 @@
 #'
 #' This function collects the parameters of the greedy search of the global
 #' maximum of the potential used by [grid_blvim()] with
-#' `search = "greedy"` (see the Greedy search section of [grid_blvim()]).
+#' `search = "greedy"` (see the Greedy search section of [grid_blvim()]), and
+#' of its local search used alone by [blvim()] with `search = "local"` (see
+#' the Local search section of [blvim()]), which uses all the options but
+#' `neighbours`.
 #'
 #' The moves of the search are tried from the current maximum by restarting
 #' the ascent from a modified configuration of the rescaled attractivenesses
@@ -110,8 +113,8 @@
 #' project the reactivated destination back to zero when its weight is above
 #' its value at the nearby maximum, and for \eqn{\alpha > 1} an inactive
 #' destination cannot recover. The kills and the swaps keep the line search of
-#' the `control` of [grid_blvim()]: they need long first steps to leave the
-#' basin of the current maximum.
+#' the `control` of [grid_blvim()] (or [blvim()]): they need long first steps
+#' to leave the basin of the current maximum.
 #'
 #' One local search therefore uses at most
 #' `3 * max_trials * (max_moves + 1)` ascents
@@ -121,9 +124,10 @@
 #' a round.
 #'
 #' When `random_restarts` is positive, the local search of each model of the
-#' sweep over `beta` is followed by `random_restarts` random restarts (an
-#' iterated local search): each one is an ascent from a random point of the
-#' simplex with \eqn{k} active destinations, where \eqn{k} is the number of
+#' sweep over `beta` (or the local search of [blvim()]) is followed by
+#' `random_restarts` random restarts (an iterated local search): each one is
+#' an ascent from a random point of the simplex with \eqn{k} active
+#' destinations, where \eqn{k} is the number of
 #' active destinations of the current maximum plus a random integer between
 #' `-random_spread` and `random_spread` (limited to the possible numbers of
 #' destinations). The active destinations are drawn uniformly at random, as
@@ -154,7 +158,7 @@
 #' @param tolerance minimal increase of the potential for a move to be
 #'   accepted, relative to \eqn{\max(1, \sum_i X_i, |f|)} where \eqn{f} is the
 #'   current potential. The default `NULL` uses ten times the `precision` of
-#'   [grid_blvim()].
+#'   [grid_blvim()] (or [blvim()]).
 #' @param improvement `"first"` (default) to accept the first move that
 #'   increases the potential, or `"best"` to try all the moves of a round and
 #'   accept the best one (see details)
@@ -167,10 +171,11 @@
 #'   the maximal length of the first step of the gradient ascents that follow
 #'   a reactivation, as the `first_step` parameter of
 #'   [blvim_gradient_control()], which it replaces for these ascents (see
-#'   details). `NULL` uses the `control` of [grid_blvim()] unchanged.
+#'   details). `NULL` uses the `control` of [grid_blvim()] (or [blvim()])
+#'   unchanged.
 #'
 #' @returns a list of class `blvim_greedy_control` with the parameters
-#' @seealso [grid_blvim()]
+#' @seealso [grid_blvim()], [blvim()]
 #' @export
 #' @examples
 #' blvim_greedy_control(max_trials = 10, swaps = FALSE)
@@ -368,8 +373,8 @@ greedy_max_trials <- function(max_trials, p) {
 #' with the settings of the search (algorithm, convergence parameters and
 #' control).
 #'
-#' @param setup the settings of the greedy search of one value of `alpha`, as
-#'   built by `greedy_alpha()`
+#' @param setup the settings of the greedy search of one value of `alpha` (see
+#'   `greedy_setup()`)
 #' @param beta the inverse cost scale parameter
 #' @param Z a vector of starting attractivenesses (one value per destination)
 #' @param first_step `NULL` or the `first_step` parameter of the gradient
@@ -391,6 +396,18 @@ greedy_ascent <- function(setup, beta, Z, first_step = NULL) {
     setup$epsilon, setup$iter_max, setup$precision, setup$algorithm,
     control, setup$with_kappa, setup$active_tolerance
   )
+  greedy_run(setup, beta, pre, Z)
+}
+
+#' Run of the greedy search from the result of an ascent
+#'
+#' @param setup the settings of the greedy search (see `greedy_setup()`)
+#' @param beta the inverse cost scale parameter
+#' @param pre the result of `one_blvim()`
+#' @param Z the starting point of the ascent
+#' @returns a list describing the run, as `greedy_ascent()`
+#' @noRd
+greedy_run <- function(setup, beta, pre, Z) {
   z_final <- pre$Z[, 1]
   list(
     pre = pre,
@@ -409,8 +426,8 @@ greedy_ascent <- function(setup, beta, Z, first_step = NULL) {
 #' attractivenesses `U`: `U` is normalised to sum to one, then
 #' `Z_j = U_j sum_i X_i / kappa_j`, so that `sum_j kappa_j Z_j = sum_i X_i`.
 #'
-#' @param setup the settings of the greedy search (as built by
-#'   `greedy_alpha()`), of which `X` and `kappa` are used
+#' @param setup the settings of the greedy search (see `greedy_setup()`), of
+#'   which `X` and `kappa` are used
 #' @param U a vector of non negative rescaled attractivenesses (one value per
 #'   destination), not necessarily summing to one
 #' @returns a numeric vector of attractivenesses, one per destination
@@ -510,8 +527,8 @@ greedy_best_run <- function(model_runs) {
 #' the `tolerance` of the search, relative to
 #' `max(1, sum_i X_i, |potential|)`.
 #'
-#' @param setup the settings of the greedy search (as built by
-#'   `greedy_alpha()`), of which `tolerance` and `X` are used
+#' @param setup the settings of the greedy search (see `greedy_setup()`), of
+#'   which `tolerance` and `X` are used
 #' @param potential the potential of the current maximum
 #' @returns the minimal increase of the potential, a non negative number
 #' @noRd
@@ -552,8 +569,8 @@ greedy_activation_weight <- function(activation_weight, active_U) {
 #' `greedy_threshold()`: with `first = TRUE`, the first improving run ends the
 #' trials; with `first = FALSE`, all the moves are tried.
 #'
-#' @param setup the settings of the greedy search of one value of `alpha`, as
-#'   built by `greedy_alpha()`
+#' @param setup the settings of the greedy search of one value of `alpha` (see
+#'   `greedy_setup()`)
 #' @param beta the inverse cost scale parameter of the model
 #' @param model_runs the runs of the model (see `greedy_runs()`), whose best
 #'   run is the current maximum
@@ -659,8 +676,8 @@ greedy_try_moves <- function(setup, beta, model_runs, kind, first = TRUE) {
 #' move improves the potential or after `max_moves` accepted moves (see
 #' `blvim_greedy_control()`).
 #'
-#' @param setup the settings of the greedy search of one value of `alpha`, as
-#'   built by `greedy_alpha()`
+#' @param setup the settings of the greedy search of one value of `alpha` (see
+#'   `greedy_setup()`)
 #' @param beta the inverse cost scale parameter of the model
 #' @param model_runs the runs of the model (see `greedy_runs()`)
 #' @returns the runs of the model, with the trial runs added and the best run
@@ -721,8 +738,8 @@ greedy_local_search <- function(setup, beta, model_runs) {
 #' `"random"` and their number of active destinations as `destinations`. No
 #' random number is drawn when `random_restarts` is `0`.
 #'
-#' @param setup the settings of the greedy search of one value of `alpha`, as
-#'   built by `greedy_alpha()`
+#' @param setup the settings of the greedy search of one value of `alpha` (see
+#'   `greedy_setup()`)
 #' @param beta the inverse cost scale parameter of the model
 #' @param model_runs the runs of the model (see `greedy_runs()`)
 #' @returns the runs of the model, with the restarts (and the runs of the
@@ -760,8 +777,8 @@ greedy_random_restarts <- function(setup, beta, model_runs) {
 #' ascents as runs: the model is the one of the best run of `model_runs` and
 #' its logs describe all the recorded runs, in their order.
 #'
-#' @param setup the settings of the greedy search of one value of `alpha`, as
-#'   built by `greedy_alpha()`
+#' @param setup the settings of the greedy search of one value of `alpha` (see
+#'   `greedy_setup()`)
 #' @param beta the inverse cost scale parameter of the model
 #' @param model_runs the runs of the model (see `greedy_runs()`)
 #' @param keep_runs if `TRUE`, the models of all the runs are kept in the
@@ -885,6 +902,99 @@ greedy_large_beta_z <- function(costs, X, kappa) {
   D / kappa
 }
 
+#' Whether the potential has local maxima for the local search
+#'
+#' The local search of the greedy search is only used when the potential has
+#' local maxima, i.e. for `alpha > 1`: for `alpha <= 1`, the potential is
+#' concave and all its local maxima are global (and the Newton method, used
+#' for `alpha < 1`, reaches the unique maximum).
+#'
+#' @param alpha the return to scale parameter (a single value)
+#' @param algorithm the algorithm, resolved by `resolve_algorithm()`
+#' @returns `TRUE` when the local search is used, `FALSE` otherwise
+#' @noRd
+greedy_with_moves <- function(alpha, algorithm) {
+  alpha > 1 && algorithm != "newton"
+}
+
+#' Settings of the greedy search of one value of alpha
+#'
+#' Collects the data of the model and the parameters of the ascents used by
+#' the functions of the greedy search (`greedy_ascent()`,
+#' `greedy_try_moves()`, `greedy_local_search()`, ...), for one value of
+#' `alpha`. Used by `greedy_alpha()` and by the local search of `blvim()`
+#' (see `blvim_local_search()`).
+#'
+#' @param costs a cost matrix with one row per origin and one column per
+#'   destination
+#' @param X a vector of origin productions (one value per row of `costs`)
+#' @param alpha the return to scale parameter (a single value)
+#' @param kappa the conversion factors, as given by the user (a scalar or one
+#'   value per destination): only used to tell whether there are real
+#'   conversion factors (`kappa` different from 1)
+#' @param all_kappa the conversion factors, one value per destination
+#' @param bipartite whether the origin and destination locations are distinct
+#' @param origin_data,destination_data the data about the origin and
+#'   destination locations, as in `grid_blvim()`
+#' @param epsilon,iter_max,precision,control the parameters of the ascents, as
+#'   in `grid_blvim()`
+#' @param algorithm the algorithm, resolved for `alpha` by
+#'   `resolve_algorithm()`
+#' @param greedy the options of the search, created by
+#'   `blvim_greedy_control()`
+#' @param active_tolerance the threshold on the rescaled attractivenesses of
+#'   the active destinations, as in `grid_blvim()`
+#' @param keep_runs if `TRUE`, the runs will be kept as models (see
+#'   `greedy_sim()`)
+#' @returns a list with the data of the model, the parameters of the ascents,
+#'   the options `greedy`, the `active_tolerance`, `keep_runs`, the
+#'   `destination_distances` computed by `greedy_destination_distances()`,
+#'   `with_moves`, whether the local search is used (see
+#'   `greedy_with_moves()`), and the acceptance `tolerance`, by default ten
+#'   times `precision`
+#' @noRd
+greedy_setup <- function(costs, X, alpha, kappa, all_kappa, bipartite,
+                         origin_data, destination_data, epsilon, iter_max,
+                         precision, algorithm, control, greedy,
+                         active_tolerance, keep_runs) {
+  list(
+    costs = costs, X = X, alpha = alpha, kappa = all_kappa,
+    with_kappa = !isTRUE(kappa == 1), bipartite = bipartite,
+    origin_data = origin_data, destination_data = destination_data,
+    epsilon = epsilon, iter_max = iter_max, precision = precision,
+    algorithm = algorithm, control = control, greedy = greedy,
+    active_tolerance = active_tolerance, keep_runs = keep_runs,
+    destination_distances = greedy_destination_distances(costs),
+    with_moves = greedy_with_moves(alpha, algorithm),
+    tolerance = if (is.null(greedy$tolerance)) {
+      10 * precision
+    } else {
+      greedy$tolerance
+    }
+  )
+}
+
+#' Local search and random restarts from the best run of a model
+#'
+#' Improves the best run of a model with `greedy_local_search()` followed by
+#' `greedy_random_restarts()`, when the potential has local maxima (the
+#' `with_moves` component of the settings).
+#'
+#' @param setup the settings of the greedy search (see `greedy_setup()`)
+#' @param beta the inverse cost scale parameter of the model
+#' @param model_runs the runs of the model (see `greedy_runs()`), with at
+#'   least one run
+#' @returns the runs of the model, with the runs of the search added and the
+#'   best run updated (unchanged without local maxima)
+#' @noRd
+greedy_improve <- function(setup, beta, model_runs) {
+  if (!setup$with_moves) {
+    return(model_runs)
+  }
+  model_runs <- greedy_local_search(setup, beta, model_runs)
+  greedy_random_restarts(setup, beta, model_runs)
+}
+
 #' Greedy search for one alpha
 #'
 #' Runs the greedy search for one `alpha` over the betas, in decreasing order
@@ -895,9 +1005,9 @@ greedy_large_beta_z <- function(costs, X, kappa) {
 #' (with a message of class `blvim_single_start` when `Z` has several); at
 #' each smaller `beta`, from the maximum found at the previous `beta`. When the
 #' potential has local maxima (`alpha > 1`), the best maximum of each `beta`
-#' is improved by `greedy_local_search()`, followed by
-#' `greedy_random_restarts()`. Returns the settings of the search and the runs
-#' of the models in the order of `betas`.
+#' is improved by `greedy_improve()` (local search followed by random
+#' restarts). Returns the settings of the search and the runs of the models in
+#' the order of `betas`.
 #'
 #' @param costs a cost matrix with one row per origin and one column per
 #'   destination
@@ -924,15 +1034,10 @@ greedy_large_beta_z <- function(costs, X, kappa) {
 #'   search of each `beta` (to update a progress bar)
 #' @param keep_runs if `TRUE`, the runs will be kept as models (see
 #'   `greedy_sim()`): their flows are kept (see `greedy_compact_runs()`)
-#' @returns a list with components `setup`, the settings of the search (a
-#'   list with the data of the model, the parameters of the ascents with the
-#'   resolved `algorithm`, the options `greedy`, the `active_tolerance`,
-#'   `keep_runs`, the
-#'   `destination_distances`
-#'   computed by `greedy_destination_distances()`, `with_moves`, whether the
-#'   local search is used, and the acceptance `tolerance`, by default ten
-#'   times `precision`), and `model_runs`, the list of the runs of the models
-#'   (see `greedy_runs()`) in the order of `betas`
+#' @returns a list with components `setup`, the settings of the search (see
+#'   `greedy_setup()`, with the resolved `algorithm`), and `model_runs`, the
+#'   list of the runs of the models (see `greedy_runs()`) in the order of
+#'   `betas`
 #' @noRd
 greedy_alpha <- function(costs, X, alpha, betas, Z, kappa, bipartite,
                          origin_data, destination_data, epsilon, iter_max,
@@ -943,21 +1048,10 @@ greedy_alpha <- function(costs, X, alpha, betas, Z, kappa, bipartite,
   context <- blvim_context(costs, X, alpha, max(betas), kappa, bipartite)
   all_kappa <- context$kappa
   algorithm <- resolve_algorithm(algorithm, alpha)
-  setup <- list(
-    costs = costs, X = X, alpha = alpha, kappa = all_kappa,
-    with_kappa = !isTRUE(kappa == 1), bipartite = bipartite,
-    origin_data = origin_data, destination_data = destination_data,
-    epsilon = epsilon, iter_max = iter_max, precision = precision,
-    algorithm = algorithm, control = control, greedy = greedy,
-    active_tolerance = active_tolerance, keep_runs = keep_runs,
-    destination_distances = greedy_destination_distances(costs),
-    ## local maxima only for alpha > 1 (and not for the Newton method)
-    with_moves = alpha > 1 && algorithm != "newton",
-    tolerance = if (is.null(greedy$tolerance)) {
-      10 * precision
-    } else {
-      greedy$tolerance
-    }
+  setup <- greedy_setup(
+    costs, X, alpha, kappa, all_kappa, bipartite, origin_data,
+    destination_data, epsilon, iter_max, precision, algorithm, control,
+    greedy, active_tolerance, keep_runs
   )
   all_runs <- vector(mode = "list", length = length(betas))
   previous <- NULL
@@ -995,10 +1089,7 @@ greedy_alpha <- function(costs, X, alpha, betas, Z, kappa, bipartite,
         model_runs$best <- length(model_runs$runs)
       }
     }
-    if (setup$with_moves) {
-      model_runs <- greedy_local_search(setup, beta, model_runs)
-      model_runs <- greedy_random_restarts(setup, beta, model_runs)
-    }
+    model_runs <- greedy_improve(setup, beta, model_runs)
     all_runs[[k]] <- greedy_compact_runs(model_runs, setup$keep_runs)
     previous <- greedy_best_run(model_runs)$Z
     progress_update()
@@ -1164,4 +1255,117 @@ resolve_greedy_starts <- function(Z, X, kappa, bipartite, context) {
     Z <- resolve_blvim_initialise(Z, context)$Z
   }
   if (is.matrix(Z)) Z else matrix(Z, nrow = 1)
+}
+
+#' Check the options of the greedy search given to a function
+#'
+#' Aborts when `greedy_control` was not created by `blvim_greedy_control()`
+#' and warns when it is given while the search that uses it is not selected.
+#'
+#' @param greedy_control the options of the greedy search, as the
+#'   `greedy_control` argument of `blvim()` or `grid_blvim()`
+#' @param given whether `greedy_control` was given in the call
+#' @param search the search selected by the user
+#' @param used_with the search that uses `greedy_control` (`"greedy"` for
+#'   `grid_blvim()`, `"local"` for `blvim()`)
+#' @param call caller environment for proper error and warning reporting
+#' @returns `NULL`, invisibly; called for its side effects
+#' @noRd
+check_greedy_control <- function(greedy_control, given, search, used_with,
+                                 call = rlang::caller_env()) {
+  if (!inherits(greedy_control, "blvim_greedy_control")) {
+    cli::cli_abort(
+      "{.arg greedy_control} must be created by {.fn blvim_greedy_control}.",
+      call = call
+    )
+  }
+  if (given && search != used_with) {
+    cli::cli_warn(
+      "{.arg greedy_control} is only used when {.arg search} is
+      {.val {used_with}}.",
+      call = call
+    )
+  }
+  invisible(NULL)
+}
+
+#' Local search of blvim()
+#'
+#' Computes the model of `blvim()` with `search = "local"`: the runs of the
+#' starting points, recorded with the move `"start"`, then the local search
+#' of the greedy search from the best of them, followed by the random restarts
+#' (see `greedy_improve()`). Only used when the potential has local maxima
+#' (see `greedy_with_moves()`). The local search draws its random numbers
+#' (some of the candidate moves, the random restarts) from the generator of
+#' the session.
+#'
+#' @param costs,X,alpha,beta,kappa,bipartite,origin_data,destination_data the
+#'   model, as in `blvim()`
+#' @param Z the starting points, resolved by `blvim()`: a numeric vector or a
+#'   numeric matrix with one starting point per row
+#' @param all_kappa the conversion factors, one value per destination
+#' @param epsilon,iter_max,precision,control,keep_runs,active_tolerance the
+#'   parameters of the calculation, as in `blvim()`
+#' @param algorithm the algorithm, resolved by `resolve_algorithm()`
+#' @param greedy the options of the local search, created by
+#'   `blvim_greedy_control()`
+#' @returns an object of class `sim_blvim` for the best run (see
+#'   `greedy_sim()`), whose logs describe the runs of the starting points and
+#'   of the local search
+#' @noRd
+blvim_local_search <- function(costs, X, alpha, beta, Z, kappa, all_kappa,
+                               bipartite, origin_data, destination_data,
+                               epsilon, iter_max, precision, algorithm,
+                               control, greedy, active_tolerance, keep_runs) {
+  setup <- greedy_setup(
+    costs, X, alpha, kappa, all_kappa, bipartite, origin_data,
+    destination_data, epsilon, iter_max, precision, algorithm, control,
+    greedy, active_tolerance, keep_runs
+  )
+  if (!is.matrix(Z)) {
+    Z <- matrix(Z, nrow = 1)
+  }
+  model_runs <- greedy_runs()
+  for (k in seq_len(nrow(Z))) {
+    run <- greedy_ascent(setup, beta, Z[k, ])
+    better <- is.na(model_runs$best) ||
+      run$potential > greedy_best_run(model_runs)$potential
+    model_runs <- greedy_add_run(model_runs, run, "start", NA_character_)
+    if (better) {
+      model_runs$best <- k
+    }
+  }
+  model_runs <- greedy_improve(setup, beta, model_runs)
+  model_runs <- greedy_compact_runs(model_runs, keep_runs)
+  greedy_sim(setup, beta, model_runs, keep_runs)
+}
+
+#' Inform that the local search is skipped for alpha <= 1
+#'
+#' For `alpha <= 1`, the potential is concave and all its local maxima are
+#' global (for `alpha < 1`, its maximum is unique and reached by the Newton
+#' method): the local search of `blvim()` (`search = "local"`) and of the
+#' greedy search of `grid_blvim()` (`search = "greedy"`) is not used. This
+#' function informs the user, once per call, with a message of class
+#' `blvim_local_search_skipped`.
+#'
+#' @param alpha the values of `alpha` for which the local search is skipped
+#'   (possibly empty)
+#' @returns `NULL`, invisibly; called for its side effect of signalling the
+#'   message when `alpha` is not empty
+#' @noRd
+report_local_search_skipped <- function(alpha) {
+  if (length(alpha) == 0) {
+    return(invisible(NULL))
+  }
+  alphas <- sort(unique(alpha))
+  cli::cli_inform(
+    c("The local search is skipped for {.code alpha <= 1}.",
+      "i" = "The potential is concave and its local maxima are global (for
+      {.code alpha < 1}, its maximum is unique).",
+      "i" = "{.code alpha} {cli::qty(length(alphas))}value{?s}: {alphas}."
+    ),
+    class = "blvim_local_search_skipped",
+    alpha = alphas
+  )
 }

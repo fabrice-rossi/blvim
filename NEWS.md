@@ -184,6 +184,12 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   search tries all the kills and all the reactivations of destinations for
   up to 100 destinations (`max_trials` is the number of destinations, between
   20 and 100).
+* `blvim()` gains a `search` argument: with `search = "local"`, the best run
+  of the starting points is improved by the local search of the greedy
+  search of `grid_blvim()` (kills, reactivations and swaps of destinations,
+  optional random restarts), with the options given by the new
+  `greedy_control` argument (see `blvim_greedy_control()`). Its ascents are
+  recorded as runs in the logs of the model (see `sim_logs()`).
 * `blvim()` and `grid_blvim()` now support conversion factors between 
   attractivenesses and incoming flows, together with the new function 
   `sim_conversion()`.

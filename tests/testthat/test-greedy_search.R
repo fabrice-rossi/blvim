@@ -67,10 +67,20 @@ test_that("grid_blvim greedy search follows beta and records the moves", {
   alphas <- c(0.9, 1.5)
   betas <- c(2, 8, 1, 4) / 400
   withr::local_seed(1)
-  greedy <- grid_blvim(distances, production, alphas, betas,
-    attractiveness,
-    bipartite = FALSE, search = "greedy"
+  ## a single message for the values of alpha without local search
+  skipped <- 0L
+  greedy <- withCallingHandlers(
+    grid_blvim(distances, production, alphas, betas,
+      attractiveness,
+      bipartite = FALSE, search = "greedy"
+    ),
+    blvim_local_search_skipped = function(cnd) {
+      skipped <<- skipped + 1L
+      expect_identical(cnd$alpha, 0.9)
+      rlang::cnd_muffle(cnd)
+    }
   )
+  expect_identical(skipped, 1L)
   expect_s3_class(greedy, "sim_list")
   params <- expand.grid(alpha = alphas, beta = betas)
   expect_equal(sapply(greedy, return_to_scale), params$alpha)
@@ -119,10 +129,13 @@ test_that("grid_blvim greedy search follows beta and records the moves", {
   expect_equal(sim_logs(greedy[[1]])$move, "warm start")
   ## without neighbour restarts
   withr::local_seed(1)
-  no_neighbours <- grid_blvim(distances, production, alphas, betas,
-    attractiveness,
-    bipartite = FALSE, search = "greedy",
-    greedy_control = blvim_greedy_control(neighbours = FALSE)
+  expect_message(
+    no_neighbours <- grid_blvim(distances, production, alphas, betas,
+      attractiveness,
+      bipartite = FALSE, search = "greedy",
+      greedy_control = blvim_greedy_control(neighbours = FALSE)
+    ),
+    class = "blvim_local_search_skipped"
   )
   all_moves <- unlist(lapply(no_neighbours, function(s) sim_logs(s)$move))
   expect_false(any(all_moves == "neighbour"))
@@ -388,12 +401,15 @@ test_that("random restarts start from faces around the current maximum", {
 test_that("random restarts are recorded in the logs of the greedy search", {
   config <- create_locations(15, 20, seed = 8)
   withr::local_seed(5)
-  models <- grid_blvim(config$costs, config$X, c(0.9, 1.5), c(1, 4),
-    config$Z,
-    search = "greedy",
-    greedy_control = blvim_greedy_control(
-      random_restarts = 3, neighbours = FALSE
-    )
+  expect_message(
+    models <- grid_blvim(config$costs, config$X, c(0.9, 1.5), c(1, 4),
+      config$Z,
+      search = "greedy",
+      greedy_control = blvim_greedy_control(
+        random_restarts = 3, neighbours = FALSE
+      )
+    ),
+    class = "blvim_local_search_skipped"
   )
   for (k in seq_along(models)) {
     logs <- sim_logs(models[[k]])
@@ -538,4 +554,185 @@ test_that("the default trials include all the kills and reactivations", {
   setup$greedy <- blvim_greedy_control(max_trials = 20)
   moves <- greedy_try_moves(setup, 1, model_runs, "activate", first = FALSE)
   expect_length(moves$model_runs$runs, 21)
+})
+
+test_that("blvim local search improves the best run of the starting points", {
+  config <- create_locations(15, 20, seed = 8)
+  run <- function(search, seed = 2, ...) {
+    withr::local_seed(seed)
+    blvim(config$costs, config$X, 1.3, 2, blvim_initialise(n = 4),
+      search = search, ...
+    )
+  }
+  independent <- run("independent")
+  local <- run("local")
+  expect_s3_class(local, "sim_blvim")
+  expect_gte(sim_potential(local), sim_potential(independent) - 1e-10)
+  logs <- sim_logs(local)
+  expect_s3_class(logs, "blvim_logs")
+  ## the runs of the starting points, then the local search
+  independent_logs <- sim_logs(independent)
+  expect_equal(logs$move[1:4], rep("start", 4))
+  expect_true(all(is.na(logs$destinations[1:4])))
+  expect_equal(logs$potential[1:4], independent_logs$potential)
+  expect_true(nrow(logs) > 4)
+  expect_true(all(logs$move[-(1:4)] %in% c("kill", "activate", "swap")))
+  expect_equal(logs$run, seq_len(nrow(logs)))
+  ## the selected run is the last accepted move (or the best start)
+  accepted <- which(logs$accepted)
+  expect_equal(
+    which(logs$selected),
+    if (length(accepted) == 0) which.max(logs$potential[1:4]) else max(accepted)
+  )
+  expect_equal(
+    logs$potential[logs$selected], sim_potential(local),
+    tolerance = 1e-8
+  )
+  ## the flows are those of the returned attractivenesses
+  expect_equal(
+    flows(local),
+    flows(blvim(config$costs, config$X, 1.3, 2, attractiveness(local))),
+    tolerance = 1e-6
+  )
+  ## no trial is better than the selected run, up to the acceptance threshold
+  best <- logs$potential[logs$selected]
+  threshold <- 1e-5 * max(1, sum(config$X), abs(best))
+  expect_gte(best, max(logs$potential) - threshold)
+  ## reproducible with a seed
+  expect_identical(run("local"), local)
+  ## the local search keeps its runs as models on request
+  kept <- run("local", keep_runs = TRUE)
+  expect_identical(sim_logs(kept), logs)
+  runs <- sim_runs(kept)
+  expect_length(runs, nrow(logs))
+  expect_identical(flows(runs[[which(logs$selected)]]), flows(local))
+  expect_identical(flows(kept), flows(local))
+})
+
+test_that("blvim local search options and single starting point", {
+  config <- create_locations(15, 20, seed = 8)
+  withr::local_seed(3)
+  local <- blvim(config$costs, config$X, 1.3, 2, config$Z,
+    search = "local",
+    greedy_control = blvim_greedy_control(
+      random_restarts = 3, swaps = FALSE
+    )
+  )
+  logs <- sim_logs(local)
+  expect_equal(logs$move[1], "start")
+  expect_equal(sum(logs$move == "start"), 1L)
+  expect_equal(sum(logs$move == "random"), 3L)
+  expect_false(any(logs$move == "swap"))
+  expect_equal(initial_attractiveness(sim_runs(
+    blvim(config$costs, config$X, 1.3, 2, config$Z,
+      search = "local", keep_runs = TRUE,
+      greedy_control = blvim_greedy_control(max_moves = 0, swaps = FALSE)
+    )
+  )[[1]]), config$Z, ignore_attr = TRUE)
+  ## no move at all
+  none <- blvim(config$costs, config$X, 1.3, 2, config$Z,
+    search = "local",
+    greedy_control = blvim_greedy_control(max_moves = 0, swaps = FALSE)
+  )
+  expect_false(any(sim_logs(none)$accepted))
+  expect_equal(
+    attractiveness(none),
+    attractiveness(blvim(config$costs, config$X, 1.3, 2, config$Z))
+  )
+})
+
+test_that("blvim local search is not used without local maxima", {
+  config <- create_locations(15, 20, seed = 8)
+  for (alpha in c(0.9, 1)) {
+    withr::local_seed(4)
+    ## the single start message of the Newton method for alpha < 1
+    suppressMessages(
+      expect_message(
+        local <- blvim(config$costs, config$X, alpha, 2,
+          blvim_initialise(n = 3),
+          search = "local"
+        ),
+        class = "blvim_local_search_skipped"
+      ),
+      classes = "blvim_single_start"
+    )
+    withr::local_seed(4)
+    independent <- suppressMessages(
+      blvim(config$costs, config$X, alpha, 2, blvim_initialise(n = 3)),
+      classes = "blvim_single_start"
+    )
+    expect_identical(local, independent)
+  }
+  ## no message for alpha > 1 or without local search
+  expect_no_message(
+    blvim(config$costs, config$X, 1.3, 2, config$Z, search = "local")
+  )
+  expect_no_message(blvim(config$costs, config$X, 0.9, 2, config$Z))
+})
+
+test_that("grid_blvim reports once the alphas without local search", {
+  config <- create_locations(12, 10, seed = 5)
+  expect_snapshot(
+    models <- grid_blvim(config$costs, config$X, c(0.5, 1, 1.3), c(1, 2),
+      config$Z,
+      search = "greedy"
+    )
+  )
+  messages <- 0L
+  withCallingHandlers(
+    grid_blvim(config$costs, config$X, c(0.5, 1, 1.3, 0.5), c(1, 2),
+      config$Z,
+      search = "greedy"
+    ),
+    blvim_local_search_skipped = function(cnd) {
+      messages <<- messages + 1L
+      expect_identical(cnd$alpha, c(0.5, 1))
+      rlang::cnd_muffle(cnd)
+    }
+  )
+  expect_identical(messages, 1L)
+  ## no message with the independent search or for alpha > 1 only
+  expect_no_message(
+    grid_blvim(config$costs, config$X, c(0.5, 1.3), c(1, 2), config$Z)
+  )
+  expect_no_message(
+    grid_blvim(config$costs, config$X, 1.3, c(1, 2), config$Z,
+      search = "greedy"
+    )
+  )
+})
+
+test_that("blvim and grid_blvim check the options of the search", {
+  config <- create_locations(12, 10, seed = 5)
+  expect_error(
+    blvim(config$costs, config$X, 1.3, 2, config$Z,
+      search = "local", greedy_control = list()
+    ),
+    "blvim_greedy_control"
+  )
+  expect_error(
+    blvim(config$costs, config$X, 1.3, 2, config$Z, search = "greedy")
+  )
+  ## the options are not used by the independent search
+  expect_warning(
+    model <- blvim(config$costs, config$X, 1.3, 2, config$Z,
+      greedy_control = blvim_greedy_control(max_trials = 5)
+    ),
+    "only used"
+  )
+  expect_identical(
+    model, blvim(config$costs, config$X, 1.3, 2, config$Z)
+  )
+  expect_warning(
+    grid_blvim(config$costs, config$X, 1.3, 2, config$Z,
+      greedy_control = blvim_greedy_control(max_trials = 5)
+    ),
+    "only used"
+  )
+  expect_no_warning(
+    grid_blvim(config$costs, config$X, 1.3, 2, config$Z,
+      search = "greedy",
+      greedy_control = blvim_greedy_control(max_trials = 5)
+    )
+  )
 })

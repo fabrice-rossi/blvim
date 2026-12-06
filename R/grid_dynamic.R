@@ -76,13 +76,16 @@
 #' by default, all the kills and all the reactivations are tried for up to 100
 #' destinations, but when the possible moves of a kind (often the swaps) are
 #' more numerous than `max_trials`, only a part of them is tried, partly at
-#' random. The active and inactive
+#' random. The local search alone is available in [blvim()]
+#' (`search = "local"`). The active and inactive
 #' destinations of the moves are defined by `active_tolerance` (see
 #' [sim_active()]). The local search is only used for
 #' \eqn{\alpha > 1}: for \eqn{\alpha \leq 1}, the potential is concave and
 #' all its local maxima are global, so that the warm start only speeds up the
-#' calculation. Each ascent is recorded as a run
-#' of the model: [sim_logs()] gives them in order, with the kind of `move`
+#' calculation. A single message (of class `blvim_local_search_skipped`) then
+#' lists the values of `alpha` for which the local search is skipped. Each
+#' ascent is recorded as a run of the model: [sim_logs()] gives them in order,
+#' with the kind of `move`
 #' (`"large beta"`, `"start"`, `"warm start"`, `"kill"`, `"activate"`,
 #' `"swap"`, `"random"` or `"neighbour"`), the `destinations` concerned (the
 #' number of active destinations of the starting point for `"random"`) and
@@ -106,7 +109,7 @@
 #'   `beta` in decreasing order for each `alpha`, with warm starts and a local
 #'   search over the active destinations (see the Greedy search section)
 #' @param greedy_control the options of the greedy search, see
-#'   [blvim_greedy_control()]
+#'   [blvim_greedy_control()] (only used with `search = "greedy"`)
 #' @returns an object of class `sim_list` containing one spatial interaction
 #'   model per pair of parameters
 #' @seealso [blvim()] for the underlying model, [sim_df()] to turn the result
@@ -161,11 +164,9 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
   algorithm <- match.arg(algorithm)
   search <- match.arg(search)
   check_algorithm_alpha(algorithm, alphas, epsilon, precision, iter_max)
-  if (!inherits(greedy_control, "blvim_greedy_control")) {
-    cli::cli_abort(
-      "{.arg greedy_control} must be created by {.fn blvim_greedy_control}."
-    )
-  }
+  check_greedy_control(
+    greedy_control, !missing(greedy_control), search, "greedy"
+  )
   if (!rlang::is_bool(shared_start)) {
     cli::cli_abort(
       "{.arg shared_start} must be {.code TRUE} or {.code FALSE}."
@@ -189,6 +190,7 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
   } # nocov end
   if (search == "greedy") {
     check_preconditioner(algorithm, control, costs)
+    report_local_search_skipped(alphas[alphas <= 1])
     grid_env <- environment()
     computed <- with_grid_conditions(
       greedy_grid(

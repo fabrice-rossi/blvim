@@ -21,6 +21,8 @@ blvim(
   algorithm = c("automatic", "gradient_z", "linear", "quadratic"),
   control = blvim_gradient_control(),
   keep_runs = FALSE,
+  search = c("independent", "local"),
+  greedy_control = blvim_greedy_control(),
   active_tolerance = getOption("blvim.active_tolerance", 1e-05)
 )
 }
@@ -85,7 +87,15 @@ by \code{\link[=blvim_gradient_control]{blvim_gradient_control()}}. Only its \co
 are retained when multiple starting points are used. If \code{FALSE}, only the
 selected model and the run summaries are retained. If \code{TRUE}, all fitted
 models are stored in a \code{sim_list}. This argument has no effect for a
-single starting point.}
+single starting point (unless \code{search = "local"}).}
+
+\item{search}{A character string: \code{"independent"} (default) to keep the
+best of the runs of the starting points, or \code{"local"} to improve it with
+a local search over the active destinations, for \eqn{\alpha>1} (see the
+Local search section).}
+
+\item{greedy_control}{The options of the local search, created by
+\code{\link[=blvim_greedy_control]{blvim_greedy_control()}} (only used with \code{search = "local"}).}
 
 \item{active_tolerance}{A positive number: a destination is active when its
 rescaled attractiveness is larger than \code{active_tolerance} (see
@@ -121,8 +131,12 @@ final configurations);
 \item \code{selected}: whether the run is the returned one.
 }
 
+With \code{search = "local"}, the logs also contain the runs of the local
+search, with the additional columns \code{move}, \code{destinations} and
+\code{accepted} (see the Local search section).
+
 If \code{keep_runs = TRUE}, the complete fitted models are additionally
-available through \code{\link[=sim_runs]{sim_runs()}}, in the same order as the starting points.
+available through \code{\link[=sim_runs]{sim_runs()}}, in the same order as the runs.
 
 When the \code{history} parameter of \code{\link[=blvim_gradient_control]{blvim_gradient_control()}} is \code{TRUE}, the
 iteration history of the algorithm is available through
@@ -191,6 +205,45 @@ largest potential, the first is selected.
 Summaries of all runs are stored in the returned model and can be obtained
 with \code{\link[=sim_logs]{sim_logs()}}. If \code{keep_runs = TRUE}, the complete fitted models are
 retained and can be obtained with \code{\link[=sim_runs]{sim_runs()}}.
+}
+
+\subsection{Local search}{
+
+For \eqn{\alpha>1}, the potential has in general many local maxima, which
+differ by their set of active destinations (see \code{vignette("potential")}),
+and many starting points can be needed to reach the global maximum. With
+\code{search = "local"}, the best run of the starting points is improved by the
+local search of the greedy search of \code{\link[=grid_blvim]{grid_blvim()}}: the ascent is
+restarted from the current maximum modified by killing an active
+destination or by reactivating an inactive one, and the first move that
+increases the potential is accepted (or the best one, with the
+\code{improvement} option of \code{\link[=blvim_greedy_control]{blvim_greedy_control()}}). When no kill or
+reactivation improves the potential, swaps of an active and an inactive
+destination are tried. The search stops when no move improves the
+potential. Optionally (\code{random_restarts} option), it is followed by ascents
+from random starting points with about as many active destinations as the
+best maximum, each improvement being followed by a new local search.
+
+The options of the search are set by \code{greedy_control} (see
+\code{\link[=blvim_greedy_control]{blvim_greedy_control()}}, which describes the moves and the order in which
+they are tried; its \code{neighbours} option is not used). The active and
+inactive destinations of the moves are defined by \code{active_tolerance}. When
+the possible moves of a kind are more numerous than the \code{max_trials}
+option, a part of them is drawn at random, as are the starting points of
+the random restarts: the result can then depend on the state of the random
+number generator. The local search is also used with a single starting
+point. For \eqn{\alpha\leq 1}, the potential is concave and all its local
+maxima are global: the local search is skipped, with a message of class
+\code{blvim_local_search_skipped}, and \code{search = "local"} gives the same result
+as \code{search = "independent"}.
+
+The ascents of the local search are recorded as runs of the model:
+\code{\link[=sim_logs]{sim_logs()}} gives the runs of the starting points (in their order) followed
+by those of the local search, with the kind of \code{move} (\code{"start"},
+\code{"kill"}, \code{"activate"}, \code{"swap"} or \code{"random"}), the \code{destinations}
+concerned (the number of active destinations of the starting point for
+\code{"random"}) and whether the move was \code{accepted}, and \code{keep_runs = TRUE}
+keeps the corresponding models.
 }
 
 \subsection{Default algorithm}{
@@ -527,6 +580,18 @@ generated_flows <- blvim(
   distances, production, 1.5, 1 / 250,
   Z = blvim_initialise(n = 20, face_fraction = 0.5)
 )
+
+# Local search from the maximum reached from attractiveness (some
+# candidate moves can be drawn at random)
+set.seed(1)
+local_flows <- blvim(
+  distances, production, 1.5, 1 / 250, attractiveness,
+  search = "local"
+)
+c(sim_potential(gradient_flows), sim_potential(local_flows))
+logs <- sim_logs(local_flows)
+table(logs$move)
+logs[logs$accepted, c("potential", "move", "destinations")]
 
 }
 \references{

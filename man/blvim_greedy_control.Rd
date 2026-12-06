@@ -43,7 +43,7 @@ are repeated until no model improves.}
 \item{tolerance}{minimal increase of the potential for a move to be
 accepted, relative to \eqn{\max(1, \sum_i X_i, |f|)} where \eqn{f} is the
 current potential. The default \code{NULL} uses ten times the \code{precision} of
-\code{\link[=grid_blvim]{grid_blvim()}}.}
+\code{\link[=grid_blvim]{grid_blvim()}} (or \code{\link[=blvim]{blvim()}}).}
 
 \item{improvement}{\code{"first"} (default) to accept the first move that
 increases the potential, or \code{"best"} to try all the moves of a round and
@@ -60,7 +60,8 @@ non negative integer, see details)}
 the maximal length of the first step of the gradient ascents that follow
 a reactivation, as the \code{first_step} parameter of
 \code{\link[=blvim_gradient_control]{blvim_gradient_control()}}, which it replaces for these ascents (see
-details). \code{NULL} uses the \code{control} of \code{\link[=grid_blvim]{grid_blvim()}} unchanged.}
+details). \code{NULL} uses the \code{control} of \code{\link[=grid_blvim]{grid_blvim()}} (or \code{\link[=blvim]{blvim()}})
+unchanged.}
 }
 \value{
 a list of class \code{blvim_greedy_control} with the parameters
@@ -68,7 +69,10 @@ a list of class \code{blvim_greedy_control} with the parameters
 \description{
 This function collects the parameters of the greedy search of the global
 maximum of the potential used by \code{\link[=grid_blvim]{grid_blvim()}} with
-\code{search = "greedy"} (see the Greedy search section of \code{\link[=grid_blvim]{grid_blvim()}}).
+\code{search = "greedy"} (see the Greedy search section of \code{\link[=grid_blvim]{grid_blvim()}}), and
+of its local search used alone by \code{\link[=blvim]{blvim()}} with \code{search = "local"} (see
+the Local search section of \code{\link[=blvim]{blvim()}}), which uses all the options but
+\code{neighbours}.
 }
 \details{
 The moves of the search are tried from the current maximum by restarting
@@ -156,8 +160,8 @@ at most \code{activation_first_step} (see the \code{first_step} parameter of
 project the reactivated destination back to zero when its weight is above
 its value at the nearby maximum, and for \eqn{\alpha > 1} an inactive
 destination cannot recover. The kills and the swaps keep the line search of
-the \code{control} of \code{\link[=grid_blvim]{grid_blvim()}}: they need long first steps to leave the
-basin of the current maximum.
+the \code{control} of \code{\link[=grid_blvim]{grid_blvim()}} (or \code{\link[=blvim]{blvim()}}): they need long first steps
+to leave the basin of the current maximum.
 
 One local search therefore uses at most
 \code{3 * max_trials * (max_moves + 1)} ascents
@@ -167,9 +171,10 @@ in practice with \code{improvement = "first"}, as the first improving move ends
 a round.
 
 When \code{random_restarts} is positive, the local search of each model of the
-sweep over \code{beta} is followed by \code{random_restarts} random restarts (an
-iterated local search): each one is an ascent from a random point of the
-simplex with \eqn{k} active destinations, where \eqn{k} is the number of
+sweep over \code{beta} (or the local search of \code{\link[=blvim]{blvim()}}) is followed by
+\code{random_restarts} random restarts (an iterated local search): each one is
+an ascent from a random point of the simplex with \eqn{k} active
+destinations, where \eqn{k} is the number of
 active destinations of the current maximum plus a random integer between
 \code{-random_spread} and \code{random_spread} (limited to the possible numbers of
 destinations). The active destinations are drawn uniformly at random, as
@@ -185,5 +190,5 @@ blvim_greedy_control(max_trials = 10, swaps = FALSE)
 blvim_greedy_control(random_restarts = 5, random_spread = 1)
 }
 \seealso{
-\code{\link[=grid_blvim]{grid_blvim()}}
+\code{\link[=grid_blvim]{grid_blvim()}}, \code{\link[=blvim]{blvim()}}
 }
