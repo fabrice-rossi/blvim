@@ -1,3 +1,30 @@
+#' Compute the core columns of a SIM data frame
+#'
+#' @param sim_list a collection of spatial interaction models, an object of
+#'   class `sim_list`
+#' @returns a named list of the core columns (see `sim_df_reserved_column()`),
+#'   one value per model in each column
+#' @noRd
+sim_df_core_columns <- function(sim_list) {
+  list(
+    alpha = sapply(sim_list, return_to_scale),
+    beta = sapply(sim_list, inverse_cost),
+    diversity = grid_diversity(sim_list),
+    potential = grid_sim_potential(sim_list),
+    iterations = grid_sim_iterations(sim_list),
+    converged = grid_sim_converged(sim_list)
+  )
+}
+
+#' Create a SIM data frame
+#'
+#' @param sim_list a collection of spatial interaction models, an object of
+#'   class `sim_list`
+#' @param sim_column the name of the `sim_list` column
+#' @param ... not used
+#' @param class additional classes, placed before `"sim_df"`
+#' @returns a `sim_df` object, see [sim_df()]
+#' @noRd
 new_sim_df <- function(sim_list, sim_column, ..., class = character()) {
   if (!inherits(sim_list, "sim_list")) {
     cli::cli_abort("{.arg sim_list} must be a {.cls sim_list}")
@@ -6,42 +33,122 @@ new_sim_df <- function(sim_list, sim_column, ..., class = character()) {
     cli::cli_abort("{.arg sim_column} cannot be the reserved column
 name {.str {sim_column}}")
   }
-  iterations <- sapply(sim_list, sim_iterations)
-  converged <- sapply(sim_list, sim_converged)
-  pre_result <- data.frame(
-    alpha = sapply(sim_list, return_to_scale),
-    beta = sapply(sim_list, inverse_cost),
-    diversity = grid_diversity(sim_list),
-    potential = grid_sim_potential(sim_list),
-    iterations = iterations,
-    converged = converged,
-    sim = I(sim_list)
-  )
+  pre_result <- data.frame(sim_df_core_columns(sim_list), sim = I(sim_list))
   names(pre_result)[sim_column_default_position()] <- sim_column
   attr(pre_result, "sim_column") <- sim_column
   class(pre_result) <- c(class, "sim_df", class(pre_result))
   pre_result
 }
 
+#' Names of the core columns of a SIM data frame
+#'
+#' @returns a character vector with the names of the core columns, the ones
+#'   derived from the `sim_list` column
+#' @noRd
 sim_df_reserved_column <- function() {
   c("alpha", "beta", "diversity", "potential", "iterations", "converged")
 }
 
+#' Default position of the `sim_list` column of a SIM data frame
+#'
+#' @returns the position of the `sim_list` column in a SIM data frame created
+#'   by `sim_df()`, after the core columns
+#' @noRd
 sim_column_default_position <- function() {
   length(sim_df_reserved_column()) + 1
 }
 
-recompute_sim_df <- function(sim_df) {
-  sim_list <- sim_column(sim_df)
-  class(sim_df) <- setdiff(class(sim_df), "sim_df")
-  sim_df$alpha <- sapply(sim_list, return_to_scale)
-  sim_df$beta <- sapply(sim_list, inverse_cost)
-  sim_df$diversity <- grid_diversity(sim_list)
-  sim_df$potential <- grid_sim_potential(sim_list)
-  sim_df$iterations <- grid_sim_iterations(sim_list)
-  sim_df$converged <- grid_sim_converged(sim_list)
-  class(sim_df) <- c("sim_df", class(sim_df))
-  sim_df
+#' Turn a SIM data frame into a standard data frame
+#'
+#' @param x a data frame, possibly with the `sim_df` class
+#' @returns `x` without the `sim_df` class and the `sim_column` attribute
+#' @noRd
+as_plain_df <- function(x) {
+  class(x) <- setdiff(class(x), "sim_df")
+  attr(x, "sim_column") <- NULL
+  x
+}
+
+#' Give the SIM data frame class to a data frame
+#'
+#' The function does not check that `x` is a valid SIM data frame.
+#'
+#' @param x a data frame
+#' @param sim_column the name of the `sim_list` column of `x`
+#' @returns `x` with the `sim_df` class (added in first position if needed)
+#'   and the `sim_column` attribute
+#' @noRd
+as_sim_df <- function(x, sim_column) {
+  if (!inherits(x, "sim_df")) {
+    class(x) <- c("sim_df", class(x))
+  }
+  attr(x, "sim_column") <- sim_column
+  x
+}
+
+#' Recompute the core columns of a SIM data frame
+#'
+#' @param x a data frame with a `sim_list` column and the core columns
+#' @param sim_column the name of the `sim_list` column of `x`
+#' @returns a `sim_df` object, `x` with its core columns computed from its
+#'   `sim_list` column
+#' @noRd
+recompute_sim_df <- function(x, sim_column) {
+  sim_list <- x[[sim_column]]
+  class(sim_list) <- setdiff(class(sim_list), "AsIs")
+  x <- as_plain_df(x)
+  core <- sim_df_core_columns(sim_list)
+  for (name in names(core)) {
+    x[[name]] <- core[[name]]
+  }
+  as_sim_df(x, sim_column)
+}
+
+#' Post-process the result of a replacement in a SIM data frame
+#'
+#' Applies the rules of the replacement functions of SIM data frames (see
+#' [sim_df_extract]) to the result of the corresponding `data.frame` method:
+#'
+#' - if the `sim_list` column or a core column was removed, or if the
+#'   `sim_list` column is no longer a `sim_list`, the result is a standard data
+#'   frame;
+#' - if the `sim_list` column was modified (and is still a `sim_list`), the
+#'   core columns are recomputed;
+#' - otherwise, a modification of a core column is rejected.
+#'
+#' @param x the SIM data frame before the replacement
+#' @param pre the result of the replacement by the `data.frame` method
+#' @param call the caller environment for error reporting
+#' @returns a `sim_df` object or a standard data frame
+#' @noRd
+sim_df_after_assign <- function(x, pre, call = rlang::caller_env()) {
+  sim_column <- attr(x, "sim_column")
+  core <- sim_df_reserved_column()
+  pre <- as_plain_df(pre)
+  valid <- all(c(core, sim_column) %in% names(pre)) &&
+    inherits(pre[[sim_column]], "sim_list")
+  if (!valid) {
+    return(as_plain_df(pre))
+  }
+  if (!identical(pre[[sim_column]], x[[sim_column]])) {
+    ## new models: the core columns are derived from them
+    if (!inherits(pre[[sim_column]], "AsIs")) {
+      pre[[sim_column]] <- I(pre[[sim_column]])
+    }
+    return(recompute_sim_df(pre, sim_column))
+  }
+  unchanged <- vapply(core, function(name) identical(x[[name]], pre[[name]]),
+    logical(1)
+  )
+  if (!all(unchanged)) {
+    cli::cli_abort(
+      c("Automatic columns cannot be modified",
+        x = "Modification attempt on column{?s} {.val {core[!unchanged]}}"
+      ),
+      call = call
+    )
+  }
+  as_sim_df(pre, sim_column)
 }
 
 #' Create a spatial interaction models data frame from a collection of
@@ -226,75 +333,13 @@ NULL
 #' @rdname sim_df_extract
 #' @export
 `$<-.sim_df` <- function(x, name, value) {
-  sim_column <- attr(x, "sim_column")
-  pre <- NextMethod()
-  if (name == sim_column) {
-    if (is.null(value) || !inherits(value, "sim_list")) {
-      ## remove the sim_df class
-      class(pre) <- setdiff(class(pre), "sim_df")
-      attr(pre, "sim_column") <- NULL
-    } else {
-      if (!inherits(pre[[name]], "AsIs")) {
-        class(pre[[name]]) <- c("AsIs", class(pre[[name]]))
-      }
-      ## we need to recompute the core values
-      pre <- recompute_sim_df(pre)
-    }
-  } else if (name %in% sim_df_reserved_column()) {
-    if (is.null(value)) {
-      ## remove the sim_df class
-      class(pre) <- setdiff(class(pre), "sim_df")
-      attr(pre, "sim_column") <- NULL
-    } else {
-      if (!identical(x[[name]], pre[[name]])) {
-        cli::cli_abort(c("Automatic columns cannot be modified",
-          x = "Modification attempt on column {.val {name}}"
-        ))
-      }
-    }
-  }
-  pre
+  sim_df_after_assign(x, NextMethod())
 }
 
 #' @rdname sim_df_extract
 #' @export
 `[[<-.sim_df` <- function(x, i, j, value) {
-  sim_column <- attr(x, "sim_column")
-  pre <- NextMethod()
-  if (!inherits(pre, "sim_df")) {
-    class(pre) <- c("sim_df", class(pre))
-    attr(pre, "sim_column") <- sim_column
-  }
-  if (is.character(i)) {
-    col_name <- i
-  } else {
-    col_name <- names(x)[i]
-  }
-  if (col_name == sim_column) {
-    if (is.null(value) || !inherits(value, "sim_list")) {
-      class(pre) <- setdiff(class(pre), "sim_df")
-      attr(pre, "sim_column") <- NULL
-    } else {
-      if (!inherits(pre[[i]], "AsIs")) {
-        class(pre[[i]]) <- c("AsIs", class(pre[[i]]))
-      }
-      ## we need to recompute the core values
-      pre <- recompute_sim_df(pre)
-    }
-  } else if (col_name %in% sim_df_reserved_column()) {
-    if (is.null(value)) {
-      ## remove the sim_df class
-      class(pre) <- setdiff(class(pre), "sim_df")
-      attr(pre, "sim_column") <- NULL
-    } else {
-      if (!identical(x[[col_name]], pre[[col_name]])) {
-        cli::cli_abort(c("Automatic columns cannot be modified",
-          x = "Modification attempt on column {.val {col_name}}"
-        ))
-      }
-    }
-  }
-  pre
+  sim_df_after_assign(x, NextMethod())
 }
 
 #' @rdname sim_df_extract
@@ -302,47 +347,26 @@ NULL
 `[.sim_df` <- function(x, i, j, ..., drop) {
   sim_column <- attr(x, "sim_column")
   pre <- NextMethod()
-  if (!inherits(pre, "sim_df")) {
-    class(pre) <- c("sim_df", class(pre))
-    attr(pre, "sim_column") <- sim_column
+  if (!is.data.frame(pre)) {
+    ## a single column or an element
+    return(pre)
   }
-  if (sim_column %in% names(pre) &&
-    all(sim_df_reserved_column() %in% names(pre))) {
-    attr(pre, "sim_column") <- attr(x, "sim_column")
+  if (all(c(sim_df_reserved_column(), sim_column) %in% names(pre))) {
+    as_sim_df(pre, sim_column)
   } else {
-    class(pre) <- setdiff(class(pre), "sim_df")
-    attr(pre, "sim_column") <- NULL
+    as_plain_df(pre)
   }
-  pre
 }
 
 #' @rdname sim_df_extract
 #' @export
 `[<-.sim_df` <- function(x, i, j, value) {
-  sim_column <- attr(x, "sim_column")
-  if (rlang::is_missing(i)) {
-    ## full replacement
-    if ((is.character(j) && j == sim_column) ||
-      (!is.character(j) && names(x)[j] == sim_column)) {
-      if (is.null(value) || !inherits(value, "sim_list")) {
-        x[[sim_column]] <- value
-        class(x) <- setdiff(class(x), "sim_df")
-        attr(x, "sim_column") <- NULL
-      } else {
-        x[[sim_column]] <- I(value)
-        ## recompute core values
-        x <- recompute_sim_df(x)
-      }
-    }
-    x
-  } else {
-    pre <- NextMethod()
-    if (!inherits(pre, "sim_df")) {
-      class(pre) <- c("sim_df", class(pre))
-      attr(pre, "sim_column") <- sim_column
-    }
-    pre
+  if (inherits(value, "sim_list")) {
+    ## a sim_list is a list: protect it to have it considered as a single
+    ## column by the data.frame method
+    value <- list(I(value))
   }
+  sim_df_after_assign(x, NextMethod())
 }
 
 
@@ -385,19 +409,11 @@ NULL
   pos_automatic <- match(sim_df_reserved_column(), names(x))
   pre <- NextMethod()
   new_names <- names(pre)
-  if (!all(new_names[pos_automatic] == sim_df_reserved_column())) {
-    class(pre) <- setdiff(class(pre), "sim_df")
-    attr(pre, "sim_column") <- NULL
+  valid <- isTRUE(all(new_names[pos_automatic] == sim_df_reserved_column())) &&
+    !is.null(new_names[position]) && !is.na(new_names[position])
+  if (valid) {
+    as_sim_df(pre, new_names[position])
   } else {
-    if (!is.null(new_names[position]) && !is.na(new_names[position])) {
-      attr(pre, "sim_column") <- new_names[position]
-      if (!inherits(pre, "sim_df")) {
-        class(pre) <- c("sim_df", class(pre))
-      }
-    } else {
-      class(pre) <- setdiff(class(pre), "sim_df")
-      attr(pre, "sim_column") <- NULL
-    }
+    as_plain_df(pre)
   }
-  pre
 }

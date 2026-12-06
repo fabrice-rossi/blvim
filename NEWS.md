@@ -534,6 +534,13 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   controlled, those of the other builds when the suggested package
   RhpcBLASctl is installed; otherwise, a message of class
   `blvim_thread_control` explains how to set them.
+* the replacement operators `[<-` and `[[<-` of a `sim_df` follow the
+  documented rules. `df[, "extra"] <- value` (no row index, a column other
+  than the `sim_list` column) was silently ignored, `df[] <- value` failed,
+  a partial replacement of the `sim_list` column (`df[1:2, "sim"] <- models`)
+  failed instead of updating the core columns, and `df[1, "alpha"] <- value`
+  modified a core column instead of being rejected. `df[[k]] <- value` failed
+  when `k` was a new column number.
 
 # blvim 0.1.1
 * Simplify examples in `grid_autoplot()` to have them run in less than 5 

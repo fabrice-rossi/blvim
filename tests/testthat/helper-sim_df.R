@@ -45,8 +45,45 @@ test_sim_df_modifications <- function(models_df, models) {
   expect_true(is_sim_df(models_df_sim))
   ## internal modifications
   models_df_sim <- models_df
-  models_df_sim[2, 3] <- 12
+  models_df_sim[1, "renyi"] <- 12
   expect_true(is_sim_df(models_df_sim))
+  expect_equal(models_df_sim$renyi[1], 12)
+  ## core columns cannot be modified
+  models_df_sim <- models_df
+  expect_error(models_df_sim[1, 3] <- 12, "Automatic columns")
+  expect_error(models_df_sim[1, "alpha"] <- 99, "Automatic columns")
+  expect_error(models_df_sim[, "alpha"] <- 0, "Automatic columns")
+  expect_error(models_df_sim[[1, "beta"]] <- 99, "Automatic columns")
+  expect_identical(models_df_sim, models_df)
+  ## new columns with [<- and [[<-
+  n <- nrow(models_df)
+  models_df_sim <- models_df
+  models_df_sim[, "extra"] <- seq_len(n)
+  expect_true(is_sim_df(models_df_sim))
+  expect_equal(models_df_sim$extra, seq_len(n))
+  models_df_sim <- models_df
+  models_df_sim["extra"] <- seq_len(n)
+  expect_true(is_sim_df(models_df_sim))
+  expect_equal(models_df_sim$extra, seq_len(n))
+  models_df_sim <- models_df
+  models_df_sim[[ncol(models_df) + 1]] <- seq_len(n)
+  expect_true(is_sim_df(models_df_sim))
+  expect_equal(models_df_sim[[ncol(models_df) + 1]], seq_len(n))
+  ## full replacement by itself
+  models_df_sim <- models_df
+  models_df_sim[] <- models_df
+  expect_true(is_sim_df(models_df_sim))
+  expect_equal(models_df_sim, models_df)
+  ## partial replacement of the sim column
+  models_df_sim <- models_df
+  new_sims <- sim_column(models_df)[c(n, seq_len(n)[-1])]
+  models_df_sim[1, "sim"] <- sim_column(models_df)[n]
+  expect_true(is_sim_df(models_df_sim))
+  expect_equal(sim_column(models_df_sim), new_sims)
+  expect_equal(models_df_sim$alpha, sapply(new_sims, return_to_scale))
+  expect_equal(models_df_sim$beta, sapply(new_sims, inverse_cost))
+  expect_equal(models_df_sim$diversity, grid_diversity(new_sims))
+  expect_equal(models_df_sim$iterations, grid_sim_iterations(new_sims))
   models_df_sim <- models_df
   models_df_sim[, 7] <- models[seq_len(nrow(models_df))]
   expect_true(is_sim_df(models_df_sim))

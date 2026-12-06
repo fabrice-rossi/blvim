@@ -9,10 +9,7 @@ dplyr_row_slice.sim_df <- function(data, i, ...) {
         "common"
       )
     ))
-    attr(pre, "sim_column") <- sim_column
-    if (!inherits(pre, "sim_df")) {
-      class(pre) <- c("sim_df", class(pre))
-    }
+    pre <- as_sim_df(pre, sim_column)
   }
   pre
 }
@@ -37,12 +34,9 @@ dplyr_reconstruct.sim_df <- function(data, template) {
 dplyr_col_modify.sim_df <- function(data, cols) {
   sim_column <- attr(data, "sim_column")
   pre <- NextMethod()
-  if (!inherits(pre, "sim_df")) {
-    if (sim_column %in% names(pre)) {
-      if (inherits(pre[[sim_column]], "sim_list")) {
-        class(pre) <- c("sim_df", class(pre))
-        attr(pre, "sim_column") <- sim_column
-      }
+  if (!inherits(pre, "sim_df") && sim_column %in% names(pre)) {
+    if (inherits(pre[[sim_column]], "sim_list")) {
+      pre <- as_sim_df(pre, sim_column)
     }
   }
   pre
@@ -53,8 +47,7 @@ group_by.sim_df <- function(.data, ..., add = FALSE,
                             .drop = dplyr::group_by_drop_default(.data)) {
   pre <- NextMethod()
   if (!inherits(pre, "sim_df")) {
-    class(pre) <- c("sim_df", class(pre))
-    attr(pre, "sim_column") <- attr(.data, "sim_column")
+    pre <- as_sim_df(pre, attr(.data, "sim_column"))
   }
   pre
 }
@@ -63,8 +56,7 @@ group_by.sim_df <- function(.data, ..., add = FALSE,
 ungroup.sim_df <- function(x, ...) {
   pre <- NextMethod()
   if (!inherits(pre, "sim_df")) {
-    class(pre) <- c("sim_df", class(pre))
-    attr(pre, "sim_column") <- attr(x, "sim_column")
+    pre <- as_sim_df(pre, attr(x, "sim_column"))
   }
   pre
 }
