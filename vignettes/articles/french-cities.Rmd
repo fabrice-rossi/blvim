@@ -183,10 +183,11 @@ autoplot(fr_models, with_names = TRUE) +
   labs(title = "Log population")
 ```
 
-Random starting points have their limits in this bipartite case. With 100
-random starting points shared by all the parameter pairs, about 140 of the
-900 models have a strictly lower potential than with the greedy search (and
-about 115 models with the population as the production constraint, below).
+Random starting points have their limits in this bipartite case. In our
+runs, with 100 random starting points shared by all the parameter pairs,
+about 140 of the 900 models had a strictly lower potential than with the
+greedy search (and about 115 models with the population as the production
+constraint, below).
 Most of these differences concern the small city around Paris that receives
 the flow of Paris. These cities are close to each other, so configurations
 that differ only by this city have close potentials, and the random starting
