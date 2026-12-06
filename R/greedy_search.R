@@ -920,6 +920,25 @@ greedy_moves_used <- function(alphas, algorithm) {
   }, logical(1)))
 }
 
+#' Whether the greedy search of a grid uses swaps
+#'
+#' The swaps of the local search (see `greedy_try_moves()`) need the
+#' distances between the destinations (see `greedy_destination_distances()`):
+#' they are tried when the `swaps` option is `TRUE`, for the values of
+#' `alpha` with local maxima (see `greedy_moves_used()`).
+#'
+#' @param alphas a vector of return to scale parameters
+#' @param algorithm the algorithm given to `grid_blvim()`, before its
+#'   resolution by `resolve_algorithm()`
+#' @param greedy the options of the search, created by
+#'   `blvim_greedy_control()`
+#' @returns `TRUE` when the search of at least one value of `alpha` may use
+#'   swaps, `FALSE` otherwise
+#' @noRd
+greedy_uses_swaps <- function(alphas, algorithm, greedy) {
+  greedy$swaps && greedy_moves_used(alphas, algorithm)
+}
+
 #' Settings of the greedy search of one value of alpha
 #'
 #' Collects the data of the model and the parameters of the ascents used by
@@ -949,9 +968,13 @@ greedy_moves_used <- function(alphas, algorithm) {
 #'   the active destinations, as in `grid_blvim()`
 #' @param keep_runs if `TRUE`, the runs will be kept as models (see
 #'   `greedy_sim()`)
+#' @param destination_distances `NULL` or the distances between the
+#'   destinations computed by `greedy_destination_distances()`, used by the
+#'   swaps: when `NULL`, they are computed if the search uses swaps (the
+#'   `swaps` option, with local maxima)
 #' @returns a list with the data of the model, the parameters of the ascents,
 #'   the options `greedy`, the `active_tolerance`, `keep_runs`, the
-#'   `destination_distances` computed by `greedy_destination_distances()`,
+#'   `destination_distances` (`NULL` without swaps),
 #'   `with_moves`, whether the local search is used (see
 #'   `greedy_with_moves()`), and the acceptance `tolerance`, by default ten
 #'   times `precision`
@@ -959,7 +982,12 @@ greedy_moves_used <- function(alphas, algorithm) {
 greedy_setup <- function(costs, X, alpha, kappa, all_kappa, bipartite,
                          origin_data, destination_data, epsilon, iter_max,
                          precision, algorithm, control, greedy,
-                         active_tolerance, keep_runs) {
+                         active_tolerance, keep_runs,
+                         destination_distances = NULL) {
+  with_moves <- greedy_with_moves(alpha, algorithm)
+  if (is.null(destination_distances) && with_moves && greedy$swaps) {
+    destination_distances <- greedy_destination_distances(costs)
+  }
   list(
     costs = costs, X = X, alpha = alpha, kappa = all_kappa,
     with_kappa = !isTRUE(kappa == 1), bipartite = bipartite,
@@ -967,8 +995,8 @@ greedy_setup <- function(costs, X, alpha, kappa, all_kappa, bipartite,
     epsilon = epsilon, iter_max = iter_max, precision = precision,
     algorithm = algorithm, control = control, greedy = greedy,
     active_tolerance = active_tolerance, keep_runs = keep_runs,
-    destination_distances = greedy_destination_distances(costs),
-    with_moves = greedy_with_moves(alpha, algorithm),
+    destination_distances = destination_distances,
+    with_moves = with_moves,
     tolerance = if (is.null(greedy$tolerance)) {
       10 * precision
     } else {
@@ -1037,6 +1065,8 @@ greedy_improve <- function(setup, beta, model_runs) {
 #'   search of each `beta` (to update a progress bar)
 #' @param keep_runs if `TRUE`, the runs will be kept as models (see
 #'   `greedy_sim()`): their histories are kept (see `greedy_compact_runs()`)
+#' @param destination_distances `NULL` or the distances between the
+#'   destinations used by the swaps, as in `greedy_setup()`
 #' @returns a list with components `setup`, the settings of the search (see
 #'   `greedy_setup()`, with the resolved `algorithm`), and `model_runs`, the
 #'   list of the runs of the models (see `greedy_runs()`) in the order of
@@ -1047,14 +1077,15 @@ greedy_alpha <- function(costs, X, alpha, betas, Z, kappa, bipartite,
                          precision, algorithm, control, greedy,
                          active_tolerance,
                          progress_update = no_progress,
-                         keep_runs = FALSE) {
+                         keep_runs = FALSE,
+                         destination_distances = NULL) {
   context <- blvim_context(costs, X, alpha, max(betas), kappa, bipartite)
   all_kappa <- context$kappa
   algorithm <- resolve_algorithm(algorithm, alpha)
   setup <- greedy_setup(
     costs, X, alpha, kappa, all_kappa, bipartite, origin_data,
     destination_data, epsilon, iter_max, precision, algorithm, control,
-    greedy, active_tolerance, keep_runs
+    greedy, active_tolerance, keep_runs, destination_distances
   )
   all_runs <- vector(mode = "list", length = length(betas))
   previous <- NULL
@@ -1248,6 +1279,11 @@ greedy_grid <- function(costs, X, alphas, betas, Z, kappa, bipartite,
                         active_tolerance,
                         progress = no_grid_progress(),
                         parallel = parallel_plan()) {
+  ## the distances between the destinations of the swaps, computed once for
+  ## all the alphas
+  destination_distances <- if (greedy_uses_swaps(alphas, algorithm, greedy)) {
+    greedy_destination_distances(costs)
+  }
   ## one stream per alpha, then one for the neighbour restarts
   streams <- rng_streams(length(alphas) + 1L)
   items <- Map(
@@ -1265,7 +1301,7 @@ greedy_grid <- function(costs, X, alphas, betas, Z, kappa, bipartite,
       task <- greedy_alpha_task(
         costs, X, betas, Z, kappa, bipartite, origin_data, destination_data,
         epsilon, iter_max, precision, algorithm, control, greedy,
-        active_tolerance, keep_runs, progress_update
+        active_tolerance, keep_runs, destination_distances, progress_update
       )
       blvim_lapply(items, task, parallel = parallel)
     }
@@ -1302,6 +1338,8 @@ greedy_grid <- function(costs, X, alphas, betas, Z, kappa, bipartite,
 #' `blvim_lapply()`).
 #'
 #' @inheritParams greedy_grid
+#' @param destination_distances `NULL` or the distances between the
+#'   destinations used by the swaps, as in `greedy_setup()`
 #' @param progress_update a function without argument, called after the
 #'   search of each `beta` (see `grid_progress()`)
 #' @returns a function of a list with components `alpha` and `stream` (the
@@ -1314,6 +1352,7 @@ greedy_alpha_task <- function(costs, X, betas, Z, kappa, bipartite,
                               origin_data, destination_data, epsilon,
                               iter_max, precision, algorithm, control,
                               greedy, active_tolerance, keep_runs,
+                              destination_distances,
                               progress_update = no_progress) {
   force_arguments()
   function(item) {
@@ -1322,7 +1361,8 @@ greedy_alpha_task <- function(costs, X, betas, Z, kappa, bipartite,
         costs, X, item$alpha, betas, Z, kappa, bipartite,
         origin_data, destination_data, epsilon, iter_max, precision,
         algorithm, control, greedy, active_tolerance, progress_update,
-        keep_runs = keep_runs
+        keep_runs = keep_runs,
+        destination_distances = destination_distances
       ))
     })
   }

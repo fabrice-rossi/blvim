@@ -860,3 +860,35 @@ test_that("blvim and grid_blvim check the options of the search", {
     )
   )
 })
+
+test_that("the distances of the swaps are computed once, when needed", {
+  config <- create_locations(8, 6, seed = 7)
+  calls <- 0L
+  distances <- greedy_destination_distances
+  local_mocked_bindings(greedy_destination_distances = function(costs) {
+    calls <<- calls + 1L
+    distances(costs)
+  })
+  grid <- function(alphas, ...) {
+    withr::local_seed(1)
+    suppressMessages(grid_blvim(config$costs, config$X, alphas, c(1, 2),
+      config$Z,
+      search = "greedy", progress = FALSE, ...
+    ))
+  }
+  grid(c(1.2, 1.4))
+  expect_identical(calls, 1L)
+  ## without swaps or without local maxima
+  calls <- 0L
+  grid(c(1.2, 1.4), greedy_control = blvim_greedy_control(swaps = FALSE))
+  grid(c(0.8, 1))
+  expect_identical(calls, 0L)
+  ## the local search of blvim()
+  withr::local_seed(2)
+  blvim(config$costs, config$X, 1.3, 2, config$Z, search = "local")
+  expect_identical(calls, 1L)
+  blvim(config$costs, config$X, 1.3, 2, config$Z,
+    search = "local", greedy_control = blvim_greedy_control(swaps = FALSE)
+  )
+  expect_identical(calls, 1L)
+})
