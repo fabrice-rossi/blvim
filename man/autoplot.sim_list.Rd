@@ -291,8 +291,8 @@ whose upper quantile is above \code{cut_off} are drawn (without their arrow when
 their median is below \code{cut_off}). The arrows are drawn by the layer used by
 \code{\link[=autoplot.sim]{autoplot.sim()}}, with the same parameters: \code{flow_transform},
 \code{flow_linewidth} and \code{flow_alpha}, and the parameters in \code{...} (they must
-be named), such as \code{arrow}, \code{separation}, \code{gap} or \code{exclusion_radius}.
-The light lines and the arrows have the colours of the upper quantile and
+be named), such as \code{arrow}, \code{separation}, \code{gap} or \code{exclusion_radius} (see
+the section "Arrows of the flow maps"). The light lines and the arrows have the colours of the upper quantile and
 of the median given by \code{quantile_colours}. The flows can be normalised as
 in the matrix representation (\code{normalisation}).
 \item \code{"destination"} and \code{"attractiveness"}: each destination location is
@@ -340,6 +340,34 @@ also kept away from the largest arrows of the medians (see
 \code{name_avoid_flows}), or of the shares for \code{"nodal"} and \code{"main"}, and
 \code{name_locations = "all"} also names the origins of the drawn flows.
 }
+\section{Arrows of the flow maps}{
+
+On the flow maps (\code{flows = "full"}, \code{"nodal"} or \code{"main"} with
+\code{with_positions = TRUE}), the segments are drawn by a layer similar to
+\code{\link[ggplot2:geom_segment]{ggplot2::geom_segment()}}, to which the additional parameters in \code{...} are
+passed (they must be named): \code{arrow} (see \code{\link[ggplot2:arrow]{ggplot2::arrow()}}, \code{NULL} to
+remove the arrowheads), \code{arrow.fill}, \code{lineend} and \code{linejoin}, and the
+\code{separation}, \code{gap} and \code{exclusion_radius} described below. The segments
+are opaque by default: \code{flow_alpha} sets their transparency (e.g. to keep
+the names readable where they overlap the arrows).
+
+The length of the arrowheads given by \code{arrow} (1.5 mm by default) is the
+one of the thinnest lines: the arrowheads grow with the width of the lines
+(by this width), but take at most half of the visible length of the
+segments. When the flows in both directions between two locations are
+drawn (in non bipartite models), the two segments are drawn side by side,
+separated by \code{separation} mm (0.5 by default, \code{NULL} to draw them on top of
+each other).
+
+When disks are used, the segments stop at \code{gap} mm (0.75 by default) from
+their border, so that the arrowheads remain visible. With or without
+disks, the segments are kept at \code{exclusion_radius} mm (1.5 by default, 0 to
+draw the segments up to the locations) from the locations, so that the
+arrowheads that converge on a location without disk do not overlap: the
+segments stop at the furthest of this distance and of \code{gap} mm from the
+disk.
+}
+
 \examples{
 \dontshow{if (rlang::is_installed(c("ggplot2", "sf"))) withAutoprint(\{ # examplesIf}
 positions <- as.matrix(french_cities[1:10, c("th_longitude", "th_latitude")])

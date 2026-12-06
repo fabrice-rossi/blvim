@@ -80,7 +80,11 @@ text. If \code{TRUE}, names are shown using labels.}
 \item{normalisation}{when \code{flows="full"}, the flows can be normalised to sum
 to one for each origin location (\code{normalisation="origin"}, the default
 value), normalised to sum to one globally (\code{normalisation="full"}) or
-reported without normalisation (\code{normalisation="none"}).}
+reported without normalisation (\code{normalisation="none"}). The default
+shows the variability of the flows of each origin whatever its
+production: without it, the origins with large productions set the scale
+of the figure and can hide the variability of the other ones.
+\code{\link[=fortify.sim_list]{fortify.sim_list()}} returns the flows without normalisation by default.}
 
 \item{fw_params}{parameters for the \code{\link[ggplot2:facet_wrap]{ggplot2::facet_wrap()}} call (if
 non-\code{NULL})}
@@ -221,6 +225,34 @@ drawn elements, as with \code{adjust_limits = TRUE}. Alternatively,
 \code{ggplot2::theme(axis.text = ggplot2::element_blank(), axis.ticks = ggplot2::element_blank())} removes the graduations of the
 axes.
 }
+\section{Arrows of the flow maps}{
+
+On the flow maps (\code{flows = "full"}, \code{"nodal"} or \code{"main"} with
+\code{with_positions = TRUE}), the segments are drawn by a layer similar to
+\code{\link[ggplot2:geom_segment]{ggplot2::geom_segment()}}, to which the additional parameters in \code{...} are
+passed (they must be named): \code{arrow} (see \code{\link[ggplot2:arrow]{ggplot2::arrow()}}, \code{NULL} to
+remove the arrowheads), \code{arrow.fill}, \code{lineend} and \code{linejoin}, and the
+\code{separation}, \code{gap} and \code{exclusion_radius} described below. The segments
+are opaque by default: \code{flow_alpha} sets their transparency (e.g. to keep
+the names readable where they overlap the arrows).
+
+The length of the arrowheads given by \code{arrow} (1.5 mm by default) is the
+one of the thinnest lines: the arrowheads grow with the width of the lines
+(by this width), but take at most half of the visible length of the
+segments. When the flows in both directions between two locations are
+drawn (in non bipartite models), the two segments are drawn side by side,
+separated by \code{separation} mm (0.5 by default, \code{NULL} to draw them on top of
+each other).
+
+When disks are used, the segments stop at \code{gap} mm (0.75 by default) from
+their border, so that the arrowheads remain visible. With or without
+disks, the segments are kept at \code{exclusion_radius} mm (1.5 by default, 0 to
+draw the segments up to the locations) from the locations, so that the
+arrowheads that converge on a location without disk do not overlap: the
+segments stop at the furthest of this distance and of \code{gap} mm from the
+disk.
+}
+
 \examples{
 \dontshow{if (rlang::is_installed(c("ggplot2", "sf"))) withAutoprint(\{ # examplesIf}
 positions <- as.matrix(french_cities[1:10, c("th_longitude", "th_latitude")])

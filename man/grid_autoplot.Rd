@@ -263,6 +263,63 @@ drawn elements, as with \code{adjust_limits = TRUE}. Alternatively,
 \code{ggplot2::theme(axis.text = ggplot2::element_blank(), axis.ticks = ggplot2::element_blank())} removes the graduations of the
 axes.
 }
+\section{Arrows of the flow maps}{
+
+On the flow maps (\code{flows = "full"}, \code{"nodal"} or \code{"main"} with
+\code{with_positions = TRUE}), the segments are drawn by a layer similar to
+\code{\link[ggplot2:geom_segment]{ggplot2::geom_segment()}}, to which the additional parameters in \code{...} are
+passed (they must be named): \code{arrow} (see \code{\link[ggplot2:arrow]{ggplot2::arrow()}}, \code{NULL} to
+remove the arrowheads), \code{arrow.fill}, \code{lineend} and \code{linejoin}, and the
+\code{separation}, \code{gap} and \code{exclusion_radius} described below. The segments
+are opaque by default: \code{flow_alpha} sets their transparency (e.g. to keep
+the names readable where they overlap the arrows).
+
+The length of the arrowheads given by \code{arrow} (1.5 mm by default) is the
+one of the thinnest lines: the arrowheads grow with the width of the lines
+(by this width), but take at most half of the visible length of the
+segments. When the flows in both directions between two locations are
+drawn (in non bipartite models), the two segments are drawn side by side,
+separated by \code{separation} mm (0.5 by default, \code{NULL} to draw them on top of
+each other).
+
+When disks are used, the segments stop at \code{gap} mm (0.75 by default) from
+their border, so that the arrowheads remain visible. With or without
+disks, the segments are kept at \code{exclusion_radius} mm (1.5 by default, 0 to
+draw the segments up to the locations) from the locations, so that the
+arrowheads that converge on a location without disk do not overlap: the
+segments stop at the furthest of this distance and of \code{gap} mm from the
+disk.
+}
+
+\section{Names}{
+
+When the \code{with_names} parameter is \code{TRUE}, the location names
+(\code{\link[=location_names]{location_names()}}) are used to label the axes of the graphical
+representation. If names are not specified, they are replaced by indexes.
+In the matrix representations of the flows and in the bar plots, the
+destinations are shown from left to right in their order, and their names
+are displayed vertically when they would overlap otherwise (adding a
+complete theme such as \code{\link[ggplot2:theme_light]{ggplot2::theme_light()}} cancels this setting).
+
+For the position-based representations and when \code{with_names} is \code{TRUE}, the
+names of the destinations are added to the graphical representation. If
+\code{with_labels} is \code{TRUE} the names are represented as labels instead of plain
+text (see \code{\link[ggplot2:geom_label]{ggplot2::geom_label()}}). If the \code{ggrepel} package is installed,
+its functions are used instead of \code{ggplot2} native functions, and the names
+are kept away from the disks, whatever their size. When disks are
+used to show aggregated flows, the names match the chosen locations: for
+destination flow and attractiveness, destination locations are named, while
+for production, origin locations are named (they can be both named when the
+model is bipartite). On the flow maps (\code{"full"}, \code{"nodal"} and \code{"main"}),
+the named
+locations are those whose represented value is above \code{cut_off} (the disks,
+or the destinations whose destination flow is above \code{cut_off} without
+disks): \code{name_locations = "all"} also names the locations at an end of a
+drawn arrow. With ggrepel, the names of the flow maps are also kept away
+from the largest arrows, those whose flow is at least the fraction
+\code{name_avoid_flows} of the largest drawn flow (0.25 by default).
+}
+
 \examples{
 \dontshow{if (rlang::is_installed(c("ggplot2", "sf"))) withAutoprint(\{ # examplesIf}
 positions <- as.matrix(french_cities[1:10, c("th_longitude", "th_latitude")])

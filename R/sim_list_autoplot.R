@@ -1134,8 +1134,8 @@ sim_list_autoplot <- function(sim_list,
 #' their median is below `cut_off`). The arrows are drawn by the layer used by
 #' [autoplot.sim()], with the same parameters: `flow_transform`,
 #' `flow_linewidth` and `flow_alpha`, and the parameters in `...` (they must
-#' be named), such as `arrow`, `separation`, `gap` or `exclusion_radius`.
-#' The light lines and the arrows have the colours of the upper quantile and
+#' be named), such as `arrow`, `separation`, `gap` or `exclusion_radius` (see
+#' the section "Arrows of the flow maps"). The light lines and the arrows have the colours of the upper quantile and
 #' of the median given by `quantile_colours`. The flows can be normalised as
 #' in the matrix representation (`normalisation`).
 #' -  `"destination"` and `"attractiveness"`: each destination location is
@@ -1186,10 +1186,6 @@ sim_list_autoplot <- function(sim_list,
 #' @param flows `"full"` (default), `"destination"`, `"attractiveness"`,
 #'   `"activity"`, `"nodal"` (non bipartite models only) or `"main"`, see
 #'   details.
-#' @param with_names specifies whether the graphical representation includes
-#'   location names (`FALSE` by default)
-#' @param with_positions specifies whether the graphical representation is based
-#'   on location positions (`FALSE` by default)
 #' @param cut_off cut-off limit for inclusion of a graphical primitive, see
 #'   details. In the flow representations, the flows are removed when their
 #'   upper quantile is below the cut-off (after normalisation). In the
@@ -1204,13 +1200,6 @@ sim_list_autoplot <- function(sim_list,
 #'   model are represented. The bar plots and the crossbars of the
 #'   destinations (without positions) do not use the cut-off: a warning is
 #'   issued when it is given for them.
-#' @param adjust_limits if `FALSE` (default value), the limits of the
-#'   position-based graph are not adjusted after removing graphical primitives.
-#'   This eases comparison between graphical representations with different
-#'   cut-off values. If `TRUE`, limits are adjusted to the data using the standard
-#'   ggplot2 behaviour.
-#' @param with_labels if `FALSE` (default value) names are displayed using plain
-#'   text. If `TRUE`, names are shown using labels.
 #' @param qmin lower quantile, see details (default: 0.05)
 #' @param qmax upper quantile, see details (default: 0.95)
 #' @param normalisation when `flows="full"`, the flows can be normalised to sum
@@ -1285,6 +1274,7 @@ sim_list_autoplot <- function(sim_list,
 #'   `1 - main_tolerance` times its largest flow, see [main_flows()]. A
 #'   warning is issued when it is given for another representation.
 #' @inheritParams autoplot.sim
+#' @inheritSection autoplot.sim Arrows of the flow maps
 #'
 #' @returns a ggplot object
 #' @seealso [fortify.sim_list()], [quantile.sim_list()], [grid_sim_active()],

@@ -1054,13 +1054,8 @@ are both shown as disks (bipartite models)"
 #' competes as any other flow: the main destination of a location can be
 #' itself (a cell of the diagonal).
 #'
-#' When the `with_names` parameter is `TRUE`, the location names
-#' ([location_names()]) are used to label the axes of the graphical
-#' representation. If names are not specified, they are replaced by indexes.
-#' In the matrix representations of the flows and in the bar plots, the
-#' destinations are shown from left to right in their order, and their names
-#' are displayed vertically when they would overlap otherwise (adding a
-#' complete theme such as [ggplot2::theme_light()] cancels this setting).
+#' The names of the locations are shown with `with_names = TRUE`, see the
+#' section "Names".
 #'
 #' When the  `with_positions` parameter is `TRUE`, the location positions
 #' ([location_positions()]) are used to produce more "geographically informed"
@@ -1076,22 +1071,12 @@ are both shown as disks (bipartite models)"
 #' largest one (this can be changed with `flow_linewidth`). Only segments that
 #' carry a flow above the `cut_off` value are included. When the spatial
 #' interaction model is not bipartite (see [sim_is_bipartite()]), zero-length
-#' segments corresponding to self-exchanges are removed. The segments are drawn
-#' by a layer similar to [ggplot2::geom_segment()], to which the additional
-#' parameters in `...` are passed (they must be named): `arrow` (see
-#' [ggplot2::arrow()], `NULL` to remove the arrowheads), `arrow.fill`,
-#' `lineend` and `linejoin`. The segments have the default colour of the
+#' segments corresponding to self-exchanges are removed. The segments, their
+#' arrowheads and their spacing are described in the section "Arrows of the
+#' flow maps". The segments have the default colour of the
 #' theme (black with the default theme), the colour `flow_colour`, or
 #' colours that show a value of the flows (`flow_colour_by`, see the section
-#' "Colours mapped to values"). They
-#' are opaque by default: `flow_alpha` sets their transparency (e.g. to keep
-#' the names readable where they overlap the arrows). The
-#' length of the arrowheads given by `arrow` (1.5 mm by default) is the one of
-#' the thinnest lines: the arrowheads grow with the width of the lines (by this
-#' width), but take at most half of the visible length of the segments. When the
-#' flows in both directions between two locations are drawn (in non bipartite
-#' models), the two segments are drawn side by side, separated by `separation`
-#' mm (0.5 by default, `NULL` to draw them on top of each other). In addition to
+#' "Colours mapped to values"). In addition to
 #' the individual flows, the representation can include location-based
 #' information. If `show_production` is `TRUE`, the production constraints
 #' (obtained by [production()]) are shown as disks centred on the origin
@@ -1111,19 +1096,11 @@ are both shown as disks (bipartite models)"
 #' "Colours mapped to values"). When
 #' both productions and destination values are shown, the disks are coloured
 #' by kind of location instead, with the colours of `location_colours` (by
-#' default those of the default fill scale of ggplot2). When disks are used,
-#' the
-#' segments stop at `gap` mm (0.75 by default) from their border, so that the
-#' arrowheads remain visible. Use `disk_size` rather than adding a size scale
-#' to the plot, which would replace the scale built by the function (ggplot2
-#' reports it): the segments still stop at the border of the disks with
-#' another size scale, assuming the default stroke of
-#' [ggplot2::geom_point()]. With or without disks, the segments are kept at
-#' `exclusion_radius` mm (another parameter in `...`, 1.5 by default, 0 to
-#' draw the segments up to the locations) from the locations, so that the
-#' arrowheads that converge on a location without disk do not overlap: the
-#' segments stop at the furthest of this distance and of `gap` mm from the
-#' disk.
+#' default those of the default fill scale of ggplot2). Use `disk_size` rather
+#' than adding a size scale to the plot, which would replace the scale built
+#' by the function (ggplot2 reports it): the segments still stop at the border
+#' of the disks with another size scale (see the section "Arrows of the flow
+#' maps"), assuming the default stroke of [ggplot2::geom_point()].
 #' -  `"nodal"`: the representation is the one of `"full"` (including the
 #' optional disks), restricted to the nodal flows (see above). Each location
 #' that is not a terminal is linked to the location to which it sends its
@@ -1152,6 +1129,41 @@ are both shown as disks (bipartite models)"
 #' when all the conversion factors are equal to one (see [sim_conversion()]),
 #' and differ by these factors otherwise. Only destinations
 #' with an attractiveness above the `cut_off` value are included.
+#'
+#' @section Arrows of the flow maps:
+#' On the flow maps (`flows = "full"`, `"nodal"` or `"main"` with
+#' `with_positions = TRUE`), the segments are drawn by a layer similar to
+#' [ggplot2::geom_segment()], to which the additional parameters in `...` are
+#' passed (they must be named): `arrow` (see [ggplot2::arrow()], `NULL` to
+#' remove the arrowheads), `arrow.fill`, `lineend` and `linejoin`, and the
+#' `separation`, `gap` and `exclusion_radius` described below. The segments
+#' are opaque by default: `flow_alpha` sets their transparency (e.g. to keep
+#' the names readable where they overlap the arrows).
+#'
+#' The length of the arrowheads given by `arrow` (1.5 mm by default) is the
+#' one of the thinnest lines: the arrowheads grow with the width of the lines
+#' (by this width), but take at most half of the visible length of the
+#' segments. When the flows in both directions between two locations are
+#' drawn (in non bipartite models), the two segments are drawn side by side,
+#' separated by `separation` mm (0.5 by default, `NULL` to draw them on top of
+#' each other).
+#'
+#' When disks are used, the segments stop at `gap` mm (0.75 by default) from
+#' their border, so that the arrowheads remain visible. With or without
+#' disks, the segments are kept at `exclusion_radius` mm (1.5 by default, 0 to
+#' draw the segments up to the locations) from the locations, so that the
+#' arrowheads that converge on a location without disk do not overlap: the
+#' segments stop at the furthest of this distance and of `gap` mm from the
+#' disk.
+#'
+#' @section Names:
+#' When the `with_names` parameter is `TRUE`, the location names
+#' ([location_names()]) are used to label the axes of the graphical
+#' representation. If names are not specified, they are replaced by indexes.
+#' In the matrix representations of the flows and in the bar plots, the
+#' destinations are shown from left to right in their order, and their names
+#' are displayed vertically when they would overlap otherwise (adding a
+#' complete theme such as [ggplot2::theme_light()] cancels this setting).
 #'
 #' For the position-based representations and when `with_names` is `TRUE`, the
 #' names of the destinations are added to the graphical representation. If

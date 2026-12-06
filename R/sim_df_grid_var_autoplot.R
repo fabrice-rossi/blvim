@@ -50,10 +50,7 @@
 #' @param key the wrapping variable which acts as a group identifier for spatial
 #'   interaction models
 #' @inheritParams autoplot.sim_list
-#' @param normalisation when `flows="full"`, the flows can be normalised to sum
-#'   to one for each origin location (`normalisation="origin"`, the default
-#'   value), normalised to sum to one globally (`normalisation="full"`) or
-#'   reported without normalisation (`normalisation="none"`).
+#' @inheritSection autoplot.sim Arrows of the flow maps
 #' @param fw_params parameters for the [ggplot2::facet_wrap()] call (if
 #'   non-`NULL`)
 #' @param ... additional (named) parameters of the layer of the arrows, for

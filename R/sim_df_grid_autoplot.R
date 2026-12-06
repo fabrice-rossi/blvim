@@ -48,6 +48,8 @@
 #' @param key the wrapping variable which acts as an identifier for spatial
 #'   interaction models
 #' @inheritParams autoplot.sim
+#' @inheritSection autoplot.sim Arrows of the flow maps
+#' @inheritSection autoplot.sim Names
 #' @param max_sims the maximum number of spatial interaction models allowed in
 #'   the `sim_df` data frame
 #' @param fw_params parameters for the [ggplot2::facet_wrap()] call (if
