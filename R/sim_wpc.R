@@ -1,3 +1,12 @@
+#' Insert location names in location data
+#'
+#' @param data `NULL` or a list of location data (see `new_sim()`)
+#' @param names `NULL` or a vector of location names (e.g. the row or column
+#'   names of the cost matrix)
+#' @returns `data` with a `names` component set to `names` when `names` is
+#'   not `NULL` and `data` has no `names` component (a list with only the
+#'   names when `data` is `NULL`)
+#' @noRd
 insert_names <- function(data, names) {
   if (!is.null(names)) {
     if (is.null(data)) {
@@ -9,6 +18,25 @@ insert_names <- function(data, names) {
   data
 }
 
+#' Create a production constrained spatial interaction model object
+#'
+#' Low level constructor of the `sim_wpc` class (Wilson's production
+#' constrained model). The names of the rows and columns of `costs` are used
+#' as location names when the location data have no names.
+#'
+#' @param Y the flow matrix, with one row per origin and one column per
+#'   destination
+#' @param Z the vector of destination attractivenesses
+#' @param costs the cost matrix
+#' @param alpha the return to scale parameter
+#' @param beta the inverse cost scale parameter
+#' @param bipartite whether the origin and destination locations are distinct
+#' @param origin_data,destination_data `NULL` or lists of data about the
+#'   origin and destination locations (see `new_sim()`)
+#' @param ... additional named components of the object
+#' @param class the subclasses of the object, placed before `"sim_wpc"`
+#' @returns an object of class `c(class, "sim_wpc", "sim")`
+#' @noRd
 new_sim_wpc <- function(Y, Z, costs, alpha, beta, bipartite, origin_data,
                         destination_data, ..., class = character()) {
   new_sim(Y,

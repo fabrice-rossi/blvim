@@ -87,9 +87,10 @@ check_location_data <- function(bipartite, origin_data, destination_data, Y) {
 #'   (if `FALSE`, origins and destinations are the same locations)
 #' @param origin_data,destination_data `NULL` or lists of data about the
 #'   origin and destination locations, with optional components `names` (a
-#'   vector with one name per location) and `positions` (a matrix with one row
-#'   per location and 2 or 3 columns). When `bipartite` is `FALSE`, they must
-#'   be identical if both are given, and the one given is used for both
+#'   vector with one name per location), `positions` (a numeric matrix with
+#'   one row per location and 2 or 3 columns) and `variables` (a data frame
+#'   with one row per location). When `bipartite` is `FALSE`, they must be
+#'   identical if both are given, and the one given is used for both
 #' @param ... additional named components of the object (e.g. `costs`,
 #'   `alpha` and `beta` for the subclasses)
 #' @param class the subclasses of the object, placed before `"sim"`
@@ -118,6 +119,16 @@ new_sim <- function(Y,
   )
 }
 
+#' Describe a spatial interaction model with cli
+#'
+#' Generic function used by the `format()` methods of the models (and by
+#' `format.summary_sim_list()`): each method emits cli text describing the
+#' model, in a `cli::cli_format_method()` context.
+#'
+#' @param sim a spatial interaction model, an object of class `sim`
+#' @param ... additional parameters for the methods
+#' @returns the value of the last cli call, used for its side effect
+#' @noRd
 sim_cli_rep <- function(sim, ...) {
   UseMethod("sim_cli_rep")
 }

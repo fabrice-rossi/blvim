@@ -1,3 +1,24 @@
+#' Create a BLV spatial interaction model object
+#'
+#' Low level constructor of the `sim_blvim` class, the models computed by
+#' [blvim()].
+#'
+#' @param Y,Z,costs,alpha,beta,bipartite,origin_data,destination_data the
+#'   components of a production constrained model (see `new_sim_wpc()`)
+#' @param iteration the number of iterations of the algorithm
+#' @param converged whether the algorithm converged
+#' @param kappa the vector of the conversion factors of the destinations
+#' @param algorithm the name of the algorithm used to compute the model
+#' @param diagnostic the convergence diagnostic of the algorithm
+#' @param logs `NULL` or the logs of the runs of a multi-start or local
+#'   search (see [sim_logs()])
+#' @param runs `NULL` or the models of the runs, a `sim_list` (see
+#'   [sim_runs()])
+#' @param initial_Z the initial attractivenesses of the selected run
+#' @param ... additional named components of the object
+#' @param class the subclasses of the object, placed before `"sim_blvim"`
+#' @returns an object of class `c(class, "sim_blvim", "sim_wpc", "sim")`
+#' @noRd
 new_sim_blvim <- function(Y, Z, costs, alpha, beta, bipartite, origin_data,
                           destination_data, iteration, converged, kappa,
                           algorithm,
