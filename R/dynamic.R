@@ -9,13 +9,16 @@
 #' The other algorithms of [blvim()], including the Newton method used by
 #' `"automatic"` for \eqn{\alpha<1}, use only the `history` parameter.
 #'
-#' @param rho_init Initial value of the gradient step in the line search. The
-#'   step is applied to the rescaled attractivenesses \eqn{U_j}, which sum to
-#'   one, and has the same meaning for the gradient ascent of `"automatic"`
-#'   and for `"gradient_z"`; see [blvim()].
-#' @param shrink Shrink factor for the gradient step in the line search.
-#' @param sufficient_increase Relative sufficient increase in the line search.
-#' @param ls_iter_max Maximum number of iterations of the line search.
+#' @param rho_init Initial value of the gradient step in the line search, a
+#'   positive number. The step is applied to the rescaled attractivenesses
+#'   \eqn{U_j}, which sum to one, and has the same meaning for the gradient
+#'   ascent of `"automatic"` and for `"gradient_z"`; see [blvim()].
+#' @param shrink Shrink factor for the gradient step in the line search, a
+#'   number in \eqn{(0, 1)}.
+#' @param sufficient_increase Relative sufficient increase in the line search,
+#'   a number in \eqn{(0, 1)}.
+#' @param ls_iter_max Maximum number of iterations of the line search, a
+#'   positive integer.
 #' @param preconditioner `NULL` (default) or a vector of strictly positive
 #'   values with one value per destination location. The gradient of the
 #'   potential with respect to the variables of the algorithm (the
@@ -67,6 +70,10 @@ blvim_gradient_control <- function(rho_init = 0.5,
                                    preconditioner = NULL,
                                    history = FALSE,
                                    first_step = NULL) {
+  check_positive_number(rho_init)
+  check_fraction(shrink)
+  check_fraction(sufficient_increase)
+  check_count(ls_iter_max, positive = TRUE)
   valid_preconditioner <- is.null(preconditioner) || (
     is.numeric(preconditioner) && length(preconditioner) > 0 &&
       !anyNA(preconditioner) && all(is.finite(preconditioner)) &&

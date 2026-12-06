@@ -200,6 +200,31 @@ check_number_or_null <- function(value, arg = rlang::caller_arg(value),
   check_positive_number(value, arg = arg, call = call, null_ok = TRUE)
 }
 
+#' Check a fraction
+#'
+#' Checks that a value is a single number in the open interval \eqn{(0, 1)}.
+#'
+#' @param value the value to check
+#' @param arg the name of the argument, for the error message
+#' @param call the environment of the call, for the error message
+#' @returns `NULL`, invisibly; called for its side effect (an error when the
+#'   value is not in \eqn{(0, 1)})
+#' @noRd
+check_fraction <- function(value, arg = rlang::caller_arg(value),
+                           call = rlang::caller_env()) {
+  valid <- is.numeric(value) && length(value) == 1L && !is.na(value) &&
+    value > 0 && value < 1
+  if (!valid) {
+    cli::cli_abort(
+      c("{.arg {arg}} must be a number in (0, 1)",
+        "x" = wrong_value_bullet(value)
+      ),
+      call = call
+    )
+  }
+  invisible(NULL)
+}
+
 #' Check a count
 #'
 #' Checks that a value is a single non negative (or positive) whole number.

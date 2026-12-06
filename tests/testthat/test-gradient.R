@@ -301,6 +301,23 @@ test_that("blvim_gradient_control validates the first step", {
   }
 })
 
+test_that("blvim_gradient_control validates the line search parameters", {
+  expect_no_error(blvim_gradient_control(0.1, 0.9, 0.5, 1))
+  for (wrong in list("a", c(1, 2), 0, -1, NA_real_, Inf)) {
+    expect_error(blvim_gradient_control(rho_init = wrong), "rho_init")
+  }
+  for (wrong in list("a", c(0.5, 0.6), 0, 1, -1, NA_real_)) {
+    expect_error(blvim_gradient_control(shrink = wrong), "shrink")
+    expect_error(
+      blvim_gradient_control(sufficient_increase = wrong),
+      "sufficient_increase"
+    )
+  }
+  for (wrong in list("a", c(1, 2), 0, -3, 2.5, NA_real_)) {
+    expect_error(blvim_gradient_control(ls_iter_max = wrong), "ls_iter_max")
+  }
+})
+
 test_that("first_step limits the first step of the gradient ascent", {
   costs <- french_cities_distances[1:20, 1:20] / 1000
   X <- rep(1, 20)

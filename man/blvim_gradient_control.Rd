@@ -15,16 +15,19 @@ blvim_gradient_control(
 )
 }
 \arguments{
-\item{rho_init}{Initial value of the gradient step in the line search. The
-step is applied to the rescaled attractivenesses \eqn{U_j}, which sum to
-one, and has the same meaning for the gradient ascent of \code{"automatic"}
-and for \code{"gradient_z"}; see \code{\link[=blvim]{blvim()}}.}
+\item{rho_init}{Initial value of the gradient step in the line search, a
+positive number. The step is applied to the rescaled attractivenesses
+\eqn{U_j}, which sum to one, and has the same meaning for the gradient
+ascent of \code{"automatic"} and for \code{"gradient_z"}; see \code{\link[=blvim]{blvim()}}.}
 
-\item{shrink}{Shrink factor for the gradient step in the line search.}
+\item{shrink}{Shrink factor for the gradient step in the line search, a
+number in \eqn{(0, 1)}.}
 
-\item{sufficient_increase}{Relative sufficient increase in the line search.}
+\item{sufficient_increase}{Relative sufficient increase in the line search,
+a number in \eqn{(0, 1)}.}
 
-\item{ls_iter_max}{Maximum number of iterations of the line search.}
+\item{ls_iter_max}{Maximum number of iterations of the line search, a
+positive integer.}
 
 \item{preconditioner}{\code{NULL} (default) or a vector of strictly positive
 values with one value per destination location. The gradient of the
