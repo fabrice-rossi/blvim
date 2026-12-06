@@ -89,8 +89,8 @@
 
 #' Distances and travel times between French cities
 #'
-#' Distances in metres and travel times in minutes between the French cities with at least
-#' 50,000 inhabitants ([french_cities]).
+#' Distances in metres and travel times in seconds between the French cities
+#' with at least 50,000 inhabitants ([french_cities]).
 #'
 #' Both data sets are square matrices of dimension (121, 121). If `D` is one of
 #' the matrices, `D[i,j]` is the distance from the city with id `rownames(D)[i]`

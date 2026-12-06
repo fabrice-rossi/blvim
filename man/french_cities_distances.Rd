@@ -25,8 +25,8 @@ french_cities_distances
 french_cities_times
 }
 \description{
-Distances in metres and travel times in minutes between the French cities with at least
-50,000 inhabitants (\link{french_cities}).
+Distances in metres and travel times in seconds between the French cities
+with at least 50,000 inhabitants (\link{french_cities}).
 }
 \details{
 Both data sets are square matrices of dimension (121, 121). If \code{D} is one of

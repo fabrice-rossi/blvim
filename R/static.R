@@ -84,8 +84,12 @@
 #'   destination with a positive attractiveness.
 #' @param bipartite when `TRUE` (default value), the origin and destination
 #'   locations are considered to be distinct. When `FALSE`, a single set of
-#'   locations plays both roles. This only affects functions specific to this
-#'   latter case, such as [terminals()].
+#'   locations plays both roles: the cost matrix must be square, the origin
+#'   and destination location data are identical (`origin_data` and
+#'   `destination_data` must be identical when both are given) and the
+#'   functions specific to this case, such as [terminals()], can be used. In
+#'   [blvim()] and [grid_blvim()], it also changes the default starting point
+#'   (see the Initialisation and multiple runs section of [blvim()]).
 #' @param origin_data `NULL` or a list of additional data about the origin
 #'   locations (see details)
 #' @param destination_data `NULL` or a list of additional data about the

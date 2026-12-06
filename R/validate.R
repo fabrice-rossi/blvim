@@ -528,7 +528,8 @@ check_with_variables <- function(with_variables, call = rlang::caller_env()) {
 #' Validate quantile specification
 #'
 #' The function verifies that qmin and qmax are numerical values such that
-#' 0<=qmin<qmax<=1. It aborts in case of problem.
+#' 0<=qmin<=qmax<=1 (equal quantiles are allowed). It aborts in case of
+#' problem.
 #'
 #' @param qmin low quantile
 #' @param qmax high quantile
@@ -555,7 +556,7 @@ check_quantiles <- function(qmin, qmax, call = rlang::caller_env()) {
   }
   if (qmin > qmax) {
     cli::cli_abort(
-      c("{.arg qmin} cannot be larger than or equal to {.arg qmax}",
+      c("{.arg qmin} cannot be larger than {.arg qmax}",
         "x" = "{.arg qmin} = {.val {qmin}} > {.val {qmax}} = {.arg qmax}"
       ),
       call = call
