@@ -141,6 +141,37 @@ test_that("flow_colour_by works without location variables", {
   )
 })
 
+test_that("flow_colour_by sees the names and the variables of the locations", {
+  skip_if_not_installed("ggplot2")
+  model <- colour_by_model(bipartite = TRUE)
+  location_names(model) <- list(
+    origin = paste0("o", 1:8), destination = paste0("d", 1:12)
+  )
+  cut_off <- 0.01
+  ## the data frame of fortify(), whether the names are drawn or not
+  flow_data <- ggplot2::fortify(model,
+    with_positions = TRUE, with_names = TRUE, with_variables = TRUE,
+    cut_off = cut_off
+  )
+  for (with_names in c(FALSE, TRUE)) {
+    plot <- ggplot2::autoplot(model,
+      with_positions = TRUE, with_names = with_names, cut_off = cut_off,
+      flow_colour_by = paste(origin_name, origin_group, destination_size)
+    )
+    ## two rows per segment, in the order of the flows (bipartite model)
+    expect_equal(
+      plot$data$.flow_colour[!duplicated(plot$data$.segment)],
+      paste(flow_data$origin_name, flow_data$origin_group,
+        flow_data$destination_size)
+    )
+  }
+  ## the available columns are listed in the order of fortify()
+  expect_snapshot(
+    ggplot2::autoplot(model, with_positions = TRUE, flow_colour_by = nope),
+    error = TRUE
+  )
+})
+
 test_that("the colour mappings accept .env without location variables", {
   skip_if_not_installed("ggplot2")
   model <- colour_by_model()

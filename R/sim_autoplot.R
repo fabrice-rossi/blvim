@@ -1639,9 +1639,7 @@ autoplot.sim <- function(object,
     main_tolerance = main_tolerance
   )
   if (flow_lines && !rlang::quo_is_null(flow_colour_by)) {
-    sim_data <- add_flow_colour(
-      sim_data, object, flows, cut_off, flow_colour_by, main_tolerance
-    )
+    sim_data <- add_flow_colour(sim_data, object, flow_colour_by)
   }
   if (flow_lines && (show_points || with_names)) {
     ## without disks, the names of the destinations are shown

@@ -253,9 +253,7 @@ grid_autoplot <- function(sim_df, key,
   if (flow_lines && !rlang::quo_is_null(flow_colour_by)) {
     pre_data <- Map(
       function(sim_data, model) {
-        add_flow_colour(
-          sim_data, model, flows, cut_off, flow_colour_by, main_tolerance
-        )
+        add_flow_colour(sim_data, model, flow_colour_by)
       },
       pre_data, as.list(sim_column(sim_df))
     )

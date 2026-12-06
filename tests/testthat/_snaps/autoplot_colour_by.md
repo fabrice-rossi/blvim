@@ -1,3 +1,14 @@
+# flow_colour_by sees the names and the variables of the locations
+
+    Code
+      ggplot2::autoplot(model, with_positions = TRUE, flow_colour_by = nope)
+    Condition
+      Error in `ggplot2::autoplot()`:
+      ! Cannot evaluate `flow_colour_by`.
+      i The columns of the flows are x, y, xend, yend, origin_idx, destination_idx, flow, origin_name, destination_name, origin_group, destination_side, and destination_size.
+      Caused by error:
+      ! object 'nope' not found
+
 # colour mappings are validated
 
     Code
