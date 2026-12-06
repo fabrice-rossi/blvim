@@ -262,12 +262,22 @@ in parallel, then its local search sequentially, with the random number
 generator of the session. The greedy search of \code{grid_blvim()} follows the
 values of \code{beta} for each value of \code{alpha} in parallel (its first phase),
 then restarts the models from their neighbours sequentially. As the search
-of each value of \code{alpha} draws its random numbers (some of the candidate
-moves, the random restarts) from its own stream of the L'Ecuyer-CMRG
-generator, created from the seed of the session, its results do not
-depend on the plan either. As the first phase computes the values of
-\code{alpha} with a single worker each, it can use at most as many workers as
-there are values of \code{alpha}.
+of each value of \code{alpha} and the neighbour restarts draw their random
+numbers (some of the candidate moves, the random restarts) from their own
+streams of the L'Ecuyer-CMRG generator, created from the seed of the
+session before the parallel calculation, its results do not depend on the
+plan either. As the first phase computes the values of \code{alpha} with a
+single worker each, it can use at most as many workers as there are values
+of \code{alpha}.
+
+With workers on other machines, such as a \code{cluster} plan on the nodes of
+a computing cluster, set \code{gc = FALSE} in the plan, for instance
+\code{future::plan(future::cluster, workers = cl, gc = FALSE)}. The
+calculations are split into about four futures per worker, and recent
+versions of \pkg{future} make each worker collect its garbage after each
+future by default, an exchange with the main process that can cost about
+a second per future with remote workers. The workers still collect their
+garbage when needed.
 }
 
 \section{Location data}{
