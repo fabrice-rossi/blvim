@@ -2,6 +2,13 @@ url: https://fabrice-rossi.github.io/blvim/
 template:
   bootstrap: 5
   math-rendering: mathjax
+navbar:
+  structure:
+    left: [getstarted, reference, articles, news]
+  components:
+    getstarted:
+      text: Get started
+      href: articles/tutorial.html
 reference:
 - title: "Creating spatial interaction models"
   desc: "Functions for creating spatial interaction models and extracting their parameters."
@@ -11,13 +18,16 @@ reference:
   - blvim_gradient_control
   - blvim_greedy_control
   - blvim_initialise
+  - blvim_simplex_initialise
   - costs
   - inverse_cost
   - return_to_scale
   - sim_conversion
   - sim_is_bipartite
   - starts_with("location_")
+  - -location_autoplot
   - starts_with("destination_")
+  - -destination_flow
   - starts_with("origin_")
 - title: "Using spatial interaction models"
   desc: "Functions for getting properties of spatial interaction models."
@@ -31,11 +41,18 @@ reference:
   - main_flows
   - production
   - sim_potential
-  - sim_residual_jacobian
+- title: "Stability and sensitivity of equilibria"
+  desc: >
+    Functions for analysing the active destinations, the stability and the
+    sensitivity to the parameters of the equilibria computed by `blvim()`.
+  contents:
   - sim_active
+  - grid_sim_active
   - sim_stability
   - sim_stability_margin
+  - grid_sim_stability_margin
   - sim_sensitivity
+  - sim_residual_jacobian
 - title: "Monitoring the construction of spatial interaction models"
   desc: "Functions for getting diagnostics of the algorithms used to build the models."
   contents:
@@ -59,6 +76,10 @@ reference:
   contents:
   - costs.sim_list
   - starts_with("grid_")
+  - -grid_autoplot
+  - -grid_var_autoplot
+  - -grid_sim_active
+  - -grid_sim_stability_margin
   - median.sim_list
   - quantile.sim_list
   - sim_df
@@ -81,7 +102,6 @@ reference:
 - title: "Helper functions"
   contents:
   - sample_weighted_simplex
-  - blvim_simplex_initialise
 - title: "Package options"
   contents:
   - blvim-package
