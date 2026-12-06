@@ -349,7 +349,7 @@ position_limits <- function(current_plot, ranges, adjust_limits) {
   if (adjust_limits) {
     current_plot
   } else {
-    current_plot + ggplot2::lims(x = ranges$x, y = ranges$y)
+    current_plot + map_limits(ranges)
   }
 }
 
@@ -1220,6 +1220,7 @@ sim_list_autoplot <- function(sim_list,
 #'   main flows of an origin are its flows that are at least
 #'   `1 - main_tolerance` times its largest flow, see [main_flows()]. A
 #'   warning is issued when it is given for another representation.
+#' @inheritParams autoplot.sim
 #'
 #' @returns a ggplot object
 #' @seealso [fortify.sim_list()], [quantile.sim_list()], [grid_sim_active()],
@@ -1333,7 +1334,8 @@ autoplot.sim_list <- function(object,
                               name_avoid_flows =
                                 getOption("blvim.name_avoid_flows", 0.25),
                               name_locations = c("values", "all"),
-                              main_tolerance = 0.1) {
+                              main_tolerance = 0.1,
+                              background = NULL) {
   with_name_avoid_flows <- !missing(name_avoid_flows)
   with_name_locations <- !missing(name_locations)
   with_cut_off <- !missing(cut_off)
@@ -1385,10 +1387,11 @@ autoplot.sim_list <- function(object,
     with_labels, with_normalisation, normalisation,
     with_quantiles = !missing(qmin) || !missing(qmax)
   )
+  background <- check_background(background, with_positions)
   sim_data_stat <- sim_list_plot_data(object, flows, normalisation, qmin, qmax,
     main_tolerance = main_tolerance
   )
-  sim_list_autoplot(
+  pre <- sim_list_autoplot(
     object, sim_data_stat, flows, with_names, with_positions,
     cut_off, adjust_limits, with_labels, normalisation,
     qmin = qmin, qmax = qmax,
@@ -1398,6 +1401,7 @@ autoplot.sim_list <- function(object,
     name_avoid = name_avoid, name_locations = name_locations,
     ...
   )
+  add_background(pre, background)
 }
 
 #' Validate the colour parameters of the variability plots

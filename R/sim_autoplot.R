@@ -208,10 +208,7 @@ sim_autoplot_flow_pos <- function(sim, sim_data, flows,
   }
   if (!adjust_limits) {
     positions <- location_positions(sim)
-    pre <- pre + ggplot2::lims(
-      x = ranges$x,
-      y = ranges$y
-    )
+    pre <- pre + map_limits(ranges)
   }
   pre
 }
@@ -641,10 +638,7 @@ sim_autoplot_destination_pos <- function(positions, sim_data, size_var,
     ranges <- plot_with_names$ranges
   }
   if (!adjust_limits) {
-    pre <- pre + ggplot2::lims(
-      x = ranges$x,
-      y = ranges$y
-    )
+    pre <- pre + map_limits(ranges)
   }
   pre
 }
@@ -1269,6 +1263,20 @@ are both shown as disks (bipartite models)"
 #'   only the largest flow of each origin is kept (all of them when they are
 #'   exactly tied). A warning is issued when it is given for another
 #'   representation.
+#' @param background a background drawn below all the layers of the maps
+#'   (`with_positions = TRUE`): a ggplot2 layer, such as
+#'   `ggplot2::geom_sf(data = borders)` for the borders of regions (an sf
+#'   object) or [ggplot2::annotation_raster()] for an image, or a list of
+#'   layers, drawn in their order. The layers keep their own data and do not
+#'   inherit the aesthetics of the map (`inherit.aes = FALSE`); they are
+#'   repeated in all the panels. `NULL` (default) draws no background. A
+#'   warning is issued when it is given for a figure that is not a map. With
+#'   [ggplot2::geom_sf()], ggplot2 uses [ggplot2::coord_sf()] by default, and
+#'   a coordinate system added to the plot, e.g.
+#'   `coord_sf(crs = "epsg:4326")`, replaces it. Unless `adjust_limits` is
+#'   `TRUE`, the limits of the map remain those of the locations, whatever
+#'   the extent of the background; otherwise, they include the background
+#'   (the limits of [ggplot2::coord_sf()], `xlim` and `ylim`, restrict them).
 #' @param ... additional parameters, see details
 #' @seealso [fortify.sim()] for the underlying data, [autoplot.sim_list()] for
 #'   collections of models, [grid_autoplot()] for models in a data frame,
@@ -1454,7 +1462,8 @@ autoplot.sim <- function(object,
                          name_avoid_flows =
                            getOption("blvim.name_avoid_flows", 0.25),
                          name_locations = c("values", "all"),
-                         main_tolerance = 0.1) {
+                         main_tolerance = 0.1,
+                         background = NULL) {
   disk_colour_by <- rlang::enquo(disk_colour_by)
   flow_colour_by <- rlang::enquo(flow_colour_by)
   with_name_avoid_flows <- !missing(name_avoid_flows)
@@ -1526,6 +1535,7 @@ autoplot.sim <- function(object,
     with_adjust_limits, adjust_limits, with_with_labels,
     with_labels
   )
+  background <- check_background(background, with_positions)
   sim_data <- fortify_sim_internal(object,
     flows = flows,
     with_names = with_names,
@@ -1549,7 +1559,7 @@ autoplot.sim <- function(object,
   } else {
     sim_data_point <- NULL
   }
-  sim_autoplot(
+  pre <- sim_autoplot(
     object, sim_data, sim_data_point, show_points, flows, with_names, with_positions,
     cut_off,
     adjust_limits, with_labels,
@@ -1562,4 +1572,5 @@ autoplot.sim <- function(object,
     name_avoid = name_avoid, name_locations = name_locations,
     ...
   )
+  add_background(pre, background)
 }

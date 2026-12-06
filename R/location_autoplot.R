@@ -162,7 +162,8 @@ location_autoplot <- function(sim, value,
                               disk_alpha = 1,
                               disk_size = 6,
                               disk_colour = NULL,
-                              sign_colours = NULL) {
+                              sign_colours = NULL,
+                              background = NULL) {
   rlang::check_installed("ggplot2", reason = "to use `location_autoplot()`")
   with_cut_off <- !missing(cut_off)
   with_adjust_limits <- !missing(adjust_limits)
@@ -236,6 +237,7 @@ with {.code with_positions = TRUE}"
       )
     )
   }
+  background <- check_background(background, with_positions)
   value <- unname(value)
   if (locations == "origin") {
     positions <- origin_positions(sim)
@@ -248,7 +250,7 @@ with {.code with_positions = TRUE}"
     if (is.null(positions)) {
       cli::cli_abort("Missing {locations} location positions")
     }
-    if (categorical) {
+    pre <- if (categorical) {
       location_categorical_pos(
         positions, value, value_label, lnames, with_names,
         adjust_limits, with_labels, disk_alpha, disk_size
@@ -260,6 +262,7 @@ with {.code with_positions = TRUE}"
         disk_colour, sign_colours
       )
     }
+    add_background(pre, background)
   } else {
     sim_data <- destination_values_df(value, "value", with_names, FALSE,
       location = locations

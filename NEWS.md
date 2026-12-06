@@ -347,6 +347,15 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   rule (the locations whose value is above `cut_off`), while `"all"` also
   names the locations at an end of a drawn arrow, so that every arrow starts
   and ends at a named location.
+* the maps of `autoplot()` for a model, a `sim_list`, a `sim_stability` and
+  a `sim_sensitivity`, of `location_autoplot()`, `grid_autoplot()` and
+  `grid_var_autoplot()` gain a `background` argument: a ggplot2 layer or a
+  list of layers drawn below all the layers of the map, for instance the
+  borders of regions with `geom_sf(data = borders)` or an image with
+  `annotation_raster()`. The layers do not inherit the aesthetics of the map
+  and are repeated in all the panels; the limits of the map remain those of
+  the locations (unless `adjust_limits = TRUE`), the background being
+  clipped instead of removed.
 
 ## Documentation
 

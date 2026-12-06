@@ -137,7 +137,8 @@ grid_autoplot <- function(sim_df, key,
                           name_avoid_flows =
                             getOption("blvim.name_avoid_flows", 0.25),
                           name_locations = c("values", "all"),
-                          main_tolerance = 0.1) {
+                          main_tolerance = 0.1,
+                          background = NULL) {
   rlang::check_installed("ggplot2", reason = "to use `grid_autoplot()`")
   disk_colour_by <- rlang::enquo(disk_colour_by)
   flow_colour_by <- rlang::enquo(flow_colour_by)
@@ -228,6 +229,7 @@ grid_autoplot <- function(sim_df, key,
     with_adjust_limits, adjust_limits, with_with_labels,
     with_labels
   )
+  background <- check_background(background, with_positions)
   expr <- rlang::enquo(key)
   if (rlang::quo_is_missing(expr)) {
     val <- seq_len(nrow(sim_df))
@@ -294,6 +296,7 @@ grid_autoplot <- function(sim_df, key,
   if (!is.null(fw_params)) {
     fw_parameters <- c(fw_parameters, fw_params)
   }
-  pre +
+  pre <- pre +
     do.call(ggplot2::facet_wrap, fw_parameters)
+  add_background(pre, background)
 }

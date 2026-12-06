@@ -202,7 +202,8 @@ autoplot.sim_stability <- function(object,
                                    disk_alpha = 1,
                                    disk_size = 6,
                                    kind_colours = NULL,
-                                   sign_colours = NULL) {
+                                   sign_colours = NULL,
+                                   background = NULL) {
   rlang::check_dots_empty()
   with_cut_off <- !missing(cut_off)
   with_adjust_limits <- !missing(adjust_limits)
@@ -242,6 +243,11 @@ autoplot.sim_stability <- function(object,
     object, type, which, with_names, with_positions,
     cut_off
   )
+  background <- check_background(background,
+    type == "eigenvector" && with_positions,
+    reason = "for the map of an eigenvector, with
+{.code type = \"eigenvector\"} and {.code with_positions = TRUE}"
+  )
   if (type == "eigenvector") {
     sim_autoplot_warning(
       with_names, with_positions,
@@ -265,12 +271,13 @@ autoplot.sim_stability <- function(object,
       ggplot2::labs(x = "rank", y = "rate", colour = NULL)
   } else if (with_positions) {
     sim_data$abs_component <- abs(sim_data$component)
-    signed_destination_pos(
+    pre <- signed_destination_pos(
       object$positions, sim_data, "component", "abs_component",
       with_names, adjust_limits, with_labels, disk_alpha, disk_size,
       sign_colours
     ) +
       ggplot2::labs(size = "|component|")
+    add_background(pre, background)
   } else {
     destination_bar_plot(
       sim_data, "component", with_names,
@@ -367,7 +374,8 @@ autoplot.sim_sensitivity <- function(object,
                                      ...,
                                      disk_alpha = 1,
                                      disk_size = 6,
-                                     sign_colours = NULL) {
+                                     sign_colours = NULL,
+                                     background = NULL) {
   rlang::check_dots_empty()
   with_cut_off <- !missing(cut_off)
   with_adjust_limits <- !missing(adjust_limits)
@@ -403,6 +411,7 @@ autoplot.sim_sensitivity <- function(object,
     with_adjust_limits, adjust_limits,
     with_with_labels, with_labels
   )
+  background <- check_background(background, with_positions)
   sim_data <- fortify_sensitivity_internal(
     object, parameter, with_names,
     with_positions, cut_off
@@ -411,7 +420,7 @@ autoplot.sim_sensitivity <- function(object,
     abs_derivative <- abs(sim_data$derivative)
     sim_data$relative <- abs_derivative /
       stats::ave(abs_derivative, sim_data$parameter, FUN = max)
-    signed_destination_pos(
+    pre <- signed_destination_pos(
       positions, sim_data, "derivative", "relative",
       with_names, adjust_limits, with_labels, disk_alpha, disk_size,
       sign_colours
@@ -422,6 +431,7 @@ autoplot.sim_sensitivity <- function(object,
       ) +
       ggplot2::theme(panel.spacing.x = ggplot2::unit(1.5, "lines")) +
       ggplot2::labs(size = "relative\n|derivative|")
+    add_background(pre, background)
   } else {
     destination_bar_plot(
       sim_data, "derivative", with_names,

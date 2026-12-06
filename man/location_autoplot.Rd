@@ -16,7 +16,8 @@ location_autoplot(
   disk_alpha = 1,
   disk_size = 6,
   disk_colour = NULL,
-  sign_colours = NULL
+  sign_colours = NULL,
+  background = NULL
 )
 }
 \arguments{
@@ -70,6 +71,21 @@ negative values: a character vector of two colours named \code{"+"}
 (non negative values) and \code{"-"} (negative values), e.g.
 \code{c("+" = "darkred", "-" = "steelblue")}. The default \code{NULL} gives the
 colours of the default fill scale of ggplot2.}
+
+\item{background}{a background drawn below all the layers of the maps
+(\code{with_positions = TRUE}): a ggplot2 layer, such as
+\code{ggplot2::geom_sf(data = borders)} for the borders of regions (an sf
+object) or \code{\link[ggplot2:annotation_raster]{ggplot2::annotation_raster()}} for an image, or a list of
+layers, drawn in their order. The layers keep their own data and do not
+inherit the aesthetics of the map (\code{inherit.aes = FALSE}); they are
+repeated in all the panels. \code{NULL} (default) draws no background. A
+warning is issued when it is given for a figure that is not a map. With
+\code{\link[ggplot2:geom_sf]{ggplot2::geom_sf()}}, ggplot2 uses \code{\link[ggplot2:coord_sf]{ggplot2::coord_sf()}} by default, and
+a coordinate system added to the plot, e.g.
+\code{coord_sf(crs = "epsg:4326")}, replaces it. Unless \code{adjust_limits} is
+\code{TRUE}, the limits of the map remain those of the locations, whatever
+the extent of the background; otherwise, they include the background
+(the limits of \code{\link[ggplot2:coord_sf]{ggplot2::coord_sf()}}, \code{xlim} and \code{ylim}, restrict them).}
 }
 \value{
 a ggplot object

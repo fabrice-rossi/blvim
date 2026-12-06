@@ -171,3 +171,117 @@ flow_fill_scale <- function(flow_transform = "identity") {
     do.call(ggplot2::scale_fill_continuous, transform_arg(flow_transform))
   }
 }
+
+#' Limits of a map
+#'
+#' Position scales with the limits of a map, which keep the values outside
+#' the limits (instead of the default censoring of ggplot2): the elements of
+#' the map are within the limits, but the layers of a background (see
+#' `add_background()`) can extend beyond them, and are clipped by the panel
+#' instead of being removed.
+#'
+#' @param ranges list with the ranges `x` and `y` of the map
+#' @returns a list of two continuous position scales
+#' @noRd
+map_limits <- function(ranges) {
+  keep <- function(x, range) x
+  list(
+    ggplot2::scale_x_continuous(limits = ranges$x, oob = keep),
+    ggplot2::scale_y_continuous(limits = ranges$y, oob = keep)
+  )
+}
+
+#' Validate the background of a map
+#'
+#' Validates the `background` argument of the maps: `NULL`, a ggplot2 layer
+#' or a list of layers (possibly nested). The coordinate systems of the list
+#' are accepted too, as `ggplot2::geom_sf()` returns a layer and a default
+#' `ggplot2::coord_sf()`. The function warns when a background is given to a
+#' figure that is not a map.
+#'
+#' @param background the background, see `autoplot.sim()`
+#' @param used `TRUE` when the figure is a map
+#' @param reason the condition under which the figure is a map, for the
+#'   warning (cli markup)
+#' @param call caller environment for proper error reporting
+#' @returns `NULL` when there is no background or when it is not used,
+#'   otherwise the flat list of its components (layers and coordinate
+#'   systems)
+#' @noRd
+check_background <- function(background, used,
+                             reason = "for the maps, with
+{.code with_positions = TRUE}",
+                             call = rlang::caller_env()) {
+  if (is.null(background)) {
+    return(NULL)
+  }
+  components <- flatten_background(background)
+  is_layer <- vapply(components, inherits, logical(1), what = "Layer")
+  is_coord <- vapply(components, inherits, logical(1), what = "Coord")
+  if (!any(is_layer) || !all(is_layer | is_coord)) {
+    cli::cli_abort(
+      c("{.arg background} must be a ggplot2 layer or a list of layers",
+        "x" = "{.arg background} is {.obj_type_friendly {background}}.",
+        "i" = "For instance {.code geom_sf(data = borders)} or
+{.code annotate(\"rect\", ...)}."
+      ),
+      call = call
+    )
+  }
+  if (!used) {
+    warn_unused_colours(
+      given = c(background = TRUE), used = c(background = FALSE),
+      reasons = c(background = reason), call = call
+    )
+    return(NULL)
+  }
+  components
+}
+
+#' Flatten a background into a list of ggplot2 components
+#'
+#' @param background a ggplot2 object or a (nested) list of such objects
+#' @returns a flat list of the objects; the elements of `background` that are
+#'   neither lists nor ggproto objects are kept as is (for the validation)
+#' @noRd
+flatten_background <- function(background) {
+  if (is.list(background) && !inherits(background, "ggproto")) {
+    do.call(c, c(list(list()), lapply(background, flatten_background)))
+  } else {
+    list(background)
+  }
+}
+
+#' Draw a background under the layers of a map
+#'
+#' Adds the layers of `background` to `plot` and moves them below its own
+#' layers, in their order. The layers of the background do not inherit the
+#' aesthetics of the map (`inherit.aes = FALSE`), as they have their own data.
+#' The coordinate systems of the background are added as is (the default
+#' `coord_sf()` of `ggplot2::geom_sf()` is replaced by a coordinate system
+#' added later to the plot).
+#'
+#' @param plot a ggplot object, a map
+#' @param background `NULL` or the components of the background, as returned
+#'   by `check_background()`
+#' @returns the plot with its background
+#' @noRd
+add_background <- function(plot, background) {
+  if (is.null(background)) {
+    return(plot)
+  }
+  n_layers <- length(plot$layers)
+  components <- lapply(background, function(component) {
+    if (inherits(component, "Layer")) {
+      ## a child of the layer, so that the object of the user is unchanged
+      ggplot2::ggproto(NULL, component, inherit.aes = FALSE)
+    } else {
+      component
+    }
+  })
+  plot <- plot + components
+  layers <- plot$layers
+  new_layers <- seq_len(length(layers) - n_layers) + n_layers
+  plot$layers <- c(layers[new_layers], layers[seq_len(n_layers)])
+  plot
+}
