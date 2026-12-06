@@ -292,7 +292,10 @@ production <- function(sim, ...) {
 
 #' @export
 production.sim <- function(sim, ...) {
-  rowSums(flows(sim))
+  ## avoids the copy of the flow matrix made by flows() to name it
+  pre <- rowSums(sim$Y)
+  names(pre) <- origin_names(sim)
+  pre
 }
 
 #' Extract the attractivenesses from a spatial interaction model object
@@ -396,7 +399,10 @@ destination_flow <- function(sim, ...) {
 
 #' @export
 destination_flow.sim <- function(sim, ...) {
-  colSums(flows(sim))
+  ## avoids the copy of the flow matrix made by flows() to name it
+  pre <- colSums(sim$Y)
+  names(pre) <- destination_names(sim)
+  pre
 }
 
 #' Return the number of iterations used to produce a spatial interaction model

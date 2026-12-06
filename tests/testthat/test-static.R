@@ -102,3 +102,16 @@ test_that("static_blvim use names from the cost matrix", {
   expect_equal(origin_names(model), letters[1:20])
   expect_equal(destination_names(model), LETTERS[1:25])
 })
+
+test_that("production and destination flows are named by location", {
+  config <- create_locations(10, 15, seed = 5)
+  model <- static_blvim(config$costs, config$X, 1.5, 1, config$Z)
+  expect_null(names(production(model)))
+  expect_null(names(destination_flow(model)))
+  origin_names(model) <- letters[1:10]
+  destination_names(model) <- LETTERS[1:15]
+  expect_identical(production(model), rowSums(flows(model)))
+  expect_identical(destination_flow(model), colSums(flows(model)))
+  expect_identical(names(production(model)), letters[1:10])
+  expect_identical(names(destination_flow(model)), LETTERS[1:15])
+})
