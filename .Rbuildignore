@@ -5,6 +5,7 @@
 ^_pkgdown\.yml$
 ^docs$
 ^pkgdown$
+^\.git$
 ^\.github$
 ^codemeta\.json$
 ^doc$
