@@ -182,6 +182,17 @@ test_that("argument validation rejects malformed inputs", {
   )
 })
 
+test_that("in dimension 1, all the points are the only point of the simplex", {
+  withr::local_seed(1)
+  for (face_fraction in c(0, 0.5, 1)) {
+    x <- sample_weighted_simplex(2, C = 3, n = 4, face_fraction = face_fraction)
+    expect_equal(x$Z, matrix(1.5, 4, 1))
+    expect_identical(x$n_face_points, 0L)
+  }
+  x <- sample_weighted_simplex(2, C = 3, n = 2, support_size = 1)
+  expect_equal(x$Z, matrix(1.5, 2, 1))
+})
+
 test_that("in dimension 2, the face points are the vertices", {
   withr::local_seed(1)
   kappa <- c(1, 2)

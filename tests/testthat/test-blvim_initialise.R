@@ -584,3 +584,16 @@ test_that("blvim passes destination-specific kappa to the initialiser", {
   blvim(costs, c(4, 6), 1, 1, Z = initialise, kappa = c(1, 2, 4))
   expect_identical(received_kappa, c(1, 2, 4))
 })
+
+test_that("blvim_simplex_initialise handles a single destination", {
+  withr::local_seed(1)
+  costs <- matrix(c(1, 2, 3), 3, 1)
+  context <- blvim_context(costs, c(1, 2, 3), 1.5, 1, 2, TRUE)
+  starts <- blvim_simplex_initialise(context, n = 3)
+  expect_equal(starts$Z, matrix(3, 3, 1))
+  model <- blvim(costs, c(1, 2, 3), 1.5, 1,
+    Z = blvim_initialise(n = 3), kappa = 2
+  )
+  expect_equal(unname(attractiveness(model)), 3)
+  expect_true(sim_converged(model))
+})

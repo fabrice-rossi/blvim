@@ -123,10 +123,12 @@ check_support_size <- function(support_size, n, d,
 #'
 #' with \eqn{Z_j=0} for \eqn{j \notin S}.
 #'
-#' @param kappa A numeric vector of length at least two containing finite,
-#'   strictly positive weights. These weights define the simplex constraint
+#' @param kappa A non-empty numeric vector containing finite, strictly
+#'   positive weights. These weights define the simplex constraint
 #'   \eqn{\sum_j \kappa_j Z_j=C}. The length of `kappa` is the ambient
-#'   dimension \eqn{d}.
+#'   dimension \eqn{d}. When \eqn{d=1}, the simplex is the single point
+#'   \eqn{C/\kappa_1}, without proper faces: all the points are this
+#'   interior point and `face_fraction` and `points_per_face` are ignored.
 #'
 #' @param C A finite, strictly positive numeric scalar giving the right-hand
 #'   side of the weighted-simplex constraint.
@@ -345,8 +347,12 @@ sample_weighted_simplex <- function(
       )
     )
   }
-  n_face_points <- as.integer(round(n * face_fraction))
   d <- length(kappa)
+  if (d == 1L) {
+    ## the simplex is a single point, without proper faces
+    face_fraction <- 0
+  }
+  n_face_points <- as.integer(round(n * face_fraction))
   if (n_face_points == 0L) {
     n_selected_faces <- 0L
     effective_points_per_face <- 0L

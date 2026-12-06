@@ -15,10 +15,12 @@ sample_weighted_simplex(
 )
 }
 \arguments{
-\item{kappa}{A numeric vector of length at least two containing finite,
-strictly positive weights. These weights define the simplex constraint
+\item{kappa}{A non-empty numeric vector containing finite, strictly
+positive weights. These weights define the simplex constraint
 \eqn{\sum_j \kappa_j Z_j=C}. The length of \code{kappa} is the ambient
-dimension \eqn{d}.}
+dimension \eqn{d}. When \eqn{d=1}, the simplex is the single point
+\eqn{C/\kappa_1}, without proper faces: all the points are this
+interior point and \code{face_fraction} and \code{points_per_face} are ignored.}
 
 \item{C}{A finite, strictly positive numeric scalar giving the right-hand
 side of the weighted-simplex constraint.}
