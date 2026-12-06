@@ -221,15 +221,10 @@ quantile.sim_list <- function(x,
   with_normalisation <- !missing(normalisation)
   normalisation <- rlang::arg_match(normalisation)
   if (flows != "full") {
-    if (with_normalisation) {
-      cli::cli_warn(
-        c("{.arg normalisation} is not used when {.arg flows}
-is not {.str full}",
-          "!" = "{.arg flows} is {.val {flows}} and
-{.arg normalisation} is {.val {normalisation}}"
-        )
-      )
-    }
+    warn_unused_args(
+      c(normalisation = with_normalisation), FALSE,
+      "when {.arg flows} is {.str full}"
+    )
     sim_data <- fortify.sim_list(x,
       data = NULL, flows = flows,
     )

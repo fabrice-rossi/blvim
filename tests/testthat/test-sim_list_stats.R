@@ -170,7 +170,7 @@ test_that("quantile warns about unused parameters", {
   expect_warning(quantile.sim_list(models,
     flows = "attractiveness",
     normalisation = "none"
-  ))
+  ), "only used when `flows` is \"full\"", fixed = TRUE)
   expect_warning(quantile.sim_list(models,
     flows = "destination",
     normalisation = "none"
