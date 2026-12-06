@@ -204,7 +204,7 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
                        active_tolerance = getOption(
                          "blvim.active_tolerance", 1e-5
                        )) {
-  check_positive_tolerance(active_tolerance)
+  check_positive_number(active_tolerance)
   if (lifecycle::is_present(conv_check)) {
     lifecycle::deprecate_soft(
       "0.2.0", "grid_blvim(conv_check)",

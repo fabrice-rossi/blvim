@@ -86,24 +86,8 @@ blvim_gradient_control <- function(rho_init = 0.5,
   if (!is.null(preconditioner)) {
     preconditioner <- as.double(preconditioner)
   }
-  if (!rlang::is_bool(history)) {
-    cli::cli_abort(
-      c("{.arg history} must be {.val TRUE} or {.val FALSE}",
-        "x" = "{.arg history} is {.val {head(history)}}"
-      )
-    )
-  }
-  valid_first_step <- is.null(first_step) || (
-    is.numeric(first_step) && length(first_step) == 1 &&
-      is.finite(first_step) && first_step > 0
-  )
-  if (!valid_first_step) {
-    cli::cli_abort(
-      c("{.arg first_step} must be {.code NULL} or a positive number",
-        "x" = "{.arg first_step} is {.val {head(first_step)}}"
-      )
-    )
-  }
+  check_flag(history)
+  check_number_or_null(first_step)
   list(
     rho_init = rho_init,
     shrink = shrink,
@@ -942,7 +926,7 @@ blvim <- function(costs, X, alpha, beta, Z = NULL,
                   active_tolerance = getOption(
                     "blvim.active_tolerance", 1e-5
                   )) {
-  check_positive_tolerance(active_tolerance)
+  check_positive_number(active_tolerance)
   if (lifecycle::is_present(conv_check)) {
     lifecycle::deprecate_soft(
       "0.2.0", "blvim(conv_check)",
@@ -1273,8 +1257,8 @@ sim_runs <- function(sim, unique = FALSE, configuration_tolerance = NULL,
   if (!rlang::is_bool(unique)) {
     cli::cli_abort("{.arg unique} must be {.code TRUE} or {.code FALSE}")
   }
-  check_tolerance(configuration_tolerance)
-  check_tolerance(active_tolerance)
+  check_number_or_null(configuration_tolerance)
+  check_number_or_null(active_tolerance)
   check_top(top)
   check_potential_gap(potential_gap)
   if (is.null(sim$logs)) {
@@ -1409,7 +1393,7 @@ sim_logs <- function(sim, configuration_tolerance = NULL,
   if (!inherits(sim, "sim_blvim")) {
     cli::cli_abort("{.arg sim} must be an object of class {.cls sim_blvim}")
   }
-  check_tolerance(configuration_tolerance)
+  check_number_or_null(configuration_tolerance)
   active_tolerance <- model_active_tolerance(sim, active_tolerance)
   if (is.null(sim$logs)) {
     sim_diag <- sim$diagnostic

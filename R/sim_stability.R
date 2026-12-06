@@ -281,10 +281,7 @@ sim_stability.sim <- function(sim, ...) {
 sim_stability.sim_blvim <- function(sim, tolerance = 1e-6,
                                     active_tolerance = NULL, ...) {
   active_tolerance <- model_active_tolerance(sim, active_tolerance)
-  if (is.null(tolerance)) {
-    cli::cli_abort("{.arg tolerance} must be a positive number")
-  }
-  check_tolerance(tolerance)
+  check_positive_number(tolerance)
   local_blas_threads(length(attractiveness(sim)))
   model <- restricted_model(sim, active_tolerance)
   active <- model$active

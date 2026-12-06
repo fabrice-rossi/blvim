@@ -198,7 +198,7 @@ vanishing_destination <- function(min_U, active_tolerance) {
 #' summary(sim_history(model))
 summary.blvim_history <- function(object, active_tolerance = NULL, ...) {
   check_blvim_history(object)
-  check_tolerance(active_tolerance)
+  check_number_or_null(active_tolerance)
   if (is.null(active_tolerance)) {
     active_tolerance <- attr(object, "active_tolerance")
   }

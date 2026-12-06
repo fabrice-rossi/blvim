@@ -207,24 +207,7 @@ blvim_greedy_control <- function(max_trials = NULL,
                                  random_spread = 2L,
                                  activation_first_step = 0.01) {
   improvement <- rlang::arg_match(improvement)
-  valid_first_step <- is.null(activation_first_step) || (
-    is.numeric(activation_first_step) && length(activation_first_step) == 1 &&
-      is.finite(activation_first_step) && activation_first_step > 0
-  )
-  if (!valid_first_step) {
-    cli::cli_abort(
-      c(
-        paste(
-          "{.arg activation_first_step} must be {.code NULL} or a positive",
-          "number"
-        ),
-        "x" = paste(
-          "{.arg activation_first_step} is",
-          "{.val {head(activation_first_step)}}"
-        )
-      )
-    )
-  }
+  check_number_or_null(activation_first_step)
   valid_trials <- is.null(max_trials) ||
     (rlang::is_scalar_integerish(max_trials) && max_trials >= 1)
   if (!valid_trials) {
@@ -245,33 +228,11 @@ blvim_greedy_control <- function(max_trials = NULL,
       )
     )
   }
-  if (!rlang::is_bool(swaps)) {
-    cli::cli_abort("{.arg swaps} must be {.code TRUE} or {.code FALSE}.")
-  }
-  if (!rlang::is_bool(neighbours)) {
-    cli::cli_abort("{.arg neighbours} must be {.code TRUE} or {.code FALSE}.")
-  }
-  if (!rlang::is_scalar_integerish(max_moves) || max_moves < 0) {
-    cli::cli_abort(
-      c("{.arg max_moves} must be a non negative integer",
-        "x" = "{.arg max_moves} is {.val {max_moves}}"
-      )
-    )
-  }
-  if (!rlang::is_scalar_integerish(random_restarts) || random_restarts < 0) {
-    cli::cli_abort(
-      c("{.arg random_restarts} must be a non negative integer",
-        "x" = "{.arg random_restarts} is {.val {random_restarts}}"
-      )
-    )
-  }
-  if (!rlang::is_scalar_integerish(random_spread) || random_spread < 0) {
-    cli::cli_abort(
-      c("{.arg random_spread} must be a non negative integer",
-        "x" = "{.arg random_spread} is {.val {random_spread}}"
-      )
-    )
-  }
+  check_flag(swaps)
+  check_flag(neighbours)
+  check_count(max_moves)
+  check_count(random_restarts)
+  check_count(random_spread)
   valid_tolerance <- is.numeric(tolerance) && length(tolerance) == 1 &&
     is.finite(tolerance) && tolerance >= 0
   valid_tolerance <- is.null(tolerance) || valid_tolerance

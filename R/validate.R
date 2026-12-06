@@ -103,6 +103,136 @@ check_configuration <- function(costs, X, alpha, beta, Z, kappa, bipartite,
   }
 }
 
+#' Description of a wrong value in an error message
+#'
+#' Returns the cli template of the bullet that describes a wrong value in the
+#' error messages of the checks: the value itself when it is a short atomic
+#' vector, its type otherwise. The template refers to the variables `arg`
+#' (the name of the argument) and `value` (its value), which must exist in
+#' the environment where the message is interpolated.
+#'
+#' @param value the wrong value
+#' @returns a character string, a cli template
+#' @noRd
+wrong_value_bullet <- function(value) {
+  if ((is.numeric(value) || is.logical(value) || is.character(value)) &&
+    length(value) >= 1L && length(value) <= 5L) {
+    "{.arg {arg}} is {.val {value}}"
+  } else {
+    "{.arg {arg}} is {.obj_type_friendly {value}}"
+  }
+}
+
+#' Check a flag
+#'
+#' Checks that a value is `TRUE` or `FALSE` (see [rlang::is_bool()]).
+#'
+#' @param value the value to check
+#' @param arg the name of the argument, for the error message
+#' @param call the environment of the call, for the error message
+#' @returns `NULL`, invisibly; called for its side effect (an error when the
+#'   value is not a flag)
+#' @noRd
+check_flag <- function(value, arg = rlang::caller_arg(value),
+                       call = rlang::caller_env()) {
+  if (!rlang::is_bool(value)) {
+    cli::cli_abort(
+      c("{.arg {arg}} must be {.code TRUE} or {.code FALSE}",
+        "x" = wrong_value_bullet(value)
+      ),
+      call = call
+    )
+  }
+  invisible(NULL)
+}
+
+#' Check a positive number
+#'
+#' Checks that a value is a finite positive number (not `NULL`), for instance
+#' a tolerance.
+#'
+#' @param value the value to check
+#' @param arg the name of the argument, for the error message
+#' @param call the environment of the call, for the error message
+#' @param null_ok whether `NULL` is a valid value (used by
+#'   `check_number_or_null()`)
+#' @returns `NULL`, invisibly; called for its side effect (an error when the
+#'   value is not a positive number)
+#' @noRd
+check_positive_number <- function(value, arg = rlang::caller_arg(value),
+                                  call = rlang::caller_env(),
+                                  null_ok = FALSE) {
+  if (null_ok && is.null(value)) {
+    return(invisible(NULL))
+  }
+  valid <- is.numeric(value) && length(value) == 1L && is.finite(value) &&
+    value > 0
+  if (!valid) {
+    cli::cli_abort(
+      c(
+        if (null_ok) {
+          "{.arg {arg}} must be {.code NULL} or a positive number"
+        } else {
+          "{.arg {arg}} must be a positive number"
+        },
+        "x" = wrong_value_bullet(value)
+      ),
+      call = call
+    )
+  }
+  invisible(NULL)
+}
+
+#' Check a positive number or `NULL`
+#'
+#' Checks that a value is `NULL` or a finite positive number: a
+#' `NULL`-tolerant wrapper of `check_positive_number()`, for instance for a
+#' tolerance whose `NULL` value selects a default.
+#'
+#' @param value the value to check
+#' @param arg the name of the argument, for the error message
+#' @param call the environment of the call, for the error message
+#' @returns `NULL`, invisibly; called for its side effect (an error when the
+#'   value is neither `NULL` nor a positive number)
+#' @noRd
+check_number_or_null <- function(value, arg = rlang::caller_arg(value),
+                                 call = rlang::caller_env()) {
+  check_positive_number(value, arg = arg, call = call, null_ok = TRUE)
+}
+
+#' Check a count
+#'
+#' Checks that a value is a single non negative (or positive) whole number.
+#'
+#' @param value the value to check
+#' @param positive whether the value must be positive (non negative
+#'   otherwise)
+#' @param arg the name of the argument, for the error message
+#' @param call the environment of the call, for the error message
+#' @returns `NULL`, invisibly; called for its side effect (an error when the
+#'   value is not a count)
+#' @noRd
+check_count <- function(value, positive = FALSE,
+                        arg = rlang::caller_arg(value),
+                        call = rlang::caller_env()) {
+  valid <- rlang::is_scalar_integerish(value, finite = TRUE) &&
+    value >= if (positive) 1 else 0
+  if (!valid) {
+    cli::cli_abort(
+      c(
+        if (positive) {
+          "{.arg {arg}} must be a positive integer"
+        } else {
+          "{.arg {arg}} must be a non negative integer"
+        },
+        "x" = wrong_value_bullet(value)
+      ),
+      call = call
+    )
+  }
+  invisible(NULL)
+}
+
 #' Validate the with_variables parameter of the fortify methods
 #'
 #' @param with_variables the value to validate, which must be `TRUE` or

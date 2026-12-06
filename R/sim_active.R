@@ -101,7 +101,7 @@ sim_active.sim_blvim <- function(sim, active_tolerance = NULL, ...) {
 #' @export
 #' @rdname sim_active
 sim_active.sim_list <- function(sim, active_tolerance = NULL, ...) {
-  check_tolerance(active_tolerance)
+  check_number_or_null(active_tolerance)
   n_destinations <- ncol(costs(sim))
   active <- vapply(sim, sim_active, logical(n_destinations),
     active_tolerance = active_tolerance, ...
@@ -184,7 +184,7 @@ active_destinations <- function(U, active_tolerance) {
 #' @noRd
 option_active_tolerance <- function() {
   value <- getOption("blvim.active_tolerance", 1e-5)
-  check_positive_tolerance(value, arg = "blvim.active_tolerance")
+  check_positive_number(value, arg = "blvim.active_tolerance")
   value
 }
 
@@ -205,7 +205,7 @@ option_active_tolerance <- function() {
 model_active_tolerance <- function(sim, active_tolerance,
                                    arg = rlang::caller_arg(active_tolerance),
                                    call = rlang::caller_env()) {
-  check_tolerance(active_tolerance, arg = arg, call = call)
+  check_number_or_null(active_tolerance, arg = arg, call = call)
   if (is.null(active_tolerance)) {
     active_tolerance <- sim$active_tolerance
   }

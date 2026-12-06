@@ -199,37 +199,6 @@ check_potential_gap <- function(potential_gap, call = rlang::caller_env()) {
   invisible(NULL)
 }
 
-#' Check a positive number
-#'
-#' Checks that a value is a positive number (not `NULL`).
-#'
-#' @param value the value to check
-#' @param arg the name of the argument, for the error message
-#' @param call the environment of the call, for the error message
-#' @returns `NULL`, invisibly; called for its side effect (an error when the
-#'   value is not a positive number)
-#' @noRd
-check_positive_tolerance <- function(value, arg = rlang::caller_arg(value),
-                                     call = rlang::caller_env()) {
-  valid <- is.numeric(value) && length(value) == 1L && !is.na(value) &&
-    value > 0
-  if (!valid) {
-    cli::cli_abort("{.arg {arg}} must be a positive number", call = call)
-  }
-  invisible(NULL)
-}
-
-check_tolerance <- function(value, arg = rlang::caller_arg(value),
-                            call = rlang::caller_env()) {
-  if (!is.null(value) &&
-    !(is.numeric(value) && length(value) == 1L && !is.na(value) && value > 0)) {
-    cli::cli_abort(
-      "{.arg {arg}} must be {.code NULL} or a positive number",
-      call = call
-    )
-  }
-}
-
 new_blvim_logs <- function(logs) {
   class(logs) <- c("blvim_logs", setdiff(class(logs), "blvim_logs"))
   logs
