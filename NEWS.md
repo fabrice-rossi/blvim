@@ -404,6 +404,9 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   diagnostics of the algorithms, of the stability analysis and of
   collections of models, the data behind the figures and how to customise
   them.
+* the French cities example of `vignette("grid")` is now a case study on the
+  package website, "Case study: bipartite flows between French cities",
+  which reduces the size and the build time of the package.
 * the documentation has been proofread, with more cross-references between
   related functions and corrections of several inaccuracies.
 

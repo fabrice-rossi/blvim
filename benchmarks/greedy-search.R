@@ -1,9 +1,11 @@
 ## Global maximum search of grid_blvim(): independent multistart ascents
 ## compared with the greedy search (search = "greedy") and its variants
 ## (first or best improvement, max_trials, random restarts, without neighbour
-## restarts), on the three 30 x 30 grids of vignette("grid"): the French
-## cities with log population and population as production (bipartite) and
-## the European cities of eurodist (non bipartite).
+## restarts), on three 30 x 30 grids: the French cities with log population
+## and population as production (bipartite), of the case study "Bipartite
+## flows between French cities" of the website
+## (vignettes/articles/french-cities.Rmd), and the European cities of
+## eurodist (non bipartite), of vignette("grid").
 ##
 ## The reference potential of a model is the best one found by all the
 ## methods: "suboptimal" counts the models whose potential is below it
