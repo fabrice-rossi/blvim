@@ -5,6 +5,7 @@
 #include <limits>
 #include <utility>
 
+#include "model_kernels.h"
 #include "projection.h"
 
 namespace blvim {
@@ -39,11 +40,9 @@ namespace blvim {
     // W_ij = exp(-beta c_ij) / kappa_j^alpha, with each row scaled by its
     // maximum to avoid underflows. Row scaling cancels from the gradient, the
     // flows and relative changes of A.
-    arma::mat log_W = -beta * costs;
-    log_W.each_row() -= (alpha * arma::log(kappa)).t();
-    const arma::vec log_row_scale = arma::max(log_W, 1);
-    log_W.each_col() -= log_row_scale;
-    const arma::mat W = arma::exp(log_W);
+    const ScaledKernel kernel = scaled_kernel(costs, beta, alpha, kappa);
+    const arma::mat& W = kernel.W;
+    const arma::vec& log_row_scale = kernel.log_row_scale;
 
     // A_i = sum_j W_ij U_j^alpha
     arma::vec U_alpha = arma::pow(U, alpha);
@@ -67,7 +66,8 @@ namespace blvim {
         IterationRecord record;
         record.iteration = iteration;
         record.residual = out.gap;
-        record.merit = -arma::dot(X, arma::log(A) + log_row_scale) / alpha;
+        record.merit =
+            -origin_potential(X, arma::log(A) + log_row_scale, alpha);
         record.minimum_U = U.min();
         record.active =
             static_cast<int>(arma::accu(U > control.active_tolerance));
@@ -163,9 +163,7 @@ namespace blvim {
     else
       set_solver_status(out, code, message);
 
-    out.flows = W;
-    out.flows.each_row() %= U_alpha.t();
-    out.flows.each_col() %= X / A;
+    out.flows = assemble_flows(W, X / A, U_alpha);
     out.U = std::move(U);
     return out;
   }

@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "iteration_history.h"
+#include "model_kernels.h"
 #include "projected_ascent.h"
 #include "rcpp_conversions.h"
 #include "solver_status.h"
@@ -66,10 +67,9 @@ Rcpp::List blv(const arma::mat& costs,
                double active_tolerance = 1e-5) {
   // exp(-beta c_ij), with each row scaled by its maximum to avoid underflows.
   // The row scaling cancels from the flows.
-  arma::mat log_W = -beta * costs;
-  const arma::vec log_row_scale = arma::max(log_W, 1);
-  log_W.each_col() -= log_row_scale;
-  const arma::mat W = arma::exp(log_W);
+  const blvim::ScaledKernel kernel = blvim::scaled_kernel(costs, beta);
+  const arma::mat& W = kernel.W;
+  const arma::vec& log_row_scale = kernel.log_row_scale;
   const double X_tot = arma::sum(X);
   const double log_X_part = X_tot * std::log(X_tot) - X_tot;
 
@@ -148,7 +148,8 @@ Rcpp::List blv(const arma::mat& costs,
       // potential f(Z) = (1 / alpha) sum_i X_i log S_i - sum_j kappa_j Z_j,
       // stored as the merit of the projected ascent (see ascent_history())
       const double potential =
-          arma::dot(X, arma::log(A) + log_row_scale) / alpha - total;
+          blvim::origin_potential(X, arma::log(A) + log_row_scale, alpha) -
+          total;
       record.merit = log_X_part - potential;
       record.line_search_reductions = 0;
       record.minimum_U = U.min();
@@ -207,7 +208,7 @@ Rcpp::List blv(const arma::mat& costs,
   // flows of the last valid iterate (the last evaluated one, unless the
   // iterations stopped on an invalid state)
   if(out.evaluations > 0)
-    out.Y = (last_XA * last_Z_alpha.t()) % W;
+    out.Y = blvim::assemble_flows(W, last_XA, last_Z_alpha);
   if(converged)
     blvim::set_solver_status(out, blvim::SolverCode::converged, "converged");
   else

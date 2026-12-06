@@ -6,6 +6,7 @@
 #include <limits>
 
 #include "iteration_history.h"
+#include "model_kernels.h"
 #include "rcpp_conversions.h"
 #include "solver_status.h"
 
@@ -60,9 +61,10 @@ namespace {
    public:
     LogModel(const arma::mat& costs, const arma::vec& X, double alpha,
              double beta, const arma::vec& kappa)
-        : alpha_(alpha), log_X_(arma::log(X)), X_tot_(arma::accu(X)) {
-      log_W_ = -beta * costs;
-      log_W_.each_row() -= (alpha * arma::log(kappa)).t();
+        : alpha_(alpha),
+          log_W_(blvim::log_kernel(costs, beta, alpha, kappa)),
+          log_X_(arma::log(X)),
+          X_tot_(arma::accu(X)) {
       log_X_tot_ = std::log(X_tot_);
     }
 
@@ -115,7 +117,7 @@ namespace {
 
     // Minus the potential, up to a constant (see ascent_history()).
     double merit(const LogState& s) const {
-      return -arma::dot(arma::exp(log_X_), s.log_A) / alpha_;
+      return -blvim::origin_potential(arma::exp(log_X_), s.log_A, alpha_);
     }
 
     arma::mat flows(const LogState& s) const {
