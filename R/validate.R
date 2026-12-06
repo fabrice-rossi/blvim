@@ -437,6 +437,105 @@ check_disk_params <- function(disk_alpha, with_disk_alpha,
   invisible(NULL)
 }
 
+#' Validate the parameters of the names of the flow maps
+#'
+#' `name_avoid_flows` (the names avoid the drawn arrows whose flow is at
+#' least this fraction of the largest drawn flow) must be `NULL`, `NA` (no
+#' repulsion from the arrows) or a single number between 0 and 1: the
+#' function aborts otherwise. The size of the zones avoided around the arrows
+#' is given by the package option `blvim.name_avoid_size` (see
+#' `name_avoid_size_option()`), checked only when the repulsion is used.
+#' `name_locations` must have been matched with `rlang::arg_match()` by the
+#' calling function. Both parameters are only used by the flow maps with
+#' names: a warning is issued for each of them that was given in the call (not
+#' only taken from its default value or from the option) of another
+#' representation.
+#'
+#' @param name_avoid_flows the threshold of the arrows avoided by the names
+#' @param with_name_avoid_flows `TRUE` when `name_avoid_flows` was given in
+#'   the call of the calling function
+#' @param with_name_locations `TRUE` when `name_locations` was given in the
+#'   call of the calling function
+#' @param used `TRUE` when the representation is a flow map with names
+#' @param call caller environment for proper error reporting
+#' @returns `NULL` when the names do not avoid the arrows (repulsion disabled
+#'   or not used), otherwise a list with `threshold`, the value of
+#'   `name_avoid_flows`, and `size`, the size of the avoided zones
+#' @noRd
+check_name_params <- function(name_avoid_flows, with_name_avoid_flows,
+                              with_name_locations, used,
+                              call = rlang::caller_env()) {
+  ## NA (of any type but character) disables the repulsion
+  is_na <- rlang::is_scalar_atomic(name_avoid_flows) &&
+    !is.character(name_avoid_flows) && is.na(name_avoid_flows)
+  disabled <- is.null(name_avoid_flows) || is_na
+  if (!disabled) {
+    is_number <- rlang::is_scalar_double(name_avoid_flows) ||
+      rlang::is_scalar_integer(name_avoid_flows)
+    if (!is_number || name_avoid_flows < 0 || name_avoid_flows > 1) {
+      problem <- if (is_number) {
+        "{.arg name_avoid_flows} is {.val {name_avoid_flows}}"
+      } else {
+        "{.arg name_avoid_flows} is {.obj_type_friendly {name_avoid_flows}}"
+      }
+      cli::cli_abort(
+        c("{.arg name_avoid_flows} must be a single number between 0 and 1,
+{.code NULL} or {.code NA}",
+          "x" = problem
+        ),
+        call = call
+      )
+    }
+  }
+  given <- c(
+    name_avoid_flows = with_name_avoid_flows,
+    name_locations = with_name_locations
+  )
+  if (!used) {
+    for (arg in names(given)[given]) {
+      cli::cli_warn(
+        "{.arg {arg}} is only used when the names are shown on the flow maps,
+with {.code with_positions = TRUE} and {.code with_names = TRUE}",
+        call = call
+      )
+    }
+  }
+  if (disabled || !used) {
+    return(NULL)
+  }
+  list(threshold = name_avoid_flows, size = name_avoid_size_option(call))
+}
+
+#' Size of the zones of the arrows avoided by the names
+#'
+#' Reads and validates the package option `blvim.name_avoid_size` (1 when it
+#' is not set): a single non negative number, the `point.size` of ggrepel of
+#' the points placed along the arrows avoided by the names (see
+#' `flow_avoid_points()`). The function aborts when the option is invalid.
+#'
+#' @param call caller environment for proper error reporting
+#' @returns the size of the avoided zones
+#' @noRd
+name_avoid_size_option <- function(call = rlang::caller_env()) {
+  size <- getOption("blvim.name_avoid_size", 1)
+  is_number <- rlang::is_scalar_double(size) || rlang::is_scalar_integer(size)
+  if (!is_number || !is.finite(size) || size < 0) {
+    problem <- if (is_number) {
+      "{.code blvim.name_avoid_size} is {.val {size}}"
+    } else {
+      "{.code blvim.name_avoid_size} is {.obj_type_friendly {size}}"
+    }
+    cli::cli_abort(
+      c("The option {.code blvim.name_avoid_size} must be a single non
+negative number",
+        "x" = problem
+      ),
+      call = call
+    )
+  }
+  size
+}
+
 #' Validate a colour parameter of the figures
 #'
 #' A colour parameter is either `NULL` (when `null_ok` is `TRUE`), a single

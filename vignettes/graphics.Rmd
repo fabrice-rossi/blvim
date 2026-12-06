@@ -62,6 +62,7 @@ below.
 | `show_destination`, `show_attractiveness`, `show_production` | disks on the flow maps | `autoplot()` for `sim`, `grid_autoplot()` |
 | `flow_transform`, `flow_linewidth`, `flow_alpha` | scale and transparency of the individual flows | `autoplot()` for `sim` and `sim_list`, `grid_autoplot()`, `grid_var_autoplot()` |
 | `...` | parameters of the layer of the flow maps | same |
+| `name_avoid_flows`, `name_locations` | arrows avoided by the names and named locations on the flow maps | same |
 | `disk_size`, `disk_alpha` | size of the largest disk and transparency of the disks | all the functions that draw maps with disks |
 | `qmin`, `qmax`, `normalisation` | quantiles of the variability | `autoplot()` for `sim_list`, `grid_var_autoplot()` |
 | `key`, `fw_params` | panels | `grid_autoplot()`, `grid_var_autoplot()` |
@@ -249,6 +250,36 @@ autoplot(model, "nodal",
   labs(x = NULL, y = NULL)
 ```
 
+If the ggrepel package is installed, the names of the flow maps are kept
+away from the largest arrows: those whose flow is at least the fraction
+`name_avoid_flows` of the largest drawn flow (0.25 by default, 0 for all the
+drawn arrows). `name_avoid_flows = NA` turns this off for one map, and
+`options(blvim.name_avoid_flows = NA)` for all of them; the width of the zones
+avoided along the arrows is set by the option `blvim.name_avoid_size` (see
+`?blvim-package`). By default, the named locations are those of the values
+above the cut-off, and some arrows start from unnamed cities. With
+`name_locations = "all"`, every location at an end of a drawn arrow is also
+named, here the cities that send their nodal flows to the active ones.
+
+```{r nodal_map_all_names}
+#| fig.width: 6
+#| fig.height: 5
+#| fig.alt: >
+#|   The map of the nodal flows with the attractivenesses as disks and the
+#|   names of the 15 cities, each next to its city and off the arrows. Lille,
+#|   Le Havre and Reims are named at the start of the three thick arrows that
+#|   converge on Paris, Montpellier and Nice at the start of those that
+#|   converge on Marseille, and Toulon just below Marseille. Rennes is named
+#|   above the thin arrow to Nantes and Saint-Étienne below the short arrow to
+#|   Lyon. Bordeaux, Toulouse and Strasbourg have a disk but no arrow.
+autoplot(model, "nodal",
+  with_positions = TRUE, show_attractiveness = TRUE, with_names = TRUE,
+  name_locations = "all"
+) +
+  coord_sf(crs = "epsg:4326") +
+  labs(x = NULL, y = NULL)
+```
+
 ### Selecting and Scaling the Flows
 
 The flows of the BLV models are often concentrated on a few destinations, and
@@ -395,7 +426,8 @@ autoplot(model,
 On the maps, the names are drawn as text, or as labels with
 `with_labels = TRUE`. If the ggrepel package is installed, its layers are
 used instead of the ones of ggplot2: the names do not overlap and are kept
-away from the disks.
+away from the disks and from the largest arrows (see `name_avoid_flows`
+above).
 
 ```{r destination_map_labels}
 #| fig.width: 6

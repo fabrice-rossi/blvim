@@ -23,7 +23,9 @@ models}
   disk_alpha = 1,
   disk_size = 6,
   quantile_colours = c(upper = "#9ecae1", median = NA, lower = "#3182bd"),
-  disk_colour = NULL
+  disk_colour = NULL,
+  name_avoid_flows = getOption("blvim.name_avoid_flows", 0.25),
+  name_locations = c("values", "all")
 )
 }
 \arguments{
@@ -108,6 +110,26 @@ colour of the arrows: it replaces the deprecated \code{colour} parameter in
 \item{disk_colour}{colour of the disks of the activity map
 (\code{flows = "activity"} with \code{with_positions = TRUE}): a single colour,
 \code{NULL} (default) for the default colour of the theme}
+
+\item{name_avoid_flows}{the arrows avoided by the names on the flow maps
+with names (\code{flows = "full"} with \code{with_positions = TRUE} and
+\code{with_names = TRUE}): a single number between 0 and 1, the names avoid
+the drawn arrows of the medians whose median is at least this fraction
+of the largest drawn median (0 for all the drawn arrows). \code{NULL} or \code{NA}
+disables this repulsion. The default value is given by the package
+option \code{blvim.name_avoid_flows}, 0.25 when it is not set: use
+\code{options(blvim.name_avoid_flows = NA)} to disable the repulsion
+globally. The width of the zones avoided along the arrows is set by the
+option \code{blvim.name_avoid_size} (the \code{point.size} of ggrepel, 1 by
+default, see \link{blvim-package}). This argument has no effect without the
+ggrepel package, as the names are then placed next to the locations
+without repulsion.}
+
+\item{name_locations}{the locations named on the flow maps with names
+(same cases as \code{name_avoid_flows}): \code{"values"} (default) names the
+destinations of the drawn flows, while \code{"all"} also names their origins,
+each location being named once (in each panel of
+\code{\link[=grid_var_autoplot]{grid_var_autoplot()}}).}
 }
 \value{
 a ggplot object
@@ -238,7 +260,10 @@ of the drawn flows for \code{flows = "full"}). If \code{with_labels} is \code{TR
 names are represented as labels instead of plain text (see
 \code{\link[ggplot2:geom_label]{ggplot2::geom_label()}}). If the \code{ggrepel} package is installed, its
 functions are used instead of \code{ggplot2} native functions, and the names are
-kept away from the disks, whatever their size.
+kept away from the disks, whatever their size. On the flow maps, they are
+also kept away from the largest arrows of the medians (see
+\code{name_avoid_flows}), and \code{name_locations = "all"} also names the origins
+of the drawn flows.
 }
 \examples{
 \dontshow{if (requireNamespace("ggplot2", quietly = TRUE)) withAutoprint(\{ # examplesIf}

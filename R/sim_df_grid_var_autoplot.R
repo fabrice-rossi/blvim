@@ -115,8 +115,13 @@ grid_var_autoplot <- function(sim_df,
                                 upper = "#9ecae1", median = NA,
                                 lower = "#3182bd"
                               ),
-                              disk_colour = NULL) {
+                              disk_colour = NULL,
+                              name_avoid_flows =
+                                getOption("blvim.name_avoid_flows", 0.25),
+                              name_locations = c("values", "all")) {
   rlang::check_installed("ggplot2", reason = "to use `grid_var_autoplot()`")
+  with_name_avoid_flows <- !missing(name_avoid_flows)
+  with_name_locations <- !missing(name_locations)
   with_cut_off <- !missing(cut_off)
   with_adjust_limits <- !missing(adjust_limits)
   with_with_labels <- !missing(with_labels)
@@ -148,6 +153,11 @@ grid_var_autoplot <- function(sim_df,
   check_disk_params(
     disk_alpha, !missing(disk_alpha), disk_size, !missing(disk_size),
     with_positions && flows != "full"
+  )
+  name_locations <- rlang::arg_match(name_locations)
+  name_avoid <- check_name_params(
+    name_avoid_flows, with_name_avoid_flows, with_name_locations,
+    with_positions && with_names && flows == "full"
   )
   quantile_colours <- check_sim_list_colours(
     list(...), quantile_colours, !missing(quantile_colours), disk_colour,
@@ -197,6 +207,8 @@ grid_var_autoplot <- function(sim_df,
     disk_size = disk_size,
     quantile_colours = quantile_colours,
     disk_colour = disk_colour,
+    name_avoid = name_avoid,
+    name_locations = name_locations,
     ...
   )
   fw_parameters <- list(facets = ggplot2::vars(.data[[val_name]]))

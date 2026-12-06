@@ -93,7 +93,9 @@ sim_autoplot_flow_pos <- function(sim, sim_data, flows,
                                   disk_colour = NULL,
                                   location_colours = NULL,
                                   flow_colour_label = NULL,
-                                  disk_colour_label = NULL) {
+                                  disk_colour_label = NULL,
+                                  name_avoid = NULL,
+                                  name_locations = "values") {
   ## coordinates of the origins (see individual_flows_df())
   sim_data_names <- names(sim_data)[1:2]
   if (!sim_is_bipartite(sim)) {
@@ -200,10 +202,16 @@ sim_autoplot_flow_pos <- function(sim, sim_data, flows,
     }
   }
   if (with_names) {
+    name_data <- sim_data_point$data
+    if (name_locations == "all") {
+      name_data <- add_arrow_end_names(name_data, sim_data, facet_var)
+    }
     plot_with_names <- sim_autoplot_add_names(
-      sim_data_point$data, with_labels,
+      name_data, with_labels,
       pre, ranges,
-      size_var = if (show_points) sim_data_point$flows
+      size_var = if (show_points) sim_data_point$flows,
+      avoid_points = name_avoid_points(sim_data, name_avoid, ranges, facet_var),
+      avoid_size = name_avoid$size
     )
     pre <- plot_with_names$plot
     ranges <- plot_with_names$ranges
@@ -224,13 +232,23 @@ sim_autoplot_flow_pos <- function(sim, sim_data, flows,
 #' is not `NULL`, from the disks whose values are in the `size_var` column.
 #' The values go through the size scale of the plot, as for the disks, and the
 #' scaled size gives the size of the points avoided by ggrepel (`point.size`),
-#' the names keeping the default font size. Without ggrepel, the names are
-#' nudged to the top right of the locations (by 1/25 of the ranges), and the
-#' upper limits of the ranges are extended accordingly.
+#' the names keeping the default font size. The locations whose value is `NA`
+#' in the `size_var` column have no disk: their names avoid the zone of the
+#' maps without disks (see `name_avoid_data()`). The names are also repelled
+#' from the points of `avoid_points` (points along the arrows of the flow
+#' maps, see `flow_avoid_points()`), added to the data of the layer as rows
+#' with an empty name, which ggrepel avoids without drawing anything: the size
+#' of their zones is `avoid_size`, and the labels are then never dropped
+#' (`max.overlaps = Inf`). Without
+#' `avoid_points` and without locations without disk, the layer is the one of
+#' the names alone. Without ggrepel, the names are nudged to the top right of
+#' the locations (by 1/25 of the ranges), the upper limits of the ranges are
+#' extended accordingly, and `avoid_points` is not used.
 #'
 #' @param sim_data data frame whose first two columns are the coordinates of
 #'   the locations, with their names in the `name` column (and the values of
-#'   the disks in the `size_var` column)
+#'   the disks in the `size_var` column, plus the facet column when the plot
+#'   has facets)
 #' @param with_labels if `TRUE`, the names are shown as labels instead of
 #'   plain text
 #' @param current_plot the ggplot object to which the names are added
@@ -241,12 +259,18 @@ sim_autoplot_flow_pos <- function(sim, sim_data, flows,
 #'   size
 #' @param point_size size of the disks when they all have the same size
 #'   (`point.size` of ggrepel), `NULL` (default) otherwise
+#' @param avoid_points `NULL` (default) or a data frame of the points avoided
+#'   by the names, whose first two columns are their coordinates, followed by
+#'   the facet column when the plot has facets
+#' @param avoid_size size of the zones around `avoid_points` (`point.size` of
+#'   ggrepel)
 #' @returns a list with `plot`, the plot with the names, and `ranges`, the
 #'   ranges extended to include the nudged names (unchanged with ggrepel)
 #' @noRd
 sim_autoplot_add_names <- function(sim_data, with_labels, current_plot,
                                    ranges, size_var = NULL,
-                                   point_size = NULL) {
+                                   point_size = NULL, avoid_points = NULL,
+                                   avoid_size = 1) {
   sim_data_pos_names <- names(sim_data)
   mapping <- ggplot2::aes(
     x = .data[[sim_data_pos_names[1]]],
@@ -254,25 +278,54 @@ sim_autoplot_add_names <- function(sim_data, with_labels, current_plot,
     label = .data[["name"]]
   )
   if (has_ggrepel()) {
-    if (!is.null(size_var)) {
-      mapping$size <- rlang::quo(ggplot2::stage(
-        .data[[!!size_var]],
-        after_scale = 3.88
-      ))
-      mapping$point.size <- rlang::quo(ggplot2::after_scale(.data[["size"]]))
+    with_avoid <- !is.null(avoid_points) && nrow(avoid_points) > 0
+    without_disk <- !is.null(size_var) && anyNA(sim_data[[size_var]])
+    params <- list(inherit.aes = FALSE, show.legend = FALSE)
+    if (with_avoid || without_disk) {
+      ## the point.size of each row is given by its .avoid column: NA for the
+      ## locations with a disk (the scaled size of the disk is used), a
+      ## constant size for the other locations, avoid_size for the points of
+      ## the arrows
+      sim_data <- name_avoid_data(
+        sim_data, size_var, point_size, avoid_points, avoid_size
+      )
+      if (!is.null(size_var)) {
+        mapping$size <- rlang::quo(ggplot2::stage(
+          .data[[!!size_var]],
+          after_scale = 3.88
+        ))
+        mapping$point.size <- rlang::quo(ggplot2::stage(
+          .data[[".avoid"]],
+          after_scale = ifelse(is.na(.data[["point.size"]]),
+            .data[["size"]], .data[["point.size"]]
+          )
+        ))
+      } else {
+        mapping$point.size <- rlang::quo(.data[[".avoid"]])
+      }
+      if (with_avoid) {
+        ## otherwise ggrepel drops most of the names
+        params$max.overlaps <- Inf
+      }
+    } else {
+      if (!is.null(size_var)) {
+        mapping$size <- rlang::quo(ggplot2::stage(
+          .data[[!!size_var]],
+          after_scale = 3.88
+        ))
+        mapping$point.size <-
+          rlang::quo(ggplot2::after_scale(.data[["size"]]))
+      }
+      if (!is.null(point_size)) {
+        params$point.size <- point_size
+      }
     }
     geom <- if (with_labels) {
       ggrepel::geom_label_repel
     } else {
       ggrepel::geom_text_repel
     }
-    params <- list(
-      data = sim_data, mapping = mapping,
-      inherit.aes = FALSE, show.legend = FALSE
-    )
-    if (!is.null(point_size)) {
-      params$point.size <- point_size
-    }
+    params <- c(list(data = sim_data, mapping = mapping), params)
     current_plot <- current_plot + do.call(geom, params)
   } else {
     xnudge <- diff(ranges$x) / 25
@@ -288,6 +341,175 @@ sim_autoplot_add_names <- function(sim_data, with_labels, current_plot,
     ranges$y[2] <- ranges$y[2] + ynudge
   }
   list(plot = current_plot, ranges = ranges)
+}
+
+#' Data of the names with the zones they avoid
+#'
+#' Adds to the data of the names (see `sim_autoplot_add_names()`) a `.avoid`
+#' column, the `point.size` of ggrepel of each row (`NA` when it is the
+#' scaled size of the disk), and the rows of the points avoided by the names,
+#' with an empty name. The locations without disk (`NA` in the `size_var`
+#' column) get the `point.size` of the maps without disks: `point_size`, or
+#' the default of ggrepel (1), which keeps their names off the arrows that
+#' start or end there.
+#'
+#' @param sim_data,size_var,point_size,avoid_points,avoid_size see
+#'   `sim_autoplot_add_names()`
+#' @returns `sim_data` with the `.avoid` column, followed by one row per
+#'   point of `avoid_points` (`NA` in the columns that are not set, among
+#'   which the `size_var` column), with its names as a character vector
+#' @noRd
+name_avoid_data <- function(sim_data, size_var, point_size, avoid_points,
+                            avoid_size) {
+  ## the default point.size of ggrepel
+  location_size <- if (is.null(point_size)) 1 else point_size
+  if (!is.null(size_var)) {
+    sim_data$.avoid <- ifelse(is.na(sim_data[[size_var]]),
+      location_size, NA_real_
+    )
+  } else {
+    sim_data$.avoid <- location_size
+  }
+  if (is.null(avoid_points) || nrow(avoid_points) == 0) {
+    return(sim_data)
+  }
+  sim_data$name <- as.character(sim_data$name)
+  ## rows of missing values, with the types of the columns of sim_data
+  extra <- sim_data[rep(NA_integer_, nrow(avoid_points)), , drop = FALSE]
+  extra[[1]] <- avoid_points[[1]]
+  extra[[2]] <- avoid_points[[2]]
+  for (column in names(avoid_points)[-(1:2)]) {
+    extra[[column]] <- avoid_points[[column]]
+  }
+  extra$name <- ""
+  extra$.avoid <- avoid_size
+  sim_data <- rbind(sim_data, extra)
+  rownames(sim_data) <- NULL
+  sim_data
+}
+
+#' Points of the arrows avoided by the names of a flow map
+#'
+#' Places points along the drawn arrows whose flow is at least the fraction
+#' `threshold` of the largest drawn flow: the names of the map avoid them
+#' (see `sim_autoplot_add_names()`). Each selected arrow, from its origin to
+#' its destination, gets `m = max(1, floor(length / spacing))` points at the
+#' fractions `(k - 0.5) / m` of its length, `k = 1, ..., m`, which exclude its
+#' ends (the locations), with a spacing of 1/50 of the largest range of the
+#' coordinates of the map. Each point carries the facet value of its arrow, so
+#' that it is only avoided in its panel.
+#'
+#' @param segments data frame of the drawn arrows, with the coordinates of
+#'   their origins in the first two columns, those of their destinations in
+#'   the `xend` and `yend` columns, their flows in the `flow` column (and the
+#'   facet column)
+#' @param threshold the fraction of the largest drawn flow above which the
+#'   arrows are avoided, between 0 and 1
+#' @param ranges list with the ranges `x` and `y` of the coordinates of the
+#'   map
+#' @param facet_var name of the facet column of `segments`, `NULL` (default)
+#'   without facets
+#' @returns `NULL` when no arrow is drawn, otherwise a data frame of the
+#'   points, whose first two columns are their coordinates (named as in
+#'   `segments`), followed by the facet column (if any)
+#' @noRd
+flow_avoid_points <- function(segments, threshold, ranges, facet_var = NULL) {
+  flows <- segments$flow
+  if (nrow(segments) == 0 || all(is.na(flows))) {
+    return(NULL)
+  }
+  selected <- segments[which(flows >= threshold * max(flows, na.rm = TRUE)), ,
+    drop = FALSE
+  ]
+  spacing <- max(diff(ranges$x), diff(ranges$y)) / 50
+  dx <- selected$xend - selected[[1]]
+  dy <- selected$yend - selected[[2]]
+  if (spacing > 0) {
+    m <- pmax(1, floor(sqrt(dx^2 + dy^2) / spacing))
+  } else {
+    m <- rep(1, nrow(selected))
+  }
+  arrow <- rep(seq_len(nrow(selected)), m)
+  fraction <- (sequence(m) - 0.5) / m[arrow]
+  points <- data.frame(
+    selected[[1]][arrow] + fraction * dx[arrow],
+    selected[[2]][arrow] + fraction * dy[arrow]
+  )
+  names(points) <- names(segments)[1:2]
+  if (!is.null(facet_var)) {
+    points[[facet_var]] <- selected[[facet_var]][arrow]
+  }
+  points
+}
+
+#' Points avoided by the names of a flow map, if any
+#'
+#' @param segments,ranges,facet_var see `flow_avoid_points()`
+#' @param name_avoid `NULL` when the names do not avoid the arrows, otherwise
+#'   a list whose `threshold` is the fraction of the largest drawn flow above
+#'   which the arrows are avoided (see `check_name_params()`)
+#' @returns the points of `flow_avoid_points()`, or `NULL` when the names do
+#'   not avoid the arrows or without ggrepel
+#' @noRd
+name_avoid_points <- function(segments, name_avoid, ranges, facet_var = NULL) {
+  if (is.null(name_avoid) || !has_ggrepel()) {
+    return(NULL)
+  }
+  flow_avoid_points(segments, name_avoid$threshold, ranges, facet_var)
+}
+
+#' Add the names of the ends of the drawn arrows
+#'
+#' Adds to the data of the names of a flow map the locations at an end
+#' (origin or destination) of a drawn arrow that are not already named, each
+#' location being named once (per panel with facets). The locations are
+#' identified by their coordinates and their name.
+#'
+#' @param name_data data frame of the named locations, whose first two
+#'   columns are their coordinates, with their names in the `name` column
+#'   (and the facet column)
+#' @param segments data frame of the drawn arrows, with the coordinates of
+#'   their origins in the first two columns, those of their destinations in
+#'   the `xend` and `yend` columns, the names of their ends in the
+#'   `origin_name` and `destination_name` columns (and the facet column)
+#' @param facet_var name of the facet column, `NULL` (default) without facets
+#' @returns `name_data` followed by one row per added location, with `NA` in
+#'   the columns other than the coordinates, the name and the facet column
+#' @noRd
+add_arrow_end_names <- function(name_data, segments, facet_var = NULL) {
+  ends <- data.frame(
+    x = c(segments[[1]], segments$xend),
+    y = c(segments[[2]], segments$yend),
+    name = c(segments$origin_name, segments$destination_name)
+  )
+  if (!is.null(facet_var)) {
+    ends$facet <- rep(segments[[facet_var]], 2)
+  }
+  location_key <- function(x, y, name, facet) {
+    paste(x, y, name, if (!is.null(facet_var)) facet, sep = "\r")
+  }
+  end_keys <- location_key(ends$x, ends$y, ends$name, ends$facet)
+  named_keys <- location_key(
+    name_data[[1]], name_data[[2]], name_data$name,
+    if (!is.null(facet_var)) name_data[[facet_var]]
+  )
+  ends <- ends[!duplicated(end_keys) & !end_keys %in% named_keys, ,
+    drop = FALSE
+  ]
+  if (nrow(ends) == 0) {
+    return(name_data)
+  }
+  ## rows of missing values, with the types of the columns of name_data
+  extra <- name_data[rep(NA_integer_, nrow(ends)), , drop = FALSE]
+  extra[[1]] <- ends$x
+  extra[[2]] <- ends$y
+  extra$name <- ends$name
+  if (!is.null(facet_var)) {
+    extra[[facet_var]] <- ends$facet
+  }
+  name_data <- rbind(name_data, extra)
+  rownames(name_data) <- NULL
+  name_data
 }
 
 #' Layer of the disks of the maps
@@ -499,6 +721,8 @@ sim_autoplot <- function(sim, sim_data,
                          location_colours = NULL,
                          flow_colour_label = NULL,
                          disk_colour_label = NULL,
+                         name_avoid = NULL,
+                         name_locations = "values",
                          ...) {
   if (with_positions) {
     if (flows == "destination" || flows == "attractiveness") {
@@ -532,7 +756,9 @@ sim_autoplot <- function(sim, sim_data,
         disk_colour,
         location_colours,
         flow_colour_label,
-        disk_colour_label
+        disk_colour_label,
+        name_avoid = name_avoid,
+        name_locations = name_locations
       )
     }
   } else {
@@ -833,7 +1059,13 @@ are both shown as disks (bipartite models)"
 #' used to show aggregated flows, the names match the chosen locations: for
 #' destination flow and attractiveness, destination locations are named, while
 #' for production, origin locations are named (they can be both named when the
-#' model is bipartite).
+#' model is bipartite). On the flow maps (`"full"` and `"nodal"`), the named
+#' locations are those whose represented value is above `cut_off` (the disks,
+#' or the destinations whose destination flow is above `cut_off` without
+#' disks): `name_locations = "all"` also names the locations at an end of a
+#' drawn arrow. With ggrepel, the names of the flow maps are also kept away
+#' from the largest arrows, those whose flow is at least the fraction
+#' `name_avoid_flows` of the largest drawn flow (0.25 by default).
 #'
 #' @section Colours mapped to values:
 #' On the maps, the colours of the disks and of the arrows can show a value
@@ -979,6 +1211,26 @@ are both shown as disks (bipartite models)"
 #'   `origin_name`, `destination_name`, the coordinates and the variables of
 #'   both ends of the flows **prefixed** by `origin_` and `destination_` (e.g.
 #'   `destination_region`). It must give one value per drawn flow.
+#' @param name_avoid_flows the arrows avoided by the names on the flow maps
+#'   with names (`flows = "full"` or `"nodal"` with `with_positions = TRUE`
+#'   and `with_names = TRUE`): a single number between 0 and 1, the names
+#'   avoid the drawn arrows whose flow is at least this fraction of the
+#'   largest drawn flow (0 for all the drawn arrows). `NULL` or `NA` disables
+#'   this repulsion. The default value is given by the package option
+#'   `blvim.name_avoid_flows`, 0.25 when it is not set: use
+#'   `options(blvim.name_avoid_flows = NA)` to disable the repulsion
+#'   globally. The width of the zones avoided along the arrows is set by the
+#'   option `blvim.name_avoid_size` (the `point.size` of ggrepel, 1 by
+#'   default, see [blvim-package]). This argument has no effect without the
+#'   ggrepel package, as the names are then placed next to the locations
+#'   without repulsion.
+#' @param name_locations the locations named on the flow maps with names
+#'   (same cases as `name_avoid_flows`): `"values"` (default) names the
+#'   locations whose represented value is above `cut_off`, that is the
+#'   locations of the disks, or without disks the destinations whose
+#'   destination flow is above `cut_off`, while `"all"` also names every
+#'   location at an end (origin or destination) of a drawn arrow, each
+#'   location being named once (in each panel of [grid_autoplot()]).
 #' @param ... additional parameters, see details
 #' @seealso [fortify.sim()] for the underlying data, [autoplot.sim_list()] for
 #'   collections of models, [grid_autoplot()] for models in a data frame, and
@@ -1150,9 +1402,14 @@ autoplot.sim <- function(object,
                          disk_colour = NULL,
                          location_colours = NULL,
                          disk_colour_by = NULL,
-                         flow_colour_by = NULL) {
+                         flow_colour_by = NULL,
+                         name_avoid_flows =
+                           getOption("blvim.name_avoid_flows", 0.25),
+                         name_locations = c("values", "all")) {
   disk_colour_by <- rlang::enquo(disk_colour_by)
   flow_colour_by <- rlang::enquo(flow_colour_by)
+  with_name_avoid_flows <- !missing(name_avoid_flows)
+  with_name_locations <- !missing(name_locations)
   with_cut_off <- !missing(cut_off)
   with_adjust_limits <- !missing(adjust_limits)
   with_with_labels <- !missing(with_labels)
@@ -1189,6 +1446,11 @@ autoplot.sim <- function(object,
   check_disk_params(
     disk_alpha, !missing(disk_alpha), disk_size, !missing(disk_size),
     with_positions && (!flow_lines || show_points)
+  )
+  name_locations <- rlang::arg_match(name_locations)
+  name_avoid <- check_name_params(
+    name_avoid_flows, with_name_avoid_flows, with_name_locations,
+    flow_lines && with_names
   )
   flow_colour <- dots_colour(
     list(...), flow_colour, !is.null(flow_colour), "autoplot.sim"
@@ -1247,6 +1509,7 @@ autoplot.sim <- function(object,
     location_colours = location_colours,
     flow_colour_label = rlang::as_label(flow_colour_by),
     disk_colour_label = rlang::as_label(disk_colour_by),
+    name_avoid = name_avoid, name_locations = name_locations,
     ...
   )
 }

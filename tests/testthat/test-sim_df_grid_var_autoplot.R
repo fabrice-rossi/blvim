@@ -389,3 +389,64 @@ test_that("grid_var_autoplot checks its parameters", {
     "flow_alpha"
   )
 })
+
+test_that("the names of grid_var_autoplot avoid the arrows of their panel", {
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggrepel")
+  withr::local_seed(42)
+  models_df <- grid_var_test_models()
+  plot <- grid_var_autoplot(models_df, range,
+    with_positions = TRUE, with_names = TRUE, cut_off = 0.02
+  )
+  name_data <- names_layer(plot)$data
+  points <- name_data[name_data$name == "", ]
+  expect_gt(nrow(points), 0)
+  expect_equal(names_layer(plot)$geom_params$max.overlaps, Inf)
+  ## each point carries the panel of its arrow
+  expect_true(all(points$range %in% c("short", "long")))
+  medians <- plot$layers[[2]]$data
+  for (panel in unique(points$range)) {
+    drawn <- medians[medians$range == panel & medians$.alpha > 0, ]
+    start <- drawn[seq(1, nrow(drawn), by = 2), ]
+    end <- drawn[seq(2, nrow(drawn), by = 2), ]
+    dx <- end$x - start$x
+    dy <- end$y - start$y
+    panel_points <- points[points$range == panel, ]
+    distances <- vapply(seq_len(nrow(panel_points)), function(k) {
+      cross <- (panel_points$x[k] - start$x) * dy -
+        (panel_points$y[k] - start$y) * dx
+      min(abs(cross) / sqrt(dx^2 + dy^2))
+    }, numeric(1))
+    expect_true(all(distances < 1e-8))
+  }
+  none <- grid_var_autoplot(models_df, range,
+    with_positions = TRUE, with_names = TRUE, cut_off = 0.02,
+    name_avoid_flows = NA
+  )
+  expect_false(any(names_layer(none)$data$name == ""))
+  ## each end of the drawn flows is named once per panel
+  every <- grid_var_autoplot(models_df, range,
+    with_positions = TRUE, with_names = TRUE, cut_off = 0.02,
+    name_locations = "all", name_avoid_flows = NA
+  )
+  every_data <- names_layer(every)$data
+  expect_false(anyDuplicated(every_data[c("name", "range")]) > 0)
+  expect_gte(nrow(every_data), nrow(names_layer(none)$data))
+  expect_warning(
+    grid_var_autoplot(models_df, range, name_avoid_flows = 0.5),
+    "only used"
+  )
+  expect_warning(
+    grid_var_autoplot(models_df, range,
+      flows = "destination", with_positions = TRUE, with_names = TRUE,
+      name_locations = "all"
+    ),
+    "only used"
+  )
+  expect_error(
+    grid_var_autoplot(models_df, range,
+      with_positions = TRUE, with_names = TRUE, name_avoid_flows = "a"
+    ),
+    "name_avoid_flows"
+  )
+})

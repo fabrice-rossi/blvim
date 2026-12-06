@@ -114,10 +114,15 @@ grid_autoplot <- function(sim_df, key,
                           disk_colour = NULL,
                           location_colours = NULL,
                           disk_colour_by = NULL,
-                          flow_colour_by = NULL) {
+                          flow_colour_by = NULL,
+                          name_avoid_flows =
+                            getOption("blvim.name_avoid_flows", 0.25),
+                          name_locations = c("values", "all")) {
   rlang::check_installed("ggplot2", reason = "to use `grid_autoplot()`")
   disk_colour_by <- rlang::enquo(disk_colour_by)
   flow_colour_by <- rlang::enquo(flow_colour_by)
+  with_name_avoid_flows <- !missing(name_avoid_flows)
+  with_name_locations <- !missing(name_locations)
   with_cut_off <- !missing(cut_off)
   with_adjust_limits <- !missing(adjust_limits)
   with_with_labels <- !missing(with_labels)
@@ -168,6 +173,11 @@ grid_autoplot <- function(sim_df, key,
   check_disk_params(
     disk_alpha, !missing(disk_alpha), disk_size, !missing(disk_size),
     with_positions && (!flow_lines || show_points)
+  )
+  name_locations <- rlang::arg_match(name_locations)
+  name_avoid <- check_name_params(
+    name_avoid_flows, with_name_avoid_flows, with_name_locations,
+    flow_lines && with_names
   )
   flow_colour <- dots_colour(
     list(...), flow_colour, !is.null(flow_colour), "grid_autoplot"
@@ -254,7 +264,8 @@ grid_autoplot <- function(sim_df, key,
     flow_colour = flow_colour, disk_colour = disk_colour,
     location_colours = location_colours,
     flow_colour_label = rlang::as_label(flow_colour_by),
-    disk_colour_label = rlang::as_label(disk_colour_by), ...
+    disk_colour_label = rlang::as_label(disk_colour_by),
+    name_avoid = name_avoid, name_locations = name_locations, ...
   )
   fw_parameters <- list(facets = ggplot2::vars(.data[[val_name]]))
   if (!is.null(fw_params)) {

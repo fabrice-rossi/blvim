@@ -957,3 +957,212 @@ test_that("the disks of the maps follow the theme", {
   expect_true(all_white(keys$fill))
   expect_true(all_white(keys$col))
 })
+
+## a non bipartite model with names and positions for the tests of the names of
+## the flow maps
+name_test_model <- function() {
+  config <- create_locations(20, 20, seed = 124, symmetric = TRUE)
+  model <- blvim(config$costs, config$X, 1.2, 5, config$Z,
+    bipartite = FALSE, precision = 1e-6
+  )
+  origin_positions(model) <- config$pp
+  destination_names(model) <- letters[1:20]
+  model
+}
+
+test_that("the names of the flow maps avoid the largest arrows", {
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggrepel")
+  model <- name_test_model()
+  map <- function(...) {
+    ggplot2::autoplot(model, with_positions = TRUE, with_names = TRUE, ...)
+  }
+  default <- map()
+  labels <- names_layer(default)$data$name
+  ## the named locations are unchanged, followed by the points of the arrows
+  none <- map(name_avoid_flows = NA)
+  named <- names_layer(none)$data$name
+  expect_false(any(named == ""))
+  expect_equal(labels[labels != ""], as.character(named))
+  expect_true(any(labels == ""))
+  expect_equal(names_layer(default)$geom_params$max.overlaps, Inf)
+  expect_false(identical(names_layer(none)$geom_params$max.overlaps, Inf))
+  expect_identical(
+    names_layer(map(name_avoid_flows = NULL))$data, names_layer(none)$data
+  )
+  ## without repulsion, the layer is unchanged
+  default_cut_off <- 100 * .Machine$double.eps^0.5
+  expect_named(names_layer(none)$data, names(
+    fortify_sim_agg(model, FALSE, FALSE, FALSE, default_cut_off)$data
+  ))
+  ## at least one point per avoided arrow, on the segments
+  flows_df <- ggplot2::fortify(model, with_positions = TRUE)
+  flows_df <- flows_df[flows_df$origin_idx != flows_df$destination_idx, ]
+  avoided <- flows_df[flows_df$flow >= 0.25 * max(flows_df$flow), ]
+  points <- names_layer(default)$data[labels == "", ]
+  expect_gte(nrow(points), nrow(avoided))
+  on_segment <- vapply(seq_len(nrow(points)), function(k) {
+    ## distance to the closest avoided segment
+    px <- points[k, 1]
+    py <- points[k, 2]
+    dx <- avoided$xend - avoided$x
+    dy <- avoided$yend - avoided$y
+    t <- ((px - avoided$x) * dx + (py - avoided$y) * dy) / (dx^2 + dy^2)
+    cross <- (px - avoided$x) * dy - (py - avoided$y) * dx
+    min(abs(cross) / sqrt(dx^2 + dy^2) + ifelse(t > 0 & t < 1, 0, Inf))
+  }, numeric(1))
+  expect_true(all(on_segment < 1e-8))
+  ## fewer points with a larger threshold, more with all the arrows
+  n_points <- function(plot) sum(names_layer(plot)$data$name == "")
+  expect_lt(n_points(map(name_avoid_flows = 0.8)), n_points(default))
+  expect_gt(n_points(map(name_avoid_flows = 0)), n_points(default))
+  ## the option gives the default value
+  withr::with_options(list(blvim.name_avoid_flows = NA), {
+    expect_identical(names_layer(map())$data, names_layer(none)$data)
+  })
+  withr::with_options(list(blvim.name_avoid_flows = 0.8), {
+    expect_equal(n_points(map()), n_points(map(name_avoid_flows = 0.8)))
+  })
+  ## the size of the zones is given by an option
+  built <- ggplot2::layer_data(default, 2)
+  expect_true(all(built$point.size[built$label == ""] == 1))
+  expect_true(all(built$point.size[built$label != ""] == 1))
+  withr::with_options(list(blvim.name_avoid_size = 2.5), {
+    built <- ggplot2::layer_data(map(), 2)
+  })
+  expect_true(all(built$point.size[built$label == ""] == 2.5))
+  expect_no_warning(ggplot2::ggplot_build(default))
+})
+
+test_that("the names of the flow maps avoid the disks and the arrows", {
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggrepel")
+  model <- name_test_model()
+  map <- function(...) {
+    ggplot2::autoplot(model, "nodal",
+      with_positions = TRUE, with_names = TRUE, show_attractiveness = TRUE,
+      ...
+    )
+  }
+  default <- map()
+  none <- map(name_avoid_flows = NA)
+  expect_no_warning(built <- ggplot2::layer_data(default, 3))
+  expect_no_warning(reference <- ggplot2::layer_data(none, 3))
+  disks <- ggplot2::layer_data(default, 2)
+  ## the names keep the size of their disks, the points of the arrows the size
+  ## of the zones
+  expect_equal(built$point.size[built$label != ""], reference$point.size)
+  expect_equal(reference$point.size, disks$size)
+  expect_true(all(built$point.size[built$label == ""] == 1))
+  ## the size scale of the disks is unchanged
+  expect_equal(
+    ggplot2::get_guide_data(default, "size"),
+    ggplot2::get_guide_data(none, "size")
+  )
+  expect_equal(names_layer(default)$geom_params$max.overlaps, Inf)
+  ## every end of a nodal flow is named, each once
+  every <- map(name_locations = "all")
+  built <- ggplot2::layer_data(every, 3)
+  every_names <- built$label[built$label != ""]
+  nodal <- ggplot2::fortify(model, "nodal",
+    with_positions = TRUE, with_names = TRUE
+  )
+  drawn <- nodal$origin_idx != nodal$destination_idx &
+    nodal$flow >= 100 * .Machine$double.eps^0.5
+  nodal <- nodal[drawn, ]
+  expect_setequal(
+    every_names,
+    union(reference$label, c(nodal$origin_name, nodal$destination_name))
+  )
+  expect_false(anyDuplicated(every_names) > 0)
+  ## the added names have no disk: the zone of the maps without disks
+  added <- !built$label %in% c("", reference$label)
+  expect_true(any(added))
+  expect_true(all(built$point.size[added] == 1))
+  expect_no_warning(ggplot2::ggplot_build(map(
+    name_locations = "all", name_avoid_flows = NA
+  )))
+})
+
+test_that("the names of the flow maps are unchanged without ggrepel", {
+  skip_if_not_installed("ggplot2")
+  model <- name_test_model()
+  local_mocked_bindings(has_ggrepel = function() FALSE)
+  default <- ggplot2::autoplot(model, with_positions = TRUE, with_names = TRUE)
+  none <- ggplot2::autoplot(model,
+    with_positions = TRUE, with_names = TRUE, name_avoid_flows = NA
+  )
+  expect_s3_class(names_layer(default)$geom, "GeomText")
+  expect_false(any(names_layer(default)$data$name == ""))
+  expect_identical(names_layer(default)$data, names_layer(none)$data)
+  expect_identical(
+    names_layer(default)$geom_params, names_layer(none)$geom_params
+  )
+  ## the ends of the arrows are named without ggrepel too
+  every <- ggplot2::autoplot(model,
+    with_positions = TRUE, with_names = TRUE, name_locations = "all"
+  )
+  flows_df <- ggplot2::fortify(model, with_positions = TRUE, with_names = TRUE)
+  flows_df <- flows_df[flows_df$origin_idx != flows_df$destination_idx, ]
+  expect_setequal(
+    names_layer(every)$data$name,
+    union(
+      names_layer(default)$data$name,
+      c(flows_df$origin_name, flows_df$destination_name)
+    )
+  )
+})
+
+test_that("autoplot.sim checks the parameters of the names", {
+  skip_if_not_installed("ggplot2")
+  model <- name_test_model()
+  expect_snapshot(error = TRUE, {
+    ggplot2::autoplot(model,
+      with_positions = TRUE, with_names = TRUE, name_avoid_flows = -0.1
+    )
+  })
+  expect_snapshot(error = TRUE, {
+    ggplot2::autoplot(model,
+      with_positions = TRUE, with_names = TRUE, name_avoid_flows = c(0.1, 0.2)
+    )
+  })
+  expect_snapshot(error = TRUE, {
+    ggplot2::autoplot(model,
+      with_positions = TRUE, with_names = TRUE, name_avoid_flows = "large"
+    )
+  })
+  expect_snapshot(error = TRUE, {
+    ggplot2::autoplot(model,
+      with_positions = TRUE, with_names = TRUE, name_locations = "some"
+    )
+  })
+  expect_snapshot(error = TRUE, {
+    withr::with_options(
+      list(blvim.name_avoid_size = -1),
+      ggplot2::autoplot(model, with_positions = TRUE, with_names = TRUE)
+    )
+  })
+  ## the option of the size is only checked when it is used
+  withr::with_options(list(blvim.name_avoid_size = -1), {
+    expect_no_error(ggplot2::autoplot(model,
+      with_positions = TRUE, with_names = TRUE, name_avoid_flows = NA
+    ))
+  })
+  ## unused parameters
+  expect_snapshot({
+    plot <- ggplot2::autoplot(model, name_avoid_flows = 0.5)
+    plot <- ggplot2::autoplot(model,
+      with_positions = TRUE, name_locations = "all"
+    )
+    plot <- ggplot2::autoplot(model, "destination",
+      with_positions = TRUE, with_names = TRUE, name_avoid_flows = NA
+    )
+  })
+  ## not given: no warning, even with the option
+  withr::with_options(list(blvim.name_avoid_flows = 0.5), {
+    expect_no_warning(ggplot2::autoplot(model))
+    expect_no_warning(ggplot2::autoplot(model, "destination",
+      with_positions = TRUE, with_names = TRUE
+    ))
+  })
+})

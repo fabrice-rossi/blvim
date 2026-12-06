@@ -298,6 +298,20 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   flows with `flow_colour_by = factor(destination_idx)`). See the section
   "Colours mapped to values" of `?autoplot.sim`, `vignette("graphics")` and
   `vignette("tutorial")`.
+* with ggrepel, the names of the flow maps (`autoplot()` for a model and
+  for a `sim_list`, `grid_autoplot()` and `grid_var_autoplot()`) are kept
+  away from the largest arrows, those whose flow is at least the fraction
+  `name_avoid_flows` of the largest drawn flow (0.25 by default, the medians
+  for the collections), instead of sitting under them. The default value is
+  given by the package option `blvim.name_avoid_flows`
+  (`options(blvim.name_avoid_flows = NA)` disables the repulsion), and the
+  width of the avoided zones by the option `blvim.name_avoid_size`, both
+  described in `?blvim-package`. The argument has no effect without ggrepel.
+* the new `name_locations` argument of the same functions chooses the
+  locations named on the flow maps: `"values"` (default) keeps the previous
+  rule (the locations whose value is above `cut_off`), while `"all"` also
+  names the locations at an end of a drawn arrow, so that every arrow starts
+  and ends at a named location.
 
 ## Documentation
 

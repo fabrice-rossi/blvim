@@ -729,10 +729,100 @@ test_that("autoplot.sim_list draws the flows of a collection on a map", {
   )
   bipartite_stats <- quantile(bipartite, probs = c(0.05, 0.5, 0.95))
   received <- bipartite_stats[["95%"]] >= 100 * .Machine$double.eps^0.5
+  ## the empty names are the points of the arrows avoided by the names
+  ## (with ggrepel)
+  name_layer <- named$layers[[3]]$data$name
   expect_setequal(
-    named$layers[[3]]$data$name,
+    name_layer[name_layer != ""],
     letters[unique(bipartite_stats$destination_idx[received])]
   )
+})
+
+test_that("the names of the flow maps of a collection avoid the arrows", {
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggrepel")
+  withr::local_seed(42)
+  models <- sim_list_test_models()
+  plot_names <- function(...) {
+    ggplot2::autoplot(models,
+      with_positions = TRUE, with_names = TRUE, cut_off = 0.05, ...
+    )
+  }
+  default <- plot_names()
+  names_layer <- default$layers[[3]]
+  labels <- names_layer$data$name
+  expect_true(any(labels == ""))
+  expect_true(any(labels != ""))
+  expect_equal(names_layer$geom_params$max.overlaps, Inf)
+  ## the points of the arrows of the drawn medians above 0.25 of the
+  ## largest one
+  stats <- quantile(models,
+    probs = c(0.05, 0.5, 0.95), normalisation = "origin"
+  )
+  drawn <- stats[["95%"]] >= 0.05 & stats[["50%"]] >= 0.05 &
+    stats$origin_idx != stats$destination_idx
+  medians <- stats[["50%"]][drawn]
+  avoided <- sum(medians >= 0.25 * max(medians))
+  expect_gte(sum(labels == ""), avoided)
+  all_arrows <- plot_names(name_avoid_flows = 0)
+  expect_gt(
+    sum(all_arrows$layers[[3]]$data$name == ""), sum(labels == "")
+  )
+  ## no repulsion: the layer of the names alone
+  none <- plot_names(name_avoid_flows = NA)
+  expect_false(any(none$layers[[3]]$data$name == ""))
+  expect_false(identical(none$layers[[3]]$geom_params$max.overlaps, Inf))
+  expect_identical(
+    plot_names(name_avoid_flows = NULL)$layers[[3]]$data,
+    none$layers[[3]]$data
+  )
+  withr::with_options(list(blvim.name_avoid_flows = NA), {
+    expect_identical(plot_names()$layers[[3]]$data, none$layers[[3]]$data)
+  })
+  ## the size of the zones is given by an option
+  withr::with_options(list(blvim.name_avoid_size = 3), {
+    sized <- ggplot2::layer_data(plot_names(), 3)
+  })
+  expect_true(all(sized$point.size[sized$label == ""] == 3))
+  expect_true(all(sized$point.size[sized$label != ""] == 1))
+  expect_no_warning(ggplot2::ggplot_build(default))
+  ## all the ends of the drawn flows are named, each once
+  names_all <- none$layers[[3]]$data$name
+  every <- plot_names(name_locations = "all", name_avoid_flows = NA)
+  kept <- stats[["95%"]] >= 0.05
+  ends <- c(
+    stats$destination_idx[kept],
+    stats$origin_idx[kept & stats$origin_idx != stats$destination_idx]
+  )
+  expect_setequal(every$layers[[3]]$data$name, LETTERS[unique(ends)])
+  expect_false(anyDuplicated(every$layers[[3]]$data$name) > 0)
+  expect_true(all(names_all %in% every$layers[[3]]$data$name))
+})
+
+test_that("autoplot.sim_list checks the parameters of the names", {
+  skip_if_not_installed("ggplot2")
+  withr::local_seed(42)
+  models <- sim_list_test_models()
+  expect_snapshot(error = TRUE, {
+    ggplot2::autoplot(models,
+      with_positions = TRUE, with_names = TRUE, name_avoid_flows = 2
+    )
+  })
+  expect_snapshot(error = TRUE, {
+    ggplot2::autoplot(models,
+      with_positions = TRUE, with_names = TRUE, name_locations = "some"
+    )
+  })
+  expect_snapshot({
+    plot <- ggplot2::autoplot(models,
+      flows = "destination", with_positions = TRUE, with_names = TRUE,
+      name_avoid_flows = 0.5, name_locations = "all"
+    )
+  })
+  ## not given: no warning, even with the option
+  withr::with_options(list(blvim.name_avoid_flows = 0.5), {
+    expect_no_warning(ggplot2::autoplot(models, with_positions = TRUE))
+  })
 })
 
 test_that("autoplot.sim_list shows the activity of the destinations", {

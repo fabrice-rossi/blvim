@@ -442,13 +442,20 @@ sim_list_flow_matrix <- function(sim_list, sim_data_stat, with_names, cut_off,
 #'   removed)
 #' @param quantile_colours the colours of the quantiles, see
 #'   `quantile_scales()`
+#' @param name_avoid `NULL` when the names do not avoid the arrows, otherwise
+#'   a list with the `threshold` and the `size` of the repulsion from the
+#'   drawn arrows of the medians (see `check_name_params()` and
+#'   `flow_avoid_points()`)
+#' @param name_locations `"values"` (default) to name the destinations of the
+#'   drawn flows, `"all"` to name also their origins
 #' @returns a ggplot object
 #' @noRd
 sim_list_flow_pos <- function(sim_list, sim_data_stat, with_names, cut_off,
                               adjust_limits, with_labels, qmin, qmax,
                               facet_var, flow_transform, flow_linewidth,
                               flow_alpha, segment_parameters,
-                              quantile_colours) {
+                              quantile_colours, name_avoid = NULL,
+                              name_locations = "values") {
   positions <- location_positions(sim_list)
   op <- positions[["origin"]]
   dp <- positions[["destination"]]
@@ -538,8 +545,25 @@ sim_list_flow_pos <- function(sim_list, sim_data_stat, with_names, cut_off,
     if (!is.null(facet_var)) {
       name_positions[[facet_var]] <- name_data[[facet_var]]
     }
+    if (name_locations == "all") {
+      sim_data$origin_name <- location_labels(
+        origin_names(sim_list), nrow(op)
+      )[sim_data$origin_idx]
+      sim_data$destination_name <- location_labels(
+        destination_names(sim_list), nrow(dp)
+      )[sim_data$destination_idx]
+      name_positions <- add_arrow_end_names(
+        name_positions, sim_data, facet_var
+      )
+    }
+    ## the names avoid the drawn arrows of the medians
     plot_with_names <- sim_autoplot_add_names(
-      name_positions, with_labels, pre, ranges
+      name_positions, with_labels, pre, ranges,
+      avoid_points = name_avoid_points(
+        sim_data[sim_data$flow >= cut_off, , drop = FALSE],
+        name_avoid, ranges, facet_var
+      ),
+      avoid_size = name_avoid$size
     )
     pre <- plot_with_names$plot
     ranges <- plot_with_names$ranges
@@ -634,6 +658,8 @@ sim_list_autoplot <- function(sim_list,
                               disk_size = 6,
                               quantile_colours,
                               disk_colour = NULL,
+                              name_avoid = NULL,
+                              name_locations = "values",
                               ...) {
   n_destinations <- ncol(costs(sim_list))
   if (flows == "full") {
@@ -641,7 +667,8 @@ sim_list_autoplot <- function(sim_list,
       sim_list_flow_pos(
         sim_list, sim_data_stat, with_names, cut_off, adjust_limits,
         with_labels, qmin, qmax, facet_var, flow_transform, flow_linewidth,
-        flow_alpha, list(...), quantile_colours
+        flow_alpha, list(...), quantile_colours,
+        name_avoid = name_avoid, name_locations = name_locations
       )
     } else {
       sim_list_flow_matrix(
@@ -831,7 +858,10 @@ sim_list_autoplot <- function(sim_list,
 #' names are represented as labels instead of plain text (see
 #' [ggplot2::geom_label()]). If the `ggrepel` package is installed, its
 #' functions are used instead of `ggplot2` native functions, and the names are
-#' kept away from the disks, whatever their size.
+#' kept away from the disks, whatever their size. On the flow maps, they are
+#' also kept away from the largest arrows of the medians (see
+#' `name_avoid_flows`), and `name_locations = "all"` also names the origins
+#' of the drawn flows.
 #'
 #' @param object a collection of spatial interaction models, a `sim_list`
 #' @param flows `"full"` (default), `"destination"`, `"attractiveness"` or
@@ -897,6 +927,24 @@ sim_list_autoplot <- function(sim_list,
 #' @param disk_colour colour of the disks of the activity map
 #'   (`flows = "activity"` with `with_positions = TRUE`): a single colour,
 #'   `NULL` (default) for the default colour of the theme
+#' @param name_avoid_flows the arrows avoided by the names on the flow maps
+#'   with names (`flows = "full"` with `with_positions = TRUE` and
+#'   `with_names = TRUE`): a single number between 0 and 1, the names avoid
+#'   the drawn arrows of the medians whose median is at least this fraction
+#'   of the largest drawn median (0 for all the drawn arrows). `NULL` or `NA`
+#'   disables this repulsion. The default value is given by the package
+#'   option `blvim.name_avoid_flows`, 0.25 when it is not set: use
+#'   `options(blvim.name_avoid_flows = NA)` to disable the repulsion
+#'   globally. The width of the zones avoided along the arrows is set by the
+#'   option `blvim.name_avoid_size` (the `point.size` of ggrepel, 1 by
+#'   default, see [blvim-package]). This argument has no effect without the
+#'   ggrepel package, as the names are then placed next to the locations
+#'   without repulsion.
+#' @param name_locations the locations named on the flow maps with names
+#'   (same cases as `name_avoid_flows`): `"values"` (default) names the
+#'   destinations of the drawn flows, while `"all"` also names their origins,
+#'   each location being named once (in each panel of
+#'   [grid_var_autoplot()]).
 #'
 #' @returns a ggplot object
 #' @seealso [fortify.sim_list()], [quantile.sim_list()], [grid_sim_active()],
@@ -992,7 +1040,12 @@ autoplot.sim_list <- function(object,
                                 upper = "#9ecae1", median = NA,
                                 lower = "#3182bd"
                               ),
-                              disk_colour = NULL) {
+                              disk_colour = NULL,
+                              name_avoid_flows =
+                                getOption("blvim.name_avoid_flows", 0.25),
+                              name_locations = c("values", "all")) {
+  with_name_avoid_flows <- !missing(name_avoid_flows)
+  with_name_locations <- !missing(name_locations)
   with_cut_off <- !missing(cut_off)
   with_adjust_limits <- !missing(adjust_limits)
   with_with_labels <- !missing(with_labels)
@@ -1021,6 +1074,11 @@ autoplot.sim_list <- function(object,
     disk_alpha, !missing(disk_alpha), disk_size, !missing(disk_size),
     with_positions && flows != "full"
   )
+  name_locations <- rlang::arg_match(name_locations)
+  name_avoid <- check_name_params(
+    name_avoid_flows, with_name_avoid_flows, with_name_locations,
+    with_positions && with_names && flows == "full"
+  )
   quantile_colours <- check_sim_list_colours(
     list(...), quantile_colours, !missing(quantile_colours), disk_colour,
     flows, with_positions, "autoplot.sim_list"
@@ -1040,6 +1098,7 @@ autoplot.sim_list <- function(object,
     flow_transform = flow_transform, flow_linewidth = flow_linewidth,
     flow_alpha = flow_alpha, disk_alpha = disk_alpha, disk_size = disk_size,
     quantile_colours = quantile_colours, disk_colour = disk_colour,
+    name_avoid = name_avoid, name_locations = name_locations,
     ...
   )
 }

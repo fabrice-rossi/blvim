@@ -49,3 +49,13 @@ point_layer_data <- function(plot) {
   )
   ggplot2::layer_data(plot, which(is_point)[1])
 }
+
+#' Layer of the names of a map
+#'
+#' @param plot a ggplot object whose last layer draws the names of the
+#'   locations (see `sim_autoplot_add_names()`)
+#' @returns the last layer of the plot
+#' @noRd
+names_layer <- function(plot) {
+  plot$layers[[length(plot$layers)]]
+}

@@ -516,3 +516,81 @@ test_that("grid_autoplot draws panels without flows", {
   segments <- ggplot2::layer_data(plot, 1)
   expect_equal(length(unique(segments$group)), sum(sizes))
 })
+
+test_that("the names of grid_autoplot() avoid the arrows of their panel", {
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggrepel")
+  config <- create_locations(15, 15, seed = 28, symmetric = TRUE)
+  models <- grid_blvim(config$costs, config$X, c(1.1, 1.3), c(2, 6),
+    config$Z,
+    bipartite = FALSE, precision = 1e-6,
+    origin_data = list(names = letters[1:15], positions = config$pp),
+    destination_data = list(names = letters[1:15], positions = config$pp)
+  )
+  models_df <- sim_df(models)
+  plot <- grid_autoplot(models_df,
+    flows = "nodal", with_positions = TRUE, with_names = TRUE
+  )
+  name_data <- names_layer(plot)$data
+  points <- name_data[name_data$name == "", ]
+  expect_gt(nrow(points), 0)
+  expect_equal(names_layer(plot)$geom_params$max.overlaps, Inf)
+  ## the points of each panel are on the arrows of its model
+  for (id in unique(points$id)) {
+    nodal <- ggplot2::fortify(models[[id]], "nodal", with_positions = TRUE)
+    nodal <- nodal[nodal$origin_idx != nodal$destination_idx, ]
+    nodal <- nodal[nodal$flow > 0, ]
+    panel_points <- points[points$id == id, ]
+    dx <- nodal$xend - nodal$x
+    dy <- nodal$yend - nodal$y
+    distances <- vapply(seq_len(nrow(panel_points)), function(k) {
+      cross <- (panel_points[k, 1] - nodal$x) * dy -
+        (panel_points[k, 2] - nodal$y) * dx
+      min(abs(cross) / sqrt(dx^2 + dy^2))
+    }, numeric(1))
+    expect_true(all(distances < 1e-8))
+  }
+  none <- grid_autoplot(models_df,
+    flows = "nodal", with_positions = TRUE, with_names = TRUE,
+    name_avoid_flows = NA
+  )
+  expect_false(any(names_layer(none)$data$name == ""))
+  ## each end of the drawn arrows is named once per panel
+  every <- grid_autoplot(models_df,
+    flows = "nodal", with_positions = TRUE, with_names = TRUE,
+    name_locations = "all", name_avoid_flows = NA
+  )
+  every_data <- names_layer(every)$data
+  expect_false(anyDuplicated(every_data[c("name", "id")]) > 0)
+  for (id in unique(every_data$id)) {
+    nodal <- ggplot2::fortify(models[[id]], "nodal",
+      with_positions = TRUE, with_names = TRUE
+    )
+    drawn <- nodal$origin_idx != nodal$destination_idx &
+      nodal$flow >= 100 * .Machine$double.eps^0.5
+    ends <- c(nodal$origin_name[drawn], nodal$destination_name[drawn])
+    expect_true(all(ends %in% every_data$name[every_data$id == id]))
+  }
+  expect_no_warning(ggplot2::ggplot_build(plot))
+})
+
+test_that("grid_autoplot checks the parameters of the names", {
+  skip_if_not_installed("ggplot2")
+  config <- create_locations(10, 10, seed = 12, symmetric = TRUE)
+  models <- grid_blvim(config$costs, config$X, c(1.25, 1.5), 1 / c(0.1, 0.3),
+    config$Z,
+    bipartite = FALSE, precision = 1e-6
+  )
+  destination_positions(models) <- config$pd
+  models_df <- sim_df(models)
+  expect_snapshot(error = TRUE, {
+    grid_autoplot(models_df,
+      with_positions = TRUE, with_names = TRUE, name_avoid_flows = 1.5
+    )
+  })
+  expect_snapshot({
+    plot <- grid_autoplot(models_df, flows = "destination",
+      with_positions = TRUE, with_names = TRUE, name_locations = "all"
+    )
+  })
+})

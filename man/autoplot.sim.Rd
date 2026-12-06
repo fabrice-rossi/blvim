@@ -25,7 +25,9 @@
   disk_colour = NULL,
   location_colours = NULL,
   disk_colour_by = NULL,
-  flow_colour_by = NULL
+  flow_colour_by = NULL,
+  name_avoid_flows = getOption("blvim.name_avoid_flows", 0.25),
+  name_locations = c("values", "all")
 )
 }
 \arguments{
@@ -146,6 +148,28 @@ in the \strong{columns of the individual flows}, those of
 \code{origin_name}, \code{destination_name}, the coordinates and the variables of
 both ends of the flows \strong{prefixed} by \code{origin_} and \code{destination_} (e.g.
 \code{destination_region}). It must give one value per drawn flow.}
+
+\item{name_avoid_flows}{the arrows avoided by the names on the flow maps
+with names (\code{flows = "full"} or \code{"nodal"} with \code{with_positions = TRUE}
+and \code{with_names = TRUE}): a single number between 0 and 1, the names
+avoid the drawn arrows whose flow is at least this fraction of the
+largest drawn flow (0 for all the drawn arrows). \code{NULL} or \code{NA} disables
+this repulsion. The default value is given by the package option
+\code{blvim.name_avoid_flows}, 0.25 when it is not set: use
+\code{options(blvim.name_avoid_flows = NA)} to disable the repulsion
+globally. The width of the zones avoided along the arrows is set by the
+option \code{blvim.name_avoid_size} (the \code{point.size} of ggrepel, 1 by
+default, see \link{blvim-package}). This argument has no effect without the
+ggrepel package, as the names are then placed next to the locations
+without repulsion.}
+
+\item{name_locations}{the locations named on the flow maps with names
+(same cases as \code{name_avoid_flows}): \code{"values"} (default) names the
+locations whose represented value is above \code{cut_off}, that is the
+locations of the disks, or without disks the destinations whose
+destination flow is above \code{cut_off}, while \code{"all"} also names every
+location at an end (origin or destination) of a drawn arrow, each
+location being named once (in each panel of \code{\link[=grid_autoplot]{grid_autoplot()}}).}
 }
 \value{
 a ggplot object
@@ -291,7 +315,13 @@ are kept away from the disks, whatever their size. When disks are
 used to show aggregated flows, the names match the chosen locations: for
 destination flow and attractiveness, destination locations are named, while
 for production, origin locations are named (they can be both named when the
-model is bipartite).
+model is bipartite). On the flow maps (\code{"full"} and \code{"nodal"}), the named
+locations are those whose represented value is above \code{cut_off} (the disks,
+or the destinations whose destination flow is above \code{cut_off} without
+disks): \code{name_locations = "all"} also names the locations at an end of a
+drawn arrow. With ggrepel, the names of the flow maps are also kept away
+from the largest arrows, those whose flow is at least the fraction
+\code{name_avoid_flows} of the largest drawn flow (0.25 by default).
 }
 \section{Colours mapped to values}{
 
