@@ -155,3 +155,13 @@ test_that("projected ascent rejects invalid metrics", {
   expect_error(run_ascent(fixture, metric = c(0, rep(1, p - 1))), "metric")
   expect_error(run_ascent(fixture, metric = c(NA, rep(1, p - 1))), "metric")
 })
+
+test_that("the projected ascent refuses alpha < 1", {
+  fixture <- fixture_ascent(alpha = 0.8)
+  expect_error(run_ascent(fixture), "requires alpha >= 1")
+  ## an unreachable destination with a zero attractiveness would give an
+  ## undefined gradient, zero times infinity
+  fixture$costs[, 1] <- Inf
+  fixture$Z[1] <- 0
+  expect_error(run_ascent(fixture), "requires alpha >= 1")
+})

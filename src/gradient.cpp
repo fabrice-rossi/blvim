@@ -26,6 +26,11 @@ Rcpp::List blv_gradient(const arma::mat& costs,
                         bool record_history = false,
                         double active_tolerance = 1e-5,
                         double first_step = 0.0) {
+  // for alpha < 1, the gradient U_j^(alpha - 1) (W' (X / A))_j is infinite
+  // at U_j = 0 and undefined (0 * Inf) at an unreachable destination: the
+  // equilibrium is computed by the Newton method (blv_newton())
+  if(!(alpha >= 1.0))
+    Rcpp::stop("The gradient ascent requires alpha >= 1.");
   blvim::AscentControl control;
   control.rho_initial = rho_init;
   control.first_step = first_step;
