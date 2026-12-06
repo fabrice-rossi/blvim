@@ -249,6 +249,26 @@ test_that("the greedy search does not depend on the generator of the session", {
   expect_identical(lapply(drawing, sim_logs), lapply(reference, sim_logs))
 })
 
+test_that("the local search does not depend on the generator of the session", {
+  ## as for the greedy search, with the parallel runs of the starting points
+  costs <- french_cities_distances[1:30, 1:30] / 1000
+  run_local <- function() {
+    withr::local_seed(42)
+    blvim(costs, rep(1, 30), 1.1, 0.05, blvim_initialise(n = 4),
+      bipartite = FALSE, search = "local",
+      greedy_control = blvim_greedy_control(max_trials = 2)
+    )
+  }
+  reference <- run_local()
+  local_mocked_bindings(blvim_lapply = function(items, fun, parallel) {
+    stats::runif(1)
+    lapply(items, fun)
+  })
+  drawing <- run_local()
+  expect_identical(attractiveness(drawing), attractiveness(reference))
+  expect_identical(sim_logs(drawing), sim_logs(reference))
+})
+
 test_that("grid_blvim() reports the single starts of parallel calculations", {
   skip_if_not_installed("future.apply")
   config <- parallel_config()

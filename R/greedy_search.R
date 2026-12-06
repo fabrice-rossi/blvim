@@ -1379,8 +1379,11 @@ check_greedy_control <- function(greedy_control, given, search, used_with,
 #' of the greedy search from the best of them, followed by the random restarts
 #' (see `greedy_improve()`). Only used when the potential has local maxima
 #' (see `greedy_with_moves()`). The local search draws its random numbers
-#' (some of the candidate moves, the random restarts) from the generator of
-#' the session.
+#' (some of the candidate moves, the random restarts) from its own stream
+#' (see `rng_streams()`), drawn before the runs of the starting points, so
+#' that the results do not depend on the plan: the backend of the parallel
+#' runs may use the generator of the session (future.batchtools draws the
+#' seed of each of its registries from it).
 #'
 #' @param costs,X,alpha,beta,kappa,bipartite,origin_data,destination_data the
 #'   model, as in `blvim()`
@@ -1417,6 +1420,7 @@ blvim_local_search <- function(costs, X, alpha, beta, Z, kappa, all_kappa,
       keep_flows = keep_flows
     )
   }
+  stream <- rng_streams(1L)[[1L]]
   pres <- blvim_lapply(starts, run_task(keep_runs || !parallel),
     parallel = parallel
   )
@@ -1431,7 +1435,9 @@ blvim_local_search <- function(costs, X, alpha, beta, Z, kappa, all_kappa,
     }
   }
   rm(pres)
-  model_runs <- greedy_improve(setup, beta, model_runs)
+  model_runs <- with_rng_stream(stream, function() {
+    greedy_improve(setup, beta, model_runs)
+  })
   model_runs <- greedy_compact_runs(model_runs, keep_runs)
   best <- model_runs$best
   if (is.null(model_runs$runs[[best]]$pre$Y)) {

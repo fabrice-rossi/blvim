@@ -514,15 +514,14 @@ another parallel calculation), the calculations are sequential, as the
 default nested plan has a single worker.
 
 With \code{search = "local"}, \code{blvim()} computes the runs of its starting points
-in parallel, then its local search sequentially, with the random number
-generator of the session. The greedy search of \code{grid_blvim()} follows the
-values of \code{beta} for each value of \code{alpha} in parallel (its first phase),
-then restarts the models from their neighbours sequentially. As the search
-of each value of \code{alpha} and the neighbour restarts draw their random
-numbers (some of the candidate moves, the random restarts) from their own
-streams of the L'Ecuyer-CMRG generator, created from the seed of the
-session before the parallel calculation, its results do not depend on the
-plan either. As the first phase computes the values of \code{alpha} with a
+in parallel, then its local search sequentially. The greedy search of
+\code{grid_blvim()} follows the values of \code{beta} for each value of \code{alpha} in
+parallel (its first phase), then restarts the models from their neighbours
+sequentially. As the local search, the search of each value of \code{alpha} and
+the neighbour restarts draw their random numbers (some of the candidate
+moves, the random restarts) from their own streams of the L'Ecuyer-CMRG
+generator, created from the seed of the session before the parallel
+calculation, their results do not depend on the plan either. As the first phase computes the values of \code{alpha} with a
 single worker each, it can use at most as many workers as there are values
 of \code{alpha}.
 
