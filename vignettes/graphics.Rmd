@@ -840,13 +840,17 @@ grid_var_autoplot(models_df, scale,
 The `fortify()` methods of the models, of the collections and of the analyses
 of the equilibria give the data frames used by their `autoplot()` methods,
 with the corresponding arguments. They can be used to build other figures.
+The destinations are identified by their index, `destination_idx`, the values
+being in a column named after the quantity (here `destination`, the incoming
+flows).
 
 ```{r}
 head(fortify(model, flows = "destination", with_names = TRUE))
 ```
 
 With `with_positions = TRUE`, the data frames contain the positions of the
-locations, and only the values above the cut-off. The individual flows are
+locations (in their first columns), and only the values above the cut-off. The
+individual flows are
 identified by the indexes of their origin and destination, and by their names
 with `with_names = TRUE`.
 

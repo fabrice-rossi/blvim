@@ -123,8 +123,10 @@ test_that("fortify.sim_stability extracts the spectrum and the eigenvectors", {
     type = "eigenvector", which = 2,
     with_names = TRUE
   )
-  expect_named(vector, c("destination", "component", "name"))
+  expect_named(vector, c("destination_idx", "component", "name"))
+  expect_equal(vector$destination_idx, seq_along(stability$active))
   expect_equal(vector$component, unname(stability$eigenvectors[, 2]))
+  expect_equal(rownames(vector), as.character(seq_len(nrow(vector))))
   expect_equal(vector$name, names(stability$active))
   vector_pos <- ggplot2::fortify(stability,
     type = "eigenvector", with_positions = TRUE,
@@ -134,6 +136,9 @@ test_that("fortify.sim_stability extracts the spectrum and the eigenvectors", {
   slowest <- stability$slowest_direction
   kept <- abs(slowest) >= 0.01 * max(abs(slowest))
   expect_equal(nrow(vector_pos), sum(kept))
+  expect_named(vector_pos[-(1:2)], c("destination_idx", "component", "name"))
+  expect_equal(vector_pos$destination_idx, unname(which(kept)))
+  expect_equal(rownames(vector_pos), as.character(seq_len(sum(kept))))
   ## a cut-off of 1 keeps only the largest component
   largest <- ggplot2::fortify(stability,
     type = "eigenvector", with_positions = TRUE, cut_off = 1
@@ -178,9 +183,10 @@ test_that("fortify.sim_sensitivity extracts the derivatives", {
   p <- nrow(sensitivity)
   expect_named(
     derivatives,
-    c("destination", "derivative", "name", "parameter")
+    c("destination_idx", "derivative", "name", "parameter")
   )
   expect_equal(nrow(derivatives), 2 * p)
+  expect_equal(derivatives$destination_idx, rep(seq_len(p), 2))
   expect_equal(
     derivatives$derivative,
     c(sensitivity[, "alpha"], sensitivity[, "beta"]),
@@ -198,6 +204,9 @@ test_that("fortify.sim_sensitivity extracts the derivatives", {
     in_param <- derivatives_pos$parameter == parameter
     expect_equal(
       derivatives_pos$derivative[in_param], values[kept],
+      ignore_attr = TRUE
+    )
+    expect_equal(derivatives_pos$destination_idx[in_param], which(kept),
       ignore_attr = TRUE
     )
   }
@@ -387,7 +396,7 @@ test_that("the fortify methods of the equilibria include the variables", {
   expect_no_match(capture.output(print(sensitivity)), "attr|group")
   derivatives <- ggplot2::fortify(sensitivity, with_variables = TRUE)
   expect_named(derivatives, c(
-    "destination", "derivative", "destination_group",
+    "destination_idx", "derivative", "destination_group",
     "destination_size", "parameter"
   ))
   expect_equal(derivatives$destination_size, rep(dv$size, 2))

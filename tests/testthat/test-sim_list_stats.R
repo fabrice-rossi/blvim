@@ -113,20 +113,23 @@ test_that("quantile calculation works as expected", {
   )
   f_vals <- fortify.sim_list(models, flows = "destination")
   expect_equal(dim(f_quant), c(15L, 5L))
+  expect_named(f_quant, c("destination_idx", "10%", "65%", "80%", "90%"))
+  expect_identical(f_quant$destination_idx, 1:15)
   for (j in 1:15) {
-    the_vals <- f_vals$flow[f_vals$destination == j]
+    the_vals <- f_vals$destination[f_vals$destination_idx == j]
     the_quants <- stats::quantile(the_vals,
       probs = c(0.1, 0.65, 0.8, 0.9),
       names = FALSE
     )
     if (!identical(
-      as.numeric(f_quant[f_quant$destination == j, 2:5]),
+      as.numeric(f_quant[f_quant$destination_idx == j, 2:5]),
       the_quants
     )) {
       all_equal <- FALSE
       break
     }
   }
+  expect_true(all_equal)
   all_equal <- TRUE
   f_quant <- quantile.sim_list(models,
     flows = "attractiveness",
@@ -134,14 +137,15 @@ test_that("quantile calculation works as expected", {
   )
   f_vals <- fortify.sim_list(models, flows = "attractiveness")
   expect_equal(dim(f_quant), c(15L, 12L))
+  expect_named(f_quant[1], "destination_idx")
   for (j in 1:15) {
-    the_vals <- f_vals$attractiveness[f_vals$destination == j]
+    the_vals <- f_vals$attractiveness[f_vals$destination_idx == j]
     the_quants <- stats::quantile(the_vals,
       probs = seq(0, 1, by = 0.1),
       names = FALSE
     )
     if (!identical(
-      as.numeric(f_quant[f_quant$destination == j, 2:12]),
+      as.numeric(f_quant[f_quant$destination_idx == j, 2:12]),
       the_quants
     )) {
       all_equal <- FALSE

@@ -43,6 +43,8 @@ fortify_sim_agg <- function(sim,
       cut_off = cut_off,
       disk_colour = disk_colour
     )
+    ## the values in the third column, as for the productions
+    dest$destination_idx <- NULL
   }
   if (show_production) {
     prod <- positions_as_df(origin_positions(sim), NULL)
@@ -75,38 +77,41 @@ fortify_sim_agg <- function(sim,
 #' Data frame of values attached to the destinations
 #'
 #' Builds a data frame of values attached to the destinations (or to the
-#' origins, see `location`), with one row per destination:
-#' - without positions: a `destination` factor (indexes), the values in the
-#'   `value_name` column and the names (row names, i.e. the names of `values`
-#'   when they are unique, the indexes otherwise) if `with_names` is `TRUE`;
-#' - with positions: the coordinates of the destinations (named after the
-#'   columns of `positions`, `"x"` and `"y"` by default), the values, the
-#'   names (`dnames` or indexes) if `with_names` is `TRUE`; rows whose
-#'   `cut_values` are below `cut_off` are removed.
+#' origins, see `location`), with one row per destination and the columns:
+#' - with positions only, the coordinates of the destinations (named after
+#'   the columns of `positions`, `"x"` and `"y"` by default);
+#' - `destination_idx` (`origin_idx` for the origins), the integer index of
+#'   the destination;
+#' - the values, in the `value_name` column;
+#' - `name`, the names of the destinations (`dnames`, or their indexes when
+#'   `dnames` is `NULL`), if `with_names` is `TRUE`;
+#' - the variables of the destinations, if `variables` is not `NULL`;
+#' - with positions only, `.disk_colour`, if `disk_colour` is not `NULL`.
 #'
-#' @param values numeric vector of the values, one per destination
+#' With positions, the rows whose `cut_values` are below `cut_off` are
+#' removed. The row names are always `1:nrow()`.
+#'
+#' @param values vector of the values, one per destination
 #' @param value_name name of the column of the values
 #' @param with_names if `TRUE`, a `name` column is added
 #' @param with_positions if `TRUE`, the data frame is based on the positions
 #'   of the destinations
 #' @param positions matrix of the positions of the destinations, used when
 #'   `with_positions` is `TRUE`
-#' @param dnames names of the destinations, used when `with_positions` is
-#'   `TRUE` (indexes when `NULL`), `names(values)` by default
+#' @param dnames names of the destinations (indexes when `NULL`),
+#'   `names(values)` by default
 #' @param cut_off cut-off limit applied to `cut_values` when `with_positions`
 #'   is `TRUE` (0 by default)
 #' @param cut_values values compared to `cut_off`, `values` by default
 #' @param variables `NULL` or a data frame of variables of the destinations,
 #'   added as columns prefixed by `destination_` (see
 #'   `add_location_variables()`)
-#' @param location `"destination"` (default) or `"origin"`: the name of the
-#'   factor of the locations without positions and the prefix of the
-#'   variables
+#' @param location `"destination"` (default) or `"origin"`: the prefix of the
+#'   index column and of the variables
 #' @param disk_colour `NULL` (default) or the values of `disk_colour_by`, one
 #'   per destination, added as the `.disk_colour` column when `with_positions`
 #'   is `TRUE` (see `disk_colour_values()`)
-#' @returns a data frame, as described above, with the variables of the
-#'   destinations as last columns
+#' @returns a data frame, as described above
 #' @noRd
 destination_values_df <- function(values, value_name, with_names,
                                   with_positions, positions = NULL,
@@ -114,37 +119,24 @@ destination_values_df <- function(values, value_name, with_names,
                                   cut_values = values, variables = NULL,
                                   location = "destination",
                                   disk_colour = NULL) {
+  index <- seq_along(values)
+  sim_data <- data.frame(index, unname(values))
+  names(sim_data) <- c(paste(location, "idx", sep = "_"), value_name)
+  if (with_names) {
+    sim_data$name <- location_labels(dnames, length(values))
+  }
   if (with_positions) {
-    sim_data <- positions_as_df(positions, NULL)
-    sim_data[[value_name]] <- values
-    if (with_names) {
-      if (is.null(dnames)) {
-        dnames <- seq_len(nrow(sim_data))
-      }
-      sim_data$name <- dnames
-    }
-    sim_data <- add_location_variables(
-      sim_data, variables, seq_len(nrow(sim_data)), location
-    )
+    sim_data <- cbind(positions_as_df(positions, NULL), sim_data)
+  }
+  sim_data <- add_location_variables(sim_data, variables, index, location)
+  if (with_positions) {
     if (!is.null(disk_colour)) {
       sim_data$.disk_colour <- disk_colour
     }
-    sim_data[cut_values >= cut_off, ]
-  } else {
-    ## data.frame() uses the names of the values as row names (when they are
-    ## unique)
-    sim_data <- data.frame(
-      location = factor(seq_along(values)),
-      value = values
-    )
-    names(sim_data) <- c(location, value_name)
-    if (with_names) {
-      sim_data$name <- rownames(sim_data)
-    }
-    add_location_variables(
-      sim_data, variables, seq_len(nrow(sim_data)), location
-    )
+    sim_data <- sim_data[cut_values >= cut_off, , drop = FALSE]
   }
+  rownames(sim_data) <- NULL
+  sim_data
 }
 
 #' Add location variables to a data frame
@@ -274,9 +266,10 @@ full_or_nodal_flows <- function(model, flows, call = rlang::caller_env()) {
 #' locations without names). With positions, the coordinates of the origins
 #' (named after the columns of their positions, `"x"` and `"y"` by default)
 #' and of the destinations (`xend` and `yend`) come first, in the first four
-#' columns, and the rows whose flow is below `cut_off` are removed. The
-#' function aborts when positions are requested and the positions of the
-#' origins or of the destinations are missing. If `with_variables` is `TRUE`,
+#' columns, and the rows whose flow is below `cut_off` are removed (the row
+#' names are then reset to `1:nrow()`). The function aborts when positions
+#' are requested and the positions of the origins or of the destinations are
+#' missing. If `with_variables` is `TRUE`,
 #' the variables of the origins and of the destinations come last (see
 #' `add_flow_variables()`).
 #'
@@ -334,7 +327,9 @@ individual_flows_df <- function(model, flows, with_names, with_positions,
   }
   names(coordinates)[1:2] <- coordinate_names[1:2]
   sim_data <- cbind(coordinates, sim_data)
-  sim_data[sim_data$flow >= cut_off, ]
+  sim_data <- sim_data[sim_data$flow >= cut_off, ]
+  rownames(sim_data) <- NULL
+  sim_data
 }
 
 #' Names of the locations, or their indexes when they have no name
@@ -362,56 +357,36 @@ fortify_sim_internal <- function(model,
                                  with_variables = FALSE,
                                  call = rlang::caller_env(),
                                  disk_colour = NULL) {
-  if (flows == "destination" || flows == "attractiveness") {
-    variables <- requested_variables(
-      destination_variables(model), with_variables,
-      call = call
-    )
+  if (flows == "full" || flows == "nodal") {
+    return(individual_flows_df(
+      model, flows, with_names, with_positions, cut_off, with_variables,
+      call
+    ))
+  }
+  variables <- requested_variables(
+    destination_variables(model), with_variables,
+    call = call
+  )
+  if (flows == "destination") {
+    value <- destination_flow(model)
+  } else {
+    value <- attractiveness(model)
   }
   if (with_positions) {
-    positions <- location_positions(model)
-    if (flows == "destination" || flows == "attractiveness") {
-      if (is.null(positions[["destination"]])) {
-        cli::cli_abort("Missing destination location positions",
-          call = call
-        )
-      }
-      if (flows == "destination") {
-        value <- destination_flow(model)
-      } else {
-        value <- attractiveness(model)
-      }
-      destination_values_df(value, flows, with_names, TRUE,
-        positions = positions[["destination"]],
-        dnames = destination_names(model), cut_off = cut_off,
-        variables = variables, disk_colour = disk_colour
-      )
-    } else {
-      individual_flows_df(
-        model, flows, with_names, TRUE, cut_off, with_variables,
-        call
+    positions <- destination_positions(model)
+    if (is.null(positions)) {
+      cli::cli_abort("Missing destination location positions",
+        call = call
       )
     }
   } else {
-    if (flows == "destination" || flows == "attractiveness") {
-      if (flows == "destination") {
-        destination_values_df(
-          destination_flow(model), "flow", with_names, FALSE,
-          variables = variables
-        )
-      } else {
-        destination_values_df(
-          attractiveness(model), "attractiveness", with_names, FALSE,
-          variables = variables
-        )
-      }
-    } else {
-      individual_flows_df(
-        model, flows, with_names, FALSE, cut_off, with_variables,
-        call
-      )
-    }
+    positions <- NULL
+    disk_colour <- NULL
   }
+  destination_values_df(value, flows, with_names, with_positions,
+    positions = positions, dnames = destination_names(model),
+    cut_off = cut_off, variables = variables, disk_colour = disk_colour
+  )
 }
 
 #' Turn a spatial interaction model into a data frame
@@ -447,14 +422,17 @@ fortify_sim_internal <- function(model,
 #'
 #'    [flows_df()] gives more control over the extraction outside of simple
 #'    graphical representations.
-#' -  `"destination"`: the data frame has only two or three columns:
-#'    - `destination`: identifies the destination location by its index from 1
-#' to the number of destination locations
-#'     - `flow`: the incoming flows (see [destination_flow()])
-#'     - `name`: the name of the destination location if `with_names` is `TRUE`
+#' -  `"destination"`: the data frame has one row per destination location, in
+#' their order, and two or three columns:
+#'    - `destination_idx`: identifies the destination location by its index
+#' from 1 to the number of destination locations
+#'    - `destination`: the incoming flows (see [destination_flow()])
+#'    - `name`: the name of the destination location if `with_names` is `TRUE`
+#' (its index when the locations have no names)
 #' -  `"attractiveness"`: the data frame also has two or three columns,
-#' `destination` and `name` as in the previous case and `attractiveness` which
-#' contains the attractivenesses of the destinations (see [attractiveness()]).
+#' `destination_idx` and `name` as in the previous case and `attractiveness`
+#' which contains the attractivenesses of the destinations (see
+#' [attractiveness()]).
 #' -  `"nodal"`: the data frame has the same structure as for `"full"`, but
 #' only the nodal flows are kept, the other flows being set to zero. The nodal
 #' flows are the largest flows of the locations that are not terminals,
@@ -485,20 +463,20 @@ fortify_sim_internal <- function(model,
 #' -  `"nodal"`: the data frame has the same structure as for `"full"`, but
 #' contains only the nodal flows (see above). As the other flows are zero,
 #' they are excluded by the `cut_off`.
-#' - `"destination"` and `"attractiveness"` both produce a data frame with three
-#' or four columns. As when `with_positions` is `FALSE`, one column is dedicated either
-#' to the incoming flows ([destination_flow()]) for `flows="destination"` (the
-#' name of the column is `destination`) or to the attractivenesses
-#' ([attractiveness()]), in which case its name is `attractiveness`. The other
-#' two columns are used for the positions of the destination locations. Their
-#' names are the names of the columns of the positions
+#' - `"destination"` and `"attractiveness"` both produce a data frame with four
+#' or five columns: the first two columns are the coordinates of the
+#' destination locations, named after the columns of their positions
 #' (`colnames(destination_positions(model))`) or `"x"` and `"y"`, when such
-#' names are not specified. If `with_names` is `TRUE`, a `name` column is included
-#' and contains the names of the destination locations.
+#' names are not specified, followed by the columns of the case without
+#' positions: `destination_idx`, the values (`destination` for the incoming
+#' flows, `attractiveness` for the attractivenesses) and, if `with_names` is
+#' `TRUE`, `name`.
 #'
 #' In the position-based data frames, rows are excluded from the returned data
 #' frames when the flows they represent are small, i.e. when they are smaller
-#' than the `cut_off` value.
+#' than the `cut_off` value. All the data frames have plain row names (from 1
+#' to the number of rows), with and without positions: the locations are
+#' identified by `origin_idx` and `destination_idx`.
 #'
 #' When `with_variables` is `TRUE`, the variables of the locations (see
 #' [location_variables()]) are added as the last columns of the data frame,
@@ -510,7 +488,8 @@ fortify_sim_internal <- function(model,
 #' locations have no variables (for `"full"` and `"nodal"`, when neither the
 #' origins nor the destinations have variables), and when the column of a
 #' variable would replace another column, for instance a `name` variable with
-#' `with_names = TRUE` for `"full"` (`origin_name` and `destination_name`).
+#' `with_names = TRUE` for `"full"` (`origin_name` and `destination_name`), or
+#' an `idx` variable (`origin_idx` and `destination_idx`).
 #'
 #' @param model a spatial interaction model object
 #' @param data not used

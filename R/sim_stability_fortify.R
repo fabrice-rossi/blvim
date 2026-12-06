@@ -122,7 +122,10 @@ fortify_stability_internal <- function(object, type, which, with_names,
 #' eigenvector of rank `which` (the slowest direction of return to the
 #' equilibrium for `which = 1`), with one row per destination, in the same
 #' format as for [fortify.sim()] with `flows = "attractiveness"`: the
-#' components are in the `component` column. When
+#' components are in the `component` column, after `destination_idx` (the
+#' index of the destination) and before `name` (if `with_names` is `TRUE`),
+#' the coordinates of the destinations coming first when `with_positions` is
+#' `TRUE`. When
 #' `with_positions` is `TRUE`, the destinations whose component is smaller than
 #' `cut_off` times the largest component in absolute value are excluded: as
 #' the scale of an eigenvector is arbitrary, `cut_off` is relative, as for
@@ -266,10 +269,10 @@ fortify_sensitivity_internal <- function(object, parameters, with_names,
 #' parameter selected by `parameter` (both by default). The derivatives are in
 #' the `derivative` column, while the `parameter` column is a factor
 #' identifying the parameter (`"alpha"` or `"beta"`). The other columns are
-#' the ones of [fortify.sim()] with `flows = "attractiveness"`: `destination`
-#' (the index of the destination) and optionally `name` when `with_positions`
-#' is `FALSE`, the coordinates of the destinations and optionally `name` when
-#' `with_positions` is `TRUE`. When `with_variables` is `TRUE`, the variables
+#' the ones of [fortify.sim()] with `flows = "attractiveness"`:
+#' `destination_idx` (the index of the destination) and optionally `name`,
+#' preceded by the coordinates of the destinations when `with_positions` is
+#' `TRUE`. When `with_variables` is `TRUE`, the variables
 #' of the destinations (see [destination_variables()]) are added as the last
 #' columns, prefixed by `destination_`, as in [fortify.sim()].
 #'

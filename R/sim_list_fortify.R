@@ -29,14 +29,15 @@
 #'    - `configuration`: the spatial interaction model index
 #' - if `flows="destination"` or `flows="attractiveness"`, the data frame contains
 #' 3 or 4 columns:
-#'    - `destination`: identifies the destination location by its index from 1
-#' to the number of destination locations
-#'    - `flow` or `attractiveness` depending on the value of `flows`: this contains
-#' either the [destination_flow()] or the [attractiveness()] of the destination
-#' location
+#'    - `destination_idx`: identifies the destination location by its index
+#' from 1 to the number of destination locations
+#'    - `destination` or `attractiveness` depending on the value of `flows`:
+#' this contains either the incoming flow ([destination_flow()]) or the
+#' [attractiveness()] of the destination location, as in [fortify.sim()]
 #'    - `configuration`: the spatial interaction model index
-#'    - `name`: the destination location names if `with_names=TRUE` (the column is
-#'    not present if `with_names=FALSE`)
+#'    - `name`: the destination location names if `with_names=TRUE` (their
+#'    indexes when the locations have no names; the column is not present if
+#'    `with_names=FALSE`)
 #'
 #' The normalisation applied when `flows="full"` can improve the readability
 #' of the graphical representation proposed in [autoplot.sim_list()] when the
@@ -136,26 +137,26 @@ fortify.sim_list <- function(model, data,
       sim_data <- grid_attractiveness(model)
     }
     colnames(sim_data) <- as.character(seq_len(ncol(sim_data)))
-    loc_name <- ifelse(flows == "destination", "flow", "attractiveness")
+    ## the values are in a column named after the quantity, "destination"
+    ## for the incoming flows
     sim_data_long <- stats::reshape(as.data.frame(sim_data),
       direction = "long",
       varying = list(colnames(sim_data)),
       times = colnames(sim_data),
-      timevar = "destination",
-      v.names = loc_name,
+      timevar = "destination_idx",
+      v.names = flows,
       idvar = "configuration"
     )
     rownames(sim_data_long) <- NULL
-    sim_data_long$destination <- as.integer(sim_data_long$destination)
+    attr(sim_data_long, "reshapeLong") <- NULL
+    sim_data_long$destination_idx <- as.integer(sim_data_long$destination_idx)
     if (with_names) {
-      sim_names <- destination_names(model)
-      if (is.null(sim_names)) {
-        sim_names <- as.character(seq_len(ncol(sim_data)))
-      }
-      sim_data_long$name <- sim_names[sim_data_long$destination]
+      sim_data_long$name <- location_labels(
+        destination_names(model), ncol(sim_data)
+      )[sim_data_long$destination_idx]
     }
     add_location_variables(
-      sim_data_long, variables, sim_data_long$destination, "destination"
+      sim_data_long, variables, sim_data_long$destination_idx, "destination"
     )
   }
 }

@@ -13,12 +13,22 @@ test_that("fortify.sim_list returns the expected data frame (destination case)",
   )
   for (flows in c("destination", "attractiveness")) {
     destination_names(models) <- LETTERS[1:nb_destinations]
-    flow_name <- ifelse(flows == "destination", "flow", "attractiveness")
+    flow_name <- flows
     models_df <- fortify.sim_list(models, flows = flows)
     ## data frame
     expect_s3_class(models_df, "data.frame")
     ## with the document columns
-    expect_named(models_df, c("destination", flow_name, "configuration"))
+    expect_named(models_df, c("destination_idx", flow_name, "configuration"))
+    expect_type(models_df$destination_idx, "integer")
+    expect_equal(
+      models_df$destination_idx,
+      rep(seq_len(nb_destinations), each = length(models))
+    )
+    expect_identical(
+      rownames(models_df),
+      as.character(seq_len(nrow(models_df)))
+    )
+    expect_null(attr(models_df, "reshapeLong"))
     ## with the expected configuration indexes
     expect_equal(unique(models_df$configuration), seq_along(models))
     ## with the expected size
@@ -32,22 +42,29 @@ test_that("fortify.sim_list returns the expected data frame (destination case)",
         in_flows <- as.numeric(attractiveness(models[[k]]))
       }
       in_df <- models_df[models_df$configuration == k, ]
-      expect_equal(in_df[[flow_name]], in_flows[in_df$destination])
+      expect_equal(in_df[[flow_name]], in_flows[in_df$destination_idx])
     }
 
     ## verify names
     models_df_names <- fortify.sim_list(models, flows = flows, with_names = TRUE)
     expect_s3_class(models_df_names, "data.frame")
-    expect_named(models_df_names, c("destination", flow_name, "configuration", "name"))
+    expect_named(
+      models_df_names,
+      c("destination_idx", flow_name, "configuration", "name")
+    )
     expect_equal(unique(models_df_names$configuration), seq_along(models))
     expect_equal(nrow(models_df_names), length(models) * nb_destinations)
     expect_equal(
       models_df_names$name,
-      destination_names(models)[models_df$destination]
+      destination_names(models)[models_df$destination_idx]
     )
-    ## make sure missing names do not break the fortify function
+    ## indexes for missing names, as for a model
     destination_names(models) <- NULL
-    expect_no_error(fortify.sim_list(models, flows = flows, with_names = TRUE))
+    models_df_names <- fortify.sim_list(models,
+      flows = flows,
+      with_names = TRUE
+    )
+    expect_equal(models_df_names$name, models_df$destination_idx)
     ## make sure duplicated names do not break the fortify function
     destination_names(models) <- c("a", letters[seq_len(nb_destinations - 1)])
     expect_no_error(fortify.sim_list(models, flows = flows, with_names = TRUE))
@@ -159,7 +176,7 @@ test_that("fortify.sim_list includes the location variables", {
       with_variables = TRUE
     )
     expect_equal(dest_vars[names(dest)], dest, ignore_attr = "reshapeLong")
-    expect_equal(dest_vars$destination_kind, dv$kind[dest_vars$destination])
+    expect_equal(dest_vars$destination_kind, dv$kind[dest_vars$destination_idx])
   }
   ## errors
   location_variables(models) <- NULL

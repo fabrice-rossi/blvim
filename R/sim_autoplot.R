@@ -661,33 +661,43 @@ sim_autoplot_destination_pos <- function(positions, sim_data, size_var,
 
 #' Bar plot of values attached to the destinations
 #'
-#' `sim_data` has a `destination` factor and a `var_name` column (with
-#' possibly several rows per destination, e.g. one per facet). The bars are
-#' vertical, from left to right in the order of the destinations, as the
+#' `sim_data` has an index column of the destinations and a `var_name` column
+#' (with possibly several rows per destination, e.g. one per facet). The bars
+#' are vertical, from left to right in the order of the destinations, as the
 #' columns of the flow matrix, and the names of the destinations are vertical
-#' when they would overlap.
+#' when they would overlap. The horizontal axis is discrete: an integer index
+#' column is converted to a factor.
 #'
-#' @param sim_data data frame with a `destination` factor and a `var_name`
-#'   column
+#' @param sim_data data frame with an index column of the destinations
+#'   (integer or factor) and a `var_name` column
 #' @param var_name name of the column of `sim_data` that gives the heights of
 #'   the bars
 #' @param with_names if `TRUE`, the horizontal axis is labelled with
 #'   `x_labels`, otherwise it has neither ticks nor labels
 #' @param x_labels labels of the destinations (names or indexes), used when
 #'   `with_names` is `TRUE`
-#' @param location name of the factor of the locations in `sim_data`,
-#'   `"destination"` by default (`"origin"` for values of the origins)
+#' @param location the locations, `"destination"` by default (`"origin"` for
+#'   values of the origins): the title of the horizontal axis
+#' @param index name of the index column of `sim_data`, `location` followed
+#'   by `"_idx"` by default (`destination_idx` or `origin_idx`)
 #' @param geom the layer of the values, bars by default
 #' @returns a ggplot object
 #' @noRd
 destination_bar_plot <- function(sim_data, var_name, with_names, x_labels,
                                  location = "destination",
+                                 index = paste(location, "idx", sep = "_"),
                                  geom = ggplot2::geom_col()) {
+  locations <- sim_data[[index]]
+  if (!is.factor(locations)) {
+    locations <- factor(locations)
+  }
+  sim_data$.location <- locations
   pre <- ggplot2::ggplot(sim_data, ggplot2::aes(
-    x = .data[[location]],
+    x = .data[[".location"]],
     y = .data[[var_name]]
   )) +
-    geom
+    geom +
+    ggplot2::labs(x = location)
   if (with_names) {
     pre +
       ggplot2::scale_x_discrete(labels = x_labels) +
@@ -763,12 +773,17 @@ sim_autoplot <- function(sim, sim_data,
     }
   } else {
     if (flows == "destination" || flows == "attractiveness") {
-      var_name <- ifelse(flows == "destination", "flow", flows)
       x_labels <- destination_names(sim)
       if (is.null(x_labels)) {
         x_labels <- seq_len(nrow(sim_data))
       }
-      destination_bar_plot(sim_data, var_name, with_names, x_labels)
+      pre <- destination_bar_plot(sim_data, flows, with_names, x_labels)
+      if (flows == "destination") {
+        ## the incoming flows are in the destination column
+        pre + ggplot2::labs(y = "flow")
+      } else {
+        pre
+      }
     } else {
       full_f <- flows(sim)
       ## discrete axes, in the order of the locations

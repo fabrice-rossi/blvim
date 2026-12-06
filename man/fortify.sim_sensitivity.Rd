@@ -53,10 +53,10 @@ The data frame is in a long format, with one row per destination and per
 parameter selected by \code{parameter} (both by default). The derivatives are in
 the \code{derivative} column, while the \code{parameter} column is a factor
 identifying the parameter (\code{"alpha"} or \code{"beta"}). The other columns are
-the ones of \code{\link[=fortify.sim]{fortify.sim()}} with \code{flows = "attractiveness"}: \code{destination}
-(the index of the destination) and optionally \code{name} when \code{with_positions}
-is \code{FALSE}, the coordinates of the destinations and optionally \code{name} when
-\code{with_positions} is \code{TRUE}. When \code{with_variables} is \code{TRUE}, the variables
+the ones of \code{\link[=fortify.sim]{fortify.sim()}} with \code{flows = "attractiveness"}:
+\code{destination_idx} (the index of the destination) and optionally \code{name},
+preceded by the coordinates of the destinations when \code{with_positions} is
+\code{TRUE}. When \code{with_variables} is \code{TRUE}, the variables
 of the destinations (see \code{\link[=destination_variables]{destination_variables()}}) are added as the last
 columns, prefixed by \code{destination_}, as in \code{\link[=fortify.sim]{fortify.sim()}}.
 

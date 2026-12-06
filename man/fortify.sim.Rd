@@ -80,16 +80,19 @@ the locations have no names)
 
 \code{\link[=flows_df]{flows_df()}} gives more control over the extraction outside of simple
 graphical representations.
-\item \code{"destination"}: the data frame has only two or three columns:
+\item \code{"destination"}: the data frame has one row per destination location, in
+their order, and two or three columns:
 \itemize{
-\item \code{destination}: identifies the destination location by its index from 1
-to the number of destination locations
-\item \code{flow}: the incoming flows (see \code{\link[=destination_flow]{destination_flow()}})
+\item \code{destination_idx}: identifies the destination location by its index
+from 1 to the number of destination locations
+\item \code{destination}: the incoming flows (see \code{\link[=destination_flow]{destination_flow()}})
 \item \code{name}: the name of the destination location if \code{with_names} is \code{TRUE}
+(its index when the locations have no names)
 }
 \item \code{"attractiveness"}: the data frame also has two or three columns,
-\code{destination} and \code{name} as in the previous case and \code{attractiveness} which
-contains the attractivenesses of the destinations (see \code{\link[=attractiveness]{attractiveness()}}).
+\code{destination_idx} and \code{name} as in the previous case and \code{attractiveness}
+which contains the attractivenesses of the destinations (see
+\code{\link[=attractiveness]{attractiveness()}}).
 \item \code{"nodal"}: the data frame has the same structure as for \code{"full"}, but
 only the nodal flows are kept, the other flows being set to zero. The nodal
 flows are the largest flows of the locations that are not terminals,
@@ -123,21 +126,21 @@ them.
 \item \code{"nodal"}: the data frame has the same structure as for \code{"full"}, but
 contains only the nodal flows (see above). As the other flows are zero,
 they are excluded by the \code{cut_off}.
-\item \code{"destination"} and \code{"attractiveness"} both produce a data frame with three
-or four columns. As when \code{with_positions} is \code{FALSE}, one column is dedicated either
-to the incoming flows (\code{\link[=destination_flow]{destination_flow()}}) for \code{flows="destination"} (the
-name of the column is \code{destination}) or to the attractivenesses
-(\code{\link[=attractiveness]{attractiveness()}}), in which case its name is \code{attractiveness}. The other
-two columns are used for the positions of the destination locations. Their
-names are the names of the columns of the positions
+\item \code{"destination"} and \code{"attractiveness"} both produce a data frame with four
+or five columns: the first two columns are the coordinates of the
+destination locations, named after the columns of their positions
 (\code{colnames(destination_positions(model))}) or \code{"x"} and \code{"y"}, when such
-names are not specified. If \code{with_names} is \code{TRUE}, a \code{name} column is included
-and contains the names of the destination locations.
+names are not specified, followed by the columns of the case without
+positions: \code{destination_idx}, the values (\code{destination} for the incoming
+flows, \code{attractiveness} for the attractivenesses) and, if \code{with_names} is
+\code{TRUE}, \code{name}.
 }
 
 In the position-based data frames, rows are excluded from the returned data
 frames when the flows they represent are small, i.e. when they are smaller
-than the \code{cut_off} value.
+than the \code{cut_off} value. All the data frames have plain row names (from 1
+to the number of rows), with and without positions: the locations are
+identified by \code{origin_idx} and \code{destination_idx}.
 
 When \code{with_variables} is \code{TRUE}, the variables of the locations (see
 \code{\link[=location_variables]{location_variables()}}) are added as the last columns of the data frame,
@@ -149,7 +152,8 @@ destination (e.g. \code{destination_region}). The function aborts when the
 locations have no variables (for \code{"full"} and \code{"nodal"}, when neither the
 origins nor the destinations have variables), and when the column of a
 variable would replace another column, for instance a \code{name} variable with
-\code{with_names = TRUE} for \code{"full"} (\code{origin_name} and \code{destination_name}).
+\code{with_names = TRUE} for \code{"full"} (\code{origin_name} and \code{destination_name}), or
+an \code{idx} variable (\code{origin_idx} and \code{destination_idx}).
 }
 \examples{
 \dontshow{if (requireNamespace("ggplot2", quietly = TRUE)) withAutoprint(\{ # examplesIf}

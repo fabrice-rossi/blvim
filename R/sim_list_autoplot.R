@@ -140,8 +140,9 @@ arrows, with {.code with_positions = TRUE}",
 #' @param normalisation the normalisation of the flows, for `flows = "full"`
 #' @param qmin,qmax the levels of the lower and upper quantiles
 #' @param call caller environment for proper error reporting
-#' @returns a data frame with one row per destination (`destination` column)
-#'   or per pair of locations (`origin_idx` and `destination_idx` columns)
+#' @returns a data frame with one row per destination (`destination_idx`
+#'   column) or per pair of locations (`origin_idx` and `destination_idx`
+#'   columns)
 #' @noRd
 sim_list_plot_data <- function(sim_list, flows, normalisation, qmin, qmax,
                                call = rlang::caller_env()) {
@@ -177,7 +178,7 @@ sim_list_plot_data <- function(sim_list, flows, normalisation, qmin, qmax,
 #'   [blvim()]
 #' @param call caller environment for proper error reporting
 #' @returns a data frame with one row per destination, its index in the
-#'   `destination` column and the share of the models in which it is active
+#'   `destination_idx` column and the share of the models in which it is active
 #'   (see [sim_active()]) in the `activity` column
 #' @noRd
 activity_sim_data <- function(sim_list, call = rlang::caller_env()) {
@@ -193,7 +194,7 @@ models."
     )
   }
   data.frame(
-    destination = seq_len(ncol(active)),
+    destination_idx = seq_len(ncol(active)),
     activity = colMeans(active)
   )
 }
@@ -292,7 +293,7 @@ quantile_long_data <- function(sim_data, flow_name, cut_off) {
 #'
 #' @param sim_list a collection of spatial interaction models with
 #'   destination positions
-#' @param sim_data data frame with a `destination` column (indexes), possibly
+#' @param sim_data data frame with a `destination_idx` column, possibly
 #'   with several rows per destination (e.g. one per facet)
 #' @param with_names if `TRUE`, the names of the destinations (or their
 #'   indexes) are added in a `name` column
@@ -303,14 +304,14 @@ destination_positions_data <- function(sim_list, sim_data, with_names) {
   positions <- destination_positions(sim_list)
   pos_data <- positions_as_df(positions, NULL)
   full_data <- cbind(
-    pos_data[sim_data$destination, , drop = FALSE],
+    pos_data[sim_data$destination_idx, , drop = FALSE],
     sim_data
   )
   rownames(full_data) <- NULL
   if (with_names) {
     full_data$name <- location_labels(
       destination_names(sim_list), nrow(positions)
-    )[full_data$destination]
+    )[full_data$destination_idx]
   }
   full_data
 }
@@ -690,9 +691,6 @@ sim_list_autoplot <- function(sim_list,
         disk_colour = disk_colour
       )
     } else {
-      sim_data_stat$destination <- factor(sim_data_stat$destination,
-        levels = seq_len(n_destinations)
-      )
       destination_bar_plot(
         sim_data_stat, "activity", with_names,
         bar_labels(destination_names(sim_list), n_destinations)
@@ -708,7 +706,8 @@ sim_list_autoplot <- function(sim_list,
         quantile_colours
       )
     } else {
-      sim_data_stat$destination <- factor(sim_data_stat$destination,
+      ## discrete axis, in the order of the destinations
+      sim_data_stat$destination <- factor(sim_data_stat$destination_idx,
         levels = seq_len(n_destinations)
       )
       pre <- ggplot2::ggplot(

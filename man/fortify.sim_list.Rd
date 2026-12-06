@@ -74,14 +74,15 @@ in each model is normalised to 1.
 \item if \code{flows="destination"} or \code{flows="attractiveness"}, the data frame contains
 3 or 4 columns:
 \itemize{
-\item \code{destination}: identifies the destination location by its index from 1
-to the number of destination locations
-\item \code{flow} or \code{attractiveness} depending on the value of \code{flows}: this contains
-either the \code{\link[=destination_flow]{destination_flow()}} or the \code{\link[=attractiveness]{attractiveness()}} of the destination
-location
+\item \code{destination_idx}: identifies the destination location by its index
+from 1 to the number of destination locations
+\item \code{destination} or \code{attractiveness} depending on the value of \code{flows}:
+this contains either the incoming flow (\code{\link[=destination_flow]{destination_flow()}}) or the
+\code{\link[=attractiveness]{attractiveness()}} of the destination location, as in \code{\link[=fortify.sim]{fortify.sim()}}
 \item \code{configuration}: the spatial interaction model index
-\item \code{name}: the destination location names if \code{with_names=TRUE} (the column is
-not present if \code{with_names=FALSE})
+\item \code{name}: the destination location names if \code{with_names=TRUE} (their
+indexes when the locations have no names; the column is not present if
+\code{with_names=FALSE})
 }
 }
 

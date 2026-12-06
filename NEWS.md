@@ -40,6 +40,27 @@
   `with_names = TRUE`, the names of the locations are included in the
   `origin_name` and `destination_name` columns (`with_names` was ignored for
   the individual flows).
+* the data frames of the destination values produced by `fortify()` for a
+  model (`flows = "destination"` or `"attractiveness"`) have the same layout
+  with and without positions: the destinations are identified by the integer
+  column `destination_idx` (instead of the `destination` factor), which is
+  also included with `with_positions = TRUE`, after the coordinates. It is
+  followed by the values, in the `destination` column for the incoming flows
+  (previously `flow` without positions) and in the `attractiveness` column
+  for the attractivenesses, and, with `with_names = TRUE`, by the `name`
+  column (indexes for destinations without names). The names of the
+  destinations are no longer used as row names. `fortify()` for a collection
+  of models uses the same columns (`destination_idx` instead of the integer
+  `destination` column, `destination` instead of `flow` for the incoming
+  flows), and so does `quantile()` for a collection of models
+  (`destination_idx` instead of `destination`). The data frames of the
+  eigenvectors and of the derivatives produced by the new `fortify()`
+  methods for `sim_stability` and `sim_sensitivity` objects have the same
+  layout.
+* the data frames produced by the `fortify()` methods always have the row
+  names `1:nrow()`, including when small values are removed with positions
+  (`cut_off`): the rows previously kept their numbers in the complete data
+  frame.
 * the disks of the maps are drawn with the shape 21 of `ggplot2::geom_point()`
   and their colour is now their fill: the colours of the productions and of
   the destinations of the flow maps (`show_production` with

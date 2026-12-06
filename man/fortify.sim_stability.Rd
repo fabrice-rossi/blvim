@@ -70,7 +70,10 @@ With \code{type = "eigenvector"}, the data frame contains the components of the
 eigenvector of rank \code{which} (the slowest direction of return to the
 equilibrium for \code{which = 1}), with one row per destination, in the same
 format as for \code{\link[=fortify.sim]{fortify.sim()}} with \code{flows = "attractiveness"}: the
-components are in the \code{component} column. When
+components are in the \code{component} column, after \code{destination_idx} (the
+index of the destination) and before \code{name} (if \code{with_names} is \code{TRUE}),
+the coordinates of the destinations coming first when \code{with_positions} is
+\code{TRUE}. When
 \code{with_positions} is \code{TRUE}, the destinations whose component is smaller than
 \code{cut_off} times the largest component in absolute value are excluded: as
 the scale of an eigenvector is arbitrary, \code{cut_off} is relative, as for

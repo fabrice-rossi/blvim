@@ -150,11 +150,13 @@ test_that("location_autoplot evaluates the value in the location variables", {
   destination_variables(model) <- data.frame(size = 6:1, x = 11:16)
   plot <- location_autoplot(model, size)
   expect_equal(plot$data$value, 6:1)
-  expect_equal(plot$data$destination, factor(1:6))
+  expect_identical(plot$data$destination_idx, 1:6)
+  expect_equal(plot$labels$x, "destination")
   expect_equal(plot$labels$y, "size")
   plot <- location_autoplot(model, pop / 10, "origin")
   expect_equal(plot$data$value, seq_len(8))
-  expect_equal(plot$data$origin, factor(1:8))
+  expect_identical(plot$data$origin_idx, 1:8)
+  expect_equal(plot$labels$x, "origin")
   expect_equal(plot$labels$y, "pop/10")
   ## the variables take precedence over the calling environment
   x <- 21:26

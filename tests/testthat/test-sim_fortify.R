@@ -1,3 +1,11 @@
+## rows of a data frame with plain row names, as the filtered data frames
+## returned by fortify()
+kept_rows <- function(df, kept) {
+  df <- df[kept, , drop = FALSE]
+  rownames(df) <- NULL
+  df
+}
+
 test_that("fortify.sim remove values before the cut off", {
   config <- create_locations(20, 15, seed = 412)
   model <- blvim(config$costs, config$X, 1.2, 5, config$Z)
@@ -27,7 +35,7 @@ test_that("fortify.sim remove values before the cut off", {
   for (co in 10^(-5:0)) {
     sub_m_flows <- ggplot2::fortify(model, with_positions = TRUE, cut_off = co)
     expect_true(all(sub_m_flows$flow >= co))
-    expect_equal(m_flows[m_flows$flow >= co, ], sub_m_flows)
+    expect_equal(kept_rows(m_flows, m_flows$flow >= co), sub_m_flows)
   }
   ## destination/attractiveness flows
   for (what in c("destination", "attractiveness")) {
@@ -36,10 +44,13 @@ test_that("fortify.sim remove values before the cut off", {
       cut_off = 0
     )
     expect_s3_class(m_flows, "data.frame")
-    ### dimension 15 rows (as many as destinations) and 3 columns
-    expect_equal(dim(d_flows), c(nrow(config$pd), 3))
+    ### dimension 15 rows (as many as destinations) and 4 columns
+    expect_equal(dim(d_flows), c(nrow(config$pd), 4))
     ### column names (from position)
-    expect_named(d_flows, c(colnames(destination_positions(model)), what))
+    expect_named(
+      d_flows,
+      c(colnames(destination_positions(model)), "destination_idx", what)
+    )
     ### values
     if (what == "destination") {
       expect_equal(d_flows[[what]], destination_flow(model))
@@ -53,7 +64,13 @@ test_that("fortify.sim remove values before the cut off", {
         with_positions = TRUE, cut_off = co
       )
       expect_true(all(sub_d_flows[[what]] >= co))
-      expect_equal(d_flows[d_flows[[what]] >= co, ], sub_d_flows)
+      kept <- d_flows[[what]] >= co
+      expect_equal(kept_rows(d_flows, kept), sub_d_flows)
+      expect_equal(sub_d_flows$destination_idx, which(kept))
+      expect_equal(
+        rownames(sub_d_flows),
+        as.character(seq_len(sum(kept)))
+      )
     }
   }
 })
@@ -92,9 +109,68 @@ test_that("fortify.sim identifies the individual flows", {
     "origin_name", "destination_name"
   ))
   expect_true(all(m_pos$flow >= 0.1))
-  expect_equal(m_pos[-(1:4)], m_names[m_names$flow >= 0.1, ])
+  expect_equal(m_pos[-(1:4)], kept_rows(m_names, m_names$flow >= 0.1))
+  expect_identical(rownames(m_pos), as.character(seq_len(nrow(m_pos))))
   expect_equal(m_pos$x, config$pp[m_pos$origin_idx, 1])
   expect_equal(m_pos$yend, config$pd[m_pos$destination_idx, 2])
+})
+
+test_that("fortify.sim identifies the destinations", {
+  config <- create_locations(6, 5, seed = 5)
+  model <- blvim(config$costs, config$X, 1.2, 5, config$Z)
+  for (what in c("destination", "attractiveness")) {
+    values <- if (what == "destination") {
+      destination_flow(model)
+    } else {
+      attractiveness(model)
+    }
+    ## without positions
+    d_flows <- ggplot2::fortify(model, flows = what)
+    expect_named(d_flows, c("destination_idx", what))
+    expect_identical(d_flows$destination_idx, 1:5)
+    expect_equal(d_flows[[what]], values, ignore_attr = TRUE)
+    expect_identical(rownames(d_flows), as.character(1:5))
+    ## names: indexes without names
+    d_names <- ggplot2::fortify(model, flows = what, with_names = TRUE)
+    expect_named(d_names, c("destination_idx", what, "name"))
+    expect_equal(d_names$name, 1:5)
+    named <- model
+    destination_names(named) <- letters[1:5]
+    d_names <- ggplot2::fortify(named, flows = what, with_names = TRUE)
+    expect_equal(d_names[c("destination_idx", what)], d_flows)
+    expect_equal(d_names$name, letters[1:5])
+    expect_identical(rownames(d_names), as.character(1:5))
+    ## with positions (default coordinate names)
+    destination_positions(named) <- unname(config$pd)
+    d_pos <- ggplot2::fortify(named,
+      flows = what, with_positions = TRUE,
+      with_names = TRUE, cut_off = 0.5
+    )
+    kept <- which(values >= 0.5)
+    expect_named(d_pos, c("x", "y", "destination_idx", what, "name"))
+    expect_identical(d_pos$destination_idx, kept)
+    expect_equal(d_pos[-(1:2)], kept_rows(d_names, kept))
+    expect_equal(d_pos$x, config$pd[kept, 1])
+    expect_identical(rownames(d_pos), as.character(seq_along(kept)))
+  }
+  ## a variable cannot replace the index column
+  destination_variables(model) <- data.frame(idx = 1:5)
+  expect_error(
+    ggplot2::fortify(model, flows = "destination", with_variables = TRUE),
+    "destination_idx"
+  )
+})
+
+test_that("destination_values_df() identifies the origins", {
+  values <- c(a = 2, b = 1, c = 3)
+  o_df <- destination_values_df(values, "value", TRUE, FALSE,
+    location = "origin",
+    variables = data.frame(size = 4:6)
+  )
+  expect_named(o_df, c("origin_idx", "value", "name", "origin_size"))
+  expect_identical(o_df$origin_idx, 1:3)
+  expect_equal(o_df$name, c("a", "b", "c"))
+  expect_identical(rownames(o_df), as.character(1:3))
 })
 
 test_that("fortify.sim warns about unused parameters", {
@@ -192,10 +268,7 @@ test_that("fortify.sim includes the location variables", {
       cut_off = 1, with_variables = TRUE
     )
     expect_equal(d_vars[names(d_plain)], d_plain)
-    expect_equal(
-      d_vars$destination_kind,
-      dv$kind[as.integer(rownames(d_vars))]
-    )
+    expect_equal(d_vars$destination_kind, dv$kind[d_vars$destination_idx])
   }
 })
 

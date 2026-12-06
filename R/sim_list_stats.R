@@ -89,10 +89,9 @@ quantile_sim_data <- function(sim_data, flows, probs) {
     )
     nb_col <- 2
   } else {
-    flow_name <- ifelse(flows == "destination", "flow", "attractiveness")
     all_stats <- tapply(
-      sim_data[[flow_name]],
-      sim_data$destination,
+      sim_data[[flows]],
+      sim_data$destination_idx,
       function(x) {
         stats::quantile(x,
           probs = probs,
@@ -100,7 +99,7 @@ quantile_sim_data <- function(sim_data, flows, probs) {
         )
       }
     )
-    res <- data.frame(destination = as.integer(names(all_stats)))
+    res <- data.frame(destination_idx = as.integer(names(all_stats)))
     nb_col <- 1
   }
   for (k in seq_len(length(probs))) {
@@ -134,14 +133,14 @@ quantile_sim_data <- function(sim_data, flows, probs) {
 #' -  if `flows="destination"`, the function computes quantiles for each
 #' destination location \eqn{d} of the distribution of its incoming flow
 #' ([destination_flow()]) in the collection of models. In addition to the
-#' quantiles, the data frame has one column `destination` that identifies the
-#' destination location by its index from 1 to the number of destination
+#' quantiles, the data frame has one column `destination_idx` that identifies
+#' the destination location by its index from 1 to the number of destination
 #' locations.
 #' - if `flows="attractiveness"`, the function computes quantiles for each
 #' destination location \eqn{d} of the distribution of its attractiveness
 #' ([attractiveness()]) in the collection of models. In addition to the
-#' quantiles, the data frame has one column `destination` that identifies the
-#' destination location by its index from 1 to the number of destination
+#' quantiles, the data frame has one column `destination_idx` that identifies
+#' the destination location by its index from 1 to the number of destination
 #' locations.
 #'
 #' @param x a collection of spatial interaction models, a `sim_list`

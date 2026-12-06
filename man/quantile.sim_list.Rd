@@ -57,14 +57,14 @@ to the number of destination locations.
 \item if \code{flows="destination"}, the function computes quantiles for each
 destination location \eqn{d} of the distribution of its incoming flow
 (\code{\link[=destination_flow]{destination_flow()}}) in the collection of models. In addition to the
-quantiles, the data frame has one column \code{destination} that identifies the
-destination location by its index from 1 to the number of destination
+quantiles, the data frame has one column \code{destination_idx} that identifies
+the destination location by its index from 1 to the number of destination
 locations.
 \item if \code{flows="attractiveness"}, the function computes quantiles for each
 destination location \eqn{d} of the distribution of its attractiveness
 (\code{\link[=attractiveness]{attractiveness()}}) in the collection of models. In addition to the
-quantiles, the data frame has one column \code{destination} that identifies the
-destination location by its index from 1 to the number of destination
+quantiles, the data frame has one column \code{destination_idx} that identifies
+the destination location by its index from 1 to the number of destination
 locations.
 }
 }
