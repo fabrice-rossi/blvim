@@ -1,18 +1,39 @@
-check_positions <- function(value, location_number,
+#' Validate location positions
+#'
+#' Checks that location positions are `NULL` or a numeric matrix with one row
+#' per location and 2 or 3 columns.
+#'
+#' @param value the location positions, `NULL` or a numeric matrix
+#' @param location_number the number of locations
+#' @param arg the name of the argument, for the error messages
+#' @param call caller environment for proper error reporting
+#' @returns `NULL`, invisibly, when `value` is valid
+#' @noRd
+check_positions <- function(value, location_number, arg = "value",
                             call = rlang::caller_env()) {
-  if (!is.null(value)) {
-    if (!is.matrix(value)) {
-      cli::cli_abort("{.arg value} must be a matrix", call = call)
-    }
-    if (nrow(value) != location_number) {
-      cli::cli_abort("{.arg value} must have {.val {location_number}} rows",
-        call = call
-      )
-    }
-    if (ncol(value) < 2 || ncol(value) > 3) {
-      cli::cli_abort("{.arg value} must have 2 or 3 columns", call = call)
-    }
+  if (is.null(value)) {
+    return(invisible(NULL))
   }
+  if (!is.matrix(value) || !is.numeric(value)) {
+    cli::cli_abort(
+      c("{.arg {arg}} must be a numeric matrix",
+        "x" = "{.arg {arg}} is {.obj_type_friendly {value}}"
+      ),
+      call = call
+    )
+  }
+  if (nrow(value) != location_number) {
+    cli::cli_abort(
+      c("{.arg {arg}} must have {.val {location_number}} rows",
+        "x" = "{.arg {arg}} has {.val {nrow(value)}} row{?s}"
+      ),
+      call = call
+    )
+  }
+  if (ncol(value) < 2 || ncol(value) > 3) {
+    cli::cli_abort("{.arg {arg}} must have 2 or 3 columns", call = call)
+  }
+  invisible(NULL)
 }
 
 #' Validate the positions of the origin and destination locations
@@ -42,8 +63,10 @@ check_location_positions <- function(value, dims, bipartite,
         call = call
       )
     }
-    check_positions(value$origin, dims[1], call = call)
-    check_positions(value$destination, dims[2], call = call)
+    check_positions(value$origin, dims[1], "value$origin", call = call)
+    check_positions(value$destination, dims[2], "value$destination",
+      call = call
+    )
   }
   if (!bipartite) {
     if (!identical(value$origin, value$destination)) {
@@ -160,8 +183,8 @@ origin_positions.sim <- function(sim) {
 
 #' @export
 #' @rdname origin_positions
-#' @param value a matrix with as many rows as the number of origin locations
-#'   and 2 or 3 columns, or `NULL`
+#' @param value a numeric matrix with as many rows as the number of origin
+#'   locations and 2 or 3 columns, or `NULL`
 `origin_positions<-` <- function(sim, value) {
   UseMethod("origin_positions<-")
 }
@@ -212,8 +235,8 @@ destination_positions.sim <- function(sim) {
 
 #' @export
 #' @rdname destination_positions
-#' @param value a matrix with as many rows as the number of destination
-#'   locations and 2 or 3 columns, or `NULL`
+#' @param value a numeric matrix with as many rows as the number of
+#'   destination locations and 2 or 3 columns, or `NULL`
 `destination_positions<-` <- function(sim, value) {
   UseMethod("destination_positions<-")
 }

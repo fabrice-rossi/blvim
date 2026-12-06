@@ -13,7 +13,8 @@ location_names(sim) <- value
 \item{sim}{a spatial interaction model object (an object of class \code{sim}) or a
 collection of spatial interaction models (an object of class \code{sim_list})}
 
-\item{value}{a list with two components (see the returned value) or \code{NULL}}
+\item{value}{a list with two components (see the returned value) or \code{NULL}
+(vectors of the appropriate length are converted to character vectors)}
 }
 \value{
 for \code{location_names} \code{NULL} or a list with two components: \code{origin}

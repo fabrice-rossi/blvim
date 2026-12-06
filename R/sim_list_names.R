@@ -9,7 +9,7 @@ location_names.sim_list <- function(sim) {
 #' @export
 `location_names<-.sim_list` <- function(sim, value) {
   common <- sim_list_common(sim)
-  check_location_names(value, sim_list_dim(sim), common$bipartite)
+  value <- check_location_names(value, sim_list_dim(sim), common$bipartite)
   common$origin[["names"]] <- value$origin
   common$destination[["names"]] <- value$destination
   attr(sim, "common") <- common

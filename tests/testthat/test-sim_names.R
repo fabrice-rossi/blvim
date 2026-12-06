@@ -107,7 +107,8 @@ test_that("erroneous name settings are detected", {
   expect_error(location_names(model) <- list())
   expect_error(location_names(model) <- list(origin = 5, destination = 12, foo = 1:5))
   expect_error(location_names(model) <- list(origin = 1:20, destination = 1:50))
-  expect_error(location_names(model) <- list(origin = as.character(1:40), destination = 1:50))
+  expect_error(location_names(model) <- list(origin = as.character(1:40), destination = 1:20))
+  expect_error(location_names(model) <- list(origin = list(), destination = NULL))
   expect_error(location_names(model) <- list(origin = as.character(1:40), destination = as.character(1:40)))
   expect_error(location_names(model) <- list(origin = as.character(1:20), destination = as.character(1:50)))
 })
@@ -138,4 +139,37 @@ test_that("names are handled consistantly in the non bipartite case", {
   location_names(model) <- list(origin = dn, destination = dn)
   expect_equal(location_names(model), list(origin = dn, destination = dn))
   expect_error(location_names(model) <- list(origin = on, destination = dn))
+})
+
+test_that("names are converted and checked consistently", {
+  config <- create_locations(6, 6, symmetric = TRUE, seed = 42)
+  model <- static_blvim(config$costs, config$X, 1.5, 1, config$Z,
+    bipartite = FALSE
+  )
+  models <- grid_blvim(config$costs, config$X, c(1.25, 1.5), c(1, 2),
+    config$Z,
+    bipartite = FALSE
+  )
+  for (x in list(model, models)) {
+    origin_names(x) <- 1:6
+    expect_identical(destination_names(x), as.character(1:6))
+    location_names(x) <- list(origin = 6:1, destination = 6:1)
+    expect_identical(origin_names(x), as.character(6:1))
+    expect_identical(destination_names(x), as.character(6:1))
+    ## converted before the comparison of the non bipartite case
+    location_names(x) <- list(origin = 1:6, destination = as.character(1:6))
+    expect_identical(origin_names(x), as.character(1:6))
+    expect_error(origin_names(x) <- 1:3, "`value` must be of length 6")
+    expect_error(
+      location_names(x) <- list(origin = 1:3, destination = 1:3),
+      "`value\\$origin` must be of length 6"
+    )
+    expect_error(origin_names(x) <- list(1, 2, 3, 4, 5, 6), "character vector")
+  }
+  expect_error(
+    static_blvim(config$costs, config$X, 1.5, 1, config$Z,
+      origin_data = list(names = letters[1:3])
+    ),
+    "`origin_data\\$names` must be of length 6"
+  )
 })

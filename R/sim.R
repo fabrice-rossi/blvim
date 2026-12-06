@@ -17,10 +17,16 @@ check_location_data <- function(bipartite, origin_data, destination_data, Y) {
     origin_data <- list()
   } else {
     if (rlang::has_name(origin_data, "names")) {
-      origin_data$names <- check_names(origin_data$names, nrow(Y))
+      origin_data$names <- check_names(
+        origin_data$names, nrow(Y),
+        "origin_data$names"
+      )
     }
     if (rlang::has_name(origin_data, "positions")) {
-      check_positions(origin_data$positions, nrow(Y))
+      check_positions(
+        origin_data$positions, nrow(Y),
+        "origin_data$positions"
+      )
     }
     if (rlang::has_name(origin_data, "variables")) {
       check_variables(origin_data$variables, nrow(Y), "origin_data$variables")
@@ -30,10 +36,16 @@ check_location_data <- function(bipartite, origin_data, destination_data, Y) {
     destination_data <- list()
   } else {
     if (rlang::has_name(destination_data, "names")) {
-      destination_data$names <- check_names(destination_data$names, ncol(Y))
+      destination_data$names <- check_names(
+        destination_data$names, ncol(Y),
+        "destination_data$names"
+      )
     }
     if (rlang::has_name(destination_data, "positions")) {
-      check_positions(destination_data$positions, ncol(Y))
+      check_positions(
+        destination_data$positions, ncol(Y),
+        "destination_data$positions"
+      )
     }
     if (rlang::has_name(destination_data, "variables")) {
       check_variables(

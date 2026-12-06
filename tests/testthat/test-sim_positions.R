@@ -146,3 +146,29 @@ test_that("positions are handled consistantly in the non bipartite case", {
   expect_equal(location_positions(model), list(origin = config$pd, destination = config$pd))
   expect_error(location_positions(model) <- list(origin = config$pp, destination = config$pd))
 })
+
+test_that("positions must be numeric matrices", {
+  config <- create_locations(6, 8, seed = 42)
+  model <- static_blvim(config$costs, config$X, 1.5, 1, config$Z)
+  models <- grid_blvim(config$costs, config$X, c(1.25, 1.5), c(1, 2),
+    config$Z
+  )
+  char_positions <- matrix(as.character(config$pp), ncol = 2)
+  for (x in list(model, models)) {
+    expect_error(origin_positions(x) <- char_positions, "numeric matrix")
+    expect_error(
+      location_positions(x) <- list(origin = char_positions, destination = NULL),
+      "`value\\$origin` must be a numeric matrix"
+    )
+    expect_error(
+      destination_positions(x) <- config$pp,
+      "`value` must have 8 rows"
+    )
+  }
+  expect_error(
+    static_blvim(config$costs, config$X, 1.5, 1, config$Z,
+      destination_data = list(positions = config$pp)
+    ),
+    "`destination_data\\$positions` must have 8 rows"
+  )
+})

@@ -556,6 +556,11 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   vectors and `sim_df()` an empty data frame. `median()`, `quantile()` and
   `summary()` report clearly that they need at least one model.
   `sim_distance()` failed for collections of less than two models.
+* `location_names<-()` converts the names to character vectors, as
+  `origin_names<-()` and `destination_names<-()` do, instead of rejecting
+  numeric names. The location positions must be numeric matrices. The error
+  messages of the names and positions checks name the faulty argument (they
+  referred to a non-existent `values` argument).
 
 # blvim 0.1.1
 * Simplify examples in `grid_autoplot()` to have them run in less than 5 

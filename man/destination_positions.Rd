@@ -13,8 +13,8 @@ destination_positions(sim) <- value
 \item{sim}{a spatial interaction model object (an object of class \code{sim}) or a
 collection of spatial interaction models (an object of class \code{sim_list})}
 
-\item{value}{a matrix with as many rows as the number of destination
-locations and 2 or 3 columns, or \code{NULL}}
+\item{value}{a numeric matrix with as many rows as the number of
+destination locations and 2 or 3 columns, or \code{NULL}}
 }
 \value{
 for \code{destination_positions}, \code{NULL} or the coordinate matrix for the
