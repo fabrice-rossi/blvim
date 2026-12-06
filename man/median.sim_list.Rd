@@ -51,7 +51,7 @@ returned SIM always has two attributes:
 \itemize{
 \item \code{index} gives the index of the median in the original \code{sim_list}
 \item \code{distortion} gives the mean of the distances from the median SIM to all
-the other SIMs
+the SIMs of the collection (including the median itself, at distance 0)
 }
 }
 \examples{

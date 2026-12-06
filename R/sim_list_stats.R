@@ -13,7 +13,7 @@
 #' returned SIM always has two attributes:
 #' -  `index` gives the index of the median in the original `sim_list`
 #' -  `distortion` gives the mean of the distances from the median SIM to all
-#' the other SIMs
+#' the SIMs of the collection (including the median itself, at distance 0)
 #'
 #' @param x a collection of spatial interaction models, an object of class
 #'   `sim_list`
