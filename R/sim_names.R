@@ -39,12 +39,14 @@ check_names <- function(value, location_number, arg = "value",
 #' names. It is recommended to use [origin_names()] and [destination_names()]
 #' instead of `location_names` and `location_names<-`.
 #'
-#' @param sim a spatial interaction model object (an object of class `sim`) or a
+#' @param sim a spatial interaction model object (an object of class `sim`), a
 #'   collection of spatial interaction models (an object of class `sim_list`)
+#'   or a data frame of spatial interaction models (an object of class
+#'   `sim_df`)
 #' @returns for `location_names` `NULL` or a list with two components: `origin`
 #'   for the origin location names and `destination` for the destination
-#'   location names. For `location_names<-()` the modified `sim` object or
-#'   `sim_list` object.
+#'   location names. For `location_names<-()` the modified `sim`, `sim_list` or
+#'   `sim_df` object.
 #'
 #' @export
 #' @seealso [origin_names()], [destination_names()]
@@ -75,6 +77,9 @@ location_names.sim <- function(sim) {
 #' @export
 location_names.sim_list <- location_names.sim
 
+#' @export
+location_names.sim_df <- location_names.sim
+
 #' @rdname location_names
 #' @param value a list with two components (see the returned value) or `NULL`
 #'   (vectors of the appropriate length are converted to character vectors)
@@ -91,17 +96,23 @@ location_names.sim_list <- location_names.sim
 #' @export
 `location_names<-.sim_list` <- `location_names<-.sim`
 
+#' @export
+`location_names<-.sim_df` <- `location_names<-.sim`
+
 #' Names of origin locations in a spatial interaction model
 #'
 #' Functions to get or set the names of the origin locations in a spatial
-#' interaction model (or in a collection of spatial interaction models).
+#' interaction model (or in a collection of spatial interaction models, possibly
+#' in a data frame).
 #'
-#' @param sim a spatial interaction model object (an object of class `sim`) or a
+#' @param sim a spatial interaction model object (an object of class `sim`), a
 #'   collection of spatial interaction models (an object of class `sim_list`)
+#'   or a data frame of spatial interaction models (an object of class
+#'   `sim_df`)
 #'
 #' @returns for `origin_names`, `NULL` or a character vector with one name per
-#'   origin location in the model. For `origin_names<-`, the modified `sim`
-#'   object or `sim_list` object.
+#'   origin location in the model. For `origin_names<-`, the modified `sim`,
+#'   `sim_list` or `sim_df` object.
 #' @export
 #'
 #' @examples
@@ -126,6 +137,9 @@ origin_names.sim <- function(sim) {
 #' @export
 origin_names.sim_list <- origin_names.sim
 
+#' @export
+origin_names.sim_df <- origin_names.sim
+
 
 #' @export
 #' @rdname origin_names
@@ -144,13 +158,19 @@ origin_names.sim_list <- origin_names.sim
 #' @export
 `origin_names<-.sim_list` <- `origin_names<-.sim`
 
+#' @export
+`origin_names<-.sim_df` <- `origin_names<-.sim`
+
 #' Names of destination locations in a spatial interaction model
 #'
 #' Functions to get or set the names of the destination locations in a spatial
-#' interaction model (or in a collection of spatial interaction models).
+#' interaction model (or in a collection of spatial interaction models, possibly
+#' in a data frame).
 #'
-#' @param sim a spatial interaction model object (an object of class `sim`) or a
+#' @param sim a spatial interaction model object (an object of class `sim`), a
 #'   collection of spatial interaction models (an object of class `sim_list`)
+#'   or a data frame of spatial interaction models (an object of class
+#'   `sim_df`)
 #'
 #' @returns for `destination_names`, `NULL` or a character vector with one name
 #'   per destination location in the model. For `destination_names<-`, the
@@ -180,6 +200,9 @@ destination_names.sim <- function(sim) {
 destination_names.sim_list <- destination_names.sim
 
 #' @export
+destination_names.sim_df <- destination_names.sim
+
+#' @export
 #' @rdname destination_names
 #' @param value a character vector of length equal to the number of destination
 #'  locations, or `NULL` (vectors of the appropriate length are converted to
@@ -195,3 +218,6 @@ destination_names.sim_list <- destination_names.sim
 
 #' @export
 `destination_names<-.sim_list` <- `destination_names<-.sim`
+
+#' @export
+`destination_names<-.sim_df` <- `destination_names<-.sim`

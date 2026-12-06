@@ -52,8 +52,10 @@ check_positions <- function(value, location_number, arg = "value",
 #' are not matched to the costs as those can be derived from complex movement
 #' models and other not purely geographical considerations.
 #'
-#' @param sim a spatial interaction model object (an object of class `sim`) or a
+#' @param sim a spatial interaction model object (an object of class `sim`), a
 #'   collection of spatial interaction models (an object of class `sim_list`)
+#'   or a data frame of spatial interaction models (an object of class
+#'   `sim_df`)
 #' @returns for `location_positions`, `NULL` or a list with two components:
 #'   `origin` for the origin location positions and `destination` for the
 #'   destination location positions. For `location_positions<-()`, the modified
@@ -88,6 +90,9 @@ location_positions.sim <- function(sim) {
 #' @export
 location_positions.sim_list <- location_positions.sim
 
+#' @export
+location_positions.sim_df <- location_positions.sim
+
 #' @rdname location_positions
 #' @param value a list with two components (see the returned value) or `NULL`
 #' @export
@@ -103,19 +108,25 @@ location_positions.sim_list <- location_positions.sim
 #' @export
 `location_positions<-.sim_list` <- `location_positions<-.sim`
 
+#' @export
+`location_positions<-.sim_df` <- `location_positions<-.sim`
+
 #' Positions of origin locations in a spatial interaction model
 #'
 #' Functions to get or set the positions of the origin locations in a spatial
-#' interaction model (or in a collection of spatial interaction models).
+#' interaction model (or in a collection of spatial interaction models, possibly
+#' in a data frame).
 #'
 #' @inheritSection location_positions Positions
 #'
-#' @param sim a spatial interaction model object (an object of class `sim`) or a
+#' @param sim a spatial interaction model object (an object of class `sim`), a
 #'   collection of spatial interaction models (an object of class `sim_list`)
+#'   or a data frame of spatial interaction models (an object of class
+#'   `sim_df`)
 #'
 #' @returns for `origin_positions`, `NULL` or the coordinate matrix for the
-#'   origin locations. For `origin_positions<-`, the modified `sim` object or
-#'   `sim_list` object.
+#'   origin locations. For `origin_positions<-`, the modified `sim`, `sim_list`
+#'   or `sim_df` object.
 #' @export
 #'
 #' @examples
@@ -140,6 +151,9 @@ origin_positions.sim <- function(sim) {
 #' @export
 origin_positions.sim_list <- origin_positions.sim
 
+#' @export
+origin_positions.sim_df <- origin_positions.sim
+
 
 #' @export
 #' @rdname origin_positions
@@ -157,19 +171,25 @@ origin_positions.sim_list <- origin_positions.sim
 #' @export
 `origin_positions<-.sim_list` <- `origin_positions<-.sim`
 
+#' @export
+`origin_positions<-.sim_df` <- `origin_positions<-.sim`
+
 #' Positions of destination locations in a spatial interaction model
 #'
 #' Functions to get or set the positions of the destination locations in a
-#' spatial interaction model (or in a collection of spatial interaction models).
+#' spatial interaction model (or in a collection of spatial interaction models,
+#' possibly in a data frame).
 #'
 #' @inheritSection location_positions Positions
 #'
-#' @param sim a spatial interaction model object (an object of class `sim`) or a
+#' @param sim a spatial interaction model object (an object of class `sim`), a
 #'   collection of spatial interaction models (an object of class `sim_list`)
+#'   or a data frame of spatial interaction models (an object of class
+#'   `sim_df`)
 #'
 #' @returns for `destination_positions`, `NULL` or the coordinate matrix for the
-#'   destination locations. For `destination_positions<-`, the modified `sim`
-#'   object or `sim_list` object.
+#'   destination locations. For `destination_positions<-`, the modified `sim`,
+#'   `sim_list` or `sim_df` object.
 #' @export
 #'
 #' @examples
@@ -195,6 +215,9 @@ destination_positions.sim <- function(sim) {
 destination_positions.sim_list <- destination_positions.sim
 
 #' @export
+destination_positions.sim_df <- destination_positions.sim
+
+#' @export
 #' @rdname destination_positions
 #' @param value a numeric matrix with as many rows as the number of
 #'   destination locations and 2 or 3 columns, or `NULL`
@@ -209,3 +232,6 @@ destination_positions.sim_list <- destination_positions.sim
 
 #' @export
 `destination_positions<-.sim_list` <- `destination_positions<-.sim`
+
+#' @export
+`destination_positions<-.sim_df` <- `destination_positions<-.sim`

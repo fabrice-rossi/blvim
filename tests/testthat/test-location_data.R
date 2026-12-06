@@ -63,3 +63,90 @@ test_that("the setters of the location data keep the non bipartite invariant", {
     expect_identical(store$origin, store$destination)
   }
 })
+
+test_that("the location data of a sim_df can be read and set", {
+  config <- create_locations(5, 7, seed = 18)
+  models <- grid_blvim(config$costs, config$X, c(1.1, 1.3), c(1, 2),
+    config$Z,
+    iter_max = 500
+  )
+  models_df <- sim_df(models, sim_column = "models")
+  models_df$label <- letters[1:4]
+  ## the core columns are not recomputed
+  local_mocked_bindings(sim_df_core_columns = function(...) {
+    stop("the core columns must not be recomputed")
+  })
+  on <- paste0("o", 1:5)
+  dn <- paste0("d", 1:7)
+  variables <- list(
+    origin = data.frame(v = 1:5), destination = data.frame(w = 1:7)
+  )
+  for (x in list(models_df, models_df[integer(), ])) {
+    origin_names(x) <- on
+    destination_names(x) <- dn
+    origin_positions(x) <- config$pp
+    destination_positions(x) <- config$pd
+    location_variables(x) <- variables
+    expect_identical(origin_names(x), on)
+    expect_identical(destination_names(x), dn)
+    expect_identical(location_names(x), list(origin = on, destination = dn))
+    expect_identical(origin_positions(x), config$pp)
+    expect_identical(destination_positions(x), config$pd)
+    expect_identical(
+      location_positions(x),
+      list(origin = config$pp, destination = config$pd)
+    )
+    expect_identical(location_variables(x), variables)
+    expect_identical(origin_variables(x), variables$origin)
+    expect_identical(destination_variables(x), variables$destination)
+    ## the other columns and the class are kept
+    expect_s3_class(x, "sim_df")
+    expect_identical(class(x), class(models_df))
+    expect_identical(attr(x, "sim_column"), "models")
+    expect_identical(names(x), names(models_df))
+    expect_s3_class(x$models, "AsIs")
+    ## the same models as with the sim_list setters
+    sims <- sim_column(x[integer(), ])
+    location_names(sims) <- list(origin = on, destination = dn)
+    expect_identical(location_names(sim_column(x)), location_names(sims))
+    expect_identical(attr(sim_column(x), "common")$origin$names, on)
+    ## errors are detected
+    expect_error(origin_names(x) <- letters[1:3], "`value` must be of length 5")
+    expect_error(
+      location_positions(x) <- list(origin = config$pd, destination = NULL),
+      "`value\\$origin` must have 5 rows"
+    )
+    location_names(x) <- NULL
+    expect_null(origin_names(x))
+    expect_null(destination_names(x))
+  }
+  ## the core columns are unchanged
+  x <- models_df
+  origin_names(x) <- on
+  core <- c(sim_df_reserved_column(), "label")
+  expect_identical(as.data.frame(x)[core], as.data.frame(models_df)[core])
+})
+
+test_that("the location data of a non bipartite sim_df stay identical", {
+  config <- create_locations(6, 6, symmetric = TRUE, seed = 24)
+  models <- grid_blvim(config$costs, config$X, c(1.1, 1.3), c(1, 2),
+    config$Z,
+    bipartite = FALSE, iter_max = 500
+  )
+  models_df <- sim_df(models)
+  origin_names(models_df) <- letters[1:6]
+  expect_identical(destination_names(models_df), letters[1:6])
+  destination_positions(models_df) <- config$pp
+  expect_identical(origin_positions(models_df), config$pp)
+  origin_variables(models_df) <- data.frame(v = 6:1)
+  expect_identical(destination_variables(models_df), data.frame(v = 6:1))
+  expect_error(
+    location_names(models_df) <- list(
+      origin = letters[1:6], destination = LETTERS[1:6]
+    ),
+    "not bipartite"
+  )
+  ## the models of the sim_df keep their location data
+  expect_identical(origin_names(models_df$sim[[2]]), letters[1:6])
+  expect_identical(destination_positions(models_df$sim[[1]]), config$pp)
+})

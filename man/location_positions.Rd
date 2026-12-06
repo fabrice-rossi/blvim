@@ -10,8 +10,10 @@ location_positions(sim)
 location_positions(sim) <- value
 }
 \arguments{
-\item{sim}{a spatial interaction model object (an object of class \code{sim}) or a
-collection of spatial interaction models (an object of class \code{sim_list})}
+\item{sim}{a spatial interaction model object (an object of class \code{sim}), a
+collection of spatial interaction models (an object of class \code{sim_list})
+or a data frame of spatial interaction models (an object of class
+\code{sim_df})}
 
 \item{value}{a list with two components (see the returned value) or \code{NULL}}
 }

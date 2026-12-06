@@ -10,19 +10,22 @@ origin_variables(sim)
 origin_variables(sim) <- value
 }
 \arguments{
-\item{sim}{a spatial interaction model object (an object of class \code{sim}) or a
-collection of spatial interaction models (an object of class \code{sim_list})}
+\item{sim}{a spatial interaction model object (an object of class \code{sim}), a
+collection of spatial interaction models (an object of class \code{sim_list})
+or a data frame of spatial interaction models (an object of class
+\code{sim_df})}
 
 \item{value}{a data frame with one row per origin location, or \code{NULL}}
 }
 \value{
-for \code{origin_variables}, \code{NULL} or the data frame of the variables
-of the origin locations. For \verb{origin_variables<-}, the modified \code{sim}
-object or \code{sim_list} object.
+for \code{origin_variables}, \code{NULL} or the data frame of the variables of
+the origin locations. For \verb{origin_variables<-}, the modified \code{sim},
+\code{sim_list} or \code{sim_df} object.
 }
 \description{
 Functions to get or set the variables of the origin locations in a spatial
-interaction model (or in a collection of spatial interaction models).
+interaction model (or in a collection of spatial interaction models, possibly
+in a data frame).
 }
 \section{Variables}{
 Location variables are given by data frames with one row per location, in

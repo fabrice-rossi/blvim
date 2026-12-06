@@ -10,8 +10,10 @@ origin_names(sim)
 origin_names(sim) <- value
 }
 \arguments{
-\item{sim}{a spatial interaction model object (an object of class \code{sim}) or a
-collection of spatial interaction models (an object of class \code{sim_list})}
+\item{sim}{a spatial interaction model object (an object of class \code{sim}), a
+collection of spatial interaction models (an object of class \code{sim_list})
+or a data frame of spatial interaction models (an object of class
+\code{sim_df})}
 
 \item{value}{a character vector of length equal to the number of origin
 locations, or \code{NULL} (vectors of the appropriate length are converted to
@@ -19,12 +21,13 @@ character vectors)}
 }
 \value{
 for \code{origin_names}, \code{NULL} or a character vector with one name per
-origin location in the model. For \verb{origin_names<-}, the modified \code{sim}
-object or \code{sim_list} object.
+origin location in the model. For \verb{origin_names<-}, the modified \code{sim},
+\code{sim_list} or \code{sim_df} object.
 }
 \description{
 Functions to get or set the names of the origin locations in a spatial
-interaction model (or in a collection of spatial interaction models).
+interaction model (or in a collection of spatial interaction models, possibly
+in a data frame).
 }
 \examples{
 distances <- french_cities_distances[1:10, 1:10]

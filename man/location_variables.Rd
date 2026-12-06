@@ -10,17 +10,19 @@ location_variables(sim)
 location_variables(sim) <- value
 }
 \arguments{
-\item{sim}{a spatial interaction model object (an object of class \code{sim}) or a
-collection of spatial interaction models (an object of class \code{sim_list})}
+\item{sim}{a spatial interaction model object (an object of class \code{sim}), a
+collection of spatial interaction models (an object of class \code{sim_list})
+or a data frame of spatial interaction models (an object of class
+\code{sim_df})}
 
 \item{value}{a list with two components (see the returned value) or \code{NULL}}
 }
 \value{
-for \code{location_variables}, a list with two components: \code{origin}
-for the variables of the origin locations and \code{destination} for the
-variables of the destination locations (each \code{NULL} when the locations
-have no variables). For \verb{location_variables<-()}, the modified \code{sim}
-object or \code{sim_list} object.
+for \code{location_variables}, a list with two components: \code{origin} for
+the variables of the origin locations and \code{destination} for the variables
+of the destination locations (each \code{NULL} when the locations have no
+variables). For \verb{location_variables<-()}, the modified \code{sim}, \code{sim_list} or
+\code{sim_df} object.
 }
 \description{
 These functions provide low-level access to the variables of the origin and

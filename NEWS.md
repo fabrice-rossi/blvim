@@ -251,6 +251,11 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   stability analysis and a sensitivity) include them as columns prefixed by
   `origin_` and `destination_` with the new `with_variables = TRUE`
   parameter, for instance to add custom layers to the plots.
+* the location data accessors (`origin_names()`, `destination_names()`,
+  `location_names()`, the corresponding `*_positions()` and `*_variables()`
+  functions and their replacement versions) support `sim_df` objects: they
+  read and modify the location data of the `sim_list` column, without
+  recomputing the other columns.
 
 ### Graphical representations
 

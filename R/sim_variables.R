@@ -60,13 +60,15 @@ check_variables <- function(value, location_number, arg = "value",
 #' graphical representations (see the `with_variables` parameter of
 #' [fortify.sim()]).
 #'
-#' @param sim a spatial interaction model object (an object of class `sim`) or a
+#' @param sim a spatial interaction model object (an object of class `sim`), a
 #'   collection of spatial interaction models (an object of class `sim_list`)
-#' @returns for `location_variables`, a list with two components: `origin`
-#'   for the variables of the origin locations and `destination` for the
-#'   variables of the destination locations (each `NULL` when the locations
-#'   have no variables). For `location_variables<-()`, the modified `sim`
-#'   object or `sim_list` object.
+#'   or a data frame of spatial interaction models (an object of class
+#'   `sim_df`)
+#' @returns for `location_variables`, a list with two components: `origin` for
+#'   the variables of the origin locations and `destination` for the variables
+#'   of the destination locations (each `NULL` when the locations have no
+#'   variables). For `location_variables<-()`, the modified `sim`, `sim_list` or
+#'   `sim_df` object.
 #'
 #' @export
 #' @seealso [origin_variables()], [destination_variables()]
@@ -95,6 +97,9 @@ location_variables.sim <- function(sim) {
 #' @export
 location_variables.sim_list <- location_variables.sim
 
+#' @export
+location_variables.sim_df <- location_variables.sim
+
 #' @rdname location_variables
 #' @param value a list with two components (see the returned value) or `NULL`
 #' @export
@@ -110,19 +115,25 @@ location_variables.sim_list <- location_variables.sim
 #' @export
 `location_variables<-.sim_list` <- `location_variables<-.sim`
 
+#' @export
+`location_variables<-.sim_df` <- `location_variables<-.sim`
+
 #' Variables of origin locations in a spatial interaction model
 #'
 #' Functions to get or set the variables of the origin locations in a spatial
-#' interaction model (or in a collection of spatial interaction models).
+#' interaction model (or in a collection of spatial interaction models, possibly
+#' in a data frame).
 #'
 #' @inheritSection location_variables Variables
 #'
-#' @param sim a spatial interaction model object (an object of class `sim`) or a
+#' @param sim a spatial interaction model object (an object of class `sim`), a
 #'   collection of spatial interaction models (an object of class `sim_list`)
+#'   or a data frame of spatial interaction models (an object of class
+#'   `sim_df`)
 #'
-#' @returns for `origin_variables`, `NULL` or the data frame of the variables
-#'   of the origin locations. For `origin_variables<-`, the modified `sim`
-#'   object or `sim_list` object.
+#' @returns for `origin_variables`, `NULL` or the data frame of the variables of
+#'   the origin locations. For `origin_variables<-`, the modified `sim`,
+#'   `sim_list` or `sim_df` object.
 #' @export
 #'
 #' @examples
@@ -147,6 +158,9 @@ origin_variables.sim <- function(sim) {
 origin_variables.sim_list <- origin_variables.sim
 
 #' @export
+origin_variables.sim_df <- origin_variables.sim
+
+#' @export
 #' @rdname origin_variables
 #' @param value a data frame with one row per origin location, or `NULL`
 `origin_variables<-` <- function(sim, value) {
@@ -161,19 +175,25 @@ origin_variables.sim_list <- origin_variables.sim
 #' @export
 `origin_variables<-.sim_list` <- `origin_variables<-.sim`
 
+#' @export
+`origin_variables<-.sim_df` <- `origin_variables<-.sim`
+
 #' Variables of destination locations in a spatial interaction model
 #'
 #' Functions to get or set the variables of the destination locations in a
-#' spatial interaction model (or in a collection of spatial interaction models).
+#' spatial interaction model (or in a collection of spatial interaction models,
+#' possibly in a data frame).
 #'
 #' @inheritSection location_variables Variables
 #'
-#' @param sim a spatial interaction model object (an object of class `sim`) or a
+#' @param sim a spatial interaction model object (an object of class `sim`), a
 #'   collection of spatial interaction models (an object of class `sim_list`)
+#'   or a data frame of spatial interaction models (an object of class
+#'   `sim_df`)
 #'
 #' @returns for `destination_variables`, `NULL` or the data frame of the
-#'   variables of the destination locations. For `destination_variables<-`,
-#'   the modified `sim` object or `sim_list` object.
+#'   variables of the destination locations. For `destination_variables<-`, the
+#'   modified `sim`, `sim_list` or `sim_df` object.
 #' @export
 #'
 #' @examples
@@ -198,6 +218,9 @@ destination_variables.sim <- function(sim) {
 destination_variables.sim_list <- destination_variables.sim
 
 #' @export
+destination_variables.sim_df <- destination_variables.sim
+
+#' @export
 #' @rdname destination_variables
 #' @param value a data frame with one row per destination location, or `NULL`
 `destination_variables<-` <- function(sim, value) {
@@ -211,3 +234,6 @@ destination_variables.sim_list <- destination_variables.sim
 
 #' @export
 `destination_variables<-.sim_list` <- `destination_variables<-.sim`
+
+#' @export
+`destination_variables<-.sim_df` <- `destination_variables<-.sim`

@@ -10,20 +10,23 @@ origin_positions(sim)
 origin_positions(sim) <- value
 }
 \arguments{
-\item{sim}{a spatial interaction model object (an object of class \code{sim}) or a
-collection of spatial interaction models (an object of class \code{sim_list})}
+\item{sim}{a spatial interaction model object (an object of class \code{sim}), a
+collection of spatial interaction models (an object of class \code{sim_list})
+or a data frame of spatial interaction models (an object of class
+\code{sim_df})}
 
 \item{value}{a numeric matrix with as many rows as the number of origin
 locations and 2 or 3 columns, or \code{NULL}}
 }
 \value{
 for \code{origin_positions}, \code{NULL} or the coordinate matrix for the
-origin locations. For \verb{origin_positions<-}, the modified \code{sim} object or
-\code{sim_list} object.
+origin locations. For \verb{origin_positions<-}, the modified \code{sim}, \code{sim_list}
+or \code{sim_df} object.
 }
 \description{
 Functions to get or set the positions of the origin locations in a spatial
-interaction model (or in a collection of spatial interaction models).
+interaction model (or in a collection of spatial interaction models, possibly
+in a data frame).
 }
 \section{Positions}{
 Location positions are given by numeric matrices with 2 or 3 columns. The

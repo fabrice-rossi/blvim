@@ -6,9 +6,9 @@
 #'
 #' The location data of a spatial interaction model are stored in its
 #' `origin` and `destination` components. A collection of models stores them
-#' in its `common` attribute.
+#' in its `common` attribute, and a SIM data frame in its `sim_list` column.
 #'
-#' @param x a `sim` or `sim_list` object
+#' @param x a `sim`, `sim_list` or `sim_df` object
 #' @returns a list with components `origin` and `destination` (the lists of
 #'   location data) and `bipartite` (the bipartite status of the models)
 #' @noRd
@@ -33,9 +33,14 @@ location_store.sim_list <- function(x) {
   )
 }
 
+#' @export
+location_store.sim_df <- function(x) {
+  location_store(sim_column(x))
+}
+
 #' Set the location data store of an object
 #'
-#' @param x a `sim` or `sim_list` object
+#' @param x a `sim`, `sim_list` or `sim_df` object
 #' @param value a list with components `origin` and `destination`, the new
 #'   lists of location data (see `location_store()`)
 #' @returns `x` with its location data replaced by the ones of `value`
@@ -60,9 +65,24 @@ location_store.sim_list <- function(x) {
   x
 }
 
+## the location data affect none of the core columns of a sim_df: its
+## sim_list column is modified in place, bypassing the replacement functions
+## of sim_df objects (which would recompute the core columns)
+#' @export
+`location_store<-.sim_df` <- function(x, value) {
+  sim_column <- attr(x, "sim_column")
+  sims <- .subset2(x, sim_column)
+  location_store(sims) <- value
+  x_class <- class(x)
+  x <- unclass(x)
+  x[[sim_column]] <- sims
+  class(x) <- x_class
+  x
+}
+
 #' Get the numbers of origin and destination locations of an object
 #'
-#' @param x a `sim` or `sim_list` object
+#' @param x a `sim`, `sim_list` or `sim_df` object
 #' @param call caller environment for proper error reporting
 #' @returns a vector with the number of origin locations and the number of
 #'   destination locations
@@ -79,6 +99,11 @@ location_dim.sim <- function(x, call = rlang::caller_env()) {
 #' @export
 location_dim.sim_list <- function(x, call = rlang::caller_env()) {
   sim_list_dim(x, call = call)
+}
+
+#' @export
+location_dim.sim_df <- function(x, call = rlang::caller_env()) {
+  sim_list_dim(sim_column(x), call = call)
 }
 
 #' Validation function of a location data field
@@ -147,7 +172,7 @@ location {field} differ.",
 
 #' Get a location data field
 #'
-#' @param x a `sim` or `sim_list` object
+#' @param x a `sim`, `sim_list` or `sim_df` object
 #' @param field the location data field, `"names"`, `"positions"` or
 #'   `"variables"`
 #' @param side `"both"` for the origin and destination locations,
@@ -177,7 +202,7 @@ get_location_field <- function(x, field,
 #' the value of one side of a non bipartite model sets the value of the other
 #' side. `NULL` values remove the field.
 #'
-#' @param x a `sim` or `sim_list` object
+#' @param x a `sim`, `sim_list` or `sim_df` object
 #' @param field the location data field, `"names"`, `"positions"` or
 #'   `"variables"`
 #' @param side `"both"` for the origin and destination locations,

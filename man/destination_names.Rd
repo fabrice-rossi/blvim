@@ -10,8 +10,10 @@ destination_names(sim)
 destination_names(sim) <- value
 }
 \arguments{
-\item{sim}{a spatial interaction model object (an object of class \code{sim}) or a
-collection of spatial interaction models (an object of class \code{sim_list})}
+\item{sim}{a spatial interaction model object (an object of class \code{sim}), a
+collection of spatial interaction models (an object of class \code{sim_list})
+or a data frame of spatial interaction models (an object of class
+\code{sim_df})}
 
 \item{value}{a character vector of length equal to the number of destination
 locations, or \code{NULL} (vectors of the appropriate length are converted to
@@ -24,7 +26,8 @@ modified \code{sim} object or \code{sim_list} object.
 }
 \description{
 Functions to get or set the names of the destination locations in a spatial
-interaction model (or in a collection of spatial interaction models).
+interaction model (or in a collection of spatial interaction models, possibly
+in a data frame).
 }
 \examples{
 distances <- french_cities_distances[1:10, 1:10]
