@@ -99,7 +99,7 @@
 #'   [location_variables()], [destination_flow()], [attractiveness()],
 #'   [production()]
 #' @export
-#' @examplesIf requireNamespace("ggplot2", quietly = TRUE)
+#' @examplesIf rlang::is_installed(c("ggplot2", "sf"))
 #' cities <- french_cities[1:10, ]
 #' positions <- as.matrix(cities[c("th_longitude", "th_latitude")])
 #' colnames(positions) <- c("longitude", "latitude")

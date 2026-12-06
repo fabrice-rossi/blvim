@@ -1374,7 +1374,7 @@ are both shown as disks (bipartite models)"
 #'   [nd_graph()] for the nodal flows and [main_flows()] for the main flows.
 #' @exportS3Method ggplot2::autoplot
 #' @returns a ggplot object
-#' @examplesIf requireNamespace("ggplot2", quietly = TRUE)
+#' @examplesIf rlang::is_installed(c("ggplot2", "sf"))
 #' positions <- as.matrix(french_cities[1:10, c("th_longitude", "th_latitude")])
 #' colnames(positions) <- c("longitude", "latitude")
 #' distances <- french_cities_distances[1:10, 1:10] / 1000 ## convert to km

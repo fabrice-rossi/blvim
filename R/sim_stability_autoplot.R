@@ -165,7 +165,7 @@ bar_labels <- function(destination_names, n) {
 #' @seealso [sim_stability()], [fortify.sim_stability()],
 #'   [autoplot.sim_sensitivity()], [autoplot.sim()]
 #' @exportS3Method ggplot2::autoplot
-#' @examplesIf requireNamespace("ggplot2", quietly = TRUE)
+#' @examplesIf rlang::is_installed(c("ggplot2", "sf"))
 #' positions <- as.matrix(french_cities[1:15, c("th_longitude", "th_latitude")])
 #' colnames(positions) <- c("longitude", "latitude")
 #' distances <- french_cities_distances[1:15, 1:15] / 1000 ## convert to km
@@ -343,7 +343,7 @@ autoplot.sim_stability <- function(object,
 #' @seealso [sim_sensitivity()], [fortify.sim_sensitivity()],
 #'   [autoplot.sim_stability()], [autoplot.sim()]
 #' @exportS3Method ggplot2::autoplot
-#' @examplesIf requireNamespace("ggplot2", quietly = TRUE)
+#' @examplesIf rlang::is_installed(c("ggplot2", "sf"))
 #' positions <- as.matrix(french_cities[1:15, c("th_longitude", "th_latitude")])
 #' colnames(positions) <- c("longitude", "latitude")
 #' distances <- french_cities_distances[1:15, 1:15] / 1000 ## convert to km

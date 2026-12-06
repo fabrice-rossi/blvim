@@ -429,7 +429,7 @@ of the disks gives then their kind (see \code{location_colours}).
 }
 
 \examples{
-\dontshow{if (requireNamespace("ggplot2", quietly = TRUE)) withAutoprint(\{ # examplesIf}
+\dontshow{if (rlang::is_installed(c("ggplot2", "sf"))) withAutoprint(\{ # examplesIf}
 positions <- as.matrix(french_cities[1:10, c("th_longitude", "th_latitude")])
 colnames(positions) <- c("longitude", "latitude")
 distances <- french_cities_distances[1:10, 1:10] / 1000 ## convert to km

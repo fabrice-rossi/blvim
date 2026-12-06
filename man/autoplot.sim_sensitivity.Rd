@@ -109,7 +109,7 @@ The largest relative derivative (1) gives a disk of size \code{disk_size}, and
 colours of the two signs.
 }
 \examples{
-\dontshow{if (requireNamespace("ggplot2", quietly = TRUE)) withAutoprint(\{ # examplesIf}
+\dontshow{if (rlang::is_installed(c("ggplot2", "sf"))) withAutoprint(\{ # examplesIf}
 positions <- as.matrix(french_cities[1:15, c("th_longitude", "th_latitude")])
 colnames(positions) <- c("longitude", "latitude")
 distances <- french_cities_distances[1:15, 1:15] / 1000 ## convert to km

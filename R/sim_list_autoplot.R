@@ -1291,7 +1291,7 @@ sim_list_autoplot <- function(sim_list,
 #'   [nd_graph()], [main_flows()], [autoplot.sim()], [grid_var_autoplot()]
 #' @exportS3Method ggplot2::autoplot
 #'
-#' @examplesIf requireNamespace("ggplot2", quietly = TRUE)
+#' @examplesIf rlang::is_installed(c("ggplot2", "sf"))
 #' positions <- as.matrix(french_cities[1:10, c("th_longitude", "th_latitude")])
 #' colnames(positions) <- c("longitude", "latitude")
 #' distances <- french_cities_distances[1:10, 1:10] / 1000 ## convert to km

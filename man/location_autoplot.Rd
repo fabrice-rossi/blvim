@@ -154,7 +154,7 @@ Okabe-Ito palette, which has 9 colours. Beyond about 8 categories, the
 colours become hard to tell apart whatever the palette.
 }
 \examples{
-\dontshow{if (requireNamespace("ggplot2", quietly = TRUE)) withAutoprint(\{ # examplesIf}
+\dontshow{if (rlang::is_installed(c("ggplot2", "sf"))) withAutoprint(\{ # examplesIf}
 cities <- french_cities[1:10, ]
 positions <- as.matrix(cities[c("th_longitude", "th_latitude")])
 colnames(positions) <- c("longitude", "latitude")
