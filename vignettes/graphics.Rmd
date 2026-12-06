@@ -953,11 +953,11 @@ grid_autoplot(some_models, 1 / beta,
 
 On the maps of neighbouring panels, the labels of the longitudes can overlap
 (e.g. "8°E" and "2°W" side by side), and `guide_axis(check.overlap = TRUE)`
-has no effect with `coord_sf()`. The previous figure removes the graduations
-of the axes, with `theme(axis.text = element_blank(), axis.ticks =
-element_blank())`. Fewer breaks also avoid the overlap, with
-`scale_x_continuous(n.breaks = 3)`, which works with `coord_sf()`, as in the
-next figure. This scale replaces the one that holds the limits of the maps
+has no effect with `coord_sf()`. The previous figure, as the next one,
+removes the graduations of the axes, with `theme(axis.text =
+element_blank(), axis.ticks = element_blank())`. Fewer breaks also avoid the
+overlap, with `scale_x_continuous(n.breaks = 3)`, which works with
+`coord_sf()`. This scale replaces the one that holds the limits of the maps
 (ggplot2 reports it), whose limits are then adjusted to the drawn elements,
 as with `adjust_limits = TRUE`.
 
@@ -979,8 +979,7 @@ the models of each group in which each destination is active.
 #|   Medium: large disks on Paris and Marseille, medium ones on Bordeaux,
 #|   Strasbourg, Lyon, Toulouse and Rennes, a small one on Nantes, tiny or no
 #|   disks on the other cities. Long: large disks on Paris and Marseille and a
-#|   tiny one on Lyon. The longitude axis of each panel has only two labels,
-#|   2.5°E and 7.5°E.
+#|   tiny one on Lyon.
 models_df$scale <- cut(1 / models_df$beta, c(0, 100, 175, 250),
   labels = c("short", "medium", "long")
 )
@@ -988,7 +987,7 @@ grid_var_autoplot(models_df, scale,
   flows = "activity", with_positions = TRUE, disk_size = 4
 ) +
   coord_sf(crs = "epsg:4326") +
-  scale_x_continuous(n.breaks = 3)
+  theme(axis.text = element_blank(), axis.ticks = element_blank())
 ```
 
 ## The Data behind the Figures

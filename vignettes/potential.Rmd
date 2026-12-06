@@ -677,7 +677,8 @@ destination_positions(model) <- positions
 grid_autoplot(sim_df_runs(model, unique = TRUE), round(potential, 4),
   with_positions = TRUE, flow_transform = "sqrt"
 ) +
-  coord_sf(crs = "epsg:4326")
+  coord_sf(crs = "epsg:4326") +
+  theme(axis.text = element_blank(), axis.ticks = element_blank())
 ```
 
 
