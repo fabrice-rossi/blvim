@@ -424,5 +424,7 @@ ggplot2::autoplot(all_flows,
 }
 \seealso{
 \code{\link[=fortify.sim_list]{fortify.sim_list()}}, \code{\link[=quantile.sim_list]{quantile.sim_list()}}, \code{\link[=grid_sim_active]{grid_sim_active()}},
-\code{\link[=nd_graph]{nd_graph()}}, \code{\link[=main_flows]{main_flows()}}, \code{\link[=autoplot.sim]{autoplot.sim()}}, \code{\link[=grid_var_autoplot]{grid_var_autoplot()}}
+\code{\link[=nd_graph]{nd_graph()}}, \code{\link[=main_flows]{main_flows()}}, \code{\link[=autoplot.sim]{autoplot.sim()}}, \code{\link[=grid_var_autoplot]{grid_var_autoplot()}},
+and \code{vignette("graphics")} and \code{vignette("grid")} for presentations of
+the graphical representations.
 }

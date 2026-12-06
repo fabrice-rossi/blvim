@@ -1371,7 +1371,10 @@ are both shown as disks (bipartite models)"
 #'   representation.
 #' @seealso [fortify.sim()] for the underlying data, [autoplot.sim_list()] for
 #'   collections of models, [grid_autoplot()] for models in a data frame,
-#'   [nd_graph()] for the nodal flows and [main_flows()] for the main flows.
+#'   [location_autoplot()] for any value attached to the locations,
+#'   [nd_graph()] for the nodal flows, [main_flows()] for the main flows, and
+#'   `vignette("graphics")` for a presentation of the graphical
+#'   representations.
 #' @exportS3Method ggplot2::autoplot
 #' @returns a ggplot object
 #' @examplesIf rlang::is_installed(c("ggplot2", "sf"))

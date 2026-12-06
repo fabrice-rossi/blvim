@@ -319,5 +319,6 @@ grid_autoplot(all_flows_df,
 }
 \seealso{
 \code{\link[=autoplot.sim]{autoplot.sim()}}, \code{\link[=autoplot.sim_df]{autoplot.sim_df()}}, \code{\link[=grid_var_autoplot]{grid_var_autoplot()}},
-\code{\link[=sim_df]{sim_df()}}
+\code{\link[=sim_df]{sim_df()}}, and \code{vignette("graphics")} for a presentation of the
+graphical representations.
 }

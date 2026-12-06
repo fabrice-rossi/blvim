@@ -554,6 +554,9 @@ productions by the conversion factors.
 
 ## Where to go next
 
+- `vignette("graphics")` presents all the graphical representations of the
+  models used above (flow matrices, maps, nodal structures, colours and
+  names) and their options.
 - `vignette("grid")` explores the parameter space systematically, with
   summaries, clustering and graphical representations of collections of
   models.
@@ -564,3 +567,6 @@ productions by the conversion factors.
   sensitivity to $\alpha$ and $\beta$.
 - `vignette("theory")` presents the model of Harris and Wilson and its
   variants.
+- The [case study of the French cities](https://fabrice-rossi.github.io/blvim/articles/french-cities.html)
+  on the package website applies the tools of `vignette("grid")` to a
+  bipartite model.

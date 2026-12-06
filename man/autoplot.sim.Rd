@@ -527,5 +527,8 @@ ggplot2::autoplot(two_way, "main", main_tolerance = 0, with_names = TRUE)
 \seealso{
 \code{\link[=fortify.sim]{fortify.sim()}} for the underlying data, \code{\link[=autoplot.sim_list]{autoplot.sim_list()}} for
 collections of models, \code{\link[=grid_autoplot]{grid_autoplot()}} for models in a data frame,
-\code{\link[=nd_graph]{nd_graph()}} for the nodal flows and \code{\link[=main_flows]{main_flows()}} for the main flows.
+\code{\link[=location_autoplot]{location_autoplot()}} for any value attached to the locations,
+\code{\link[=nd_graph]{nd_graph()}} for the nodal flows, \code{\link[=main_flows]{main_flows()}} for the main flows, and
+\code{vignette("graphics")} for a presentation of the graphical
+representations.
 }

@@ -1288,7 +1288,9 @@ sim_list_autoplot <- function(sim_list,
 #'
 #' @returns a ggplot object
 #' @seealso [fortify.sim_list()], [quantile.sim_list()], [grid_sim_active()],
-#'   [nd_graph()], [main_flows()], [autoplot.sim()], [grid_var_autoplot()]
+#'   [nd_graph()], [main_flows()], [autoplot.sim()], [grid_var_autoplot()],
+#'   and `vignette("graphics")` and `vignette("grid")` for presentations of
+#'   the graphical representations.
 #' @exportS3Method ggplot2::autoplot
 #'
 #' @examplesIf rlang::is_installed(c("ggplot2", "sf"))

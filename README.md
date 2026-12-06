@@ -27,7 +27,8 @@ parameters impact the results, again using summaries and graphical
 representations (see `vignette("grid")` for details on this aspect).
 
 The examples below introduce the main functions. `vignette("tutorial")`
-walks through a complete analysis on real data.
+walks through a complete analysis on real data (see also [Where to go
+next](#where-to-go-next)).
 
 ## Installation
 
@@ -178,7 +179,7 @@ autoplot(a_model, "full") +
   coord_fixed()
 ```
 
-<img src="man/figures/README-a_flow_ggplot2-1.png" alt="A matrix representation of the flows. The color scheme is more contrasted than in the previous figure, but does not show much more strucutre. The dominating flow is Nice to Cagnes-sur-Mer, but the figure shows that there are additional important flows." width="80%" style="display: block; margin: auto;" />
+<img src="man/figures/README-a_flow_ggplot2-1.png" alt="A matrix representation of the flows. The color scheme is more contrasted than in the previous figure, but does not show much more structure. The dominating flow is Nice to Cagnes-sur-Mer, but the figure shows that there are additional important flows." width="80%" style="display: block; margin: auto;" />
 
 ``` r
 b_model <- static_blvim(cost_matrix, X, alpha = 1.1, beta = 1 / 100000, Z)
@@ -195,7 +196,7 @@ autoplot(b_model) +
   coord_fixed()
 ```
 
-<img src="man/figures/README-b_flow-1.png" alt="A matrix representation of the flows. The flows are much more concentrated than with the previous choice of parameters. Many destination locations do not receive any flow. Most of the flow goes to Vaulx-en-Velin, Arles, Albi and Cagnes-sur-mer." width="80%" style="display: block; margin: auto;" />
+<img src="man/figures/README-b_flow-1.png" alt="A matrix representation of the flows. The flows are much more concentrated than with the previous choice of parameters. Many destination locations do not receive any flow. Most of the flow goes to Vaulx-en-Velin, Arles, Albi and Cagnes-sur-Mer." width="80%" style="display: block; margin: auto;" />
 
 As the two figures above exemplify, different values of the parameters
 $`\alpha`$ and $`\beta`$ result in more or less concentrated flows.
@@ -324,3 +325,22 @@ autoplot(b_blv_model,
 ```
 
 <img src="man/figures/README-b_blv_france-1.png" alt="A geographical representation of the flows with dots showing the locations and arrows between them representing the flows, over the country borders drawn in light grey. The figure tells the same story as the previous ones. It shows in particular star patterns with a central destination location that receives flows from all the surrounding origin locations. The figure confirms that flows are organised in a geographical way as most of the flow goes from one origin to its closest destination. However, the figure also shows destination locations that do not receive any flow, emphasising the concentration effects associated with the return to scale parameter." width="100%" />
+
+## Where to go next
+
+- `vignette("tutorial")` walks through a complete analysis of the retail
+  centres of Île-de-France, from the preparation of the data to the
+  interpretation of the equilibria.
+- `vignette("graphics")` presents the graphical representations of the
+  models (flow matrices, maps of the flows, attractivenesses, nodal
+  structures) and their options.
+- `vignette("grid")` explores the parameter space systematically, with
+  collections of models computed by `grid_blvim()`, variability plots
+  and clustering.
+- `vignette("theory")`, `vignette("potential")` and
+  `vignette("stability")` present the model, its potential and the
+  algorithms of `blvim()`, and the stability of the equilibria.
+- The [case study of the French
+  cities](https://fabrice-rossi.github.io/blvim/articles/french-cities.html)
+  on the package website applies the exploration tools to a bipartite
+  model.
