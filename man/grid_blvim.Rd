@@ -29,11 +29,13 @@ grid_blvim(
 )
 }
 \arguments{
-\item{costs}{a cost matrix, without missing values. Infinite costs are
-allowed (an origin does not reach a destination) but each origin must
-reach at least one destination.}
+\item{costs}{A numeric cost matrix, with one row per origin and one column
+per destination, without missing values. Infinite costs are allowed (an
+origin does not reach a destination) but each origin must reach at least
+one destination.}
 
-\item{X}{a vector of positive production constraints, one per origin}
+\item{X}{A numeric vector of positive production constraints, with one
+value per origin.}
 
 \item{alphas}{A numeric vector of return to scale parameters.}
 
@@ -54,16 +56,20 @@ per destination, or a single value used for all destinations. The
 default \code{1} gives the standard balance equations without
 destination-specific conversion factors.}
 
-\item{bipartite}{when \code{TRUE} (default value), the origin and destination
-locations are considered to be distinct. When \code{FALSE}, a single set of
-locations plays both roles. This only affects functions specific to this
-latter case, such as \code{\link[=terminals]{terminals()}}.}
+\item{bipartite}{A logical scalar. When \code{TRUE} (default value), the origin
+and destination locations are considered to be distinct. When \code{FALSE}, a
+single set of locations plays both roles: the cost matrix must be square,
+the origin and destination location data are identical (\code{origin_data}
+and \code{destination_data} must be identical when both are given) and the
+functions specific to this case, such as \code{\link[=terminals]{terminals()}}, can be used. In
+\code{\link[=blvim]{blvim()}} and \code{\link[=grid_blvim]{grid_blvim()}}, it also changes the default starting point
+(see the Initialisation and multiple runs section of \code{\link[=blvim]{blvim()}}).}
 
 \item{origin_data}{\code{NULL} or a list of additional data about the origin
-locations (see details)}
+locations (see the Location data section).}
 
 \item{destination_data}{\code{NULL} or a list of additional data about the
-destination locations (see details)}
+destination locations (see the Location data section).}
 
 \item{epsilon}{A positive numeric scalar giving the update intensity for
 the \code{"linear"} and \code{"quadratic"} algorithms. It is not used by the other
@@ -89,28 +95,30 @@ by \code{\link[=blvim_gradient_control]{blvim_gradient_control()}}. Only its \co
 \code{"linear"}, \code{"quadratic"} and the Newton method of \code{"automatic"}
 (\eqn{\alpha<1}).}
 
-\item{shared_start}{if \code{TRUE} and \code{Z} is a generator, the generator is
-evaluated once and the same starting points are used for all the models
-(defaults to \code{FALSE}, see the Initial attractivenesses section)}
+\item{shared_start}{A logical scalar. If \code{TRUE} and \code{Z} is a generator,
+the generator is evaluated once and the same starting points are used
+for all the models (defaults to \code{FALSE}, see the Initial
+attractivenesses section).}
 
-\item{keep_runs}{if \code{TRUE} and multiple starting points are used, the
-complete fitted models of all the runs are kept in each model of the grid
-(see \code{\link[=blvim]{blvim()}} and \code{\link[=sim_runs]{sim_runs()}}, defaults to \code{FALSE})}
+\item{keep_runs}{A logical scalar. If \code{TRUE} and multiple starting points
+are used, the complete fitted models of all the runs are kept in each
+model of the grid (see \code{\link[=blvim]{blvim()}} and \code{\link[=sim_runs]{sim_runs()}}, defaults to \code{FALSE}).}
 
-\item{progress}{if \code{TRUE}, a progress bar is shown during the calculation
-(defaults to \code{FALSE}). With \code{search = "greedy"}, the calculation of the
-models is the first of two phases: the progress bar of the neighbour
-restarts (see the Greedy search section) follows, started again at each
-pass, as their number is not known in advance. For a parallel
-calculation, see the section "Parallel computation"}
+\item{progress}{A logical scalar. If \code{TRUE}, a progress bar is shown during
+the calculation (defaults to \code{FALSE}). With \code{search = "greedy"}, the
+calculation of the models is the first of two phases: the progress bar of
+the neighbour restarts (see the Greedy search section) follows, started
+again at each pass, as their number is not known in advance. For a
+parallel calculation, see the section "Parallel computation".}
 
-\item{search}{\code{"independent"} (default) to compute each model from the
-starting points given by \code{Z}, or \code{"greedy"} to follow the values of
-\code{beta} in decreasing order for each \code{alpha}, with warm starts and a local
-search over the active destinations (see the Greedy search section)}
+\item{search}{A character string: \code{"independent"} (default) to compute
+each model from the starting points given by \code{Z}, or \code{"greedy"} to follow
+the values of \code{beta} in decreasing order for each \code{alpha}, with warm
+starts and a local search over the active destinations (see the Greedy
+search section).}
 
-\item{greedy_control}{the options of the greedy search, see
-\code{\link[=blvim_greedy_control]{blvim_greedy_control()}} (only used with \code{search = "greedy"})}
+\item{greedy_control}{The options of the greedy search, created by
+\code{\link[=blvim_greedy_control]{blvim_greedy_control()}} (only used with \code{search = "greedy"}).}
 
 \item{active_tolerance}{A positive number: a destination is active when its
 rescaled attractiveness is larger than \code{active_tolerance} (see

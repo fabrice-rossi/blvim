@@ -16,34 +16,36 @@ static_blvim(
 )
 }
 \arguments{
-\item{costs}{a cost matrix, without missing values. Infinite costs are
-allowed (an origin does not reach a destination) but each origin must
-reach at least one destination.}
+\item{costs}{A numeric cost matrix, with one row per origin and one column
+per destination, without missing values. Infinite costs are allowed (an
+origin does not reach a destination) but each origin must reach at least
+one destination.}
 
-\item{X}{a vector of positive production constraints, one per origin}
+\item{X}{A numeric vector of positive production constraints, with one
+value per origin.}
 
-\item{alpha}{the return to scale parameter}
+\item{alpha}{A positive number, the return to scale parameter.}
 
-\item{beta}{the inverse cost scale parameter}
+\item{beta}{A positive number, the inverse cost scale parameter.}
 
-\item{Z}{a vector of non-negative destination attractivenesses, one per
-destination. Each origin must reach (with a finite cost) at least one
-destination with a positive attractiveness.}
+\item{Z}{A numeric vector of non-negative destination attractivenesses,
+with one value per destination. Each origin must reach (with a finite
+cost) at least one destination with a positive attractiveness.}
 
-\item{bipartite}{when \code{TRUE} (default value), the origin and destination
-locations are considered to be distinct. When \code{FALSE}, a single set of
-locations plays both roles: the cost matrix must be square, the origin
-and destination location data are identical (\code{origin_data} and
-\code{destination_data} must be identical when both are given) and the
+\item{bipartite}{A logical scalar. When \code{TRUE} (default value), the origin
+and destination locations are considered to be distinct. When \code{FALSE}, a
+single set of locations plays both roles: the cost matrix must be square,
+the origin and destination location data are identical (\code{origin_data}
+and \code{destination_data} must be identical when both are given) and the
 functions specific to this case, such as \code{\link[=terminals]{terminals()}}, can be used. In
 \code{\link[=blvim]{blvim()}} and \code{\link[=grid_blvim]{grid_blvim()}}, it also changes the default starting point
 (see the Initialisation and multiple runs section of \code{\link[=blvim]{blvim()}}).}
 
 \item{origin_data}{\code{NULL} or a list of additional data about the origin
-locations (see details)}
+locations (see the Location data section).}
 
 \item{destination_data}{\code{NULL} or a list of additional data about the
-destination locations (see details)}
+destination locations (see the Location data section).}
 }
 \value{
 an object of class \code{sim} (and \code{sim_wpc}) for spatial interaction

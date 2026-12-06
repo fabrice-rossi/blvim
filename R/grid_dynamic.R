@@ -154,24 +154,26 @@
 #' @inheritParams blvim
 #' @param alphas A numeric vector of return to scale parameters.
 #' @param betas A numeric vector of inverse cost scale parameters.
-#' @param shared_start if `TRUE` and `Z` is a generator, the generator is
-#'   evaluated once and the same starting points are used for all the models
-#'   (defaults to `FALSE`, see the Initial attractivenesses section)
-#' @param keep_runs if `TRUE` and multiple starting points are used, the
-#'   complete fitted models of all the runs are kept in each model of the grid
-#'   (see [blvim()] and [sim_runs()], defaults to `FALSE`)
-#' @param progress if `TRUE`, a progress bar is shown during the calculation
-#'   (defaults to `FALSE`). With `search = "greedy"`, the calculation of the
-#'   models is the first of two phases: the progress bar of the neighbour
-#'   restarts (see the Greedy search section) follows, started again at each
-#'   pass, as their number is not known in advance. For a parallel
-#'   calculation, see the section "Parallel computation"
-#' @param search `"independent"` (default) to compute each model from the
-#'   starting points given by `Z`, or `"greedy"` to follow the values of
-#'   `beta` in decreasing order for each `alpha`, with warm starts and a local
-#'   search over the active destinations (see the Greedy search section)
-#' @param greedy_control the options of the greedy search, see
-#'   [blvim_greedy_control()] (only used with `search = "greedy"`)
+#' @param shared_start A logical scalar. If `TRUE` and `Z` is a generator,
+#'   the generator is evaluated once and the same starting points are used
+#'   for all the models (defaults to `FALSE`, see the Initial
+#'   attractivenesses section).
+#' @param keep_runs A logical scalar. If `TRUE` and multiple starting points
+#'   are used, the complete fitted models of all the runs are kept in each
+#'   model of the grid (see [blvim()] and [sim_runs()], defaults to `FALSE`).
+#' @param progress A logical scalar. If `TRUE`, a progress bar is shown during
+#'   the calculation (defaults to `FALSE`). With `search = "greedy"`, the
+#'   calculation of the models is the first of two phases: the progress bar of
+#'   the neighbour restarts (see the Greedy search section) follows, started
+#'   again at each pass, as their number is not known in advance. For a
+#'   parallel calculation, see the section "Parallel computation".
+#' @param search A character string: `"independent"` (default) to compute
+#'   each model from the starting points given by `Z`, or `"greedy"` to follow
+#'   the values of `beta` in decreasing order for each `alpha`, with warm
+#'   starts and a local search over the active destinations (see the Greedy
+#'   search section).
+#' @param greedy_control The options of the greedy search, created by
+#'   [blvim_greedy_control()] (only used with `search = "greedy"`).
 #' @returns an object of class `sim_list` containing one spatial interaction
 #'   model per pair of parameters, in the order of the rows of
 #'   `expand.grid(alpha = alphas, beta = betas)`: the first model uses

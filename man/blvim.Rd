@@ -27,15 +27,17 @@ blvim(
 )
 }
 \arguments{
-\item{costs}{a cost matrix, without missing values. Infinite costs are
-allowed (an origin does not reach a destination) but each origin must
-reach at least one destination.}
+\item{costs}{A numeric cost matrix, with one row per origin and one column
+per destination, without missing values. Infinite costs are allowed (an
+origin does not reach a destination) but each origin must reach at least
+one destination.}
 
-\item{X}{a vector of positive production constraints, one per origin}
+\item{X}{A numeric vector of positive production constraints, with one
+value per origin.}
 
-\item{alpha}{the return to scale parameter}
+\item{alpha}{A positive number, the return to scale parameter.}
 
-\item{beta}{the inverse cost scale parameter}
+\item{beta}{A positive number, the inverse cost scale parameter.}
 
 \item{Z}{Initial destination attractivenesses. This can be \code{NULL} for
 automatic single-point initialisation, a numeric vector with one value per
@@ -52,16 +54,20 @@ per destination, or a single value used for all destinations. The
 default \code{1} gives the standard balance equations without
 destination-specific conversion factors.}
 
-\item{bipartite}{when \code{TRUE} (default value), the origin and destination
-locations are considered to be distinct. When \code{FALSE}, a single set of
-locations plays both roles. This only affects functions specific to this
-latter case, such as \code{\link[=terminals]{terminals()}}.}
+\item{bipartite}{A logical scalar. When \code{TRUE} (default value), the origin
+and destination locations are considered to be distinct. When \code{FALSE}, a
+single set of locations plays both roles: the cost matrix must be square,
+the origin and destination location data are identical (\code{origin_data}
+and \code{destination_data} must be identical when both are given) and the
+functions specific to this case, such as \code{\link[=terminals]{terminals()}}, can be used. In
+\code{\link[=blvim]{blvim()}} and \code{\link[=grid_blvim]{grid_blvim()}}, it also changes the default starting point
+(see the Initialisation and multiple runs section of \code{\link[=blvim]{blvim()}}).}
 
 \item{origin_data}{\code{NULL} or a list of additional data about the origin
-locations (see details)}
+locations (see the Location data section).}
 
 \item{destination_data}{\code{NULL} or a list of additional data about the
-destination locations (see details)}
+destination locations (see the Location data section).}
 
 \item{epsilon}{A positive numeric scalar giving the update intensity for
 the \code{"linear"} and \code{"quadratic"} algorithms. It is not used by the other

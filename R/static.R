@@ -73,27 +73,29 @@
 #' to follow the restrictions documented in [`origin_variables<-()`] and
 #' [`destination_variables<-()`]
 #'
-#' @param costs a cost matrix, without missing values. Infinite costs are
-#'   allowed (an origin does not reach a destination) but each origin must
-#'   reach at least one destination.
-#' @param X a vector of positive production constraints, one per origin
-#' @param alpha the return to scale parameter
-#' @param beta the inverse cost scale parameter
-#' @param Z a vector of non-negative destination attractivenesses, one per
-#'   destination. Each origin must reach (with a finite cost) at least one
-#'   destination with a positive attractiveness.
-#' @param bipartite when `TRUE` (default value), the origin and destination
-#'   locations are considered to be distinct. When `FALSE`, a single set of
-#'   locations plays both roles: the cost matrix must be square, the origin
-#'   and destination location data are identical (`origin_data` and
-#'   `destination_data` must be identical when both are given) and the
+#' @param costs A numeric cost matrix, with one row per origin and one column
+#'   per destination, without missing values. Infinite costs are allowed (an
+#'   origin does not reach a destination) but each origin must reach at least
+#'   one destination.
+#' @param X A numeric vector of positive production constraints, with one
+#'   value per origin.
+#' @param alpha A positive number, the return to scale parameter.
+#' @param beta A positive number, the inverse cost scale parameter.
+#' @param Z A numeric vector of non-negative destination attractivenesses,
+#'   with one value per destination. Each origin must reach (with a finite
+#'   cost) at least one destination with a positive attractiveness.
+#' @param bipartite A logical scalar. When `TRUE` (default value), the origin
+#'   and destination locations are considered to be distinct. When `FALSE`, a
+#'   single set of locations plays both roles: the cost matrix must be square,
+#'   the origin and destination location data are identical (`origin_data`
+#'   and `destination_data` must be identical when both are given) and the
 #'   functions specific to this case, such as [terminals()], can be used. In
 #'   [blvim()] and [grid_blvim()], it also changes the default starting point
 #'   (see the Initialisation and multiple runs section of [blvim()]).
 #' @param origin_data `NULL` or a list of additional data about the origin
-#'   locations (see details)
+#'   locations (see the Location data section).
 #' @param destination_data `NULL` or a list of additional data about the
-#'   destination locations (see details)
+#'   destination locations (see the Location data section).
 #'
 #' @returns an object of class `sim` (and `sim_wpc`) for spatial interaction
 #'   models that contains the matrix of flows from the origin locations to the
