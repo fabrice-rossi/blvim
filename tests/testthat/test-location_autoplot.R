@@ -162,6 +162,11 @@ test_that("location_autoplot evaluates the value in the location variables", {
   x <- 21:26
   expect_equal(location_autoplot(model, x)$data$value, 11:16)
   expect_equal(location_autoplot(model, .env$x)$data$value, 21:26)
+  ## the pronouns are available without variables
+  destination_variables(model) <- NULL
+  expect_equal(location_autoplot(model, .env$x)$data$value, 21:26)
+  expect_error(location_autoplot(model, .data$x), "x")
+  destination_variables(model) <- data.frame(size = 6:1, x = 11:16)
   ## any vector
   expect_equal(
     location_autoplot(model, production(model), "origin")$data$value,

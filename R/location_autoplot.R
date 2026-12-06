@@ -186,7 +186,10 @@ location_autoplot <- function(sim, value,
   } else {
     destination_variables(sim)
   }
-  value <- rlang::eval_tidy(value_quo, data = variables)
+  ## always a data mask, for the .env and .data pronouns without variables
+  value <- rlang::eval_tidy(value_quo,
+    data = if (is.null(variables)) list() else variables
+  )
   n_locations <- if (locations == "origin") {
     nrow(flows(sim))
   } else {

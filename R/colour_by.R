@@ -3,7 +3,9 @@
 #' Evaluates the expression of `disk_colour_by` or `flow_colour_by` in `data`
 #' with data masking (see [rlang::eval_tidy()]). When the evaluation fails, for
 #' instance on an unknown name, the function aborts with the names available
-#' in `data`, the original error being kept as the parent of the new one.
+#' in `data`, the original error being kept as the parent of the new one. The
+#' expression is evaluated in a data mask even when `data` is `NULL`, so that
+#' the `.env` and `.data` pronouns are always available.
 #'
 #' @param quo the expression to evaluate, a quosure
 #' @param data a data frame (or a list) whose columns can be used in the
@@ -16,7 +18,7 @@
 eval_colour_by <- function(quo, data, arg, what,
                            call = rlang::caller_env()) {
   tryCatch(
-    rlang::eval_tidy(quo, data = data),
+    rlang::eval_tidy(quo, data = if (is.null(data)) list() else data),
     error = function(e) {
       available <- names(data)
       details <- if (length(available) > 0) {

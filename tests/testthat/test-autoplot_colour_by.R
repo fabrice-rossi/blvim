@@ -141,6 +141,41 @@ test_that("flow_colour_by works without location variables", {
   )
 })
 
+test_that("the colour mappings accept .env without location variables", {
+  skip_if_not_installed("ggplot2")
+  model <- colour_by_model()
+  n_dest <- ncol(flows(model))
+  side <- rep(c("west", "east"), length.out = n_dest)
+  destination_variables(model) <- NULL
+  plot <- ggplot2::autoplot(model, "destination",
+    with_positions = TRUE, disk_colour_by = .env$side
+  )
+  disks <- ggplot2::layer_data(plot, 1)
+  kept <- destination_flow(model) >= 100 * .Machine$double.eps^0.5
+  expect_true(same_partition(disks$fill, side[kept]))
+  expect_error(
+    ggplot2::autoplot(model, "destination",
+      with_positions = TRUE, disk_colour_by = .data$side
+    ),
+    "disk_colour_by"
+  )
+  flow_data <- ggplot2::fortify(model, with_positions = TRUE, cut_off = 0.05)
+  flow_data <- flow_data[flow_data$origin_idx != flow_data$destination_idx, ]
+  big <- flow_data$flow > stats::median(flow_data$flow)
+  threshold <- stats::median(flow_data$flow)
+  plot <- ggplot2::autoplot(model,
+    with_positions = TRUE, cut_off = 0.05,
+    flow_colour_by = flow > .env$threshold
+  )
+  expect_true(same_partition(segment_colours(plot)$colour, big))
+  ## with variables, .env still designates the calling environment
+  destination_variables(model) <- data.frame(side = rep("all", n_dest))
+  plot <- ggplot2::autoplot(model, "destination",
+    with_positions = TRUE, disk_colour_by = .env$side
+  )
+  expect_true(same_partition(ggplot2::layer_data(plot, 1)$fill, side[kept]))
+})
+
 test_that("colour mappings are validated", {
   skip_if_not_installed("ggplot2")
   model <- colour_by_model()
