@@ -1443,5 +1443,7 @@ sim_logs <- function(sim, configuration_tolerance = NULL,
 
 #' @export
 initial_attractiveness.sim_blvim <- function(sim, ...) {
-  sim$initial_Z
+  pre <- sim$initial_Z
+  names(pre) <- destination_names(sim)
+  pre
 }

@@ -46,3 +46,16 @@ test_that("blvim keeps all initial attractivenesses", {
   all_initials <- sapply(sim_runs(model), initial_attractiveness)
   expect_equal(sample$Z, t(all_initials))
 })
+
+test_that("initial attractivenesses are named as the attractivenesses", {
+  config <- create_locations(10, 15, seed = 7)
+  model <- blvim(config$costs, config$X, 1.5, 2, config$Z)
+  expect_null(names(initial_attractiveness(model)))
+  destination_names(model) <- letters[1:15]
+  expect_identical(names(initial_attractiveness(model)), letters[1:15])
+  expect_identical(
+    names(initial_attractiveness(model)),
+    names(attractiveness(model))
+  )
+  expect_equal(unname(initial_attractiveness(model)), config$Z)
+})
