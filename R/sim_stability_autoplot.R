@@ -68,20 +68,6 @@ discrete_scale_with_colours <- function(aesthetic, colours = NULL) {
   }
 }
 
-#' Labels of the destinations for the bar plots
-#'
-#' @param destination_names names of the destinations, or `NULL`
-#' @param n number of destinations
-#' @returns `destination_names` if it is not `NULL`, `seq_len(n)` otherwise
-#' @noRd
-bar_labels <- function(destination_names, n) {
-  if (is.null(destination_names)) {
-    seq_len(n)
-  } else {
-    destination_names
-  }
-}
-
 #' Create a complete ggplot for the stability analysis of an equilibrium
 #'
 #' This function graphically represents the result of the stability analysis
@@ -280,7 +266,7 @@ autoplot.sim_stability <- function(object,
   } else {
     destination_bar_plot(
       sim_data, "component", with_names,
-      bar_labels(names(object$active), nrow(sim_data))
+      location_labels(names(object$active), nrow(sim_data))
     ) +
       ggplot2::geom_hline(yintercept = 0, colour = "grey50")
   }
@@ -433,7 +419,7 @@ autoplot.sim_sensitivity <- function(object,
   } else {
     destination_bar_plot(
       sim_data, "derivative", with_names,
-      bar_labels(rownames(object), nrow(object))
+      location_labels(rownames(object), nrow(object))
     ) +
       ggplot2::geom_hline(yintercept = 0, colour = "grey50") +
       ggplot2::facet_wrap(

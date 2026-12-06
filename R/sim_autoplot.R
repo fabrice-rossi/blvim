@@ -716,10 +716,7 @@ sim_autoplot <- function(sim, sim_data,
     }
   } else {
     if (flows == "destination" || flows == "attractiveness") {
-      x_labels <- destination_names(sim)
-      if (is.null(x_labels)) {
-        x_labels <- seq_len(nrow(sim_data))
-      }
+      x_labels <- location_labels(destination_names(sim), nrow(sim_data))
       pre <- destination_bar_plot(sim_data, flows, with_names, x_labels)
       if (flows == "destination") {
         ## the incoming flows are in the destination column
@@ -736,43 +733,14 @@ sim_autoplot <- function(sim, sim_data,
       sim_data$destination <- factor(sim_data$destination_idx,
         levels = seq_len(ncol(full_f))
       )
-      pre <- ggplot2::ggplot(sim_data, ggplot2::aes(
+      ggplot2::ggplot(sim_data, ggplot2::aes(
         y = .data[["origin"]],
         x = .data[["destination"]],
         fill = .data[["flow"]]
       )) +
         ggplot2::geom_raster() +
-        flow_fill_scale(flow_transform)
-      if (with_names) {
-        x_labels <- destination_names(sim)
-        if (is.null(x_labels)) {
-          x_labels <- seq_len(ncol(full_f))
-        }
-        y_labels <- origin_names(sim)
-        if (is.null(y_labels)) {
-          y_labels <- seq_len(nrow(full_f))
-        }
-        pre +
-          ggplot2::scale_x_discrete(
-            breaks = seq_along(x_labels),
-            labels = x_labels,
-            limits = levels(sim_data$destination)
-          ) +
-          ggplot2::scale_y_discrete(
-            breaks = seq_along(y_labels),
-            labels = y_labels,
-            limits = rev(levels(sim_data$origin))
-          ) +
-          rotate_x_names(x_labels)
-      } else {
-        pre +
-          ggplot2::theme(
-            axis.ticks = ggplot2::element_blank(),
-            axis.text = ggplot2::element_blank()
-          ) +
-          ggplot2::scale_x_discrete(limits = levels(sim_data$destination)) +
-          ggplot2::scale_y_discrete(limits = rev(levels(sim_data$origin)))
-      }
+        flow_fill_scale(flow_transform) +
+        matrix_axes(sim, with_names, dim(full_f), fixed = FALSE)
     }
   }
 }

@@ -1,9 +1,10 @@
-#' Evaluate a colour mapping with data masking
+#' Evaluate an expression of a plot with data masking
 #'
-#' Evaluates the expression of `disk_colour_by` or `flow_colour_by` in `data`
-#' with data masking (see [rlang::eval_tidy()]). When the evaluation fails, for
-#' instance on an unknown name, the function aborts with the names available
-#' in `data`, the original error being kept as the parent of the new one. The
+#' Evaluates the expression of `disk_colour_by` or `flow_colour_by` (or the
+#' `value` of [location_autoplot()]) in `data` with data masking (see
+#' [rlang::eval_tidy()]). When the evaluation fails, for instance on an
+#' unknown name, the function aborts with the names available in `data`, the
+#' original error being kept as the parent of the new one. The
 #' expression is evaluated in a data mask even when `data` is `NULL`, so that
 #' the `.env` and `.data` pronouns are always available.
 #'

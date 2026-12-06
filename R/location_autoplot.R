@@ -187,9 +187,8 @@ location_autoplot <- function(sim, value,
   } else {
     destination_variables(sim)
   }
-  ## always a data mask, for the .env and .data pronouns without variables
-  value <- rlang::eval_tidy(value_quo,
-    data = if (is.null(variables)) list() else variables
+  value <- eval_colour_by(value_quo, variables, "value",
+    paste("variables of the", paste0(locations, "s"))
   )
   n_locations <- if (locations == "origin") {
     nrow(flows(sim))
@@ -263,7 +262,7 @@ with {.code with_positions = TRUE}"
     sim_data <- destination_values_df(value, "value", with_names, FALSE,
       location = locations
     )
-    x_labels <- bar_labels(lnames, nrow(sim_data))
+    x_labels <- location_labels(lnames, nrow(sim_data))
     if (categorical) {
       destination_bar_plot(
         sim_data, "value", with_names, x_labels,

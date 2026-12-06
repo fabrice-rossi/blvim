@@ -196,6 +196,64 @@ map_limits <- function(ranges) {
   )
 }
 
+#' Axes of the matrices of the flows
+#'
+#' Builds the axes of the matrix representations of a model or of a
+#' collection, with the origins in rows and the destinations in columns: the
+#' layers place each pair at `x = destination_idx` and `y = origin_idx`, on
+#' discrete scales whose limits put the first origin at the top (for numeric
+#' coordinates, the layers use `y = n + 1 - origin_idx`, where `n` is the
+#' number of origins). With `fixed = TRUE`, the cells are square
+#' (`ggplot2::coord_fixed()`). With names, the axes are labelled by the names
+#' of the locations (vertical names of the destinations when they would
+#' overlap), otherwise they have neither ticks nor labels.
+#'
+#' Without names, the matrices of the single models (`fixed = FALSE`) keep
+#' the default breaks of the discrete scales, which give the same grid lines
+#' as the breaks of the locations, drawn from the top.
+#'
+#' @param x a spatial interaction model or a collection of models
+#' @param with_names if `TRUE`, the axes are labelled by the names of the
+#'   locations (their indexes without names)
+#' @param dims the numbers of origins and of destinations
+#' @param fixed if `TRUE` (default), the cells are square
+#' @returns a list of ggplot2 components, to add to a plot
+#' @noRd
+matrix_axes <- function(x, with_names, dims = dim(costs(x)), fixed = TRUE) {
+  x_pos <- seq_len(dims[2])
+  y_pos <- seq_len(dims[1])
+  x_labels <- as.character(x_pos)
+  y_labels <- as.character(y_pos)
+  if (with_names) {
+    x_labels <- location_labels(destination_names(x), dims[2])
+    y_labels <- location_labels(origin_names(x), dims[1])
+  } else if (!fixed) {
+    y_pos <- ggplot2::waiver()
+    y_labels <- ggplot2::waiver()
+  }
+  axes <- list(
+    ggplot2::scale_x_discrete("destination",
+      breaks = x_pos,
+      labels = x_labels,
+      limits = as.character(x_pos)
+    ),
+    ggplot2::scale_y_discrete("origin",
+      breaks = y_pos,
+      labels = y_labels,
+      limits = rev(as.character(seq_len(dims[1])))
+    ),
+    if (fixed) ggplot2::coord_fixed()
+  )
+  if (with_names) {
+    c(axes, list(rotate_x_names(x_labels)))
+  } else {
+    c(axes, list(ggplot2::theme(
+      axis.ticks = ggplot2::element_blank(),
+      axis.text = ggplot2::element_blank()
+    )))
+  }
+}
+
 #' Names and limits of a map
 #'
 #' Finishes a map: replaces it by its version with the names of the

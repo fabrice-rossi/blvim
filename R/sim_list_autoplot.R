@@ -374,55 +374,7 @@ sim_list_flow_matrix <- function(sim_list, sim_data_stat, with_names, cut_off,
       show.legend = TRUE
     ) +
     quantile_scales(qmin, qmax, colours = quantile_colours) +
-    collection_matrix_axes(sim_list, with_names)
-}
-
-#' Axes of the matrices of a collection
-#'
-#' Builds the axes of the matrix representations of the collections, with
-#' the origins in rows and the destinations in columns: the layers place each
-#' pair at `x = destination_idx` and `y = n + 1 - origin_idx`, where `n` is
-#' the number of origins, so that the first origin is at the top. The cells
-#' are square (`ggplot2::coord_fixed()`). With names, the axes are labelled
-#' by the names of the locations (vertical names of the destinations when
-#' they would overlap), otherwise they have neither ticks nor labels.
-#'
-#' @param sim_list a collection of spatial interaction models
-#' @param with_names if `TRUE`, the axes are labelled by the names of the
-#'   locations
-#' @returns a list of ggplot2 components, to add to a plot
-#' @noRd
-collection_matrix_axes <- function(sim_list, with_names) {
-  dims <- dim(costs(sim_list))
-  x_pos <- seq_len(dims[2])
-  y_pos <- seq_len(dims[1])
-  x_labels <- as.character(x_pos)
-  y_labels <- as.character(y_pos)
-  if (with_names) {
-    x_labels <- location_labels(destination_names(sim_list), dims[2])
-    y_labels <- location_labels(origin_names(sim_list), dims[1])
-  }
-  axes <- list(
-    ggplot2::scale_x_discrete("destination",
-      breaks = x_pos,
-      labels = x_labels,
-      limits = as.character(x_pos)
-    ),
-    ggplot2::scale_y_discrete("origin",
-      breaks = y_pos,
-      labels = y_labels,
-      limits = rev(as.character(y_pos))
-    ),
-    ggplot2::coord_fixed()
-  )
-  if (with_names) {
-    c(axes, list(rotate_x_names(x_labels)))
-  } else {
-    c(axes, list(ggplot2::theme(
-      axis.ticks = ggplot2::element_blank(),
-      axis.text = ggplot2::element_blank()
-    )))
-  }
+    matrix_axes(sim_list, with_names)
 }
 
 #' Matrix of the shares of the nodal or main flows of a collection
@@ -455,7 +407,7 @@ sim_list_share_matrix <- function(sim_list, sim_data, with_names, cut_off) {
     ggplot2::scale_fill_gradient("share",
       low = "#9ecae1", high = "#08306b", limits = c(0, 1)
     ) +
-    collection_matrix_axes(sim_list, with_names)
+    matrix_axes(sim_list, with_names)
 }
 
 #' Map of the quantiles of the flows of a collection
@@ -853,7 +805,7 @@ sim_list_autoplot <- function(sim_list,
     } else {
       destination_bar_plot(
         sim_data_stat, "activity", with_names,
-        bar_labels(destination_names(sim_list), n_destinations)
+        location_labels(destination_names(sim_list), n_destinations)
       ) +
         ggplot2::expand_limits(y = c(0, 1))
     }
@@ -866,32 +818,13 @@ sim_list_autoplot <- function(sim_list,
         quantile_colours
       )
     } else {
-      ## discrete axis, in the order of the destinations
-      sim_data_stat$destination <- factor(sim_data_stat$destination_idx,
-        levels = seq_len(n_destinations)
+      destination_bar_plot(
+        sim_data_stat, flow_name, with_names,
+        location_labels(destination_names(sim_list), n_destinations),
+        geom = ggplot2::geom_crossbar(ggplot2::aes(
+          ymin = .data[["Q_min"]], ymax = .data[["Q_max"]]
+        ))
       )
-      pre <- ggplot2::ggplot(
-        sim_data_stat,
-        ggplot2::aes(
-          x = .data[["destination"]],
-          y = .data[[flow_name]],
-          ymin = .data[["Q_min"]],
-          ymax = .data[["Q_max"]]
-        )
-      ) +
-        ggplot2::geom_crossbar()
-      if (with_names) {
-        x_labels <- bar_labels(destination_names(sim_list), n_destinations)
-        pre +
-          ggplot2::scale_x_discrete(labels = x_labels) +
-          rotate_x_names(x_labels)
-      } else {
-        pre +
-          ggplot2::theme(
-            axis.ticks.x = ggplot2::element_blank(),
-            axis.text.x = ggplot2::element_blank()
-          )
-      }
     }
   }
 }

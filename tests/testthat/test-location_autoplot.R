@@ -173,6 +173,11 @@ test_that("location_autoplot evaluates the value in the location variables", {
     config$X
   )
   expect_error(location_autoplot(model, pop), "pop")
+  ## the error lists the variables, as for the colour mappings of the maps
+  expect_error(
+    location_autoplot(model, pop),
+    "variables of the destinations are .*size"
+  )
   expect_error(location_autoplot(model, size, "origin"), "size")
   expect_error(
     location_autoplot(model, x[1:6], "origin"),

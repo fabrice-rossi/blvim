@@ -49,10 +49,7 @@ fortify_sim_agg <- function(sim,
   if (show_production) {
     prod <- positions_as_df(origin_positions(sim), NULL)
     prod$production <- production(sim)
-    prod$name <- origin_names(sim)
-    if (is.null(prod$name)) {
-      prod$name <- seq_len(nrow(prod))
-    }
+    prod$name <- location_labels(origin_names(sim), nrow(prod))
     if (!is.null(disk_colour)) {
       prod$.disk_colour <- disk_colour
     }
