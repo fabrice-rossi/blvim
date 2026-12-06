@@ -70,40 +70,74 @@ median.sim_list <- function(x,
   pre
 }
 
+#' Quantiles of a numeric vector within groups
+#'
+#' Computes the quantiles of type 7 of [stats::quantile()] (its default) of
+#' the values of each group with a single sort of the values, giving the same
+#' results as calling [stats::quantile()] on each group.
+#'
+#' @param x numeric vector of values (without missing values).
+#' @param group integer vector of the same length as `x`: the index of the
+#'   group of each value, from 1 to `n_groups`.
+#' @param n_groups number of groups.
+#' @param probs numeric vector of probabilities.
+#' @returns a matrix with one row per group and one column per probability
+#'   (rows of empty groups are `NA`).
+#' @noRd
+grouped_quantiles <- function(x, group, n_groups, probs) {
+  x <- x[order(group, x)]
+  sizes <- tabulate(group, n_groups)
+  starts <- cumsum(c(0L, sizes[-n_groups]))
+  res <- matrix(NA_real_, nrow = n_groups, ncol = length(probs))
+  non_empty <- sizes > 0
+  sizes <- sizes[non_empty]
+  starts <- starts[non_empty]
+  for (k in seq_along(probs)) {
+    ## same computation as quantile.default(type = 7), with its default fuzz
+    index <- 1 + (sizes - 1) * probs[k]
+    lo <- floor(index * (1 + 4 * .Machine$double.eps))
+    hi <- ceiling(index)
+    qs <- x[starts + lo]
+    upper <- x[starts + hi]
+    interpolated <- index > lo & upper != qs
+    h <- (index - lo)[interpolated]
+    qs[interpolated] <- (1 - h) * qs[interpolated] + h * upper[interpolated]
+    res[non_empty, k] <- qs
+  }
+  res
+}
+
+#' Quantiles of the flows of a collection of models
+#'
+#' @param sim_data data frame of the flows of a collection of models, as
+#'   given by [fortify.sim_list()].
+#' @param flows `"full"`, `"destination"` or `"attractiveness"`, as in
+#'   [fortify.sim_list()].
+#' @param probs numeric vector of probabilities.
+#' @returns a data frame with the location indexes (`origin_idx` and
+#'   `destination_idx` for `"full"`, `destination_idx` otherwise) and one
+#'   column per probability, named as in [stats::quantile()].
+#' @noRd
 quantile_sim_data <- function(sim_data, flows, probs) {
   prob_names <- paste0(format(100 * probs, trim = TRUE), "%")
+  destinations <- sort(unique(sim_data$destination_idx))
+  destination_group <- match(sim_data$destination_idx, destinations)
   if (flows == "full") {
-    all_stats <- tapply(
-      sim_data,
-      ~ origin_idx + destination_idx,
-      function(x) {
-        stats::quantile(x$flow,
-          probs = probs,
-          names = FALSE
-        )
-      }
-    )
-    res <- expand.grid(
-      origin_idx = unique(sim_data$origin_idx),
-      destination_idx = unique(sim_data$destination_idx)
-    )
-    nb_col <- 2
+    origins <- sort(unique(sim_data$origin_idx))
+    res <- expand.grid(origin_idx = origins, destination_idx = destinations)
+    group <- match(sim_data$origin_idx, origins) +
+      length(origins) * (destination_group - 1L)
+    values <- sim_data$flow
   } else {
-    all_stats <- tapply(
-      sim_data[[flows]],
-      sim_data$destination_idx,
-      function(x) {
-        stats::quantile(x,
-          probs = probs,
-          names = FALSE
-        )
-      }
-    )
-    res <- data.frame(destination_idx = as.integer(names(all_stats)))
-    nb_col <- 1
+    res <- data.frame(destination_idx = as.integer(destinations))
+    group <- destination_group
+    values <- sim_data[[flows]]
   }
-  for (k in seq_len(length(probs))) {
-    res[[as.character(k)]] <- sapply(all_stats, function(x) x[k])
+  quantiles <- grouped_quantiles(values, group, nrow(res), probs)
+  nb_col <- ncol(res)
+  ## by position: the names of the probabilities may be duplicated
+  for (k in seq_along(probs)) {
+    res[[nb_col + k]] <- quantiles[, k]
   }
   names(res) <- c(names(res)[seq_len(nb_col)], prob_names)
   res

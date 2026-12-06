@@ -391,6 +391,11 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
 * `blvim()`, `grid_blvim()` and `static_blvim()` reject costs with missing
   values or `-Inf`, as well as origins whose costs are all infinite. Infinite
   costs remain allowed.
+* the quantiles of the flows of a collection (`quantile()` for a `sim_list`,
+  variability plots of `autoplot()` and `grid_var_autoplot()`) are computed
+  with a single sort instead of one call to `stats::quantile()` per flow,
+  with identical results: the variability plots of `grid_var_autoplot()` are
+  built about four times faster (before the drawing by ggplot2).
 * new logo, also used for the favicons of the website.
 * the position-based representations of the flows of `autoplot()` and
   `grid_autoplot()` use thinner lines by default, from 0 for the smallest flow
