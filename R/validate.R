@@ -563,6 +563,14 @@ check_quantiles <- function(qmin, qmax, call = rlang::caller_env()) {
   }
 }
 
+#' Check that the additional parameters are named
+#'
+#' @param dot_list the list of the additional parameters (`list(...)`) of
+#'   the calling function
+#' @param call caller environment for proper error reporting
+#' @returns `NULL`, invisibly, when all the parameters are named (or when
+#'   there is none)
+#' @noRd
 check_dots_named <- function(dot_list, call = rlang::caller_env()) {
   if (length(dot_list) > 0) {
     dot_list_names <- names(dot_list)
@@ -1201,6 +1209,27 @@ dots_flow_alpha <- function(dots, flow_alpha, with_flow_alpha, fn,
   dots$alpha
 }
 
+#' Validate the common parameters of the plots of the models
+#'
+#' Checks the parameters shared by `autoplot.sim()`, `autoplot.sim_list()`,
+#' `grid_autoplot()`, `grid_var_autoplot()`, `location_autoplot()` and the
+#' plots of the stability and of the sensitivity: the flags must be single
+#' logical values (`TRUE` or `FALSE`, not `NA`), `cut_off` a single non
+#' negative number, and the disks of the flow maps must be compatible (only
+#' one of `show_destination` and `show_attractiveness`, and
+#' `show_production` with one of them only for bipartite models). The
+#' function aborts otherwise.
+#'
+#' @param sim the spatial interaction model or collection (only used to know
+#'   whether it is bipartite when `show_production` is `TRUE`)
+#' @param with_names,with_positions,adjust_limits,with_labels the flags of
+#'   the plot
+#' @param show_destination,show_attractiveness,show_production the flags of
+#'   the disks of the flow maps
+#' @param cut_off the cut-off of the plot
+#' @param call caller environment for proper error reporting
+#' @returns `NULL`, invisibly, when the parameters are valid
+#' @noRd
 check_autoplot_params <- function(sim,
                                   with_names, with_positions,
                                   show_destination,
@@ -1209,45 +1238,15 @@ check_autoplot_params <- function(sim,
                                   cut_off,
                                   adjust_limits, with_labels,
                                   call = rlang::caller_env()) {
-  if (!rlang::is_logical(with_names)) {
-    cli::cli_abort(
-      c("{.arg with_names} must be a logical value",
-        "x" = "{.arg with_names} is {.val {with_names}}"
-      ),
-      call = call
-    )
-  }
-  if (!rlang::is_logical(with_positions)) {
-    cli::cli_abort(
-      c("{.arg with_positions} must be a logical value",
-        "x" = "{.arg with_positions} is {.val {with_positions}}"
-      ),
-      call = call
-    )
-  }
-  if (!rlang::is_logical(show_destination)) {
-    cli::cli_abort(
-      c("{.arg show_destination} must be a logical value",
-        "x" = "{.arg show_destination} is {.val {show_destination}}"
-      ),
-      call = call
-    )
-  }
-  if (!rlang::is_logical(show_attractiveness)) {
-    cli::cli_abort(
-      c("{.arg show_attractiveness} must be a logical value",
-        "x" = "{.arg show_attractiveness} is {.val {show_attractiveness}}"
-      ),
-      call = call
-    )
-  }
-  if (!rlang::is_logical(show_production)) {
-    cli::cli_abort(
-      c("{.arg show_production} must be a logical value",
-        "x" = "{.arg show_production} is {.val {show_production}}"
-      ),
-      call = call
-    )
+  flags <- list(
+    with_names = with_names,
+    with_positions = with_positions,
+    show_destination = show_destination,
+    show_attractiveness = show_attractiveness,
+    show_production = show_production
+  )
+  for (flag in names(flags)) {
+    check_autoplot_flag(flags[[flag]], flag, call = call)
   }
   if (show_destination && show_attractiveness) {
     cli::cli_abort("only one of {.arg show_destination} and
@@ -1269,28 +1268,36 @@ check_autoplot_params <- function(sim,
       )
     }
   }
-  if (!is.numeric(cut_off) || cut_off < 0) {
+  valid_cut_off <- is.numeric(cut_off) && length(cut_off) == 1 &&
+    !is.na(cut_off) && cut_off >= 0
+  if (!valid_cut_off) {
     cli::cli_abort(
-      c("{.arg cut_off} must be non negative number",
+      c("{.arg cut_off} must be a single non negative number",
         "x" = "{.arg cut_off} is {.val {cut_off}}"
       ),
       call = call
     )
   }
-  if (!rlang::is_logical(adjust_limits)) {
+  check_autoplot_flag(adjust_limits, "adjust_limits", call = call)
+  check_autoplot_flag(with_labels, "with_labels", call = call)
+  invisible(NULL)
+}
+
+#' Validate a flag of the plots of the models
+#'
+#' @param value the value of the flag
+#' @param arg the name of the flag, for the error message
+#' @param call caller environment for proper error reporting
+#' @returns `NULL`, invisibly, when `value` is `TRUE` or `FALSE`
+#' @noRd
+check_autoplot_flag <- function(value, arg, call = rlang::caller_env()) {
+  if (!rlang::is_bool(value)) {
     cli::cli_abort(
-      c("{.arg adjust_limits} must be a logical value",
-        "x" = "{.arg adjust_limits} is {.val {adjust_limits}}"
+      c("{.arg {arg}} must be {.val {TRUE}} or {.val {FALSE}}",
+        "x" = "{.arg {arg}} is {.obj_type_friendly {value}}"
       ),
       call = call
     )
   }
-  if (!rlang::is_logical(with_labels)) {
-    cli::cli_abort(
-      c("{.arg with_labels} must be a logical value",
-        "x" = "{.arg with_labels} is {.val {with_labels}}"
-      ),
-      call = call
-    )
-  }
+  invisible(NULL)
 }

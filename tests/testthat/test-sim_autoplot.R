@@ -55,6 +55,41 @@ test_that("autoplot.sim detects wrong parameters", {
   ))
 })
 
+test_that("the flags and the cut-off of the plots are single values", {
+  config <- create_locations(10, 10, seed = 25, symmetric = TRUE)
+  model <- blvim(config$costs, config$X, 1.2, 5, config$Z, bipartite = FALSE)
+  destination_positions(model) <- config$pd
+  origin_positions(model) <- config$pp
+  flags <- c(
+    "with_names", "with_positions", "show_destination",
+    "show_attractiveness", "show_production", "adjust_limits", "with_labels"
+  )
+  for (flag in flags) {
+    for (value in list(NA, c(TRUE, FALSE), 1)) {
+      args <- stats::setNames(list(value), flag)
+      expect_error(
+        rlang::inject(ggplot2::autoplot(model, !!!args)),
+        paste0(flag, "` must be TRUE or FALSE")
+      )
+    }
+  }
+  models <- sim_list(list(model, model))
+  expect_error(
+    ggplot2::autoplot(models, with_names = c(TRUE, FALSE)),
+    "with_names` must be"
+  )
+  expect_error(
+    grid_autoplot(sim_df(models), with_positions = NA),
+    "with_positions` must be"
+  )
+  for (cut_off in list(c(0.1, 0.2), NA_real_, -1, "a")) {
+    expect_error(
+      ggplot2::autoplot(model, with_positions = TRUE, cut_off = cut_off),
+      "single non negative number"
+    )
+  }
+})
+
 test_that("autoplot.sim warns about unused parameters", {
   config <- create_locations(25, 25, seed = 25, symmetric = TRUE)
   model <- blvim(config$costs, config$X, 1.2, 5, config$Z, bipartite = FALSE)
