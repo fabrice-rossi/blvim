@@ -1143,6 +1143,7 @@ blvim <- function(costs, X, alpha, beta, Z = NULL,
 blvim_run_task <- function(costs, X, alpha, beta, all_kappa, epsilon,
                            iter_max, precision, algorithm, control,
                            with_kappa, active_tolerance, keep_flows) {
+  force_arguments()
   function(Z) {
     pre <- one_blvim(
       costs, X, alpha, beta, Z, all_kappa, epsilon, iter_max,

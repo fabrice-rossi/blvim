@@ -1066,7 +1066,7 @@ greedy_alpha <- function(costs, X, alpha, betas, Z, kappa, bipartite,
                          origin_data, destination_data, epsilon, iter_max,
                          precision, algorithm, control, greedy,
                          active_tolerance,
-                         progress_update = function() NULL,
+                         progress_update = no_progress,
                          keep_runs = FALSE) {
   context <- blvim_context(costs, X, alpha, max(betas), kappa, bipartite)
   all_kappa <- context$kappa
@@ -1229,7 +1229,7 @@ greedy_grid <- function(costs, X, alphas, betas, Z, kappa, bipartite,
                         origin_data, destination_data, epsilon, iter_max,
                         precision, algorithm, control, greedy, keep_runs,
                         active_tolerance,
-                        progress_update = function() NULL,
+                        progress_update = no_progress,
                         parallel = parallel_plan()) {
   items <- Map(
     function(alpha, stream) list(alpha = alpha, stream = stream),
@@ -1281,7 +1281,8 @@ greedy_alpha_task <- function(costs, X, betas, Z, kappa, bipartite,
                               origin_data, destination_data, epsilon,
                               iter_max, precision, algorithm, control,
                               greedy, active_tolerance, keep_runs,
-                              progress_update = function() NULL) {
+                              progress_update = no_progress) {
+  force_arguments()
   function(item) {
     with_rng_stream(item$stream, function() {
       with_grid_conditions(greedy_alpha(

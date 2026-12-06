@@ -39,6 +39,26 @@ test_that("blvim_lapply() keeps the order of the elements", {
   )
 })
 
+test_that("blvim_lapply() sends only the function and the elements", {
+  skip_if_not_installed("future.apply")
+  local_plan(future::sequential)
+  ## a free variable X of the function must not be resolved as the list of
+  ## the elements (X in future.apply), sent to each future
+  items <- rep(list(matrix(0, 100, 100)), 10) # 800 kB
+  ## a function whose environment does not hold items (X forced, as by
+  ## force_arguments())
+  make_task <- function(X) {
+    force(X)
+    function(item) nrow(item) + length(X)
+  }
+  environment(make_task) <- baseenv()
+  withr::local_options(future.globals.maxSize = 300e3)
+  expect_identical(
+    blvim_lapply(items, make_task(1:3), parallel = TRUE),
+    rep(list(103L), 10)
+  )
+})
+
 test_that("parallel tasks use a single thread", {
   withr::local_options(blvim.threads = "auto")
   fake <- fake_thread_control()

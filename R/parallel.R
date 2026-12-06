@@ -47,6 +47,14 @@ future_plan_possible <- function(loaded = isNamespaceLoaded("future"),
 #' grid of `grid_blvim()`). Each element is computed by `parallel_task()`,
 #' with a single thread of the linear algebra library.
 #'
+#' `fun` and the elements are the only data of the calculation, given as
+#' arguments: the automatic search of the globals of \pkg{future} is
+#' disabled (`future.globals = FALSE`). Otherwise it scans the body of `fun`
+#' and resolves its free variables in the frame of
+#' [future.apply::future_lapply()], not in the environment of `fun`: a
+#' variable `X` of `fun` (the productions of the models) was taken for the
+#' whole list of the elements, sent to each future.
+#'
 #' @param items a list
 #' @param fun a function of one element of `items`. Its environment is sent
 #'   to the workers: it should contain only the data needed by the
@@ -67,11 +75,31 @@ blvim_lapply <- function(items, fun, parallel = parallel_plan()) {
     items[interleaved], parallel_task,
     fun = fun,
     future.seed = FALSE,
+    future.globals = FALSE,
     future.scheduling = n_chunks / workers
   )
   result <- vector(mode = "list", length = length(items))
   result[interleaved] <- values
   result
+}
+
+#' Force the arguments of a function that creates a parallel task
+#'
+#' Evaluates all the arguments of the calling function, a factory of the
+#' function sent to the workers by `blvim_lapply()`. An unevaluated argument
+#' is a promise, serialised with its environment, the frame of the caller of
+#' the factory, which usually holds all the elements of the calculation:
+#' they would be sent with each future. A forced promise keeps its value
+#' only.
+#'
+#' @param env the frame of the factory, by default the calling frame
+#' @returns `NULL`, invisibly
+#' @noRd
+force_arguments <- function(env = parent.frame()) {
+  for (name in ls(env, all.names = TRUE)) {
+    get(name, envir = env)
+  }
+  invisible(NULL)
 }
 
 #' Compute an element in a parallel worker

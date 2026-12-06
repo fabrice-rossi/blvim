@@ -268,6 +268,17 @@ grid_independent <- function(costs, X, alphas, betas, Z, kappa, bipartite,
   )
 }
 
+#' Progress update that does nothing
+#'
+#' The progress update of a calculation without progress bar. It is defined
+#' in the package, so that it is sent to the workers of a parallel
+#' calculation without data (a function created during the calculation would
+#' carry the frames of its creation).
+#'
+#' @returns `NULL`
+#' @noRd
+no_progress <- function() NULL
+
 #' Progress of the calculation of a grid of models
 #'
 #' Calls `compute()` with a function that reports the progress of the
@@ -290,7 +301,7 @@ grid_independent <- function(costs, X, alphas, betas, Z, kappa, bipartite,
 #' @noRd
 with_grid_progress <- function(progress, total, parallel, compute) {
   if (!progress) {
-    return(compute(function() NULL))
+    return(compute(no_progress))
   }
   if (parallel) {
     if (!has_progressr()) {
@@ -302,7 +313,7 @@ with_grid_progress <- function(progress, total, parallel, compute) {
         ),
         class = "blvim_progress_parallel"
       )
-      return(compute(function() NULL))
+      return(compute(no_progress))
     }
     handlers <- if (is.null(getOption("progressr.handlers"))) {
       list(progressr::handler_cli())
@@ -378,7 +389,8 @@ grid_independent_task <- function(costs, X, kappa, bipartite, origin_data,
                                   destination_data, epsilon, iter_max,
                                   precision, algorithm, control, keep_runs,
                                   active_tolerance,
-                                  progress_update = function() NULL) {
+                                  progress_update = no_progress) {
+  force_arguments()
   function(item) {
     on.exit(progress_update())
     grid_one_blvim(
