@@ -178,9 +178,16 @@ add_location_variables <- function(sim_data, variables, idx, prefix,
       call = call
     )
   }
-  values <- as.data.frame(variables)[idx, , drop = FALSE]
+  ## column by column: indexing the rows of a data frame with repeated
+  ## indexes would make its row names unique, which is slow
+  variables <- as.data.frame(variables)
   for (k in seq_along(new_names)) {
-    sim_data[[new_names[k]]] <- values[[k]]
+    column <- variables[[k]]
+    sim_data[[new_names[k]]] <- if (is.null(dim(column))) {
+      column[idx]
+    } else {
+      column[idx, , drop = FALSE]
+    }
   }
   sim_data
 }

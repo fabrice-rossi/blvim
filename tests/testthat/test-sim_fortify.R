@@ -213,6 +213,24 @@ test_that("fortify.sim rejects nodal flows for bipartite models", {
   expect_error(ggplot2::fortify(model, flows = "nodal"), "non bipartite")
 })
 
+test_that("fortify.sim keeps the classes of the location variables", {
+  config <- create_locations(6, 5, seed = 5)
+  dv <- data.frame(
+    kind = factor(c("x", "y", "x", "y", "z"), levels = c("z", "y", "x")),
+    date = as.Date("2026-01-01") + 0:4,
+    flag = c(TRUE, FALSE, NA, TRUE, FALSE)
+  )
+  model <- blvim(config$costs, config$X, 1.2, 5, config$Z,
+    destination_data = list(variables = dv)
+  )
+  m_vars <- ggplot2::fortify(model, with_variables = TRUE)
+  idx <- m_vars$destination_idx
+  expect_identical(m_vars$destination_kind, dv$kind[idx])
+  expect_identical(m_vars$destination_date, dv$date[idx])
+  expect_identical(m_vars$destination_flag, dv$flag[idx])
+  expect_identical(rownames(m_vars), as.character(seq_len(nrow(m_vars))))
+})
+
 test_that("fortify.sim includes the location variables", {
   config <- create_locations(6, 5, seed = 5)
   ov <- data.frame(group = c("a", "b", "a", "b", "a", "b"), size = 1:6)
