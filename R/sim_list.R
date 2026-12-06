@@ -1,46 +1,59 @@
-compatible_sim_list <- function(sims, costs, origin, destination, first_index = 2,
-                                call = rlang::caller_env()) {
-  if (length(sims) >= first_index) {
-    ## we want consistency between the sims
-    sims <- sims[seq(from = first_index, to = length(sims))]
-    costs_test <- sapply(sims, function(x) isTRUE(all.equal(costs(x), costs)))
-    if (!all(costs_test)) {
-      cli::cli_abort(
-        c("all sim objects in {.arg sims} must share the same costs",
-          x = "{.arg sims[[{which(!costs_test)[1]}]]}
-has different costs"
-        ),
-        call = call
-      )
-    }
-    origin_test <- sapply(sims, function(x) isTRUE(all.equal(x$origin, origin)))
-    if (!all(origin_test)) {
-      cli::cli_abort(
-        c("all sim objects in {.arg sims} must share the same origin data",
-          x = "{.arg sims[[{which(!origin_test)[1]}]]}
-has different origin data"
-        ),
-        call = call
-      )
-    }
-    destination_test <- sapply(
-      sims,
-      function(x) {
-        isTRUE(all.equal(
-          x$destination,
-          destination
-        ))
-      }
+#' Check the compatibility of spatial interaction models
+#'
+#' Two spatial interaction models are compatible when they share the same
+#' costs, bipartite status and origin and destination location data, their
+#' common part (see `sim_common()`).
+#'
+#' @param common the common part of reference, for instance the `common`
+#'   attribute of a `sim_list`
+#' @param other the common part to check
+#' @param arg the name of the object whose common part is `other`, used in
+#'   the error message
+#' @param call caller environment for proper error reporting
+#' @returns nothing, aborts if the common parts differ
+#' @noRd
+check_compatible <- function(common, other, arg, call = rlang::caller_env()) {
+  if (identical(common, other)) {
+    return(invisible(NULL))
+  }
+  difference <- if (!isTRUE(all.equal(other$costs, common$costs))) {
+    "costs"
+  } else if (!identical(other$bipartite, common$bipartite)) {
+    "bipartite status"
+  } else if (!isTRUE(all.equal(other$origin, common$origin))) {
+    "origin data"
+  } else if (!isTRUE(all.equal(other$destination, common$destination))) {
+    "destination data"
+  }
+  if (!is.null(difference)) {
+    cli::cli_abort(
+      c("{.arg {arg}} is not compatible with the other spatial interaction
+models",
+        x = "{.arg {arg}} has different {difference}"
+      ),
+      call = call
     )
-    if (!all(destination_test)) {
-      cli::cli_abort(
-        c("all sim objects in {.arg sims} must share the same destination data",
-          x = "{.arg sims[[{which(!destination_test)[1]}]]}
-has different destination data"
-        ),
-        call = call
-      )
-    }
+  }
+  invisible(NULL)
+}
+
+#' Check the compatibility of a list of sims with a common part
+#'
+#' @param sims a list of `sim` objects or a `sim_list`
+#' @param common the common part of reference (see `sim_common()`)
+#' @param first_index the index of the first element of `sims` to check
+#' @param arg the name of `sims`, used in the error messages
+#' @param call caller environment for proper error reporting
+#' @returns nothing, aborts if an element of `sims` is not compatible with
+#'   `common`
+#' @noRd
+compatible_sim_list <- function(sims, common, first_index = 2, arg = "sims",
+                                call = rlang::caller_env()) {
+  for (k in seq_along(sims)[seq_along(sims) >= first_index]) {
+    check_compatible(common, sim_common(sims[[k]]),
+      arg = paste0(arg, "[[", k, "]]"),
+      call = call
+    )
   }
 }
 
@@ -50,9 +63,10 @@ has different destination data"
 #' This function validates its inputs and abort in case of problems. To be
 #' valid, sims has to verify the following properties:
 #'
-#' 1) it must be a list of sim objects 2) if it contains more than one object,
-#' they need to share a) the same cost matrix b) the same origin data (if any)
-#' c) the same destination data (if any)
+#' 1) it must be a non empty list of sim objects 2) if it contains more than
+#' one object, they need to share a) the same cost matrix b) the same
+#' bipartite status c) the same origin data (if any) d) the same destination
+#' data (if any)
 #'
 #' @param sims a list of sim objects
 #' @param call caller environment for proper error reporting
@@ -60,49 +74,59 @@ has different destination data"
 #' @returns nothing
 #' @noRd
 validate_sim_list <- function(sims, call = rlang::caller_env()) {
-  if (!is.list(sims) || !all(sapply(sims, inherits, "sim"))) {
+  if (!is.list(sims) || !all(vapply(sims, inherits, logical(1), "sim"))) {
     cli::cli_abort("{.arg sims} must be a list of {.class sim} objects",
       call = call
     )
   }
-  if (length(sims) > 1) {
-    ## we want consistency between the sims
-    costs <- costs(sims[[1]])
-    origin <- sims[[1]]$origin
-    destination <- sims[[1]]$destination
-    compatible_sim_list(sims, costs, origin, destination,
-      first_index = 2,
+  if (length(sims) == 0) {
+    cli::cli_abort("{.arg sims} must contain at least one {.cls sim} object",
       call = call
     )
   }
+  compatible_sim_list(sims, sim_common(sims[[1]]), first_index = 2, call = call)
+}
+
+#' Extract the common part of a spatial interaction model
+#'
+#' @param sim a `sim` object
+#' @returns a list with the elements of `sim` shared by all the models of a
+#'   `sim_list`: `costs`, `origin`, `destination` and `bipartite`
+#' @noRd
+sim_common <- function(sim) {
+  list(
+    costs = sim$costs, origin = sim$origin,
+    destination = sim$destination, bipartite = sim$bipartite
+  )
+}
+
+#' Remove the common part of a spatial interaction model
+#'
+#' @param sim a `sim` object
+#' @returns `sim` without the elements of its common part (see `sim_common()`)
+#' @noRd
+sim_strip_common <- function(sim) {
+  sim$costs <- NULL
+  sim$origin <- NULL
+  sim$destination <- NULL
+  sim$bipartite <- NULL
+  sim
 }
 
 #' Remove the common content from a list of sims
 #'
-#' Removes from the sims their common content: the cost matrix and the origin
-#' and destination location data. The first sim is assumed to contain the
-#' common content.
+#' Removes from the sims their common content: the cost matrix, the bipartite
+#' status and the origin and destination location data. The first sim is
+#' assumed to contain the common content.
 #'
-#' @param sims a non empty list of `sim` objects sharing the same costs and
-#'   location data
+#' @param sims a non empty list of `sim` objects sharing the same costs,
+#'   bipartite status and location data
 #' @returns a list with two elements: `sims`, the list of the sims without
-#'   their `costs`, `origin` and `destination` elements, and `common`, a list
-#'   with the `costs`, `origin` and `destination` of the first sim
+#'   their common content, and `common`, the common content of the first sim
+#'   (see `sim_common()`)
 #' @noRd
 sims_compress <- function(sims) {
-  costs <- sims[[1]]$costs
-  origin <- sims[[1]]$origin
-  destination <- sims[[1]]$destination
-  sims <- lapply(sims, function(x) {
-    x$costs <- NULL
-    x$origin <- NULL
-    x$destination <- NULL
-    x
-  })
-  list(sims = sims, common = list(
-    costs = costs, origin = origin,
-    destination = destination
-  ))
+  list(sims = lapply(sims, sim_strip_common), common = sim_common(sims[[1]]))
 }
 
 #' Restore the common content of a sim
@@ -111,16 +135,55 @@ sims_compress <- function(sims) {
 #'
 #' @param sim a `sim` object without its common content, such as an element of
 #'   a `sim_list`
-#' @param common a list with the common content, `costs`, `origin` and
-#'   `destination` (the `common` attribute of a `sim_list`)
-#' @returns the `sim` object with its `costs`, `origin` and `destination`
-#'   elements taken from `common`
+#' @param common a list with the common content, `costs`, `origin`,
+#'   `destination` and `bipartite` (the `common` attribute of a `sim_list`)
+#' @returns the `sim` object with its common elements taken from `common`
 #' @noRd
 sim_restore <- function(sim, common) {
   sim$costs <- common$costs
   sim$origin <- common$origin
   sim$destination <- common$destination
+  ## the sim_list objects created by blvim 0.1.1 keep the bipartite status
+  ## in their elements
+  if (!is.null(common$bipartite)) {
+    sim$bipartite <- common$bipartite
+  }
   sim
+}
+
+#' Get the common part of a sim_list
+#'
+#' @param sim_list a `sim_list` object
+#' @returns the `common` attribute of `sim_list` (see `sim_common()`),
+#'   completed with the bipartite status of the first model for the objects
+#'   created by blvim 0.1.1, in which it is not part of the common attribute
+#' @noRd
+sim_list_common <- function(sim_list) {
+  common <- attr(sim_list, "common")
+  if (is.null(common$bipartite) && length(sim_list) > 0) {
+    common$bipartite <- unclass(sim_list)[[1]]$bipartite
+  }
+  common
+}
+
+#' Get the numbers of origin and destination locations of a sim_list
+#'
+#' @param sim_list a `sim_list` object
+#' @returns a vector with the number of origin locations and the number of
+#'   destination locations of the models of `sim_list`
+#' @noRd
+sim_list_dim <- function(sim_list, call = rlang::caller_env()) {
+  costs <- attr(sim_list, "common")$costs
+  if (!is.null(costs)) {
+    dim(costs)
+  } else if (length(sim_list) > 0) {
+    dim(unclass(sim_list)[[1]]$Y)
+  } else {
+    cli::cli_abort("The number of locations of an empty {.cls sim_list}
+without costs is unknown",
+      call = call
+    )
+  }
 }
 
 #' Create a sim_list object without validation
@@ -235,10 +298,8 @@ with length {.val {length(x)}}",
   if (!inherits(value, "sim_list")) {
     cli::cli_abort("{.arg value} must be of class {.class sim_list}")
   }
-  common <- attr(x, "common")
-  compatible_sim_list(value, costs(x), common$origin, common$destination,
-    first_index = 1
-  )
+  common <- sim_list_common(x)
+  compatible_sim_list(value, common, first_index = 1, arg = "value")
   new_sim_list(NextMethod(), common)
 }
 
@@ -252,19 +313,9 @@ with length {.val {length(x)}}",
   if (!inherits(value, "sim")) {
     cli::cli_abort("{.arg value} must be of class {.class sim}")
   }
-  if (!isTRUE(all.equal(costs(value), costs(x)))) {
-    cli::cli_abort("{.arg value} is not compatible with {.arg x}:
-different costs")
-  }
-  common <- attr(x, "common")
-  if (!isTRUE(all.equal(value$origin, common$origin))) {
-    cli::cli_abort("{.arg value} is not compatible with {.arg x}:
-different origin data")
-  }
-  if (!isTRUE(all.equal(value$destination, common$destination))) {
-    cli::cli_abort("{.arg value} is not compatible with {.arg x}:
-different destination data")
-  }
+  common <- sim_list_common(x)
+  check_compatible(common, sim_common(value), "value")
+  value <- sim_strip_common(value)
   out_of_range <- i > length(x)
   if (any(out_of_range)) {
     cli::cli_abort(c("{.arg i} contains out of range indexes for {.arg x}
@@ -637,19 +688,17 @@ grid_sim_history <- function(sim, ...) {
 c.sim_list <- function(...) {
   args <- list(...)
   base_sl <- args[[1]]
-  costs <- costs(base_sl)
-  origin <- base_sl[[1]]$origin
-  destination <- base_sl[[1]]$destination
+  common <- sim_list_common(base_sl)
   for (k in seq_len(length(args) - 1)) {
     current_sl <- args[[k + 1]]
     if (inherits(current_sl, "sim_list")) {
-      compatible_sim_list(current_sl, costs, origin, destination,
-        first_index = 1
+      compatible_sim_list(current_sl, common,
+        first_index = 1, arg = paste0("..", k + 1)
       )
     } else if (inherits(current_sl, "sim")) {
       current_sl <- sim_list(list(current_sl))
-      compatible_sim_list(current_sl, costs, origin, destination,
-        first_index = 1
+      compatible_sim_list(current_sl, common,
+        first_index = 1, arg = paste0("..", k + 1)
       )
       args[[k + 1]] <- current_sl
     } else {
@@ -659,7 +708,7 @@ c.sim_list <- function(...) {
   }
   c_args <- unlist(args, recursive = FALSE)
   ## we need to restore the shared content
-  new_sim_list(c_args, common = attr(base_sl, "common"))
+  new_sim_list(c_args, common = common)
 }
 
 #' Coerce a collection of spatial interaction models to a data frame

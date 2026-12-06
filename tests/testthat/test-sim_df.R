@@ -127,6 +127,9 @@ test_that("sim_df modifications keep the data frame consistent", {
   models_df_1_to_2 <- models_df
   models_df_1_to_2[1:2, ] <- models_df_2[3:4, ]
   expect_equal(models_df_1_to_2, sim_df(c(models_2[3:4], models[-(1:2)])))
+  models_df_1_to_2 <- models_df
+  models_df_1_to_2[[7]][[1]] <- models_2[[3]]
+  expect_equal(models_df_1_to_2, sim_df(c(models_2[3], models[-1])))
   ## core column modification are forbidden
   expect_no_condition(models_df$alpha <- models_df$alpha)
   expect_error(models_df$alpha <- models_df_2$alpha)

@@ -327,3 +327,73 @@ test_that("sim_list conversion to data frame", {
   ## error case
   expect_error(as.data.frame(models, sim_column = 1:2))
 })
+
+test_that("sim_list rejects models with different bipartite statuses", {
+  config <- create_locations(10, 10, seed = 21, symmetric = TRUE)
+  models <- grid_blvim(config$costs, config$X, c(1.25, 1.5), c(2, 4),
+    config$Z,
+    bipartite = FALSE
+  )
+  models_b <- grid_blvim(config$costs, config$X, c(1.25, 1.5), c(2, 4),
+    config$Z,
+    bipartite = TRUE
+  )
+  ## the bipartite status is part of the common content
+  expect_false(attr(models, "common")$bipartite)
+  expect_true(attr(models_b, "common")$bipartite)
+  expect_null(unclass(models)[[1]]$bipartite)
+  expect_false(sim_is_bipartite(models[[2]]))
+  expect_true(sim_is_bipartite(models_b[[2]]))
+  expect_error(sim_list(list(models[[1]], models_b[[1]])), "bipartite status")
+  expect_error(c(models, models_b), "bipartite status")
+  expect_error(c(models, models_b[[1]]), "bipartite status")
+  expect_error(models[1:2] <- models_b[1:2], "bipartite status")
+  expect_error(models[[1]] <- models_b[[1]], "bipartite status")
+  ## the setters use the common bipartite status
+  origin_names(models) <- letters[1:10]
+  for (k in seq_along(models)) {
+    expect_identical(destination_names(models[[k]]), letters[1:10])
+  }
+  origin_names(models_b) <- letters[1:10]
+  expect_null(destination_names(models_b))
+  ## sim_list() needs at least one model
+  expect_error(sim_list(list()), "at least one")
+})
+
+test_that("sim_list stores replaced models without their common content", {
+  config <- create_locations(10, 15, seed = 12)
+  models <- grid_blvim(config$costs, config$X, c(1.25, 1.5), c(2, 4),
+    config$Z
+  )
+  models[[1]] <- models[[4]]
+  expect_identical(unclass(models)[[1]], unclass(models)[[4]])
+  expect_identical(models[[1]], models[[4]])
+})
+
+test_that("sim_list objects without a common bipartite status are supported", {
+  config <- create_locations(10, 10, seed = 2, symmetric = TRUE)
+  models <- grid_blvim(config$costs, config$X, c(1.25, 1.5), c(2, 4),
+    config$Z,
+    bipartite = FALSE
+  )
+  ## sim_list objects created by blvim 0.1.1 keep the bipartite status in
+  ## their elements
+  old_models <- structure(
+    lapply(unclass(models), function(x) {
+      x$bipartite <- FALSE
+      x
+    }),
+    common = attr(models, "common")[c("costs", "origin", "destination")],
+    class = class(models)
+  )
+  expect_false(sim_is_bipartite(old_models[[1]]))
+  for (k in seq_along(models)) {
+    expect_mapequal(unclass(old_models[[k]]), unclass(models[[k]]))
+  }
+  origin_names(old_models) <- letters[1:10]
+  expect_identical(destination_names(old_models[[2]]), letters[1:10])
+  expect_equal(
+    summary(old_models)$nb_configurations,
+    summary(models)$nb_configurations
+  )
+})

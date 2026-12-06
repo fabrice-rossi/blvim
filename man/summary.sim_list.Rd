@@ -38,7 +38,7 @@ the collection
 \item \code{nb_sims}: the size of the collection
 }
 
-In addition, if the collection contains non-bipartite models, the result
+In addition, if the models of the collection are not bipartite, the result
 has another element, \code{nb_configurations}, which gives the number of distinct
 terminal sets in the collection, where the terminals are computed by
 \code{\link[=terminals]{terminals()}}, using the \code{"RW"} definition.

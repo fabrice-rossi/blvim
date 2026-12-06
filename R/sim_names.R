@@ -10,7 +10,21 @@ check_names <- function(value, location_number, call = rlang::caller_env()) {
   value
 }
 
-check_location_names <- function(sim, value, call = rlang::caller_env()) {
+#' Validate the names of the origin and destination locations
+#'
+#' Checks the value given to `location_names<-()`: `NULL` or a list with
+#' exactly two components, `origin` and `destination`, each `NULL` or a
+#' character vector with one name per location. For a non bipartite model,
+#' the two components must be identical.
+#'
+#' @param value the location names to validate
+#' @param dims the numbers of origin and destination locations
+#' @param bipartite whether the model is bipartite
+#' @param call caller environment for proper error reporting
+#' @returns `NULL`, invisibly, when `value` is valid
+#' @noRd
+check_location_names <- function(value, dims, bipartite,
+                                 call = rlang::caller_env()) {
   if (!is.null(value)) {
     if (!is.list(value)) {
       cli::cli_abort("{.arg value} must be a {.cls list}",
@@ -29,9 +43,9 @@ check_location_names <- function(sim, value, call = rlang::caller_env()) {
           call = call
         )
       }
-      if (length(value$origin) != nrow(sim$Y)) {
+      if (length(value$origin) != dims[1]) {
         cli::cli_abort("{.arg value$origin} must be of length
-{.val {nrow(sim$Y)}}",
+{.val {dims[1]}}",
           call = call
         )
       }
@@ -42,15 +56,15 @@ check_location_names <- function(sim, value, call = rlang::caller_env()) {
           call = call
         )
       }
-      if (length(value$destination) != ncol(sim$Y)) {
+      if (length(value$destination) != dims[2]) {
         cli::cli_abort("{.arg value$destination} must be of length
-{.val {ncol(sim$Y)}}",
+{.val {dims[2]}}",
           call = call
         )
       }
     }
   }
-  if (!sim_is_bipartite(sim)) {
+  if (!bipartite) {
     if (!identical(value$origin, value$destination)) {
       cli::cli_abort("{.arg sim} is not bipartite but origin and destination
 location names differ.",
@@ -58,6 +72,7 @@ location names differ.",
       )
     }
   }
+  invisible(NULL)
 }
 
 #' Names of origin and destination locations in a spatial interaction model
@@ -108,7 +123,7 @@ location_names.sim <- function(sim) {
 
 #' @export
 `location_names<-.sim` <- function(sim, value) {
-  check_location_names(sim, value)
+  check_location_names(value, dim(sim$Y), sim_is_bipartite(sim))
   sim$origin[["names"]] <- value$origin
   sim$destination[["names"]] <- value$destination
   sim

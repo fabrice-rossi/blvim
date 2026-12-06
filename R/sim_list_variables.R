@@ -8,9 +8,11 @@ location_variables.sim_list <- function(sim) {
 
 #' @export
 `location_variables<-.sim_list` <- function(sim, value) {
-  check_location_variables(sim[[1]], value)
-  attr(sim, "common")$origin[["variables"]] <- value$origin
-  attr(sim, "common")$destination[["variables"]] <- value$destination
+  common <- sim_list_common(sim)
+  check_location_variables(value, sim_list_dim(sim), common$bipartite)
+  common$origin[["variables"]] <- value$origin
+  common$destination[["variables"]] <- value$destination
+  attr(sim, "common") <- common
   sim
 }
 
@@ -19,13 +21,17 @@ origin_variables.sim_list <- function(sim) {
   attr(sim, "common")$origin[["variables"]]
 }
 
+
 #' @export
 `origin_variables<-.sim_list` <- function(sim, value) {
-  check_variables(value, nrow(sim[[1]]$Y))
-  attr(sim, "common")$origin[["variables"]] <- value
-  if (!sim_is_bipartite(sim[[1]])) {
-    attr(sim, "common")$destination[["variables"]] <- value
+  common <- sim_list_common(sim)
+  dims <- sim_list_dim(sim)
+  check_variables(value, dims[1])
+  common$origin[["variables"]] <- value
+  if (!common$bipartite) {
+    common$destination[["variables"]] <- common$origin[["variables"]]
   }
+  attr(sim, "common") <- common
   sim
 }
 
@@ -36,10 +42,13 @@ destination_variables.sim_list <- function(sim) {
 
 #' @export
 `destination_variables<-.sim_list` <- function(sim, value) {
-  check_variables(value, ncol(sim[[1]]$Y))
-  attr(sim, "common")$destination[["variables"]] <- value
-  if (!sim_is_bipartite(sim[[1]])) {
-    attr(sim, "common")$origin[["variables"]] <- value
+  common <- sim_list_common(sim)
+  dims <- sim_list_dim(sim)
+  check_variables(value, dims[2])
+  common$destination[["variables"]] <- value
+  if (!common$bipartite) {
+    common$origin[["variables"]] <- common$destination[["variables"]]
   }
+  attr(sim, "common") <- common
   sim
 }

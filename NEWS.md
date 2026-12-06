@@ -541,6 +541,10 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   failed instead of updating the core columns, and `df[1, "alpha"] <- value`
   modified a core column instead of being rejected. `df[[k]] <- value` failed
   when `k` was a new column number.
+* a `sim_list` can no longer mix bipartite and non-bipartite models
+  (`sim_list()`, `c()`, `[<-` and `[[<-` reject them). The setters of the
+  location data of a mixed collection broke the identical origin and
+  destination data of its non-bipartite models.
 
 # blvim 0.1.1
 * Simplify examples in `grid_autoplot()` to have them run in less than 5 

@@ -15,7 +15,21 @@ check_positions <- function(value, location_number,
   }
 }
 
-check_location_positions <- function(sim, value, call = rlang::caller_env()) {
+#' Validate the positions of the origin and destination locations
+#'
+#' Checks the value given to `location_positions<-()`: `NULL` or a list with
+#' exactly two components, `origin` and `destination`, each `NULL` or a
+#' matrix of positions with one row per location (see `check_positions()`).
+#' For a non bipartite model, the two components must be identical.
+#'
+#' @param value the location positions to validate
+#' @param dims the numbers of origin and destination locations
+#' @param bipartite whether the model is bipartite
+#' @param call caller environment for proper error reporting
+#' @returns `NULL`, invisibly, when `value` is valid
+#' @noRd
+check_location_positions <- function(value, dims, bipartite,
+                                     call = rlang::caller_env()) {
   if (!is.null(value)) {
     if (!is.list(value)) {
       cli::cli_abort("{.arg value} must be a {.cls list}",
@@ -28,10 +42,10 @@ check_location_positions <- function(sim, value, call = rlang::caller_env()) {
         call = call
       )
     }
-    check_positions(value$origin, nrow(sim$Y), call = call)
-    check_positions(value$destination, ncol(sim$Y), call = call)
+    check_positions(value$origin, dims[1], call = call)
+    check_positions(value$destination, dims[2], call = call)
   }
-  if (!sim_is_bipartite(sim)) {
+  if (!bipartite) {
     if (!identical(value$origin, value$destination)) {
       cli::cli_abort("{.arg sim} is not bipartite but origin and destination
 location positions differ.",
@@ -39,6 +53,7 @@ location positions differ.",
       )
     }
   }
+  invisible(NULL)
 }
 
 #' Positions of origin and destination locations in a spatial interaction model
@@ -102,7 +117,7 @@ location_positions.sim <- function(sim) {
 
 #' @export
 `location_positions<-.sim` <- function(sim, value) {
-  check_location_positions(sim, value)
+  check_location_positions(value, dim(sim$Y), sim_is_bipartite(sim))
   sim$origin[["positions"]] <- value$origin
   sim$destination[["positions"]] <- value$destination
   sim

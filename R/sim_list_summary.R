@@ -40,7 +40,7 @@ terminal configuration{?s}")
 #'  the collection
 #' -  `nb_sims`: the size of the collection
 #'
-#' In addition, if the collection contains non-bipartite models, the result
+#' In addition, if the models of the collection are not bipartite, the result
 #' has another element, `nb_configurations`, which gives the number of distinct
 #' terminal sets in the collection, where the terminals are computed by
 #' [terminals()], using the `"RW"` definition.
@@ -76,7 +76,7 @@ summary.sim_list <- function(object, ...) {
     withinss = sum(attr(median_sim, "distances")),
     nb_sims = length(object)
   )
-  if (!any(sapply(object, sim_is_bipartite))) {
+  if (!sim_list_common(object)$bipartite) {
     all_configurations <- lapply(object, terminals, definition = "RW")
     pre$nb_configurations <- length(unique(all_configurations))
   }

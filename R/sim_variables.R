@@ -48,12 +48,14 @@ check_variables <- function(value, location_number, arg = "value",
 #' frame with one row per location (see `check_variables()`). For a non
 #' bipartite model, the two components must be identical.
 #'
-#' @param sim a spatial interaction model (an object of class `sim`)
 #' @param value the location variables to validate
+#' @param dims the numbers of origin and destination locations
+#' @param bipartite whether the model is bipartite
 #' @param call caller environment for proper error reporting
 #' @returns `NULL`, invisibly, when `value` is valid
 #' @noRd
-check_location_variables <- function(sim, value, call = rlang::caller_env()) {
+check_location_variables <- function(value, dims, bipartite,
+                                     call = rlang::caller_env()) {
   if (!is.null(value)) {
     if (!is.list(value) || is.data.frame(value)) {
       cli::cli_abort("{.arg value} must be a {.cls list}", call = call)
@@ -64,12 +66,12 @@ check_location_variables <- function(sim, value, call = rlang::caller_env()) {
         call = call
       )
     }
-    check_variables(value$origin, nrow(sim$Y), "value$origin", call = call)
-    check_variables(value$destination, ncol(sim$Y), "value$destination",
+    check_variables(value$origin, dims[1], "value$origin", call = call)
+    check_variables(value$destination, dims[2], "value$destination",
       call = call
     )
   }
-  if (!sim_is_bipartite(sim)) {
+  if (!bipartite) {
     if (!identical(value$origin, value$destination)) {
       cli::cli_abort("{.arg sim} is not bipartite but origin and destination
 location variables differ.",
@@ -143,7 +145,7 @@ location_variables.sim <- function(sim) {
 
 #' @export
 `location_variables<-.sim` <- function(sim, value) {
-  check_location_variables(sim, value)
+  check_location_variables(value, dim(sim$Y), sim_is_bipartite(sim))
   sim$origin[["variables"]] <- value$origin
   sim$destination[["variables"]] <- value$destination
   sim
