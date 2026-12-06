@@ -27,6 +27,7 @@ number_of_nonvertex_faces_capped <- function(d, cap) {
 #'   `sample_weighted_simplex()`
 #' @param n the number of points
 #' @param d the dimension of the simplex
+#' @param call caller environment for proper error reporting
 #' @returns an integer vector of length `n`, `support_size` recycled
 #' @noRd
 check_support_size <- function(support_size, n, d,
@@ -313,14 +314,24 @@ sample_weighted_simplex <- function(
   support_size = NULL,
   max_partial_attempts = 1000000L
 ) {
-  n <- as.integer(n)
-  if (!is.numeric(n) || length(n) != 1 || is.na(n) || !is.finite(n) || n <= 0) {
+  valid_kappa <- is.numeric(kappa) && length(kappa) >= 1L &&
+    all(is.finite(kappa) & kappa > 0)
+  if (!valid_kappa) {
     cli::cli_abort(
-      c("{.arg n} must be a finite positive integer",
-        "x" = "{.arg n} is {.val {head(n)}}"
+      c("{.arg kappa} must be a non-empty vector of finite positive numbers",
+        "x" = if (length(kappa) == 0L) {
+          "{.arg kappa} is empty"
+        } else {
+          "{.arg kappa} is {.val {head(kappa)}}"
+        }
       )
     )
   }
+  check_positive_number(C)
+  check_count(n, positive = TRUE)
+  check_count(points_per_face)
+  check_count(max_partial_attempts, positive = TRUE)
+  n <- as.integer(n)
   if (!is.null(support_size)) {
     support_size <- check_support_size(support_size, n, length(kappa))
     return(sample_weighted_simplex_support_cpp(

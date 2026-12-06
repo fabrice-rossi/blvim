@@ -160,6 +160,26 @@ test_that("argument validation rejects malformed inputs", {
     sample_weighted_simplex(1:3, face_fraction = -1),
     "is -1"
   )
+  ## n is checked before its conversion to an integer
+  expect_error(sample_weighted_simplex(1:3, n = 2.5), "n")
+  for (kappa in list(c(1, -1), c(1, 0), c(1, NA), c(1, Inf), numeric(), "a")) {
+    expect_error(sample_weighted_simplex(kappa), "kappa")
+  }
+  for (C in list(-1, 0, NA_real_, Inf, c(1, 2))) {
+    expect_error(sample_weighted_simplex(1:3, C = C), "C")
+  }
+  expect_error(
+    sample_weighted_simplex(1:3, points_per_face = -1),
+    "points_per_face"
+  )
+  expect_error(
+    sample_weighted_simplex(1:3, points_per_face = 1.5),
+    "points_per_face"
+  )
+  expect_error(
+    sample_weighted_simplex(1:3, max_partial_attempts = 0),
+    "max_partial_attempts"
+  )
 })
 
 test_that("in dimension 2, the face points are the vertices", {
