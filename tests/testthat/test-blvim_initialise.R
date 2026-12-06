@@ -31,6 +31,17 @@ test_that("blvim_initialise detects error cases", {
   expect_error(blvim_initialise(context = list()))
 })
 
+test_that("blvim_initialise shows the details of its errors", {
+  expect_error(
+    blvim_initialise(n = 10L, n = 20L),
+    "Duplicated argument.*n"
+  )
+  expect_error(
+    blvim_initialise(context = list()),
+    "constructed internally"
+  )
+})
+
 test_that("format.blvim_initialise formats a specification without arguments", {
   initialise <- blvim_initialise()
   output <- format(initialise)

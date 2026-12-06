@@ -93,16 +93,16 @@ blvim_initialise <- function(generator = blvim_simplex_initialise, ...) {
   }
   duplicated_args <- unique(names(args)[duplicated(names(args))])
   if (length(duplicated_args) > 0L) {
-    cli::cli_abort(
+    cli::cli_abort(c(
       "Arguments in a {.cls blvim_initialise} specification must have unique names.",
       "x" = "Duplicated argument{?s}: {.arg {duplicated_args}}."
-    )
+    ))
   }
   if ("context" %in% names(args)) {
-    cli::cli_abort(
+    cli::cli_abort(c(
       "{.arg context} cannot be supplied in a {.cls blvim_initialise} specification.",
       "i" = "It is constructed internally by {.fun blvim}."
-    )
+    ))
   }
   structure(
     list(
