@@ -33,6 +33,71 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cpp_test_project_simplex
+NumericVector cpp_test_project_simplex(const arma::vec& y, double tol, int max_iter);
+RcppExport SEXP _blvim_cpp_test_project_simplex(SEXP ySEXP, SEXP tolSEXP, SEXP max_iterSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type y(ySEXP);
+    Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
+    Rcpp::traits::input_parameter< int >::type max_iter(max_iterSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_test_project_simplex(y, tol, max_iter));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cpp_test_project_simplex_metric
+NumericVector cpp_test_project_simplex_metric(const arma::vec& y, const arma::vec& metric, double tol, int max_iter);
+RcppExport SEXP _blvim_cpp_test_project_simplex_metric(SEXP ySEXP, SEXP metricSEXP, SEXP tolSEXP, SEXP max_iterSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type y(ySEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type metric(metricSEXP);
+    Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
+    Rcpp::traits::input_parameter< int >::type max_iter(max_iterSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_test_project_simplex_metric(y, metric, tol, max_iter));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cpp_test_project_weighted_simplex
+NumericVector cpp_test_project_weighted_simplex(const arma::vec& y, const arma::vec& kappa, double C, double tol, int max_iter);
+RcppExport SEXP _blvim_cpp_test_project_weighted_simplex(SEXP ySEXP, SEXP kappaSEXP, SEXP CSEXP, SEXP tolSEXP, SEXP max_iterSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type y(ySEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type kappa(kappaSEXP);
+    Rcpp::traits::input_parameter< double >::type C(CSEXP);
+    Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
+    Rcpp::traits::input_parameter< int >::type max_iter(max_iterSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_test_project_weighted_simplex(y, kappa, C, tol, max_iter));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cpp_test_start_on_simplex
+NumericVector cpp_test_start_on_simplex(const arma::vec& y, double tol, int max_iter);
+RcppExport SEXP _blvim_cpp_test_start_on_simplex(SEXP ySEXP, SEXP tolSEXP, SEXP max_iterSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type y(ySEXP);
+    Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
+    Rcpp::traits::input_parameter< int >::type max_iter(max_iterSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_test_start_on_simplex(y, tol, max_iter));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cpp_test_start_on_weighted_simplex
+NumericVector cpp_test_start_on_weighted_simplex(const arma::vec& y, const arma::vec& kappa, double C, double tol, int max_iter);
+RcppExport SEXP _blvim_cpp_test_start_on_weighted_simplex(SEXP ySEXP, SEXP kappaSEXP, SEXP CSEXP, SEXP tolSEXP, SEXP max_iterSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< const arma::vec& >::type y(ySEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type kappa(kappaSEXP);
+    Rcpp::traits::input_parameter< double >::type C(CSEXP);
+    Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
+    Rcpp::traits::input_parameter< int >::type max_iter(max_iterSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_test_start_on_weighted_simplex(y, kappa, C, tol, max_iter));
+    return rcpp_result_gen;
+END_RCPP
+}
 // blv_gradient
 Rcpp::List blv_gradient(const arma::mat& costs, const arma::vec& X, double alpha, double beta, const arma::vec& Z_init, const arma::vec& kappa, Rcpp::Nullable<Rcpp::NumericVector> metric, double rho_init, double shrink, double c, int iter_max, int ls_iter_max, double precision, bool record_history, double active_tolerance, double first_step);
 RcppExport SEXP _blvim_blv_gradient(SEXP costsSEXP, SEXP XSEXP, SEXP alphaSEXP, SEXP betaSEXP, SEXP Z_initSEXP, SEXP kappaSEXP, SEXP metricSEXP, SEXP rho_initSEXP, SEXP shrinkSEXP, SEXP cSEXP, SEXP iter_maxSEXP, SEXP ls_iter_maxSEXP, SEXP precisionSEXP, SEXP record_historySEXP, SEXP active_toleranceSEXP, SEXP first_stepSEXP) {
@@ -74,72 +139,6 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< bool >::type record_history(record_historySEXP);
     Rcpp::traits::input_parameter< double >::type active_tolerance(active_toleranceSEXP);
     rcpp_result_gen = Rcpp::wrap(blv_newton(costs, X, alpha, beta, Z_init, kappa, iter_max, precision, record_history, active_tolerance));
-    return rcpp_result_gen;
-END_RCPP
-}
-// project_weighted_simplex
-arma::vec project_weighted_simplex(const arma::vec& y_in, const arma::vec& kappa, double sum_kappa_sq, double C, double tol, int max_iter);
-RcppExport SEXP _blvim_project_weighted_simplex(SEXP y_inSEXP, SEXP kappaSEXP, SEXP sum_kappa_sqSEXP, SEXP CSEXP, SEXP tolSEXP, SEXP max_iterSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::traits::input_parameter< const arma::vec& >::type y_in(y_inSEXP);
-    Rcpp::traits::input_parameter< const arma::vec& >::type kappa(kappaSEXP);
-    Rcpp::traits::input_parameter< double >::type sum_kappa_sq(sum_kappa_sqSEXP);
-    Rcpp::traits::input_parameter< double >::type C(CSEXP);
-    Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
-    Rcpp::traits::input_parameter< int >::type max_iter(max_iterSEXP);
-    rcpp_result_gen = Rcpp::wrap(project_weighted_simplex(y_in, kappa, sum_kappa_sq, C, tol, max_iter));
-    return rcpp_result_gen;
-END_RCPP
-}
-// project_simplex
-arma::vec project_simplex(const arma::vec& y_in, double tol, int max_iter);
-RcppExport SEXP _blvim_project_simplex(SEXP y_inSEXP, SEXP tolSEXP, SEXP max_iterSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::traits::input_parameter< const arma::vec& >::type y_in(y_inSEXP);
-    Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
-    Rcpp::traits::input_parameter< int >::type max_iter(max_iterSEXP);
-    rcpp_result_gen = Rcpp::wrap(project_simplex(y_in, tol, max_iter));
-    return rcpp_result_gen;
-END_RCPP
-}
-// project_simplex_metric
-arma::vec project_simplex_metric(const arma::vec& y_in, const arma::vec& metric, double tol, int max_iter);
-RcppExport SEXP _blvim_project_simplex_metric(SEXP y_inSEXP, SEXP metricSEXP, SEXP tolSEXP, SEXP max_iterSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::traits::input_parameter< const arma::vec& >::type y_in(y_inSEXP);
-    Rcpp::traits::input_parameter< const arma::vec& >::type metric(metricSEXP);
-    Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
-    Rcpp::traits::input_parameter< int >::type max_iter(max_iterSEXP);
-    rcpp_result_gen = Rcpp::wrap(project_simplex_metric(y_in, metric, tol, max_iter));
-    return rcpp_result_gen;
-END_RCPP
-}
-// start_on_weighted_simplex
-arma::vec start_on_weighted_simplex(const arma::vec& y, const arma::vec& kappa, double C, double tol, int max_iter);
-RcppExport SEXP _blvim_start_on_weighted_simplex(SEXP ySEXP, SEXP kappaSEXP, SEXP CSEXP, SEXP tolSEXP, SEXP max_iterSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::traits::input_parameter< const arma::vec& >::type y(ySEXP);
-    Rcpp::traits::input_parameter< const arma::vec& >::type kappa(kappaSEXP);
-    Rcpp::traits::input_parameter< double >::type C(CSEXP);
-    Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
-    Rcpp::traits::input_parameter< int >::type max_iter(max_iterSEXP);
-    rcpp_result_gen = Rcpp::wrap(start_on_weighted_simplex(y, kappa, C, tol, max_iter));
-    return rcpp_result_gen;
-END_RCPP
-}
-// start_on_simplex
-arma::vec start_on_simplex(const arma::vec& y, double tol, int max_iter);
-RcppExport SEXP _blvim_start_on_simplex(SEXP ySEXP, SEXP tolSEXP, SEXP max_iterSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::traits::input_parameter< const arma::vec& >::type y(ySEXP);
-    Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
-    Rcpp::traits::input_parameter< int >::type max_iter(max_iterSEXP);
-    rcpp_result_gen = Rcpp::wrap(start_on_simplex(y, tol, max_iter));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -209,13 +208,13 @@ END_RCPP
 
 static const R_CallMethodDef CallEntries[] = {
     {"_blvim_blv", (DL_FUNC) &_blvim_blv, 13},
+    {"_blvim_cpp_test_project_simplex", (DL_FUNC) &_blvim_cpp_test_project_simplex, 3},
+    {"_blvim_cpp_test_project_simplex_metric", (DL_FUNC) &_blvim_cpp_test_project_simplex_metric, 4},
+    {"_blvim_cpp_test_project_weighted_simplex", (DL_FUNC) &_blvim_cpp_test_project_weighted_simplex, 5},
+    {"_blvim_cpp_test_start_on_simplex", (DL_FUNC) &_blvim_cpp_test_start_on_simplex, 3},
+    {"_blvim_cpp_test_start_on_weighted_simplex", (DL_FUNC) &_blvim_cpp_test_start_on_weighted_simplex, 5},
     {"_blvim_blv_gradient", (DL_FUNC) &_blvim_blv_gradient, 16},
     {"_blvim_blv_newton", (DL_FUNC) &_blvim_blv_newton, 10},
-    {"_blvim_project_weighted_simplex", (DL_FUNC) &_blvim_project_weighted_simplex, 6},
-    {"_blvim_project_simplex", (DL_FUNC) &_blvim_project_simplex, 3},
-    {"_blvim_project_simplex_metric", (DL_FUNC) &_blvim_project_simplex_metric, 4},
-    {"_blvim_start_on_weighted_simplex", (DL_FUNC) &_blvim_start_on_weighted_simplex, 5},
-    {"_blvim_start_on_simplex", (DL_FUNC) &_blvim_start_on_simplex, 3},
     {"_blvim_sample_weighted_simplex_low_codim_cpp", (DL_FUNC) &_blvim_sample_weighted_simplex_low_codim_cpp, 7},
     {"_blvim_sample_weighted_simplex_support_cpp", (DL_FUNC) &_blvim_sample_weighted_simplex_support_cpp, 4},
     {"_blvim_openmp_max_threads_cpp", (DL_FUNC) &_blvim_openmp_max_threads_cpp, 0},

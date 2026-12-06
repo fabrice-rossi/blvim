@@ -121,7 +121,9 @@ test_that("gradient follows the Euclidean geometry of the attractivenesses", {
   ## rho_init is applied in U with a unit mean metric
   metric <- fixture$kappa^2
   rho_Z <- 1e-3 * X_tot^2 / mean(metric)
-  Z_new <- R_project_weighted_simplex(Z + rho_Z * grad_Z, fixture$kappa, X_tot)
+  Z_new <- cpp_test_project_weighted_simplex(
+    Z + rho_Z * grad_Z, fixture$kappa, X_tot
+  )
   result <- run_ascent(fixture,
     metric = metric, rho_init = 1e-3, iter_max = 1L,
     record_history = TRUE

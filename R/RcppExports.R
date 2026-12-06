@@ -5,32 +5,32 @@ blv <- function(costs, X, alpha, beta, Z_init, kappa, epsilon, iter_max, precisi
     .Call(`_blvim_blv`, costs, X, alpha, beta, Z_init, kappa, epsilon, iter_max, precision, quadratic, use_kappa, record_history, active_tolerance)
 }
 
+cpp_test_project_simplex <- function(y, tol = 1e-9, max_iter = 50L) {
+    .Call(`_blvim_cpp_test_project_simplex`, y, tol, max_iter)
+}
+
+cpp_test_project_simplex_metric <- function(y, metric, tol = 1e-9, max_iter = 50L) {
+    .Call(`_blvim_cpp_test_project_simplex_metric`, y, metric, tol, max_iter)
+}
+
+cpp_test_project_weighted_simplex <- function(y, kappa, C, tol = 1e-9, max_iter = 50L) {
+    .Call(`_blvim_cpp_test_project_weighted_simplex`, y, kappa, C, tol, max_iter)
+}
+
+cpp_test_start_on_simplex <- function(y, tol = 1e-9, max_iter = 50L) {
+    .Call(`_blvim_cpp_test_start_on_simplex`, y, tol, max_iter)
+}
+
+cpp_test_start_on_weighted_simplex <- function(y, kappa, C, tol = 1e-9, max_iter = 50L) {
+    .Call(`_blvim_cpp_test_start_on_weighted_simplex`, y, kappa, C, tol, max_iter)
+}
+
 blv_gradient <- function(costs, X, alpha, beta, Z_init, kappa, metric = NULL, rho_init = 0.5, shrink = 0.5, c = 1e-4, iter_max = 1000L, ls_iter_max = 50L, precision = 1e-7, record_history = FALSE, active_tolerance = 1e-5, first_step = 0.0) {
     .Call(`_blvim_blv_gradient`, costs, X, alpha, beta, Z_init, kappa, metric, rho_init, shrink, c, iter_max, ls_iter_max, precision, record_history, active_tolerance, first_step)
 }
 
 blv_newton <- function(costs, X, alpha, beta, Z_init, kappa, iter_max, precision, record_history = FALSE, active_tolerance = 1e-5) {
     .Call(`_blvim_blv_newton`, costs, X, alpha, beta, Z_init, kappa, iter_max, precision, record_history, active_tolerance)
-}
-
-project_weighted_simplex <- function(y_in, kappa, sum_kappa_sq, C, tol, max_iter) {
-    .Call(`_blvim_project_weighted_simplex`, y_in, kappa, sum_kappa_sq, C, tol, max_iter)
-}
-
-project_simplex <- function(y_in, tol, max_iter) {
-    .Call(`_blvim_project_simplex`, y_in, tol, max_iter)
-}
-
-project_simplex_metric <- function(y_in, metric, tol, max_iter) {
-    .Call(`_blvim_project_simplex_metric`, y_in, metric, tol, max_iter)
-}
-
-start_on_weighted_simplex <- function(y, kappa, C, tol, max_iter) {
-    .Call(`_blvim_start_on_weighted_simplex`, y, kappa, C, tol, max_iter)
-}
-
-start_on_simplex <- function(y, tol, max_iter) {
-    .Call(`_blvim_start_on_simplex`, y, tol, max_iter)
 }
 
 sample_weighted_simplex_low_codim_cpp <- function(kappa, C, n, n_face_points, n_selected_faces, points_per_face, max_partial_attempts) {

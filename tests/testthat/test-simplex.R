@@ -3,7 +3,7 @@ test_that("Simplex projection returns a point in the specified simplex", {
   ## sample in [-1;1]^20 and then project on the unit simplex
   for (k in 1:20) {
     y <- stats::runif(20, min = -1, max = 1)
-    yp <- R_project_simplex(y)
+    yp <- cpp_test_project_simplex(y)
     expect_all_true(yp >= 0)
     expect_equal(sum(yp), 1)
   }
@@ -12,7 +12,7 @@ test_that("Simplex projection returns a point in the specified simplex", {
     kappas <- stats::runif(20, min = 0.5, max = 1.5)
     y <- stats::runif(20, min = -1, max = 1)
     C_tot <- sum(kappas)
-    yp <- R_project_weighted_simplex(y, kappas, C_tot)
+    yp <- cpp_test_project_weighted_simplex(y, kappas, C_tot)
     expect_all_true(yp >= 0)
     expect_equal(sum(yp * kappas), C_tot)
   }
@@ -32,7 +32,7 @@ test_that("Simplex projection returns the expect projection (central)", {
       }
     }
     ## and come back ;-)
-    yp <- R_project_simplex(y_ext)
+    yp <- cpp_test_project_simplex(y_ext)
     expect_equal(yp, y)
   }
   ## weighted case
@@ -50,7 +50,7 @@ test_that("Simplex projection returns the expect projection (central)", {
       }
     }
     ## and come back ;-)
-    yp <- R_project_weighted_simplex(y_ext, kappas, C_tot)
+    yp <- cpp_test_project_weighted_simplex(y_ext, kappas, C_tot)
     expect_equal(yp, y)
   }
 })
@@ -63,7 +63,7 @@ test_that("Weighted simplex projection works with tiny weights", {
     kappas <- stats::runif(10, min = 0.5, max = 1.5) * 1e-7
     y <- sample_simplex(kappas, 1)
     shift <- sample(c(1, -1), 1) * runif(1, 0.1, 10) / mean(kappas)
-    yp <- R_project_weighted_simplex(y + shift * kappas, kappas, 1)
+    yp <- cpp_test_project_weighted_simplex(y + shift * kappas, kappas, 1)
     expect_equal(yp, y)
     expect_equal(sum(yp * kappas), 1)
   }
@@ -90,7 +90,7 @@ test_that("Simplex projection returns the expect projection (faces)", {
       }
     }
     ## and come back ;-)
-    yp <- R_project_simplex(y_ext)
+    yp <- cpp_test_project_simplex(y_ext)
     expect_equal(yp, y)
   }
   ## weighted
@@ -115,25 +115,25 @@ test_that("Simplex projection returns the expect projection (faces)", {
       }
     }
     ## and come back ;-)
-    yp <- R_project_weighted_simplex(y_ext, kappas, C_tot)
+    yp <- cpp_test_project_weighted_simplex(y_ext, kappas, C_tot)
     expect_equal(yp, y)
   }
 })
 
 test_that("Simplex projection in border cases", {
-  expect_equal(R_project_simplex(numeric()), numeric())
-  expect_equal(R_project_simplex(0.0), 1.0)
-  expect_equal(R_project_simplex(rnorm(1)), 1.0)
+  expect_equal(cpp_test_project_simplex(numeric()), numeric())
+  expect_equal(cpp_test_project_simplex(0.0), 1.0)
+  expect_equal(cpp_test_project_simplex(rnorm(1)), 1.0)
   withr::local_seed(444)
   kappas <- runif(10, min = 0.1, max = 10)
   C <- runif(10, min = 5, max = 20)
   for (rep in seq_along(kappas)) {
     expect_equal(
-      R_project_weighted_simplex(numeric(), kappas[rep], C[rep]),
+      cpp_test_project_weighted_simplex(numeric(), kappas[rep], C[rep]),
       numeric()
     )
     expect_equal(
-      R_project_weighted_simplex(c(rnorm(1)), kappas[rep], C[rep]),
+      cpp_test_project_weighted_simplex(c(rnorm(1)), kappas[rep], C[rep]),
       C[rep] / kappas[rep]
     )
   }
@@ -353,7 +353,10 @@ test_that("metric simplex projection with a unit metric is Euclidean", {
   withr::local_seed(130)
   for (k in 1:20) {
     y <- stats::runif(20, min = -1, max = 1)
-    expect_equal(R_project_simplex_metric(y, rep(1, 20)), R_project_simplex(y))
+    expect_equal(
+      cpp_test_project_simplex_metric(y, rep(1, 20)),
+      cpp_test_project_simplex(y)
+    )
   }
 })
 
@@ -362,12 +365,12 @@ test_that("metric simplex projection is the projection for the weighted norm", {
   for (k in 1:30) {
     metric <- stats::runif(20, min = 0.1, max = 3)
     y <- stats::runif(20, min = -1, max = 1) * sample(c(0.1, 1, 10), 1)
-    yp <- R_project_simplex_metric(y, metric)
+    yp <- cpp_test_project_simplex_metric(y, metric)
     expect_all_true(yp >= 0)
     expect_equal(sum(yp), 1)
     ## v = u / sqrt(metric) turns the problem into a weighted simplex projection
     s <- sqrt(metric)
-    expect_equal(yp, s * R_project_weighted_simplex(y / s, s, 1))
+    expect_equal(yp, s * cpp_test_project_weighted_simplex(y / s, s, 1))
   }
 })
 
@@ -379,22 +382,28 @@ test_that("metric simplex projection keeps zero metric coordinates", {
     fixed <- sample(10, 3)
     metric[fixed] <- 0
     y <- u + stats::rnorm(10) * metric
-    yp <- R_project_simplex_metric(y, metric)
+    yp <- cpp_test_project_simplex_metric(y, metric)
     expect_equal(yp[fixed], u[fixed])
     expect_equal(sum(yp), 1)
     expect_all_true(yp >= 0)
   }
-  expect_equal(R_project_simplex_metric(numeric(), numeric()), numeric())
-  expect_equal(R_project_simplex_metric(rnorm(1), 2), 1)
+  expect_equal(cpp_test_project_simplex_metric(numeric(), numeric()), numeric())
+  expect_equal(cpp_test_project_simplex_metric(rnorm(1), 2), 1)
 })
 
 test_that("simplex projections handle huge values without cancellation", {
   ## a huge coordinate: the projection is the corresponding vertex
-  expect_equal(R_project_simplex(c(1e22, 1, 2)), c(1, 0, 0))
-  expect_equal(R_project_simplex(c(1e22, 1e22 * (1 + 1e-15), 0)), c(0, 1, 0))
-  expect_equal(R_project_simplex_metric(c(1e22, 1, 2), c(1, 2, 3)), c(1, 0, 0))
+  expect_equal(cpp_test_project_simplex(c(1e22, 1, 2)), c(1, 0, 0))
   expect_equal(
-    R_project_weighted_simplex(c(1e22, 1, 2), c(2, 1, 1), 4),
+    cpp_test_project_simplex(c(1e22, 1e22 * (1 + 1e-15), 0)),
+    c(0, 1, 0)
+  )
+  expect_equal(
+    cpp_test_project_simplex_metric(c(1e22, 1, 2), c(1, 2, 3)),
+    c(1, 0, 0)
+  )
+  expect_equal(
+    cpp_test_project_weighted_simplex(c(1e22, 1, 2), c(2, 1, 1), 4),
     c(2, 0, 0)
   )
   ## huge differences between coordinates
@@ -404,13 +413,15 @@ test_that("simplex projections handle huge values without cancellation", {
     y <- stats::rnorm(20) * scale
     metric <- stats::runif(20, min = 0.1, max = 3)
     kappas <- stats::runif(20, min = 0.5, max = 1.5)
-    yp <- R_project_simplex(y, tol = 10 * .Machine$double.eps)
+    yp <- cpp_test_project_simplex(y, tol = 10 * .Machine$double.eps)
     expect_all_true(yp >= 0)
     expect_equal(sum(yp), 1)
-    yp <- R_project_simplex_metric(y, metric, tol = 10 * .Machine$double.eps)
+    yp <- cpp_test_project_simplex_metric(y, metric,
+      tol = 10 * .Machine$double.eps
+    )
     expect_all_true(yp >= 0)
     expect_equal(sum(yp), 1)
-    yp <- R_project_weighted_simplex(y, kappas, 3,
+    yp <- cpp_test_project_weighted_simplex(y, kappas, 3,
       tol = 10 * .Machine$double.eps
     )
     expect_all_true(yp >= 0)
@@ -426,12 +437,12 @@ test_that("starting points on a face of the simplex stay on that face", {
     active <- sample(c(TRUE, FALSE), 20, replace = TRUE)
     active[1] <- TRUE
     y <- sample_simplex(kappas, C_tot, which(active))
-    ys <- R_start_on_weighted_simplex(y, kappas, C_tot)
+    ys <- cpp_test_start_on_weighted_simplex(y, kappas, C_tot)
     expect_identical(ys == 0, y == 0)
     expect_equal(ys, y)
     expect_equal(sum(ys * kappas), C_tot)
     u <- sample_simplex(rep(1, 20), 1, which(active))
-    us <- R_start_on_simplex(u)
+    us <- cpp_test_start_on_simplex(u)
     expect_identical(us == 0, u == 0)
     expect_equal(us, u)
   }
@@ -451,38 +462,38 @@ test_that("nonnegative starting points of any mass are rescaled", {
       sample_simplex(kappas, total, seq_along(kappas))
     )) {
       for (factor in c(0.3, 7)) {
-        ys <- R_start_on_weighted_simplex(factor * y, kappas, total)
+        ys <- cpp_test_start_on_weighted_simplex(factor * y, kappas, total)
         expect_identical(ys == 0, y == 0)
         expect_equal(ys, y)
       }
     }
     u <- sample_simplex(rep(1, 20), 1, which(active))
-    us <- R_start_on_simplex(0.5 * u)
+    us <- cpp_test_start_on_simplex(0.5 * u)
     expect_identical(us == 0, u == 0)
     expect_equal(us, u)
   }
   ## after a kill without renormalisation, the zero destinations stay zero
   u <- c(0.5, 0.3, 0.2, 0, 0)
   u[1] <- 0
-  expect_equal(R_start_on_simplex(u), c(0, 0.6, 0.4, 0, 0))
+  expect_equal(cpp_test_start_on_simplex(u), c(0, 0.6, 0.4, 0, 0))
 })
 
 test_that("invalid starting points are projected", {
   y <- c(-1, 2, 3)
-  expect_equal(R_start_on_simplex(y), R_project_simplex(y))
+  expect_equal(cpp_test_start_on_simplex(y), cpp_test_project_simplex(y))
   expect_equal(
-    R_start_on_weighted_simplex(y, c(1, 1, 1), 1),
-    R_project_weighted_simplex(y, c(1, 1, 1), 1)
+    cpp_test_start_on_weighted_simplex(y, c(1, 1, 1), 1),
+    cpp_test_project_weighted_simplex(y, c(1, 1, 1), 1)
   )
   ## the mass overflows
   y <- c(1e308, 1e308, 1)
-  expect_equal(R_start_on_simplex(y), R_project_simplex(y))
-  expect_equal(R_start_on_simplex(y), c(0.5, 0.5, 0))
+  expect_equal(cpp_test_start_on_simplex(y), cpp_test_project_simplex(y))
+  expect_equal(cpp_test_start_on_simplex(y), c(0.5, 0.5, 0))
   y <- c(0, 0, 0)
-  expect_equal(R_start_on_simplex(y), rep(1 / 3, 3))
+  expect_equal(cpp_test_start_on_simplex(y), rep(1 / 3, 3))
   expect_equal(
-    R_start_on_weighted_simplex(y, c(1, 2, 3), 6),
-    R_project_weighted_simplex(y, c(1, 2, 3), 6)
+    cpp_test_start_on_weighted_simplex(y, c(1, 2, 3), 6),
+    cpp_test_project_weighted_simplex(y, c(1, 2, 3), 6)
   )
 })
 
