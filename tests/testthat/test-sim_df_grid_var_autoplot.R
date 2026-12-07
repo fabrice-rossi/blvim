@@ -20,29 +20,29 @@ test_that("grid_var_autoplot works as expected", {
   models_df$group <- as.factor(sample(c(0, 1, 2), nrow(models_df),
     replace = TRUE
   ))
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default flow matrices iter",
     \() print(grid_var_autoplot(models_df, iterations,
       normalisation = "origin"
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default flow matrices conv",
     \() print(grid_var_autoplot(models_df, converged,
       normalisation = "origin"
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default flow matrices group",
     \() print(grid_var_autoplot(models_df, group,
       normalisation = "origin"
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default flow matrices conv nfull",
     \() print(grid_var_autoplot(models_df, converged, normalisation = "full"))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default flow matrices iter names",
     \() print(grid_var_autoplot(models_df, iterations,
       with_names = TRUE,
@@ -51,22 +51,22 @@ test_that("grid_var_autoplot works as expected", {
   )
   withr::local_seed(42)
   destination_names(models_df$sim) <- sample(letters, 15)
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default flow matrices conv null names",
     \() print(grid_var_autoplot(models_df, converged,
       with_names = TRUE,
       normalisation = "origin"
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default destination iter",
     \() print(grid_var_autoplot(models_df, iterations, flow = "destination"))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default attr iter",
     \() print(grid_var_autoplot(models_df, converged, flow = "attractiveness"))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default destination iter names",
     \() print(grid_var_autoplot(models_df, iterations,
       flow = "destination",
@@ -74,34 +74,34 @@ test_that("grid_var_autoplot works as expected", {
     ))
   )
   destination_names(models_df$sim) <- NULL
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default attr conv names",
     \() print(grid_var_autoplot(models_df, converged,
       flow = "attractiveness",
       with_names = TRUE
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default destination iter pos",
     \() print(grid_var_autoplot(models_df, iterations,
       flow = "destination",
       with_positions = TRUE
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default att iter pos ct",
     \() print(grid_var_autoplot(models_df, iterations,
       flow = "attractiveness", with_positions = TRUE, cut_off = 0.5
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default att iter pos ct qt",
     \() print(grid_var_autoplot(models_df, iterations,
       flow = "attractiveness", with_positions = TRUE, cut_off = 1, qmin = 0,
       qmax = 1
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default att iter pos ct qt limits",
     \() print(grid_var_autoplot(models_df, iterations,
       flow = "attractiveness", with_positions = TRUE, cut_off = 1, qmin = 0,
@@ -109,7 +109,7 @@ test_that("grid_var_autoplot works as expected", {
       adjust_limits = TRUE
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default att iter pos ct qt limits fw",
     \() print(grid_var_autoplot(models_df, iterations,
       flow = "attractiveness", with_positions = TRUE, cut_off = 1, qmin = 0,
@@ -145,14 +145,14 @@ test_that("grid_var_autoplot works as expected with names (ggrepel)", {
   ## next test
   skip_on_os("mac")
   skip_on_ci()
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default destination iter names pos",
     \() print(grid_var_autoplot(models_df, iterations,
       flow = "destination",
       with_positions = TRUE, with_names = TRUE
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default attr conv names pos",
     \() print(grid_var_autoplot(models_df, converged,
       flow = "attractiveness",
@@ -161,7 +161,7 @@ test_that("grid_var_autoplot works as expected with names (ggrepel)", {
     ))
   )
   destination_names(models_df$sim) <- NULL
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default attr conv null names pos",
     \() print(grid_var_autoplot(models_df, converged,
       flow = "attractiveness",
@@ -191,14 +191,14 @@ test_that("grid_var_autoplot works as expected with names (base ggplot)", {
   models_df <- sim_df(models)
   models_df$group <- as.factor(sample(c(0, 1, 2), nrow(models_df), replace = TRUE))
   local_mocked_bindings(has_ggrepel = function() FALSE)
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default dest iter names pos base ggplot",
     \() print(grid_var_autoplot(models_df, iterations,
       flow = "destination",
       with_positions = TRUE, with_names = TRUE
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default attr conv names pos base ggplot",
     \() print(grid_var_autoplot(models_df, converged,
       flow = "attractiveness",
@@ -352,11 +352,11 @@ test_that("grid_var_autoplot shows the activity of the destinations", {
       colMeans(grid_sim_active(models_df$sim[!short]))
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Activity bars by range",
     \() print(bars)
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Activity map by range",
     \() print(grid_var_autoplot(models_df, range,
       flows = "activity", with_positions = TRUE, with_names = TRUE,
@@ -378,11 +378,11 @@ test_that("grid_var_autoplot draws the flows of the groups on maps", {
   ## the segments are in the panels of their group
   expect_setequal(unique(plot$layers[[1]]$data$range), c("short", "long"))
   expect_true(all(ggplot2::layer_data(plot, 1)$alpha == 0.8))
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Flow maps by range",
     \() print(plot)
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Destination disks by range",
     \() print(grid_var_autoplot(models_df, range,
       flows = "destination", with_positions = TRUE, with_names = TRUE,
@@ -537,14 +537,14 @@ test_that("grid_var_autoplot shows the shares of the nodal and main flows", {
   )
   expect_setequal(unique(names_layer(map)$data$range), c("short", "long"))
   local_mocked_bindings(has_ggrepel = function() FALSE)
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Main share maps by range",
     \() print(grid_var_autoplot(models_df, range,
       flows = "main", with_positions = TRUE, with_names = TRUE,
       cut_off = 0.2
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Nodal share matrices by range",
     \() print(grid_var_autoplot(models_df, range, flows = "nodal"))
   )

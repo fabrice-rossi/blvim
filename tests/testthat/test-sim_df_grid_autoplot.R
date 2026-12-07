@@ -13,38 +13,38 @@ test_that("grid_autoplot works as expected", {
   )
   destination_positions(models) <- config$pd
   models_df <- sim_df(models)
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default flow matrices",
     \() print(grid_autoplot(models_df))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Flow matrices with alpha and 1/beta",
     \() print(grid_autoplot(models_df, paste(alpha, "~", round(1 / beta, 3))))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default destination",
     \() print(grid_autoplot(models_df, flows = "destination"))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default attractiveness",
     \() print(grid_autoplot(models_df, flows = "attractiveness"))
   )
   ## with positions
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default flow graphs",
     \() print(grid_autoplot(models_df,
       with_positions = TRUE,
       flow_linewidth = c(0, 2)
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Flow graphs cut off",
     \() print(grid_autoplot(models_df,
       with_positions = TRUE, cut_off = 0.5,
       flow_linewidth = c(0, 2)
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Flow graphs cut off arrow",
     \() print(grid_autoplot(models_df,
       with_positions = TRUE, cut_off = 0.5,
@@ -52,32 +52,32 @@ test_that("grid_autoplot works as expected", {
       flow_linewidth = c(0, 2)
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default destination dots",
     \() print(grid_autoplot(models_df,
       flows = "destination", with_positions = TRUE, disk_size = 5
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default attractiveness dots",
     \() print(grid_autoplot(models_df,
       flows = "attractiveness", with_positions = TRUE, disk_size = 5
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Destination dots with alpha and beta",
     \() print(grid_autoplot(models_df, paste(alpha, "~", round(beta, 3)),
       flows = "destination", with_positions = TRUE, disk_size = 5
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Destination bars with free scales",
     \() print(grid_autoplot(models_df, paste(alpha, "~", round(beta, 3)),
       flows = "destination", fw_params = list(scale = "free_y")
     ))
   )
   ## first without legend
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "NL Default flow graphs with att",
     \() print(grid_autoplot(models_df,
       with_positions = TRUE,
@@ -86,7 +86,7 @@ test_that("grid_autoplot works as expected", {
     ) +
       ggplot2::theme(legend.position = "none"))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "NL Default flow graphs with prod",
     \() print(grid_autoplot(models_df,
       with_positions = TRUE,
@@ -95,7 +95,7 @@ test_that("grid_autoplot works as expected", {
     ) +
       ggplot2::theme(legend.position = "none"))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "NL Default flow graphs with dest",
     \() print(grid_autoplot(models_df,
       with_positions = TRUE,
@@ -107,7 +107,7 @@ test_that("grid_autoplot works as expected", {
   ## then with legend
   ## legend order is different on github CI
   skip_on_ci()
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default flow graphs with att",
     \() print(grid_autoplot(models_df,
       with_positions = TRUE,
@@ -115,7 +115,7 @@ test_that("grid_autoplot works as expected", {
       flow_linewidth = c(0, 2)
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default flow graphs with prod",
     \() print(grid_autoplot(models_df,
       with_positions = TRUE,
@@ -123,7 +123,7 @@ test_that("grid_autoplot works as expected", {
       flow_linewidth = c(0, 2), disk_size = 1.5
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default flow graphs with dest",
     \() print(grid_autoplot(models_df,
       with_positions = TRUE,
@@ -147,7 +147,7 @@ test_that("grid_autoplot represents nodal flows", {
   destination_positions(models) <- config$pd
   models_df <- sim_df(models)
   ## without legend (the legend order is different on github CI)
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "NL Nodal flows with destination flows",
     \() print(grid_autoplot(models_df,
       flows = "nodal",
@@ -184,7 +184,7 @@ test_that("grid_autoplot works as expected in the bipartite case", {
   models_df <- sim_df(models)
 
   ## first without legend
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "NL Default biflow graphs with dest",
     \() print(grid_autoplot(models_df,
       with_positions = TRUE,
@@ -193,7 +193,7 @@ test_that("grid_autoplot works as expected in the bipartite case", {
     ) +
       ggplot2::theme(legend.position = "none"))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "NL Default biflow graphs with att",
     \() print(grid_autoplot(models_df,
       with_positions = TRUE,
@@ -202,7 +202,7 @@ test_that("grid_autoplot works as expected in the bipartite case", {
     ) +
       ggplot2::theme(legend.position = "none"))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "NL Default biflow graphs with prod",
     \() print(grid_autoplot(models_df,
       with_positions = TRUE,
@@ -211,7 +211,7 @@ test_that("grid_autoplot works as expected in the bipartite case", {
     ) +
       ggplot2::theme(legend.position = "none"))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "NL Default biflow graphs with prod and dest",
     \() print(grid_autoplot(models_df,
       with_positions = TRUE,
@@ -221,7 +221,7 @@ test_that("grid_autoplot works as expected in the bipartite case", {
     ) +
       ggplot2::theme(legend.position = "none"))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "NL Default biflow graphs with prod and att",
     \() print(grid_autoplot(models_df,
       with_positions = TRUE,
@@ -235,7 +235,7 @@ test_that("grid_autoplot works as expected in the bipartite case", {
   ## then with legend
   ## legend order is different on github CI
   skip_on_ci()
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default biflow graphs with dest",
     \() print(grid_autoplot(models_df,
       with_positions = TRUE,
@@ -243,7 +243,7 @@ test_that("grid_autoplot works as expected in the bipartite case", {
       flow_linewidth = c(0, 2)
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default biflow graphs with att",
     \() print(grid_autoplot(models_df,
       with_positions = TRUE,
@@ -251,7 +251,7 @@ test_that("grid_autoplot works as expected in the bipartite case", {
       flow_linewidth = c(0, 2)
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default biflow graphs with prod",
     \() print(grid_autoplot(models_df,
       with_positions = TRUE,
@@ -259,7 +259,7 @@ test_that("grid_autoplot works as expected in the bipartite case", {
       flow_linewidth = c(0, 2), disk_size = 1.5
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default biflow graphs with prod and dest",
     \() print(grid_autoplot(models_df,
       with_positions = TRUE,
@@ -268,7 +268,7 @@ test_that("grid_autoplot works as expected in the bipartite case", {
       flow_linewidth = c(0, 2), disk_size = 5
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default biflow graphs with prod and att",
     \() print(grid_autoplot(models_df,
       with_positions = TRUE,
@@ -296,12 +296,12 @@ test_that("grid_autoplot works as expected in borderline cases", {
   models_df <- sim_df(models)
   ## too many sims
   expect_error(grid_autoplot(models_df))
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default flow matrices (too many)",
     \() print(grid_autoplot(models_df, max_sims = 40))
   )
   ## a single sim
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default flow matrix (single model)",
     \() print(grid_autoplot(models_df[1, ]))
   )
@@ -323,7 +323,7 @@ test_that("grid_autoplot shows the names of the destinations without disks", {
   destination_names(models) <- letters[1:25]
   models_df <- sim_df(models)
   local_mocked_bindings(has_ggrepel = function() FALSE)
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Flow graphs with names",
     \() print(grid_autoplot(models_df,
       with_positions = TRUE, with_names = TRUE,
@@ -616,7 +616,7 @@ test_that("grid_autoplot represents the main flows", {
   )
   expect_false(anyNA(coloured$data$.flow_colour))
   local_mocked_bindings(has_ggrepel = function() FALSE)
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Main flows with destination flows",
     \() print(grid_autoplot(models_df,
       flows = "main", with_positions = TRUE, show_destination = TRUE,

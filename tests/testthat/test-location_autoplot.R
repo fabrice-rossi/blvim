@@ -12,26 +12,26 @@ test_that("location_autoplot represents values attached to destinations", {
   destination_names(long_range) <- sample(letters, 20, replace = FALSE)
   gain <- destination_flow(long_range) - destination_flow(short_range)
   expect_true(any(gain < 0) && any(gain > 0))
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Signed destination values bar plot",
     \() print(location_autoplot(long_range, gain))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Signed destination values bar plot with names",
     \() print(location_autoplot(long_range, gain, with_names = TRUE))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Signed destination values map",
     \() print(location_autoplot(long_range, gain,
       with_positions = TRUE, cut_off = 0.01
     ))
   )
   external_flow <- destination_flow(long_range) - diag(flows(long_range))
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Destination values bar plot",
     \() print(location_autoplot(long_range, external_flow))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Destination values map",
     \() print(location_autoplot(long_range, external_flow,
       with_positions = TRUE
@@ -208,7 +208,7 @@ test_that("location_autoplot represents the values of the origins", {
     location_autoplot(model, attractiveness(model), with_positions = TRUE),
     "destination location positions"
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Origin values map",
     \() print(location_autoplot(model, production(model), "origin",
       with_positions = TRUE
@@ -235,7 +235,7 @@ test_that("location_autoplot represents categorical values", {
     ggplot2::layer_scales(plot)$y$get_limits(),
     c("north", "south")
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Categorical values dot plot",
     \() print(location_autoplot(model, group, with_names = TRUE))
   )
@@ -252,7 +252,7 @@ test_that("location_autoplot represents categorical values", {
   expect_true(all(disks$shape == 21))
   expect_length(unique(disks$fill), 2)
   expect_equal(disks$colour, disks$fill)
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Categorical values map",
     \() print(location_autoplot(model, group, with_positions = TRUE))
   )

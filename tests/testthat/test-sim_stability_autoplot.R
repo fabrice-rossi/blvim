@@ -17,7 +17,7 @@ stability_plot_model <- function(with_names = TRUE) {
 test_that("autoplot.sim_stability represents the spectrum", {
   skip_if_not_installed("ggplot2")
   stability <- sim_stability(stability_plot_model())
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Stability spectrum",
     \() print(ggplot2::autoplot(stability))
   )
@@ -28,18 +28,18 @@ test_that("autoplot.sim_stability represents the spectrum", {
 test_that("autoplot.sim_stability represents the eigenvectors", {
   skip_if_not_installed("ggplot2")
   stability <- sim_stability(stability_plot_model())
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Slowest direction",
     \() print(ggplot2::autoplot(stability, "eigenvector"))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Second eigenvector with names",
     \() print(ggplot2::autoplot(stability, "eigenvector",
       which = 2,
       with_names = TRUE
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "NL Slowest direction with positions",
     \() print(ggplot2::autoplot(stability, "eigenvector",
       with_positions = TRUE
@@ -52,7 +52,7 @@ test_that("autoplot.sim_stability represents the eigenvectors", {
   skip_on_ci()
   ## ggrepel places the labels with the random number generator
   withr::local_seed(42)
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Slowest direction with positions and names",
     \() print(ggplot2::autoplot(stability, "eigenvector",
       with_positions = TRUE,
@@ -216,15 +216,15 @@ test_that("fortify.sim_sensitivity extracts the derivatives", {
 test_that("autoplot.sim_sensitivity represents the derivatives", {
   skip_if_not_installed("ggplot2")
   sensitivity <- sim_sensitivity(stability_plot_model())
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Sensitivity",
     \() print(ggplot2::autoplot(sensitivity))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Sensitivity with names",
     \() print(ggplot2::autoplot(sensitivity, with_names = TRUE))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "NL Sensitivity with positions",
     \() print(ggplot2::autoplot(sensitivity, with_positions = TRUE) +
       ggplot2::theme(legend.position = "none"))
@@ -235,7 +235,7 @@ test_that("autoplot.sim_sensitivity represents the derivatives", {
   skip_on_ci()
   ## ggrepel places the labels with the random number generator
   withr::local_seed(42)
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Sensitivity with positions and names",
     \() print(ggplot2::autoplot(sensitivity,
       with_positions = TRUE,
@@ -314,11 +314,11 @@ test_that("the sensitivity methods select the parameters", {
   expect_equal(beta_pos, both_pos, ignore_attr = TRUE)
   expect_error(ggplot2::fortify(sensitivity, parameter = "gamma"))
   expect_error(ggplot2::autoplot(sensitivity, "gamma"))
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Sensitivity to alpha with names",
     \() print(ggplot2::autoplot(sensitivity, "alpha", with_names = TRUE))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "NL Sensitivity to beta with positions",
     \() print(ggplot2::autoplot(sensitivity, "beta", with_positions = TRUE) +
       ggplot2::theme(legend.position = "none"))

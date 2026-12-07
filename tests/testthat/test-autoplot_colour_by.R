@@ -313,14 +313,14 @@ test_that("colour mappings give the expected maps", {
   skip_if_not_installed("ggplot2")
   skip_if_not_installed("vdiffr")
   model <- colour_by_model()
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Nodal colour by",
     \() print(ggplot2::autoplot(model, "nodal",
       with_positions = TRUE, show_destination = TRUE,
       flow_colour_by = factor(destination_idx), disk_colour_by = side
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Full colour by expression",
     \() print(ggplot2::autoplot(model,
       with_positions = TRUE, cut_off = 0.05,

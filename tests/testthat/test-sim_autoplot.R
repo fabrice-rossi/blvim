@@ -159,15 +159,15 @@ test_that("autoplot.sim warns about unused parameters", {
 test_that("autoplot.sim works as expected (without names)", {
   config <- create_locations(25, 25, seed = 25, symmetric = TRUE)
   model <- blvim(config$costs, config$X, 1.2, 5, config$Z)
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Destination barplot",
     \() print(ggplot2::autoplot(model, "destination"))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Attractiveness barplot",
     \() print(ggplot2::autoplot(model, "attractiveness"))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Full matrix plot",
     \() print(ggplot2::autoplot(model))
   )
@@ -177,15 +177,15 @@ test_that("autoplot.sim works as expected (with names)", {
   config <- create_locations(20, 15, seed = 124)
   model <- blvim(config$costs, config$X, 1.2, 5, config$Z)
   ## null names
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Destination barplot wnn",
     \() print(ggplot2::autoplot(model, "destination", with_names = TRUE))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Attractiveness barplot wnn",
     \() print(ggplot2::autoplot(model, "attractiveness", with_names = TRUE))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Full matrix plot wnn",
     \() print(ggplot2::autoplot(model, with_names = TRUE))
   )
@@ -193,15 +193,15 @@ test_that("autoplot.sim works as expected (with names)", {
   withr::local_seed(42)
   destination_names(model) <- sample(letters, 15, replace = TRUE)
   origin_names(model) <- sample(LETTERS, 20, replace = TRUE)
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Destination barplot wn",
     \() print(ggplot2::autoplot(model, "destination", with_names = TRUE))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Attractiveness barplot wn",
     \() print(ggplot2::autoplot(model, "attractiveness", with_names = TRUE))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Full matrix plot wn",
     \() print(ggplot2::autoplot(model, with_names = TRUE))
   )
@@ -214,48 +214,48 @@ test_that("autoplot.sim works as expected (with positions)", {
   colnames(config$pd) <- c("X", "Y")
   origin_positions(model) <- config$pp
   destination_positions(model) <- config$pd
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Destination dotplot",
     \() print(ggplot2::autoplot(model, "destination", with_positions = TRUE))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Attractiveness dotplot",
     \() print(ggplot2::autoplot(model, "attractiveness", with_positions = TRUE))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Attractiveness dotplot filtered",
     \() print(ggplot2::autoplot(model, "attractiveness", with_positions = TRUE, cut_off = 0.1))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Attractiveness dotplot filtered zoomed",
     \() print(ggplot2::autoplot(model, "attractiveness",
       with_positions = TRUE, cut_off = 0.1,
       adjust_limits = TRUE
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Full flow graph",
     \() print(ggplot2::autoplot(model, with_positions = TRUE))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Full flow graph custom cut off",
     \() print(ggplot2::autoplot(model, with_positions = TRUE, cut_off = 0.01))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Full flow graph custom cut off zoomed",
     \() print(ggplot2::autoplot(model,
       with_positions = TRUE, cut_off = 0.5,
       adjust_limits = TRUE
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Full flow graph custom lines",
     \() print(ggplot2::autoplot(model,
       with_positions = TRUE, lineend = "butt",
       linejoin = "bevel"
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Full flow graph no arrow",
     \() print(ggplot2::autoplot(model,
       with_positions = TRUE, cut_off = 0.01, arrow = NULL,
@@ -275,7 +275,7 @@ test_that("autoplot.sim works as expected (with positions, non bipartite)", {
   config <- create_locations(20, 20, seed = 124, symmetric = TRUE)
   model <- blvim(config$costs, config$X, 1.2, 5, config$Z, bipartite = FALSE)
   origin_positions(model) <- config$pp
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Full flow graph non bipartite",
     \() print(ggplot2::autoplot(model,
       with_positions = TRUE, cut_off = 0.05,
@@ -288,18 +288,18 @@ test_that("autoplot.sim represents nodal flows", {
   config <- create_locations(20, 20, seed = 124, symmetric = TRUE)
   model <- blvim(config$costs, config$X, 1.2, 5, config$Z, bipartite = FALSE)
   origin_positions(model) <- config$pp
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Nodal flow matrix",
     \() print(ggplot2::autoplot(model, "nodal"))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Nodal flow graph",
     \() print(ggplot2::autoplot(model, "nodal",
       with_positions = TRUE,
       flow_linewidth = c(0.5, 2)
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "NL Nodal flow graph with attractivenesses",
     \() print(ggplot2::autoplot(model, "nodal",
       with_positions = TRUE,
@@ -314,7 +314,7 @@ test_that("autoplot.sim represents nodal flows", {
   ## subtle differences appear between linux figures and mac os figures, and
   ## the ggrepel labels move slightly with R-devel on github CI.
   skip_on_ci()
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Nodal flow graph with attractivenesses and names",
     \() print(ggplot2::autoplot(model, "nodal",
       with_positions = TRUE,
@@ -378,11 +378,11 @@ test_that("autoplot.sim represents the main flows", {
     name_locations = "all"
   )
   expect_setequal(names_layer(every)$data$name, c("A", "B", "C", "D"))
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Main flow matrix",
     \() print(ggplot2::autoplot(model, "main", with_names = TRUE))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Main flow graph with names",
     \() print(every)
   )
@@ -394,7 +394,7 @@ test_that("autoplot.sim represents the main flows of larger models", {
     bipartite = FALSE, precision = 1e-6
   )
   origin_positions(model) <- config$pp
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Main flow graph with attractivenesses",
     \() print(ggplot2::autoplot(model, "main",
       with_positions = TRUE, show_attractiveness = TRUE,
@@ -418,11 +418,11 @@ test_that("autoplot.sim represents the main flows of larger models", {
     paste(starts$x, starts$y),
     paste(config$pp[, 1], config$pp[, 2])
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Main flow graph bipartite",
     \() print(plot)
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Main flow matrix bipartite",
     \() print(ggplot2::autoplot(bipartite, "main"))
   )
@@ -462,7 +462,7 @@ test_that("autoplot.sim works pass parameters to geom_segment as expected", {
   config <- create_locations(20, 20, seed = 124, symmetric = TRUE)
   model <- blvim(config$costs, config$X, 1.2, 5, config$Z, bipartite = FALSE)
   origin_positions(model) <- config$pp
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Full flow graph non bipartite arrow",
     \() print(ggplot2::autoplot(model,
       with_positions = TRUE, cut_off = 0.05,
@@ -470,7 +470,7 @@ test_that("autoplot.sim works pass parameters to geom_segment as expected", {
       flow_linewidth = c(0, 2)
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "NL Flows and attractivenesses closed arrows",
     \() print(ggplot2::autoplot(model,
       with_positions = TRUE, cut_off = 0.05,
@@ -504,7 +504,7 @@ test_that("autoplot.sim works as expected (with positions and names) ggrepel", {
   withr::local_seed(42)
   destination_names(model) <- sample(letters, 15, replace = FALSE)
   origin_names(model) <- sample(LETTERS, 20, replace = FALSE)
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Destination dotplot label",
     \() print(ggplot2::autoplot(model, "destination",
       with_positions = TRUE,
@@ -515,7 +515,7 @@ test_that("autoplot.sim works as expected (with positions and names) ggrepel", {
   ## subtle differences appear between linux figures and mac os figures, and
   ## the ggrepel labels move slightly with R-devel on github CI.
   skip_on_ci()
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Full flow label",
     \() print(ggplot2::autoplot(model, "full",
       with_positions = TRUE,
@@ -524,7 +524,7 @@ test_that("autoplot.sim works as expected (with positions and names) ggrepel", {
       flow_linewidth = c(0, 2)
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Full flow no label",
     \() print(ggplot2::autoplot(model, "full",
       with_positions = TRUE,
@@ -532,21 +532,21 @@ test_that("autoplot.sim works as expected (with positions and names) ggrepel", {
       flow_linewidth = c(0, 2)
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Destination dotplot text",
     \() print(ggplot2::autoplot(model, "destination",
       with_positions = TRUE,
       with_names = TRUE, cut_off = 0
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Attractiveness dotplot text",
     \() print(ggplot2::autoplot(model, "attractiveness",
       with_positions = TRUE,
       with_names = TRUE, cut_off = 0
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Destination dotplot text filtered zoomed",
     \() print(ggplot2::autoplot(model, "destination",
       with_positions = TRUE, cut_off = 0.1,
@@ -555,7 +555,7 @@ test_that("autoplot.sim works as expected (with positions and names) ggrepel", {
   )
   dnames <- destination_names(model)
   destination_names(model) <- NULL
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Destination dotplot null text",
     \() print(ggplot2::autoplot(model, "destination",
       with_positions = TRUE,
@@ -573,7 +573,7 @@ test_that("autoplot.sim works as expected (with positions and names) base ggplot
   destination_names(model) <- sample(letters, 15, replace = FALSE)
   origin_names(model) <- sample(LETTERS, 20, replace = FALSE)
   local_mocked_bindings(has_ggrepel = function() FALSE)
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Full flow label base",
     \() print(ggplot2::autoplot(model, "full",
       with_positions = TRUE,
@@ -582,7 +582,7 @@ test_that("autoplot.sim works as expected (with positions and names) base ggplot
       flow_linewidth = c(0, 2)
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Full flow no label base",
     \() print(ggplot2::autoplot(model, "full",
       with_positions = TRUE,
@@ -590,28 +590,28 @@ test_that("autoplot.sim works as expected (with positions and names) base ggplot
       flow_linewidth = c(0, 2)
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Destination dotplot text base",
     \() print(ggplot2::autoplot(model, "destination",
       with_positions = TRUE,
       with_names = TRUE, cut_off = 0
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Attractiveness dotplot text base",
     \() print(ggplot2::autoplot(model, "attractiveness",
       with_positions = TRUE,
       with_names = TRUE, cut_off = 0
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Attractiveness dotplot label base",
     \() print(ggplot2::autoplot(model, "attractiveness",
       with_positions = TRUE,
       with_names = TRUE, with_labels = TRUE, cut_off = 0
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Destination dotplot text filtered zoomed base",
     \() print(ggplot2::autoplot(model, "destination",
       with_positions = TRUE, cut_off = 0.1,
@@ -630,7 +630,7 @@ test_that("autoplot.sim works as expected (with positions and mixed graphs)", {
   destination_names(model) <- sample(letters, 15, replace = FALSE)
   origin_names(model) <- sample(LETTERS, 20, replace = FALSE)
   ## first without legend
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "NL Flows and destination flows",
     \() print(ggplot2::autoplot(model,
       with_positions = TRUE,
@@ -638,7 +638,7 @@ test_that("autoplot.sim works as expected (with positions and mixed graphs)", {
     ) +
       ggplot2::theme(legend.position = "none"))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "NL Flows and attractivenesses ",
     \() print(ggplot2::autoplot(model,
       with_positions = TRUE,
@@ -646,7 +646,7 @@ test_that("autoplot.sim works as expected (with positions and mixed graphs)", {
     ) +
       ggplot2::theme(legend.position = "none"))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "NL Flows and production",
     \() print(ggplot2::autoplot(model,
       with_positions = TRUE,
@@ -654,7 +654,7 @@ test_that("autoplot.sim works as expected (with positions and mixed graphs)", {
     ) +
       ggplot2::theme(legend.position = "none"))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "NL Flows, production and destination",
     \() print(ggplot2::autoplot(model,
       with_positions = TRUE,
@@ -663,7 +663,7 @@ test_that("autoplot.sim works as expected (with positions and mixed graphs)", {
     ) +
       ggplot2::theme(legend.position = "none"))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "NL Flows, productions and attractiveness",
     \() print(ggplot2::autoplot(model,
       with_positions = TRUE,
@@ -672,7 +672,7 @@ test_that("autoplot.sim works as expected (with positions and mixed graphs)", {
     ) +
       ggplot2::theme(legend.position = "none"))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "NL Flows, productions and attractiveness, cut off",
     \() print(ggplot2::autoplot(model,
       with_positions = TRUE,
@@ -682,7 +682,7 @@ test_that("autoplot.sim works as expected (with positions and mixed graphs)", {
     ) +
       ggplot2::theme(legend.position = "none"))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "NL Flows, destination, cut off, limits",
     \() print(ggplot2::autoplot(model,
       with_positions = TRUE,
@@ -695,28 +695,28 @@ test_that("autoplot.sim works as expected (with positions and mixed graphs)", {
   ## then with legend
   ## legend order is different on github CI
   skip_on_ci()
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Flows and destination flows",
     \() print(ggplot2::autoplot(model,
       with_positions = TRUE,
       show_destination = TRUE
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Flows and attractivenesses ",
     \() print(ggplot2::autoplot(model,
       with_positions = TRUE,
       show_attractiveness = TRUE
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Flows and production",
     \() print(ggplot2::autoplot(model,
       with_positions = TRUE,
       show_production = TRUE
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Flows, production and destination",
     \() print(ggplot2::autoplot(model,
       with_positions = TRUE,
@@ -724,7 +724,7 @@ test_that("autoplot.sim works as expected (with positions and mixed graphs)", {
       show_destination = TRUE
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Flows, productions and attractiveness",
     \() print(ggplot2::autoplot(model,
       with_positions = TRUE,
@@ -732,7 +732,7 @@ test_that("autoplot.sim works as expected (with positions and mixed graphs)", {
       show_attractiveness = TRUE
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Flows, productions and attractiveness, cut off",
     \() print(ggplot2::autoplot(model,
       with_positions = TRUE,
@@ -741,7 +741,7 @@ test_that("autoplot.sim works as expected (with positions and mixed graphs)", {
       cut_off = 0.1
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Flows, destination, cut off, limits",
     \() print(ggplot2::autoplot(model,
       with_positions = TRUE,
@@ -752,7 +752,7 @@ test_that("autoplot.sim works as expected (with positions and mixed graphs)", {
   )
   skip_on_os("mac")
   ## subtle differences appear between linux figures and mac os figures.
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Flows, destination, cut off, limits, labels",
     \() print(ggplot2::autoplot(model,
       with_positions = TRUE,
@@ -854,14 +854,14 @@ test_that("autoplot.sim transforms the scale of the flows", {
     "only used"
   )
   expect_no_warning(ggplot2::autoplot(model, "destination"))
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Full flow graph sqrt",
     \() print(ggplot2::autoplot(model,
       with_positions = TRUE,
       flow_transform = "sqrt"
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Flow matrix sqrt",
     \() print(ggplot2::autoplot(model, flow_transform = "sqrt"))
   )

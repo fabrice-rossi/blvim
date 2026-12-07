@@ -233,7 +233,7 @@ test_that("the maps with a background give the expected figures", {
   skip_if_not_installed("ggplot2")
   skip_if_not_installed("vdiffr")
   model <- background_model()
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Flow map with a background",
     \() {
       print(ggplot2::autoplot(model,

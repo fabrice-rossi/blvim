@@ -16,13 +16,13 @@ test_that("autoplot.sim_list works as expected (destination without names)", {
     iter_max = 5000,
     precision = 1e-6
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Destination no names",
     \() print(ggplot2::autoplot(models,
       flow = "destination"
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Destination no names set quantiles",
     \() print(ggplot2::autoplot(models,
       flow = "destination",
@@ -30,11 +30,11 @@ test_that("autoplot.sim_list works as expected (destination without names)", {
       qmax = 0.7
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Attractiveness no names",
     \() print(ggplot2::autoplot(models, flow = "attractiveness"))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Attractiveness no names set quantiles",
     \() print(ggplot2::autoplot(models,
       flow = "attractiveness",
@@ -63,14 +63,14 @@ test_that("autoplot.sim_list works as expected (destination with names)", {
     iter_max = 5000,
     precision = 1e-6
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Destination names",
     \() print(ggplot2::autoplot(models,
       flow = "destination",
       with_names = TRUE
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Destination names set quantiles",
     \() print(ggplot2::autoplot(models,
       flow = "destination",
@@ -79,14 +79,14 @@ test_that("autoplot.sim_list works as expected (destination with names)", {
       with_names = TRUE
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Attractiveness names",
     \() print(ggplot2::autoplot(models,
       flow = "attractiveness",
       with_names = TRUE
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Attractiveness names set quantiles",
     \() print(ggplot2::autoplot(models,
       flow = "attractiveness",
@@ -97,14 +97,14 @@ test_that("autoplot.sim_list works as expected (destination with names)", {
   )
   ## empty names
   destination_names(models) <- NULL
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Destination empty names",
     \() print(ggplot2::autoplot(models,
       flow = "destination",
       with_names = TRUE
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Destination empty names set quantiles",
     \() print(ggplot2::autoplot(models,
       flow = "destination",
@@ -113,14 +113,14 @@ test_that("autoplot.sim_list works as expected (destination with names)", {
       with_names = TRUE
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Attractiveness empty names",
     \() print(ggplot2::autoplot(models,
       flow = "attractiveness",
       with_names = TRUE
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Attractiveness empty names set quantiles",
     \() print(ggplot2::autoplot(models,
       flow = "attractiveness",
@@ -145,14 +145,14 @@ test_that("autoplot.sim_list works as expected (destination with positions)", {
   )
   origin_positions(models) <- config$pp
   destination_positions(models) <- config$pd
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Destination pos",
     \() print(ggplot2::autoplot(models,
       flow = "destination",
       with_positions = TRUE
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Destination pos cut off",
     \() print(ggplot2::autoplot(models,
       flow = "destination",
@@ -160,7 +160,7 @@ test_that("autoplot.sim_list works as expected (destination with positions)", {
       cut_off = 4
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Destination pos cut off zoom",
     \() print(ggplot2::autoplot(models,
       flow = "destination",
@@ -169,7 +169,7 @@ test_that("autoplot.sim_list works as expected (destination with positions)", {
       adjust_limits = TRUE
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Destination pos set quantiles",
     \() print(ggplot2::autoplot(models,
       flow = "destination",
@@ -178,14 +178,14 @@ test_that("autoplot.sim_list works as expected (destination with positions)", {
       with_positions = TRUE
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Attractiveness pos",
     \() print(ggplot2::autoplot(models,
       flow = "attractiveness",
       with_positions = TRUE
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Attractiveness pos set quantiles",
     \() print(ggplot2::autoplot(models,
       flow = "attractiveness",
@@ -194,7 +194,7 @@ test_that("autoplot.sim_list works as expected (destination with positions)", {
       with_positions = TRUE
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Attractiveness pos cut off",
     \() print(ggplot2::autoplot(models,
       flow = "attractiveness",
@@ -202,7 +202,7 @@ test_that("autoplot.sim_list works as expected (destination with positions)", {
       cut_off = 4
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Attractiveness pos cut off zoom",
     \() print(ggplot2::autoplot(models,
       flow = "attractiveness",
@@ -228,7 +228,7 @@ test_that("autoplot.sim_list works as expected (destination with named positions
   origin_positions(models) <- config$pp
   colnames(config$pd) <- c("A", "B")
   destination_positions(models) <- config$pd
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Destination pos named",
     \() print(ggplot2::autoplot(models,
       flow = "destination",
@@ -237,7 +237,7 @@ test_that("autoplot.sim_list works as expected (destination with named positions
   )
   colnames(config$pd) <- c("My first coordinate", "My second coordinate")
   destination_positions(models) <- config$pd
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Destination pos named 2",
     \() print(ggplot2::autoplot(models,
       flow = "destination",
@@ -265,7 +265,7 @@ test_that("autoplot.sim_list works as expected (destination with positions and n
   origin_positions(models) <- config$pp
   destination_positions(models) <- config$pd
   destination_names(models) <- sample(letters, 15, replace = TRUE)
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Destination pos names",
     \() print(ggplot2::autoplot(models,
       flow = "destination",
@@ -273,7 +273,7 @@ test_that("autoplot.sim_list works as expected (destination with positions and n
       with_names = TRUE
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Destination pos labels",
     \() print(ggplot2::autoplot(models,
       flow = "destination",
@@ -282,7 +282,7 @@ test_that("autoplot.sim_list works as expected (destination with positions and n
       with_labels = TRUE
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Destination pos cut off names",
     \() print(ggplot2::autoplot(models,
       flow = "destination",
@@ -293,7 +293,7 @@ test_that("autoplot.sim_list works as expected (destination with positions and n
   )
   ## null names
   destination_names(models) <- NULL
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Destination pos cut off null names",
     \() print(ggplot2::autoplot(models,
       flow = "destination",
@@ -321,7 +321,7 @@ test_that("autoplot.sim_list works as expected (destination with positions and n
   destination_positions(models) <- config$pd
   destination_names(models) <- sample(letters, 15, replace = TRUE)
   local_mocked_bindings(has_ggrepel = function() FALSE)
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Destination pos names ggplot",
     \() print(ggplot2::autoplot(models,
       flow = "destination",
@@ -329,7 +329,7 @@ test_that("autoplot.sim_list works as expected (destination with positions and n
       with_names = TRUE
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Destination pos labels ggplot",
     \() print(ggplot2::autoplot(models,
       flow = "destination",
@@ -338,7 +338,7 @@ test_that("autoplot.sim_list works as expected (destination with positions and n
       with_labels = TRUE
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Destination pos cut off names ggplot",
     \() print(ggplot2::autoplot(models,
       flow = "destination",
@@ -349,7 +349,7 @@ test_that("autoplot.sim_list works as expected (destination with positions and n
   )
   ## null names
   destination_names(models) <- NULL
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Destination pos cut off null names ggplot",
     \() print(ggplot2::autoplot(models,
       flow = "destination",
@@ -379,7 +379,7 @@ test_that("autoplot.sim_list works as expected (full flows no names)", {
     iter_max = 5000,
     precision = 1e-6
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Full no names",
     \() print(ggplot2::autoplot(models,
       normalisation = "origin"
@@ -390,7 +390,7 @@ test_that("autoplot.sim_list works as expected (full flows no names)", {
     ggplot2::autoplot(models)$data,
     ggplot2::autoplot(models, normalisation = "origin")$data
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Full no names set quantiles",
     \() print(ggplot2::autoplot(models,
       qmin = 0,
@@ -398,7 +398,7 @@ test_that("autoplot.sim_list works as expected (full flows no names)", {
       normalisation = "origin"
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Full no names set quantiles no norm",
     \() print(ggplot2::autoplot(models,
       qmin = 0,
@@ -406,7 +406,7 @@ test_that("autoplot.sim_list works as expected (full flows no names)", {
       normalisation = "none"
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Full no names set quantiles full norm",
     \() print(ggplot2::autoplot(models,
       qmin = 0,
@@ -434,14 +434,14 @@ test_that("autoplot.sim_list works as expected (full flows with names)", {
     iter_max = 5000,
     precision = 1e-6
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Full names",
     \() print(ggplot2::autoplot(models,
       with_names = TRUE,
       normalisation = "origin"
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Full names set quantiles",
     \() print(ggplot2::autoplot(models,
       qmin = 0,
@@ -450,7 +450,7 @@ test_that("autoplot.sim_list works as expected (full flows with names)", {
       normalisation = "origin"
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Full names set quantiles no norm",
     \() print(ggplot2::autoplot(models,
       qmin = 0,
@@ -459,7 +459,7 @@ test_that("autoplot.sim_list works as expected (full flows with names)", {
       normalisation = "none"
     ))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Full names set quantiles full norm",
     \() print(ggplot2::autoplot(models,
       qmin = 0,
@@ -622,7 +622,7 @@ test_that("autoplot.sim_list encodes the quantiles with nested disks", {
     ggplot2::get_guide_data(no_lower, "fill")$.label,
     c("95%", "median", "10%")
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Destination quantile disks",
     \() print(plot)
   )
@@ -680,11 +680,11 @@ test_that("autoplot.sim_list draws the flows of a collection on a map", {
     ggplot2::get_guide_data(plot, "colour")$.label,
     c("95%", "median")
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Full pos cut off",
     \() print(plot)
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Full pos names",
     \() print(ggplot2::autoplot(models,
       with_positions = TRUE, with_names = TRUE, cut_off = 0.05,
@@ -710,7 +710,7 @@ test_that("autoplot.sim_list draws the flows of a collection on a map", {
     ggplot2::layer_data(custom, 2)$linewidth
   )
   expect_equal(range(widths), c(0.5, 3))
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Full pos custom",
     \() print(custom)
   )
@@ -834,7 +834,7 @@ test_that("autoplot.sim_list shows the activity of the destinations", {
   activity <- colMeans(grid_sim_active(models))
   bars <- ggplot2::autoplot(models, flows = "activity", with_names = TRUE)
   expect_equal(bars$data$activity, unname(activity))
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Activity bars",
     \() print(bars)
   )
@@ -845,7 +845,7 @@ test_that("autoplot.sim_list shows the activity of the destinations", {
   expect_equal(map$data$name, LETTERS[1:12][activity > 0])
   ## the largest disk corresponds to an activity of 1
   expect_equal(map$scales$get_scales("size")$limits, c(0, 1))
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Activity map",
     \() print(map)
   )
@@ -1143,19 +1143,19 @@ test_that("the shares of the nodal and main flows are named on the maps", {
     as.vector(row(expected))[as.vector(expected) > 0]
   )
   expect_setequal(names_layer(every)$data$name, LETTERS[unique(ends)])
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Nodal share map with names",
     \() print(every)
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Nodal share matrix",
     \() print(ggplot2::autoplot(models, flows = "nodal", with_names = TRUE))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Main share matrix",
     \() print(ggplot2::autoplot(models, flows = "main"))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Main share map",
     \() print(ggplot2::autoplot(models,
       flows = "main", with_positions = TRUE, cut_off = 0.3

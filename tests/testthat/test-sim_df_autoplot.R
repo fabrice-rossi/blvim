@@ -15,33 +15,33 @@ test_that("autoplot.sim_df works as expected", {
     iter_max = 55
   )
   models_df <- sim_df(models)
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default Shannon diversity",
     \() print(ggplot2::autoplot(models_df))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default Shannon diversity, non inverted beta",
     \() print(ggplot2::autoplot(models_df, inverse = FALSE))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Terminal number",
     \() print(ggplot2::autoplot(models_df, diversity(sim, "ND")))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Iteration number",
     \() print(ggplot2::autoplot(models_df, iterations))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Convergence",
     \() print(ggplot2::autoplot(models_df, converged))
   )
   skip_on_os("mac")
   ## subtle differences appear between linux figures and mac os figures.
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Renyi diversity, order 0.5",
     \() print(ggplot2::autoplot(models_df, diversity(sim, "renyi", order = 0.5)))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Renyi diversity, order 2",
     \() print(ggplot2::autoplot(models_df, diversity(sim, "renyi", order = 2)))
   )
@@ -61,11 +61,11 @@ test_that("autoplot.sim_df border cases", {
     precision = 1e-6
   )
   models_df <- sim_df(models)
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default Shannon diversity one alpha",
     \() print(ggplot2::autoplot(models_df))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Renyi o. 0.25 div. one alpha non inv. beta",
     \() print(ggplot2::autoplot(models_df, diversity(sim, "renyi", order = 0.25), inverse = FALSE))
   )
@@ -81,11 +81,11 @@ test_that("autoplot.sim_df border cases", {
     precision = 1e-6
   )
   models_df <- sim_df(models)
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Terminal number one beta",
     \() print(ggplot2::autoplot(models_df, diversity(sim, "RW")))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Renyi o. 4 div. one beta non inv. beta",
     \() print(ggplot2::autoplot(models_df, diversity(sim, "renyi", order = 4), inverse = FALSE))
   )
@@ -101,7 +101,7 @@ test_that("autoplot.sim_df border cases", {
     precision = 1e-6
   )
   models_df <- sim_df(models)
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Default Shannon diversity one alpha one beta",
     \() print(ggplot2::autoplot(models_df))
   )

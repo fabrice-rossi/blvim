@@ -309,17 +309,17 @@ test_that("autoplot.blvim_logs draws the expected figures", {
   skip_if_not_installed("ggplot2")
   skip_if_not_installed("vdiffr")
   logs <- synthetic_logs()
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Logs staircase",
     \() print(ggplot2::autoplot(logs))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Logs scatter",
     \() print(ggplot2::autoplot(logs, "scatter"))
   )
   logs$status <- NA_character_
   logs$evaluations <- NA_integer_
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "Logs scatter without gradient information",
     \() print(ggplot2::autoplot(logs, "scatter"))
   )

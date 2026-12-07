@@ -142,11 +142,11 @@ test_that("autoplot.blvim_history draws the expected figures", {
   skip_if_not_installed("vdiffr")
   active <- c(5L, 4L, 4L, 3L, 4L, rep(3L, 25))
   history <- synthetic_history(n_active = active)
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "History default",
     \() print(ggplot2::autoplot(history))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "History gap and min_U",
     \() {
       print(ggplot2::autoplot(
@@ -163,11 +163,11 @@ test_that("autoplot.blvim_history draws the expected figures", {
       )))
     })))
   }
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "History of a few runs",
     \() print(ggplot2::autoplot(runs(3)))
   )
-  vdiffr::expect_doppelganger(
+  expect_doppelganger(
     "History of many runs",
     \() print(ggplot2::autoplot(runs(10)))
   )
