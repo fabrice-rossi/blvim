@@ -1,4 +1,4 @@
-# blvim 0.2.0
+# blvim (development version)
 
 ## Breaking changes
 
