@@ -435,6 +435,9 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
 * the French cities example of `vignette("grid")` is now a case study on the
   package website, "Case study: bipartite flows between French cities",
   which reduces the size and the build time of the package.
+* the new section "Computing large grids" of `vignette("grid")` explains how
+  to compute the models of `grid_blvim()` in parallel with a future plan,
+  with a progress bar and reproducible results.
 * the documentation has been proofread, with more cross-references between
   related functions and corrections of several inaccuracies.
 
