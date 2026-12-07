@@ -51,7 +51,8 @@ the following columns:
   [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md));
 
 - `evaluations`: number of evaluations of the potential (gradient
-  algorithms) or of the flows (`"linear"` and `"quadratic"`);
+  algorithms) or of the flows (Newton method, `"linear"` and
+  `"quadratic"`);
 
 - `n_active`: number of active destinations of the final configuration;
 

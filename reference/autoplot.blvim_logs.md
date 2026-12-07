@@ -40,7 +40,8 @@ runs that reach it.
 
 With `type = "scatter"`, the final potential of each run is shown as a
 function of its number of evaluations (of the potential for the gradient
-algorithms, of the flows for `"linear"` and `"quadratic"`).
+algorithms, of the flows for the Newton method, `"linear"` and
+`"quadratic"`).
 
 In both cases, the colour gives the status of the run (see
 [`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md)).

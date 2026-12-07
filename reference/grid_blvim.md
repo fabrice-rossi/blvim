@@ -26,7 +26,7 @@ grid_blvim(
   iter_max = 50000,
   conv_check = lifecycle::deprecated(),
   precision = 1e-06,
-  algorithm = c("gradient", "gradient_z", "linear", "quadratic"),
+  algorithm = c("automatic", "gradient_z", "linear", "quadratic"),
   control = blvim_gradient_control(),
   shared_start = FALSE,
   keep_runs = FALSE,
@@ -61,7 +61,9 @@ grid_blvim(
   destination, a numeric matrix with one starting point per row, or an
   object created by
   [`blvim_initialise()`](https://fabrice-rossi.github.io/blvim/reference/blvim_initialise.md).
-  The number of columns of a matrix must equal `ncol(costs)`.
+  The number of columns of a matrix must equal `ncol(costs)`. For
+  \\\alpha\<1\\, the default algorithm uses only the first starting
+  point (see the Default algorithm section).
 
 - kappa:
 
@@ -91,8 +93,8 @@ grid_blvim(
 - epsilon:
 
   A positive numeric scalar giving the update intensity for the
-  `"linear"` and `"quadratic"` algorithms. It is not used by the
-  gradient algorithms.
+  `"linear"` and `"quadratic"` algorithms. It is not used by the other
+  algorithms.
 
 - iter_max:
 
@@ -112,14 +114,15 @@ grid_blvim(
 - algorithm:
 
   A character string selecting the equilibrium algorithm. It must be one
-  of `"gradient"` (default), `"gradient_z"`, `"linear"`, or
-  `"quadratic"`.
+  of `"automatic"` (default), `"gradient_z"` (for \\\alpha\geq 1\\),
+  `"linear"`, or `"quadratic"`; see the sections below.
 
 - control:
 
   A list of parameters for the algorithms, normally produced by
   [`blvim_gradient_control()`](https://fabrice-rossi.github.io/blvim/reference/blvim_gradient_control.md).
-  Only its `history` parameter is used by `"linear"` and `"quadratic"`.
+  Only its `history` parameter is used by `"linear"`, `"quadratic"` and
+  the Newton method of `"automatic"` (\\\alpha\<1\\).
 
 - shared_start:
 
@@ -165,6 +168,16 @@ evaluated only once and the resulting starting points are used for all
 the models. In this case, the `alpha` and `beta` components of the
 context given to the generator contain all the values of `alphas` and
 `betas` rather than a single pair of parameters.
+
+For \\\alpha \< 1\\, the default algorithm uses only the first of
+several starting points, as the equilibrium does not depend on the
+starting point (see
+[`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)).
+Rather than one message per model, `grid_blvim()` gives a single message
+(of class `blvim_single_start`) for the whole grid, after the
+calculation. Similarly, the warning about the slow convergence of the
+`"linear"` and `"quadratic"` algorithms for \\\alpha\\ close to 1 (of
+class `blvim_slow_algorithm`) is given once, before the calculation.
 
 ## Location data
 

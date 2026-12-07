@@ -231,8 +231,9 @@ using the
 [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
 function as follows. By default,
 [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
-computes the equilibrium by maximising a potential function with a
-projected gradient ascent (see
+computes the equilibrium by maximising a potential function, with a
+projected gradient ascent for \\\alpha\geq1\\ and a Newton method for
+\\\alpha\<1\\ (see
 [`vignette("potential")`](https://fabrice-rossi.github.io/blvim/articles/potential.md)).
 The historical update rules of the BLV model are also available
 (`algorithm = "linear"` and `algorithm = "quadratic"`).

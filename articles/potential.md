@@ -1,12 +1,14 @@
 # Potential Maximisation and Gradient Ascent
 
 This vignette describes the potential function of the Harris and Wilson
-model introduced by Osawa, Akamatsu and Kogure (2025), and the projected
-gradient ascent algorithms of
+model introduced by Osawa, Akamatsu and Kogure (2025), and the
+algorithms of
 [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
-that maximise it (`algorithm = "gradient"`, the default, and
-`algorithm = "gradient_z"`). The potential also gives the convergence
-criterion of all the algorithms of
+that maximise it: the projected gradient ascent of the default
+`algorithm = "automatic"` for \\\alpha\geq1\\ and
+`algorithm = "gradient_z"`, and the Newton method used by `"automatic"`
+for \\\alpha\<1\\. The potential also gives the convergence criterion of
+all the algorithms of
 [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md),
 including the Boltzmann–Lotka–Volterra ones. The model itself and the
 Boltzmann–Lotka–Volterra algorithms are presented in
@@ -312,7 +314,9 @@ in the history of the algorithm (see below).
 
 For \\\alpha\leq1\\, the faces of the simplex are not traps: \\g_j\\
 does not vanish when \\U_j\to0\\, and a vanished destination can be
-reactivated.
+reactivated. For \\\alpha\<1\\, \\g_j\\ is even infinite on the faces,
+where the projection puts the iterates: the projected ascent is not used
+in this case (see the [Newton method](#newton-method-for-alpha1) below).
 
 ## Geometry of the Ascent
 
@@ -336,8 +340,10 @@ The two gradient algorithms of
 [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
 differ only by their metric:
 
-- `"gradient"` (the default) uses the Euclidean geometry of the \\U_j\\,
-  \\d_j=1\\;
+- the projected ascent of the default `"automatic"` algorithm (reported
+  as `"gradient"` by
+  [`sim_diagnostic()`](https://fabrice-rossi.github.io/blvim/reference/sim_diagnostic.md))
+  uses the Euclidean geometry of the \\U_j\\, \\d_j=1\\;
 - `"gradient_z"` uses the Euclidean geometry of the attractivenesses
   \\Z_j\\. As \\Z_j=X\_{\rm tot}U_j/\kappa_j\\, the squared Euclidean
   norm of a variation of \\\mathbf{Z}\\ is \\X\_{\rm tot}^2\sum_j
@@ -380,7 +386,7 @@ satisfying \\\sum_j\kappa_jZ_j=X\_{\rm tot}\\) remains admissible for
 does not hold for the quadratic update, whose iterates are on the
 weighted simplex only at equilibrium. Finally, as the metric is
 proportional to \\Z_j\\ (or to \\Z_j^2\\), a vanishing destination slows
-down as it approaches zero. Because of the different metrics, the four
+down as it approaches zero. Because of the different metrics, the
 algorithms of
 [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
 can converge to different equilibria from the same starting point.
@@ -394,7 +400,7 @@ factor, and \\\gamma(\mathbf{U})=0\\ characterises the equilibria up to
 this normalisation. For the quadratic update, the relative residual of
 the constraint, \\\|\sum_j\kappa_jZ_j-X\_{\rm tot}\|/X\_{\rm tot}\\,
 must also be smaller than \\\delta\\. The criterion does not depend on
-\\\epsilon\\ and has the same meaning for the four algorithms.
+\\\epsilon\\ and has the same meaning for all the algorithms.
 
 These updates converge linearly at best: near a strict local maximum,
 the error is multiplied at each iteration by the spectral radius of
@@ -413,6 +419,84 @@ iterations, reports it in
 and stops the iterations with the status `"slow convergence"` when this
 rate shows that the precision cannot be reached within `iter_max`
 iterations.
+
+## Newton Method for \\\alpha\<1\\
+
+For \\\alpha\leq1\\, the functions \\U_j\mapsto(U_j/\kappa_j)^\alpha
+w\_{ij}\\ are concave, and so is \\\Phi\\, as a positive combination of
+logarithms of sums of concave functions. For \\\alpha\<1\\, \\\Phi\\ is
+strictly concave (Osawa, Akamatsu and Kogure, 2025): it has a unique
+maximum, in the interior of the simplex (see above), which is reached
+from any starting point. The projected ascent is not suited to this
+case: \\g_j\\ is infinite on the faces of the simplex, and the maximum
+can have astronomically small coordinates (below \\10^{-50}\\ for
+\\\alpha=0.99\\ in some configurations).
+
+The default `"automatic"` algorithm uses instead, for \\\alpha\<1\\, a
+Newton method on the equilibrium equations written with the logarithms
+\\v_j=\log U_j\\, which represent such small values accurately:
+
+\\ F_j(\mathbf{v})=\log\frac{X\_{\rm tot}U_j}{D_j}=0, \qquad
+U_j=\frac{e^{v_j}}{\sum_k e^{v_k}}. \\ All the computations are done in
+logarithms. The Jacobian matrix of \\\mathbf{F}\\ is
+
+\\ J=(1-\alpha)I+\alpha M, \qquad
+M\_{jk}=\sum\_{i=1}^n\frac{X_iP\_{ij}}{D_j}P\_{ik}. \\ \\M\\ is row
+stochastic and similar to the symmetric positive semidefinite matrix of
+entries \\\sum_iX_iP\_{ij}P\_{ik}/\sqrt{D_jD_k}\\, whose eigenvalues are
+between 0 and 1. The eigenvalues of \\J\\ are therefore between
+\\1-\alpha\\ and 1: \\J\\ is invertible, and the Newton direction
+\\\mathbf{d}=-J^{-1}\mathbf{F}\\ is a descent direction for
+\\\\\mathbf{F}\\^2\\. The step along \\\mathbf{d}\\ is chosen by
+backtracking, with a sufficient decrease condition on
+\\\\\mathbf{F}\\\\. When the line search fails, the algorithm takes the
+fixed-point step \\U_j\leftarrow D_j/X\_{\rm tot}\\, the linear update
+with \\\epsilon=1\\. This step is a minorisation–maximisation step: by
+Jensen’s inequality, \\\log\sum_j(U_j/\kappa_j)^\alpha w\_{ij}\geq
+\sum_jP\_{ij}\log\left((U_j/\kappa_j)^\alpha w\_{ij}/P\_{ij}\right)\\,
+with equality at the current point, and the fixed-point step maximises
+the resulting lower bound of \\\Phi\\, so that it never decreases the
+potential.
+
+The method stops with the duality gap criterion of the other algorithms,
+computed in logarithms. It converges in a few iterations, more when
+\\\alpha\\ is very close to one, for which \\J\\ is close to singular.
+For \\\alpha=1\\, \\J=M\\ can indeed be singular: the potential is
+concave, but its maximum is not unique in general (for instance in
+bipartite models with more destinations than origins), and it can lie on
+a face of the simplex. The `"automatic"` algorithm therefore uses the
+projected gradient ascent for \\\alpha=1\\.
+
+The Boltzmann–Lotka–Volterra updates can be used for \\\alpha\<1\\,
+unless \\\alpha\\ is close to one. Near the maximum, the linear update
+multiplies the error at each iteration by about \\1+\epsilon m\\, where
+\\m\\ is the stability margin of the maximum. At the maximum, the
+linearised dynamics is similar to \\-J\\, so that, when all the
+destinations are active, \\m=\alpha-1-\alpha s\\, where \\s\geq0\\ is
+the smallest eigenvalue of \\M\\. The factor is therefore at most
+\\1-\epsilon(1-\alpha)\\, and the linear update needs up to about
+\\\log\delta/\log(1-\epsilon(1-\alpha))\\ iterations, more than 100,000
+for \\\alpha=0.99\\ with the default values of \\\epsilon\\ and
+\\\delta\\. This upper estimate is close to the actual number of
+iterations when \\M\\ is close to singular: when the rows of \\P\\ are
+similar, i.e. for a long range of interaction compared to the distances
+between the destinations, or when two of its columns are almost
+proportional, i.e. for two destinations close to each other. With a
+short range of interaction, \\s\\ can be close to one and the
+convergence much faster. The quadratic update multiplies the corrections
+by the attractivenesses: its speed depends on their scale, and it is
+much slower when some of them are small, as is common for \\\alpha\\
+close to one. The convergence of both updates can be arbitrarily slow
+for \\\alpha=1\\. The linear update is also slow for \\\alpha\\ slightly
+above one, where the destinations that vanish at the equilibrium first
+decay very slowly. For \\\|1-\alpha\|\<0.1\\,
+[`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
+warns when the estimated number of iterations is larger than `iter_max`
+(with \\\|1-\alpha\|\\ instead of \\1-\alpha\\ for the linear update
+above one, a rough heuristic rather than a bound, and always for
+\\\alpha=1\\). Moreover, a destination with a zero attractiveness keeps
+it: started on a face of the simplex, they cannot reach the maximum, and
+they stop with the status `"stuck on a face"`.
 
 ## Local Maxima and Stability
 
@@ -528,7 +612,7 @@ from the same starting point.
 
 ``` r
 
-algorithms <- c("gradient", "gradient_z", "linear", "quadratic")
+algorithms <- c("automatic", "gradient_z", "linear", "quadratic")
 compare_algorithms <- function(kappa = 1) {
   models <- lapply(algorithms, function(algorithm) {
     blvim(distances, production, 1.5, 1 / 50, attractiveness,
@@ -546,7 +630,7 @@ compare_algorithms <- function(kappa = 1) {
 }
 compare_algorithms()
 #>    algorithm potential iterations           status active diversity
-#> 1   gradient -13.42567         37        converged     13  12.41430
+#> 1  automatic -13.42567         37        converged     13  12.41430
 #> 2 gradient_z -13.42567         37        converged     13  12.41430
 #> 3     linear -13.42568       7588        converged     15  12.41430
 #> 4  quadratic -13.43387      33701 slow convergence     15  12.42027
@@ -568,13 +652,13 @@ the gradient steps matters.
 
 compare_algorithms(kappa = seq(0.5, 2, length.out = 15))
 #>    algorithm potential iterations           status active diversity
-#> 1   gradient -11.31982         22        converged      8  6.789843
+#> 1  automatic -11.31982         22        converged      8  6.789843
 #> 2 gradient_z -11.31982        145        converged      8  6.789843
 #> 3     linear -11.31983       3735        converged     15  6.789844
 #> 4  quadratic -11.36752      29401 slow convergence     15  6.810038
 ```
 
-The `"gradient"` algorithm, whose metric does not depend on the
+The `"automatic"` algorithm, whose metric does not depend on the
 \\\kappa_j\\, converges much faster than the `"gradient_z"` algorithm in
 this example. This depends on the problem and should not be taken as a
 general rule.
@@ -756,6 +840,72 @@ transverse to the weighted simplex: as \\H\mathbf{Z}^\*=-\pmb{\kappa}\\,
 \\J_G\mathbf{Z}^\*=-\pmb{\kappa}\odot\mathbf{Z}^\*\\, which is
 \\-\mathbf{Z}^\*\\ when all the \\\kappa_j\\ are equal to 1. The other
 eigenvalues describe the curvature of the potential on the simplex.
+
+### Unique Maximum for \\\alpha\<1\\
+
+For \\\alpha\<1\\,
+[`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
+uses the Newton method, which reaches the unique maximum of the
+potential in a few iterations, whatever the starting point. We use here
+\\\alpha=0.99\\ and a longer range of interaction.
+
+``` r
+
+newton_model <- blvim(distances, production, 0.99, 1 / 500, attractiveness,
+  bipartite = FALSE
+)
+sim_diagnostic(newton_model)
+#> BLV model obtained with the "newton" algorithm.
+#> ℹ The algorithm converged after 15 iterations:
+#> • Number of flow evaluations: 101.
+#> • Duality gap: 3.610445e-10.
+#> • Return status: "converged".
+```
+
+Starting for instance from a vertex of the simplex, where the first city
+attracts all the production, gives the same equilibrium (up to the
+precision of the algorithm).
+
+``` r
+
+vertex_model <- blvim(distances, production, 0.99, 1 / 500,
+  c(15, rep(0, 14)),
+  bipartite = FALSE
+)
+max(abs(attractiveness(vertex_model) / attractiveness(newton_model) - 1))
+#> [1] 1.166935e-09
+```
+
+Multiple starting points are therefore useless:
+[`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
+uses only the first one and says so in a message.
+
+``` r
+
+set.seed(2)
+newton_runs <- blvim(distances, production, 0.99, 1 / 500,
+  blvim_initialise(n = 20),
+  bipartite = FALSE
+)
+#> For `alpha < 1`, the equilibrium does not depend on the starting point.
+#> ℹ Only the first of the 20 starting points is used (for `alpha = 0.99`).
+nrow(sim_logs(newton_runs))
+#> [1] 1
+```
+
+All the attractivenesses are positive, but some of them are very small:
+the destinations below the activity threshold of \\10^{-5}\\ in rescaled
+attractiveness are not counted as active by
+[`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md).
+
+``` r
+
+signif(sort(attractiveness(newton_model)), 3)
+#>    67482    59350    06088    76351    35238    33063    44109    51454 
+#> 2.28e-14 6.74e-10 4.49e-08 4.19e-06 1.63e-04 1.36e-03 1.40e-03 2.48e-03 
+#>    31555    83137    42218    13055    34172    69123    75056 
+#> 3.51e-03 5.26e-03 2.93e-01 9.80e-01 1.78e+00 5.29e+00 6.64e+00
+```
 
 ## References
 

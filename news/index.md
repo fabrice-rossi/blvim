@@ -1,6 +1,6 @@
 # Changelog
 
-## blvim 0.2.0
+## blvim (development version)
 
 ### Breaking changes
 
@@ -13,12 +13,15 @@
   [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
   and
   [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md)
-  is now `"gradient"`, a projected gradient ascent on the potential (see
-  below). It is much faster than the historical Boltzmann–Lotka–Volterra
-  updates, which remain available with `algorithm = "linear"` (the
-  previous default) and `algorithm = "quadratic"`. As the potential has
-  in general several local maxima, the new default can reach a different
-  equilibrium from the same starting point.
+  is now `"automatic"`: a projected gradient ascent on the potential for
+  `alpha >= 1` and a Newton method for `alpha < 1` (see below). It is
+  much faster than the historical Boltzmann–Lotka–Volterra updates,
+  which remain available with `algorithm = "linear"` (the previous
+  default) and `algorithm = "quadratic"`. These now warn when `alpha` is
+  so close to 1 (from below, or from both sides for `"linear"`) that
+  they may not converge within `iter_max` iterations. As the potential
+  has in general several local maxima for `alpha > 1`, the new default
+  can reach a different equilibrium from the same starting point.
 - the convergence of the `"linear"` and `"quadratic"` algorithms is now
   assessed with the duality gap used by the gradient algorithms,
   evaluated at each iteration on the normalised attractivenesses (and,
@@ -56,11 +59,16 @@ Akamatsu, and Kogure in a recent paper
 - [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
   and
   [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md)
-  now support two new algorithms to find an equilibrium. Both are
-  instances of projected gradient ascent on the potential and differ
-  only in the geometry used for the gradient steps: `"gradient"` (the
-  new default) uses the geometry of rescaled attractivenesses that sum
-  to one, while `"gradient_z"` uses that of the attractivenesses.
+  now support new algorithms to find an equilibrium. The new default,
+  `"automatic"`, uses a projected gradient ascent on the potential for
+  `alpha >= 1`, in the geometry of rescaled attractivenesses that sum to
+  one. For `alpha < 1`, where the potential is strictly concave, it uses
+  a Newton method in the logarithms of the attractivenesses, which
+  reaches the unique equilibrium in a few iterations, even when some
+  attractivenesses are astronomically small (the projected gradient
+  ascent cannot be used in this case). `"gradient_z"` is a projected
+  gradient ascent in the geometry of the attractivenesses (for
+  `alpha >= 1` only).
 - [`sim_diagnostic()`](https://fabrice-rossi.github.io/blvim/reference/sim_diagnostic.md)
   gives details about the behaviour of the iterative algorithms for
   [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
@@ -96,8 +104,13 @@ Akamatsu, and Kogure in a recent paper
   automatically balanced vector of values is used when the initial
   attractivenesses are not provided. When multiple initial
   configurations are provided, the functions select the best solution,
-  that is the one with the largest potential. Summaries of the
-  individual runs are available with
+  that is the one with the largest potential. For `alpha < 1`, where the
+  equilibrium does not depend on the starting point, the default
+  algorithm uses only the first one and says so in a message (a single
+  message for the whole grid in
+  [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md),
+  which also gives the warning about the slow algorithms once).
+  Summaries of the individual runs are available with
   [`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md),
   the corresponding models with
   [`sim_runs()`](https://fabrice-rossi.github.io/blvim/reference/sim_runs.md)

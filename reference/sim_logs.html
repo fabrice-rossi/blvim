@@ -15,7 +15,7 @@ performed by blvim()."><meta property="og:image" content="https://fabrice-rossi.
 
     <a class="navbar-brand me-2" href="../index.html">blvim</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -95,7 +95,8 @@ and the following columns:</p><ul><li><p><code>run</code>: index of the run, fro
 <li><p><code>status</code>: stopping status reported by the algorithm;</p></li>
 <li><p><code>gap</code>: final duality gap (see the Convergence section of <code><a href="blvim.html">blvim()</a></code>);</p></li>
 <li><p><code>evaluations</code>: number of evaluations of the potential (gradient
-algorithms) or of the flows (<code>"linear"</code> and <code>"quadratic"</code>);</p></li>
+algorithms) or of the flows (Newton method, <code>"linear"</code> and
+<code>"quadratic"</code>);</p></li>
 <li><p><code>n_active</code>: number of active destinations of the final configuration;</p></li>
 <li><p><code>configuration</code>: identifier of the final configuration (see details);</p></li>
 <li><p><code>selected</code>: whether the run is the one returned by <code><a href="blvim.html">blvim()</a></code>.</p></li>

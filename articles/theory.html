@@ -30,7 +30,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">blvim</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -266,8 +266,9 @@ D^{t}_j-Z^{t}_j\right)Z^{t}_j.
 (<code>algorithm = "linear"</code> and
 <code>algorithm = "quadratic"</code>). They are kept for historical
 reasons: they converge slowly, in particular when some destinations
-vanish, and <code><a href="../reference/blvim.html">blvim()</a></code> uses by default a projected gradient
-ascent algorithm (see below).</p>
+vanish or when <span class="math inline">\(\alpha\)</span> is close to
+one, and <code><a href="../reference/blvim.html">blvim()</a></code> uses by default faster algorithms (see
+below).</p>
 </div>
 <div class="section level3">
 <h3 id="equilibria-as-maxima-of-a-potential">Equilibria as Maxima of a Potential<a class="anchor" aria-label="anchor" href="#equilibria-as-maxima-of-a-potential"></a>
@@ -277,13 +278,16 @@ Wilson model is a potential game: its equilibria are the critical points
 of a potential function, computed by <code><a href="../reference/sim_potential.html">sim_potential()</a></code>, on
 the set of attractivenesses that satisfy <span class="math inline">\(\sum_j \kappa_j Z_j = \sum_i X_i\)</span>. This
 gives a criterion to compare equilibria, the most likely ones being
-those with the largest potential, and another way to compute them:
-<code><a href="../reference/blvim.html">blvim()</a></code> provides projected gradient ascent algorithms
-(<code>algorithm = "gradient"</code>, the default, and
-<code>algorithm = "gradient_z"</code>) that maximise the potential
-directly. The potential also provides a convergence criterion shared by
-all the algorithms of <code><a href="../reference/blvim.html">blvim()</a></code>. These aspects are described
-in <code><a href="../articles/potential.html">vignette("potential")</a></code>.</p>
+those with the largest potential, and another way to compute them: the
+default <code>algorithm = "automatic"</code> of <code><a href="../reference/blvim.html">blvim()</a></code>
+maximises the potential directly, with a projected gradient ascent for
+<span class="math inline">\(\alpha\geq1\)</span> (also available with
+another geometry as <code>algorithm = "gradient_z"</code>) and a Newton
+method for <span class="math inline">\(\alpha&lt;1\)</span>, where the
+potential is strictly concave and its maximum unique. The potential also
+provides a convergence criterion shared by all the algorithms of
+<code><a href="../reference/blvim.html">blvim()</a></code>. These aspects are described in
+<code><a href="../articles/potential.html">vignette("potential")</a></code>.</p>
 </div>
 <div class="section level3">
 <h3 id="diversity">Diversity<a class="anchor" aria-label="anchor" href="#diversity"></a>

@@ -163,9 +163,9 @@ Both update rules are implemented in
 [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
 (`algorithm = "linear"` and `algorithm = "quadratic"`). They are kept
 for historical reasons: they converge slowly, in particular when some
-destinations vanish, and
+destinations vanish or when \\\alpha\\ is close to one, and
 [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
-uses by default a projected gradient ascent algorithm (see below).
+uses by default faster algorithms (see below).
 
 ### Equilibria as Maxima of a Potential
 
@@ -176,12 +176,13 @@ potential function, computed by
 on the set of attractivenesses that satisfy \\\sum_j \kappa_j Z_j =
 \sum_i X_i\\. This gives a criterion to compare equilibria, the most
 likely ones being those with the largest potential, and another way to
-compute them:
+compute them: the default `algorithm = "automatic"` of
 [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
-provides projected gradient ascent algorithms (`algorithm = "gradient"`,
-the default, and `algorithm = "gradient_z"`) that maximise the potential
-directly. The potential also provides a convergence criterion shared by
-all the algorithms of
+maximises the potential directly, with a projected gradient ascent for
+\\\alpha\geq1\\ (also available with another geometry as
+`algorithm = "gradient_z"`) and a Newton method for \\\alpha\<1\\, where
+the potential is strictly concave and its maximum unique. The potential
+also provides a convergence criterion shared by all the algorithms of
 [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md).
 These aspects are described in
 [`vignette("potential")`](https://fabrice-rossi.github.io/blvim/articles/potential.md).

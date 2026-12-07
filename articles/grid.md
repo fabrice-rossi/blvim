@@ -59,9 +59,9 @@ For the \\\alpha\\ parameter, we generally recommend focussing on values
 strictly larger than 1 (setting \\\alpha=1\\ significantly slows down
 the convergence of the historical Boltzmann–Lotka–Volterra algorithms of
 [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md),
-but not of its default gradient algorithm). For \\\beta\\, we aim to
-cover local models (with a large \\\beta\\) and long-range ones (with a
-small \\\beta\\). Here, distances between positions range from 1 to
+but not of its default algorithm). For \\\beta\\, we aim to cover local
+models (with a large \\\beta\\) and long-range ones (with a small
+\\\beta\\). Here, distances between positions range from 1 to
 approximately 7, so a typical range for \\\frac{1}{\beta}\\ could be
 \\\[0.5, 4\]\\. However, in this simple example, all models send their
 flows to the central location as soon as \\\frac{1}{\beta}\\ is slightly

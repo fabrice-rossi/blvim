@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="index.html">blvim</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -190,7 +190,7 @@
 <p>A. Wilson’s <strong>Boltzmann–Lotka–Volterra (BLV) interaction model</strong> builds upon the production-constrained maximum entropy model. The core idea is to update the attractiveness of the destination locations based on their incoming flows.</p>
 <p>Ideally, we aim for the following condition to hold in the limit:</p>
 <p><span class="math display">\[Z_j =\sum_{i=1}^{n}Y_{ij}, \]</span></p>
-<p>where the flows are given by the equations above. The model is estimated using the <code><a href="reference/blvim.html">blvim()</a></code> function as follows. By default, <code><a href="reference/blvim.html">blvim()</a></code> computes the equilibrium by maximising a potential function with a projected gradient ascent (see <code><a href="articles/potential.html">vignette("potential")</a></code>). The historical update rules of the BLV model are also available (<code>algorithm = "linear"</code> and <code>algorithm = "quadratic"</code>).</p>
+<p>where the flows are given by the equations above. The model is estimated using the <code><a href="reference/blvim.html">blvim()</a></code> function as follows. By default, <code><a href="reference/blvim.html">blvim()</a></code> computes the equilibrium by maximising a potential function, with a projected gradient ascent for <span class="math inline">\(\alpha\geq1\)</span> and a Newton method for <span class="math inline">\(\alpha&lt;1\)</span> (see <code><a href="articles/potential.html">vignette("potential")</a></code>). The historical update rules of the BLV model are also available (<code>algorithm = "linear"</code> and <code>algorithm = "quadratic"</code>).</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">a_blv_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/blvim.html">blvim</a></span><span class="op">(</span><span class="va">cost_matrix</span>, <span class="va">X</span>, alpha <span class="op">=</span> <span class="fl">1.1</span>, beta <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">500000</span>, <span class="va">Z</span><span class="op">)</span></span>
 <span><span class="va">a_blv_model</span></span>

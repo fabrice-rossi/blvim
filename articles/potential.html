@@ -30,7 +30,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">blvim</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -87,9 +87,11 @@
     
 <p>This vignette describes the potential function of the Harris and
 Wilson model introduced by Osawa, Akamatsu and Kogure (2025), and the
-projected gradient ascent algorithms of <code><a href="../reference/blvim.html">blvim()</a></code> that
-maximise it (<code>algorithm = "gradient"</code>, the default, and
-<code>algorithm = "gradient_z"</code>). The potential also gives the
+algorithms of <code><a href="../reference/blvim.html">blvim()</a></code> that maximise it: the projected
+gradient ascent of the default <code>algorithm = "automatic"</code> for
+<span class="math inline">\(\alpha\geq1\)</span> and
+<code>algorithm = "gradient_z"</code>, and the Newton method used by
+<code>"automatic"</code> for <span class="math inline">\(\alpha&lt;1\)</span>. The potential also gives the
 convergence criterion of all the algorithms of <code><a href="../reference/blvim.html">blvim()</a></code>,
 including the Boltzmann–Lotka–Volterra ones. The model itself and the
 Boltzmann–Lotka–Volterra algorithms are presented in
@@ -416,7 +418,10 @@ algorithm (see below).</p>
 <p>For <span class="math inline">\(\alpha\leq1\)</span>, the faces of
 the simplex are not traps: <span class="math inline">\(g_j\)</span> does
 not vanish when <span class="math inline">\(U_j\to0\)</span>, and a
-vanished destination can be reactivated.</p>
+vanished destination can be reactivated. For <span class="math inline">\(\alpha&lt;1\)</span>, <span class="math inline">\(g_j\)</span> is even infinite on the faces, where
+the projection puts the iterates: the projected ascent is not used in
+this case (see the <a href="#newton-method-for-alpha1">Newton method</a>
+below).</p>
 </div>
 </div>
 <div class="section level2">
@@ -442,9 +447,9 @@ unit mean, which keeps the meaning of <code>rho_init</code>.</p>
 <p>The two gradient algorithms of <code><a href="../reference/blvim.html">blvim()</a></code> differ only by
 their metric:</p>
 <ul>
-<li>
-<code>"gradient"</code> (the default) uses the Euclidean geometry of
-the <span class="math inline">\(U_j\)</span>, <span class="math inline">\(d_j=1\)</span>;</li>
+<li>the projected ascent of the default <code>"automatic"</code>
+algorithm (reported as <code>"gradient"</code> by
+<code><a href="../reference/sim_diagnostic.html">sim_diagnostic()</a></code>) uses the Euclidean geometry of the <span class="math inline">\(U_j\)</span>, <span class="math inline">\(d_j=1\)</span>;</li>
 <li>
 <code>"gradient_z"</code> uses the Euclidean geometry of the
 attractivenesses <span class="math inline">\(Z_j\)</span>. As <span class="math inline">\(Z_j=X_{\rm tot}U_j/\kappa_j\)</span>, the squared
@@ -490,7 +495,7 @@ iterates are on the weighted simplex only at equilibrium. Finally, as
 the metric is proportional to <span class="math inline">\(Z_j\)</span>
 (or to <span class="math inline">\(Z_j^2\)</span>), a vanishing
 destination slows down as it approaches zero. Because of the different
-metrics, the four algorithms of <code><a href="../reference/blvim.html">blvim()</a></code> can converge to
+metrics, the algorithms of <code><a href="../reference/blvim.html">blvim()</a></code> can converge to
 different equilibria from the same starting point.</p>
 <p>The Boltzmann–Lotka–Volterra algorithms use the stopping criterion of
 the projected ascent. As their iterates are not necessarily on the unit
@@ -502,7 +507,7 @@ the equilibria up to this normalisation. For the quadratic update, the
 relative residual of the constraint, <span class="math inline">\(|\sum_j\kappa_jZ_j-X_{\rm tot}|/X_{\rm
 tot}\)</span>, must also be smaller than <span class="math inline">\(\delta\)</span>. The criterion does not depend on
 <span class="math inline">\(\epsilon\)</span> and has the same meaning
-for the four algorithms.</p>
+for all the algorithms.</p>
 <p>These updates converge linearly at best: near a strict local maximum,
 the error is multiplied at each iteration by the spectral radius of
 <span class="math inline">\(I+\epsilon\,{\rm
@@ -519,6 +524,84 @@ with the status <code>"slow convergence"</code> when this rate shows
 that the precision cannot be reached within <code>iter_max</code>
 iterations.</p>
 </div>
+</div>
+<div class="section level2">
+<h2 id="newton-method-for-alpha1">Newton Method for <span class="math inline">\(\alpha&lt;1\)</span><a class="anchor" aria-label="anchor" href="#newton-method-for-alpha1"></a>
+</h2>
+<p>For <span class="math inline">\(\alpha\leq1\)</span>, the functions
+<span class="math inline">\(U_j\mapsto(U_j/\kappa_j)^\alpha
+w_{ij}\)</span> are concave, and so is <span class="math inline">\(\Phi\)</span>, as a positive combination of
+logarithms of sums of concave functions. For <span class="math inline">\(\alpha&lt;1\)</span>, <span class="math inline">\(\Phi\)</span> is strictly concave (Osawa, Akamatsu
+and Kogure, 2025): it has a unique maximum, in the interior of the
+simplex (see above), which is reached from any starting point. The
+projected ascent is not suited to this case: <span class="math inline">\(g_j\)</span> is infinite on the faces of the
+simplex, and the maximum can have astronomically small coordinates
+(below <span class="math inline">\(10^{-50}\)</span> for <span class="math inline">\(\alpha=0.99\)</span> in some configurations).</p>
+<p>The default <code>"automatic"</code> algorithm uses instead, for
+<span class="math inline">\(\alpha&lt;1\)</span>, a Newton method on the
+equilibrium equations written with the logarithms <span class="math inline">\(v_j=\log U_j\)</span>, which represent such small
+values accurately:</p>
+<p><span class="math display">\[
+F_j(\mathbf{v})=\log\frac{X_{\rm tot}U_j}{D_j}=0,
+\qquad
+U_j=\frac{e^{v_j}}{\sum_k e^{v_k}}.
+\]</span> All the computations are done in logarithms. The Jacobian
+matrix of <span class="math inline">\(\mathbf{F}\)</span> is</p>
+<p><span class="math display">\[
+J=(1-\alpha)I+\alpha M,
+\qquad
+M_{jk}=\sum_{i=1}^n\frac{X_iP_{ij}}{D_j}P_{ik}.
+\]</span> <span class="math inline">\(M\)</span> is row stochastic and
+similar to the symmetric positive semidefinite matrix of entries <span class="math inline">\(\sum_iX_iP_{ij}P_{ik}/\sqrt{D_jD_k}\)</span>,
+whose eigenvalues are between 0 and 1. The eigenvalues of <span class="math inline">\(J\)</span> are therefore between <span class="math inline">\(1-\alpha\)</span> and 1: <span class="math inline">\(J\)</span> is invertible, and the Newton direction
+<span class="math inline">\(\mathbf{d}=-J^{-1}\mathbf{F}\)</span> is a
+descent direction for <span class="math inline">\(\|\mathbf{F}\|^2\)</span>. The step along <span class="math inline">\(\mathbf{d}\)</span> is chosen by backtracking,
+with a sufficient decrease condition on <span class="math inline">\(\|\mathbf{F}\|\)</span>. When the line search
+fails, the algorithm takes the fixed-point step <span class="math inline">\(U_j\leftarrow D_j/X_{\rm tot}\)</span>, the linear
+update with <span class="math inline">\(\epsilon=1\)</span>. This step
+is a minorisation–maximisation step: by Jensen’s inequality, <span class="math inline">\(\log\sum_j(U_j/\kappa_j)^\alpha w_{ij}\geq
+\sum_jP_{ij}\log\left((U_j/\kappa_j)^\alpha
+w_{ij}/P_{ij}\right)\)</span>, with equality at the current point, and
+the fixed-point step maximises the resulting lower bound of <span class="math inline">\(\Phi\)</span>, so that it never decreases the
+potential.</p>
+<p>The method stops with the duality gap criterion of the other
+algorithms, computed in logarithms. It converges in a few iterations,
+more when <span class="math inline">\(\alpha\)</span> is very close to
+one, for which <span class="math inline">\(J\)</span> is close to
+singular. For <span class="math inline">\(\alpha=1\)</span>, <span class="math inline">\(J=M\)</span> can indeed be singular: the potential
+is concave, but its maximum is not unique in general (for instance in
+bipartite models with more destinations than origins), and it can lie on
+a face of the simplex. The <code>"automatic"</code> algorithm therefore
+uses the projected gradient ascent for <span class="math inline">\(\alpha=1\)</span>.</p>
+<p>The Boltzmann–Lotka–Volterra updates can be used for <span class="math inline">\(\alpha&lt;1\)</span>, unless <span class="math inline">\(\alpha\)</span> is close to one. Near the maximum,
+the linear update multiplies the error at each iteration by about <span class="math inline">\(1+\epsilon m\)</span>, where <span class="math inline">\(m\)</span> is the stability margin of the maximum.
+At the maximum, the linearised dynamics is similar to <span class="math inline">\(-J\)</span>, so that, when all the destinations
+are active, <span class="math inline">\(m=\alpha-1-\alpha s\)</span>,
+where <span class="math inline">\(s\geq0\)</span> is the smallest
+eigenvalue of <span class="math inline">\(M\)</span>. The factor is
+therefore at most <span class="math inline">\(1-\epsilon(1-\alpha)\)</span>, and the linear
+update needs up to about <span class="math inline">\(\log\delta/\log(1-\epsilon(1-\alpha))\)</span>
+iterations, more than 100,000 for <span class="math inline">\(\alpha=0.99\)</span> with the default values of
+<span class="math inline">\(\epsilon\)</span> and <span class="math inline">\(\delta\)</span>. This upper estimate is close to
+the actual number of iterations when <span class="math inline">\(M\)</span> is close to singular: when the rows of
+<span class="math inline">\(P\)</span> are similar, i.e. for a long
+range of interaction compared to the distances between the destinations,
+or when two of its columns are almost proportional, i.e. for two
+destinations close to each other. With a short range of interaction,
+<span class="math inline">\(s\)</span> can be close to one and the
+convergence much faster. The quadratic update multiplies the corrections
+by the attractivenesses: its speed depends on their scale, and it is
+much slower when some of them are small, as is common for <span class="math inline">\(\alpha\)</span> close to one. The convergence of
+both updates can be arbitrarily slow for <span class="math inline">\(\alpha=1\)</span>. The linear update is also slow
+for <span class="math inline">\(\alpha\)</span> slightly above one,
+where the destinations that vanish at the equilibrium first decay very
+slowly. For <span class="math inline">\(|1-\alpha|&lt;0.1\)</span>,
+<code><a href="../reference/blvim.html">blvim()</a></code> warns when the estimated number of iterations is
+larger than <code>iter_max</code> (with <span class="math inline">\(|1-\alpha|\)</span> instead of <span class="math inline">\(1-\alpha\)</span> for the linear update above one,
+a rough heuristic rather than a bound, and always for <span class="math inline">\(\alpha=1\)</span>). Moreover, a destination with a
+zero attractiveness keeps it: started on a face of the simplex, they
+cannot reach the maximum, and they stop with the status
+<code>"stuck on a face"</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="local-maxima-and-stability">Local Maxima and Stability<a class="anchor" aria-label="anchor" href="#local-maxima-and-stability"></a>
@@ -654,7 +737,7 @@ data set in a non-bipartite setting, with unit productions.</p>
 <p>We run the four algorithms of <code><a href="../reference/blvim.html">blvim()</a></code> from the same
 starting point.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">algorithms</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"gradient"</span>, <span class="st">"gradient_z"</span>, <span class="st">"linear"</span>, <span class="st">"quadratic"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">algorithms</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"automatic"</span>, <span class="st">"gradient_z"</span>, <span class="st">"linear"</span>, <span class="st">"quadratic"</span><span class="op">)</span></span>
 <span><span class="va">compare_algorithms</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">kappa</span> <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">models</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">algorithms</span>, <span class="kw">function</span><span class="op">(</span><span class="va">algorithm</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="fu"><a href="../reference/blvim.html">blvim</a></span><span class="op">(</span><span class="va">distances</span>, <span class="va">production</span>, <span class="fl">1.5</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">50</span>, <span class="va">attractiveness</span>,</span>
@@ -672,7 +755,7 @@ starting point.</p>
 <span><span class="op">}</span></span>
 <span><span class="fu">compare_algorithms</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    algorithm potential iterations           status active diversity</span></span>
-<span><span class="co">#&gt; 1   gradient -13.42567         37        converged     13  12.41430</span></span>
+<span><span class="co">#&gt; 1  automatic -13.42567         37        converged     13  12.41430</span></span>
 <span><span class="co">#&gt; 2 gradient_z -13.42567         37        converged     13  12.41430</span></span>
 <span><span class="co">#&gt; 3     linear -13.42568       7588        converged     15  12.41430</span></span>
 <span><span class="co">#&gt; 4  quadratic -13.43387      33701 slow convergence     15  12.42027</span></span></code></pre></div>
@@ -689,11 +772,11 @@ of the gradient steps matters.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">compare_algorithms</span><span class="op">(</span>kappa <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">2</span>, length.out <span class="op">=</span> <span class="fl">15</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    algorithm potential iterations           status active diversity</span></span>
-<span><span class="co">#&gt; 1   gradient -11.31982         22        converged      8  6.789843</span></span>
+<span><span class="co">#&gt; 1  automatic -11.31982         22        converged      8  6.789843</span></span>
 <span><span class="co">#&gt; 2 gradient_z -11.31982        145        converged      8  6.789843</span></span>
 <span><span class="co">#&gt; 3     linear -11.31983       3735        converged     15  6.789844</span></span>
 <span><span class="co">#&gt; 4  quadratic -11.36752      29401 slow convergence     15  6.810038</span></span></code></pre></div>
-<p>The <code>"gradient"</code> algorithm, whose metric does not depend
+<p>The <code>"automatic"</code> algorithm, whose metric does not depend
 on the <span class="math inline">\(\kappa_j\)</span>, converges much
 faster than the <code>"gradient_z"</code> algorithm in this example.
 This depends on the problem and should not be taken as a general
@@ -832,6 +915,56 @@ transverse to the weighted simplex: as <span class="math inline">\(H\mathbf{Z}^*
 which is <span class="math inline">\(-\mathbf{Z}^*\)</span> when all the
 <span class="math inline">\(\kappa_j\)</span> are equal to 1. The other
 eigenvalues describe the curvature of the potential on the simplex.</p>
+</div>
+<div class="section level3">
+<h3 id="unique-maximum-for-alpha1">Unique Maximum for <span class="math inline">\(\alpha&lt;1\)</span><a class="anchor" aria-label="anchor" href="#unique-maximum-for-alpha1"></a>
+</h3>
+<p>For <span class="math inline">\(\alpha&lt;1\)</span>,
+<code><a href="../reference/blvim.html">blvim()</a></code> uses the Newton method, which reaches the unique
+maximum of the potential in a few iterations, whatever the starting
+point. We use here <span class="math inline">\(\alpha=0.99\)</span> and
+a longer range of interaction.</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">newton_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blvim.html">blvim</a></span><span class="op">(</span><span class="va">distances</span>, <span class="va">production</span>, <span class="fl">0.99</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">500</span>, <span class="va">attractiveness</span>,</span>
+<span>  bipartite <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/sim_diagnostic.html">sim_diagnostic</a></span><span class="op">(</span><span class="va">newton_model</span><span class="op">)</span></span>
+<span><span class="co">#&gt; BLV model obtained with the "newton" algorithm.</span></span>
+<span><span class="co">#&gt; ℹ The algorithm converged after <span style="color: #0000BB;">15</span> iterations:</span></span>
+<span><span class="co">#&gt; • Number of flow evaluations: <span style="color: #0000BB;">101</span>.</span></span>
+<span><span class="co">#&gt; • Duality gap: <span style="color: #0000BB;">3.610445e-10</span>.</span></span>
+<span><span class="co">#&gt; • Return status: "converged".</span></span></code></pre></div>
+<p>Starting for instance from a vertex of the simplex, where the first
+city attracts all the production, gives the same equilibrium (up to the
+precision of the algorithm).</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">vertex_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blvim.html">blvim</a></span><span class="op">(</span><span class="va">distances</span>, <span class="va">production</span>, <span class="fl">0.99</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">500</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">15</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">14</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  bipartite <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="../reference/attractiveness.html">attractiveness</a></span><span class="op">(</span><span class="va">vertex_model</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="../reference/attractiveness.html">attractiveness</a></span><span class="op">(</span><span class="va">newton_model</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 1.166935e-09</span></span></code></pre></div>
+<p>Multiple starting points are therefore useless: <code><a href="../reference/blvim.html">blvim()</a></code>
+uses only the first one and says so in a message.</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">newton_runs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blvim.html">blvim</a></span><span class="op">(</span><span class="va">distances</span>, <span class="va">production</span>, <span class="fl">0.99</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">500</span>,</span>
+<span>  <span class="fu"><a href="../reference/blvim_initialise.html">blvim_initialise</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">20</span><span class="op">)</span>,</span>
+<span>  bipartite <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt; For `alpha &lt; 1`, the equilibrium does not depend on the starting point.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Only the first of the 20 starting points is used (for `alpha = 0.99`).</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="fu"><a href="../reference/sim_logs.html">sim_logs</a></span><span class="op">(</span><span class="va">newton_runs</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 1</span></span></code></pre></div>
+<p>All the attractivenesses are positive, but some of them are very
+small: the destinations below the activity threshold of <span class="math inline">\(10^{-5}\)</span> in rescaled attractiveness are
+not counted as active by <code><a href="../reference/sim_logs.html">sim_logs()</a></code>.</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="../reference/attractiveness.html">attractiveness</a></span><span class="op">(</span><span class="va">newton_model</span><span class="op">)</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    67482    59350    06088    76351    35238    33063    44109    51454 </span></span>
+<span><span class="co">#&gt; 2.28e-14 6.74e-10 4.49e-08 4.19e-06 1.63e-04 1.36e-03 1.40e-03 2.48e-03 </span></span>
+<span><span class="co">#&gt;    31555    83137    42218    13055    34172    69123    75056 </span></span>
+<span><span class="co">#&gt; 3.51e-03 5.26e-03 2.93e-01 9.80e-01 1.78e+00 5.29e+00 6.64e+00</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">

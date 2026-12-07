@@ -23,7 +23,7 @@ object of class sim_list which contains the resulting models."><meta property="o
 
     <a class="navbar-brand me-2" href="../index.html">blvim</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -86,7 +86,7 @@ object of class <code>sim_list</code> which contains the resulting models.</p>
 <span>  iter_max <span class="op">=</span> <span class="fl">50000</span>,</span>
 <span>  conv_check <span class="op">=</span> <span class="fu">lifecycle</span><span class="fu">::</span><span class="fu"><a href="https://lifecycle.r-lib.org/reference/deprecated.html" class="external-link">deprecated</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  precision <span class="op">=</span> <span class="fl">1e-06</span>,</span>
-<span>  algorithm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"gradient"</span>, <span class="st">"gradient_z"</span>, <span class="st">"linear"</span>, <span class="st">"quadratic"</span><span class="op">)</span>,</span>
+<span>  algorithm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"automatic"</span>, <span class="st">"gradient_z"</span>, <span class="st">"linear"</span>, <span class="st">"quadratic"</span><span class="op">)</span>,</span>
 <span>  control <span class="op">=</span> <span class="fu"><a href="blvim_gradient_control.html">blvim_gradient_control</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  shared_start <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  keep_runs <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -121,7 +121,8 @@ reach at least one destination.</p></dd>
 automatic single-point initialisation, a numeric vector with one value per
 destination, a numeric matrix with one starting point per row, or an
 object created by <code><a href="blvim_initialise.html">blvim_initialise()</a></code>. The number of columns of a matrix
-must equal <code>ncol(costs)</code>.</p></dd>
+must equal <code>ncol(costs)</code>. For \(\alpha&lt;1\), the default algorithm uses
+only the first starting point (see the Default algorithm section).</p></dd>
 
 
 <dt id="arg-kappa">kappa<a class="anchor" aria-label="anchor" href="#arg-kappa"></a></dt>
@@ -150,8 +151,8 @@ destination locations (see details)</p></dd>
 
 <dt id="arg-epsilon">epsilon<a class="anchor" aria-label="anchor" href="#arg-epsilon"></a></dt>
 <dd><p>A positive numeric scalar giving the update intensity for
-the <code>"linear"</code> and <code>"quadratic"</code> algorithms. It is not used by the
-gradient algorithms.</p></dd>
+the <code>"linear"</code> and <code>"quadratic"</code> algorithms. It is not used by the other
+algorithms.</p></dd>
 
 
 <dt id="arg-iter-max">iter_max<a class="anchor" aria-label="anchor" href="#arg-iter-max"></a></dt>
@@ -171,14 +172,16 @@ tolerance, used by all the algorithms; see the Convergence section.</p></dd>
 
 <dt id="arg-algorithm">algorithm<a class="anchor" aria-label="anchor" href="#arg-algorithm"></a></dt>
 <dd><p>A character string selecting the equilibrium algorithm. It
-must be one of <code>"gradient"</code> (default), <code>"gradient_z"</code>, <code>"linear"</code>, or
-<code>"quadratic"</code>.</p></dd>
+must be one of <code>"automatic"</code> (default), <code>"gradient_z"</code> (for
+\(\alpha\geq 1\)), <code>"linear"</code>, or <code>"quadratic"</code>; see the sections
+below.</p></dd>
 
 
 <dt id="arg-control">control<a class="anchor" aria-label="anchor" href="#arg-control"></a></dt>
 <dd><p>A list of parameters for the algorithms, normally produced
 by <code><a href="blvim_gradient_control.html">blvim_gradient_control()</a></code>. Only its <code>history</code> parameter is used by
-<code>"linear"</code> and <code>"quadratic"</code>.</p></dd>
+<code>"linear"</code>, <code>"quadratic"</code> and the Newton method of <code>"automatic"</code>
+(\(\alpha&lt;1\)).</p></dd>
 
 
 <dt id="arg-shared-start">shared_start<a class="anchor" aria-label="anchor" href="#arg-shared-start"></a></dt>
@@ -222,6 +225,13 @@ generator is evaluated only once and the resulting starting points are used
 for all the models. In this case, the <code>alpha</code> and <code>beta</code> components of the
 context given to the generator contain all the values of <code>alphas</code> and
 <code>betas</code> rather than a single pair of parameters.</p>
+<p>For \(\alpha &lt; 1\), the default algorithm uses only the first of
+several starting points, as the equilibrium does not depend on the starting
+point (see <code><a href="blvim.html">blvim()</a></code>). Rather than one message per model, <code>grid_blvim()</code>
+gives a single message (of class <code>blvim_single_start</code>) for the whole grid,
+after the calculation. Similarly, the warning about the slow convergence of
+the <code>"linear"</code> and <code>"quadratic"</code> algorithms for \(\alpha\) close to 1
+(of class <code>blvim_slow_algorithm</code>) is given once, before the calculation.</p>
 </div>
 
     </div>

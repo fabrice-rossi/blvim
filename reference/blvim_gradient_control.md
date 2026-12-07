@@ -1,12 +1,16 @@
 # Control parameters for the blvim algorithms
 
-This function returns a list of parameters used to tune the gradient
-algorithms of
-[`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md).
-Most of these parameters control the line search algorithm, which is a
-standard backtracking method with the Armijo stopping criterion. The
-`preconditioner` parameter changes the geometry used for the gradient
-steps.
+This function returns a list of parameters used to tune the projected
+gradient ascent of
+[`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md),
+used by the `"automatic"` algorithm for \\\alpha\geq 1\\ and by the
+`"gradient_z"` algorithm. Most of these parameters control the line
+search algorithm, which is a standard backtracking method with the
+Armijo stopping criterion. The `preconditioner` parameter changes the
+geometry used for the gradient steps. The other algorithms of
+[`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md),
+including the Newton method used by `"automatic"` for \\\alpha\<1\\, use
+only the `history` parameter.
 
 ## Usage
 
@@ -27,8 +31,8 @@ blvim_gradient_control(
 
   Initial value of the gradient step in the line search. The step is
   applied to the rescaled attractivenesses \\U_j\\, which sum to one,
-  and has the same meaning for the `"gradient"` and `"gradient_z"`
-  algorithms; see
+  and has the same meaning for the gradient ascent of `"automatic"` and
+  for `"gradient_z"`; see
   [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md).
 
 - shrink:
@@ -48,7 +52,7 @@ blvim_gradient_control(
   `NULL` (default) or a vector of strictly positive values with one
   value per destination location. The gradient of the potential with
   respect to the variables of the algorithm (the rescaled
-  attractivenesses \\U_j\\ for `"gradient"` and the attractivenesses
+  attractivenesses \\U_j\\ for `"automatic"` and the attractivenesses
   \\Z_j\\ for `"gradient_z"`) is multiplied component-wise by this
   vector, and trial points are projected onto the simplex using the
   corresponding weighted Euclidean norm. The resulting preconditioner is
