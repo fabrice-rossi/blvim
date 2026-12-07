@@ -419,6 +419,12 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   and are repeated in all the panels; the limits of the map remain those of
   the locations (unless `adjust_limits = TRUE`), the background being
   clipped instead of removed.
+* new data sets on the archaeological sites of the Khabur Triangle during the
+  Middle Bronze Age and the Iron Age, from Davies et al. (2014,
+  <https://doi.org/10.1016/j.jas.2013.12.014>): the sites with their estimated
+  sizes (`khabur_mba_sites`, `khabur_ia_sites`), the travel costs between
+  them (`khabur_mba_costs`, `khabur_ia_costs`) and the waterways of the region
+  (`khabur_rivers`), distributed under CC-BY by the authors of the paper.
 
 ## Documentation
 
