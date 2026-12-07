@@ -43,3 +43,20 @@ queries a local OSRM instance to obtain the data.
 Once the `insee.R` and `osm_osrm.R`/`ign_geoservices.R` scripts have been 
 successfully run, the `frenchcities.R` can be run to include the data in the 
 package. 
+
+# Khabur Triangle data sets
+
+The Khabur Triangle data sets (`khabur_mba_sites`, `khabur_mba_costs`,
+`khabur_ia_sites`, `khabur_ia_costs`, `khabur_rivers`) are created by the
+`khabur.R` script from the data of the Khabur model of Davies et al. (2014,
+*Journal of Archaeological Science* 43, 141–154,
+[doi:10.1016/j.jas.2013.12.014](https://doi.org/10.1016/j.jas.2013.12.014)),
+distributed under the CC-BY licence at
+<https://discovery.ucl.ac.uk/id/eprint/1414597/> by its authors, Toby Davies,
+Hannah Fry, Alan Wilson, Alessio Palmisano, Mark Altaweel and Karen Radner
+(the attribution must name all of them). The site does not allow
+automated downloads: download the `KhaburModeling.zip` archive by hand, save it
+in `data-raw/download/` and run `khabur.R` from the root of the project. The
+production of the data is described in the paper; the changes made to the
+original files (duplicate site, extra cost columns) are listed at the top of
+the script.
