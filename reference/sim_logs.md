@@ -70,11 +70,12 @@ Run summaries are retained independently of the value of `keep_runs`.
 The final configuration of a run is described by its rescaled
 attractivenesses \\U_j = \kappa_j Z_j / \sum_k \kappa_k Z_k\\. A
 destination is active when \\U_j\\ is larger than `active_tolerance`
-(\\10^{-5}\\ by default). Two runs reach the same configuration when
-they have the same active destinations and their rescaled
-attractivenesses differ by at most `configuration_tolerance` (maximum of
-the absolute differences). By default, this tolerance is the square root
-of the `precision` used by
+(\\10^{-5}\\ by default, see
+[`sim_active()`](https://fabrice-rossi.github.io/blvim/reference/sim_active.md)).
+Two runs reach the same configuration when they have the same active
+destinations and their rescaled attractivenesses differ by at most
+`configuration_tolerance` (maximum of the absolute differences). By
+default, this tolerance is the square root of the `precision` used by
 [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
 (\\10^{-3}\\ for the default precision), which leaves a safety margin
 with respect to the accuracy of the final configurations, in particular

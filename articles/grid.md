@@ -674,8 +674,7 @@ positions.
 
 ``` r
 
-autoplot(euro_models, with_names = TRUE) +
-  theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1))
+autoplot(euro_models, with_names = TRUE)
 ```
 
 ![A variability plot matrix for flows between European cities. The
@@ -954,7 +953,6 @@ autoplot(euro_models_centre[[1]],
   flows = "full", with_positions = TRUE,
   arrow = arrow(length = unit(0.015, "npc"))
 ) +
-  scale_linewidth_continuous(range = c(0, 2)) +
   coord_sf(crs = "epsg:4326")
 ```
 
@@ -976,7 +974,6 @@ autoplot(euro_models_centre[[5]],
   flows = "full", with_positions = TRUE,
   arrow = arrow(length = unit(0.015, "npc"))
 ) +
-  scale_linewidth_continuous(range = c(0, 2)) +
   coord_sf(crs = "epsg:4326")
 ```
 

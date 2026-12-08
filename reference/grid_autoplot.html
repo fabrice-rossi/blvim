@@ -72,7 +72,7 @@ alternative graphical representation to the one produced by
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">grid_autoplot</span><span class="op">(</span></span>
 <span>  <span class="va">sim_df</span>,</span>
 <span>  <span class="va">key</span>,</span>
-<span>  flows <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"full"</span>, <span class="st">"destination"</span>, <span class="st">"attractiveness"</span><span class="op">)</span>,</span>
+<span>  flows <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"full"</span>, <span class="st">"destination"</span>, <span class="st">"attractiveness"</span>, <span class="st">"nodal"</span><span class="op">)</span>,</span>
 <span>  with_names <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  with_positions <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  show_destination <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -102,8 +102,8 @@ interaction models</p></dd>
 
 
 <dt id="arg-flows">flows<a class="anchor" aria-label="anchor" href="#arg-flows"></a></dt>
-<dd><p><code>"full"</code> (default), <code>"destination"</code> or <code>"attractiveness"</code>, see
-details.</p></dd>
+<dd><p><code>"full"</code> (default), <code>"destination"</code>, <code>"attractiveness"</code> or
+<code>"nodal"</code> (non bipartite models only), see details.</p></dd>
 
 
 <dt id="arg-with-names">with_names<a class="anchor" aria-label="anchor" href="#arg-with-names"></a></dt>
@@ -117,20 +117,21 @@ on location positions (<code>FALSE</code> by default)</p></dd>
 
 
 <dt id="arg-show-destination">show_destination<a class="anchor" aria-label="anchor" href="#arg-show-destination"></a></dt>
-<dd><p>specifies whether the position-based <code>"full"</code> flow
-figure includes a representation of the destination flows (<code>FALSE</code> by
-default)</p></dd>
+<dd><p>specifies whether the position-based <code>"full"</code> or
+<code>"nodal"</code> flow figure includes a representation of the destination flows
+(<code>FALSE</code> by default)</p></dd>
 
 
 <dt id="arg-show-attractiveness">show_attractiveness<a class="anchor" aria-label="anchor" href="#arg-show-attractiveness"></a></dt>
-<dd><p>specifies whether the position-based <code>"full"</code> flow
-figure includes a representation of the attractivenesses (<code>FALSE</code> by
-default)</p></dd>
+<dd><p>specifies whether the position-based <code>"full"</code> or
+<code>"nodal"</code> flow figure includes a representation of the attractivenesses
+(<code>FALSE</code> by default)</p></dd>
 
 
 <dt id="arg-show-production">show_production<a class="anchor" aria-label="anchor" href="#arg-show-production"></a></dt>
-<dd><p>specifies whether the position-based <code>"full"</code> flow
-figure includes a representation of the productions (<code>FALSE</code> by default)</p></dd>
+<dd><p>specifies whether the position-based <code>"full"</code> or
+<code>"nodal"</code> flow figure includes a representation of the productions
+(<code>FALSE</code> by default)</p></dd>
 
 
 <dt id="arg-cut-off">cut_off<a class="anchor" aria-label="anchor" href="#arg-cut-off"></a></dt>
@@ -232,6 +233,8 @@ using the <code>fw_params</code> parameter (in a list).</p>
 <span class="r-in"><span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_linewidth.html" class="external-link">scale_linewidth_continuous</a></span><span class="op">(</span>range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_size.html" class="external-link">scale_size_continuous</a></span><span class="op">(</span>range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Scale for <span style="color: #00BB00;">linewidth</span> is already present.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Adding another scale for <span style="color: #00BB00;">linewidth</span>, which will replace the existing scale.</span>
 <span class="r-plt img"><img src="grid_autoplot-4.png" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>

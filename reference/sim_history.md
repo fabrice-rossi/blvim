@@ -81,7 +81,8 @@ columns:
   [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
   never cancel an attractiveness exactly, a destination is considered
   active for them when its rescaled attractiveness is larger than
-  \\10^{-5}\\;
+  \\10^{-5}\\ (see
+  [`sim_active()`](https://fabrice-rossi.github.io/blvim/reference/sim_active.md));
 
 - `min_U`: smallest rescaled attractiveness at the current point.
 

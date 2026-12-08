@@ -511,8 +511,9 @@ for all the algorithms.</p>
 <p>These updates converge linearly at best: near a strict local maximum,
 the error is multiplied at each iteration by the spectral radius of
 <span class="math inline">\(I+\epsilon\,{\rm
-diag}(\mathbf{Z}^*/\pmb{\kappa})H\)</span> (see the <a href="#stability-of-the-dynamics">stability of the dynamics</a> below),
-which is close to one for a small <span class="math inline">\(\epsilon\)</span> or close to a bifurcation.
+diag}(\mathbf{Z}^*/\pmb{\kappa})H\)</span>, where <span class="math inline">\(H\)</span> is the Hessian of the potential (see
+<code><a href="../articles/stability.html">vignette("stability")</a></code>), which is close to one for a small
+<span class="math inline">\(\epsilon\)</span> or close to a bifurcation.
 Worse, a vanishing destination decreases geometrically with the linear
 update, but only as <span class="math inline">\(1/(\epsilon t)\)</span>
 with the quadratic one, as <span class="math inline">\(Z_j^{t+1}\approx
@@ -574,13 +575,13 @@ bipartite models with more destinations than origins), and it can lie on
 a face of the simplex. The <code>"automatic"</code> algorithm therefore
 uses the projected gradient ascent for <span class="math inline">\(\alpha=1\)</span>.</p>
 <p>The Boltzmann–Lotka–Volterra updates can be used for <span class="math inline">\(\alpha&lt;1\)</span>, unless <span class="math inline">\(\alpha\)</span> is close to one. Near the maximum,
-the linear update multiplies the error at each iteration by about <span class="math inline">\(1+\epsilon m\)</span>, where <span class="math inline">\(m\)</span> is the stability margin of the maximum.
-At the maximum, the linearised dynamics is similar to <span class="math inline">\(-J\)</span>, so that, when all the destinations
-are active, <span class="math inline">\(m=\alpha-1-\alpha s\)</span>,
-where <span class="math inline">\(s\geq0\)</span> is the smallest
-eigenvalue of <span class="math inline">\(M\)</span>. The factor is
-therefore at most <span class="math inline">\(1-\epsilon(1-\alpha)\)</span>, and the linear
-update needs up to about <span class="math inline">\(\log\delta/\log(1-\epsilon(1-\alpha))\)</span>
+the linear update multiplies the error at each iteration by about <span class="math inline">\(1+\epsilon m\)</span>, where <span class="math inline">\(m\)</span> is the stability margin of the maximum
+(see <code><a href="../articles/stability.html">vignette("stability")</a></code>). At the maximum, the linearised
+dynamics is similar to <span class="math inline">\(-J\)</span>, so that,
+when all the destinations are active, <span class="math inline">\(m=\alpha-1-\alpha s\)</span>, where <span class="math inline">\(s\geq0\)</span> is the smallest eigenvalue of
+<span class="math inline">\(M\)</span>. The factor is therefore at most
+<span class="math inline">\(1-\epsilon(1-\alpha)\)</span>, and the
+linear update needs up to about <span class="math inline">\(\log\delta/\log(1-\epsilon(1-\alpha))\)</span>
 iterations, more than 100,000 for <span class="math inline">\(\alpha=0.99\)</span> with the default values of
 <span class="math inline">\(\epsilon\)</span> and <span class="math inline">\(\delta\)</span>. This upper estimate is close to
 the actual number of iterations when <span class="math inline">\(M\)</span> is close to singular: when the rows of
@@ -606,117 +607,15 @@ cannot reach the maximum, and they stop with the status
 <div class="section level2">
 <h2 id="local-maxima-and-stability">Local Maxima and Stability<a class="anchor" aria-label="anchor" href="#local-maxima-and-stability"></a>
 </h2>
-<div class="section level3">
-<h3 id="hessian-of-the-potential-function">Hessian of the Potential Function<a class="anchor" aria-label="anchor" href="#hessian-of-the-potential-function"></a>
-</h3>
-<p>Recall the softmax share <span class="math inline">\(P_{ij} =
-Z_j^\alpha w_{ij}/S_i\)</span> with <span class="math inline">\(S_i =
-\sum_k Z_k^\alpha w_{ik}\)</span>, and record its derivative with
-respect to <span class="math inline">\(Z_k\)</span>: <span class="math display">\[
-\frac{\partial P_{ij}}{\partial Z_k}
-  = \frac{\alpha}{Z_k}\,P_{ik}\bigl(\delta_{jk} - P_{ij}\bigr),
-\]</span> where <span class="math inline">\(\delta_{jk}\)</span> is the
-Kronecker symbol.</p>
-<p>Recall that <span class="math inline">\(\partial f/\partial Z_j =
-G_j/Z_j\)</span>, where <span class="math inline">\(G_j = D_j - \kappa_j
-Z_j\)</span> is the disequilibrium gap. Differentiating once more with
-respect to <span class="math inline">\(Z_k\)</span> yields the full
-Hessian <span class="math inline">\(H = \bigl(\partial^2 f/\partial
-Z_j\,\partial Z_k\bigr)\)</span> at any interior point <span class="math inline">\(\mathbf{Z} \gg 0\)</span>:</p>
-<p><span class="math display">\[
-H_{jk} =
-\begin{cases}
-\displaystyle
-  -\frac{G_j}{Z_j^2}
-  +(\alpha-1)\,Z_j^{\alpha-2}\sum_i X_i\,\frac{w_{ij}}{S_i}
-  -\alpha\,Z_j^{2(\alpha-1)}\sum_i X_i\,\frac{w_{ij}^2}{S_i^2},
-  &amp; j = k,\\[10pt]
-\displaystyle
-  -\alpha\,Z_j^{\alpha-1}Z_k^{\alpha-1}
-  \sum_i X_i\,\frac{w_{ij}\,w_{ik}}{S_i^2},
-  &amp; j \neq k.
-\end{cases}
-\]</span></p>
-<p>At a Harris–Wilson equilibrium <span class="math inline">\(G_j =
-0\)</span> for every active destination, the term <span class="math inline">\(-G_j/Z_j^2\)</span> vanishes on the diagonal and
-the Hessian reduces to</p>
-<p><span class="math display">\[
-H_{jk}\big|_{G=0} =
-\begin{cases}
-\displaystyle
-  (\alpha-1)\,Z_j^{\alpha-2}\sum_i X_i\,\frac{w_{ij}}{S_i}
-  -\alpha\,Z_j^{2(\alpha-1)}\sum_i X_i\,\frac{w_{ij}^2}{S_i^2},
-  &amp; j = k,\\[10pt]
-\displaystyle
-  -\alpha\,Z_j^{\alpha-1}Z_k^{\alpha-1}
-  \sum_i X_i\,\frac{w_{ij}\,w_{ik}}{S_i^2},
-  &amp; j \neq k.
-\end{cases}
-\]</span></p>
-</div>
-<div class="section level3">
-<h3 id="strict-local-maxima">Strict Local Maxima<a class="anchor" aria-label="anchor" href="#strict-local-maxima"></a>
-</h3>
-<p>As the maximisation is constrained by <span class="math inline">\(\sum_j \kappa_j Z_j = X_{\rm tot}\)</span>, the
-second-order analysis must be restricted to the directions compatible
-with this constraint. An interior equilibrium is a strict local maximum
-of <span class="math inline">\(f\)</span> on the weighted simplex if
-<span class="math inline">\(H\)</span> is negative definite on the
-tangent space <span class="math inline">\(\{\mathbf{v} : \sum_j \kappa_j
-v_j = 0\}\)</span>, i.e. if the largest eigenvalue of the restriction of
-<span class="math inline">\(H\)</span> to this subspace is negative. The
-bifurcation threshold corresponds to this largest eigenvalue reaching
-<span class="math inline">\(0\)</span>.</p>
-<p>The stability analysis below involves the eigenvalues of <span class="math inline">\(H\)</span> on the whole space, not only on the
-tangent space. The two conditions are in fact equivalent. The first term
-<span class="math inline">\(A\)</span> of the potential satisfies <span class="math inline">\(A(s\mathbf{Z})=A(\mathbf{Z})+X_{\rm tot}\log
-s\)</span>, and differentiating this identity shows that <span class="math inline">\(H\mathbf{Z}^*=-\pmb{\kappa}\)</span> at an
-interior equilibrium <span class="math inline">\(\mathbf{Z}^*\)</span>.
-As <span class="math inline">\(\pmb{\kappa}^T\mathbf{Z}^*=X_{\rm
-tot}\neq0\)</span>, every vector can be written uniquely <span class="math inline">\(\mathbf{v}=\mathbf{t}+c\mathbf{Z}^*\)</span> with
-<span class="math inline">\(\mathbf{t}\)</span> in the tangent space,
-and <span class="math display">\[
-\mathbf{v}^TH\mathbf{v}
-=\mathbf{t}^TH\mathbf{t}+2c\,\mathbf{Z}^{*T}H\mathbf{t}
-+c^2\,\mathbf{Z}^{*T}H\mathbf{Z}^*
-=\mathbf{t}^TH\mathbf{t}-c^2X_{\rm tot},
-\]</span> because <span class="math inline">\(\mathbf{Z}^{*T}H\mathbf{t}=-\pmb{\kappa}^T\mathbf{t}=0\)</span>.
-Hence <span class="math inline">\(H\)</span> is negative definite on the
-whole space if and only if it is negative definite on the tangent space.
-More precisely, its inertia is that of its restriction to the tangent
-space plus one negative eigenvalue.</p>
-<p>An equilibrium on a face is handled by removing its inactive
-destinations: for <span class="math inline">\(\alpha&gt;1\)</span>, it
-is a strict local maximum of the potential when it is a strict local
-maximum of the model restricted to its active destinations, because
-moving mass to an inactive destination decreases the potential at first
-order (<span class="math inline">\(g_j=0&lt;X_{\rm tot}\)</span>).</p>
-</div>
-<div class="section level3">
-<h3 id="stability-of-the-dynamics">Stability of the Dynamics<a class="anchor" aria-label="anchor" href="#stability-of-the-dynamics"></a>
-</h3>
-<p>At an interior equilibrium, <span class="math inline">\(\nabla
-f(\mathbf{Z}^*)=0\)</span>, so differentiating <span class="math inline">\(G_j=Z_j\,\partial f/\partial Z_j\)</span>
-gives</p>
-<p><span class="math display">\[
-J_G(\mathbf{Z}^*)={\rm diag}(\mathbf{Z}^*)\,H,
-\]</span> where <span class="math inline">\(J_G\)</span> is the Jacobian
-of the residual map, computed by <code><a href="../reference/sim_residual_jacobian.html">sim_residual_jacobian()</a></code>.
-As <span class="math inline">\({\rm diag}(\mathbf{Z}^*)\)</span> is
-positive, <span class="math inline">\(J_G\)</span> is similar to the
-symmetric matrix <span class="math inline">\({\rm
-diag}(\mathbf{Z}^*)^{1/2}H\,{\rm diag}(\mathbf{Z}^*)^{1/2}\)</span>: its
-eigenvalues are real, with the same signs as those of <span class="math inline">\(H\)</span> (Sylvester’s law of inertia). The same
-argument applies to the Jacobians <span class="math inline">\(I+\epsilon\,{\rm
-diag}(\mathbf{Z}^*/\pmb{\kappa})H\)</span> and <span class="math inline">\(I+\epsilon\,{\rm
-diag}(\mathbf{Z}^{*2}/\pmb{\kappa})H\)</span> of the
-Boltzmann–Lotka–Volterra updates. Consequently, an interior equilibrium
-is a linearly stable fixed point of these updates, for a small enough
-<span class="math inline">\(\epsilon\)</span>, if and only if it is a
-strict local maximum of the potential. The maxima computed by the
-gradient algorithms are thus the stable configurations of the dynamic
-model.</p>
-</div>
+<p>The first-order conditions do not tell maxima apart from other
+equilibria. This second-order question is addressed in
+<code><a href="../articles/stability.html">vignette("stability")</a></code>, which shows that the strict local
+maxima of the potential are exactly the equilibria that are stable for
+the Boltzmann–Lotka–Volterra dynamics, and analyses how fast they
+attract the perturbed configurations and how they move when <span class="math inline">\(\alpha\)</span> and <span class="math inline">\(\beta\)</span> change (see
+<code><a href="../reference/sim_stability.html">sim_stability()</a></code> and <code><a href="../reference/sim_sensitivity.html">sim_sensitivity()</a></code>). The
+maxima computed by the gradient algorithms are thus the stable
+configurations of the dynamic model.</p>
 </div>
 <div class="section level2">
 <h2 id="in-practice">In Practice<a class="anchor" aria-label="anchor" href="#in-practice"></a>
@@ -885,8 +784,7 @@ once.</p>
 <span><span class="fu"><a href="../reference/grid_autoplot.html">grid_autoplot</a></span><span class="op">(</span><span class="fu"><a href="../reference/sim_df_runs.html">sim_df_runs</a></span><span class="op">(</span><span class="va">model</span>, unique <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">potential</span>, <span class="fl">4</span><span class="op">)</span>,</span>
 <span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_linewidth.html" class="external-link">scale_linewidth_continuous</a></span><span class="op">(</span>range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1.5</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="potential_files/figure-html/unnamed-chunk-10-1.png" class="r-plt" alt="A grid of maps of the 15 French cities, one panel per distinct final configuration labelled by its potential, showing the flows between the cities." width="672"></p>
 <p>The figure shows small variations in flows between the different
 solutions. Those differences are not massive, but they show that
@@ -897,26 +795,6 @@ from Toulon to Marseille (best configuration) turns into a flow from
 Marseille to Toulon (second best configuration).</p>
 </div>
 <div class="section level3">
-<h3 id="checking-a-maximum">Checking a Maximum<a class="anchor" aria-label="anchor" href="#checking-a-maximum"></a>
-</h3>
-<p>The eigenvalues of the residual Jacobian restricted to the active
-destinations are real and negative at a strict local maximum (of the
-restricted model).</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">active</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/attractiveness.html">attractiveness</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0</span></span>
-<span><span class="va">jacobian</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_residual_jacobian.html">sim_residual_jacobian</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span><span class="op">[</span><span class="va">active</span>, <span class="va">active</span><span class="op">]</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/eigen.html" class="external-link">eigen</a></span><span class="op">(</span><span class="va">jacobian</span>, only.values <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">values</span></span>
-<span><span class="co">#&gt;  [1] -1.0000000 -0.9991713 -0.9966107 -0.9890369 -0.9864179 -0.9767000</span></span>
-<span><span class="co">#&gt;  [7] -0.9399668 -0.9202801 -0.8480084 -0.7984520 -0.6395746 -0.6300408</span></span>
-<span><span class="co">#&gt; [13] -0.4346903</span></span></code></pre></div>
-<p>The eigenvalue <span class="math inline">\(-1\)</span> corresponds to
-the direction <span class="math inline">\(\mathbf{Z}^*\)</span>,
-transverse to the weighted simplex: as <span class="math inline">\(H\mathbf{Z}^*=-\pmb{\kappa}\)</span>, <span class="math inline">\(J_G\mathbf{Z}^*=-\pmb{\kappa}\odot\mathbf{Z}^*\)</span>,
-which is <span class="math inline">\(-\mathbf{Z}^*\)</span> when all the
-<span class="math inline">\(\kappa_j\)</span> are equal to 1. The other
-eigenvalues describe the curvature of the potential on the simplex.</p>
-</div>
-<div class="section level3">
 <h3 id="unique-maximum-for-alpha1">Unique Maximum for <span class="math inline">\(\alpha&lt;1\)</span><a class="anchor" aria-label="anchor" href="#unique-maximum-for-alpha1"></a>
 </h3>
 <p>For <span class="math inline">\(\alpha&lt;1\)</span>,
@@ -924,7 +802,7 @@ eigenvalues describe the curvature of the potential on the simplex.</p>
 maximum of the potential in a few iterations, whatever the starting
 point. We use here <span class="math inline">\(\alpha=0.99\)</span> and
 a longer range of interaction.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">newton_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blvim.html">blvim</a></span><span class="op">(</span><span class="va">distances</span>, <span class="va">production</span>, <span class="fl">0.99</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">500</span>, <span class="va">attractiveness</span>,</span>
 <span>  bipartite <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
@@ -937,7 +815,7 @@ a longer range of interaction.</p>
 <p>Starting for instance from a vertex of the simplex, where the first
 city attracts all the production, gives the same equilibrium (up to the
 precision of the algorithm).</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">vertex_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blvim.html">blvim</a></span><span class="op">(</span><span class="va">distances</span>, <span class="va">production</span>, <span class="fl">0.99</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">500</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">15</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">14</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  bipartite <span class="op">=</span> <span class="cn">FALSE</span></span>
@@ -946,7 +824,7 @@ precision of the algorithm).</p>
 <span><span class="co">#&gt; [1] 1.166935e-09</span></span></code></pre></div>
 <p>Multiple starting points are therefore useless: <code><a href="../reference/blvim.html">blvim()</a></code>
 uses only the first one and says so in a message.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">newton_runs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blvim.html">blvim</a></span><span class="op">(</span><span class="va">distances</span>, <span class="va">production</span>, <span class="fl">0.99</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">500</span>,</span>
 <span>  <span class="fu"><a href="../reference/blvim_initialise.html">blvim_initialise</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">20</span><span class="op">)</span>,</span>
@@ -958,13 +836,16 @@ uses only the first one and says so in a message.</p>
 <span><span class="co">#&gt; [1] 1</span></span></code></pre></div>
 <p>All the attractivenesses are positive, but some of them are very
 small: the destinations below the activity threshold of <span class="math inline">\(10^{-5}\)</span> in rescaled attractiveness are
-not counted as active by <code><a href="../reference/sim_logs.html">sim_logs()</a></code>.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+not active according to <code><a href="../reference/sim_active.html">sim_active()</a></code>, which is also the
+definition used by <code><a href="../reference/sim_logs.html">sim_logs()</a></code>.</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="../reference/attractiveness.html">attractiveness</a></span><span class="op">(</span><span class="va">newton_model</span><span class="op">)</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    67482    59350    06088    76351    35238    33063    44109    51454 </span></span>
 <span><span class="co">#&gt; 2.28e-14 6.74e-10 4.49e-08 4.19e-06 1.63e-04 1.36e-03 1.40e-03 2.48e-03 </span></span>
 <span><span class="co">#&gt;    31555    83137    42218    13055    34172    69123    75056 </span></span>
-<span><span class="co">#&gt; 3.51e-03 5.26e-03 2.93e-01 9.80e-01 1.78e+00 5.29e+00 6.64e+00</span></span></code></pre></div>
+<span><span class="co">#&gt; 3.51e-03 5.26e-03 2.93e-01 9.80e-01 1.78e+00 5.29e+00 6.64e+00</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="../reference/sim_active.html">sim_active</a></span><span class="op">(</span><span class="va">newton_model</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 11</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">

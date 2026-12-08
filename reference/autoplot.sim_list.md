@@ -149,7 +149,12 @@ following representations:
 When the `with_names` parameter is `TRUE`, the location names
 ([`location_names()`](https://fabrice-rossi.github.io/blvim/reference/location_names.md))
 are used to label the axes of the graphical representation. If names are
-not specified, they are replaced by indexes.
+not specified, they are replaced by indexes. In the matrix
+representations of the flows, the names of the destinations are
+displayed vertically when they would overlap otherwise (adding a
+complete theme such as
+[`ggplot2::theme_light()`](https://ggplot2.tidyverse.org/reference/ggtheme.html)
+cancels this setting).
 
 When the `with_positions` parameter is `TRUE`, the location positions
 ([`location_positions()`](https://fabrice-rossi.github.io/blvim/reference/location_positions.md))
@@ -203,17 +208,14 @@ all_flows <- grid_blvim(distances, production, seq(1.05, 1.45, by = 0.1),
     positions = positions
   )
 )
-ggplot2::autoplot(all_flows, with_names = TRUE) +
-  ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 90))
+ggplot2::autoplot(all_flows, with_names = TRUE)
 
-ggplot2::autoplot(all_flows, with_names = TRUE, normalisation = "none") +
-  ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 90))
+ggplot2::autoplot(all_flows, with_names = TRUE, normalisation = "none")
 
 ggplot2::autoplot(all_flows,
   flows = "destination", with_names = TRUE,
   qmin = 0, qmax = 1
-) +
-  ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 90))
+)
 
 ggplot2::autoplot(all_flows,
   flows = "destination", with_positions = TRUE,

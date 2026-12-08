@@ -347,7 +347,6 @@ with the names of the active destinations.</p>
 <span>  cut_off <span class="op">=</span> <span class="fl">1</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_linewidth.html" class="external-link">scale_linewidth</a></span><span class="op">(</span>range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1.5</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="cn">NULL</span>, y <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
 <p><img src="tutorial_files/figure-html/idf_map-1.png" class="r-plt" alt="A map of the cities of Île-de-France, with discs proportional to the incoming flows of the active destinations, labelled by their names, and lines showing the flows between the cities. Paris, in the centre, has by far the largest disc. Drancy and Asnières-sur-Seine, north-east and north-west of Paris, have the next largest discs and receive the largest flows from their neighbours. Smaller centres are spread around Paris, up to Cergy, Meaux and Évry-Courcouronnes on the outskirts of the region." width="672"></p>
 <p><code><a href="../reference/flows_df.html">flows_df()</a></code> returns the flows as a data frame, with the
@@ -464,7 +463,8 @@ trips. Above a cost scale of about 5 minutes, the retail structure
 collapses into a single centre, Paris, all the sooner as <span class="math inline">\(\alpha\)</span> is large. Small changes of the
 parameters can therefore lead to completely different equilibria;
 <code><a href="../articles/grid.html">vignette("grid")</a></code> shows how to explore these changes on
-larger grids.</p>
+larger grids, and <code><a href="../articles/stability.html">vignette("stability")</a></code> how to measure the
+stability of an equilibrium and its sensitivity to the parameters.</p>
 </div>
 <div class="section level2">
 <h2 id="conversion-factors">Conversion factors<a class="anchor" aria-label="anchor" href="#conversion-factors"></a>
@@ -531,6 +531,9 @@ of collections of models.</li>
 <code><a href="../articles/potential.html">vignette("potential")</a></code> explains the potential function
 and the gradient algorithms of <code><a href="../reference/blvim.html">blvim()</a></code>, and shows how to
 monitor their iterations with <code><a href="../reference/sim_history.html">sim_history()</a></code>.</li>
+<li>
+<code><a href="../articles/stability.html">vignette("stability")</a></code> analyses the stability of the
+equilibria and their sensitivity to <span class="math inline">\(\alpha\)</span> and <span class="math inline">\(\beta\)</span>.</li>
 <li>
 <code><a href="../articles/theory.html">vignette("theory")</a></code> presents the model of Harris and
 Wilson and its variants.</li>

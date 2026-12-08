@@ -109,11 +109,12 @@ algorithms) or of the flows (Newton method, <code>"linear"</code> and
 <p>The final configuration of a run is described by its rescaled
 attractivenesses \(U_j = \kappa_j Z_j / \sum_k \kappa_k Z_k\). A
 destination is active when \(U_j\) is larger than <code>active_tolerance</code>
-(\(10^{-5}\) by default). Two runs reach the same configuration when they
-have the same active destinations and their rescaled attractivenesses
-differ by at most <code>configuration_tolerance</code> (maximum of the absolute
-differences). By default, this tolerance is the square root of the
-<code>precision</code> used by <code><a href="blvim.html">blvim()</a></code> (\(10^{-3}\) for the default precision),
+(\(10^{-5}\) by default, see <code><a href="sim_active.html">sim_active()</a></code>). Two runs reach the same
+configuration when they have the same active destinations and their
+rescaled attractivenesses differ by at most <code>configuration_tolerance</code>
+(maximum of the absolute differences). By default, this tolerance is the
+square root of the <code>precision</code> used by <code><a href="blvim.html">blvim()</a></code> (\(10^{-3}\) for the
+default precision),
 which leaves a safety margin with respect to the accuracy of the final
 configurations, in particular when the potential is flat around a maximum.</p>
 <p>The configurations are numbered by decreasing best potential, so that

@@ -326,8 +326,7 @@ Vannes.](reference/figures/README-b_blv_Z-1.png)
 ``` r
 
 autoplot(b_blv_model, with_names = TRUE) +
-  scale_fill_gradient(low = "white", high = "black") +
-  theme(axis.text.x = element_text(angle = 90))
+  scale_fill_gradient(low = "white", high = "black")
 ```
 
 ![A matrix representation of the flows. The figure shows essentially the
@@ -351,7 +350,6 @@ autoplot(b_blv_model,
   show_production = TRUE,
   cut_off = 0
 ) +
-  scale_linewidth(range = c(0, 1.5)) +
   coord_sf(crs = "epsg:4326") +
   scale_color_discrete(type = c("darkorange", "blueviolet"))
 ```

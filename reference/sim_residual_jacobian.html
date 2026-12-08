@@ -108,7 +108,7 @@ conversion factor (<code><a href="sim_conversion.html">sim_conversion()</a></cod
 The equilibria of the Harris and Wilson model (see <code><a href="blvim.html">blvim()</a></code>) are the zeros
 of \(\mathbf{G}\).</p>
 <p>The derivatives of \(\mathbf{G}\) w.r.t. \(\mathbf{Z}\) can be used to
-analyse the stability of the solutions, among other
+analyse the stability of the solutions (see <code><a href="sim_stability.html">sim_stability()</a></code>), among other
 applications.</p>
 <p>When the solution has inactive destinations, the stability analysis must be
 done on the model restricted to its active destinations. With
@@ -116,13 +116,16 @@ done on the model restricted to its active destinations. With
 model, computed directly on the active destinations (this avoids non finite
 values for \(\alpha&lt;1\)). A destination \(j\) is active when its
 rescaled attractiveness \(\kappa_j Z_j/\sum_k \kappa_k Z_k\) is larger
-than <code>active_tolerance</code>, as in <code><a href="sim_logs.html">sim_logs()</a></code>. The gradient algorithms of
+than <code>active_tolerance</code> (see <code><a href="sim_active.html">sim_active()</a></code>). The gradient algorithms of
 <code><a href="blvim.html">blvim()</a></code> produce exact zeros for the inactive destinations, while the
-Boltzmann-Lotka-Volterra algorithms make them only tend to zero.</p>
+Boltzmann-Lotka-Volterra algorithms make them only tend to zero. For
+\(\alpha&lt;1\), the attractivenesses are positive at the equilibrium, but
+some can be smaller than <code>active_tolerance</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="sim_potential.html">sim_potential()</a></code>, <code><a href="sim_conversion.html">sim_conversion()</a></code>, <code><a href="destination_flow.html">destination_flow()</a></code></p></div>
+    <div class="dont-index"><p><code><a href="sim_potential.html">sim_potential()</a></code>, <code><a href="sim_conversion.html">sim_conversion()</a></code>, <code><a href="destination_flow.html">destination_flow()</a></code>,
+<code><a href="sim_stability.html">sim_stability()</a></code>, <code><a href="sim_sensitivity.html">sim_sensitivity()</a></code></p></div>
     </div>
 
     <div class="section level2">

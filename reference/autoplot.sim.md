@@ -9,7 +9,7 @@ model, in different direct or aggregated forms.
 # S3 method for class 'sim'
 autoplot(
   object,
-  flows = c("full", "destination", "attractiveness"),
+  flows = c("full", "destination", "attractiveness", "nodal"),
   with_names = FALSE,
   with_positions = FALSE,
   show_destination = FALSE,
@@ -30,8 +30,8 @@ autoplot(
 
 - flows:
 
-  `"full"` (default), `"destination"` or `"attractiveness"`, see
-  details.
+  `"full"` (default), `"destination"`, `"attractiveness"` or `"nodal"`
+  (non bipartite models only), see details.
 
 - with_names:
 
@@ -45,18 +45,19 @@ autoplot(
 
 - show_destination:
 
-  specifies whether the position-based `"full"` flow figure includes a
-  representation of the destination flows (`FALSE` by default)
+  specifies whether the position-based `"full"` or `"nodal"` flow figure
+  includes a representation of the destination flows (`FALSE` by
+  default)
 
 - show_attractiveness:
 
-  specifies whether the position-based `"full"` flow figure includes a
-  representation of the attractivenesses (`FALSE` by default)
+  specifies whether the position-based `"full"` or `"nodal"` flow figure
+  includes a representation of the attractivenesses (`FALSE` by default)
 
 - show_production:
 
-  specifies whether the position-based `"full"` flow figure includes a
-  representation of the productions (`FALSE` by default)
+  specifies whether the position-based `"full"` or `"nodal"` flow figure
+  includes a representation of the productions (`FALSE` by default)
 
 - cut_off:
 
@@ -125,10 +126,24 @@ following representations:
   both `"destination"` and `"attractiveness"` graphics should be almost
   identical.
 
+- `"nodal"`: as for `"full"`, the flow matrix is represented, but only
+  with the nodal flows, the other flows being set to zero. The nodal
+  flows are the largest flows of the locations that are not terminals,
+  according to Nystuen and Dacey's definition (see
+  [`nd_graph()`](https://fabrice-rossi.github.io/blvim/reference/nd_graph.md)
+  and
+  [`terminals()`](https://fabrice-rossi.github.io/blvim/reference/terminals.md)).
+  They are only defined for non bipartite models.
+
 When the `with_names` parameter is `TRUE`, the location names
 ([`location_names()`](https://fabrice-rossi.github.io/blvim/reference/location_names.md))
 are used to label the axes of the graphical representation. If names are
-not specified, they are replaced by indexes.
+not specified, they are replaced by indexes. In the matrix
+representations of the flows, the names of the destinations are
+displayed vertically when they would overlap otherwise (adding a
+complete theme such as
+[`ggplot2::theme_light()`](https://ggplot2.tidyverse.org/reference/ggtheme.html)
+cancels this setting).
 
 When the `with_positions` parameter is `TRUE`, the location positions
 ([`location_positions()`](https://fabrice-rossi.github.io/blvim/reference/location_positions.md))
@@ -141,9 +156,11 @@ following representations:
   represented. Positions for both origin and destination locations are
   needed. The representation uses arrows from origin location positions
   to destination location positions. The thickness of the lines
-  (`linewidth` aesthetic) is proportional to the flows. Only segments
-  that carry a flow above the `cut_off` value are included. When the
-  spatial interaction model is not bipartite (see
+  (`linewidth` aesthetic) is proportional to the flows, from 0 for the
+  smallest flow to 1.5 for the largest one (this can be changed with
+  [`ggplot2::scale_linewidth_continuous()`](https://ggplot2.tidyverse.org/reference/scale_linewidth.html)).
+  Only segments that carry a flow above the `cut_off` value are
+  included. When the spatial interaction model is not bipartite (see
   [`sim_is_bipartite()`](https://fabrice-rossi.github.io/blvim/reference/sim_is_bipartite.md)),
   zero-length segments corresponding to self-exchanges are removed.
   Additional parameters in `...` are passed to
@@ -169,6 +186,14 @@ following representations:
   When disks are used, segments are drawn without arrows, while the
   default drawing uses arrows. This can be modified with the additional
   parameters.
+
+- `"nodal"`: the representation is the one of `"full"` (including the
+  optional disks), restricted to the nodal flows (see above). Each
+  location that is not a terminal is linked to the location to which it
+  sends its largest flow: in a model where the terminals are the active
+  destinations, this shows the catchment areas of the destinations. As
+  all the nodal flows are significant, the thickness of the lines starts
+  at 0.25 instead of 0.
 
 - `"destination"`: the function draws a disk at each destination
   location using for the `size` aesthetic the incoming flow at this
@@ -202,9 +227,11 @@ bipartite).
 [`fortify.sim()`](https://fabrice-rossi.github.io/blvim/reference/fortify.sim.md)
 for the underlying data,
 [`autoplot.sim_list()`](https://fabrice-rossi.github.io/blvim/reference/autoplot.sim_list.md)
-for collections of models, and
+for collections of models,
 [`grid_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_autoplot.md)
-for models in a data frame.
+for models in a data frame, and
+[`nd_graph()`](https://fabrice-rossi.github.io/blvim/reference/nd_graph.md)
+for the nodal flows.
 
 ## Examples
 
@@ -237,8 +264,7 @@ ggplot2::autoplot(flows, "attractiveness")
 ggplot2::autoplot(flows, "destination", with_names = TRUE) +
   ggplot2::coord_flip()
 
-ggplot2::autoplot(flows, with_names = TRUE) +
-  ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 90))
+ggplot2::autoplot(flows, with_names = TRUE)
 
 ## positions
 ggplot2::autoplot(flows, "attractiveness", with_positions = TRUE) +
@@ -260,14 +286,12 @@ ggplot2::autoplot(flows, "destination",
   ggplot2::coord_sf(crs = "epsg:4326")
 
 ggplot2::autoplot(flows, with_positions = TRUE) +
-  ggplot2::scale_linewidth_continuous(range = c(0, 2)) +
   ggplot2::coord_sf(crs = "epsg:4326")
 
 ggplot2::autoplot(flows,
   with_positions = TRUE,
   arrow = ggplot2::arrow(length = ggplot2::unit(0.025, "npc"))
 ) +
-  ggplot2::scale_linewidth_continuous(range = c(0, 2)) +
   ggplot2::coord_sf(crs = "epsg:4326")
 
 ## individual flows combined with destination flows
@@ -276,7 +300,6 @@ ggplot2::autoplot(flows,
   with_positions = TRUE,
   show_destination = TRUE
 ) +
-  ggplot2::scale_linewidth_continuous(range = c(0, 2)) +
   ggplot2::coord_sf(crs = "epsg:4326")
 
 ## adding arrows back
@@ -285,6 +308,13 @@ ggplot2::autoplot(flows,
   show_destination = TRUE,
   arrow = ggplot2::arrow(length = ggplot2::unit(0.025, "npc"))
 ) +
-  ggplot2::scale_linewidth_continuous(range = c(0, 2)) +
+  ggplot2::coord_sf(crs = "epsg:4326")
+
+## nodal flows (largest flows of the non terminal locations) combined with
+## the attractivenesses
+ggplot2::autoplot(flows, "nodal",
+  with_positions = TRUE,
+  show_attractiveness = TRUE, with_names = TRUE
+) +
   ggplot2::coord_sf(crs = "epsg:4326")
 ```

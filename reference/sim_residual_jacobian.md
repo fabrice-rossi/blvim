@@ -58,7 +58,9 @@ Wilson model (see
 are the zeros of \\\mathbf{G}\\.
 
 The derivatives of \\\mathbf{G}\\ w.r.t. \\\mathbf{Z}\\ can be used to
-analyse the stability of the solutions, among other applications.
+analyse the stability of the solutions (see
+[`sim_stability()`](https://fabrice-rossi.github.io/blvim/reference/sim_stability.md)),
+among other applications.
 
 When the solution has inactive destinations, the stability analysis must
 be done on the model restricted to its active destinations. With
@@ -66,18 +68,22 @@ be done on the model restricted to its active destinations. With
 restricted model, computed directly on the active destinations (this
 avoids non finite values for \\\alpha\<1\\). A destination \\j\\ is
 active when its rescaled attractiveness \\\kappa_j Z_j/\sum_k \kappa_k
-Z_k\\ is larger than `active_tolerance`, as in
-[`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md).
+Z_k\\ is larger than `active_tolerance` (see
+[`sim_active()`](https://fabrice-rossi.github.io/blvim/reference/sim_active.md)).
 The gradient algorithms of
 [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
 produce exact zeros for the inactive destinations, while the
-Boltzmann-Lotka-Volterra algorithms make them only tend to zero.
+Boltzmann-Lotka-Volterra algorithms make them only tend to zero. For
+\\\alpha\<1\\, the attractivenesses are positive at the equilibrium, but
+some can be smaller than `active_tolerance`.
 
 ## See also
 
 [`sim_potential()`](https://fabrice-rossi.github.io/blvim/reference/sim_potential.md),
 [`sim_conversion()`](https://fabrice-rossi.github.io/blvim/reference/sim_conversion.md),
-[`destination_flow()`](https://fabrice-rossi.github.io/blvim/reference/destination_flow.md)
+[`destination_flow()`](https://fabrice-rossi.github.io/blvim/reference/destination_flow.md),
+[`sim_stability()`](https://fabrice-rossi.github.io/blvim/reference/sim_stability.md),
+[`sim_sensitivity()`](https://fabrice-rossi.github.io/blvim/reference/sim_sensitivity.md)
 
 ## Examples
 

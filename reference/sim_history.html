@@ -123,7 +123,8 @@ attractiveness) at the current point, which changes when the algorithm
 moves from one face of the simplex to another. As the <code>"linear"</code> and
 <code>"quadratic"</code> algorithms and the Newton method of <code><a href="blvim.html">blvim()</a></code> never cancel
 an attractiveness exactly, a destination is considered active for them
-when its rescaled attractiveness is larger than \(10^{-5}\);</p></li>
+when its rescaled attractiveness is larger than \(10^{-5}\) (see
+<code><a href="sim_active.html">sim_active()</a></code>);</p></li>
 <li><p><code>min_U</code>: smallest rescaled attractiveness at the current point.</p></li>
 </ul><p>When multiple starting points are used in <code><a href="blvim.html">blvim()</a></code>, the history is
 available only for the retained models, that is the selected one and, if

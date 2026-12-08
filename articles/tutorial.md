@@ -313,7 +313,6 @@ autoplot(model,
   cut_off = 1
 ) +
   coord_sf(crs = "epsg:4326") +
-  scale_linewidth(range = c(0, 1.5)) +
   labs(x = NULL, y = NULL)
 ```
 
@@ -459,7 +458,10 @@ structure collapses into a single centre, Paris, all the sooner as
 \\\alpha\\ is large. Small changes of the parameters can therefore lead
 to completely different equilibria;
 [`vignette("grid")`](https://fabrice-rossi.github.io/blvim/articles/grid.md)
-shows how to explore these changes on larger grids.
+shows how to explore these changes on larger grids, and
+[`vignette("stability")`](https://fabrice-rossi.github.io/blvim/articles/stability.md)
+how to measure the stability of an equilibrium and its sensitivity to
+the parameters.
 
 ## Conversion factors
 
@@ -531,5 +533,8 @@ divides the spending by the conversion factors.
   [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md),
   and shows how to monitor their iterations with
   [`sim_history()`](https://fabrice-rossi.github.io/blvim/reference/sim_history.md).
+- [`vignette("stability")`](https://fabrice-rossi.github.io/blvim/articles/stability.md)
+  analyses the stability of the equilibria and their sensitivity to
+  \\\alpha\\ and \\\beta\\.
 - [`vignette("theory")`](https://fabrice-rossi.github.io/blvim/articles/theory.md)
   presents the model of Harris and Wilson and its variants.

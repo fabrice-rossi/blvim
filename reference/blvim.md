@@ -371,7 +371,7 @@ For \\\alpha\<1\\, near the equilibrium, the `"linear"` update
 multiplies the distance to the equilibrium by about \\1+\epsilon m\\ at
 each iteration, where \\m\\ is the stability margin of the equilibrium
 (see
-[`vignette("potential")`](https://fabrice-rossi.github.io/blvim/articles/potential.md)).
+[`sim_stability()`](https://fabrice-rossi.github.io/blvim/reference/sim_stability.md)).
 As \\m\leq\alpha-1\\, this factor is at most \\1-\epsilon(1-\alpha)\\,
 and the algorithm needs up to about
 \\\log\delta/\log(1-\epsilon(1-\alpha))\\ iterations (where \\\delta\\

@@ -14,7 +14,7 @@ for collections of spatial interaction models in a `sim_df` object.
 grid_autoplot(
   sim_df,
   key,
-  flows = c("full", "destination", "attractiveness"),
+  flows = c("full", "destination", "attractiveness", "nodal"),
   with_names = FALSE,
   with_positions = FALSE,
   show_destination = FALSE,
@@ -43,8 +43,8 @@ grid_autoplot(
 
 - flows:
 
-  `"full"` (default), `"destination"` or `"attractiveness"`, see
-  details.
+  `"full"` (default), `"destination"`, `"attractiveness"` or `"nodal"`
+  (non bipartite models only), see details.
 
 - with_names:
 
@@ -58,18 +58,19 @@ grid_autoplot(
 
 - show_destination:
 
-  specifies whether the position-based `"full"` flow figure includes a
-  representation of the destination flows (`FALSE` by default)
+  specifies whether the position-based `"full"` or `"nodal"` flow figure
+  includes a representation of the destination flows (`FALSE` by
+  default)
 
 - show_attractiveness:
 
-  specifies whether the position-based `"full"` flow figure includes a
-  representation of the attractivenesses (`FALSE` by default)
+  specifies whether the position-based `"full"` or `"nodal"` flow figure
+  includes a representation of the attractivenesses (`FALSE` by default)
 
 - show_production:
 
-  specifies whether the position-based `"full"` flow figure includes a
-  representation of the productions (`FALSE` by default)
+  specifies whether the position-based `"full"` or `"nodal"` flow figure
+  includes a representation of the productions (`FALSE` by default)
 
 - cut_off:
 
@@ -182,4 +183,6 @@ grid_autoplot(all_flows_df, with_positions = TRUE, show_destination = TRUE) +
   ggplot2::scale_linewidth_continuous(range = c(0, 1)) +
   ggplot2::scale_size_continuous(range = c(0, 2)) +
   ggplot2::coord_sf(crs = "epsg:4326")
+#> Scale for linewidth is already present.
+#> Adding another scale for linewidth, which will replace the existing scale.
 ```

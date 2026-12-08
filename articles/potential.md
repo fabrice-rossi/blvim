@@ -404,12 +404,13 @@ must also be smaller than \\\delta\\. The criterion does not depend on
 
 These updates converge linearly at best: near a strict local maximum,
 the error is multiplied at each iteration by the spectral radius of
-\\I+\epsilon\\{\rm diag}(\mathbf{Z}^\*/\pmb{\kappa})H\\ (see the
-[stability of the dynamics](#stability-of-the-dynamics) below), which is
-close to one for a small \\\epsilon\\ or close to a bifurcation. Worse,
-a vanishing destination decreases geometrically with the linear update,
-but only as \\1/(\epsilon t)\\ with the quadratic one, as
-\\Z_j^{t+1}\approx Z_j^t-\epsilon (Z_j^t)^2\\. A small step
+\\I+\epsilon\\{\rm diag}(\mathbf{Z}^\*/\pmb{\kappa})H\\, where \\H\\ is
+the Hessian of the potential (see
+[`vignette("stability")`](https://fabrice-rossi.github.io/blvim/articles/stability.md)),
+which is close to one for a small \\\epsilon\\ or close to a
+bifurcation. Worse, a vanishing destination decreases geometrically with
+the linear update, but only as \\1/(\epsilon t)\\ with the quadratic
+one, as \\Z_j^{t+1}\approx Z_j^t-\epsilon (Z_j^t)^2\\. A small step
 \\\mathbf{Z}^{t+1}-\mathbf{Z}^t\\ is therefore not a sign of
 convergence.
 [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
@@ -470,13 +471,14 @@ projected gradient ascent for \\\alpha=1\\.
 The Boltzmann–Lotka–Volterra updates can be used for \\\alpha\<1\\,
 unless \\\alpha\\ is close to one. Near the maximum, the linear update
 multiplies the error at each iteration by about \\1+\epsilon m\\, where
-\\m\\ is the stability margin of the maximum. At the maximum, the
-linearised dynamics is similar to \\-J\\, so that, when all the
-destinations are active, \\m=\alpha-1-\alpha s\\, where \\s\geq0\\ is
-the smallest eigenvalue of \\M\\. The factor is therefore at most
-\\1-\epsilon(1-\alpha)\\, and the linear update needs up to about
-\\\log\delta/\log(1-\epsilon(1-\alpha))\\ iterations, more than 100,000
-for \\\alpha=0.99\\ with the default values of \\\epsilon\\ and
+\\m\\ is the stability margin of the maximum (see
+[`vignette("stability")`](https://fabrice-rossi.github.io/blvim/articles/stability.md)).
+At the maximum, the linearised dynamics is similar to \\-J\\, so that,
+when all the destinations are active, \\m=\alpha-1-\alpha s\\, where
+\\s\geq0\\ is the smallest eigenvalue of \\M\\. The factor is therefore
+at most \\1-\epsilon(1-\alpha)\\, and the linear update needs up to
+about \\\log\delta/\log(1-\epsilon(1-\alpha))\\ iterations, more than
+100,000 for \\\alpha=0.99\\ with the default values of \\\epsilon\\ and
 \\\delta\\. This upper estimate is close to the actual number of
 iterations when \\M\\ is close to singular: when the rows of \\P\\ are
 similar, i.e. for a long range of interaction compared to the distances
@@ -500,90 +502,19 @@ they stop with the status `"stuck on a face"`.
 
 ## Local Maxima and Stability
 
-### Hessian of the Potential Function
-
-Recall the softmax share \\P\_{ij} = Z_j^\alpha w\_{ij}/S_i\\ with \\S_i
-= \sum_k Z_k^\alpha w\_{ik}\\, and record its derivative with respect to
-\\Z_k\\: \\ \frac{\partial P\_{ij}}{\partial Z_k} =
-\frac{\alpha}{Z_k}\\P\_{ik}\bigl(\delta\_{jk} - P\_{ij}\bigr), \\ where
-\\\delta\_{jk}\\ is the Kronecker symbol.
-
-Recall that \\\partial f/\partial Z_j = G_j/Z_j\\, where \\G_j = D_j -
-\kappa_j Z_j\\ is the disequilibrium gap. Differentiating once more with
-respect to \\Z_k\\ yields the full Hessian \\H = \bigl(\partial^2
-f/\partial Z_j\\\partial Z_k\bigr)\\ at any interior point \\\mathbf{Z}
-\gg 0\\:
-
-\\ H\_{jk} = \begin{cases} \displaystyle -\frac{G_j}{Z_j^2}
-+(\alpha-1)\\Z_j^{\alpha-2}\sum_i X_i\\\frac{w\_{ij}}{S_i}
--\alpha\\Z_j^{2(\alpha-1)}\sum_i X_i\\\frac{w\_{ij}^2}{S_i^2}, & j =
-k,\\\[10pt\] \displaystyle -\alpha\\Z_j^{\alpha-1}Z_k^{\alpha-1} \sum_i
-X_i\\\frac{w\_{ij}\\w\_{ik}}{S_i^2}, & j \neq k. \end{cases} \\
-
-At a Harris–Wilson equilibrium \\G_j = 0\\ for every active destination,
-the term \\-G_j/Z_j^2\\ vanishes on the diagonal and the Hessian reduces
-to
-
-\\ H\_{jk}\big\|\_{G=0} = \begin{cases} \displaystyle
-(\alpha-1)\\Z_j^{\alpha-2}\sum_i X_i\\\frac{w\_{ij}}{S_i}
--\alpha\\Z_j^{2(\alpha-1)}\sum_i X_i\\\frac{w\_{ij}^2}{S_i^2}, & j =
-k,\\\[10pt\] \displaystyle -\alpha\\Z_j^{\alpha-1}Z_k^{\alpha-1} \sum_i
-X_i\\\frac{w\_{ij}\\w\_{ik}}{S_i^2}, & j \neq k. \end{cases} \\
-
-### Strict Local Maxima
-
-As the maximisation is constrained by \\\sum_j \kappa_j Z_j = X\_{\rm
-tot}\\, the second-order analysis must be restricted to the directions
-compatible with this constraint. An interior equilibrium is a strict
-local maximum of \\f\\ on the weighted simplex if \\H\\ is negative
-definite on the tangent space \\\\\mathbf{v} : \sum_j \kappa_j v_j =
-0\\\\, i.e. if the largest eigenvalue of the restriction of \\H\\ to
-this subspace is negative. The bifurcation threshold corresponds to this
-largest eigenvalue reaching \\0\\.
-
-The stability analysis below involves the eigenvalues of \\H\\ on the
-whole space, not only on the tangent space. The two conditions are in
-fact equivalent. The first term \\A\\ of the potential satisfies
-\\A(s\mathbf{Z})=A(\mathbf{Z})+X\_{\rm tot}\log s\\, and differentiating
-this identity shows that \\H\mathbf{Z}^\*=-\pmb{\kappa}\\ at an interior
-equilibrium \\\mathbf{Z}^\*\\. As \\\pmb{\kappa}^T\mathbf{Z}^\*=X\_{\rm
-tot}\neq0\\, every vector can be written uniquely
-\\\mathbf{v}=\mathbf{t}+c\mathbf{Z}^\*\\ with \\\mathbf{t}\\ in the
-tangent space, and \\ \mathbf{v}^TH\mathbf{v}
-=\mathbf{t}^TH\mathbf{t}+2c\\\mathbf{Z}^{\*T}H\mathbf{t}
-+c^2\\\mathbf{Z}^{\*T}H\mathbf{Z}^\* =\mathbf{t}^TH\mathbf{t}-c^2X\_{\rm
-tot}, \\ because
-\\\mathbf{Z}^{\*T}H\mathbf{t}=-\pmb{\kappa}^T\mathbf{t}=0\\. Hence \\H\\
-is negative definite on the whole space if and only if it is negative
-definite on the tangent space. More precisely, its inertia is that of
-its restriction to the tangent space plus one negative eigenvalue.
-
-An equilibrium on a face is handled by removing its inactive
-destinations: for \\\alpha\>1\\, it is a strict local maximum of the
-potential when it is a strict local maximum of the model restricted to
-its active destinations, because moving mass to an inactive destination
-decreases the potential at first order (\\g_j=0\<X\_{\rm tot}\\).
-
-### Stability of the Dynamics
-
-At an interior equilibrium, \\\nabla f(\mathbf{Z}^\*)=0\\, so
-differentiating \\G_j=Z_j\\\partial f/\partial Z_j\\ gives
-
-\\ J_G(\mathbf{Z}^\*)={\rm diag}(\mathbf{Z}^\*)\\H, \\ where \\J_G\\ is
-the Jacobian of the residual map, computed by
-[`sim_residual_jacobian()`](https://fabrice-rossi.github.io/blvim/reference/sim_residual_jacobian.md).
-As \\{\rm diag}(\mathbf{Z}^\*)\\ is positive, \\J_G\\ is similar to the
-symmetric matrix \\{\rm diag}(\mathbf{Z}^\*)^{1/2}H\\{\rm
-diag}(\mathbf{Z}^\*)^{1/2}\\: its eigenvalues are real, with the same
-signs as those of \\H\\ (Sylvester’s law of inertia). The same argument
-applies to the Jacobians \\I+\epsilon\\{\rm
-diag}(\mathbf{Z}^\*/\pmb{\kappa})H\\ and \\I+\epsilon\\{\rm
-diag}(\mathbf{Z}^{\*2}/\pmb{\kappa})H\\ of the Boltzmann–Lotka–Volterra
-updates. Consequently, an interior equilibrium is a linearly stable
-fixed point of these updates, for a small enough \\\epsilon\\, if and
-only if it is a strict local maximum of the potential. The maxima
-computed by the gradient algorithms are thus the stable configurations
-of the dynamic model.
+The first-order conditions do not tell maxima apart from other
+equilibria. This second-order question is addressed in
+[`vignette("stability")`](https://fabrice-rossi.github.io/blvim/articles/stability.md),
+which shows that the strict local maxima of the potential are exactly
+the equilibria that are stable for the Boltzmann–Lotka–Volterra
+dynamics, and analyses how fast they attract the perturbed
+configurations and how they move when \\\alpha\\ and \\\beta\\ change
+(see
+[`sim_stability()`](https://fabrice-rossi.github.io/blvim/reference/sim_stability.md)
+and
+[`sim_sensitivity()`](https://fabrice-rossi.github.io/blvim/reference/sim_sensitivity.md)).
+The maxima computed by the gradient algorithms are thus the stable
+configurations of the dynamic model.
 
 ## In Practice
 
@@ -803,8 +734,7 @@ destination_positions(model) <-
 grid_autoplot(sim_df_runs(model, unique = TRUE), round(potential, 4),
   with_positions = TRUE
 ) +
-  coord_sf(crs = "epsg:4326") +
-  scale_linewidth_continuous(range = c(0, 1.5))
+  coord_sf(crs = "epsg:4326")
 ```
 
 ![A grid of maps of the 15 French cities, one panel per distinct final
@@ -818,28 +748,6 @@ interpretations, for instance when the exchange flow between two
 location reverses. This manifests in the two best models where the flow
 from Toulon to Marseille (best configuration) turns into a flow from
 Marseille to Toulon (second best configuration).
-
-### Checking a Maximum
-
-The eigenvalues of the residual Jacobian restricted to the active
-destinations are real and negative at a strict local maximum (of the
-restricted model).
-
-``` r
-
-active <- attractiveness(model) > 0
-jacobian <- sim_residual_jacobian(model)[active, active]
-eigen(jacobian, only.values = TRUE)$values
-#>  [1] -1.0000000 -0.9991713 -0.9966107 -0.9890369 -0.9864179 -0.9767000
-#>  [7] -0.9399668 -0.9202801 -0.8480084 -0.7984520 -0.6395746 -0.6300408
-#> [13] -0.4346903
-```
-
-The eigenvalue \\-1\\ corresponds to the direction \\\mathbf{Z}^\*\\,
-transverse to the weighted simplex: as \\H\mathbf{Z}^\*=-\pmb{\kappa}\\,
-\\J_G\mathbf{Z}^\*=-\pmb{\kappa}\odot\mathbf{Z}^\*\\, which is
-\\-\mathbf{Z}^\*\\ when all the \\\kappa_j\\ are equal to 1. The other
-eigenvalues describe the curvature of the potential on the simplex.
 
 ### Unique Maximum for \\\alpha\<1\\
 
@@ -895,7 +803,9 @@ nrow(sim_logs(newton_runs))
 
 All the attractivenesses are positive, but some of them are very small:
 the destinations below the activity threshold of \\10^{-5}\\ in rescaled
-attractiveness are not counted as active by
+attractiveness are not active according to
+[`sim_active()`](https://fabrice-rossi.github.io/blvim/reference/sim_active.md),
+which is also the definition used by
 [`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md).
 
 ``` r
@@ -905,6 +815,8 @@ signif(sort(attractiveness(newton_model)), 3)
 #> 2.28e-14 6.74e-10 4.49e-08 4.19e-06 1.63e-04 1.36e-03 1.40e-03 2.48e-03 
 #>    31555    83137    42218    13055    34172    69123    75056 
 #> 3.51e-03 5.26e-03 2.93e-01 9.80e-01 1.78e+00 5.29e+00 6.64e+00
+sum(sim_active(newton_model))
+#> [1] 11
 ```
 
 ## References

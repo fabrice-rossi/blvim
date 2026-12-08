@@ -177,9 +177,62 @@ Akamatsu, and Kogure in a recent paper
 - [`sim_residual_jacobian()`](https://fabrice-rossi.github.io/blvim/reference/sim_residual_jacobian.md)
   gains an `active_only` argument to compute the Jacobian of the model
   restricted to its active destinations.
+- [`sim_active()`](https://fabrice-rossi.github.io/blvim/reference/sim_active.md)
+  and
+  [`grid_sim_active()`](https://fabrice-rossi.github.io/blvim/reference/grid_sim_active.md)
+  identify the active destinations of a model or of a collection of
+  models, those whose rescaled attractiveness is larger than a threshold
+  (`1e-5` by default). This is the definition used by
+  [`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md),
+  [`sim_history()`](https://fabrice-rossi.github.io/blvim/reference/sim_history.md),
+  [`sim_stability()`](https://fabrice-rossi.github.io/blvim/reference/sim_stability.md),
+  [`sim_sensitivity()`](https://fabrice-rossi.github.io/blvim/reference/sim_sensitivity.md)
+  and
+  [`sim_residual_jacobian()`](https://fabrice-rossi.github.io/blvim/reference/sim_residual_jacobian.md).
+  It is needed for `alpha < 1`, where all the attractivenesses are
+  positive but some are astronomically small.
+- [`sim_stability()`](https://fabrice-rossi.github.io/blvim/reference/sim_stability.md)
+  analyses the linear stability of an equilibrium under the linear
+  Boltzmann–Lotka–Volterra dynamics: eigenvalues and eigenvectors for
+  the perturbations that leave `sum(kappa * Z)` unchanged, transverse
+  rates of the inactive destinations, stability margin and slowest
+  direction of return to the equilibrium.
+  [`sim_stability_margin()`](https://fabrice-rossi.github.io/blvim/reference/sim_stability_margin.md)
+  and
+  [`grid_sim_stability_margin()`](https://fabrice-rossi.github.io/blvim/reference/grid_sim_stability_margin.md)
+  return the stability margin of one or several models.
+  [`sim_sensitivity()`](https://fabrice-rossi.github.io/blvim/reference/sim_sensitivity.md)
+  computes the derivatives of the attractivenesses at equilibrium with
+  respect to `alpha` and `beta`
+  ([\#29](https://github.com/fabrice-rossi/blvim/issues/29)).
 
 #### Graphical representations
 
+- [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  and
+  [`grid_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_autoplot.md)
+  represent the nodal structure of non bipartite models with
+  `flows = "nodal"`: only the nodal flows of Nystuen and Dacey (see
+  [`nd_graph()`](https://fabrice-rossi.github.io/blvim/reference/nd_graph.md))
+  are drawn, which shows the catchment areas of the destinations, for
+  instance combined with their attractivenesses
+  (`show_attractiveness = TRUE`).
+  [`fortify()`](https://ggplot2.tidyverse.org/reference/fortify.html)
+  extracts the corresponding data.
+- [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  and
+  [`fortify()`](https://ggplot2.tidyverse.org/reference/fortify.html)
+  methods for the results of
+  [`sim_stability()`](https://fabrice-rossi.github.io/blvim/reference/sim_stability.md)
+  show the spectrum of the linear dynamics around an equilibrium
+  (eigenvalues and transverse rates) or one of its eigenvectors (the
+  slowest direction by default), with a bar plot or, with
+  `with_positions = TRUE`, on a map of the destinations. Similar methods
+  for the results of
+  [`sim_sensitivity()`](https://fabrice-rossi.github.io/blvim/reference/sim_sensitivity.md)
+  (now objects of class `sim_sensitivity`) show the derivatives of the
+  attractivenesses with respect to `alpha` and `beta` in two panels (or
+  one, selected with `parameter`), with bar plots or maps.
 - [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
   methods for the results of
   [`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md)
@@ -206,6 +259,13 @@ Akamatsu, and Kogure in a recent paper
   <https://arxiv.org/abs/2011.06778v2> and the projected gradient ascent
   algorithms of
   [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md).
+- the new
+  [`vignette("stability")`](https://fabrice-rossi.github.io/blvim/articles/stability.md)
+  analyses the stability of the equilibria under the
+  Boltzmann–Lotka–Volterra dynamics and their sensitivity to the
+  parameters, and explains how to read the eigenvalues and the
+  eigenvectors
+  ([\#29](https://github.com/fabrice-rossi/blvim/issues/29)).
 - the documentation has been proofread, with more cross-references
   between related functions and corrections of several inaccuracies.
 
@@ -214,9 +274,13 @@ Akamatsu, and Kogure in a recent paper
 - the potential
   ([`sim_potential()`](https://fabrice-rossi.github.io/blvim/reference/sim_potential.md)
   and the selection of the best run of
-  [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md))
-  and the Jacobian of
+  [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)),
+  the Jacobian of
   [`sim_residual_jacobian()`](https://fabrice-rossi.github.io/blvim/reference/sim_residual_jacobian.md)
+  and the quantities of
+  [`sim_stability()`](https://fabrice-rossi.github.io/blvim/reference/sim_stability.md)
+  and
+  [`sim_sensitivity()`](https://fabrice-rossi.github.io/blvim/reference/sim_sensitivity.md)
   are computed without underflow at large `beta`.
   [`sim_potential()`](https://fabrice-rossi.github.io/blvim/reference/sim_potential.md)
   returned `-Inf` and
@@ -231,6 +295,18 @@ Akamatsu, and Kogure in a recent paper
   reject costs with missing values or `-Inf`, as well as origins whose
   costs are all infinite. Infinite costs remain allowed.
 - new logo, also used for the favicons of the website.
+- the position-based representations of the flows of
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  and
+  [`grid_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_autoplot.md)
+  use thinner lines by default, from 0 for the smallest flow to 1.5 for
+  the largest one (from 0.25 for nodal flows).
+- in the matrix representations of the flows of
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  and
+  [`grid_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_autoplot.md),
+  the names of the destinations are displayed vertically when they would
+  overlap otherwise.
 - the documentation of `french_cities_times` now gives the correct unit
   of the travel times (seconds, not minutes).
 - improved test compatibility between different platforms

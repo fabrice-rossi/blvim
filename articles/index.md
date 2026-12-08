@@ -13,3 +13,5 @@
   Model](https://fabrice-rossi.github.io/blvim/articles/theory.md):
 - [Potential Maximisation and Gradient
   Ascent](https://fabrice-rossi.github.io/blvim/articles/potential.md):
+- [Stability and Sensitivity of the
+  Equilibria](https://fabrice-rossi.github.io/blvim/articles/stability.md):

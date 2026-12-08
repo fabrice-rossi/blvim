@@ -78,7 +78,10 @@ London: Routledge.
 [`terminals()`](https://fabrice-rossi.github.io/blvim/reference/terminals.md),
 [`is_terminal()`](https://fabrice-rossi.github.io/blvim/reference/is_terminal.md),
 [`diversity()`](https://fabrice-rossi.github.io/blvim/reference/diversity.md),
-[`sim_is_bipartite()`](https://fabrice-rossi.github.io/blvim/reference/sim_is_bipartite.md)
+[`sim_is_bipartite()`](https://fabrice-rossi.github.io/blvim/reference/sim_is_bipartite.md),
+and
+[`autoplot.sim()`](https://fabrice-rossi.github.io/blvim/reference/autoplot.sim.md)
+with `flows = "nodal"` for a graphical representation
 
 ## Examples
 

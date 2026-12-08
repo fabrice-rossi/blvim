@@ -411,7 +411,7 @@ algorithm is much faster and more reliable.</p>
 <p>For \(\alpha&lt;1\), near the equilibrium, the <code>"linear"</code> update multiplies
 the distance to the equilibrium by about \(1+\epsilon m\) at each
 iteration, where \(m\) is the stability margin of the equilibrium (see
-<code><a href="../articles/potential.html">vignette("potential")</a></code>). As \(m\leq\alpha-1\), this factor is at most
+<code><a href="sim_stability.html">sim_stability()</a></code>). As \(m\leq\alpha-1\), this factor is at most
 \(1-\epsilon(1-\alpha)\), and the algorithm needs up to about
 \(\log\delta/\log(1-\epsilon(1-\alpha))\) iterations (where
 \(\delta\) is <code>precision</code>), more than 100,000 for \(\alpha=0.99\)

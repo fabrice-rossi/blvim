@@ -73,6 +73,15 @@ Functions for getting properties of spatial interaction models.
   : Compute the potential of a spatial interaction model
 - [`sim_residual_jacobian()`](https://fabrice-rossi.github.io/blvim/reference/sim_residual_jacobian.md)
   : Compute the Jacobian of the residual map G
+- [`sim_active()`](https://fabrice-rossi.github.io/blvim/reference/sim_active.md)
+  : Identify the active destinations of a spatial interaction model
+- [`sim_stability()`](https://fabrice-rossi.github.io/blvim/reference/sim_stability.md)
+  : Stability of an equilibrium of the Harris and Wilson model
+- [`sim_stability_margin()`](https://fabrice-rossi.github.io/blvim/reference/sim_stability_margin.md)
+  : Stability margin of an equilibrium of the Harris and Wilson model
+- [`sim_sensitivity()`](https://fabrice-rossi.github.io/blvim/reference/sim_sensitivity.md)
+  : Sensitivity of an equilibrium of the Harris and Wilson model to its
+  parameters
 
 ## Monitoring the construction of spatial interaction models
 
@@ -139,6 +148,9 @@ grid of parameters.
 - [`grid_is_terminal()`](https://fabrice-rossi.github.io/blvim/reference/grid_is_terminal.md)
   : Extract all terminal statuses from a collection of spatial
   interaction models
+- [`grid_sim_active()`](https://fabrice-rossi.github.io/blvim/reference/grid_sim_active.md)
+  : Identify the active destinations of a collection of spatial
+  interaction models
 - [`grid_sim_converged()`](https://fabrice-rossi.github.io/blvim/reference/grid_sim_converged.md)
   : Report the convergence statuses of a collection of spatial
   interaction models
@@ -150,6 +162,9 @@ grid of parameters.
   spatial interaction models
 - [`grid_sim_potential()`](https://fabrice-rossi.github.io/blvim/reference/grid_sim_potential.md)
   : Compute the potentials of a collection of spatial interaction models
+- [`grid_sim_stability_margin()`](https://fabrice-rossi.github.io/blvim/reference/grid_sim_stability_margin.md)
+  : Compute the stability margins of a collection of spatial interaction
+  models
 - [`grid_var_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_var_autoplot.md)
   : Create a complete variability plot for spatial interaction models in
   a data frame
@@ -200,10 +215,19 @@ models.
 - [`autoplot(`*`<sim_list>`*`)`](https://fabrice-rossi.github.io/blvim/reference/autoplot.sim_list.md)
   : Create a complete variability plot for a collection of spatial
   interaction models
+- [`autoplot(`*`<sim_sensitivity>`*`)`](https://fabrice-rossi.github.io/blvim/reference/autoplot.sim_sensitivity.md)
+  : Create a complete ggplot for the sensitivity of an equilibrium
+- [`autoplot(`*`<sim_stability>`*`)`](https://fabrice-rossi.github.io/blvim/reference/autoplot.sim_stability.md)
+  : Create a complete ggplot for the stability analysis of an
+  equilibrium
 - [`fortify(`*`<sim>`*`)`](https://fabrice-rossi.github.io/blvim/reference/fortify.sim.md)
   : Turn a spatial interaction model into a data frame
 - [`fortify(`*`<sim_list>`*`)`](https://fabrice-rossi.github.io/blvim/reference/fortify.sim_list.md)
   : Turn a collection of spatial interaction models into a data frame
+- [`fortify(`*`<sim_sensitivity>`*`)`](https://fabrice-rossi.github.io/blvim/reference/fortify.sim_sensitivity.md)
+  : Turn the sensitivity of an equilibrium into a data frame
+- [`fortify(`*`<sim_stability>`*`)`](https://fabrice-rossi.github.io/blvim/reference/fortify.sim_stability.md)
+  : Turn the stability analysis of an equilibrium into a data frame
 - [`grid_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_autoplot.md)
   : Create a complete ggplot for spatial interaction models in a data
   frame
