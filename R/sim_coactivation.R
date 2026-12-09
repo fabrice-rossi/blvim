@@ -277,8 +277,9 @@ coactivation_caption <- function(labels, hidden, share, min_variation) {
   }
   names <- labels[hidden]
   if (!is.null(share)) {
-    names <- sprintf("%s (%s%%)", names, format(round(100 * share[hidden])))
-    names <- gsub("( )+", " ", names)
+    names <- sprintf(
+      "%s (%s%%)", names, format(round(100 * share[hidden]), trim = TRUE)
+    )
   }
   if (length(names) > 10) {
     names <- c(names[1:10], sprintf("and %d others", length(names) - 10))

@@ -259,6 +259,9 @@ test_that("the caption of the co-activation heatmap names the hidden destination
   ## at most 10 names
   expect_match(caption, "and 3 others")
   expect_no_match(caption, "K (", fixed = TRUE)
+  ## the shares are not padded
+  caption <- coactivation_caption(labels, c(15, 1), share, 0.05)
+  expect_match(caption, "O (0%), A (100%)", fixed = TRUE)
   ## without threshold and without shares (groups of grid_var_autoplot())
   caption <- coactivation_caption(labels, 15, NULL, 0)
   expect_equal(caption, "Not shown, active in all the models or in none: O")
