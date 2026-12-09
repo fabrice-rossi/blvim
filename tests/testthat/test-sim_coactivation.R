@@ -176,6 +176,54 @@ test_that("autoplot.sim_list draws the co-activation heatmap", {
   )
 })
 
+test_that("the values of the co-activation heatmap can be left out", {
+  skip_if_not_installed("ggplot2")
+  models <- coactivation_test_models()
+  layer_classes <- function(plot) {
+    vapply(plot$layers, function(layer) class(layer$geom)[1], character(1))
+  }
+  ## few destinations: the values are written
+  plot <- ggplot2::autoplot(models, flows = "coactivation", with_names = TRUE)
+  expect_true("GeomText" %in% layer_classes(plot))
+  ## left out on request, the names are kept
+  image <- ggplot2::autoplot(models,
+    flows = "coactivation", with_names = TRUE, coactivation_values = FALSE
+  )
+  expect_false("GeomText" %in% layer_classes(image))
+  expect_false(inherits(image$theme$axis.text, "element_blank"))
+  ## without names nor values: no axis labels
+  bare <- ggplot2::autoplot(models,
+    flows = "coactivation", coactivation_values = FALSE
+  )
+  expect_s3_class(bare$theme$axis.text, "element_blank")
+  ## with indexes and values: the axes are labelled
+  indexes <- ggplot2::autoplot(models, flows = "coactivation")
+  expect_false(inherits(indexes$theme$axis.text, "element_blank"))
+  ## automatic: no values beyond max_values represented destinations
+  sim_data <- coactivation_sim_data(models, "correlation", 0.05)
+  n_shown <- sum(r_coactivation(models)$kept)
+  auto_out <- coactivation_heatmap(models, sim_data, TRUE, "correlation",
+    0.05,
+    max_values = n_shown - 1
+  )
+  expect_false("GeomText" %in% layer_classes(auto_out))
+  auto_in <- coactivation_heatmap(models, sim_data, TRUE, "correlation",
+    0.05,
+    max_values = n_shown
+  )
+  expect_true("GeomText" %in% layer_classes(auto_in))
+  ## forced
+  forced <- coactivation_heatmap(models, sim_data, TRUE, "correlation",
+    0.05,
+    values = TRUE, max_values = 1
+  )
+  expect_true("GeomText" %in% layer_classes(forced))
+  expect_doppelganger(
+    "Co-activation heatmap without values",
+    \() print(bare)
+  )
+})
+
 test_that("autoplot.sim_list checks the parameters of the co-activation", {
   skip_if_not_installed("ggplot2")
   models <- coactivation_test_models()
@@ -192,6 +240,11 @@ test_that("autoplot.sim_list checks the parameters of the co-activation", {
       flows = "coactivation", coactivation_measure = "phi"
     )
   })
+  expect_snapshot(error = TRUE, {
+    ggplot2::autoplot(models,
+      flows = "coactivation", coactivation_values = "no"
+    )
+  })
   expect_snapshot({
     plot <- ggplot2::autoplot(models, flows = "coactivation", cut_off = 0.1)
     plot <- ggplot2::autoplot(models, flows = "coactivation", qmin = 0.1)
@@ -203,6 +256,9 @@ test_that("autoplot.sim_list checks the parameters of the co-activation", {
     )
     plot <- ggplot2::autoplot(models,
       flows = "full", coactivation_min_variation = 0.1
+    )
+    plot <- ggplot2::autoplot(models,
+      flows = "activity", coactivation_values = FALSE
     )
   })
 })

@@ -297,9 +297,10 @@ sim_list_plot <- function(sim_list, args, given, dots, fn, facet = NULL,
   )
   check_min_variation(args$coactivation_min_variation,
     given[["coactivation_min_variation"]], given[["coactivation_measure"]],
-    flows,
+    given[["coactivation_values"]], flows,
     arg = "coactivation_min_variation", call = call
   )
+  check_coactivation_values(args$coactivation_values, call = call)
   if (flows == "nodal") {
     check_nodal(sim_list[[1]], call = call)
   }
@@ -392,6 +393,7 @@ sim_list_plot <- function(sim_list, args, given, dots, fn, facet = NULL,
     segment_parameters = dots,
     coactivation_measure = args$coactivation_measure,
     coactivation_min_variation = args$coactivation_min_variation,
+    coactivation_values = args$coactivation_values,
     call = call
   )
   if (!is.null(facets)) {

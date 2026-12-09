@@ -759,8 +759,8 @@ sim_list_destination_pos <- function(sim_list, sim_data_stat, flow_name,
 #'   `check_name_params()`)
 #' @param segment_parameters list of the parameters of the layer of the
 #'   arrows given in `...` (see `check_flow_dots()`)
-#' @param coactivation_measure,coactivation_min_variation as in
-#'   [autoplot.sim_list()] (validated)
+#' @param coactivation_measure,coactivation_min_variation,coactivation_values
+#'   as in [autoplot.sim_list()] (validated)
 #' @param call caller environment for proper error reporting
 #' @returns a ggplot object
 #' @noRd
@@ -788,11 +788,13 @@ sim_list_autoplot <- function(sim_list,
                               segment_parameters = list(),
                               coactivation_measure = "correlation",
                               coactivation_min_variation = 0.05,
+                              coactivation_values = NULL,
                               call = rlang::caller_env()) {
   n_destinations <- ncol(costs(sim_list))
   if (flows == "coactivation") {
     coactivation_heatmap(sim_list, sim_data_stat, with_names,
       coactivation_measure, coactivation_min_variation, facet_var,
+      values = coactivation_values,
       call = call
     )
   } else if (flows %in% share_flow_types()) {
@@ -977,7 +979,11 @@ sim_list_autoplot <- function(sim_list,
 #' The destinations are ordered by a hierarchical clustering of their
 #' correlations (average linkage on 1 - correlation), so that the groups of
 #' destinations active together are contiguous. The activity of the
-#' destinations is only defined for models computed by [blvim()].
+#' destinations is only defined for models computed by [blvim()]. The values
+#' are written in the cells when at most 20 destinations are represented, and
+#' left out beyond (`coactivation_values`): the heatmap is then read by its
+#' colours. Without names (`with_names = FALSE`) and without values, the axes
+#' are not labelled, as the indexes of many destinations cannot be read.
 #'
 #' The quantiles are not used by `"activity"`, `"coactivation"`, `"nodal"`,
 #' `"main"` and `"presence"`: a warning is issued when `qmin` or `qmax` is
@@ -1166,6 +1172,11 @@ sim_list_autoplot <- function(sim_list,
 #'   (`flows = "coactivation"`) is active, and in which it is inactive, a
 #'   single number in \eqn{[0, 0.5]} (0.05 by default), see details. A
 #'   warning is issued when it is given for another representation.
+#' @param coactivation_values whether to write the values in the cells of the
+#'   co-activation heatmap (`flows = "coactivation"`): `NULL` (default) writes
+#'   them when at most 20 destinations are represented, `TRUE` or `FALSE`
+#'   always or never, see details. A warning is issued when it is given for
+#'   another representation.
 #' @inheritParams autoplot.sim
 #' @inheritSection autoplot.sim Arrows of the flow maps
 #'
@@ -1302,6 +1313,7 @@ autoplot.sim_list <- function(object,
                                 "correlation", "conditional"
                               ),
                               coactivation_min_variation = 0.05,
+                              coactivation_values = NULL,
                               background = NULL) {
   given <- given_args()
   flows <- rlang::arg_match(flows)

@@ -164,6 +164,7 @@ grid_var_autoplot <- function(sim_df,
                                 "correlation", "conditional"
                               ),
                               coactivation_min_variation = 0.05,
+                              coactivation_values = NULL,
                               background = NULL) {
   rlang::check_installed("ggplot2", reason = "to use `grid_var_autoplot()`")
   given <- given_args()

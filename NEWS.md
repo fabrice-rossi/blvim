@@ -396,7 +396,9 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
     the share of the models in which a destination is active among those in
     which another one is active, which shows the nesting of the centres.
     Only the destinations whose activity varies in at least
-    `coactivation_min_variation` of the models are shown. The new function
+    `coactivation_min_variation` of the models are shown. The values are
+    written in the cells for up to 20 destinations (`coactivation_values`),
+    the heatmap being read by its colours beyond. The new function
     `grid_sim_coactivation()` computes these measures.
 * `location_autoplot()` represents any value attached to the destinations
   or to the origins of a model (`locations`), with a bar plot or a map, for

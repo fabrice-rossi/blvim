@@ -303,7 +303,9 @@ coactivation_caption <- function(labels, hidden, share, min_variation) {
 #' as a tile whose colour goes from red (-1) to blue (1) through a light grey
 #' (0), with its value as text (white on the darkest tiles), and the share
 #' of the models in which each destination is active on the diagonal (in
-#' bold). The represented
+#' bold). Without values (`values` `FALSE`, or `NULL` with more than
+#' `max_values` represented destinations), the tiles have no border, and the
+#' axes are not labelled when `with_names` is `FALSE`. The represented
 #' destinations are those kept in the collection (or in at least one group of
 #' [grid_var_autoplot()]), ordered by `coactivation_order()`; the pairs of a
 #' group in which a destination is not kept are drawn in grey without value.
@@ -317,11 +319,16 @@ coactivation_caption <- function(labels, hidden, share, min_variation) {
 #' @param min_variation the threshold of the kept destinations
 #' @param facet_var name of the facet column of `sim_data`, `NULL` without
 #'   facets
+#' @param values whether to write the values in the tiles, `NULL` to write
+#'   them when at most `max_values` destinations are represented
+#' @param max_values the largest number of represented destinations whose
+#'   values are written when `values` is `NULL`
 #' @param call caller environment for proper error reporting
 #' @returns a ggplot object
 #' @noRd
 coactivation_heatmap <- function(sim_list, sim_data, with_names, measure,
                                  min_variation, facet_var = NULL,
+                                 values = NULL, max_values = 20,
                                  call = rlang::caller_env()) {
   n <- ncol(costs(sim_list))
   shown <- sort(unique(sim_data$row_idx[sim_data$kept]))
@@ -335,6 +342,9 @@ co-activation",
     )
   }
   order <- coactivation_order(sim_list, shown, min_variation)
+  if (is.null(values)) {
+    values <- length(shown) <= max_values
+  }
   labels <- if (with_names) {
     location_labels(destination_names(sim_list), n)
   } else {
@@ -388,22 +398,28 @@ co-activation",
     c("active destination", "given that this destination is active")
   }
   x_labels <- labels[order]
-  ggplot2::ggplot(
+  pre <- ggplot2::ggplot(
     sim_data,
     ggplot2::aes(
       x = .data[["column"]], y = .data[["row"]], fill = .data[["fill"]]
     )
-  ) +
-    ggplot2::geom_tile(colour = "white") +
-    ggplot2::geom_text(
-      ggplot2::aes(
-        label = .data[["label"]],
-        colour = .data[[".text_colour"]],
-        fontface = ifelse(.data[["diagonal"]], "bold", "plain")
-      ),
-      size = 2.5
-    ) +
-    ggplot2::scale_colour_identity() +
+  )
+  if (values) {
+    pre <- pre +
+      ggplot2::geom_tile(colour = "white") +
+      ggplot2::geom_text(
+        ggplot2::aes(
+          label = .data[["label"]],
+          colour = .data[[".text_colour"]],
+          fontface = ifelse(.data[["diagonal"]], "bold", "plain")
+        ),
+        size = 2.5
+      ) +
+      ggplot2::scale_colour_identity()
+  } else {
+    pre <- pre + ggplot2::geom_tile()
+  }
+  pre <- pre +
     fill_scale +
     ggplot2::scale_x_discrete(axis_titles[1],
       labels = stats::setNames(x_labels, order), drop = FALSE
@@ -412,6 +428,14 @@ co-activation",
       labels = stats::setNames(x_labels, order), drop = FALSE
     ) +
     ggplot2::coord_fixed() +
-    ggplot2::labs(caption = caption) +
-    rotate_x_names(x_labels)
+    ggplot2::labs(caption = caption)
+  if (values || with_names) {
+    pre + rotate_x_names(x_labels)
+  } else {
+    ## the indexes of many destinations cannot be read
+    pre + ggplot2::theme(
+      axis.text = ggplot2::element_blank(),
+      axis.ticks = ggplot2::element_blank()
+    )
+  }
 }

@@ -832,15 +832,16 @@ check_presence_threshold <- function(value, with_value = FALSE,
 #' The threshold of the destinations kept by the co-activation
 #' (`min_variation` of `grid_sim_coactivation()`,
 #' `coactivation_min_variation` of the variability plots) must be a single
-#' number in \eqn{[0, 0.5]}: the function aborts otherwise. The threshold and
-#' the measure (`coactivation_measure`) are only used by the co-activation
-#' heatmap: a warning is issued when they are given for another
-#' representation.
+#' number in \eqn{[0, 0.5]}: the function aborts otherwise. The threshold,
+#' the measure (`coactivation_measure`) and the display of the values
+#' (`coactivation_values`) are only used by the co-activation heatmap: a
+#' warning is issued when they are given for another representation.
 #'
 #' @param value the threshold
 #' @param with_value `TRUE` when the threshold was given (not missing) in the
 #'   call of the calling function
 #' @param with_measure `TRUE` when the measure was given
+#' @param with_values `TRUE` when the display of the values was given
 #' @param flows the representation (the `flows` parameter of the calling
 #'   function), `"coactivation"` by default
 #' @param arg the name of the threshold parameter, for the messages
@@ -849,6 +850,7 @@ check_presence_threshold <- function(value, with_value = FALSE,
 #' @noRd
 check_min_variation <- function(value, with_value = FALSE,
                                 with_measure = FALSE,
+                                with_values = FALSE,
                                 flows = "coactivation",
                                 arg = "min_variation",
                                 call = rlang::caller_env()) {
@@ -867,11 +869,37 @@ check_min_variation <- function(value, with_value = FALSE,
     )
   }
   warn_unused_args(
-    c(rlang::set_names(with_value, arg), coactivation_measure = with_measure),
+    c(
+      rlang::set_names(with_value, arg),
+      coactivation_measure = with_measure,
+      coactivation_values = with_values
+    ),
     flows == "coactivation",
     "when {.arg flows} is {.val coactivation}",
     call = call
   )
+}
+
+#' Validate the display of the co-activation values
+#'
+#' `coactivation_values` must be `NULL` (automatic display) or a single
+#' logical value: the function aborts otherwise.
+#'
+#' @param value the value of `coactivation_values`
+#' @param call caller environment for proper error reporting
+#' @returns `NULL`, invisibly, when the check passes
+#' @noRd
+check_coactivation_values <- function(value, call = rlang::caller_env()) {
+  if (!is.null(value) && !rlang::is_bool(value)) {
+    cli::cli_abort(
+      c("{.arg coactivation_values} must be {.code NULL}, {.code TRUE} or
+{.code FALSE}",
+        "x" = "{.arg coactivation_values} is {.obj_type_friendly {value}}"
+      ),
+      call = call
+    )
+  }
+  invisible(NULL)
 }
 
 #' Validate a transparency parameter

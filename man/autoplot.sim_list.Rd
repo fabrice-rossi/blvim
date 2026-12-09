@@ -31,6 +31,7 @@ models}
   presence_threshold = 0.05,
   coactivation_measure = c("correlation", "conditional"),
   coactivation_min_variation = 0.05,
+  coactivation_values = NULL,
   background = NULL
 )
 }
@@ -175,6 +176,12 @@ a destination represented in the co-activation heatmap
 single number in \eqn{[0, 0.5]} (0.05 by default), see details. A
 warning is issued when it is given for another representation.}
 
+\item{coactivation_values}{whether to write the values in the cells of the
+co-activation heatmap (\code{flows = "coactivation"}): \code{NULL} (default) writes
+them when at most 20 destinations are represented, \code{TRUE} or \code{FALSE}
+always or never, see details. A warning is issued when it is given for
+another representation.}
+
 \item{background}{a background drawn below all the layers of the maps
 (\code{with_positions = TRUE}): a ggplot2 layer, such as
 \code{ggplot2::geom_sf(data = borders)} for the borders of regions (an sf
@@ -311,7 +318,11 @@ the destinations that are not represented, with their share of activity.
 The destinations are ordered by a hierarchical clustering of their
 correlations (average linkage on 1 - correlation), so that the groups of
 destinations active together are contiguous. The activity of the
-destinations is only defined for models computed by \code{\link[=blvim]{blvim()}}.
+destinations is only defined for models computed by \code{\link[=blvim]{blvim()}}. The values
+are written in the cells when at most 20 destinations are represented, and
+left out beyond (\code{coactivation_values}): the heatmap is then read by its
+colours. Without names (\code{with_names = FALSE}) and without values, the axes
+are not labelled, as the indexes of many destinations cannot be read.
 }
 
 The quantiles are not used by \code{"activity"}, \code{"coactivation"}, \code{"nodal"},

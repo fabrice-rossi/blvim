@@ -33,6 +33,7 @@ grid_var_autoplot(
   presence_threshold = 0.05,
   coactivation_measure = c("correlation", "conditional"),
   coactivation_min_variation = 0.05,
+  coactivation_values = NULL,
   background = NULL
 )
 }
@@ -183,6 +184,12 @@ a destination represented in the co-activation heatmap
 (\code{flows = "coactivation"}) is active, and in which it is inactive, a
 single number in \eqn{[0, 0.5]} (0.05 by default), see details. A
 warning is issued when it is given for another representation.}
+
+\item{coactivation_values}{whether to write the values in the cells of the
+co-activation heatmap (\code{flows = "coactivation"}): \code{NULL} (default) writes
+them when at most 20 destinations are represented, \code{TRUE} or \code{FALSE}
+always or never, see details. A warning is issued when it is given for
+another representation.}
 
 \item{background}{a background drawn below all the layers of the maps
 (\code{with_positions = TRUE}): a ggplot2 layer, such as

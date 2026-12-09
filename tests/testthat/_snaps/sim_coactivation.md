@@ -70,6 +70,15 @@
 ---
 
     Code
+      ggplot2::autoplot(models, flows = "coactivation", coactivation_values = "no")
+    Condition
+      Error in `ggplot2::autoplot()`:
+      ! `coactivation_values` must be `NULL`, `TRUE` or `FALSE`
+      x `coactivation_values` is a string
+
+---
+
+    Code
       plot <- ggplot2::autoplot(models, flows = "coactivation", cut_off = 0.1)
     Condition
       Warning in `ggplot2::autoplot()`:
@@ -94,6 +103,11 @@
     Condition
       Warning in `ggplot2::autoplot()`:
       `coactivation_min_variation` is only used when `flows` is "coactivation"
+    Code
+      plot <- ggplot2::autoplot(models, flows = "activity", coactivation_values = FALSE)
+    Condition
+      Warning in `ggplot2::autoplot()`:
+      `coactivation_values` is only used when `flows` is "coactivation"
 
 # the co-activation heatmap needs models computed by blvim()
 
