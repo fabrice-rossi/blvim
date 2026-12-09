@@ -1,3 +1,5 @@
 *.html
 *.R
 *_cache
+# scripts that precompute the results of the articles
+!articles/*/*.R

@@ -105,7 +105,7 @@ We first use the logarithm of the population as the production constraint. As
 in the European cities example of `vignette("grid")`, the models are computed
 with the greedy search of `grid_blvim()`.
 
-```{r cache=TRUE}
+```{r greedy_log_pop, eval = FALSE}
 set.seed(0)
 fr_models <- grid_blvim(frcosts,
   log(fr_prod),
@@ -116,6 +116,45 @@ fr_models <- grid_blvim(frcosts,
   origin_data = origin_data,
   destination_data = destination_data
 )
+```
+
+This search takes several minutes. To build this article quickly, the
+searches of the article were run by the script `french-cities/compute.R`,
+which saves only the parameters and the attractivenesses of the maxima found
+(the flows of 900 models would take much more space). We rebuild the models
+with `grid_blvim()`, each from its stored maximum, with a starting point
+generator (see `blvim_initialise()`) that returns the maximum of the model
+of its context: the ascents stop at once. The same approach saves and
+restores any long calculation.
+
+```{r rebuild}
+maxima <- readRDS("french-cities/maxima.rds")
+## the stored maximum of the model of the context
+stored_maximum <- function(context, grid) {
+  k <- which(
+    abs(grid$parameters$alpha - context$alpha) < 1e-12 &
+      abs(grid$parameters$beta - context$beta) < 1e-12
+  )
+  grid$Z[k, ]
+}
+rebuild_models <- function(X, grid) {
+  models <- grid_blvim(frcosts,
+    X,
+    alphas = seq(1.05, 1.75, length.out = 30),
+    betas = 1 / seq(5, 200, length.out = 30),
+    iter_max = 40000,
+    Z = blvim_initialise(stored_maximum, grid = grid),
+    origin_data = origin_data,
+    destination_data = destination_data
+  )
+  ## the rebuilt models are the stored maxima
+  stopifnot(
+    isTRUE(all.equal(grid_sim_potential(models), grid$potential)),
+    rowSums(grid_sim_active(models)) == grid$n_active
+  )
+  models
+}
+fr_models <- rebuild_models(log(fr_prod), maxima$grids$log_population)
 fr_models_df <- sim_df(fr_models)
 ```
 
@@ -183,11 +222,13 @@ autoplot(fr_models, with_names = TRUE) +
   labs(title = "Log population")
 ```
 
-Random starting points have their limits in this bipartite case. In our
-runs, with 100 random starting points shared by all the parameter pairs,
-about 140 of the 900 models had a strictly lower potential than with the
-greedy search (and about 115 models with the population as the production
-constraint, below).
+Random starting points have their limits in this bipartite case. With 100
+random starting points shared by all the parameter pairs (computed by
+`french-cities/compute.R` with `Z = blvim_initialise(n = 100)` and
+`shared_start = TRUE`), `r maxima$grids$log_population$random_lower` of the
+900 models have a strictly lower potential than with the greedy search (and
+`r maxima$grids$population$random_lower` models with the population as the
+production constraint, below).
 Most of these differences concern the small city around Paris that receives
 the flow of Paris. These cities are close to each other, so configurations
 that differ only by this city have close potentials, and the random starting
@@ -225,9 +266,10 @@ autoplot(fr_models,
   labs(title = "Log population")
 ```
 
-We then use the population size directly (with the same greedy search).
+We then use the population size directly (with the same greedy search, also
+precomputed and rebuilt from its maxima).
 
-```{r cache=TRUE}
+```{r greedy_pop, eval = FALSE}
 set.seed(0)
 fr_models_direct <- grid_blvim(frcosts,
   fr_prod,
@@ -238,6 +280,10 @@ fr_models_direct <- grid_blvim(frcosts,
   origin_data = origin_data,
   destination_data = destination_data
 )
+```
+
+```{r rebuild_pop}
+fr_models_direct <- rebuild_models(fr_prod, maxima$grids$population)
 fr_models_direct_df <- sim_df(fr_models_direct)
 ```
 
