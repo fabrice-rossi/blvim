@@ -10,6 +10,7 @@ sim_df_core_columns <- function(sim_list) {
     alpha = sim_list_sapply(sim_list, return_to_scale, empty = numeric()),
     beta = sim_list_sapply(sim_list, inverse_cost, empty = numeric()),
     diversity = grid_diversity(sim_list),
+    mean_cost = grid_mean_cost(sim_list),
     potential = grid_sim_potential(sim_list),
     iterations = grid_sim_iterations(sim_list),
     converged = grid_sim_converged(sim_list)
@@ -46,7 +47,10 @@ name {.str {sim_column}}")
 #'   derived from the `sim_list` column
 #' @noRd
 sim_df_reserved_column <- function() {
-  c("alpha", "beta", "diversity", "potential", "iterations", "converged")
+  c(
+    "alpha", "beta", "diversity", "mean_cost", "potential", "iterations",
+    "converged"
+  )
 }
 
 #' Default position of the `sim_list` column of a SIM data frame
@@ -167,6 +171,7 @@ sim_df_after_assign <- function(x, pre, call = rlang::caller_env()) {
 #' - `alpha`: the return to scale parameter used to build the model
 #' - `beta`: the inverse cost scale parameter used to build the model
 #' - `diversity`: model default [diversity()] (Shannon's diversity)
+#' - `mean_cost`: mean cost of the trips of the model, [mean_cost()]
 #' - `potential`: model potential [sim_potential()]
 #' - `iterations`: the number of iterations used to produce the model (1 for a
 #' static model)

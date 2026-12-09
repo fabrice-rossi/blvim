@@ -38,6 +38,57 @@ check_model_inputs <- function(costs, X, alpha, beta, Z, kappa, bipartite,
                                model = c("dynamic", "static", "grid"),
                                call = rlang::caller_env()) {
   model <- match.arg(model)
+  check_costs_production(costs, X, call = call)
+  check_flag(bipartite, call = call)
+  if (!bipartite && nrow(costs) != ncol(costs)) {
+    cli::cli_abort(
+      c(
+        paste(
+          "If {.arg bipartite} is {.val FALSE}, the numbers of origins and",
+          "destinations must be equal."
+        ),
+        "x" = paste(
+          "The model has {.val {nrow(costs)}} origin locations and",
+          "{.val {ncol(costs)}} destination locations."
+        )
+      ),
+      call = call
+    )
+  }
+  grid <- model == "grid"
+  check_model_parameter(alpha, if (grid) "alphas" else "alpha", grid, call)
+  check_model_parameter(beta, if (grid) "betas" else "beta", grid, call)
+  check_kappa(kappa, ncol(costs), call)
+  is_generator <- inherits(Z, "blvim_initialise") || is.function(Z)
+  if (model == "static") {
+    if (is.null(Z) || is_generator || is.matrix(Z)) {
+      cli::cli_abort(
+        c("{.arg Z} must be a numeric vector",
+          "x" = "{.arg Z} is {.obj_type_friendly {Z}}"
+        ),
+        call = call
+      )
+    }
+  }
+  if (!is.null(Z) && !is_generator) {
+    check_attractiveness(Z, costs, reach = model == "static", call = call)
+  }
+  invisible(NULL)
+}
+
+#' Validate the costs and the productions of an interaction model
+#'
+#' Checks that the costs are a numeric matrix without missing values or
+#' `-Inf`, in which each origin reaches at least one destination (with a
+#' finite cost), and that the productions are finite positive numbers, one
+#' per origin. Used by `check_model_inputs()` and `calibrate_beta()`.
+#'
+#' @param costs a cost matrix of size \eqn{(n, p)}
+#' @param X a vector of production constraints of size \eqn{n}
+#' @param call caller environment for proper error reporting
+#' @returns `NULL`, invisibly; called for its side effect
+#' @noRd
+check_costs_production <- function(costs, X, call = rlang::caller_env()) {
   if (!is.matrix(costs) || !is.numeric(costs)) {
     cli::cli_abort(
       c("{.arg costs} must be a numeric matrix",
@@ -86,40 +137,6 @@ check_model_inputs <- function(costs, X, alpha, beta, Z, kappa, bipartite,
       ),
       call = call
     )
-  }
-  check_flag(bipartite, call = call)
-  if (!bipartite && nrow(costs) != ncol(costs)) {
-    cli::cli_abort(
-      c(
-        paste(
-          "If {.arg bipartite} is {.val FALSE}, the numbers of origins and",
-          "destinations must be equal."
-        ),
-        "x" = paste(
-          "The model has {.val {nrow(costs)}} origin locations and",
-          "{.val {ncol(costs)}} destination locations."
-        )
-      ),
-      call = call
-    )
-  }
-  grid <- model == "grid"
-  check_model_parameter(alpha, if (grid) "alphas" else "alpha", grid, call)
-  check_model_parameter(beta, if (grid) "betas" else "beta", grid, call)
-  check_kappa(kappa, ncol(costs), call)
-  is_generator <- inherits(Z, "blvim_initialise") || is.function(Z)
-  if (model == "static") {
-    if (is.null(Z) || is_generator || is.matrix(Z)) {
-      cli::cli_abort(
-        c("{.arg Z} must be a numeric vector",
-          "x" = "{.arg Z} is {.obj_type_friendly {Z}}"
-        ),
-        call = call
-      )
-    }
-  }
-  if (!is.null(Z) && !is_generator) {
-    check_attractiveness(Z, costs, reach = model == "static", call = call)
   }
   invisible(NULL)
 }

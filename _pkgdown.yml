@@ -21,6 +21,7 @@ reference:
   - blvim_simplex_initialise
   - costs
   - inverse_cost
+  - calibrate_beta
   - return_to_scale
   - sim_conversion
   - sim_is_bipartite
@@ -36,6 +37,7 @@ reference:
   - initial_attractiveness
   - destination_flow
   - diversity
+  - mean_cost
   - flows
   - flows_df
   - main_flows

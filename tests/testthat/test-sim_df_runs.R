@@ -9,7 +9,8 @@ multiple_start_model <- function(keep_runs = TRUE) {
 }
 
 standard_columns <- c(
-  "alpha", "beta", "diversity", "potential", "iterations", "converged"
+  "alpha", "beta", "diversity", "mean_cost", "potential", "iterations",
+  "converged"
 )
 
 test_that("sim_df_runs describes all the runs", {

@@ -97,16 +97,13 @@ scale, here a duration in minutes. A change of the unit of the costs must
 therefore be compensated by a change of $\beta$, and a range of $\beta$ that
 works for one data set has no reason to work for another. A simple way to
 calibrate it is to compute the mean travel time of the static model with
-uniform attractivenesses, `static_blvim()`, for several cost scales. With
-`flows()` and `costs()`, this is a one-liner.
+uniform attractivenesses, `static_blvim()`, for several cost scales, with
+`mean_cost()`, the mean cost of the trips of a model.
 
 ```{r}
-mean_time <- function(model) {
-  sum(flows(model) * costs(model)) / sum(flows(model))
-}
 scales <- c(1, 2, 3, 4, 5, 6, 8, 10, 15)
 static_times <- sapply(scales, function(scale) {
-  mean_time(static_blvim(times, trips, 1.2, 1 / scale,
+  mean_cost(static_blvim(times, trips, 1.2, 1 / scale,
     Z = rep(1, nrow(cities)), bipartite = FALSE
   ))
 })
@@ -137,6 +134,28 @@ own city. With a scale of 15 minutes, the mean trip lasts
 travel time between two cities of the region (`r round(median_time)`
 minutes, dashed line): the cost matters less and less. The interesting cost
 scales are in between.
+
+`calibrate_beta()` inverts these relations: it gives the values of $\beta$
+at which the static model with uniform attractivenesses reaches a target mean
+cost, or a target share of *local trips*, the trips that stay in their city
+(more generally, the trips to the cheapest destination of their origin).
+
+```{r}
+local_shares <- c(0.95, 0.75, 0.5, 0.25)
+data.frame(
+  local_share = local_shares,
+  scale = 1 / calibrate_beta(times, trips, local_share = local_shares)
+)
+1 / calibrate_beta(times, trips, mean_cost = 10)
+```
+
+Below a scale of about two minutes, almost all the trips stay in their city
+and the model has nearly no exchange to work with. Between 3 and 6 minutes,
+from 86% to 45% of the trips stay local while the others reach the
+neighbouring cities: this is the range used below. A mean trip of 10 minutes, a plausible
+duration for a shopping trip, corresponds to a scale of about 6 minutes, but
+keep in mind that the equilibria of the model make the trips longer than with
+uniform attractivenesses, as we will see.
 
 ## A first equilibrium
 
@@ -383,7 +402,7 @@ spread), and the mean travel time.
 
 ```{r}
 diversity(model)
-mean_time(model)
+mean_cost(model)
 ```
 
 The concentration of the retail activity in a few centres makes the trips
@@ -395,7 +414,8 @@ longer than in the static model with uniform attractivenesses
 `grid_blvim()` computes the equilibria for all the combinations of a set of
 values of $\alpha$ and $\beta$. With `shared_start = TRUE`, the starting
 points are generated once and shared by all the models. `sim_df()` turns the
-result into a data frame with one row per model, to which we add our own
+result into a data frame with one row per model, with columns that summarise
+the models (among which `diversity` and `mean_cost`), to which we add our own
 statistics.
 
 ```{r}
@@ -412,9 +432,8 @@ models_df$active <- rowSums(grid_sim_active(models))
 models_df$paris_share <- sapply(models, function(m) {
   attractiveness(m)[1] / sum(attractiveness(m))
 })
-models_df$mean_time <- sapply(models, mean_time)
 format(models_df[c(
-  "alpha", "scale", "active", "diversity", "paris_share", "mean_time"
+  "alpha", "scale", "active", "diversity", "paris_share", "mean_cost"
 )], digits = 2)
 ```
 

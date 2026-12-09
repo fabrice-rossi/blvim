@@ -245,6 +245,15 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   `grid_sim_stability_margin()` return the stability margin of one or several
   models. `sim_sensitivity()` computes the derivatives of the attractivenesses
   at equilibrium with respect to `alpha` and `beta` (#29).
+* `mean_cost()` computes the mean cost of the trips of a model (for instance
+  their mean duration with travel times as costs), `grid_mean_cost()` the
+  mean costs of a collection of models, and the data frames produced by
+  `sim_df()` include them in a new `mean_cost` column (after `diversity`).
+* `calibrate_beta()` gives the values of `beta` at which the trips of the
+  static model with equal attractivenesses reach a target mean cost or a
+  target share of local trips (the trips to the cheapest destination of their
+  origin), to choose a range of meaningful values of `beta` for a data set
+  before computing the equilibria.
 
 ### Location data
 

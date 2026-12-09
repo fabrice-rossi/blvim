@@ -33,6 +33,7 @@ columns:
 \item \code{alpha}: the return to scale parameter used to build the model
 \item \code{beta}: the inverse cost scale parameter used to build the model
 \item \code{diversity}: model default \code{\link[=diversity]{diversity()}} (Shannon's diversity)
+\item \code{mean_cost}: mean cost of the trips of the model, \code{\link[=mean_cost]{mean_cost()}}
 \item \code{potential}: model potential \code{\link[=sim_potential]{sim_potential()}}
 \item \code{iterations}: the number of iterations used to produce the model (1 for a
 static model)
