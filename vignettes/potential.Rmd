@@ -18,8 +18,9 @@ knitr::opts_chunk$set(
 This vignette describes the potential function of the Harris and Wilson model
 introduced by Osawa, Akamatsu and Kogure (2025), and the algorithms of
 `blvim()` that maximise it: the projected gradient ascent of the default
-`algorithm = "automatic"` for $\alpha\geq1$ and `algorithm = "gradient_z"`,
-and the Newton method used by `"automatic"` for $\alpha<1$. The potential also
+`algorithm = "automatic"` for $\alpha>1$ and `algorithm = "gradient_z"`, the
+sequential quadratic programming method used by `"automatic"` for
+$\alpha=1$ and the Newton method used by `"automatic"` for $\alpha<1$. The potential also
 gives the convergence criterion of all the algorithms of `blvim()`, including
 the Boltzmann–Lotka–Volterra ones. The model itself and the
 Boltzmann–Lotka–Volterra algorithms are presented in `vignette("theory")`.
@@ -326,7 +327,9 @@ $$
 is the largest relative excess of the flow received by a destination over its
 attractiveness. Were $\Phi$ concave, $\gamma$ would bound the distance to the
 maximal potential (this is the Frank–Wolfe gap). The potential is not concave
-in general, and $\gamma$ is only a measure of stationarity.
+in general, and $\gamma$ is only a measure of stationarity. It is concave for
+$\alpha\leq1$ (see below): for $\alpha=1$, $\gamma$ is a certificate of
+global optimality.
 
 The ascent stops when
 $\gamma\leq\delta\,(1+\max(1, X_{\rm tot},\max_j|g_j|))$, where $\delta$ is the
@@ -502,7 +505,8 @@ is very close to one, for which $J_F$ is close to singular. For $\alpha=1$,
 $J_F=Q$ can indeed be singular: the potential is concave, but its maximum is not
 unique in general (for instance in bipartite models with more destinations
 than origins), and it can lie on a face of the simplex. The `"automatic"`
-algorithm therefore uses the projected gradient ascent for $\alpha=1$.
+algorithm therefore uses another method for $\alpha=1$ (see the next
+section).
 
 The Boltzmann–Lotka–Volterra updates can be used for $\alpha<1$, unless
 $\alpha$ is close to one. Near the maximum, the linear update multiplies the
@@ -531,6 +535,60 @@ linear update above one, a rough heuristic rather than a bound, and always
 for $\alpha=1$). Moreover, with both updates, a destination with a zero
 attractiveness keeps it: started on a face of the simplex, the updates cannot
 reach the maximum, and they stop with the status `"stuck on a face"`.
+
+## Sequential Quadratic Programming for $\alpha=1$
+
+For $\alpha=1$, with $W_{ij}=w_{ij}/\kappa_j$, the potential becomes
+
+$$
+\Phi(\mathbf{U})=\sum_{i=1}^nX_i\log A_i(\mathbf{U}),
+\qquad
+A_i(\mathbf{U})=\sum_{j=1}^pW_{ij}U_j,
+$$
+the log-likelihood of the proportions $U_j$ of a mixture with known
+components, the columns of $W$, for weighted observations, the origins. This
+problem has a long history in statistics, as well as in information theory,
+where the maximisation of the potential in the flows is a rate–distortion
+problem. Its EM algorithm is the fixed-point step
+$U_j\leftarrow D_j/X_{\rm tot}=U_jg_j/X_{\rm tot}$, i.e. the linear
+update with $\epsilon=1$. The maximum is often on a face of the simplex,
+which makes the convergence of the EM algorithm sublinear, and it is often
+ill-conditioned: the columns of $W$ of nearby destinations are almost
+proportional, so that the Hessian matrix of $\Phi$,
+
+$$
+-H=-\sum_{i=1}^n\frac{X_i}{A_i^2}W_{i\cdot}^TW_{i\cdot},
+$$
+is close to singular, and some inactive destinations are close to their
+activation, with $g_j$ slightly below $X_{\rm tot}$. Both features slow
+down the projected gradient ascent as well.
+
+The constraint $\sum_jU_j=1$ can be removed: the function
+$\Phi(\mathbf{U})-X_{\rm tot}\sum_jU_j$, which is equal to $\Phi$ on the
+simplex, is concave on $\{\mathbf{U}\geq0\}$, and its maximum along a ray
+$\{c\mathbf{U}, c>0\}$ is at $c=1/\sum_jU_j$, so that its maximum over
+$\{\mathbf{U}\geq0\}$ is on the simplex. The default `"automatic"`
+algorithm maximises it with a sequential quadratic programming method, as
+in Kim et al. (2020). At each iteration, it maximises the quadratic
+approximation of the function at the current point subject to
+$\mathbf{U}\geq0$, a bound constrained quadratic problem solved with an
+active set method, which adds or removes one destination at a time from the
+set of zero coordinates. It then performs a backtracking line search on the
+segment between the current point and the solution of the quadratic problem,
+which lies in $\{\mathbf{U}\geq0\}$, and rescales the new point onto the
+simplex, which can only increase the function. When the line search fails,
+the algorithm takes the fixed-point step instead. The quadratic subproblems
+use the second derivatives: unlike the gradient ascent, the method is not
+slowed down by the ill-conditioning of the maximum, and it identifies its
+active destinations in a few iterations, including those whose starting
+attractiveness is zero. Each iteration needs $O(np^2+p^3)$ operations, which
+is affordable up to a few thousand destinations.
+
+The algorithm stops with the duality gap criterion of the other algorithms.
+As the potential is concave, the gap bounds the distance to the maximum
+potential: the result is a certified global maximum. As the maximum
+potential does not depend on the starting point, `blvim()` uses a single
+starting point, as for $\alpha<1$.
 
 ## Local Maxima and Stability
 
@@ -790,7 +848,7 @@ max(abs(attractiveness(vertex_model) / attractiveness(newton_model) - 1))
 ```
 
 Multiple starting points are therefore useless: `blvim()` uses only the
-first one and says so in a message.
+first one and says so in a message (the same holds for $\alpha=1$).
 
 ```{r}
 set.seed(2)
@@ -811,6 +869,30 @@ signif(sort(attractiveness(newton_model)), 3)
 sum(sim_active(newton_model))
 ```
 
+### Maximum for $\alpha=1$
+
+For $\alpha=1$, `blvim()` uses the sequential quadratic programming method.
+It reaches the maximum in a few iterations, while the projected gradient
+ascent, used here through `"gradient_z"` (identical to the projected ascent
+in $\mathbf{U}$ with unit conversion factors), needs many more. The
+difference grows with the number of destinations: on the 259 sites of
+`khabur_mba_costs`, the gradient ascent needs thousands of iterations.
+
+```{r}
+sqp_model <- blvim(distances, production, 1, 1 / 150, attractiveness,
+  bipartite = FALSE
+)
+gradient_model <- blvim(distances, production, 1, 1 / 150, attractiveness,
+  bipartite = FALSE, algorithm = "gradient_z"
+)
+data.frame(
+  algorithm = c("automatic", "gradient_z"),
+  potential = c(sim_potential(sqp_model), sim_potential(gradient_model)),
+  iterations = c(sim_iterations(sqp_model), sim_iterations(gradient_model)),
+  active = c(sum(sim_active(sqp_model)), sum(sim_active(gradient_model)))
+)
+```
+
 ## References
 
 Burke, J. V., & Moré, J. J. (1988). "On the Identification of Active
@@ -824,6 +906,11 @@ constrained problems", Mathematical Programming, 39(1), 93–116.
 Condat, L. (2016). "Fast projection onto the simplex and the $\ell_1$ ball",
 Mathematical Programming, 158(1), 575–585.
 <https://doi.org/10.1007/s10107-015-0946-6>
+
+Kim, Y., Carbonetto, P., Stephens, M., & Anitescu, M. (2020). "A Fast
+Algorithm for Maximum Likelihood Estimation of Mixture Proportions Using
+Sequential Quadratic Programming", Journal of Computational and Graphical
+Statistics, 29(2), 261–273. <https://doi.org/10.1080/10618600.2019.1689985>
 
 Osawa, M., Akamatsu, T., & Kogure, Y. (2025). "Most likely retail agglomeration
 patterns: Potential maximization and stochastic stability of spatial equilibria".

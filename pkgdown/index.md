@@ -214,9 +214,10 @@ incoming flow is $\kappa_j Z_j$, with conversion factors $\kappa_j$
 equal to 1 by default, see `sim_conversion()`). The model is estimated
 using the `blvim()` function as follows. By default, `blvim()` computes
 the equilibrium by maximising a potential function, with a projected
-gradient ascent for $\alpha\geq1$ and a Newton method for $\alpha<1$
-(see `vignette("potential")`). The historical update rules of the BLV
-model are also available (`algorithm = "linear"` and
+gradient ascent for $\alpha>1$, a sequential quadratic programming
+method for $\alpha=1$ and a Newton method for $\alpha<1$ (see
+`vignette("potential")`). The historical update rules of the BLV model
+are also available (`algorithm = "linear"` and
 `algorithm = "quadratic"`).
 
 ``` r
