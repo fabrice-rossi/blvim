@@ -47,6 +47,14 @@ future_plan_possible <- function(loaded = isNamespaceLoaded("future"),
 #' grid of `grid_blvim()`). Each element is computed by `parallel_task()`,
 #' with a single thread of the linear algebra library.
 #'
+#' With fewer elements than workers, each element is a chunk, sent to its own
+#' worker. [future.apply::future_lapply()] caps the number of workers at the
+#' number of elements before multiplying it by `future.scheduling` (the
+#' number of chunks per worker): the scheduling is therefore relative to the
+#' capped number of workers. Relative to all the workers, it would group the
+#' elements in fewer chunks than workers (e.g. the 4 values of `alpha` of a
+#' greedy search in a single chunk with 16 workers, computed in sequence).
+#'
 #' `fun` and the elements are the only data of the calculation, given as
 #' arguments: the automatic search of the globals of \pkg{future} is
 #' disabled (`future.globals = FALSE`). Otherwise it scans the body of `fun`
@@ -76,7 +84,8 @@ blvim_lapply <- function(items, fun, parallel = parallel_plan()) {
     fun = fun,
     future.seed = FALSE,
     future.globals = FALSE,
-    future.scheduling = n_chunks / workers
+    ## chunks per worker, future.apply capping the workers at the elements
+    future.scheduling = n_chunks / min(workers, length(items))
   )
   result <- vector(mode = "list", length = length(items))
   result[interleaved] <- values

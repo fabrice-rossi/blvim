@@ -34,6 +34,23 @@ test_that("blvim_lapply() keeps the order of the elements", {
   )
 })
 
+test_that("blvim_lapply() sends each element to its own worker", {
+  skip_on_cran()
+  skip_on_os("windows")
+  skip_if_not_installed("future.apply")
+  skip_if_not(future::supportsMulticore())
+  ## each chunk is computed by a new forked process: the process ids count
+  ## the chunks. More workers than elements (as the values of alpha of a
+  ## greedy search): one chunk per element
+  local_plan(future::multicore, workers = 4)
+  pids <- blvim_lapply(as.list(1:2), function(x) Sys.getpid())
+  expect_length(unique(unlist(pids)), 2)
+  ## more elements than workers: four chunks per worker
+  local_plan(future::multicore, workers = 2)
+  pids <- blvim_lapply(as.list(1:20), function(x) Sys.getpid())
+  expect_length(unique(unlist(pids)), 8)
+})
+
 test_that("parallel tasks use a single thread", {
   withr::local_options(blvim.threads = "auto")
   fake <- fake_thread_control()
