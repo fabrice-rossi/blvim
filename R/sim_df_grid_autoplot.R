@@ -292,11 +292,6 @@ grid_autoplot <- function(sim_df, key,
     disk_colour_label = rlang::as_label(disk_colour_by),
     name_avoid = name_avoid, name_locations = name_locations, ...
   )
-  fw_parameters <- list(facets = ggplot2::vars(.data[[val_name]]))
-  if (!is.null(fw_params)) {
-    fw_parameters <- c(fw_parameters, fw_params)
-  }
-  pre <- pre +
-    do.call(ggplot2::facet_wrap, fw_parameters)
+  pre <- add_facets(pre, val, val_name, fw_params)
   add_background(pre, background)
 }

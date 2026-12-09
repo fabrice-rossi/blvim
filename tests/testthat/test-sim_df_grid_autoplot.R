@@ -627,3 +627,23 @@ test_that("grid_autoplot represents the main flows", {
     plot <- grid_autoplot(models_df, flows = "full", main_tolerance = 0.3)
   })
 })
+
+test_that("grid_autoplot keeps the panels of the models without flows", {
+  skip_if_not_installed("ggplot2")
+  positions <- as.matrix(french_cities[1:10, c("th_longitude", "th_latitude")])
+  colnames(positions) <- c("longitude", "latitude")
+  locations <- list(names = french_cities$name[1:10], positions = positions)
+  ## at the largest beta, the main flows of all the cities stay at home
+  models <- grid_blvim(french_cities_distances[1:10, 1:10] / 1000,
+    rep(1, 10), 1.2, c(1 / 10, 1 / 300), rep(1, 10),
+    bipartite = FALSE, origin_data = locations, destination_data = locations
+  )
+  models_df <- sim_df(models)
+  plot <- grid_autoplot(models_df, flows = "main", with_positions = TRUE)
+  expect_equal(nrow(ggplot2::ggplot_build(plot)$layout$layout), 2L)
+  ## no flow at all above the cut-off
+  plot <- grid_autoplot(models_df, with_positions = TRUE, cut_off = 10)
+  layout <- ggplot2::ggplot_build(plot)$layout$layout
+  expect_equal(nrow(layout), 2L)
+  expect_equal(layout$id, 1:2)
+})

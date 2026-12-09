@@ -52,10 +52,13 @@ point_layer_data <- function(plot) {
 
 #' Layer of the names of a map
 #'
-#' @param plot a ggplot object whose last layer draws the names of the
-#'   locations (see `sim_autoplot_add_names()`)
-#' @returns the last layer of the plot
+#' @param plot a ggplot object whose last layer, apart from the blank layer
+#'   of the facets of the grid plots (see `add_facets()`), draws the names of
+#'   the locations (see `sim_autoplot_add_names()`)
+#' @returns the last layer of the plot that is not blank
 #' @noRd
 names_layer <- function(plot) {
-  plot$layers[[length(plot$layers)]]
+  ## the blank layer of the facets of the grid plots is left out
+  layers <- Filter(function(layer) !inherits(layer$geom, "GeomBlank"), plot$layers)
+  layers[[length(layers)]]
 }

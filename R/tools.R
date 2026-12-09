@@ -34,3 +34,28 @@ combine_df <- function(my_df, val, val_name) {
   rownames(final_df) <- NULL
   final_df
 }
+
+#' Wrap the panels of a figure
+#'
+#' Adds the facets of `grid_autoplot()` or `grid_var_autoplot()` to `plot`,
+#' one panel per value of `val`. A blank layer carries all the values: a
+#' panel without data (e.g. a model whose flows are all below the cut-off, or
+#' whose main flows all stay at their origin) is drawn empty rather than
+#' dropped, and a figure whose panels are all empty is still valid.
+#'
+#' @param plot the plot of the panels, whose layers have a `val_name` column
+#' @param val the values of the panels
+#' @param val_name the name of the column of the values of the panels
+#' @param fw_params `NULL` or a list of additional parameters of
+#'   [ggplot2::facet_wrap()]
+#' @returns the plot wrapped by the `val_name` column
+#' @noRd
+add_facets <- function(plot, val, val_name, fw_params) {
+  panels <- data.frame(unique(val))
+  names(panels) <- val_name
+  fw_parameters <- c(
+    list(facets = ggplot2::vars(.data[[val_name]])), fw_params
+  )
+  plot + ggplot2::geom_blank(data = panels, inherit.aes = FALSE) +
+    do.call(ggplot2::facet_wrap, fw_parameters)
+}

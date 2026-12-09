@@ -212,13 +212,11 @@ grid_var_autoplot <- function(sim_df,
     main_tolerance = main_tolerance
   )
   if (is.factor(val)) {
-    final_data <- combine_df(
-      pre_data, factor(levels(val), levels(val)),
-      val_name
-    )
+    panels <- factor(levels(val), levels(val))
   } else {
-    final_data <- combine_df(pre_data, sort(unique(val)), val_name)
+    panels <- sort(unique(val))
   }
+  final_data <- combine_df(pre_data, panels, val_name)
   pre <- sim_list_autoplot(
     sim_column(sim_df),
     final_data,
@@ -243,11 +241,6 @@ grid_var_autoplot <- function(sim_df,
     name_locations = name_locations,
     ...
   )
-  fw_parameters <- list(facets = ggplot2::vars(.data[[val_name]]))
-  if (!is.null(fw_params)) {
-    fw_parameters <- c(fw_parameters, fw_params)
-  }
-  pre <- pre +
-    do.call(ggplot2::facet_wrap, fw_parameters)
+  pre <- add_facets(pre, panels, val_name, fw_params)
   add_background(pre, background)
 }

@@ -513,3 +513,26 @@ test_that("grid_var_autoplot shows the shares of the nodal and main flows", {
   })
   expect_no_error(grid_var_autoplot(bipartite, alpha, flows = "main"))
 })
+
+test_that("grid_var_autoplot keeps the panels of the groups without flows", {
+  skip_if_not_installed("ggplot2")
+  positions <- as.matrix(french_cities[1:10, c("th_longitude", "th_latitude")])
+  colnames(positions) <- c("longitude", "latitude")
+  locations <- list(names = french_cities$name[1:10], positions = positions)
+  models <- grid_blvim(french_cities_distances[1:10, 1:10] / 1000,
+    rep(1, 10), 1.2, c(1 / 10, 1 / 12, 1 / 300, 1 / 250), rep(1, 10),
+    bipartite = FALSE, origin_data = locations, destination_data = locations
+  )
+  models_df <- sim_df(models)
+  models_df$range <- rep(c("short", "long"), each = 2)
+  plot <- grid_var_autoplot(models_df, range,
+    flows = "main", with_positions = TRUE
+  )
+  layout <- ggplot2::ggplot_build(plot)$layout$layout
+  expect_equal(nrow(layout), 2L)
+  expect_equal(as.character(layout$range), c("long", "short"))
+  plot <- grid_var_autoplot(models_df, range,
+    with_positions = TRUE, cut_off = 10
+  )
+  expect_equal(nrow(ggplot2::ggplot_build(plot)$layout$layout), 2L)
+})

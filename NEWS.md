@@ -432,6 +432,10 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
 * `grid_autoplot()` failed when the data frame of a panel was empty, for
   instance for the nodal flows of a model without nodal flow (all its
   locations are terminals) or when no flow of a model was above `cut_off`.
+  Such a panel was then dropped from the figure, and the figure failed when
+  all its panels were empty (e.g. the map of the main flows of models whose
+  main flows all stay at their origin). `grid_autoplot()` and
+  `grid_var_autoplot()` now draw an empty panel instead.
 * `grid_autoplot()` failed for the position-based representations of the
   flows with `with_names = TRUE` when no disks were shown. It now shows the
   names of the destinations, as `autoplot()`.
