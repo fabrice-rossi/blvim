@@ -261,8 +261,8 @@ sim_plot <- function(sims, args, given, dots, fn, facet = NULL,
 #'
 #' @param sim_list a collection of spatial interaction models
 #' @param args the values of the parameters of the exported function (see
-#'   `plot_args()`), with `flows`, `normalisation` and `name_locations`
-#'   matched
+#'   `plot_args()`), with `flows`, `normalisation`, `name_locations` and
+#'   `coactivation_measure` matched
 #' @param given the parameters given in the call of the exported function
 #'   (see `given_args()`)
 #' @param dots the quosures of the `...` of the exported function
@@ -295,8 +295,21 @@ sim_list_plot <- function(sim_list, args, given, dots, fn, facet = NULL,
     given[["presence_threshold"]], flows,
     call = call
   )
+  check_min_variation(args$coactivation_min_variation,
+    given[["coactivation_min_variation"]], given[["coactivation_measure"]],
+    flows,
+    arg = "coactivation_min_variation", call = call
+  )
   if (flows == "nodal") {
     check_nodal(sim_list[[1]], call = call)
+  }
+  if (flows == "coactivation" && with_positions) {
+    cli::cli_abort(
+      c("The co-activation of the destinations has no map",
+        "i" = "Use {.code with_positions = FALSE} for its heatmap."
+      ),
+      call = call
+    )
   }
   if (with_positions) {
     check_sim_list_positions(location_positions(sim_list), flows, call = call)
@@ -345,7 +358,9 @@ sim_list_plot <- function(sim_list, args, given, dots, fn, facet = NULL,
     sim_list_plot_data(models, flows, args$normalisation, args$qmin,
       args$qmax,
       call = call, main_tolerance = args$main_tolerance,
-      presence_threshold = args$presence_threshold
+      presence_threshold = args$presence_threshold,
+      coactivation_measure = args$coactivation_measure,
+      coactivation_min_variation = args$coactivation_min_variation
     )
   }
   facets <- facet_values(facet)
@@ -374,7 +389,10 @@ sim_list_plot <- function(sim_list, args, given, dots, fn, facet = NULL,
     disk_alpha = args$disk_alpha, disk_size = args$disk_size,
     quantile_colours = quantile_colours, disk_colour = args$disk_colour,
     name_avoid = name_avoid, name_locations = args$name_locations,
-    segment_parameters = dots
+    segment_parameters = dots,
+    coactivation_measure = args$coactivation_measure,
+    coactivation_min_variation = args$coactivation_min_variation,
+    call = call
   )
   if (!is.null(facets)) {
     pre <- add_facets(pre, groups, facets$name, facet$fw_params)

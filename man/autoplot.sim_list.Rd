@@ -8,7 +8,7 @@ models}
 \method{autoplot}{sim_list}(
   object,
   flows = c("full", "destination", "attractiveness", "activity", "nodal", "main",
-    "presence"),
+    "presence", "coactivation"),
   with_names = FALSE,
   with_positions = FALSE,
   cut_off = 100 * .Machine$double.eps^0.5,
@@ -29,6 +29,8 @@ models}
   name_locations = c("values", "all"),
   main_tolerance = 0.1,
   presence_threshold = 0.05,
+  coactivation_measure = c("correlation", "conditional"),
+  coactivation_min_variation = 0.05,
   background = NULL
 )
 }
@@ -36,8 +38,8 @@ models}
 \item{object}{a collection of spatial interaction models, a \code{sim_list}}
 
 \item{flows}{\code{"full"} (default), \code{"destination"}, \code{"attractiveness"},
-\code{"activity"}, \code{"nodal"} (non bipartite models only), \code{"main"} or
-\code{"presence"}, see details.}
+\code{"activity"}, \code{"nodal"} (non bipartite models only), \code{"main"},
+\code{"presence"} or \code{"coactivation"}, see details.}
 
 \item{with_names}{specifies whether the graphical representation includes
 location names (\code{FALSE} by default)}
@@ -58,8 +60,8 @@ cut-off is absolute, in the unit of the represented values. The default
 value, \code{100 * sqrt(.Machine$double.eps)} (about 1.5e-6), only removes the
 numerical zeros: all the flows that are nodal (or main) in at least one
 model are represented. The bar plots and the crossbars of the
-destinations (without positions) do not use the cut-off: a warning is
-issued when it is given for them.}
+destinations (without positions) and the co-activation heatmap do not
+use the cut-off: a warning is issued when it is given for them.}
 
 \item{adjust_limits}{if \code{FALSE} (default value), the limits of the
 position-based graph are not adjusted after removing graphical primitives.
@@ -162,6 +164,17 @@ default): a flow is present in a model when it carries at least this
 share of the trips of its origin. A warning is issued when it is given
 for another representation.}
 
+\item{coactivation_measure}{the measure of the co-activation of the
+destinations (\code{flows = "coactivation"}), \code{"correlation"} (default) or
+\code{"conditional"}, see details and \code{\link[=grid_sim_coactivation]{grid_sim_coactivation()}}. A warning is
+issued when it is given for another representation.}
+
+\item{coactivation_min_variation}{the smallest share of the models in which
+a destination represented in the co-activation heatmap
+(\code{flows = "coactivation"}) is active, and in which it is inactive, a
+single number in \eqn{[0, 0.5]} (0.05 by default), see details. A
+warning is issued when it is given for another representation.}
+
 \item{background}{a background drawn below all the layers of the maps
 (\code{with_positions = TRUE}): a ggplot2 layer, such as
 \code{ggplot2::geom_sf(data = borders)} for the borders of regions (an sf
@@ -187,11 +200,11 @@ object).
 }
 \details{
 The graphical representation depends on the values of \code{flows} and
-\code{with_positions}. Except for \code{flows = "activity"}, \code{"nodal"}, \code{"main"} and
-\code{"presence"}, it is based on the data frame representation produced by
-\code{\link[=fortify.sim_list]{fortify.sim_list()}}: the variations of the flows are represented via
-quantiles of their distribution over the collection of models (computed
-with \code{\link[=quantile.sim_list]{quantile.sim_list()}}). For instance, when \code{flows} is
+\code{with_positions}. Except for \code{flows = "activity"}, \code{"coactivation"},
+\code{"nodal"}, \code{"main"} and \code{"presence"}, it is based on the data frame
+representation produced by \code{\link[=fortify.sim_list]{fortify.sim_list()}}: the variations of the flows
+are represented via quantiles of their distribution over the collection of
+models (computed with \code{\link[=quantile.sim_list]{quantile.sim_list()}}). For instance, when \code{flows} is
 \code{"destination"}, the function computes the quantiles of the incoming flows
 observed in the collection at each destination. We consider three quantiles:
 \itemize{
@@ -270,11 +283,41 @@ certain in the collection and which ones appear only in some models,
 whatever their size: a flow present in all the models has the darkest
 colour, even when it is small. The present flows are defined for all the
 collections, bipartite or not.
+\item \code{"coactivation"}: the function displays as a heatmap how the activity of
+the destinations varies jointly (see \code{\link[=grid_sim_coactivation]{grid_sim_coactivation()}}): whether
+two destinations tend to be active in the same models (blue cells) or in
+alternation (red cells). This reveals competitions between centres that
+the \code{"activity"} representation cannot show, for instance a central
+destination active alone in some models while a pair of other destinations
+is active in the other ones: the three destinations can have similar
+shares of activity while the pair is not made of two independent centres.
+The measure is set by \code{coactivation_measure}: the correlation of the
+activity indicators (\code{"correlation"}, the default), whose value is given
+in each cell, or the share of the models in which the destination of the
+column is active among those in which the destination of the row is
+active (\code{"conditional"}, given in percent in each cell). This share is not
+symmetric and shows the nesting of the centres (a small centre active
+only with a larger one). Its colour is its gap with the share of all the
+models in which the destination of the column is active, from red (never
+active when the destination of the row is) to blue (always active when
+the destination of the row is), through light grey ("as usual", the
+activity of the row destination does not change the share). The diagonal
+gives the share of the models in which each destination is active. Only
+the destinations whose activity varies are represented: those active in
+at least \code{coactivation_min_variation} of the models and inactive in at
+least \code{coactivation_min_variation} of them (5\% by default), as the
+measures of the other ones are based on too few models. The caption names
+the destinations that are not represented, with their share of activity.
+The destinations are ordered by a hierarchical clustering of their
+correlations (average linkage on 1 - correlation), so that the groups of
+destinations active together are contiguous. The activity of the
+destinations is only defined for models computed by \code{\link[=blvim]{blvim()}}.
 }
 
-The quantiles are not used by \code{"activity"}, \code{"nodal"}, \code{"main"} and
-\code{"presence"}: a warning is issued when \code{qmin} or \code{qmax} is given for them,
-as for \code{normalisation} with any representation but \code{"full"}.
+The quantiles are not used by \code{"activity"}, \code{"coactivation"}, \code{"nodal"},
+\code{"main"} and \code{"presence"}: a warning is issued when \code{qmin} or \code{qmax} is
+given for them, as for \code{normalisation} with any representation but
+\code{"full"}.
 
 When the \code{with_names} parameter is \code{TRUE}, the location names
 (\code{\link[=location_names]{location_names()}}) are used to label the axes of the graphical
@@ -332,6 +375,7 @@ to themselves are not drawn. With the default \code{cut_off}, every flow that is
 nodal (or main, or present) in at least one model is drawn: a larger
 \code{cut_off}, e.g. 0.5, keeps only the flows that are nodal (or main, or
 present) in a given share of the models.
+\item \code{"coactivation"} has no map: \code{with_positions = TRUE} is an error.
 }
 
 The size of the largest disk is given by \code{disk_size} (6 by default), and
@@ -468,11 +512,17 @@ ggplot2::autoplot(all_flows,
   presence_threshold = 0.1
 ) +
   ggplot2::coord_sf(crs = "epsg:4326")
+## destinations active together (blue) or in alternation (red)
+ggplot2::autoplot(all_flows, flows = "coactivation", with_names = TRUE)
+ggplot2::autoplot(all_flows,
+  flows = "coactivation", with_names = TRUE,
+  coactivation_measure = "conditional"
+)
 \dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=fortify.sim_list]{fortify.sim_list()}}, \code{\link[=quantile.sim_list]{quantile.sim_list()}}, \code{\link[=grid_sim_active]{grid_sim_active()}},
-\code{\link[=nd_graph]{nd_graph()}}, \code{\link[=main_flows]{main_flows()}}, \code{\link[=autoplot.sim]{autoplot.sim()}}, \code{\link[=grid_var_autoplot]{grid_var_autoplot()}}, and
-\code{vignette("graphics")} and \code{vignette("grid")} for presentations of the
-graphical representations.
+\code{\link[=grid_sim_coactivation]{grid_sim_coactivation()}}, \code{\link[=nd_graph]{nd_graph()}}, \code{\link[=main_flows]{main_flows()}}, \code{\link[=autoplot.sim]{autoplot.sim()}},
+\code{\link[=grid_var_autoplot]{grid_var_autoplot()}}, and \code{vignette("graphics")} and \code{vignette("grid")}
+for presentations of the graphical representations.
 }

@@ -9,7 +9,7 @@ grid_var_autoplot(
   sim_df,
   key,
   flows = c("full", "destination", "attractiveness", "activity", "nodal", "main",
-    "presence"),
+    "presence", "coactivation"),
   with_names = FALSE,
   with_positions = FALSE,
   cut_off = 100 * .Machine$double.eps^0.5,
@@ -31,6 +31,8 @@ grid_var_autoplot(
   name_locations = c("values", "all"),
   main_tolerance = 0.1,
   presence_threshold = 0.05,
+  coactivation_measure = c("correlation", "conditional"),
+  coactivation_min_variation = 0.05,
   background = NULL
 )
 }
@@ -42,8 +44,8 @@ grid_var_autoplot(
 interaction models}
 
 \item{flows}{\code{"full"} (default), \code{"destination"}, \code{"attractiveness"},
-\code{"activity"}, \code{"nodal"} (non bipartite models only), \code{"main"} or
-\code{"presence"}, see details.}
+\code{"activity"}, \code{"nodal"} (non bipartite models only), \code{"main"},
+\code{"presence"} or \code{"coactivation"}, see details.}
 
 \item{with_names}{specifies whether the graphical representation includes
 location names (\code{FALSE} by default)}
@@ -64,8 +66,8 @@ cut-off is absolute, in the unit of the represented values. The default
 value, \code{100 * sqrt(.Machine$double.eps)} (about 1.5e-6), only removes the
 numerical zeros: all the flows that are nodal (or main) in at least one
 model are represented. The bar plots and the crossbars of the
-destinations (without positions) do not use the cut-off: a warning is
-issued when it is given for them.}
+destinations (without positions) and the co-activation heatmap do not
+use the cut-off: a warning is issued when it is given for them.}
 
 \item{adjust_limits}{if \code{FALSE} (default value), the limits of the
 position-based graph are not adjusted after removing graphical primitives.
@@ -171,6 +173,17 @@ default): a flow is present in a model when it carries at least this
 share of the trips of its origin. A warning is issued when it is given
 for another representation.}
 
+\item{coactivation_measure}{the measure of the co-activation of the
+destinations (\code{flows = "coactivation"}), \code{"correlation"} (default) or
+\code{"conditional"}, see details and \code{\link[=grid_sim_coactivation]{grid_sim_coactivation()}}. A warning is
+issued when it is given for another representation.}
+
+\item{coactivation_min_variation}{the smallest share of the models in which
+a destination represented in the co-activation heatmap
+(\code{flows = "coactivation"}) is active, and in which it is inactive, a
+single number in \eqn{[0, 0.5]} (0.05 by default), see details. A
+warning is issued when it is given for another representation.}
+
 \item{background}{a background drawn below all the layers of the maps
 (\code{with_positions = TRUE}): a ggplot2 layer, such as
 \code{ggplot2::geom_sf(data = borders)} for the borders of regions (an sf
@@ -225,6 +238,16 @@ the trips of its origin), and the flows can be drawn as arrows on a map
 (\code{flows = "full"}, \code{"nodal"}, \code{"main"} or \code{"presence"} with
 \code{with_positions = TRUE}). As there, the flows are normalised by origin by
 default (\code{normalisation = "origin"}).
+
+With \code{flows = "coactivation"}, each panel is the co-activation heatmap of
+a group of models (see \code{\link[=grid_sim_coactivation]{grid_sim_coactivation()}}). All the panels show the
+same destinations, in the same order: the destinations kept in at least
+one group (see \code{coactivation_min_variation}), ordered by a hierarchical
+clustering of their correlations over all the models. In a group where a
+destination is not kept (its activity does not vary enough), its cells
+are grey without value, and the diagonal gives its share of activity in
+the group. The caption names the destinations that are not represented
+in any panel.
 
 On the maps of neighbouring panels, the labels of the longitudes can
 overlap, and \code{ggplot2::guide_axis(check.overlap = TRUE)} has no effect
@@ -312,6 +335,10 @@ grid_var_autoplot(all_flows_df, alpha,
   with_positions = TRUE
 ) +
   ggplot2::coord_sf(crs = "epsg:4326")
+## co-activation of the destinations, by value of alpha
+grid_var_autoplot(all_flows_df, alpha,
+  flows = "coactivation", with_names = TRUE
+)
 \dontshow{\}) # examplesIf}
 }
 \seealso{

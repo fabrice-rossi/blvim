@@ -387,7 +387,17 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
     `presence_threshold` of the trips of its origin (5% by default): which
     flows are certain in the collection and which ones appear only in some
     models, whatever their size. `fortify()` for a `sim_list` extracts the
-    present flows of each model.
+    present flows of each model;
+  - the new `flows = "coactivation"` shows with a heatmap how the activity of
+    the destinations varies jointly: destinations active together or in
+    alternation, which reveals competitions between centres that the shares
+    of activity cannot show. The measure is the correlation of the activity
+    of the destinations or, with `coactivation_measure = "conditional"`,
+    the share of the models in which a destination is active among those in
+    which another one is active, which shows the nesting of the centres.
+    Only the destinations whose activity varies in at least
+    `coactivation_min_variation` of the models are shown. The new function
+    `grid_sim_coactivation()` computes these measures.
 * `location_autoplot()` represents any value attached to the destinations
   or to the origins of a model (`locations`), with a bar plot or a map, for
   instance the difference between the incoming flows of two models or the

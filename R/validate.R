@@ -827,6 +827,53 @@ check_presence_threshold <- function(value, with_value = FALSE,
   )
 }
 
+#' Validate the parameters of the co-activation
+#'
+#' The threshold of the destinations kept by the co-activation
+#' (`min_variation` of `grid_sim_coactivation()`,
+#' `coactivation_min_variation` of the variability plots) must be a single
+#' number in \eqn{[0, 0.5]}: the function aborts otherwise. The threshold and
+#' the measure (`coactivation_measure`) are only used by the co-activation
+#' heatmap: a warning is issued when they are given for another
+#' representation.
+#'
+#' @param value the threshold
+#' @param with_value `TRUE` when the threshold was given (not missing) in the
+#'   call of the calling function
+#' @param with_measure `TRUE` when the measure was given
+#' @param flows the representation (the `flows` parameter of the calling
+#'   function), `"coactivation"` by default
+#' @param arg the name of the threshold parameter, for the messages
+#' @param call caller environment for proper error reporting
+#' @returns `NULL`, invisibly, when the check passes without a warning
+#' @noRd
+check_min_variation <- function(value, with_value = FALSE,
+                                with_measure = FALSE,
+                                flows = "coactivation",
+                                arg = "min_variation",
+                                call = rlang::caller_env()) {
+  is_number <- rlang::is_scalar_double(value) || rlang::is_scalar_integer(value)
+  if (!is_number || is.na(value) || value < 0 || value > 0.5) {
+    problem <- if (is_number) {
+      "{.arg {arg}} is {.val {value}}"
+    } else {
+      "{.arg {arg}} is {.obj_type_friendly {value}}"
+    }
+    cli::cli_abort(
+      c("{.arg {arg}} must be a single number in [0, 0.5]",
+        "x" = problem
+      ),
+      call = call
+    )
+  }
+  warn_unused_args(
+    c(rlang::set_names(with_value, arg), coactivation_measure = with_measure),
+    flows == "coactivation",
+    "when {.arg flows} is {.val coactivation}",
+    call = call
+  )
+}
+
 #' Validate a transparency parameter
 #'
 #' `value` must be a single value between 0 (transparent) and 1 (opaque): the

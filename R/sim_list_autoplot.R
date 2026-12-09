@@ -5,10 +5,11 @@
 #' for `normalisation`) that was given but is not used by the requested
 #' representation. Without positions, `cut_off` is used by the matrices of
 #' the flows and of the shares of the nodal, main or present flows, not by
-#' the bar plots and the crossbars of the destinations; `adjust_limits` and
-#' `with_labels` are used as in `warn_unused_map_args()`; `normalisation` is
-#' only used for the full flows, `qmin` and `qmax` for the quantiles (not for
-#' the activity of the destinations and the shares of the nodal, main or
+#' the bar plots and the crossbars of the destinations nor by the
+#' co-activation heatmap; `adjust_limits` and `with_labels` are used as in
+#' `warn_unused_map_args()`; `normalisation` is only used for the full
+#' flows, `qmin` and `qmax` for the quantiles (not for the activity of the
+#' destinations, their co-activation and the shares of the nodal, main or
 #' present flows).
 #'
 #' @param given named logical vector: `TRUE` for the parameters given in the
@@ -25,8 +26,10 @@ warn_unused_sim_list_args <- function(given, flows, with_names,
                                       call = rlang::caller_env()) {
   ## the bar plots and the crossbars have no cut-off, contrarily to the
   ## matrices of the flows and of the shares
-  bars <- flows %in% c("destination", "attractiveness", "activity")
-  quantiles <- !flows %in% c("activity", share_flow_types())
+  bars <- flows %in% c(
+    "destination", "attractiveness", "activity", "coactivation"
+  )
+  quantiles <- !flows %in% c("activity", share_flow_types(), "coactivation")
   quantile_reason <- "when {.arg flows} is {.val full}, {.val destination}
 or {.val attractiveness}"
   warn_unused_map_args(
@@ -124,7 +127,8 @@ with {.code flows = \"full\"} and {.code with_positions = TRUE}",
 #' Computes the data represented by the variability plots of a collection of
 #' spatial interaction models. For `flows = "activity"`, the share of the
 #' models in which each destination is active (see `activity_sim_data()`).
-#' For `flows = "nodal"`,
+#' For `flows = "coactivation"`, the co-activation of the pairs of
+#' destinations (see `coactivation_sim_data()`). For `flows = "nodal"`,
 #' `"main"` or `"presence"`, the share of the models in which each flow is a
 #' nodal, a main or a present flow (see `flow_link_shares()`). Otherwise, the
 #' quantiles of the flows (normalised according to `normalisation` for
@@ -141,16 +145,26 @@ with {.code flows = \"full\"} and {.code with_positions = TRUE}",
 #'   `flows = "main"`
 #' @param presence_threshold the threshold of the present flows, for
 #'   `flows = "presence"`
+#' @param coactivation_measure,coactivation_min_variation the measure and the
+#'   threshold of the kept destinations, for `flows = "coactivation"`
 #' @returns a data frame with one row per destination (`destination_idx`
 #'   column) or per pair of locations (`origin_idx` and `destination_idx`
-#'   columns)
+#'   columns, or `row_idx` and `column_idx` for the co-activation)
 #' @noRd
 sim_list_plot_data <- function(sim_list, flows, normalisation, qmin, qmax,
                                call = rlang::caller_env(),
                                main_tolerance = 0.1,
-                               presence_threshold = 0.05) {
+                               presence_threshold = 0.05,
+                               coactivation_measure = "correlation",
+                               coactivation_min_variation = 0.05) {
   if (flows == "activity") {
     return(activity_sim_data(sim_list, call = call))
+  }
+  if (flows == "coactivation") {
+    return(coactivation_sim_data(sim_list, coactivation_measure,
+      coactivation_min_variation,
+      call = call
+    ))
   }
   if (flows %in% share_flow_types()) {
     return(flow_link_shares(sim_list, flows, main_tolerance,
@@ -726,8 +740,8 @@ sim_list_destination_pos <- function(sim_list, sim_data_stat, flow_name,
 #' [grid_var_autoplot()]) from the data computed by `sim_list_plot_data()`:
 #' the flow maps, the maps of the shares, the maps of the destination values
 #' and the activity map with positions; the matrices of the flows and of
-#' the shares, the crossbars and the bar plots of the destinations without
-#' positions.
+#' the shares, the crossbars and the bar plots of the destinations and the
+#' co-activation heatmap without positions.
 #'
 #' @param sim_list the collection of spatial interaction models
 #' @param sim_data_stat the data of the plot, see `sim_list_plot_data()`
@@ -745,6 +759,9 @@ sim_list_destination_pos <- function(sim_list, sim_data_stat, flow_name,
 #'   `check_name_params()`)
 #' @param segment_parameters list of the parameters of the layer of the
 #'   arrows given in `...` (see `check_flow_dots()`)
+#' @param coactivation_measure,coactivation_min_variation as in
+#'   [autoplot.sim_list()] (validated)
+#' @param call caller environment for proper error reporting
 #' @returns a ggplot object
 #' @noRd
 sim_list_autoplot <- function(sim_list,
@@ -768,9 +785,17 @@ sim_list_autoplot <- function(sim_list,
                               disk_colour = NULL,
                               name_avoid = NULL,
                               name_locations = "values",
-                              segment_parameters = list()) {
+                              segment_parameters = list(),
+                              coactivation_measure = "correlation",
+                              coactivation_min_variation = 0.05,
+                              call = rlang::caller_env()) {
   n_destinations <- ncol(costs(sim_list))
-  if (flows %in% share_flow_types()) {
+  if (flows == "coactivation") {
+    coactivation_heatmap(sim_list, sim_data_stat, with_names,
+      coactivation_measure, coactivation_min_variation, facet_var,
+      call = call
+    )
+  } else if (flows %in% share_flow_types()) {
     if (with_positions) {
       sim_list_share_pos(
         sim_list, sim_data_stat, with_names, cut_off, adjust_limits,
@@ -843,11 +868,11 @@ sim_list_autoplot <- function(sim_list,
 #' object).
 #'
 #' The graphical representation depends on the values of `flows` and
-#' `with_positions`. Except for `flows = "activity"`, `"nodal"`, `"main"` and
-#' `"presence"`, it is based on the data frame representation produced by
-#' [fortify.sim_list()]: the variations of the flows are represented via
-#' quantiles of their distribution over the collection of models (computed
-#' with [quantile.sim_list()]). For instance, when `flows` is
+#' `with_positions`. Except for `flows = "activity"`, `"coactivation"`,
+#' `"nodal"`, `"main"` and `"presence"`, it is based on the data frame
+#' representation produced by [fortify.sim_list()]: the variations of the flows
+#' are represented via quantiles of their distribution over the collection of
+#' models (computed with [quantile.sim_list()]). For instance, when `flows` is
 #' `"destination"`, the function computes the quantiles of the incoming flows
 #' observed in the collection at each destination. We consider three quantiles:
 #' - a lower quantile `qmin` defaulting to 0.05;
@@ -924,10 +949,40 @@ sim_list_autoplot <- function(sim_list,
 #' whatever their size: a flow present in all the models has the darkest
 #' colour, even when it is small. The present flows are defined for all the
 #' collections, bipartite or not.
+#' -  `"coactivation"`: the function displays as a heatmap how the activity of
+#' the destinations varies jointly (see [grid_sim_coactivation()]): whether
+#' two destinations tend to be active in the same models (blue cells) or in
+#' alternation (red cells). This reveals competitions between centres that
+#' the `"activity"` representation cannot show, for instance a central
+#' destination active alone in some models while a pair of other destinations
+#' is active in the other ones: the three destinations can have similar
+#' shares of activity while the pair is not made of two independent centres.
+#' The measure is set by `coactivation_measure`: the correlation of the
+#' activity indicators (`"correlation"`, the default), whose value is given
+#' in each cell, or the share of the models in which the destination of the
+#' column is active among those in which the destination of the row is
+#' active (`"conditional"`, given in percent in each cell). This share is not
+#' symmetric and shows the nesting of the centres (a small centre active
+#' only with a larger one). Its colour is its gap with the share of all the
+#' models in which the destination of the column is active, from red (never
+#' active when the destination of the row is) to blue (always active when
+#' the destination of the row is), through light grey ("as usual", the
+#' activity of the row destination does not change the share). The diagonal
+#' gives the share of the models in which each destination is active. Only
+#' the destinations whose activity varies are represented: those active in
+#' at least `coactivation_min_variation` of the models and inactive in at
+#' least `coactivation_min_variation` of them (5% by default), as the
+#' measures of the other ones are based on too few models. The caption names
+#' the destinations that are not represented, with their share of activity.
+#' The destinations are ordered by a hierarchical clustering of their
+#' correlations (average linkage on 1 - correlation), so that the groups of
+#' destinations active together are contiguous. The activity of the
+#' destinations is only defined for models computed by [blvim()].
 #'
-#' The quantiles are not used by `"activity"`, `"nodal"`, `"main"` and
-#' `"presence"`: a warning is issued when `qmin` or `qmax` is given for them,
-#' as for `normalisation` with any representation but `"full"`.
+#' The quantiles are not used by `"activity"`, `"coactivation"`, `"nodal"`,
+#' `"main"` and `"presence"`: a warning is issued when `qmin` or `qmax` is
+#' given for them, as for `normalisation` with any representation but
+#' `"full"`.
 #'
 #' When the `with_names` parameter is `TRUE`, the location names
 #' ([location_names()]) are used to label the axes of the graphical
@@ -985,6 +1040,7 @@ sim_list_autoplot <- function(sim_list,
 #' nodal (or main, or present) in at least one model is drawn: a larger
 #' `cut_off`, e.g. 0.5, keeps only the flows that are nodal (or main, or
 #' present) in a given share of the models.
+#' -  `"coactivation"` has no map: `with_positions = TRUE` is an error.
 #'
 #' The size of the largest disk is given by `disk_size` (6 by default), and
 #' their transparency by `disk_alpha` (1, opaque disks, by default): use these
@@ -1007,8 +1063,8 @@ sim_list_autoplot <- function(sim_list,
 #'
 #' @param object a collection of spatial interaction models, a `sim_list`
 #' @param flows `"full"` (default), `"destination"`, `"attractiveness"`,
-#'   `"activity"`, `"nodal"` (non bipartite models only), `"main"` or
-#'   `"presence"`, see details.
+#'   `"activity"`, `"nodal"` (non bipartite models only), `"main"`,
+#'   `"presence"` or `"coactivation"`, see details.
 #' @param cut_off cut-off limit for inclusion of a graphical primitive, see
 #'   details. In the flow representations, the flows are removed when their
 #'   upper quantile is below the cut-off (after normalisation). In the
@@ -1022,8 +1078,8 @@ sim_list_autoplot <- function(sim_list,
 #'   value, `100 * sqrt(.Machine$double.eps)` (about 1.5e-6), only removes the
 #'   numerical zeros: all the flows that are nodal (or main) in at least one
 #'   model are represented. The bar plots and the crossbars of the
-#'   destinations (without positions) do not use the cut-off: a warning is
-#'   issued when it is given for them.
+#'   destinations (without positions) and the co-activation heatmap do not
+#'   use the cut-off: a warning is issued when it is given for them.
 #' @param qmin lower quantile, see details (default: 0.05)
 #' @param qmax upper quantile, see details (default: 0.95)
 #' @param normalisation when `flows="full"`, the flows can be normalised to sum
@@ -1101,14 +1157,23 @@ sim_list_autoplot <- function(sim_list,
 #'   default): a flow is present in a model when it carries at least this
 #'   share of the trips of its origin. A warning is issued when it is given
 #'   for another representation.
+#' @param coactivation_measure the measure of the co-activation of the
+#'   destinations (`flows = "coactivation"`), `"correlation"` (default) or
+#'   `"conditional"`, see details and [grid_sim_coactivation()]. A warning is
+#'   issued when it is given for another representation.
+#' @param coactivation_min_variation the smallest share of the models in which
+#'   a destination represented in the co-activation heatmap
+#'   (`flows = "coactivation"`) is active, and in which it is inactive, a
+#'   single number in \eqn{[0, 0.5]} (0.05 by default), see details. A
+#'   warning is issued when it is given for another representation.
 #' @inheritParams autoplot.sim
 #' @inheritSection autoplot.sim Arrows of the flow maps
 #'
 #' @returns a ggplot object
 #' @seealso [fortify.sim_list()], [quantile.sim_list()], [grid_sim_active()],
-#'   [nd_graph()], [main_flows()], [autoplot.sim()], [grid_var_autoplot()], and
-#'   `vignette("graphics")` and `vignette("grid")` for presentations of the
-#'   graphical representations.
+#'   [grid_sim_coactivation()], [nd_graph()], [main_flows()], [autoplot.sim()],
+#'   [grid_var_autoplot()], and `vignette("graphics")` and `vignette("grid")`
+#'   for presentations of the graphical representations.
 #' @exportS3Method ggplot2::autoplot
 #'
 #' @examplesIf rlang::is_installed(c("ggplot2", "sf"))
@@ -1197,11 +1262,17 @@ sim_list_autoplot <- function(sim_list,
 #'   presence_threshold = 0.1
 #' ) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
+#' ## destinations active together (blue) or in alternation (red)
+#' ggplot2::autoplot(all_flows, flows = "coactivation", with_names = TRUE)
+#' ggplot2::autoplot(all_flows,
+#'   flows = "coactivation", with_names = TRUE,
+#'   coactivation_measure = "conditional"
+#' )
 autoplot.sim_list <- function(object,
                               flows = c(
                                 "full", "destination",
                                 "attractiveness", "activity",
-                                "nodal", "main", "presence"
+                                "nodal", "main", "presence", "coactivation"
                               ),
                               with_names = FALSE,
                               with_positions = FALSE,
@@ -1227,11 +1298,16 @@ autoplot.sim_list <- function(object,
                               name_locations = c("values", "all"),
                               main_tolerance = 0.1,
                               presence_threshold = 0.05,
+                              coactivation_measure = c(
+                                "correlation", "conditional"
+                              ),
+                              coactivation_min_variation = 0.05,
                               background = NULL) {
   given <- given_args()
   flows <- rlang::arg_match(flows)
   normalisation <- rlang::arg_match(normalisation)
   name_locations <- rlang::arg_match(name_locations)
+  coactivation_measure <- rlang::arg_match(coactivation_measure)
   sim_list_plot(
     object, plot_args(), given, rlang::enquos(...), "autoplot.sim_list"
   )

@@ -36,6 +36,16 @@
 #' `with_positions = TRUE`). As there, the flows are normalised by origin by
 #' default (`normalisation = "origin"`).
 #'
+#' With `flows = "coactivation"`, each panel is the co-activation heatmap of
+#' a group of models (see [grid_sim_coactivation()]). All the panels show the
+#' same destinations, in the same order: the destinations kept in at least
+#' one group (see `coactivation_min_variation`), ordered by a hierarchical
+#' clustering of their correlations over all the models. In a group where a
+#' destination is not kept (its activity does not vary enough), its cells
+#' are grey without value, and the diagonal gives its share of activity in
+#' the group. The caption names the destinations that are not represented
+#' in any panel.
+#'
 #' On the maps of neighbouring panels, the labels of the longitudes can
 #' overlap, and `ggplot2::guide_axis(check.overlap = TRUE)` has no effect
 #' with [ggplot2::coord_sf()]. Fewer breaks avoid the overlap, e.g.
@@ -114,12 +124,16 @@
 #'   with_positions = TRUE
 #' ) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
+#' ## co-activation of the destinations, by value of alpha
+#' grid_var_autoplot(all_flows_df, alpha,
+#'   flows = "coactivation", with_names = TRUE
+#' )
 grid_var_autoplot <- function(sim_df,
                               key,
                               flows = c(
                                 "full", "destination",
                                 "attractiveness", "activity",
-                                "nodal", "main", "presence"
+                                "nodal", "main", "presence", "coactivation"
                               ),
                               with_names = FALSE,
                               with_positions = FALSE,
@@ -146,6 +160,10 @@ grid_var_autoplot <- function(sim_df,
                               name_locations = c("values", "all"),
                               main_tolerance = 0.1,
                               presence_threshold = 0.05,
+                              coactivation_measure = c(
+                                "correlation", "conditional"
+                              ),
+                              coactivation_min_variation = 0.05,
                               background = NULL) {
   rlang::check_installed("ggplot2", reason = "to use `grid_var_autoplot()`")
   given <- given_args()
@@ -156,6 +174,7 @@ grid_var_autoplot <- function(sim_df,
   flows <- rlang::arg_match(flows)
   normalisation <- rlang::arg_match(normalisation)
   name_locations <- rlang::arg_match(name_locations)
+  coactivation_measure <- rlang::arg_match(coactivation_measure)
   key <- rlang::enquo(key)
   sim_list_plot(sim_column(sim_df), plot_args(), given, rlang::enquos(...),
     "grid_var_autoplot",

@@ -43,7 +43,7 @@ that produce them and the functions that represent them.
 | `blvim_history` | `sim_history()` | `autoplot()` | iterations of the runs of `blvim()` |
 | `sim_stability` | `sim_stability()` | `autoplot()` | rates and eigenvectors of the linear dynamics |
 | `sim_sensitivity` | `sim_sensitivity()` | `autoplot()` | derivatives of the attractivenesses |
-| `sim_list` | `grid_blvim()`, `sim_list()` | `autoplot()` | variability of the flows, destination flows or attractivenesses, activity of the destinations, shares of the nodal, main and present flows |
+| `sim_list` | `grid_blvim()`, `sim_list()` | `autoplot()` | variability of the flows, destination flows or attractivenesses, activity and co-activation of the destinations, shares of the nodal, main and present flows |
 | `sim_df` | `sim_df()` | `autoplot()` | one value per model on the parameter grid |
 | `sim_df` | `sim_df()` | `grid_autoplot()` | one model per panel |
 | `sim_df` | `sim_df()` | `grid_var_autoplot()` | variability of a group of models per panel |
@@ -66,6 +66,7 @@ below.
 | `disk_size`, `disk_alpha` | size of the largest disk and transparency of the disks | all the functions that draw maps with disks |
 | `main_tolerance` | tolerance of the main flows | `autoplot()` for `sim` and `sim_list`, `grid_autoplot()`, `grid_var_autoplot()` |
 | `presence_threshold` | threshold of the present flows | `autoplot()` for `sim_list`, `grid_var_autoplot()` |
+| `coactivation_measure`, `coactivation_min_variation` | measure of the co-activation and destinations represented | same |
 | `qmin`, `qmax`, `normalisation` | quantiles of the variability | `autoplot()` for `sim_list`, `grid_var_autoplot()` |
 | `key`, `fw_params` | panels | `grid_autoplot()`, `grid_var_autoplot()` |
 
@@ -854,6 +855,15 @@ autoplot(intermediate,
   coord_sf(crs = "epsg:4326")
 ```
 
+The two directions of a pair of cities often appear together, side by side.
+Between two cities active in the same models, the flows go both ways in each
+model, as every city produces trips. Between two cities active in
+alternation, such as Nantes and Rennes here, the direction changes with the
+models: Nantes sends a large part of its trips to Rennes in the models where
+Nantes is not a centre, and Rennes to Nantes in those where Rennes is not
+one. The co-activation of the destinations, below, shows which ones
+alternate.
+
 In the collections of models of the Boltzmann-Lotka-Volterra model, the main
 variation of the destinations is often whether they are active at all.
 `flows = "activity"` shows the share of the models in which each destination
@@ -872,6 +882,65 @@ largest disk corresponds to a destination active in all the models.
 #|   one model.
 autoplot(intermediate, "activity", with_positions = TRUE, with_names = TRUE) +
   coord_sf(crs = "epsg:4326")
+```
+
+### Co-activation of the Destinations
+
+The share of activity of each destination does not say whether the
+destinations are active in the same models: a central city active alone in
+some models and a pair of cities active together in the other ones can have
+similar shares, while the pair is not made of two independent centres.
+`flows = "coactivation"` shows how the activity of the destinations varies
+jointly (see `grid_sim_coactivation()`), with a heatmap of the correlations
+of their activity: blue cells for destinations active in the same models,
+red cells for destinations active in alternation, which reveals the
+competitions between centres. The diagonal gives the share of the models in
+which each destination is active. Only the destinations whose activity
+varies are shown, those active in at least 5% of the models and inactive in
+at least 5% of them (`coactivation_min_variation`): the caption names the
+other ones. The destinations are ordered so that the groups of destinations
+active together are contiguous.
+
+```{r sim_list_coactivation}
+#| fig.width: 6
+#| fig.height: 5.5
+#| fig.alt: >
+#|   Heatmap of the correlations of the activity of 10 cities over the 20
+#|   models, with their shares of activity on the diagonal. Most cells are
+#|   blue: Lille, Nice, Reims and Le Havre are active together (correlations
+#|   from 0.73 to 1), with Nantes and Montpellier. Three cells are red: Lyon
+#|   and Saint-Étienne (-0.68), Rennes and Saint-Étienne (-0.45), Nantes and
+#|   Rennes (-0.30). The caption names the cities active in all the models:
+#|   Paris, Marseille, Toulouse, Strasbourg and Bordeaux.
+autoplot(intermediate, "coactivation", with_names = TRUE)
+```
+
+The blue block comes from the parameters: when the cost scale and the
+returns to scale allow many centres, all the small ones are active together.
+The red cells are the competitions: Saint-Étienne is a centre in the models
+where Lyon is not, and Nantes and Rennes tend to alternate.
+`coactivation_measure = "conditional"` gives, in percent, the share of the
+models in which the destination of the column is active among those in which
+the destination of the row is active. This measure is not symmetric and
+shows the nesting of the centres: a 100 means that the destination of the
+column is always active when the destination of the row is. The colour
+compares this share with the share of activity of the destination of the
+column over all the models, on its diagonal cell: red when the destination
+of the row makes it rarer (never active together for the darkest red), blue
+when it makes it more frequent.
+
+```{r sim_list_conditional_activity}
+#| fig.width: 6.5
+#| fig.height: 5.5
+#| fig.alt: >
+#|   Heatmap of the conditional activity of the same 10 cities, in percent.
+#|   The rows of Toulon and Montpellier are dark blue, mostly 100: when these
+#|   small centres are active, the others are too. The row of Saint-Étienne
+#|   is light red at Lyon (43% against 80% over all the models), and the row
+#|   of Lyon light red at Saint-Étienne (19% against 35%).
+autoplot(intermediate, "coactivation",
+  with_names = TRUE, coactivation_measure = "conditional"
+)
 ```
 
 ### Nodal, Main and Present Flows of a Collection

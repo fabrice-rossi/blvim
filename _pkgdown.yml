@@ -50,6 +50,7 @@ reference:
   contents:
   - sim_active
   - grid_sim_active
+  - grid_sim_coactivation
   - sim_stability
   - sim_stability_margin
   - grid_sim_stability_margin
@@ -81,6 +82,7 @@ reference:
   - -grid_autoplot
   - -grid_var_autoplot
   - -grid_sim_active
+  - -grid_sim_coactivation
   - -grid_sim_stability_margin
   - median.sim_list
   - quantile.sim_list

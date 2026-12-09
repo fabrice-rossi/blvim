@@ -78,3 +78,22 @@ main_test_models <- function() {
     origin_data = locations, destination_data = locations
   )
 }
+
+#' A collection of models with alternating centres
+#'
+#' 11 equally spaced locations on a line, with uniform productions: the
+#' central location F is the only centre at small `beta`, then pairs of
+#' centres appear (C and I, D and H, E and G), then three or four centres.
+#'
+#' @returns a `sim_list` of 20 models of `grid_blvim()`, computed with
+#'   `precision = 1e-6`, with names and positions
+#' @noRd
+coactivation_test_models <- function() {
+  positions <- cbind(x = seq(0, 1, length.out = 11), y = 0)
+  locations <- list(names = LETTERS[1:11], positions = positions)
+  grid_blvim(as.matrix(stats::dist(positions)), rep(1, 11),
+    alphas = c(1.1, 1.3), betas = 1:10, rep(1, 11),
+    bipartite = FALSE, precision = 1e-6,
+    origin_data = locations, destination_data = locations
+  )
+}
