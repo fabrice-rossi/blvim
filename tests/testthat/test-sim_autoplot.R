@@ -1330,6 +1330,12 @@ test_that("autoplot.sim checks the parameters of the names", {
       ggplot2::autoplot(model, with_positions = TRUE, with_names = TRUE)
     )
   })
+  expect_snapshot(error = TRUE, {
+    withr::with_options(
+      list(blvim.name_avoid_size = "large"),
+      ggplot2::autoplot(model, with_positions = TRUE, with_names = TRUE)
+    )
+  })
   ## the option of the size is only checked when it is used
   withr::with_options(list(blvim.name_avoid_size = -1), {
     expect_no_error(ggplot2::autoplot(model,

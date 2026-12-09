@@ -39,6 +39,9 @@ test_that("blvim validates its inputs before the calculation", {
   expect_error(blvim(costs, X, 1.5, 1, kappa = c(1, 2)), "kappa")
   expect_error(blvim(costs, X, 1.5, 1, kappa = c(1, NA, 1, 1, 1)), "kappa")
   expect_no_error(blvim(costs, X, 1.5, 1, kappa = 1:5))
+  ## empty vectors
+  expect_error(blvim(costs, X, 1.5, 1, kappa = numeric()), "kappa.*empty")
+  expect_error(blvim(costs, numeric(), 1.5, 1), "X.*empty")
   ## vectors instead of single values
   expect_error(blvim(costs, X, c(1.5, 2), 1), "alpha")
   expect_error(blvim(costs, X, 1.5, c(1, 2)), "beta")

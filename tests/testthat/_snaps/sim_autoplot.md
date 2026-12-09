@@ -102,6 +102,16 @@
 ---
 
     Code
+      withr::with_options(list(blvim.name_avoid_size = "large"), ggplot2::autoplot(
+        model, with_positions = TRUE, with_names = TRUE))
+    Condition
+      Error in `ggplot2::autoplot()`:
+      ! The option `blvim.name_avoid_size` must be a single non negative number
+      x `blvim.name_avoid_size` is a string
+
+---
+
+    Code
       plot <- ggplot2::autoplot(model, name_avoid_flows = 0.5)
     Condition
       Warning in `ggplot2::autoplot()`:

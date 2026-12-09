@@ -144,6 +144,39 @@ test_that("the sequential quadratic programming method reports its stops", {
   expect_false(sim_converged(model))
   expect_equal(sim_diagnostic(model)$cd$status, "maximum iteration reached")
   expect_equal(sim_iterations(model), 2)
+  ## a zero precision cannot be reached: the iterations stall at the
+  ## rounding level
+  result <- blv_sqp(config$costs, config$X, 3, config$Z, rep(1, 25), 200L, 0)
+  expect_false(result$converged)
+  expect_equal(result$status, "stalled")
+  expect_lt(result$iter, 200)
+  expect_lt(result$gap, 1e-12)
+})
+
+test_that("the sequential quadratic programming method checks its inputs", {
+  config <- create_locations(10, 12, seed = 7)
+  kappa <- rep(1, 12)
+  expect_error(
+    blv_sqp(config$costs, config$X, 3, -config$Z, kappa, 100L, 1e-10),
+    "Invalid starting point"
+  )
+  costs <- config$costs
+  costs[] <- Inf
+  expect_error(
+    blv_sqp(costs, config$X, 3, config$Z, kappa, 100L, 1e-10),
+    "No destination can be reached"
+  )
+  ## a starting point on unreachable destinations only: uniform start
+  costs <- config$costs
+  costs[, 1:3] <- Inf
+  start <- c(1, 1, 1, rep(0, 9))
+  result <- blv_sqp(costs, config$X, 3, start, kappa, 100L, 1e-10)
+  expect_true(result$converged)
+  expect_equal(result$Z[1:3], c(0, 0, 0))
+  reference <- blv_sqp(costs, config$X, 3, c(0, 0, 0, rep(1, 9)), kappa,
+    100L, 1e-10
+  )
+  expect_equal(result$Z, reference$Z, tolerance = 1e-8)
 })
 
 test_that("the sequential quadratic programming method records its history", {
