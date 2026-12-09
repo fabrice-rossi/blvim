@@ -34,7 +34,8 @@ Imports:
     parallel,
     Rcpp,
     rlang,
-    stats
+    stats,
+    tidyselect (>= 1.2.0)
 Suggests: 
     callr,
     covr,

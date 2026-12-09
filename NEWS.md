@@ -273,6 +273,11 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   functions and their replacement versions) support `sim_df` objects: they
   read and modify the location data of the `sim_list` column, without
   recomputing the other columns.
+* `location_data()` builds the location data given to `static_blvim()`,
+  `blvim()` and `grid_blvim()` (`origin_data` and `destination_data`) from
+  the columns of a data frame, chosen with the tidy selection of the
+  tidyverse (names, positions and variables), or from an `sf` object of
+  points, whose coordinates give the positions.
 
 ### Graphical representations
 
