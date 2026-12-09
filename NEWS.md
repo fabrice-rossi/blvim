@@ -381,7 +381,13 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
     is a nodal or a main flow, with a matrix or, with
     `with_positions = TRUE`, arrows whose width gives the share on a fixed
     scale from 0 to 1. `fortify()` for a `sim_list` extracts the nodal and
-    main flows of each model.
+    main flows of each model;
+  - the new `flows = "presence"` shows in the same way the share of the
+    models in which each flow is present, i.e. carries at least
+    `presence_threshold` of the trips of its origin (5% by default): which
+    flows are certain in the collection and which ones appear only in some
+    models, whatever their size. `fortify()` for a `sim_list` extracts the
+    present flows of each model.
 * `location_autoplot()` represents any value attached to the destinations
   or to the origins of a model (`locations`), with a bar plot or a map, for
   instance the difference between the incoming flows of two models or the

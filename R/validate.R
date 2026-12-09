@@ -785,6 +785,48 @@ check_main_tolerance <- function(value, with_value = FALSE, flows = "main",
   )
 }
 
+#' Validate the threshold of the present flows
+#'
+#' The threshold of the present flows (`presence_threshold` of the
+#' variability plots) must be a single number in \eqn{(0, 1]}: the function
+#' aborts otherwise. It is only used by the representations of the present
+#' flows: a warning is issued when it is given (`with_value`) for another
+#' representation.
+#'
+#' @param value the threshold
+#' @param with_value `TRUE` when the threshold was given (not missing) in the
+#'   call of the calling function
+#' @param flows the representation (the `flows` parameter of the calling
+#'   function), `"presence"` by default
+#' @param arg the name of the parameter, for the messages
+#' @param call caller environment for proper error reporting
+#' @returns `NULL`, invisibly, when the check passes without a warning
+#' @noRd
+check_presence_threshold <- function(value, with_value = FALSE,
+                                     flows = "presence",
+                                     arg = "presence_threshold",
+                                     call = rlang::caller_env()) {
+  is_number <- rlang::is_scalar_double(value) || rlang::is_scalar_integer(value)
+  if (!is_number || is.na(value) || value <= 0 || value > 1) {
+    problem <- if (is_number) {
+      "{.arg {arg}} is {.val {value}}"
+    } else {
+      "{.arg {arg}} is {.obj_type_friendly {value}}"
+    }
+    cli::cli_abort(
+      c("{.arg {arg}} must be a single number in (0, 1]",
+        "x" = problem
+      ),
+      call = call
+    )
+  }
+  warn_unused_args(
+    rlang::set_names(with_value, arg), flows == "presence",
+    "when {.arg flows} is {.val presence}",
+    call = call
+  )
+}
+
 #' Validate a transparency parameter
 #'
 #' `value` must be a single value between 0 (transparent) and 1 (opaque): the

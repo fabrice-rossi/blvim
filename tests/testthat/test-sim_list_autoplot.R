@@ -1052,9 +1052,9 @@ test_that("the medians of the variability maps have the ink of the theme", {
 })
 
 ## share of the models of a collection in which each flow is nodal (or
-## main), computed directly from nd_graph() and the definition of the main
-## flows
-r_link_shares <- function(models, flows, tolerance = 0.1) {
+## main, or present), computed directly from nd_graph() and the definitions
+## of the main and present flows
+r_link_shares <- function(models, flows, tolerance = 0.1, threshold = 0.05) {
   counts <- 0
   for (k in seq_along(models)) {
     Y <- flows(models[[k]])
@@ -1062,8 +1062,10 @@ r_link_shares <- function(models, flows, tolerance = 0.1) {
       links <- nd_graph(models[[k]])
       is_link <- matrix(FALSE, nrow(Y), ncol(Y))
       is_link[cbind(links$from, links$to)] <- TRUE
-    } else {
+    } else if (flows == "main") {
       is_link <- Y > 0 & Y >= (1 - tolerance) * apply(Y, 1, max)
+    } else {
+      is_link <- Y > 0 & Y >= threshold * production(models[[k]])
     }
     counts <- counts + is_link
   }
@@ -1072,7 +1074,7 @@ r_link_shares <- function(models, flows, tolerance = 0.1) {
 
 test_that("autoplot.sim_list shows the shares of the nodal and main flows", {
   models <- main_test_models()
-  for (flows in c("nodal", "main")) {
+  for (flows in c("nodal", "main", "presence")) {
     expected <- r_link_shares(models, flows)
     matrix_plot <- ggplot2::autoplot(models, flows = flows)
     ## the pairs that are nodal (or main) in at least one model
@@ -1111,6 +1113,16 @@ test_that("autoplot.sim_list shows the shares of the nodal and main flows", {
   large <- ggplot2::autoplot(models, flows = "main", main_tolerance = 0.5)
   expected <- r_link_shares(models, "main", 0.5)
   expect_equal(large$data$share, as.vector(expected)[as.vector(expected) > 0])
+  ## the threshold of the present flows
+  for (threshold in c(0.01, 0.2, 1)) {
+    present <- ggplot2::autoplot(models,
+      flows = "presence", presence_threshold = threshold
+    )
+    expected <- r_link_shares(models, "presence", threshold = threshold)
+    expect_equal(
+      present$data$share, as.vector(expected)[as.vector(expected) > 0]
+    )
+  }
   ## parameters of the arrows
   custom <- ggplot2::autoplot(models,
     flows = "nodal", with_positions = TRUE,
@@ -1161,6 +1173,42 @@ test_that("the shares of the nodal and main flows are named on the maps", {
       flows = "main", with_positions = TRUE, cut_off = 0.3
     ))
   )
+  expect_doppelganger(
+    "Presence share map with names",
+    \() print(ggplot2::autoplot(models,
+      flows = "presence", with_positions = TRUE, with_names = TRUE,
+      presence_threshold = 0.1
+    ))
+  )
+})
+
+test_that("autoplot.sim_list checks the threshold of the present flows", {
+  models <- main_test_models()
+  expect_snapshot(error = TRUE, {
+    ggplot2::autoplot(models, flows = "presence", presence_threshold = 0)
+  })
+  expect_snapshot(error = TRUE, {
+    ggplot2::autoplot(models, flows = "presence", presence_threshold = 1.5)
+  })
+  expect_snapshot(error = TRUE, {
+    ggplot2::autoplot(models,
+      flows = "presence", presence_threshold = c(0.1, 0.2)
+    )
+  })
+  expect_snapshot({
+    plot <- ggplot2::autoplot(models, flows = "main", presence_threshold = 0.1)
+    plot <- ggplot2::autoplot(models, flows = "presence", main_tolerance = 0.2)
+    plot <- ggplot2::autoplot(models, flows = "presence", qmin = 0.1)
+  })
+  ## the present flows are defined for bipartite models
+  config <- create_locations(8, 5, seed = 12)
+  bipartite <- grid_blvim(config$costs, config$X, c(1.2, 1.4), c(2, 4),
+    config$Z,
+    precision = 1e-6
+  )
+  plot <- ggplot2::autoplot(bipartite, flows = "presence")
+  expected <- r_link_shares(bipartite, "presence")
+  expect_equal(plot$data$share, as.vector(expected)[as.vector(expected) > 0])
 })
 
 test_that("the names avoid the arrows of the shares", {

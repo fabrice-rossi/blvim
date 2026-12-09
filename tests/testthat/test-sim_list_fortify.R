@@ -190,3 +190,30 @@ test_that("fortify.sim_list includes the location variables", {
   )
   expect_error(ggplot2::fortify(models, with_variables = "yes"), "TRUE")
 })
+
+test_that("fortify.sim_list keeps the present flows", {
+  models <- main_test_models()
+  for (threshold in c(0.05, 0.3)) {
+    present <- ggplot2::fortify(models,
+      flows = "presence", presence_threshold = threshold
+    )
+    expect_named(
+      present, c("origin_idx", "destination_idx", "flow", "configuration")
+    )
+    for (k in seq_along(models)) {
+      Y <- flows(models[[k]])
+      kept <- Y >= threshold * rowSums(Y)
+      in_df <- present[present$configuration == k, ]
+      expected <- ifelse(kept, Y, 0)[as.matrix(in_df[1:2])]
+      expect_equal(in_df$flow, expected)
+    }
+  }
+  expect_warning(
+    ggplot2::fortify(models, flows = "main", presence_threshold = 0.1),
+    "presence_threshold"
+  )
+  expect_error(
+    ggplot2::fortify(models, flows = "presence", presence_threshold = 2),
+    "presence_threshold"
+  )
+})

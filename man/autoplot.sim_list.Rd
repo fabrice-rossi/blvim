@@ -7,7 +7,8 @@ models}
 \usage{
 \method{autoplot}{sim_list}(
   object,
-  flows = c("full", "destination", "attractiveness", "activity", "nodal", "main"),
+  flows = c("full", "destination", "attractiveness", "activity", "nodal", "main",
+    "presence"),
   with_names = FALSE,
   with_positions = FALSE,
   cut_off = 100 * .Machine$double.eps^0.5,
@@ -27,6 +28,7 @@ models}
   name_avoid_flows = getOption("blvim.name_avoid_flows", 0.25),
   name_locations = c("values", "all"),
   main_tolerance = 0.1,
+  presence_threshold = 0.05,
   background = NULL
 )
 }
@@ -34,8 +36,8 @@ models}
 \item{object}{a collection of spatial interaction models, a \code{sim_list}}
 
 \item{flows}{\code{"full"} (default), \code{"destination"}, \code{"attractiveness"},
-\code{"activity"}, \code{"nodal"} (non bipartite models only) or \code{"main"}, see
-details.}
+\code{"activity"}, \code{"nodal"} (non bipartite models only), \code{"main"} or
+\code{"presence"}, see details.}
 
 \item{with_names}{specifies whether the graphical representation includes
 location names (\code{FALSE} by default)}
@@ -49,8 +51,9 @@ upper quantile is below the cut-off (after normalisation). In the
 destination flow or attractiveness maps, the disks are removed when the
 corresponding upper quantile is below the cut-off, and in the activity
 map when the share of the models in which the destination is active is
-below it. In the representations of the nodal and main flows, the pairs
-of locations are removed when their share is below the cut-off. The
+below it. In the representations of the nodal, main and present flows,
+the pairs of locations are removed when their share is below the
+cut-off. The
 cut-off is absolute, in the unit of the represented values. The default
 value, \code{100 * sqrt(.Machine$double.eps)} (about 1.5e-6), only removes the
 numerical zeros: all the flows that are nodal (or main) in at least one
@@ -81,26 +84,26 @@ of the figure and can hide the variability of the other ones.
 \code{\link[=fortify.sim_list]{fortify.sim_list()}} returns the flows without normalisation by default.}
 
 \item{...}{additional (named) parameters of the layer of the arrows, for
-\code{flows = "full"}, \code{"nodal"} or \code{"main"} with positions, see details and
-\code{\link[=autoplot.sim]{autoplot.sim()}}. Any other name is an error (in particular the
+\code{flows = "full"}, \code{"nodal"}, \code{"main"} or \code{"presence"} with positions, see
+details and \code{\link[=autoplot.sim]{autoplot.sim()}}. Any other name is an error (in particular the
 parameters of \code{\link[=autoplot.sim]{autoplot.sim()}} that this function does not have, such as
-\code{show_destination} or \code{flow_colour}), and a warning is issued when they
-are given for another representation.}
+\code{show_destination} or \code{flow_colour}), and a warning is issued when they are
+given for another representation.}
 
 \item{flow_transform}{transformation of the scale of the widths of the
 lines that represent the individual flows (\code{flows = "full"} with
 positions), see \code{\link[=autoplot.sim]{autoplot.sim()}}}
 
 \item{flow_linewidth}{range of the widths of the lines that represent the
-individual flows (\code{flows = "full"}, \code{"nodal"} or \code{"main"} with
-positions), see \code{\link[=autoplot.sim]{autoplot.sim()}}: two non negative values, \code{NULL}
+individual flows (\code{flows = "full"}, \code{"nodal"}, \code{"main"} or \code{"presence"}
+with positions), see \code{\link[=autoplot.sim]{autoplot.sim()}}: two non negative values, \code{NULL}
 (default) for \code{c(0, 1.5)} for \code{"full"}, and for \code{c(0.25, 1.5)} for
-\code{"nodal"} and \code{"main"} (whose widths go from a share of 0 to a share
-of 1)}
+\code{"nodal"}, \code{"main"} and \code{"presence"} (whose widths go from a share of 0
+to a share of 1)}
 
 \item{flow_alpha}{transparency of the lines that represent the individual
-flows (\code{flows = "full"}, \code{"nodal"} or \code{"main"} with positions), a value
-between 0 (transparent) and 1 (opaque, the default)}
+flows (\code{flows = "full"}, \code{"nodal"}, \code{"main"} or \code{"presence"} with
+positions), a value between 0 (transparent) and 1 (opaque, the default)}
 
 \item{disk_alpha}{transparency of the disks of the maps
 (\code{flows = "destination"}, \code{"attractiveness"} or \code{"activity"}, with
@@ -126,21 +129,20 @@ colour of the arrows: it replaces the deprecated \code{colour} parameter in
 (\code{flows = "activity"} with \code{with_positions = TRUE}): a single colour,
 \code{NULL} (default) for the default colour of the theme}
 
-\item{name_avoid_flows}{the arrows avoided by the names on the flow maps
-with names (\code{flows = "full"}, \code{"nodal"} or \code{"main"} with
-\code{with_positions = TRUE} and \code{with_names = TRUE}): a single number between
-0 and 1, the names avoid the drawn arrows of the medians whose median is
-at least this fraction of the largest drawn median (of the shares whose
-share is at least this fraction of the largest drawn share for \code{"nodal"}
-and \code{"main"}; 0 for all the drawn arrows). \code{NULL} or \code{NA}
-disables this repulsion. The default value is given by the package
-option \code{blvim.name_avoid_flows}, 0.25 when it is not set: use
-\code{options(blvim.name_avoid_flows = NA)} to disable the repulsion
-globally. The width of the zones avoided along the arrows is set by the
-option \code{blvim.name_avoid_size} (the \code{point.size} of ggrepel, 1 by
-default, see \link{blvim-package}). This argument has no effect without the
-ggrepel package, as the names are then placed next to the locations
-without repulsion.}
+\item{name_avoid_flows}{the arrows avoided by the names on the flow maps with
+names (\code{flows = "full"}, \code{"nodal"}, \code{"main"} or \code{"presence"} with
+\code{with_positions = TRUE} and \code{with_names = TRUE}): a single number between 0
+and 1, the names avoid the drawn arrows of the medians whose median is at
+least this fraction of the largest drawn median (of the shares whose share
+is at least this fraction of the largest drawn share for \code{"nodal"},
+\code{"main"} and \code{"presence"}; 0 for all the drawn arrows). \code{NULL} or \code{NA}
+disables this repulsion. The default value is given by the package option
+\code{blvim.name_avoid_flows}, 0.25 when it is not set: use
+\code{options(blvim.name_avoid_flows = NA)} to disable the repulsion globally.
+The width of the zones avoided along the arrows is set by the option
+\code{blvim.name_avoid_size} (the \code{point.size} of ggrepel, 1 by default, see
+\link{blvim-package}). This argument has no effect without the ggrepel package,
+as the names are then placed next to the locations without repulsion.}
 
 \item{name_locations}{the locations named on the flow maps with names
 (same cases as \code{name_avoid_flows}): \code{"values"} (default) names the
@@ -153,6 +155,12 @@ each location being named once (in each panel of
 main flows of an origin are its flows that are at least
 \code{1 - main_tolerance} times its largest flow, see \code{\link[=main_flows]{main_flows()}}. A
 warning is issued when it is given for another representation.}
+
+\item{presence_threshold}{the threshold of the present flows
+(\code{flows = "presence"}), a single number in \eqn{(0, 1]} (0.05 by
+default): a flow is present in a model when it carries at least this
+share of the trips of its origin. A warning is issued when it is given
+for another representation.}
 
 \item{background}{a background drawn below all the layers of the maps
 (\code{with_positions = TRUE}): a ggplot2 layer, such as
@@ -179,14 +187,13 @@ object).
 }
 \details{
 The graphical representation depends on the values of \code{flows} and
-\code{with_positions}. Except for \code{flows = "activity"}, \code{"nodal"} and \code{"main"},
-it is based on the data frame representation produced by
-\code{\link[=fortify.sim_list]{fortify.sim_list()}}: the variations of
-the flows are represented via quantiles of their distribution over the
-collection of models (computed with \code{\link[=quantile.sim_list]{quantile.sim_list()}}). For instance,
-when \code{flows} is \code{"destination"}, the function computes the quantiles of the
-incoming flows observed in the collection at each destination. We consider
-three quantiles:
+\code{with_positions}. Except for \code{flows = "activity"}, \code{"nodal"}, \code{"main"} and
+\code{"presence"}, it is based on the data frame representation produced by
+\code{\link[=fortify.sim_list]{fortify.sim_list()}}: the variations of the flows are represented via
+quantiles of their distribution over the collection of models (computed
+with \code{\link[=quantile.sim_list]{quantile.sim_list()}}). For instance, when \code{flows} is
+\code{"destination"}, the function computes the quantiles of the incoming flows
+observed in the collection at each destination. We consider three quantiles:
 \itemize{
 \item a lower quantile \code{qmin} defaulting to 0.05;
 \item the median;
@@ -210,8 +217,8 @@ are "abstract". Depending on \code{flows} we have the following representations:
 \itemize{
 \item \code{"full"}: the function displays the quantiles over the collection of
 models of the flows using nested squares (\code{\link[=flows]{flows()}}). The graph is organised
-as a matrix with origin locations on rows and destination locations on columns.
-At each row and column intersection, three nested squares represent
+as a matrix with origin locations on rows and destination locations on
+columns. At each row and column intersection, three nested squares represent
 respectively the lower quantile, the median and the upper quantile of the
 distribution of the flows between the corresponding origin and destination
 locations over the collection of models, as described above. The quantiles
@@ -234,15 +241,11 @@ factors are equal to one (the default, see \code{\link[=sim_conversion]{sim_conv
 by these factors otherwise.
 \item \code{"activity"}: the function displays with a bar plot the share of the
 models of the collection in which each destination is active (see
-\code{\link[=sim_active]{sim_active()}}, the share is computed with \code{\link[=grid_sim_active]{grid_sim_active()}}), from 0 to
-}
-\enumerate{
-\item The activity of the destinations is only defined for models computed
+\code{\link[=sim_active]{sim_active()}}, the share is computed with \code{\link[=grid_sim_active]{grid_sim_active()}}), from 0 to 1.
+The activity of the destinations is only defined for models computed
 by \code{\link[=blvim]{blvim()}}. In the collections of models of the
 Boltzmann-Lotka-Volterra model, the main variation of the destinations is
 often whether they are active: this representation shows it directly.
-}
-\itemize{
 \item \code{"nodal"}: for each pair of an origin and a destination, the function
 computes the share of the models of the collection in which the flow from
 the origin to the destination is a nodal flow (see \code{\link[=nd_graph]{nd_graph()}} and the
@@ -260,11 +263,18 @@ models in which the flow is a main flow of its origin, i.e. is at least
 all the collections, bipartite or not. In non bipartite collections, the
 diagonal cells show the share of the models in which a location is a main
 destination of itself.
+\item \code{"presence"}: the same representation for the present flows: the share
+of the models in which the flow carries at least \code{presence_threshold} of
+the trips of its origin (5\% by default). This shows which flows are
+certain in the collection and which ones appear only in some models,
+whatever their size: a flow present in all the models has the darkest
+colour, even when it is small. The present flows are defined for all the
+collections, bipartite or not.
 }
 
-The quantiles are not used by \code{"activity"}, \code{"nodal"} and \code{"main"}: a
-warning is issued when \code{qmin} or \code{qmax} is given for them, as for
-\code{normalisation} with any representation but \code{"full"}.
+The quantiles are not used by \code{"activity"}, \code{"nodal"}, \code{"main"} and
+\code{"presence"}: a warning is issued when \code{qmin} or \code{qmax} is given for them,
+as for \code{normalisation} with any representation but \code{"full"}.
 
 When the \code{with_names} parameter is \code{TRUE}, the location names
 (\code{\link[=location_names]{location_names()}}) are used to label the axes of the graphical
@@ -282,19 +292,20 @@ using \code{with_positions = TRUE} is an error. Depending on \code{flows} we hav
 following representations:
 \itemize{
 \item \code{"full"}: the individual flows are drawn as arrows from the origin
-locations to the destination locations, as in \code{\link[=autoplot.sim]{autoplot.sim()}}. The width
-of each arrow is proportional to the median of the flow (from 0 to 1.5 by
-default, see \code{flow_linewidth}), and the arrow is drawn over a light blue
-line whose width is proportional to the upper quantile of the flow: this
-line shows how large the flow can be in the collection. Only the flows
-whose upper quantile is above \code{cut_off} are drawn (without their arrow when
-their median is below \code{cut_off}). The arrows are drawn by the layer used by
+locations to the destination locations, as in \code{\link[=autoplot.sim]{autoplot.sim()}}. The width of
+each arrow is proportional to the median of the flow (from 0 to 1.5 by
+default, see \code{flow_linewidth}), and the arrow is drawn over a light blue line
+whose width is proportional to the upper quantile of the flow: this line
+shows how large the flow can be in the collection. Only the flows whose upper
+quantile is above \code{cut_off} are drawn (without their arrow when their median
+is below \code{cut_off}). The arrows are drawn by the layer used by
 \code{\link[=autoplot.sim]{autoplot.sim()}}, with the same parameters: \code{flow_transform},
-\code{flow_linewidth} and \code{flow_alpha}, and the parameters in \code{...} (they must
-be named), such as \code{arrow}, \code{separation}, \code{gap} or \code{exclusion_radius} (see
-the section "Arrows of the flow maps"). The light lines and the arrows have the colours of the upper quantile and
-of the median given by \code{quantile_colours}. The flows can be normalised as
-in the matrix representation (\code{normalisation}).
+\code{flow_linewidth} and \code{flow_alpha}, and the parameters in \code{...} (they must be
+named), such as \code{arrow}, \code{separation}, \code{gap} or \code{exclusion_radius} (see the
+section "Arrows of the flow maps"). The light lines and the arrows have the
+colours of the upper quantile and of the median given by \code{quantile_colours}.
+The flows can be normalised as in the matrix representation
+(\code{normalisation}).
 \item \code{"destination"} and \code{"attractiveness"}: each destination location is
 represented by three nested disks centred on its position, representing
 respectively the lower quantile, the median and the upper quantile of the
@@ -308,19 +319,19 @@ is active. The scale goes from 0 to 1, so that a destination
 active in all the models has the largest disk, and the maps of different
 collections can be compared. Only the destinations whose share is above
 \code{cut_off} are drawn.
-\item \code{"nodal"} and \code{"main"}: each pair of locations whose share (see above)
-is at least \code{cut_off} is drawn as an arrow from the origin to the
+\item \code{"nodal"}, \code{"main"} and \code{"presence"}: each pair of locations whose share
+(see above) is at least \code{cut_off} is drawn as an arrow from the origin to the
 destination, as in \code{\link[=autoplot.sim]{autoplot.sim()}}, whose width gives the share on a fixed
 scale from 0 to 1 (from 0.25 to 1.5 by default, see \code{flow_linewidth}), so
 that the maps of different collections can be compared; the legend of the
 widths is titled "share". The arrows have the ink of the theme (black with
-the default theme), the transparency \code{flow_alpha} and the parameters in
-\code{...} (\code{flow_transform} is not used, as the scale of the shares is fixed).
-As the zero-length segments of the other flow maps, the main flows of the
-locations to themselves are not drawn. With the default \code{cut_off}, every
-flow that is nodal (or main) in at least one model is drawn: a larger
-\code{cut_off}, e.g. 0.5, keeps only the flows that are nodal (or main) in a
-given share of the models.
+the default theme), the transparency \code{flow_alpha} and the parameters in \code{...}
+(\code{flow_transform} is not used, as the scale of the shares is fixed). As the
+zero-length segments of the other flow maps, the main flows of the locations
+to themselves are not drawn. With the default \code{cut_off}, every flow that is
+nodal (or main, or present) in at least one model is drawn: a larger
+\code{cut_off}, e.g. 0.5, keeps only the flows that are nodal (or main, or
+present) in a given share of the models.
 }
 
 The size of the largest disk is given by \code{disk_size} (6 by default), and
@@ -331,13 +342,15 @@ it).
 
 When both \code{with_positions} and \code{with_names} are \code{TRUE}, the names of the
 destinations are added to the graphical representation (the destinations of
-the drawn flows for \code{flows = "full"}, \code{"nodal"} and \code{"main"}). If
+the drawn flows for \code{flows = "full"}, \code{"nodal"}, \code{"main"} and
+\code{"presence"}). If
 \code{with_labels} is \code{TRUE} the names are represented as labels instead of plain
 text (see \code{\link[ggplot2:geom_label]{ggplot2::geom_label()}}). If the \code{ggrepel} package is installed,
 its functions are used instead of \code{ggplot2} native functions, and the names
 are kept away from the disks, whatever their size. On the flow maps, they are
 also kept away from the largest arrows of the medians (see
-\code{name_avoid_flows}), or of the shares for \code{"nodal"} and \code{"main"}, and
+\code{name_avoid_flows}), or of the shares for \code{"nodal"}, \code{"main"} and
+\code{"presence"}, and
 \code{name_locations = "all"} also names the origins of the drawn flows.
 }
 \section{Arrows of the flow maps}{
@@ -448,11 +461,18 @@ ggplot2::autoplot(all_flows,
   cut_off = 0.5
 ) +
   ggplot2::coord_sf(crs = "epsg:4326")
+## share of the models in which each flow carries at least 10\% of the
+## trips of its origin
+ggplot2::autoplot(all_flows,
+  flows = "presence", with_positions = TRUE, with_names = TRUE,
+  presence_threshold = 0.1
+) +
+  ggplot2::coord_sf(crs = "epsg:4326")
 \dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=fortify.sim_list]{fortify.sim_list()}}, \code{\link[=quantile.sim_list]{quantile.sim_list()}}, \code{\link[=grid_sim_active]{grid_sim_active()}},
-\code{\link[=nd_graph]{nd_graph()}}, \code{\link[=main_flows]{main_flows()}}, \code{\link[=autoplot.sim]{autoplot.sim()}}, \code{\link[=grid_var_autoplot]{grid_var_autoplot()}},
-and \code{vignette("graphics")} and \code{vignette("grid")} for presentations of
-the graphical representations.
+\code{\link[=nd_graph]{nd_graph()}}, \code{\link[=main_flows]{main_flows()}}, \code{\link[=autoplot.sim]{autoplot.sim()}}, \code{\link[=grid_var_autoplot]{grid_var_autoplot()}}, and
+\code{vignette("graphics")} and \code{vignette("grid")} for presentations of the
+graphical representations.
 }

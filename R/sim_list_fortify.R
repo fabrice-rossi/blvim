@@ -27,12 +27,14 @@
 #'    `normalisation="full"`, this normalisation is global: the sum of all flows
 #'    in each model is normalised to 1.
 #'    - `configuration`: the spatial interaction model index
-#' -  if `flows="nodal"` or `flows="main"`: the data frame has the same
-#' structure as for `flows="full"`, but only the nodal flows (see [nd_graph()],
-#' non bipartite models only) or the main flows (see [main_flows()], with the
-#' tolerance `main_tolerance`) of each model are kept, the other flows being
-#' set to zero, as in [fortify.sim()]. The flows are not normalised. The
-#' share of the models in which each flow is nodal or main, represented by
+#' -  if `flows="nodal"`, `flows="main"` or `flows="presence"`: the data
+#' frame has the same structure as for `flows="full"`, but only the nodal
+#' flows (see [nd_graph()], non bipartite models only), the main flows (see
+#' [main_flows()], with the tolerance `main_tolerance`) or the present flows
+#' (the flows that carry at least `presence_threshold` of the trips of their
+#' origin) of each model are kept, the other flows being set to zero, as in
+#' [fortify.sim()] for the first two. The flows are not normalised. The share
+#' of the models in which each flow is nodal, main or present, represented by
 #' [autoplot.sim_list()], is the mean of `flow > 0` over the configurations
 #' (for models with positive productions), e.g. with
 #' `stats::aggregate(flow > 0 ~ origin_idx + destination_idx, data, mean)`.
@@ -56,14 +58,15 @@
 #' [location_variables()]) are added as the last columns of the data frame,
 #' as in [fortify.sim()]: the variables of the origin and of the destination of
 #' each flow, prefixed by `origin_` and `destination_`, for `flows="full"`,
-#' `flows="nodal"` and `flows="main"`, the
+#' `flows="nodal"`, `flows="main"` and `flows="presence"`, the
 #' variables of the destination, prefixed by `destination_`, for
 #' `flows="destination"` and `flows="attractiveness"`.
 #'
 #' @param model a collection of spatial interaction models, a `sim_list`
 #' @param data not used
 #' @param flows `"full"` (default), `"destination"`, `"attractiveness"`,
-#'   `"nodal"` (non bipartite models only) or `"main"`, see details.
+#'   `"nodal"` (non bipartite models only), `"main"` or `"presence"`, see
+#'   details.
 #' @param with_names specifies whether the extracted data frame includes
 #'   location names (`FALSE` by default), see details.
 #' @param normalisation when `flows="full"`, the flows can be reported without
@@ -77,6 +80,11 @@
 #'   (`flows = "main"`), a single number in \eqn{[0, 1)} (0.1 by default), see
 #'   [main_flows()]. A warning is issued when it is given for another value
 #'   of `flows`.
+#' @param presence_threshold the threshold of the present flows
+#'   (`flows = "presence"`), a single number in \eqn{(0, 1]} (0.05 by
+#'   default): a flow is present when it carries at least this share of the
+#'   trips of its origin. A warning is issued when it is given for another
+#'   value of `flows`.
 #' @param ... not used, must be empty (an error is raised otherwise, e.g.
 #'   for a misspelled argument name)
 #' @exportS3Method ggplot2::fortify
@@ -103,16 +111,20 @@
 fortify.sim_list <- function(model, data,
                              flows = c(
                                "full", "destination", "attractiveness",
-                               "nodal", "main"
+                               "nodal", "main", "presence"
                              ),
                              with_names = FALSE,
                              normalisation = c("none", "origin", "full"),
                              with_variables = FALSE,
                              main_tolerance = 0.1,
+                             presence_threshold = 0.05,
                              ...) {
   rlang::check_dots_empty()
   flows <- rlang::arg_match(flows)
   check_main_tolerance(main_tolerance, !missing(main_tolerance), flows)
+  check_presence_threshold(presence_threshold, !missing(presence_threshold),
+    flows
+  )
   if (flows == "nodal") {
     check_nodal(model[[1]])
   }
@@ -143,7 +155,9 @@ fortify.sim_list <- function(model, data,
       normalisation <- "none"
     }
     for (k in seq_along(model)) {
-      the_flow <- individual_flow_matrix(model[[k]], flows, main_tolerance)
+      the_flow <- individual_flow_matrix(model[[k]], flows, main_tolerance,
+        presence_threshold = presence_threshold
+      )
       if (normalisation == "full") {
         the_flow <- the_flow / total_prod
       } else if (normalisation == "origin") {

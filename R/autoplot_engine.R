@@ -291,6 +291,10 @@ sim_list_plot <- function(sim_list, args, given, dots, fn, facet = NULL,
   check_main_tolerance(args$main_tolerance, given[["main_tolerance"]], flows,
     call = call
   )
+  check_presence_threshold(args$presence_threshold,
+    given[["presence_threshold"]], flows,
+    call = call
+  )
   if (flows == "nodal") {
     check_nodal(sim_list[[1]], call = call)
   }
@@ -340,7 +344,8 @@ sim_list_plot <- function(sim_list, args, given, dots, fn, facet = NULL,
   plot_data <- function(models) {
     sim_list_plot_data(models, flows, args$normalisation, args$qmin,
       args$qmax,
-      call = call, main_tolerance = args$main_tolerance
+      call = call, main_tolerance = args$main_tolerance,
+      presence_threshold = args$presence_threshold
     )
   }
   facets <- facet_values(facet)

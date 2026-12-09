@@ -37,6 +37,51 @@
       ! `flows = "activity"` needs models computed by `blvim()`
       x The activity of the destinations is not defined for some models.
 
+# autoplot.sim_list checks the threshold of the present flows
+
+    Code
+      ggplot2::autoplot(models, flows = "presence", presence_threshold = 0)
+    Condition
+      Error in `ggplot2::autoplot()`:
+      ! `presence_threshold` must be a single number in (0, 1]
+      x `presence_threshold` is 0
+
+---
+
+    Code
+      ggplot2::autoplot(models, flows = "presence", presence_threshold = 1.5)
+    Condition
+      Error in `ggplot2::autoplot()`:
+      ! `presence_threshold` must be a single number in (0, 1]
+      x `presence_threshold` is 1.5
+
+---
+
+    Code
+      ggplot2::autoplot(models, flows = "presence", presence_threshold = c(0.1, 0.2))
+    Condition
+      Error in `ggplot2::autoplot()`:
+      ! `presence_threshold` must be a single number in (0, 1]
+      x `presence_threshold` is a double vector
+
+---
+
+    Code
+      plot <- ggplot2::autoplot(models, flows = "main", presence_threshold = 0.1)
+    Condition
+      Warning in `ggplot2::autoplot()`:
+      `presence_threshold` is only used when `flows` is "presence"
+    Code
+      plot <- ggplot2::autoplot(models, flows = "presence", main_tolerance = 0.2)
+    Condition
+      Warning in `ggplot2::autoplot()`:
+      `main_tolerance` is only used when `flows` is "main"
+    Code
+      plot <- ggplot2::autoplot(models, flows = "presence", qmin = 0.1)
+    Condition
+      Warning in `ggplot2::autoplot()`:
+      `qmin` is only used when `flows` is "full", "destination" or "attractiveness"
+
 # autoplot.sim_list checks the parameters of the shares
 
     Code

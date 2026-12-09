@@ -8,7 +8,8 @@ frame}
 grid_var_autoplot(
   sim_df,
   key,
-  flows = c("full", "destination", "attractiveness", "activity", "nodal", "main"),
+  flows = c("full", "destination", "attractiveness", "activity", "nodal", "main",
+    "presence"),
   with_names = FALSE,
   with_positions = FALSE,
   cut_off = 100 * .Machine$double.eps^0.5,
@@ -29,6 +30,7 @@ grid_var_autoplot(
   name_avoid_flows = getOption("blvim.name_avoid_flows", 0.25),
   name_locations = c("values", "all"),
   main_tolerance = 0.1,
+  presence_threshold = 0.05,
   background = NULL
 )
 }
@@ -40,8 +42,8 @@ grid_var_autoplot(
 interaction models}
 
 \item{flows}{\code{"full"} (default), \code{"destination"}, \code{"attractiveness"},
-\code{"activity"}, \code{"nodal"} (non bipartite models only) or \code{"main"}, see
-details.}
+\code{"activity"}, \code{"nodal"} (non bipartite models only), \code{"main"} or
+\code{"presence"}, see details.}
 
 \item{with_names}{specifies whether the graphical representation includes
 location names (\code{FALSE} by default)}
@@ -55,8 +57,9 @@ upper quantile is below the cut-off (after normalisation). In the
 destination flow or attractiveness maps, the disks are removed when the
 corresponding upper quantile is below the cut-off, and in the activity
 map when the share of the models in which the destination is active is
-below it. In the representations of the nodal and main flows, the pairs
-of locations are removed when their share is below the cut-off. The
+below it. In the representations of the nodal, main and present flows,
+the pairs of locations are removed when their share is below the
+cut-off. The
 cut-off is absolute, in the unit of the represented values. The default
 value, \code{100 * sqrt(.Machine$double.eps)} (about 1.5e-6), only removes the
 numerical zeros: all the flows that are nodal (or main) in at least one
@@ -90,7 +93,8 @@ of the figure and can hide the variability of the other ones.
 non-\code{NULL})}
 
 \item{...}{additional (named) parameters of the layer of the arrows, for
-\code{flows = "full"}, \code{"nodal"} or \code{"main"} with positions, see
+\code{flows = "full"}, \code{"nodal"}, \code{"main"} or \code{"presence"} with positions,
+see
 \code{\link[=autoplot.sim_list]{autoplot.sim_list()}}. Any other name is an error (in particular the
 parameters of \code{\link[=grid_autoplot]{grid_autoplot()}} that this function does not have, such
 as \code{show_destination} or \code{flow_colour}).}
@@ -100,15 +104,15 @@ lines that represent the individual flows (\code{flows = "full"} with
 positions), see \code{\link[=autoplot.sim]{autoplot.sim()}}}
 
 \item{flow_linewidth}{range of the widths of the lines that represent the
-individual flows (\code{flows = "full"}, \code{"nodal"} or \code{"main"} with
-positions), see \code{\link[=autoplot.sim]{autoplot.sim()}}: two non negative values, \code{NULL}
+individual flows (\code{flows = "full"}, \code{"nodal"}, \code{"main"} or \code{"presence"}
+with positions), see \code{\link[=autoplot.sim]{autoplot.sim()}}: two non negative values, \code{NULL}
 (default) for \code{c(0, 1.5)} for \code{"full"}, and for \code{c(0.25, 1.5)} for
-\code{"nodal"} and \code{"main"} (whose widths go from a share of 0 to a share
-of 1)}
+\code{"nodal"}, \code{"main"} and \code{"presence"} (whose widths go from a share of 0
+to a share of 1)}
 
 \item{flow_alpha}{transparency of the lines that represent the individual
-flows (\code{flows = "full"}, \code{"nodal"} or \code{"main"} with positions), a value
-between 0 (transparent) and 1 (opaque, the default)}
+flows (\code{flows = "full"}, \code{"nodal"}, \code{"main"} or \code{"presence"} with
+positions), a value between 0 (transparent) and 1 (opaque, the default)}
 
 \item{disk_alpha}{transparency of the disks of the maps
 (\code{flows = "destination"}, \code{"attractiveness"} or \code{"activity"}, with
@@ -134,21 +138,20 @@ colour of the arrows: it replaces the deprecated \code{colour} parameter in
 (\code{flows = "activity"} with \code{with_positions = TRUE}): a single colour,
 \code{NULL} (default) for the default colour of the theme}
 
-\item{name_avoid_flows}{the arrows avoided by the names on the flow maps
-with names (\code{flows = "full"}, \code{"nodal"} or \code{"main"} with
-\code{with_positions = TRUE} and \code{with_names = TRUE}): a single number between
-0 and 1, the names avoid the drawn arrows of the medians whose median is
-at least this fraction of the largest drawn median (of the shares whose
-share is at least this fraction of the largest drawn share for \code{"nodal"}
-and \code{"main"}; 0 for all the drawn arrows). \code{NULL} or \code{NA}
-disables this repulsion. The default value is given by the package
-option \code{blvim.name_avoid_flows}, 0.25 when it is not set: use
-\code{options(blvim.name_avoid_flows = NA)} to disable the repulsion
-globally. The width of the zones avoided along the arrows is set by the
-option \code{blvim.name_avoid_size} (the \code{point.size} of ggrepel, 1 by
-default, see \link{blvim-package}). This argument has no effect without the
-ggrepel package, as the names are then placed next to the locations
-without repulsion.}
+\item{name_avoid_flows}{the arrows avoided by the names on the flow maps with
+names (\code{flows = "full"}, \code{"nodal"}, \code{"main"} or \code{"presence"} with
+\code{with_positions = TRUE} and \code{with_names = TRUE}): a single number between 0
+and 1, the names avoid the drawn arrows of the medians whose median is at
+least this fraction of the largest drawn median (of the shares whose share
+is at least this fraction of the largest drawn share for \code{"nodal"},
+\code{"main"} and \code{"presence"}; 0 for all the drawn arrows). \code{NULL} or \code{NA}
+disables this repulsion. The default value is given by the package option
+\code{blvim.name_avoid_flows}, 0.25 when it is not set: use
+\code{options(blvim.name_avoid_flows = NA)} to disable the repulsion globally.
+The width of the zones avoided along the arrows is set by the option
+\code{blvim.name_avoid_size} (the \code{point.size} of ggrepel, 1 by default, see
+\link{blvim-package}). This argument has no effect without the ggrepel package,
+as the names are then placed next to the locations without repulsion.}
 
 \item{name_locations}{the locations named on the flow maps with names
 (same cases as \code{name_avoid_flows}): \code{"values"} (default) names the
@@ -161,6 +164,12 @@ each location being named once (in each panel of
 main flows of an origin are its flows that are at least
 \code{1 - main_tolerance} times its largest flow, see \code{\link[=main_flows]{main_flows()}}. A
 warning is issued when it is given for another representation.}
+
+\item{presence_threshold}{the threshold of the present flows
+(\code{flows = "presence"}), a single number in \eqn{(0, 1]} (0.05 by
+default): a flow is present in a model when it carries at least this
+share of the trips of its origin. A warning is issued when it is given
+for another representation.}
 
 \item{background}{a background drawn below all the layers of the maps
 (\code{with_positions = TRUE}): a ggplot2 layer, such as
@@ -208,10 +217,12 @@ parameter (in a list).
 The representations and their parameters are those of
 \code{\link[=autoplot.sim_list]{autoplot.sim_list()}}: in particular, \code{flows = "activity"} shows the share
 of the models of each group in which each destination is active,
-\code{flows = "nodal"} and \code{flows = "main"} the share of the models of each group
-in which each flow is a nodal flow (see \code{\link[=nd_graph]{nd_graph()}}, non bipartite models
-only) or a main flow (see \code{\link[=main_flows]{main_flows()}}), and the flows can be drawn as
-arrows on a map (\code{flows = "full"}, \code{"nodal"} or \code{"main"} with
+\code{flows = "nodal"}, \code{flows = "main"} and \code{flows = "presence"} the share of
+the models of each group in which each flow is a nodal flow (see
+\code{\link[=nd_graph]{nd_graph()}}, non bipartite models only), a main flow (see \code{\link[=main_flows]{main_flows()}})
+or a present flow (a flow that carries at least \code{presence_threshold} of
+the trips of its origin), and the flows can be drawn as arrows on a map
+(\code{flows = "full"}, \code{"nodal"}, \code{"main"} or \code{"presence"} with
 \code{with_positions = TRUE}). As there, the flows are normalised by origin by
 default (\code{normalisation = "origin"}).
 

@@ -43,7 +43,7 @@ that produce them and the functions that represent them.
 | `blvim_history` | `sim_history()` | `autoplot()` | iterations of the runs of `blvim()` |
 | `sim_stability` | `sim_stability()` | `autoplot()` | rates and eigenvectors of the linear dynamics |
 | `sim_sensitivity` | `sim_sensitivity()` | `autoplot()` | derivatives of the attractivenesses |
-| `sim_list` | `grid_blvim()`, `sim_list()` | `autoplot()` | variability of the flows, destination flows or attractivenesses, activity of the destinations, shares of the nodal and main flows |
+| `sim_list` | `grid_blvim()`, `sim_list()` | `autoplot()` | variability of the flows, destination flows or attractivenesses, activity of the destinations, shares of the nodal, main and present flows |
 | `sim_df` | `sim_df()` | `autoplot()` | one value per model on the parameter grid |
 | `sim_df` | `sim_df()` | `grid_autoplot()` | one model per panel |
 | `sim_df` | `sim_df()` | `grid_var_autoplot()` | variability of a group of models per panel |
@@ -65,6 +65,7 @@ below.
 | `name_avoid_flows`, `name_locations` | arrows avoided by the names and named locations on the flow maps | same |
 | `disk_size`, `disk_alpha` | size of the largest disk and transparency of the disks | all the functions that draw maps with disks |
 | `main_tolerance` | tolerance of the main flows | `autoplot()` for `sim` and `sim_list`, `grid_autoplot()`, `grid_var_autoplot()` |
+| `presence_threshold` | threshold of the present flows | `autoplot()` for `sim_list`, `grid_var_autoplot()` |
 | `qmin`, `qmax`, `normalisation` | quantiles of the variability | `autoplot()` for `sim_list`, `grid_var_autoplot()` |
 | `key`, `fw_params` | panels | `grid_autoplot()`, `grid_var_autoplot()` |
 
@@ -829,9 +830,12 @@ autoplot(intermediate, "destination",
 
 The map of the flows draws the median flows as black arrows, over light blue
 lines whose widths give the upper quantiles: the light lines without black
-arrow correspond to flows that exist in some models only. The arrows have the
-arguments of the maps of a model (`cut_off`, `flow_transform`,
-`flow_linewidth`, `flow_alpha` and the parameters of the arrows in `...`).
+arrow correspond to flows that exist in some models only. The lower quantile
+is not drawn on the map (it is on the matrix): a flow present in all the
+models is best seen with the shares of the present flows
+(`flows = "presence"`, see below). The arrows have the arguments of the maps
+of a model (`cut_off`, `flow_transform`, `flow_linewidth`, `flow_alpha` and
+the parameters of the arrows in `...`).
 
 ```{r sim_list_flow_map}
 #| fig.width: 6
@@ -870,19 +874,22 @@ autoplot(intermediate, "activity", with_positions = TRUE, with_names = TRUE) +
   coord_sf(crs = "epsg:4326")
 ```
 
-### Nodal and Main Flows of a Collection
+### Nodal, Main and Present Flows of a Collection
 
-`flows = "nodal"` (non-bipartite models only) and `flows = "main"` show, for
-each pair of locations, the share of the models of the collection in which
-the flow is a nodal flow or a main flow (with the tolerance
-`main_tolerance`). Without positions, the shares are shown as a matrix, with
-the origins in rows and the destinations in columns, the pairs that are
-never nodal or main being empty. On a map, each pair is drawn as an arrow
+`flows = "nodal"` (non-bipartite models only), `flows = "main"` and
+`flows = "presence"` show, for each pair of locations, the share of the
+models of the collection in which the flow is a nodal flow, a main flow (with
+the tolerance `main_tolerance`) or a present flow, i.e. a flow that carries
+at least `presence_threshold` of the trips of its origin (5% by default).
+Without positions, the shares are shown as a matrix, with the origins in rows
+and the destinations in columns, the pairs that are never nodal (or main, or
+present) being empty. On a map, each pair is drawn as an arrow
 whose width gives the share, on a fixed scale from 0 to 1 (legend "share"),
 so that the maps of different collections can be compared. As for the other
 representations of the collections, `cut_off` removes the pairs whose share
-is below it: by default, every flow that is nodal (or main) in at least one
-model is drawn. The quantiles and the normalisation are not used.
+is below it: by default, every flow that is nodal (or main, or present) in
+at least one model is drawn. The quantiles and the normalisation are not
+used.
 
 ```{r sim_list_nodal_map}
 #| fig.width: 6
@@ -923,6 +930,34 @@ model).
 #|   and Nice to Marseille (medium), Lille, Reims and Le Havre to Paris and
 #|   Nantes to Rennes (light).
 autoplot(intermediate, "main", with_names = TRUE)
+```
+
+The present flows show which flows are certain in the collection, whatever
+their size, and which ones appear in some models only: a thick arrow is a
+flow present in all the models, even when it is small. Here, with a
+threshold of 10% of the trips of the origins, the flows of Reims to Paris and
+of Montpellier, Toulon and Nice to Marseille are present in all the models or
+almost, those of Lille and Le Havre to Paris in 60% of them, while the flows
+between Nantes and Rennes, and between Lyon and Saint-Étienne, go in one
+direction or the other depending on the models.
+
+```{r sim_list_presence_map}
+#| fig.width: 6
+#| fig.height: 5
+#| fig.alt: >
+#|   Map of the share of the 20 models in which each flow carries at least 10%
+#|   of the trips of its origin, as arrows whose width gives the share, with
+#|   the names of the cities. The thickest arrows (all the models) go from
+#|   Reims to Paris and from Montpellier and Toulon to Marseille, and from
+#|   Nice to Marseille (0.95). Nantes sends to Rennes in 90% of the models and
+#|   Rennes to Nantes in 55%, Saint-Étienne to Lyon in 80% and Lyon to
+#|   Saint-Étienne in 35%. Lille and Le Havre send to Paris in 60% of the
+#|   models. Thin arrows join Saint-Étienne, Lyon and Toulouse to Marseille,
+#|   Le Havre to Rennes and Nantes to Paris.
+autoplot(intermediate, "presence",
+  with_positions = TRUE, with_names = TRUE, presence_threshold = 0.1
+) +
+  coord_sf(crs = "epsg:4326")
 ```
 
 ### One Panel per Model

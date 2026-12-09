@@ -27,10 +27,12 @@
 #' The representations and their parameters are those of
 #' [autoplot.sim_list()]: in particular, `flows = "activity"` shows the share
 #' of the models of each group in which each destination is active,
-#' `flows = "nodal"` and `flows = "main"` the share of the models of each group
-#' in which each flow is a nodal flow (see [nd_graph()], non bipartite models
-#' only) or a main flow (see [main_flows()]), and the flows can be drawn as
-#' arrows on a map (`flows = "full"`, `"nodal"` or `"main"` with
+#' `flows = "nodal"`, `flows = "main"` and `flows = "presence"` the share of
+#' the models of each group in which each flow is a nodal flow (see
+#' [nd_graph()], non bipartite models only), a main flow (see [main_flows()])
+#' or a present flow (a flow that carries at least `presence_threshold` of
+#' the trips of its origin), and the flows can be drawn as arrows on a map
+#' (`flows = "full"`, `"nodal"`, `"main"` or `"presence"` with
 #' `with_positions = TRUE`). As there, the flows are normalised by origin by
 #' default (`normalisation = "origin"`).
 #'
@@ -54,7 +56,8 @@
 #' @param fw_params parameters for the [ggplot2::facet_wrap()] call (if
 #'   non-`NULL`)
 #' @param ... additional (named) parameters of the layer of the arrows, for
-#'   `flows = "full"`, `"nodal"` or `"main"` with positions, see
+#'   `flows = "full"`, `"nodal"`, `"main"` or `"presence"` with positions,
+#'   see
 #'   [autoplot.sim_list()]. Any other name is an error (in particular the
 #'   parameters of [grid_autoplot()] that this function does not have, such
 #'   as `show_destination` or `flow_colour`).
@@ -116,7 +119,7 @@ grid_var_autoplot <- function(sim_df,
                               flows = c(
                                 "full", "destination",
                                 "attractiveness", "activity",
-                                "nodal", "main"
+                                "nodal", "main", "presence"
                               ),
                               with_names = FALSE,
                               with_positions = FALSE,
@@ -142,6 +145,7 @@ grid_var_autoplot <- function(sim_df,
                                 getOption("blvim.name_avoid_flows", 0.25),
                               name_locations = c("values", "all"),
                               main_tolerance = 0.1,
+                              presence_threshold = 0.05,
                               background = NULL) {
   rlang::check_installed("ggplot2", reason = "to use `grid_var_autoplot()`")
   given <- given_args()

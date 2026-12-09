@@ -512,8 +512,11 @@ test_that("grid_var_autoplot shows the shares of the nodal and main flows", {
       Y <- flows(models[[k]])
       if (flows == "nodal") {
         links <- nd_graph(models[[k]])
-      } else {
+      } else if (flows == "main") {
         links <- main_flows(models[[k]])
+      } else {
+        links <- which(Y >= 0.05 * rowSums(Y) & Y > 0, arr.ind = TRUE)
+        links <- data.frame(from = links[, 1], to = links[, 2])
       }
       is_link <- matrix(FALSE, nrow(Y), ncol(Y))
       is_link[cbind(links$from, links$to)] <- TRUE
@@ -521,7 +524,7 @@ test_that("grid_var_autoplot shows the shares of the nodal and main flows", {
     }
     as.vector(counts / length(models))
   }
-  for (flows in c("nodal", "main")) {
+  for (flows in c("nodal", "main", "presence")) {
     plot <- grid_var_autoplot(models_df, range, flows = flows)
     for (panel in c("short", "long")) {
       expected <- group_shares(
