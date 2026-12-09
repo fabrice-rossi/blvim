@@ -345,3 +345,7 @@ autoplot(b_blv_model,
   cities](https://fabrice-rossi.github.io/blvim/articles/french-cities.html)
   on the package website applies the exploration tools to a bipartite
   model.
+- The [case study of the Khabur
+  Triangle](https://fabrice-rossi.github.io/blvim/articles/khabur.html)
+  on the package website explores archaeological settlement data, with
+  the greedy search and parallel computation on hundreds of sites.

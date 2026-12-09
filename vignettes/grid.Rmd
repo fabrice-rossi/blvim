@@ -1051,3 +1051,7 @@ A few points are worth knowing (see the Parallel computation section of
 A second case study, with bipartite flows from the largest French cities to the
 smallest ones and the effect of the production constraints, is available on the
 [package website](https://fabrice-rossi.github.io/blvim/articles/french-cities.html).
+A third one, on the archaeological sites of the
+[Khabur Triangle](https://fabrice-rossi.github.io/blvim/articles/khabur.html),
+explores models of hundreds of locations, with the greedy search computed in
+parallel.
