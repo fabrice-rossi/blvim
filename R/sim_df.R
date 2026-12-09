@@ -208,7 +208,7 @@ sim_df_after_assign <- function(x, pre, call = rlang::caller_env()) {
 #' all_flows_df <- sim_df(all_flows)
 #' all_flows_df$converged
 #' ## change the name of the sim column
-#' names(all_flows_df)[7] <- "models"
+#' names(all_flows_df)[names(all_flows_df) == "sim"] <- "models"
 #' ## still a sim_df
 #' class(all_flows_df)
 #' ## get the models
@@ -400,7 +400,7 @@ NULL
 #' )
 #' all_flows_df <- sim_df(all_flows)
 #' names(all_flows_df)
-#' names(all_flows_df)[7] <- "my_sim"
+#' names(all_flows_df)[names(all_flows_df) == "sim"] <- "my_sim"
 #' names(all_flows_df)
 #' ## still a sim_df
 #' class(all_flows_df)

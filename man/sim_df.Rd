@@ -63,7 +63,7 @@ all_flows <- grid_blvim(distances, production, seq(1.05, 1.45, by = 0.2),
 all_flows_df <- sim_df(all_flows)
 all_flows_df$converged
 ## change the name of the sim column
-names(all_flows_df)[7] <- "models"
+names(all_flows_df)[names(all_flows_df) == "sim"] <- "models"
 ## still a sim_df
 class(all_flows_df)
 ## get the models
