@@ -471,6 +471,90 @@ the parameters can therefore lead to completely different equilibria;
 `vignette("stability")` how to measure the stability of an equilibrium and
 its sensitivity to the parameters.
 
+## Trips inside the cities
+
+So far, the trips that stay in their city are free: the diagonal of `times`
+is zero. This favours the local trips, all the more as the cost scale is
+small, while a trip inside a large city can take longer than a trip to a
+small neighbouring one. A simple estimate of the travel time inside a city
+treats it as a disc of the same area: the mean distance between two random
+points of a disc of radius $R$ is $128R/(45\pi)$, about $0.9R$, which we
+convert into minutes at an average speed of 30 km/h.
+
+```{r}
+radius <- sqrt(cities$area / pi)
+inside <- 128 * radius / (45 * pi) / 30 * 60
+times_inside <- times
+diag(times_inside) <- inside
+summary(inside)
+```
+
+These times range from `r round(min(inside), 1)` to
+`r round(max(inside), 1)` minutes (Paris), always below the time to the
+nearest other city: the cheapest destination of the residents is still
+their own city. The calibration of the cost scale changes nonetheless, as
+staying is no longer free.
+
+```{r}
+inside_calibration <- 1 / calibrate_beta(times_inside, trips,
+  local_share = c(0.75, 0.5)
+)
+inside_calibration
+```
+
+The same shares of local trips now need much smaller cost scales
+(`r round(inside_calibration[1], 1)` and `r round(inside_calibration[2], 1)`
+minutes instead of `r round(1 / calibrate_beta(times, trips, local_share = 0.75), 1)`
+and `r round(1 / calibrate_beta(times, trips, local_share = 0.5), 1)`). We compare the equilibrium of the
+previous sections (zero diagonal, scale of 4 minutes) to two equilibria with
+the times inside the cities: at the same scale, and at the scale that gives
+the same share of local trips in the static model with uniform
+attractivenesses.
+
+```{r}
+local_share <- function(model) sum(diag(flows(model))) / sum(trips)
+inside_scales <- c(
+  4,
+  1 / calibrate_beta(times_inside, trips,
+    local_share = local_share(static_blvim(times, trips, 1.2, 1 / 4,
+      Z = rep(1, nrow(cities)), bipartite = FALSE
+    ))
+  )
+)
+inside_models <- lapply(inside_scales, function(scale) {
+  set.seed(10)
+  blvim(times_inside, trips, 1.2, 1 / scale,
+    Z = blvim_initialise(with_production, n = 49),
+    bipartite = FALSE,
+    origin_data = locations, destination_data = locations
+  )
+})
+compared <- c(list(model), inside_models)
+comparison <- data.frame(
+  diagonal = c("zero", "inside", "inside"),
+  scale = c(4, inside_scales),
+  active = sapply(compared, function(m) sum(sim_active(m))),
+  paris_share = sapply(compared, function(m) {
+    attractiveness(m)[1] / sum(attractiveness(m))
+  }),
+  local_share = sapply(compared, local_share),
+  mean_cost = sapply(compared, mean_cost)
+)
+format(comparison, digits = 2)
+```
+
+At the same cost scale, the times inside the cities reduce the share of the
+local trips and concentrate the retail activity: the number of active
+centres drops from `r comparison$active[1]` to
+`r comparison$active[2]`, and the mean trip is more than twice as long. At the scale that keeps the same share of local trips with
+uniform attractivenesses, the effect is reversed: the costs between the
+cities matter more relative to staying, and the activity spreads over
+`r comparison$active[3]` centres, with a smaller share for Paris
+(`r round(100 * comparison$paris_share[3])`% instead of
+`r round(100 * comparison$paris_share[1])`%). The diagonal of the costs is
+thus a modelling choice in its own right, as important as the cost scale, and
+the calibration of the scale must be done with the costs actually used.
+
 ## Conversion factors
 
 So far, one unit of attractiveness was sustained by one visit in all the
