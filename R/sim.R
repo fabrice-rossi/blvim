@@ -540,13 +540,16 @@ sim_diagnostic.sim <- function(sim, ...) {
 #' * `step`: accepted step in the line search, or `epsilon` for the `"linear"`
 #'   and `"quadratic"` algorithms of [blvim()] (0 for the final point). For
 #'   the Newton method (`"automatic"` algorithm with \eqn{\alpha<1}), it is
-#'   the accepted fraction of the Newton step, or 1 for a fixed-point step
-#'   taken when the line search fails;
+#'   the accepted fraction of the Newton step, and for the sequential
+#'   quadratic programming method (\eqn{\alpha=1}), the accepted fraction of
+#'   the step towards the solution of the quadratic subproblem; it is 1 for a
+#'   fixed-point step taken when the line search fails;
 #' * `step_norm`: Euclidean norm of the accepted step in the rescaled
 #'   attractivenesses (0 for the final point);
 #' * `line_search_reductions`: number of step reductions in the line search
 #'   (0 for the `"linear"` and `"quadratic"` algorithms, 10 for a
-#'   fixed-point step of the Newton method);
+#'   fixed-point step of the Newton method, 50 for one of the sequential
+#'   quadratic programming method);
 #' * `n_active`: number of active destinations at the current point, those
 #'   whose rescaled attractiveness is larger than the `active_tolerance` of
 #'   [blvim()] (see [sim_active()]), which changes when the algorithm moves

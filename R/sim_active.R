@@ -15,8 +15,8 @@
 #' and configurations of the runs), [sim_history()] (`n_active`),
 #' [sim_stability()], [sim_sensitivity()] and [sim_residual_jacobian()] with
 #' `active_only = TRUE`, which work on the model restricted to its active
-#' destinations. For \eqn{\alpha\geq 1}, the gradient algorithms of [blvim()]
-#' produce exact zeros for the inactive destinations, while the
+#' destinations. For \eqn{\alpha\geq 1}, the gradient and sequential
+#' quadratic programming algorithms of [blvim()] produce exact zeros for the inactive destinations, while the
 #' Boltzmann-Lotka-Volterra algorithms make them only tend to zero. For
 #' \eqn{\alpha<1}, all the attractivenesses are positive at the equilibrium,
 #' but some can be astronomically small: counting the positive

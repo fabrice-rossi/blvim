@@ -64,7 +64,8 @@ greedy_large_beta_z <- function(costs, X, kappa) {
 #' (see the Greedy search section of `grid_blvim()`): at the largest `beta`,
 #' the ascents start from the large `beta` configuration
 #' (`greedy_large_beta_z()`) and from the starting points of `Z`, or, with the
-#' Newton method (`alpha < 1`), only from the first starting point of `Z`
+#' algorithms of `alpha <= 1` (see `single_start_algorithm()`), only from the
+#' first starting point of `Z`
 #' (with a message of class `blvim_single_start` when `Z` has several); at
 #' each smaller `beta`, from the maximum found at the previous `beta`. When the
 #' potential has local maxima (`alpha > 1`), the best maximum of each `beta`
@@ -127,7 +128,7 @@ greedy_alpha <- function(costs, X, alpha, betas, Z, kappa, bipartite,
     if (is.null(previous)) {
       ## largest beta: large beta configuration and starting points of Z
       starts <- resolve_greedy_starts(Z, X, kappa, bipartite, context)
-      if (algorithm == "newton") {
+      if (single_start_algorithm(algorithm)) {
         ## unique maximum, reached from any starting point (as in blvim())
         if (nrow(starts) > 1) {
           signal_single_start(alpha, nrow(starts))

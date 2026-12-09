@@ -26,7 +26,7 @@ test_that("sim_diagnostic objects prints as expected", {
   )
   expect_snapshot(sim_diagnostic(model))
   model_noconv <- blvim(config$costs, config$X, 1, 10, config$Z,
-    iter_max = 100
+    iter_max = 100, algorithm = "gradient_z"
   )
   expect_snapshot(sim_diagnostic(model_noconv))
 })

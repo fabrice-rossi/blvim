@@ -90,8 +90,8 @@ algorithm section of \code{\link[=blvim]{blvim()}} and the following ones.}
 
 \item{control}{A list of parameters for the algorithms, normally produced
 by \code{\link[=blvim_gradient_control]{blvim_gradient_control()}}. Only its \code{history} parameter is used by
-\code{"linear"}, \code{"quadratic"} and the Newton method of \code{"automatic"}
-(\eqn{\alpha<1}).}
+\code{"linear"}, \code{"quadratic"} and the methods of \code{"automatic"} for
+\eqn{\alpha\leq 1}.}
 
 \item{keep_runs}{A logical scalar controlling whether complete fitted models
 are retained when multiple starting points are used. If \code{FALSE}, only the
@@ -150,8 +150,9 @@ implemented by \code{\link[=static_blvim]{static_blvim()}}.
 }
 \details{
 Several iterative algorithms are available. The default, \code{"automatic"},
-uses a projected gradient ascent of the potential for \eqn{\alpha\geq 1}
-and a Newton method for \eqn{\alpha<1}. The model can be run from a
+uses a projected gradient ascent of the potential for \eqn{\alpha>1}, a
+sequential quadratic programming method for \eqn{\alpha=1} and a Newton
+method for \eqn{\alpha<1}. The model can be run from a
 single initial attractiveness vector or from several starting points. In
 the latter case, the solution with the largest final potential is returned
 (see \code{\link[=sim_potential]{sim_potential()}}).
@@ -246,22 +247,31 @@ maxima (see \code{\link[=sim_stability]{sim_stability()}}): the algorithms searc
 The default \code{"automatic"} algorithm selects its method according to
 \eqn{\alpha}:
 \itemize{
-\item for \eqn{\alpha\geq 1}, it maximises the potential with a projected
+\item for \eqn{\alpha>1}, it maximises the potential with a projected
 gradient ascent, reported as \code{"gradient"} by \code{\link[=sim_diagnostic]{sim_diagnostic()}} (see
 below);
+\item for \eqn{\alpha=1}, the potential is concave: all its local maxima are
+global, and the maximum is unique unless the columns of the matrix of
+the \eqn{\exp(-\beta c_{ij})} are linearly dependent (for instance when
+two destinations have the same costs). Some attractivenesses are often
+zero at the maximum. The algorithm maximises the potential with a
+sequential quadratic programming method, reported as \code{"sqp"} by
+\code{\link[=sim_diagnostic]{sim_diagnostic()}} (see below);
 \item for \eqn{\alpha<1}, the potential is strictly concave: it has a unique
 maximum, at which all the attractivenesses are positive (but some can be
 astronomically small). The algorithm solves the equilibrium equations
 with a Newton method, reported as \code{"newton"} by \code{\link[=sim_diagnostic]{sim_diagnostic()}} (see
-below). As the solution does not depend on the starting point, only the
-first of multiple starting points is used, with a message of class
-\code{blvim_single_start}: \code{\link[=sim_logs]{sim_logs()}} reports a single run. When \code{Z} is
-created by \code{\link[=blvim_initialise]{blvim_initialise()}}, all its starting points are still
-generated, so that the random numbers drawn do not depend on
-\eqn{\alpha}.
+below).
 }
 
-Both methods work with rescaled variables
+For \eqn{\alpha\leq 1}, as the maximum of the potential does not depend
+on the starting point, only the first of multiple starting points is used,
+with a message of class \code{blvim_single_start}: \code{\link[=sim_logs]{sim_logs()}} reports a single
+run. When \code{Z} is created by \code{\link[=blvim_initialise]{blvim_initialise()}}, all its starting points
+are still generated, so that the random numbers drawn do not depend on
+\eqn{\alpha}.
+
+These methods work with rescaled variables
 \eqn{U_j = \kappa_j Z_j / \sum_{i=1}^{n} X_i} satisfying
 
 \deqn{
@@ -277,7 +287,7 @@ simplex).
 
 \subsection{Gradient algorithms}{
 
-The projected gradient ascent of \code{"automatic"} (for \eqn{\alpha\geq 1})
+The projected gradient ascent of \code{"automatic"} (for \eqn{\alpha>1})
 and the \code{"gradient_z"} algorithm differ only by the geometry used for the
 gradient steps. The former uses the Euclidean geometry of the \eqn{U_j}.
 The \code{"gradient_z"} algorithm uses the Euclidean geometry of the
@@ -307,6 +317,41 @@ search and an Armijo sufficient-increase condition. They stop at convergence
 (status \code{"stalled"}) or when the line search fails. The \code{epsilon} argument
 is not used. Line-search and other internal parameters can be modified
 through \code{control}; see \code{\link[=blvim_gradient_control]{blvim_gradient_control()}}.
+}
+
+\subsection{Sequential quadratic programming method}{
+
+For \eqn{\alpha=1}, the potential is, up to a constant,
+
+\deqn{
+  \sum_{i=1}^{n} X_i \log \sum_{j=1}^{p} W_{ij} U_j - \sum_{i=1}^{n} X_i
+  \sum_{j=1}^{p} U_j,
+  \qquad
+  W_{ij} = \frac{\exp(-\beta c_{ij})}{\kappa_j},
+}
+
+a concave function whose maximum over the \eqn{U_j\geq 0} is on the
+simplex: maximising it is the estimation of the proportions of a mixture
+with known components, for which the \code{"linear"} update with
+\eqn{\epsilon=1} is the EM algorithm. The convergence of the latter, as of
+the gradient ascent, is slow when some attractivenesses vanish at the
+maximum and when the maximum is ill-conditioned (destinations whose rows of
+\eqn{W} are nearly proportional, or inactive destinations close to their
+activation). The \code{"automatic"} algorithm uses instead a sequential
+quadratic programming method, as in Kim et al. (2020): each iteration
+maximises the quadratic approximation of the potential subject to
+\eqn{U_j\geq 0} with an active set method, then performs a backtracking
+line search towards the solution and rescales the \eqn{U_j} onto the
+simplex. When the line search fails, the algorithm takes instead the
+fixed-point step \eqn{U_j \leftarrow D_j / \sum_i X_i}. The method
+converges in a few iterations, each one costing \eqn{O(np^2 + p^3)}
+operations. Unlike the gradient ascent and the BLV algorithms, it can
+activate a destination whose starting attractiveness is zero. A destination
+that no origin can reach (infinite costs) receives no flow: its
+attractiveness is zero at the maximum. The iterations stop at convergence,
+after \code{iter_max} iterations or when the steps become negligible (status
+\code{"stalled"}). The \code{epsilon} argument and the line-search parameters of
+\code{\link[=blvim_gradient_control]{blvim_gradient_control()}} are not used.
 }
 
 \subsection{Newton method}{
@@ -443,7 +488,10 @@ when
   s = \max\left(1, \sum_i X_i, \max_j |g_j|\right),
 }
 
-where \eqn{\delta} is specified by \code{precision}. As the iterates of the
+where \eqn{\delta} is specified by \code{precision}. For \eqn{\alpha=1}, as
+the potential is concave, \eqn{\gamma} bounds the distance between the
+potential of the result and the maximum potential: a converged result is a
+certified global maximum. As the iterates of the
 \code{"quadratic"} algorithm do not satisfy the constraint
 \eqn{\sum_j \kappa_j Z_j = \sum_i X_i}, this algorithm also requires its
 relative residual,
@@ -551,11 +599,17 @@ attractiveness <- log(french_cities$area[1:10])
 # Rescale attractivenesses to total production
 attractiveness <- attractiveness / sum(attractiveness) * sum(production)
 
-# Default algorithm: gradient ascent on the potential for alpha >= 1
+# Default algorithm: gradient ascent on the potential for alpha > 1
 gradient_flows <- blvim(
   distances, production, 1.5, 1 / 250, attractiveness
 )
 gradient_flows
+
+# sequential quadratic programming for alpha = 1
+sqp_flows <- blvim(
+  distances, production, 1, 1 / 250, attractiveness
+)
+sim_diagnostic(sqp_flows)
 
 # and Newton method for alpha < 1
 newton_flows <- blvim(
@@ -631,6 +685,11 @@ Journal of the Royal Society Interface, 5, 865-871.
 Osawa, M., Akamatsu, T., & Kogure, Y. (2025). "Most likely retail
 agglomeration patterns: Potential maximization and stochastic stability of
 spatial equilibria". \url{https://arxiv.org/abs/2011.06778v2}
+
+Kim, Y., Carbonetto, P., Stephens, M., & Anitescu, M. (2020). "A Fast
+Algorithm for Maximum Likelihood Estimation of Mixture Proportions Using
+Sequential Quadratic Programming", Journal of Computational and Graphical
+Statistics, 29(2), 261-273. \doi{10.1080/10618600.2019.1689985}
 }
 \seealso{
 \code{\link[=static_blvim]{static_blvim()}} for the underlying production-constrained interaction

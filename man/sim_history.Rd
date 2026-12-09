@@ -45,13 +45,16 @@ initial point (iteration 0) and the final one, and the following columns:
 \item \code{step}: accepted step in the line search, or \code{epsilon} for the \code{"linear"}
 and \code{"quadratic"} algorithms of \code{\link[=blvim]{blvim()}} (0 for the final point). For
 the Newton method (\code{"automatic"} algorithm with \eqn{\alpha<1}), it is
-the accepted fraction of the Newton step, or 1 for a fixed-point step
-taken when the line search fails;
+the accepted fraction of the Newton step, and for the sequential
+quadratic programming method (\eqn{\alpha=1}), the accepted fraction of
+the step towards the solution of the quadratic subproblem; it is 1 for a
+fixed-point step taken when the line search fails;
 \item \code{step_norm}: Euclidean norm of the accepted step in the rescaled
 attractivenesses (0 for the final point);
 \item \code{line_search_reductions}: number of step reductions in the line search
 (0 for the \code{"linear"} and \code{"quadratic"} algorithms, 10 for a
-fixed-point step of the Newton method);
+fixed-point step of the Newton method, 50 for one of the sequential
+quadratic programming method);
 \item \code{n_active}: number of active destinations at the current point, those
 whose rescaled attractiveness is larger than the \code{active_tolerance} of
 \code{\link[=blvim]{blvim()}} (see \code{\link[=sim_active]{sim_active()}}), which changes when the algorithm moves

@@ -12,7 +12,7 @@ test_that("blvim uses the Newton method for alpha < 1", {
   model <- blvim(config$costs, config$X, 0.8, 5, config$Z)
   expect_equal(sim_diagnostic(model)$algorithm, "newton")
   expect_true(sim_converged(model))
-  model <- blvim(config$costs, config$X, 1, 5, config$Z)
+  model <- blvim(config$costs, config$X, 1.2, 5, config$Z)
   expect_equal(sim_diagnostic(model)$algorithm, "gradient")
 })
 
@@ -180,13 +180,20 @@ test_that("grid_blvim gives a single message about the starting points", {
       blvim_initialise(n = 3)
     )
   )
-  ## no message for a single starting point or alpha >= 1
+  ## no message for a single starting point or alpha > 1
   expect_no_message(
     grid_blvim(config$costs, config$X, c(0.5, 1.5), c(1, 3), config$Z)
   )
   expect_no_message(
-    grid_blvim(config$costs, config$X, c(1, 1.5), c(1, 3), starts)
+    grid_blvim(config$costs, config$X, c(1.2, 1.5), c(1, 3), starts)
   )
+  ## alpha = 1 uses a single starting point too
+  cnd <- rlang::catch_cnd(
+    grid_blvim(config$costs, config$X, c(1, 1.5), c(1, 3), starts),
+    classes = "blvim_single_start"
+  )
+  expect_equal(cnd$alpha, 1)
+  expect_equal(cnd$n_models, 2L)
   ## greedy search: a single ascent from the first starting point at the
   ## largest beta
   messages <- 0L
@@ -315,7 +322,10 @@ test_that("grid_blvim selects the algorithm for each alpha", {
   )
   algorithms <- sapply(models, function(model) sim_diagnostic(model)$algorithm)
   alphas <- sapply(models, return_to_scale)
-  expect_equal(algorithms, ifelse(alphas < 1, "newton", "gradient"))
+  expect_equal(
+    algorithms,
+    ifelse(alphas < 1, "newton", ifelse(alphas == 1, "sqp", "gradient"))
+  )
   expect_true(all(grid_sim_converged(models)))
 })
 

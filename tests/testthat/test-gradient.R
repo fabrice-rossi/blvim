@@ -323,22 +323,25 @@ test_that("first_step limits the first step of the gradient ascent", {
   X <- rep(1, 20)
   withr::local_seed(3)
   Z <- stats::runif(20)
-  for (algorithm in c("automatic", "gradient_z")) {
-    kappa <- if (algorithm == "automatic") 1 else seq(0.5, 1.5, length.out = 20)
+  ## at alpha = 1, "automatic" does not use the gradient ascent: "gradient_z"
+  ## with equal kappa is the ascent of "automatic" (Euclidean geometry of U)
+  for (equal_kappa in c(TRUE, FALSE)) {
+    kappa <- if (equal_kappa) 1 else seq(0.5, 1.5, length.out = 20)
     free <- blvim(costs, X, 1, 1 / 100, Z, kappa = kappa,
-      algorithm = algorithm, control = blvim_gradient_control(history = TRUE)
+      algorithm = "gradient_z",
+      control = blvim_gradient_control(history = TRUE)
     )
     free_steps <- sim_history(free)$step_norm
     expect_gt(free_steps[1], 1e-2)
     short <- blvim(costs, X, 1, 1 / 100, Z, kappa = kappa,
-      algorithm = algorithm,
+      algorithm = "gradient_z",
       control = blvim_gradient_control(first_step = 1e-3, history = TRUE)
     )
     short_history <- sim_history(short)
     ## the limit applies before the projection onto the simplex, which
-    ## shortens the step in the Euclidean geometry of U ("automatic") and
-    ## changes it slightly with the metric of "gradient_z"
-    limit <- if (algorithm == "automatic") 1e-3 * (1 + 1e-12) else 1.1e-3
+    ## shortens the step in the Euclidean geometry of U (equal kappa) and
+    ## changes it slightly with the metric of "gradient_z" otherwise
+    limit <- if (equal_kappa) 1e-3 * (1 + 1e-12) else 1.1e-3
     expect_lte(short_history$step_norm[1], limit)
     ## the step grows afterwards, up to the steps allowed by rho_init
     expect_gt(max(short_history$step_norm, na.rm = TRUE), 1e-2)

@@ -56,7 +56,7 @@
     Code
       sim_diagnostic(model_noconv)
     Output
-      BLV model obtained with the "gradient" algorithm.
+      BLV model obtained with the "gradient_z" algorithm.
       ! The algorithm stopped after 100 iterations:
       * Number of potential evaluations: 134.
       * Duality gap: 0.09929525.

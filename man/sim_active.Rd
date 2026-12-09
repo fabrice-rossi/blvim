@@ -50,8 +50,8 @@ This is the definition used by \code{\link[=sim_logs]{sim_logs()}} (number of ac
 and configurations of the runs), \code{\link[=sim_history]{sim_history()}} (\code{n_active}),
 \code{\link[=sim_stability]{sim_stability()}}, \code{\link[=sim_sensitivity]{sim_sensitivity()}} and \code{\link[=sim_residual_jacobian]{sim_residual_jacobian()}} with
 \code{active_only = TRUE}, which work on the model restricted to its active
-destinations. For \eqn{\alpha\geq 1}, the gradient algorithms of \code{\link[=blvim]{blvim()}}
-produce exact zeros for the inactive destinations, while the
+destinations. For \eqn{\alpha\geq 1}, the gradient and sequential
+quadratic programming algorithms of \code{\link[=blvim]{blvim()}} produce exact zeros for the inactive destinations, while the
 Boltzmann-Lotka-Volterra algorithms make them only tend to zero. For
 \eqn{\alpha<1}, all the attractivenesses are positive at the equilibrium,
 but some can be astronomically small: counting the positive

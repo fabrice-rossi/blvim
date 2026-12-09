@@ -29,8 +29,8 @@ that reach it.
 
 With \code{type = "scatter"}, the final potential of each run is shown as a
 function of its number of evaluations (of the potential for the gradient
-algorithms, of the flows for the Newton method, \code{"linear"} and
-\code{"quadratic"}).
+and sequential quadratic programming algorithms, of the flows for the
+Newton method, \code{"linear"} and \code{"quadratic"}).
 
 In both cases, the colour gives the status of the run (see \code{\link[=sim_logs]{sim_logs()}}).
 }

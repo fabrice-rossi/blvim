@@ -176,6 +176,25 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// blv_sqp
+Rcpp::List blv_sqp(const arma::mat& costs, const arma::vec& X, double beta, const arma::vec& Z_init, const arma::vec& kappa, int iter_max, double precision, bool record_history, double active_tolerance, bool return_flows);
+RcppExport SEXP _blvim_blv_sqp(SEXP costsSEXP, SEXP XSEXP, SEXP betaSEXP, SEXP Z_initSEXP, SEXP kappaSEXP, SEXP iter_maxSEXP, SEXP precisionSEXP, SEXP record_historySEXP, SEXP active_toleranceSEXP, SEXP return_flowsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< const arma::mat& >::type costs(costsSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type X(XSEXP);
+    Rcpp::traits::input_parameter< double >::type beta(betaSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type Z_init(Z_initSEXP);
+    Rcpp::traits::input_parameter< const arma::vec& >::type kappa(kappaSEXP);
+    Rcpp::traits::input_parameter< int >::type iter_max(iter_maxSEXP);
+    Rcpp::traits::input_parameter< double >::type precision(precisionSEXP);
+    Rcpp::traits::input_parameter< bool >::type record_history(record_historySEXP);
+    Rcpp::traits::input_parameter< double >::type active_tolerance(active_toleranceSEXP);
+    Rcpp::traits::input_parameter< bool >::type return_flows(return_flowsSEXP);
+    rcpp_result_gen = Rcpp::wrap(blv_sqp(costs, X, beta, Z_init, kappa, iter_max, precision, record_history, active_tolerance, return_flows));
+    return rcpp_result_gen;
+END_RCPP
+}
 // openmp_max_threads_cpp
 int openmp_max_threads_cpp();
 RcppExport SEXP _blvim_openmp_max_threads_cpp() {
@@ -220,6 +239,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_blvim_blv_newton", (DL_FUNC) &_blvim_blv_newton, 11},
     {"_blvim_sample_weighted_simplex_low_codim_cpp", (DL_FUNC) &_blvim_sample_weighted_simplex_low_codim_cpp, 7},
     {"_blvim_sample_weighted_simplex_support_cpp", (DL_FUNC) &_blvim_sample_weighted_simplex_support_cpp, 4},
+    {"_blvim_blv_sqp", (DL_FUNC) &_blvim_blv_sqp, 10},
     {"_blvim_openmp_max_threads_cpp", (DL_FUNC) &_blvim_openmp_max_threads_cpp, 0},
     {"_blvim_openmp_set_threads_cpp", (DL_FUNC) &_blvim_openmp_set_threads_cpp, 1},
     {"_blvim_we_oc", (DL_FUNC) &_blvim_we_oc, 5},

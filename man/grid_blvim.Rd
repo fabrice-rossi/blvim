@@ -92,8 +92,8 @@ algorithm section of \code{\link[=blvim]{blvim()}} and the following ones.}
 
 \item{control}{A list of parameters for the algorithms, normally produced
 by \code{\link[=blvim_gradient_control]{blvim_gradient_control()}}. Only its \code{history} parameter is used by
-\code{"linear"}, \code{"quadratic"} and the Newton method of \code{"automatic"}
-(\eqn{\alpha<1}).}
+\code{"linear"}, \code{"quadratic"} and the methods of \code{"automatic"} for
+\eqn{\alpha\leq 1}.}
 
 \item{shared_start}{A logical scalar. If \code{TRUE} and \code{Z} is a generator,
 the generator is evaluated once and the same starting points are used
@@ -166,9 +166,9 @@ Greedy search section): a generator is evaluated once for each value of
 \code{alpha} (unless \code{shared_start = TRUE}), with the largest value of \code{betas}
 in its context.
 
-For \eqn{\alpha < 1}, the default algorithm uses only the first of
-several starting points, as the equilibrium does not depend on the starting
-point (see \code{\link[=blvim]{blvim()}}). Rather than one message per model, \code{grid_blvim()}
+For \eqn{\alpha \leq 1}, the default algorithm uses only the first of
+several starting points, as the maximum of the potential does not depend on
+the starting point (see \code{\link[=blvim]{blvim()}}). Rather than one message per model, \code{grid_blvim()}
 gives a single message (of class \code{blvim_single_start}) for the whole grid,
 after the calculation. Similarly, the warning about the slow convergence of
 the \code{"linear"} and \code{"quadratic"} algorithms for \eqn{\alpha} close to 1
@@ -188,8 +188,8 @@ the previous value of \code{beta}:
 from the large \code{beta} configuration, in which each origin sends its
 production to its cheapest destination (split equally between its
 cheapest destinations in case of ties), and from the starting points
-given by \code{Z} (for \eqn{\alpha < 1}, with the default algorithm, a single
-ascent starts from the first starting point);
+given by \code{Z} (for \eqn{\alpha \leq 1}, with the default algorithm, a
+single ascent starts from the first starting point);
 \item for each smaller \code{beta}, the ascent starts from the attractivenesses of
 the model of the previous \code{beta} (warm start);
 \item from the best maximum, a local search tries to kill an active

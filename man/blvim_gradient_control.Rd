@@ -70,12 +70,14 @@ a list containing the values of the parameters, to be used as the
 \description{
 This function returns a list of parameters used to tune the projected
 gradient ascent of \code{\link[=blvim]{blvim()}}, used by the \code{"automatic"} algorithm for
-\eqn{\alpha\geq 1} and by the \code{"gradient_z"} algorithm. Most of these
+\eqn{\alpha > 1} and by the \code{"gradient_z"} algorithm. Most of these
 parameters control the line search algorithm, which is a standard
 backtracking method with the Armijo stopping criterion. The
 \code{preconditioner} parameter changes the geometry used for the gradient steps.
-The other algorithms of \code{\link[=blvim]{blvim()}}, including the Newton method used by
-\code{"automatic"} for \eqn{\alpha<1}, use only the \code{history} parameter.
+The other algorithms of \code{\link[=blvim]{blvim()}}, including the methods used by
+\code{"automatic"} for \eqn{\alpha\leq 1} (sequential quadratic programming
+for \eqn{\alpha=1}, Newton method for \eqn{\alpha<1}), use only the
+\code{history} parameter.
 }
 \examples{
 blvim_gradient_control(0.5, 0.7, 1e-4, 25)

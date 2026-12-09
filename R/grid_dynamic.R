@@ -29,9 +29,9 @@
 #' `alpha` (unless `shared_start = TRUE`), with the largest value of `betas`
 #' in its context.
 #'
-#' For \eqn{\alpha < 1}, the default algorithm uses only the first of
-#' several starting points, as the equilibrium does not depend on the starting
-#' point (see [blvim()]). Rather than one message per model, `grid_blvim()`
+#' For \eqn{\alpha \leq 1}, the default algorithm uses only the first of
+#' several starting points, as the maximum of the potential does not depend on
+#' the starting point (see [blvim()]). Rather than one message per model, `grid_blvim()`
 #' gives a single message (of class `blvim_single_start`) for the whole grid,
 #' after the calculation. Similarly, the warning about the slow convergence of
 #' the `"linear"` and `"quadratic"` algorithms for \eqn{\alpha} close to 1
@@ -50,8 +50,8 @@
 #'   from the large `beta` configuration, in which each origin sends its
 #'   production to its cheapest destination (split equally between its
 #'   cheapest destinations in case of ties), and from the starting points
-#'   given by `Z` (for \eqn{\alpha < 1}, with the default algorithm, a single
-#'   ascent starts from the first starting point);
+#'   given by `Z` (for \eqn{\alpha \leq 1}, with the default algorithm, a
+#'   single ascent starts from the first starting point);
 #' - for each smaller `beta`, the ascent starts from the attractivenesses of
 #'   the model of the previous `beta` (warm start);
 #' - from the best maximum, a local search tries to kill an active
@@ -740,7 +740,7 @@ grid_one_blvim <- function(...) {
 #' a single model while `grid_blvim()` gives a single condition for the whole
 #' grid. The warning about the slow algorithms (class `blvim_slow_algorithm`)
 #' is given before the calculation by `check_algorithm_alpha()`. The message
-#' about the single starting point used for `alpha < 1` (class
+#' about the single starting point used for `alpha <= 1` (class
 #' `blvim_single_start`, see `signal_single_start()`) is collected and
 #' returned, to be reported after the calculation by `report_single_starts()`,
 #' as the number of starting points given by a generator is only known once
@@ -769,7 +769,7 @@ with_grid_conditions <- function(expr) {
 #' Report the models computed from their first starting point only
 #'
 #' Gives the single message of `grid_blvim()` (of class `blvim_single_start`)
-#' about the models with `alpha < 1` computed from the first of their
+#' about the models with `alpha <= 1` computed from the first of their
 #' starting points only (see `signal_single_start()`), if any.
 #'
 #' @param alpha the values of `alpha` of these models, one per model
@@ -783,10 +783,10 @@ report_single_starts <- function(alpha) {
   n_models <- length(alpha)
   alphas <- sort(unique(alpha))
   cli::cli_inform(
-    c("For {.code alpha < 1}, the equilibrium does not depend on the starting
-      point.",
+    c("For {.code alpha <= 1}, the maximum of the potential does not depend on
+      the starting point.",
       "i" = "Only the first starting point is used for {n_models} model{?s}
-      with {.code alpha < 1} ({.code alpha} {cli::qty(length(alphas))}
+      with {.code alpha <= 1} ({.code alpha} {cli::qty(length(alphas))}
       value{?s} {alphas})."
     ),
     class = "blvim_single_start",

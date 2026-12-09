@@ -6,7 +6,8 @@
   by the more flexible `algorithm` parameter.
 * the default algorithm of `blvim()` and `grid_blvim()` is now
   `"automatic"`: a projected gradient ascent on the potential for
-  `alpha >= 1` and a Newton method for `alpha < 1` (see below). It is much
+  `alpha > 1`, a sequential quadratic programming method for `alpha = 1` and
+  a Newton method for `alpha < 1` (see below). It is much
   faster than the historical Boltzmann–Lotka–Volterra updates, which remain
   available with `algorithm = "linear"` (the previous default) and
   `algorithm = "quadratic"`. These now warn when `alpha` is so close to 1
@@ -95,9 +96,15 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   included in the data frames produced by `sim_df()`.
 * `blvim()` and `grid_blvim()` now support new algorithms to find an
   equilibrium. The new default, `"automatic"`, uses a projected gradient
-  ascent on the potential for `alpha >= 1`, in the geometry of rescaled
-  attractivenesses that sum to one. For `alpha < 1`, where the potential is
-  strictly concave, it uses a Newton method in the logarithms of the
+  ascent on the potential for `alpha > 1`, in the geometry of rescaled
+  attractivenesses that sum to one. For `alpha = 1`, where the potential is
+  concave and its maximisation is the estimation of the proportions of a
+  mixture, it uses a sequential quadratic programming method (Kim et al.,
+  2020) with an active set method for the subproblems, which reaches the
+  maximum in a few iterations where the gradient ascent and the
+  Boltzmann–Lotka–Volterra updates are very slow; its duality gap certifies
+  the global maximum, and a single starting point is used. For `alpha < 1`,
+  where the potential is strictly concave, it uses a Newton method in the logarithms of the
   attractivenesses, which reaches the unique equilibrium in a few iterations,
   even when some attractivenesses are astronomically small (the projected
   gradient ascent cannot be used in this case). `"gradient_z"` is a projected
@@ -129,8 +136,9 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   an automatically balanced vector of values is used when the initial 
   attractivenesses are not provided. When multiple initial configurations are
   provided, the functions select the best solution, that is the one with the
-  largest potential. For `alpha < 1`, where the equilibrium does not depend
-  on the starting point, the default algorithm uses only the first one and
+  largest potential. For `alpha <= 1`, where the maximum of the potential
+  does not depend on the starting point, the default algorithm uses only the
+  first one and
   says so in a message (a single message for the whole grid in
   `grid_blvim()`, which also gives the warning about the slow algorithms
   once). Summaries of the individual runs are available with

@@ -192,7 +192,7 @@ sim_runs <- function(sim, unique = FALSE, configuration_tolerance = NULL,
 #'   * `status`: stopping status reported by the algorithm;
 #'   * `gap`: final duality gap (see the Convergence section of [blvim()]);
 #'   * `evaluations`: number of evaluations of the potential (gradient
-#'     algorithms) or of the flows (Newton method, `"linear"` and
+#'     and sequential quadratic programming algorithms) or of the flows (Newton method, `"linear"` and
 #'     `"quadratic"`);
 #'   * `n_active`: number of active destinations of the final configuration;
 #'   * `configuration`: identifier of the final configuration (see details);

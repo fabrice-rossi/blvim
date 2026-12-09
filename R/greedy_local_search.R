@@ -578,15 +578,15 @@ greedy_destination_distances <- function(costs) {
 #'
 #' The local search of the greedy search is only used when the potential has
 #' local maxima, i.e. for `alpha > 1`: for `alpha <= 1`, the potential is
-#' concave and all its local maxima are global (and the Newton method, used
-#' for `alpha < 1`, reaches the unique maximum).
+#' concave and all its local maxima are global (and the algorithms of
+#' `"automatic"` reach the maximum, see `single_start_algorithm()`).
 #'
 #' @param alpha the return to scale parameter (a single value)
 #' @param algorithm the algorithm, resolved by `resolve_algorithm()`
 #' @returns `TRUE` when the local search is used, `FALSE` otherwise
 #' @noRd
 greedy_with_moves <- function(alpha, algorithm) {
-  alpha > 1 && algorithm != "newton"
+  alpha > 1 && !single_start_algorithm(algorithm)
 }
 
 #' Whether the greedy search of a grid uses the local search
@@ -779,7 +779,8 @@ blvim_local_search <- function(costs, X, alpha, beta, Z, kappa, all_kappa,
 #'
 #' For `alpha <= 1`, the potential is concave and all its local maxima are
 #' global (for `alpha < 1`, its maximum is unique and reached by the Newton
-#' method): the local search of `blvim()` (`search = "local"`) and of the
+#' method, for `alpha = 1` by the sequential quadratic programming method):
+#' the local search of `blvim()` (`search = "local"`) and of the
 #' greedy search of `grid_blvim()` (`search = "greedy"`) is not used. This
 #' function informs the user, once per call, with a message of class
 #' `blvim_local_search_skipped`.

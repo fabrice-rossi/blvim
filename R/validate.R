@@ -235,7 +235,8 @@ check_kappa <- function(kappa, p, call = rlang::caller_env()) {
 #' point). With `reach = TRUE`, each origin must also reach (with a finite
 #' cost) at least one destination with a positive attractiveness, otherwise
 #' its flows are not defined. This is not required from the starting points of
-#' `blvim()`: the Newton method used for \eqn{\alpha<1} does not depend on
+#' `blvim()`: the Newton method used for \eqn{\alpha<1} and the sequential
+#' quadratic programming method used for \eqn{\alpha=1} do not depend on
 #' them.
 #'
 #' @param Z the attractivenesses to check
@@ -567,7 +568,7 @@ check_quantiles <- function(qmin, qmax, call = rlang::caller_env()) {
 #' Validate the preconditioner of the gradient algorithms
 #'
 #' The preconditioner of the gradient algorithms must have one value per
-#' destination (`"automatic"` uses the gradient ascent for alpha >= 1). The
+#' destination (`"automatic"` uses the gradient ascent for alpha > 1). The
 #' function aborts when `algorithm` is `"automatic"`, `"gradient"` or
 #' `"gradient_z"` and the preconditioner of `control` is not `NULL` and does
 #' not have one value per column of `costs`.

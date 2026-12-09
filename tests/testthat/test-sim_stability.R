@@ -171,7 +171,9 @@ test_that("an exact tie gives a degenerate equilibrium for alpha = 1", {
   model <- blvim(matrix(c(1, 1, 2), 1), 1, 1, 1, rep(1 / 3, 3),
     precision = 1e-10
   )
-  expect_equal(attractiveness(model), c(0.5, 0.5, 0))
+  ## a point of the segment (not its middle, in general)
+  expect_equal(sum(attractiveness(model)[1:2]), 1)
+  expect_equal(attractiveness(model)[3], 0)
   stability <- sim_stability(model)
   expect_true(is.na(stability$stable))
   expect_match(format(stability), "degenerate", all = FALSE)
