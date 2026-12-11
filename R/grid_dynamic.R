@@ -33,8 +33,8 @@
 #' ## Greedy search
 #'
 #' For \eqn{\alpha > 1}, the potential maximised by [blvim()] has in general
-#' many local maxima, which differ by their set of active destinations (see
-#' `vignette("potential")`), and the starting points can miss the global
+#' many local maxima, most often with different sets of active destinations
+#' (see `vignette("potential")`), and the starting points can miss the global
 #' maximum. With `search = "greedy"`, the models of each value of `alpha` are
 #' computed in decreasing order of `beta`, each one from the maximum found for
 #' the previous value of `beta`:

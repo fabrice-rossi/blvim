@@ -152,8 +152,8 @@ the \code{"linear"} and \code{"quadratic"} algorithms for \eqn{\alpha} close to 
 \subsection{Greedy search}{
 
 For \eqn{\alpha > 1}, the potential maximised by \code{\link[=blvim]{blvim()}} has in general
-many local maxima, which differ by their set of active destinations (see
-\code{vignette("potential")}), and the starting points can miss the global
+many local maxima, most often with different sets of active destinations
+(see \code{vignette("potential")}), and the starting points can miss the global
 maximum. With \code{search = "greedy"}, the models of each value of \code{alpha} are
 computed in decreasing order of \code{beta}, each one from the maximum found for
 the previous value of \code{beta}:

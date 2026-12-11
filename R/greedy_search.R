@@ -1,9 +1,14 @@
 ## Greedy search of the global maximum of the potential along beta
 ##
 ## For alpha > 1, a zero attractiveness is absorbing for the ascent of the
-## potential and the potential has a combinatorial number of local maxima,
-## one per face of the simplex: finding the global maximum means finding the
-## right set of active destinations. The greedy search of grid_blvim()
+## potential, and the potential can have a combinatorial number of local
+## maxima, most of them on faces of the simplex. Each face holds at least one
+## equilibrium, but not necessarily a local maximum: one of its equilibria is
+## a minimum of the potential on the face, and a face can hold no local
+## maximum (for small beta, the only local maxima are the vertices) or
+## several. Finding the global maximum means finding the right set of active
+## destinations, then the right maximum on its face; an ascent started on a
+## face can also end on a smaller face. The greedy search of grid_blvim()
 ## (search = "greedy") follows the betas of each alpha in decreasing order:
 ## at the largest beta, where the exchanges are local, it starts from the
 ## large beta configuration (each origin sends its production to its cheapest

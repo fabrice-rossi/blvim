@@ -442,9 +442,10 @@ one_blvim <- function(costs, X, alpha, beta, Z,
 #'
 #' ## Local search
 #'
-#' For \eqn{\alpha>1}, the potential has in general many local maxima, which
-#' differ by their set of active destinations (see `vignette("potential")`),
-#' and many starting points can be needed to reach the global maximum. With
+#' For \eqn{\alpha>1}, the potential has in general many local maxima, most
+#' often with different sets of active destinations (see
+#' `vignette("potential")`), and many starting points can be needed to reach
+#' the global maximum. With
 #' `search = "local"`, the best run of the starting points is improved by the
 #' local search of the greedy search of [grid_blvim()]: the ascent is
 #' restarted from the current maximum modified by killing an active

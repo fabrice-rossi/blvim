@@ -209,9 +209,10 @@ retained and can be obtained with \code{\link[=sim_runs]{sim_runs()}}.
 
 \subsection{Local search}{
 
-For \eqn{\alpha>1}, the potential has in general many local maxima, which
-differ by their set of active destinations (see \code{vignette("potential")}),
-and many starting points can be needed to reach the global maximum. With
+For \eqn{\alpha>1}, the potential has in general many local maxima, most
+often with different sets of active destinations (see
+\code{vignette("potential")}), and many starting points can be needed to reach
+the global maximum. With
 \code{search = "local"}, the best run of the starting points is improved by the
 local search of the greedy search of \code{\link[=grid_blvim]{grid_blvim()}}: the ascent is
 restarted from the current maximum modified by killing an active
