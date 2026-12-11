@@ -827,6 +827,9 @@ test_that("autoplot.sim_list checks the parameters of the names", {
 
 test_that("autoplot.sim_list shows the activity of the destinations", {
   withr::local_seed(42)
+  ## names without ggrepel, whose labels move slightly with the rounding errors
+  ## on macOS
+  local_mocked_bindings(has_ggrepel = function() FALSE)
   models <- sim_list_test_models()
   activity <- colMeans(grid_sim_active(models))
   bars <- ggplot2::autoplot(models, flows = "activity", with_names = TRUE)

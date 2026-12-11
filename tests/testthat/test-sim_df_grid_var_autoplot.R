@@ -140,7 +140,11 @@ test_that("grid_var_autoplot works as expected with names (ggrepel)", {
   models_df$group <- as.factor(sample(c(0, 1, 2), nrow(models_df),
     replace = TRUE
   ))
+  ## the ggrepel labels move slightly with the rounding errors on macOS and
+  ## with R-devel on github CI; the same plots are tested without ggrepel in the
+  ## next test
   skip_on_os("mac")
+  skip_on_ci()
   vdiffr::expect_doppelganger(
     "Default destination iter names pos",
     \() print(grid_var_autoplot(models_df, iterations,
@@ -318,6 +322,9 @@ test_that("grid_var_autoplot normalises the flows by origin by default", {
 
 test_that("grid_var_autoplot shows the activity of the destinations", {
   withr::local_seed(42)
+  ## names without ggrepel, whose labels move slightly with the rounding errors
+  ## on macOS
+  local_mocked_bindings(has_ggrepel = function() FALSE)
   models_df <- grid_var_test_models()
   bars <- grid_var_autoplot(models_df, range,
     flows = "activity", with_names = TRUE
@@ -345,6 +352,9 @@ test_that("grid_var_autoplot shows the activity of the destinations", {
 
 test_that("grid_var_autoplot draws the flows of the groups on maps", {
   withr::local_seed(42)
+  ## names without ggrepel, whose labels move slightly with the rounding errors
+  ## on macOS
+  local_mocked_bindings(has_ggrepel = function() FALSE)
   models_df <- grid_var_test_models()
   plot <- grid_var_autoplot(models_df, range,
     with_positions = TRUE, with_names = TRUE, cut_off = 0.02,
