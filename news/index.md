@@ -42,6 +42,79 @@
   and
   [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md)
   is deprecated and ignored.
+- the data frames of the individual flows produced by
+  [`fortify()`](https://ggplot2.tidyverse.org/reference/fortify.html)
+  for a model (`flows = "full"` or `"nodal"`) identify the locations as
+  [`flows_df()`](https://fabrice-rossi.github.io/blvim/reference/flows_df.md),
+  [`fortify()`](https://ggplot2.tidyverse.org/reference/fortify.html)
+  and [`quantile()`](https://rdrr.io/r/stats/quantile.html) for
+  collections of models do: the `origin` and `destination` factors are
+  replaced by the integer columns `origin_idx` and `destination_idx`,
+  which are also included with `with_positions = TRUE`, after the
+  coordinates, now in the order `x`, `y`, `xend`, `yend`. With
+  `with_names = TRUE`, the names of the locations are included in the
+  `origin_name` and `destination_name` columns (`with_names` was ignored
+  for the individual flows).
+- the data frames of the destination values produced by
+  [`fortify()`](https://ggplot2.tidyverse.org/reference/fortify.html)
+  for a model (`flows = "destination"` or `"attractiveness"`) have the
+  same layout with and without positions: the destinations are
+  identified by the integer column `destination_idx` (instead of the
+  `destination` factor), which is also included with
+  `with_positions = TRUE`, after the coordinates. It is followed by the
+  values, in the `destination` column for the incoming flows (previously
+  `flow` without positions) and in the `attractiveness` column for the
+  attractivenesses, and, with `with_names = TRUE`, by the `name` column
+  (indexes for destinations without names). The names of the
+  destinations are no longer used as row names.
+  [`fortify()`](https://ggplot2.tidyverse.org/reference/fortify.html)
+  for a collection of models uses the same columns (`destination_idx`
+  instead of the integer `destination` column, `destination` instead of
+  `flow` for the incoming flows), and so does
+  [`quantile()`](https://rdrr.io/r/stats/quantile.html) for a collection
+  of models (`destination_idx` instead of `destination`). The data
+  frames of the eigenvectors and of the derivatives produced by the new
+  [`fortify()`](https://ggplot2.tidyverse.org/reference/fortify.html)
+  methods for `sim_stability` and `sim_sensitivity` objects have the
+  same layout.
+- the data frames produced by the
+  [`fortify()`](https://ggplot2.tidyverse.org/reference/fortify.html)
+  methods always have the row names `1:nrow()`, including when small
+  values are removed with positions (`cut_off`): the rows previously
+  kept their numbers in the complete data frame.
+- the disks of the maps are drawn with the shape 21 of
+  [`ggplot2::geom_point()`](https://ggplot2.tidyverse.org/reference/geom_point.html)
+  and their colour is now their fill: the colours of the productions and
+  of the destinations of the flow maps (`show_production` with
+  `show_destination` or `show_attractiveness`) and the colours of the
+  signs of the maps of signed values are changed with the new
+  `location_colours` and `sign_colours` parameters (or with a fill
+  scale, such as
+  [`ggplot2::scale_fill_manual()`](https://ggplot2.tidyverse.org/reference/scale_manual.html)),
+  instead of a colour scale, which no longer applies to the disks.
+- the
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  methods of `sim_df`, `blvim_logs`, `blvim_history`, `sim_stability`
+  and `sim_sensitivity` objects and the
+  [`fortify()`](https://ggplot2.tidyverse.org/reference/fortify.html)
+  methods of models, collections, stability analyses and sensitivities
+  now reject unused arguments
+  ([`rlang::check_dots_empty()`](https://rlang.r-lib.org/reference/check_dots_empty.html)),
+  which were ignored (with a warning of the
+  [`fortify()`](https://ggplot2.tidyverse.org/reference/fortify.html)
+  generic of recent versions of ggplot2): a misspelled or misplaced
+  argument is an error.
+- [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  for a `sim_list` now normalises the flows by origin by default
+  (`normalisation = "origin"`, previously `"none"`), as
+  [`grid_var_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_var_autoplot.md):
+  each row of the flow matrix shows the shares of the trips of an
+  origin, so that the origins with large productions no longer hide the
+  variability of the other ones. Use `normalisation = "none"` for the
+  previous figures.
+  [`fortify()`](https://ggplot2.tidyverse.org/reference/fortify.html)
+  and [`quantile()`](https://rdrr.io/r/stats/quantile.html) for a
+  `sim_list` still return the flows without normalisation by default.
 
 ### New features
 
@@ -155,9 +228,9 @@ Akamatsu, and Kogure in a recent paper
   combines these models with their summaries in a `sim_df`. The models
   returned by
   [`sim_runs()`](https://fabrice-rossi.github.io/blvim/reference/sim_runs.md)
-  use the location data (names and positions) of the main model.
-  [`summary()`](https://rdrr.io/r/base/summary.html) methods for the
-  results of
+  use the location data (names, positions and variables) of the main
+  model. [`summary()`](https://rdrr.io/r/base/summary.html) methods for
+  the results of
   [`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md)
   and
   [`sim_history()`](https://fabrice-rossi.github.io/blvim/reference/sim_history.md)
@@ -206,6 +279,27 @@ Akamatsu, and Kogure in a recent paper
   respect to `alpha` and `beta`
   ([\#29](https://github.com/fabrice-rossi/blvim/issues/29)).
 
+#### Location data
+
+- spatial interaction models can store variables of their origin and
+  destination locations (e.g. their population or their region), as data
+  frames with one row per location, given by the `variables` component
+  of `origin_data` and `destination_data` or set afterwards with the new
+  functions
+  [`origin_variables()`](https://fabrice-rossi.github.io/blvim/reference/origin_variables.md),
+  [`destination_variables()`](https://fabrice-rossi.github.io/blvim/reference/destination_variables.md)
+  and
+  [`location_variables()`](https://fabrice-rossi.github.io/blvim/reference/location_variables.md)
+  (and their replacement versions). Like the names and the positions,
+  they are shared by the models of a `sim_list` (e.g. built by
+  [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md)).
+  The
+  [`fortify()`](https://ggplot2.tidyverse.org/reference/fortify.html)
+  methods (for a model, a `sim_list`, a stability analysis and a
+  sensitivity) include them as columns prefixed by `origin_` and
+  `destination_` with the new `with_variables = TRUE` parameter, for
+  instance to add custom layers to the plots.
+
 #### Graphical representations
 
 - [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
@@ -219,6 +313,167 @@ Akamatsu, and Kogure in a recent paper
   (`show_attractiveness = TRUE`).
   [`fortify()`](https://ggplot2.tidyverse.org/reference/fortify.html)
   extracts the corresponding data.
+- [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  and
+  [`grid_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_autoplot.md)
+  represent the main flows of all the models, bipartite or not, with
+  `flows = "main"`: the flows of each origin to its main destinations,
+  those that receive at least `1 - main_tolerance` times its largest
+  flow (new argument `main_tolerance`, 0.1 by default), so that ties and
+  near ties give several flows from the same origin. The flow of a
+  location to itself competes as any other flow, but is not drawn on the
+  maps. The new function
+  [`main_flows()`](https://fabrice-rossi.github.io/blvim/reference/main_flows.md)
+  extracts the main flows, in the format of
+  [`nd_graph()`](https://fabrice-rossi.github.io/blvim/reference/nd_graph.md),
+  and
+  [`fortify()`](https://ggplot2.tidyverse.org/reference/fortify.html)
+  the corresponding data.
+- in the position-based representations of the flows of
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  and
+  [`grid_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_autoplot.md),
+  the segments stop at the border of the disks drawn with
+  `show_destination`, `show_attractiveness` or `show_production`,
+  whatever the size scale: the flows keep their arrowheads when disks
+  are shown. The two directions of a two-way flow are drawn side by
+  side, and the arrowheads grow with the width of the lines. The new
+  parameters `gap` and `separation` (in `...`) set the space left around
+  the disks and between the two directions, and `exclusion_radius` (1.5
+  mm by default) keeps the segments away from the locations, with or
+  without disks, so that the arrowheads that converge on a location do
+  not overlap.
+- the new `flow_transform` parameter of
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  and
+  [`grid_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_autoplot.md)
+  transforms the scale that represents the individual flows (width of
+  the lines on the maps, colour of the cells of the matrices), e.g.
+  `flow_transform = "sqrt"` to reveal the smaller flows when the flows
+  are concentrated on a few destinations.
+- the new `flow_linewidth` parameter of
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  and
+  [`grid_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_autoplot.md)
+  sets the range of the widths of the lines that represent the
+  individual flows on the maps (`c(0, 1.5)` by default, `c(0.25, 1.5)`
+  for the nodal flows). It replaces the addition of a linewidth scale to
+  the plot, which now replaces the default scale of the flows with a
+  message.
+- the new `flow_alpha` parameter of
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  and
+  [`grid_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_autoplot.md)
+  sets the transparency of the segments of the maps, for instance to
+  keep the names readable where they cross the arrows. It is 1 by
+  default: the segments drawn with disks are no longer semi-transparent.
+  It replaces the `alpha` parameter in `...`, which is deprecated.
+- new parameters set the colours of the figures, each as a single colour
+  or as a vector of colours named after the categories it colours:
+  - `flow_colour`: the arrows of the maps of
+    [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+    and
+    [`grid_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_autoplot.md).
+    It replaces the `colour` parameter in `...`, which is deprecated;
+  - `disk_colour`: the disks of a single kind, in the maps of
+    [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html),
+    [`grid_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_autoplot.md)
+    and
+    [`location_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/location_autoplot.md)
+    and in the activity maps of the collections;
+  - `location_colours = c(origin = , destination = )`: the productions
+    and the destination values when both are shown on the flow maps of
+    bipartite models;
+  - `sign_colours = c("+" = , "-" = )`: the maps of signed values of
+    [`location_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/location_autoplot.md)
+    and of
+    [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+    for the results of
+    [`sim_stability()`](https://fabrice-rossi.github.io/blvim/reference/sim_stability.md)
+    and
+    [`sim_sensitivity()`](https://fabrice-rossi.github.io/blvim/reference/sim_sensitivity.md);
+  - `kind_colours = c(eigenvalue = , "transverse rate" = )`: the
+    spectrum of
+    [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+    for the results of
+    [`sim_stability()`](https://fabrice-rossi.github.io/blvim/reference/sim_stability.md);
+  - `quantile_colours = c(upper = , median = , lower = )`: the quantiles
+    of the variability plots of
+    [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+    for a `sim_list` and of
+    [`grid_var_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_var_autoplot.md).
+    Its median replaces the `colour` parameter in `...` of the flow maps
+    of the collections, which is deprecated.
+
+  The defaults keep the figures unchanged: the arrows and the disks of a
+  single kind have the default colour of the theme (black with the
+  default theme), the categories the colours of the default scales of
+  ggplot2, and the quantiles light and dark blue around a median of the
+  colour of the theme. The colour parameters are checked, and a warning
+  is issued when they are given to a representation that does not use
+  them.
+- the areas of the disks of the maps are proportional to the values they
+  represent
+  ([`ggplot2::scale_size_area()`](https://ggplot2.tidyverse.org/reference/scale_size.html)),
+  as were those of the maps of signed values: a zero value no longer
+  gets a small disk. This applies to all the maps of
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html),
+  [`grid_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_autoplot.md),
+  [`grid_var_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_var_autoplot.md)
+  and
+  [`location_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/location_autoplot.md),
+  including the nested circles of the collections, whose documentation
+  wrongly said that their diameters were proportional to the values. All
+  the functions that draw disks have two new parameters: `disk_size`,
+  the size of the largest disk (6 by default), and `disk_alpha`, their
+  transparency (1 by default: the disks of the flow maps are no longer
+  grey and semi-transparent). Use `disk_size` rather than adding a size
+  scale, which replaces the area scale with a message.
+- with ggrepel, the names of the locations on all the maps are kept away
+  from the disks, whatever their size, including the nested disks of the
+  collections
+  ([`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  for a `sim_list` and
+  [`grid_var_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_var_autoplot.md)).
+- the variability plots of the collections of models
+  ([`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  for a `sim_list` and
+  [`grid_var_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_var_autoplot.md))
+  have been revised:
+  - the quantiles are encoded by nested squares (flow matrices) or disks
+    (maps): a light blue square or disk for the upper quantile, a dark
+    blue one for the lower quantile and the black outline of the median,
+    instead of three outlines, with a legend that explains the encoding;
+  - the flows can be drawn on a map (`flows = "full"` with
+    `with_positions = TRUE`), which previously fell back to the matrix
+    with a warning: arrows whose width is proportional to the median of
+    the flows, over light blue lines whose width is proportional to
+    their upper quantile. The arrows have the parameters of the maps of
+    [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+    (`flow_transform`, `flow_linewidth`, `flow_alpha` and the layer
+    parameters in `...`);
+  - the new `flows = "activity"` shows the share of the models in which
+    each destination is active (see
+    [`sim_active()`](https://fabrice-rossi.github.io/blvim/reference/sim_active.md)),
+    with a bar plot or a map, often the main variation of the
+    destinations in a collection of models;
+  - the new `flows = "nodal"` (non bipartite models) and
+    `flows = "main"` (with `main_tolerance`) show the share of the
+    models in which each flow is a nodal or a main flow, with a matrix
+    or, with `with_positions = TRUE`, arrows whose width gives the share
+    on a fixed scale from 0 to 1.
+    [`fortify()`](https://ggplot2.tidyverse.org/reference/fortify.html)
+    for a `sim_list` extracts the nodal and main flows of each model.
+- [`location_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/location_autoplot.md)
+  represents any value attached to the destinations or to the origins of
+  a model (`locations`), with a bar plot or a map, for instance the
+  difference between the incoming flows of two models or the productions
+  of a bipartite model: on the map, the area of the disks is
+  proportional to the absolute values and their colour gives the sign.
+  The value is evaluated with data masking in the variables of the
+  locations (e.g. `location_autoplot(model, population / 1000)`).
+  Categorical values (factors, character or logical vectors) are shown
+  with a dot plot or with disks of constant size coloured by the value.
 - [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
   and
   [`fortify()`](https://ggplot2.tidyverse.org/reference/fortify.html)
@@ -242,6 +497,59 @@ Akamatsu, and Kogure in a recent paper
   function of their number of evaluations) and the iterations (duality
   gap, distance to the final potential, steps of the line search, number
   of active destinations).
+- [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  for a model and
+  [`grid_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_autoplot.md)
+  gain the arguments `disk_colour_by` and `flow_colour_by`, which colour
+  the disks and the arrows of the maps by a value while their sizes and
+  widths keep showing the flows. `disk_colour_by` is evaluated with data
+  masking in the variables of the locations of the disks
+  (e.g. `disk_colour_by = region`), `flow_colour_by` in the columns of
+  the individual flows, where the variables are prefixed by the end of
+  the flow (e.g. `flow_colour_by = destination_region`, or
+  `origin_region == destination_region`) and the indexes and the names
+  of the locations are always available (e.g. the catchment areas of the
+  nodal flows with `flow_colour_by = factor(destination_idx)`). See the
+  section “Colours mapped to values” of
+  [`?autoplot.sim`](https://fabrice-rossi.github.io/blvim/reference/autoplot.sim.md),
+  [`vignette("graphics")`](https://fabrice-rossi.github.io/blvim/articles/graphics.md)
+  and
+  [`vignette("tutorial")`](https://fabrice-rossi.github.io/blvim/articles/tutorial.md).
+- with ggrepel, the names of the flow maps
+  ([`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  for a model and for a `sim_list`,
+  [`grid_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_autoplot.md)
+  and
+  [`grid_var_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_var_autoplot.md))
+  are kept away from the largest arrows, those whose flow is at least
+  the fraction `name_avoid_flows` of the largest drawn flow (0.25 by
+  default, the medians for the collections), instead of sitting under
+  them. The default value is given by the package option
+  `blvim.name_avoid_flows` (`options(blvim.name_avoid_flows = NA)`
+  disables the repulsion), and the width of the avoided zones by the
+  option `blvim.name_avoid_size`, both described in `?blvim-package`.
+  The argument has no effect without ggrepel.
+- the new `name_locations` argument of the same functions chooses the
+  locations named on the flow maps: `"values"` (default) keeps the
+  previous rule (the locations whose value is above `cut_off`), while
+  `"all"` also names the locations at an end of a drawn arrow, so that
+  every arrow starts and ends at a named location.
+- the maps of
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  for a model, a `sim_list`, a `sim_stability` and a `sim_sensitivity`,
+  of
+  [`location_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/location_autoplot.md),
+  [`grid_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_autoplot.md)
+  and
+  [`grid_var_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_var_autoplot.md)
+  gain a `background` argument: a ggplot2 layer or a list of layers
+  drawn below all the layers of the map, for instance the borders of
+  regions with `geom_sf(data = borders)` or an image with
+  [`annotation_raster()`](https://ggplot2.tidyverse.org/reference/annotation_raster.html).
+  The layers do not inherit the aesthetics of the map and are repeated
+  in all the panels; the limits of the map remain those of the locations
+  (unless `adjust_limits = TRUE`), the background being clipped instead
+  of removed.
 
 ### Documentation
 
@@ -266,6 +574,12 @@ Akamatsu, and Kogure in a recent paper
   parameters, and explains how to read the eigenvalues and the
   eigenvectors
   ([\#29](https://github.com/fabrice-rossi/blvim/issues/29)).
+- the new
+  [`vignette("graphics")`](https://fabrice-rossi.github.io/blvim/articles/graphics.md)
+  gives an overview of the graphical tools: representations of one model
+  (flows, destinations, maps, names), of the diagnostics of the
+  algorithms, of the stability analysis and of collections of models,
+  the data behind the figures and how to customise them.
 - the documentation has been proofread, with more cross-references
   between related functions and corrections of several inaccuracies.
 
@@ -294,6 +608,17 @@ Akamatsu, and Kogure in a recent paper
   [`static_blvim()`](https://fabrice-rossi.github.io/blvim/reference/static_blvim.md)
   reject costs with missing values or `-Inf`, as well as origins whose
   costs are all infinite. Infinite costs remain allowed.
+- the quantiles of the flows of a collection
+  ([`quantile()`](https://rdrr.io/r/stats/quantile.html) for a
+  `sim_list`, variability plots of
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  and
+  [`grid_var_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_var_autoplot.md))
+  are computed with a single sort instead of one call to
+  [`stats::quantile()`](https://rdrr.io/r/stats/quantile.html) per flow,
+  with identical results: the variability plots of
+  [`grid_var_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_var_autoplot.md)
+  are built about four times faster (before the drawing by ggplot2).
 - new logo, also used for the favicons of the website.
 - the position-based representations of the flows of
   [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
@@ -305,8 +630,20 @@ Akamatsu, and Kogure in a recent paper
   [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
   and
   [`grid_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_autoplot.md),
+  and in the bar plots of the destinations
+  ([`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html),
+  [`grid_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_autoplot.md),
+  [`grid_var_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_var_autoplot.md),
+  [`location_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/location_autoplot.md),
+  and the results of
+  [`sim_stability()`](https://fabrice-rossi.github.io/blvim/reference/sim_stability.md)
+  and
+  [`sim_sensitivity()`](https://fabrice-rossi.github.io/blvim/reference/sim_sensitivity.md)),
   the names of the destinations are displayed vertically when they would
-  overlap otherwise.
+  overlap otherwise. The bar plots are therefore vertical, with the
+  destinations in the order of the columns of the flow matrix:
+  [`coord_flip()`](https://ggplot2.tidyverse.org/reference/coord_flip.html)
+  is no longer needed, and would reverse this order.
 - the documentation of `french_cities_times` now gives the correct unit
   of the travel times (seconds, not minutes).
 - improved test compatibility between different platforms
@@ -334,6 +671,22 @@ Akamatsu, and Kogure in a recent paper
   Rényi diversity when the order tends to 0.
 - [`grid_diversity()`](https://fabrice-rossi.github.io/blvim/reference/grid_diversity.md)
   ignored its `activity` argument and always used the destination flows.
+- [`grid_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_autoplot.md)
+  failed when the data frame of a panel was empty, for instance for the
+  nodal flows of a model without nodal flow (all its locations are
+  terminals) or when no flow of a model was above `cut_off`. Such a
+  panel was then dropped from the figure, and the figure failed when all
+  its panels were empty (e.g. the map of the main flows of models whose
+  main flows all stay at their origin).
+  [`grid_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_autoplot.md)
+  and
+  [`grid_var_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_var_autoplot.md)
+  now draw an empty panel instead.
+- [`grid_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_autoplot.md)
+  failed for the position-based representations of the flows with
+  `with_names = TRUE` when no disks were shown. It now shows the names
+  of the destinations, as
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html).
 - [`grid_var_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_var_autoplot.md)
   did not normalise the flows by origin by default, as documented
   (`normalisation = "origin"`), but only when `normalisation` was given:

@@ -78,6 +78,11 @@ components, or `NA` when the stability cannot be analysed. For a
   used by
   [`autoplot.sim_stability()`](https://fabrice-rossi.github.io/blvim/reference/autoplot.sim_stability.md)
 
+- `variables`: the variables of the destinations (see
+  [`destination_variables()`](https://fabrice-rossi.github.io/blvim/reference/destination_variables.md)),
+  used by
+  [`fortify.sim_stability()`](https://fabrice-rossi.github.io/blvim/reference/fortify.sim_stability.md)
+
 ## Details
 
 The stability of an equilibrium is analysed with respect to the
@@ -112,7 +117,12 @@ are analysed separately, with the rate \\\alpha D_j/(\kappa_j Z_j)-1\\,
 close to \\\alpha-1\\ at an equilibrium. This rate is `Inf` (unstable)
 for a zero attractiveness, except in a converged model, where a zero is
 a positive value too small to be represented (for \\\alpha\\ very close
-to one) and has the rate \\\alpha-1\\.
+to one) and has the rate \\\alpha-1\\. The analysis is thus restricted
+to the destinations above `active_tolerance` for \\\alpha\<1\\ too,
+although the maximum of the potential is then unique and interior: the
+tiny destinations only contribute their transverse rates, and their
+negligible flows are left out of the restricted model, whose eigenvalues
+neglect their coupling with the other destinations.
 
 The stability margin is the largest of all these rates. When it is
 negative, the equilibrium is stable and \\-1/\text{margin}\\ is its

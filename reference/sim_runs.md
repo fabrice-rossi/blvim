@@ -77,8 +77,8 @@ element is the model returned by
 and the potentials are decreasing. The tolerances are not used when
 `unique` is `FALSE`.
 
-The location data of the returned models (names and positions of the
-origin and destination locations) are those of `sim`, including
+The location data of the returned models (names, positions and variables
+of the origin and destination locations) are those of `sim`, including
 modifications made after the call to
 [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md),
 for instance with

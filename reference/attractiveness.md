@@ -1,6 +1,15 @@
 # Extract the attractivenesses from a spatial interaction model object
 
-Extract the attractivenesses from a spatial interaction model object
+The attractivenesses are given for a static model
+([`static_blvim()`](https://fabrice-rossi.github.io/blvim/reference/static_blvim.md))
+and computed by the dynamic model
+([`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)).
+At an equilibrium of the latter, the incoming flow of each destination
+([`destination_flow()`](https://fabrice-rossi.github.io/blvim/reference/destination_flow.md))
+is its attractiveness multiplied by its conversion factor
+([`sim_conversion()`](https://fabrice-rossi.github.io/blvim/reference/sim_conversion.md)):
+the attractivenesses equal the incoming flows only when the conversion
+factors are equal to one (the default).
 
 ## Usage
 

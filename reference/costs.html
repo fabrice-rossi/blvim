@@ -25,6 +25,7 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
+    <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
@@ -90,28 +91,28 @@
 <span class="r-in"><span><span class="va">attractiveness</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">9</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="static_blvim.html">static_blvim</a></span><span class="op">(</span><span class="va">distances</span>, <span class="va">production</span>, <span class="fl">1.5</span>, <span class="fl">1</span>, <span class="va">attractiveness</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">costs</span><span class="op">(</span><span class="va">model</span><span class="op">)</span> <span class="co">## should be equal to distances above</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           1         2         3         4        5         6         7</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1  0.000000 1.6113008 2.1879186 1.3312759 1.186654 1.6108088 2.7168595</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2  1.611301 0.0000000 2.3890855 1.5828397 1.319444 1.8399616 1.4630690</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3  2.187919 2.3890855 0.0000000 0.9278973 3.087092 0.6163319 2.1191837</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4  1.331276 1.5828397 0.9278973 0.0000000 2.159203 0.3115721 1.8537719</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5  1.186654 1.3194440 3.0870917 2.1592033 0.000000 2.4707754 2.7731341</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6  1.610809 1.8399616 0.6163319 0.3115721 2.470775 0.0000000 1.8953530</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7  2.716860 1.4630690 2.1191837 1.8537719 2.773134 1.8953530 0.0000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8  0.961231 0.8389434 1.7609992 0.8519740 1.367456 1.1535076 1.7564233</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9  1.485383 2.7635031 1.6793010 1.4576747 2.672037 1.4734548 3.3114362</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10 2.212419 0.6738478 2.4288578 1.8135806 1.978831 1.9920780 0.8909042</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            8        9        10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1  0.9612310 1.485383 2.2124190</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2  0.8389434 2.763503 0.6738478</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3  1.7609992 1.679301 2.4288578</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4  0.8519740 1.457675 1.8135806</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5  1.3674561 2.672037 1.9788307</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6  1.1535076 1.473455 1.9920780</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7  1.7564233 3.311436 0.8909042</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8  0.0000000 1.926022 1.3104405</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9  1.9260216 0.000000 3.1765960</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10 1.3104405 3.176596 0.0000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            1         2         3          4          5         6         7</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1  0.0000000 2.5300400 2.7861733 1.57479063 1.56223236 1.6503943 1.8393369</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2  2.5300400 0.0000000 0.9150559 1.67229628 1.74532042 1.4934466 1.3985894</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3  2.7861733 0.9150559 0.0000000 1.43525991 1.49618821 1.2713218 1.0899838</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4  1.5747906 1.6722963 1.4352599 0.00000000 0.07303741 0.1815329 0.3453053</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5  1.5622324 1.7453204 1.4961882 0.07303741 0.00000000 0.2537081 0.4073491</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6  1.6503943 1.4934466 1.2713218 0.18153291 0.25370807 0.0000000 0.1951698</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7  1.8393369 1.3985894 1.0899838 0.34530528 0.40734914 0.1951698 0.0000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8  0.9815811 1.8252033 2.3599817 1.64063885 1.67197662 1.6069409 1.7379071</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9  1.5925613 1.1958676 1.8806662 1.62036765 1.67581707 1.5150295 1.5750476</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10 1.5328438 1.1136738 1.2641652 0.69381923 0.75937006 0.5617550 0.6152100</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            8         9        10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1  0.9815811 1.5925613 1.5328438</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2  1.8252033 1.1958676 1.1136738</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3  2.3599817 1.8806662 1.2641652</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4  1.6406389 1.6203676 0.6938192</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5  1.6719766 1.6758171 0.7593701</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6  1.6069409 1.5150295 0.5617550</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7  1.7379071 1.5750476 0.6152100</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8  0.0000000 0.6865803 1.1771537</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9  0.6865803 0.0000000 0.9617737</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10 1.1771537 0.9617737 0.0000000</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="fu">costs</span><span class="op">(</span><span class="va">model</span><span class="op">)</span>, <span class="va">distances</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
 </code></pre></div>

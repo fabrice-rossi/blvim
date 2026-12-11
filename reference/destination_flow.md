@@ -1,6 +1,14 @@
 # Compute the incoming flow at each destination location
 
-Compute the incoming flow at each destination location
+The incoming flow of a destination is the sum of the flows it receives
+from all the origins (the column sums of
+[`flows()`](https://fabrice-rossi.github.io/blvim/reference/flows.md)).
+At an equilibrium of the dynamic model
+([`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)),
+it is the attractiveness of the destination
+([`attractiveness()`](https://fabrice-rossi.github.io/blvim/reference/attractiveness.md))
+multiplied by its conversion factor
+([`sim_conversion()`](https://fabrice-rossi.github.io/blvim/reference/sim_conversion.md)).
 
 ## Usage
 

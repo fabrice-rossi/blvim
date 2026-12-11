@@ -130,10 +130,10 @@ local.](grid_files/figure-html/regular_grid_model_1_matrix-1.png)
 
 autoplot(models[[10]],
   flows = "full", with_positions = TRUE,
-  arrow = arrow(length = unit(0.01, "npc"))
+  arrow = arrow(length = unit(0.01, "npc")),
+  flow_linewidth = c(0, 1)
 ) +
-  coord_fixed() +
-  scale_linewidth_continuous(range = c(0, 1))
+  coord_fixed()
 ```
 
 ![Dot and arrow representation of the flows on the five by five grid.
@@ -157,40 +157,52 @@ autoplot(models, with_names = TRUE) +
 ```
 
 ![Variability plot of the flows, with origins A to Y on the y-axis and
-destinations on the x-axis. Column M (the centre) contains large
-thick-bordered squares for every origin: most models send all flows to
-M. Columns G, I, Q and S contain smaller squares of varying sizes, while
-all other columns are empty: those locations receive almost no
+destinations on the x-axis. Column M (the centre) contains, for every
+origin, a large light blue square with a black outline of almost the
+same size and no dark blue square: most models send all flows to M.
+Columns G, I, Q and S contain smaller light blue squares of varying
+sizes without outline, while all other columns are empty: those
+locations receive almost no
 flow.](grid_files/figure-html/regular_grid_variability_flows-1.png)
 
-For instance, the M column shows the flows received from all locations
-by location M (the centre point of the locations). The thick squares
-correspond to the median of the flow received by M over all the models.
-The figure shows in particular that many of the locations do not receive
-incoming flow in any model.
+Each flow is represented by up to three nested squares whose areas are
+proportional to statistics of the flow over the collection: a light blue
+square for the 0.95 quantile, a black outline for the median and a dark
+blue square for the 0.05 quantile (the quantiles can be chosen with the
+`qmin` and `qmax` parameters). For instance, the M column shows the
+flows received from all locations by location M (the centre point of the
+locations). The black outlines correspond to the median of the flow
+received by M over all the models: they are almost as large as the light
+blue squares, while there is no dark blue square, as the 0.05 quantile
+of those flows is zero. The light blue squares without outline of
+columns G, I, Q and S show flows that appear in some models only, with a
+zero median. The figure shows in particular that many of the locations
+do not receive incoming flow in any model.
 
-The position-based figure shows only the destination flows, using
-circles to display statistics of those flows.
+The position-based figure shows only the destination flows, using nested
+disks with the same encoding to display statistics of those flows.
 
 ``` r
 
 autoplot(models, flows = "destination", with_positions = TRUE) +
-  scale_size_continuous(range = c(0, 7)) +
   coord_fixed()
 ```
 
 ![Position-based variability plot of the destination flows on the 5x5
-grid. A large circle at the centre (3,3) shows a high median flow, with
-a tiny dot for the 0.05 quantile. Smaller circles appear at (2,2),
-(2,4), (4,2) and (4,4). The border of the grid is
+grid. A large light blue disk at the centre (3,3) with a black outline
+of almost the same size shows a high median flow, with no dark blue
+disk. Smaller light blue disks without outline appear at (2,2), (2,4),
+(4,2) and (4,4). The border of the grid is
 empty.](grid_files/figure-html/regular_grid_variability_position-1.png)
 
 The figure confirms that the external locations receive no flow. The
 median flow received by M, the central location, is significantly larger
-than other flows. The tiny internal circle for this location shows the
-0.05 quantile: this indicates that for a few models in the list, the
+than other flows. The absence of dark blue disk for this location shows
+that its 0.05 quantile is zero: for a few models in the list, the
 central location does not receive any flow. This is illustrated for the
-first model of the list in the figure above.
+first model of the list in the figure above. Conversely, the four
+locations around the centre receive flows in a minority of the models
+only, as their median flow is zero.
 
 ### Statistics-oriented display
 
@@ -404,24 +416,25 @@ location positions, provided we focus on the destination flows.
 
 grid_var_autoplot(models_df, cluster,
   flows = "destination",
-  with_positions = TRUE
+  with_positions = TRUE, disk_size = 4
 ) +
-  scale_size_continuous(range = c(0, 4)) +
   coord_fixed()
 ```
 
 ![A 3x3 grid of 9 position-based variability plots of the destination
-flows. Clusters 1, 2 and 6 show small circles at almost all positions,
-cluster 3 at about two thirds of them; clusters 4, 5 and 7 show large
-circles at (2,2), (2,4), (4,2) and (4,4), with small ones on the border
-for 4 and 7; cluster 8 shows a single large circle at the centre;
-cluster 9 shows four circles at (2,3), (3,2), (3,4) and
+flows. All the disks are dark blue with a black outline and almost no
+light blue ring. Clusters 1, 2 and 6 show small disks at almost all
+positions, cluster 3 at about two thirds of them; clusters 4, 5 and 7
+show large disks at (2,2), (2,4), (4,2) and (4,4), with small ones on
+the border for 4 and 7; cluster 8 shows a single large disk at the
+centre; cluster 9 shows four disks at (2,3), (3,2), (3,4) and
 (4,3).](grid_files/figure-html/regular_grid_cluster_flow_var_position-1.png)
 
-The fact that we see only one circle at most per position illustrates
-the quality of the clusters (this was also the case in the previous
-visualisation, but less clearly). Indeed, this means that the
-destination flows are almost constant in each cluster of models.
+The fact that the three nested disks almost coincide at each position
+(the dark blue disk fills the median outline and hides the light blue
+one) illustrates the quality of the clusters (this was also the case in
+the previous visualisation, but less clearly). Indeed, this means that
+the destination flows are almost constant in each cluster of models.
 Moreover, this representation, while blind to the actual pairwise flows,
 shows the structure of the clusters. In particular, it emphasises subtle
 differences between clusters 4, 5 and 7 (some border locations receive
@@ -490,9 +503,9 @@ flows with positions.
 
 grid_autoplot(models_centre_df,
   flows = "full", with_positions = TRUE,
-  arrow = arrow(length = unit(0.015, "npc"))
+  arrow = arrow(length = unit(0.015, "npc")),
+  flow_linewidth = c(0, 0.5)
 ) +
-  scale_linewidth_continuous(range = c(0, 0.5)) +
   coord_fixed()
 ```
 
@@ -507,7 +520,6 @@ Destination flows with positions are also supported.
 ``` r
 
 grid_autoplot(models_centre_df, flows = "destination", with_positions = TRUE) +
-  scale_size_continuous(range = c(0, 6)) +
   coord_fixed()
 ```
 
@@ -558,21 +570,53 @@ eurodist_coord <- data.frame(
 )
 ```
 
+The maps are drawn over the country borders of [Natural
+Earth](https://www.naturalearthdata.com/) (public domain data), given by
+the rnaturalearth and rnaturalearthdata packages when they are
+installed. They are given to the maps of the models as a background
+layer (`background` argument), drawn below the flows and the disks,
+without changing the limits of the maps. The layer does not inherit the
+aesthetics of the plot (`inherit.aes = FALSE`), so that it can also be
+added to an ordinary ggplot, as in the next figure, where the limits of
+[`coord_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html)
+restrict the map to the cities.
+
+``` r
+
+has_borders <- requireNamespace("rnaturalearth", quietly = TRUE) &&
+  requireNamespace("rnaturalearthdata", quietly = TRUE)
+country_borders <- if (has_borders) {
+  geom_sf(
+    data = rnaturalearth::ne_countries(
+      scale = "medium", continent = "Europe", returnclass = "sf"
+    ),
+    fill = "grey95", colour = "grey70", linewidth = 0.2,
+    inherit.aes = FALSE
+  )
+}
+```
+
 This yields the following map.
 
 ``` r
 
 ggplot(eurodist_coord, aes(longitude, latitude, label = name)) +
+  country_borders +
   geom_point() +
   ggrepel::geom_label_repel() +
-  coord_sf(crs = "epsg:4326")
+  coord_sf(
+    crs = "epsg:4326",
+    xlim = range(eurodist_coord$longitude) + c(-2, 2),
+    ylim = range(eurodist_coord$latitude) + c(-1, 1)
+  )
 ```
 
 ![A geographical map of the 21 cities under study. Central cities
 include Lyon and Geneva. On the extreme east, we have Stockholm in the
 north and Athens in the south. On the extreme west, we have Gibraltar
-and Lisbon, both in the south of the
-region.](grid_files/figure-html/european_city_map-1.png)
+and Lisbon, both in the south of the region. The country borders are
+drawn in light grey under the
+map.](grid_files/figure-html/european_city_map-1.png)
 
 #### Models
 
@@ -679,14 +723,16 @@ autoplot(euro_models, with_names = TRUE)
 
 ![A variability plot matrix for flows between European cities. The
 central destination, Lyon, is represented by a solid vertical column of
-thick-bordered squares, indicating high median flow from all origins.
-Secondary hubs like Brussels and Hook of Holland show smaller columns of
-squares, mostly fed by northern cities such as Calais, Cologne, Hamburg
-and Paris. The diagonal is made of thin squares (self flows exist in
-some models only), except for Athens and Stockholm which have thick
-diagonal squares. Most other cities receive little to no incoming flow
-across the
-models.](grid_files/figure-html/euro_cities_variability-1.png)
+light blue squares with black median outlines, indicating high median
+flow from all origins; a few of them (from Geneva, Marseille and Milan,
+and Lyon itself) also have a dark blue core, i.e. a non-zero 0.05
+quantile. Secondary hubs like Brussels and Hook of Holland show columns
+of light blue squares without outline (zero median), mostly fed by
+northern cities such as Calais, Cologne, Hamburg and Paris. The diagonal
+is made of light blue squares without outline (self flows exist in some
+models only), except for Athens and Stockholm which have black median
+outlines. Most other cities receive little to no incoming flow across
+the models.](grid_files/figure-html/euro_cities_variability-1.png)
 
 Destination flows tell the same story. Notably, most of the cities have
 a null median incoming flow, apart from Athens and Lyon. In addition,
@@ -697,40 +743,42 @@ prevent any external flows. Only Brussels and Hook of Holland stand out
 
 ``` r
 
-autoplot(euro_models, flows = "destination", with_names = TRUE) +
-  coord_flip()
+autoplot(euro_models, flows = "destination", with_names = TRUE)
 ```
 
-![A horizontal bar chart displaying flow statistics for 21 European
-destinations. Lyon dominates the chart with a significantly longer bar
-than any other city, ranging from 1 to 21 (with a median over 18). Hook
-of Holland and Brussels show moderate upper flow levels (approximately 7
-and 5, respectively), with a zero median. Athens is the only other city
-with a non-zero median incoming flow (close to 1). All other cities have
-a zero median flow and an upper incoming flow close to
+![A bar chart displaying flow statistics for 21 European destinations.
+Lyon dominates the chart with a significantly longer bar than any other
+city, ranging from 1 to 21 (with a median over 18). Hook of Holland and
+Brussels show moderate upper flow levels (approximately 7 and 5,
+respectively), with a zero median. Athens is the only other city with a
+non-zero median incoming flow (close to 1). All other cities have a zero
+median flow and an upper incoming flow close to
 one.](grid_files/figure-html/euro_cities_dest_var-1.png)
 
 ``` r
 
 autoplot(euro_models,
   flows = "destination", with_positions = TRUE,
-  with_names = TRUE
+  with_names = TRUE, background = country_borders
 ) +
-  scale_size_continuous(range = c(0, 6)) +
   coord_sf(crs = "epsg:4326")
 ```
 
 ![A geographic plot of Europe where flow statistics for 21 cities are
-represented by circles of varying sizes and thicknesses. Lyon features
-the largest, thickest circle at approximately 5°E, 45°N, indicating it
-is the primary destination hub. Secondary hubs like Brussels and Hook of
-Holland are marked with medium-sized circles, while most other cities,
-such as Rome and Madrid, appear as small dots. The figure tells
-essentially the same story as the previous one but in a geographic
-setting. This emphasises the central position of Lyon, as well as the
-extreme position of Athens, the other city with a non-zero median
-incoming flow, and of Stockholm, which also keeps its own production in
-many models.](grid_files/figure-html/euro_cities_dest_var_geo-1.png)
+represented by nested disks. Lyon features the largest disk at
+approximately 5°E, 45°N, a light blue disk with a black median outline
+of almost the same size and a small dark blue core, indicating it is the
+primary destination hub. Secondary hubs like Brussels and Hook of
+Holland are marked with medium-sized light blue disks without outline,
+while most other cities, such as Rome and Madrid, appear as small light
+blue disks. Stockholm and Athens are small disks with a black median
+outline. The figure tells essentially the same story as the previous one
+but in a geographic setting. This emphasises the central position of
+Lyon, as well as the extreme position of Athens, the other city with a
+non-zero median incoming flow, and of Stockholm, which also keeps its
+own production in many models. The country borders are drawn in light
+grey under the
+map.](grid_files/figure-html/euro_cities_dest_var_geo-1.png)
 
 #### Clustering
 
@@ -806,34 +854,35 @@ and 750), and cluster 11 is a small block at the top (alpha above 1.5
 and 1/beta between about 240 and
 290).](grid_files/figure-html/euro_cities_df_cluster-1.png)
 
-The variability plot shows mostly isolated circles with no inner or
-outer ring. This means that the clusters are relatively homogeneous in
-terms of destination flows, and thus median flows will give a good idea
-of typical behaviours.
+The variability plot shows mostly dark blue disks filling their median
+outline, with no light blue ring. This means that the clusters are
+relatively homogeneous in terms of destination flows, and thus median
+flows will give a good idea of typical behaviours.
 
 ``` r
 
 grid_var_autoplot(euro_models_df, cluster,
   flows = "destination",
-  with_positions = TRUE
+  with_positions = TRUE, background = country_borders
 ) +
-  scale_size_continuous(range = c(0, 6)) +
-  coord_sf(crs = "epsg:4326")
+  coord_sf(crs = "epsg:4326") +
+  theme(axis.text = element_blank(), axis.ticks = element_blank())
 ```
 
-![A 4x4 panel showing spatial flow circles for each of the 16 clusters
-on a map of Europe. Cluster 1 shows small, uniform circles across all 21
-city locations, while in clusters 2-4 larger circles start to appear at
-Lyon and Brussels and some central cities disappear. Clusters 5-10, 12
-and 16 combine a large circle at Lyon with a second hub in the north
-(Hook of Holland, or Brussels in cluster 7), together with small circles
-at peripheral cities, fewer and fewer from cluster 5 to cluster 16, such
-as Stockholm, Athens and Gibraltar. Cluster 11 combines a large circle
-at Lyon with a medium one at Copenhagen. In clusters 13, 14 and 15, a
-single large circle at Lyon dominates the map, with only small circles
-at Athens, Gibraltar and Stockholm (13), at Athens (14) or none (15).
-Cluster 13 also shows rings at Copenhagen and Stockholm, revealing some
-variability.](grid_files/figure-html/euro_cities_cluster_var_geo-1.png)
+![A 4x4 panel showing destination flow disks for each of the 16 clusters
+on a map of Europe. Almost all disks are dark blue with a black median
+outline; only clusters 8 and 9 show one or two small light blue disks.
+Cluster 1 shows small, uniform disks across all 21 city locations, while
+in clusters 2-4 larger disks start to appear at Lyon and Brussels and
+some central cities disappear. Clusters 5-10, 13 and 16 combine a large
+disk at Lyon with a second hub in the north (Hook of Holland, or
+Brussels in cluster 7), together with small disks at peripheral cities,
+fewer and fewer from cluster 5 to cluster 16, such as Stockholm, Athens
+and Gibraltar. In clusters 11, 12, 14 and 15, a single large disk at
+Lyon dominates the map, with only small disks at Stockholm, Athens and
+Gibraltar (11), at Athens and Stockholm (12), at Athens (14) or none
+(15). The country borders are drawn in light grey under the
+map.](grid_files/figure-html/euro_cities_cluster_var_geo-1.png)
 
 Those behaviours are visible both at the destination flow level (above)
 and at the flow level (below):
@@ -912,24 +961,26 @@ analyses.](grid_files/figure-html/euro_cities_cluster_medoid_flow-1.png)
 
 grid_autoplot(euro_models_centre_df,
   flows = "destination",
-  with_positions = TRUE
+  with_positions = TRUE, background = country_borders
 ) +
-  scale_size_continuous(range = c(0, 6)) +
-  coord_sf(crs = "epsg:4326")
+  coord_sf(crs = "epsg:4326") +
+  theme(axis.text = element_blank(), axis.ticks = element_blank())
 ```
 
 ![4-by-4 faceted grid of destination flows geographical representation,
 one per cluster medoid. The representation is very similar to the
-variability plots of the clusters confirming previous
-analyses.](grid_files/figure-html/euro_cities_cluster_medoid_inflow_pos-1.png)
+variability plots of the clusters confirming previous analyses. The
+country borders are drawn in light grey under the
+map.](grid_files/figure-html/euro_cities_cluster_medoid_inflow_pos-1.png)
 
 ``` r
 
 grid_autoplot(euro_models_centre_df,
-  with_positions = TRUE, arrow = arrow(length = unit(0.015, "npc"))
+  with_positions = TRUE, arrow = arrow(length = unit(0.015, "npc")),
+  flow_linewidth = c(0, 0.75), background = country_borders
 ) +
-  scale_linewidth_continuous(range = c(0, 0.75)) +
-  coord_sf(crs = "epsg:4326")
+  coord_sf(crs = "epsg:4326") +
+  theme(axis.text = element_blank(), axis.ticks = element_blank())
 ```
 
 ![A 4x4 grid of 16 dot and arrow representations showing the flows of
@@ -941,8 +992,9 @@ in the north of Europe, dominated by Brussels or Hook of Holland, and
 exchanges in the south of Europe, dominated by Lyon, the southern part
 attracting more and more flows from cluster to cluster. Clusters 11, 13,
 14 and 15 display the other regime, a star centred on Lyon which
-receives almost all the circulating
-flow.](grid_files/figure-html/euro_cities_cluster_medoid_flow_geo-1.png)
+receives almost all the circulating flow. The country borders are drawn
+in light grey under the
+map.](grid_files/figure-html/euro_cities_cluster_medoid_flow_geo-1.png)
 
 To further the analysis, one can focus on a particular medoid, for
 instance cluster 1:
@@ -951,7 +1003,7 @@ instance cluster 1:
 
 autoplot(euro_models_centre[[1]],
   flows = "full", with_positions = TRUE,
-  arrow = arrow(length = unit(0.015, "npc"))
+  arrow = arrow(length = unit(0.015, "npc")), background = country_borders
 ) +
   coord_sf(crs = "epsg:4326")
 ```
@@ -963,8 +1015,9 @@ two distinct clusters of activity: in the north, around Brussels,
 Calais, Cologne and Hook of Holland, and in the centre, between Lyon and
 Geneva, with thin arrows reaching a few nearby cities. Flow values are
 very small (below 0.05), as almost all the global flow is self-directed
-and not shown on the
-figure.](grid_files/figure-html/euro_cities_cluster_one_medoid-1.png)
+and not shown on the figure. The country borders are drawn in light grey
+under the
+map.](grid_files/figure-html/euro_cities_cluster_one_medoid-1.png)
 
 Or cluster 5:
 
@@ -972,7 +1025,7 @@ Or cluster 5:
 
 autoplot(euro_models_centre[[5]],
   flows = "full", with_positions = TRUE,
-  arrow = arrow(length = unit(0.015, "npc"))
+  arrow = arrow(length = unit(0.015, "npc")), background = country_borders
 ) +
   coord_sf(crs = "epsg:4326")
 ```
@@ -984,7 +1037,8 @@ Paris, and one towards Lyon, from Geneva, Milan and Marseille.
 Peripheral nodes such as Lisbon, Madrid, Gibraltar, Rome and Vienna are
 connected by only very thin, faint lines, as they keep most of their own
 production. This illustrates a typical case of north and south
-exchanges.](grid_files/figure-html/euro_cities_cluster_five_medoid-1.png)
+exchanges. The country borders are drawn in light grey under the
+map.](grid_files/figure-html/euro_cities_cluster_five_medoid-1.png)
 
 Finally, one can randomly select a subset of the models in a cluster and
 use
@@ -1002,9 +1056,12 @@ set.seed(0)
 euro_models_idx <- sample(which(euro_models_df$cluster == 4), 16)
 euro_models_cl4_sample <- euro_models[euro_models_idx]
 euro_models_cl4_sample_df <- sim_df(euro_models_cl4_sample)
-grid_autoplot(euro_models_cl4_sample_df, with_positions = TRUE) +
-  scale_linewidth_continuous(range = c(0, 1)) +
-  coord_sf(crs = "epsg:4326")
+grid_autoplot(euro_models_cl4_sample_df,
+  with_positions = TRUE,
+  flow_linewidth = c(0, 1), background = country_borders
+) +
+  coord_sf(crs = "epsg:4326") +
+  theme(axis.text = element_blank(), axis.ticks = element_blank())
 ```
 
 ![A faceted grid of network flow maps. Unlike the previous exploration,
@@ -1013,8 +1070,9 @@ main flow arrows are nearly identical, converging on two main hubs,
 Brussels in the north and Lyon in the centre, illustrating that the
 cluster is largely homogeneous. Some panels (for instance 3, 7 and 8)
 show additional thin arrows towards peripheral cities such as Lisbon,
-Gibraltar and
-Stockholm.](grid_files/figure-html/euro_cities_cluster_four_content-1.png)
+Gibraltar and Stockholm. The country borders are drawn in light grey
+under the
+map.](grid_files/figure-html/euro_cities_cluster_four_content-1.png)
 
 ### French cities
 
@@ -1034,8 +1092,14 @@ ggplot(
   fr_cities,
   aes(x = th_longitude, y = th_latitude, color = type)
 ) +
+  country_borders +
   geom_point() +
-  coord_sf(crs = "epsg:4326")
+  coord_sf(
+    crs = "epsg:4326",
+    xlim = range(fr_cities$th_longitude) + c(-1, 1),
+    ylim = range(fr_cities$th_latitude) + c(-0.5, 0.5)
+  ) +
+  labs(x = "longitude", y = "latitude")
 ```
 
 ![A geographic map of the 40 cities selected. The 20 largest cities are
@@ -1043,7 +1107,8 @@ origin locations and are spread somewhat evenly over France, except for
 a large empty region in the middle of France. The 20 smallest cities are
 destination locations. Half of them are clustered around Paris. Nine of
 the remaining ones are located south of Paris, generally in the vicinity
-of a large city.](grid_files/figure-html/french_cities-1.png)
+of a large city. The country borders are drawn in light grey under the
+map.](grid_files/figure-html/french_cities-1.png)
 
 #### Production effects
 
@@ -1051,19 +1116,15 @@ of a large city.](grid_files/figure-html/french_cities-1.png)
 
 frcosts <- french_cities_distances[1:20, 102:121] / 1000
 fr_prod <- french_cities$population[1:20]
+positions <- as.matrix(french_cities[c("th_longitude", "th_latitude")])
+colnames(positions) <- c("longitude", "latitude")
 origin_data <- list(
   names = french_cities$name[1:20],
-  positions = as.matrix(french_cities[
-    1:20,
-    c("th_longitude", "th_latitude")
-  ])
+  positions = positions[1:20, ]
 )
 destination_data <- list(
   names = french_cities$name[102:121],
-  positions = as.matrix(french_cities[
-    102:121,
-    c("th_longitude", "th_latitude")
-  ])
+  positions = positions[102:121, ]
 )
 ```
 
@@ -1155,16 +1216,17 @@ autoplot(fr_models, with_names = TRUE) +
 ![A variability plot matrix for flows from large cities (y-axis) to
 small cities (x-axis). One of the main differences with the
 non-bipartite case is the absence of a dominant diagonal. Vaulx-en-Velin
-and Arles have full columns of squares, showing that they receive flows
-from almost all origin locations, with thick inner squares (high median
-flows) from the eastern cities for Vaulx-en-Velin and from the southern
-ones for Arles. Saint-Herblain receives large median flows from Nantes,
-Rennes and Angers. Paris sends its flow to several cities around Paris
-(large outer squares for Saint-Ouen-sur-Seine, Fontenay-sous-Bois,
-Sevran, Gennevilliers and Massy), and Massy also has a column of outer
-squares. The matrix also shows large empty zones corresponding to cities
-that never receive any significant flows, for instance Vannes, La
-Roche-sur-Yon, Chelles and
+and Arles have full columns of light blue squares, showing that they
+receive flows from almost all origin locations, with large black median
+outlines (high median flows) from the eastern cities for Vaulx-en-Velin
+and from the southern ones for Arles, and small or no dark blue squares.
+Saint-Herblain receives large median flows from Nantes, Rennes and
+Angers. Paris sends its flow to several cities around Paris (large light
+blue squares without outline for Saint-Ouen-sur-Seine,
+Fontenay-sous-Bois, Sevran, Gennevilliers and Massy), and Massy also has
+a column of light blue squares. The matrix also shows large empty zones
+corresponding to cities that never receive any significant flows, for
+instance Vannes, La Roche-sur-Yon, Chelles and
 Bondy.](grid_files/figure-html/french_cities_log_pop_flow_vars-1.png)
 
 The random starting points have their limits in this bipartite case. If
@@ -1190,20 +1252,22 @@ only some cities receive a significant incoming flow.
 
 autoplot(fr_models,
   flows = "destination", with_names = TRUE,
-  with_positions = TRUE
+  with_positions = TRUE, background = country_borders
 ) +
   coord_sf(crs = "epsg:4326") +
   labs(title = "Log population")
 ```
 
 ![A geographic plot of France where flow statistics for the 20
-destination cities are represented by circles of varying sizes and
-thicknesses. The cities receiving flows are spread over the set of
-destination cities: several cities around Paris, Saint-Quentin in the
-north, Saint-Herblain and Cholet in the west, Vaulx-en-Velin (the
-largest circle) in the east, and Bayonne, Albi, Arles (the second
-largest circle) and Cagnes-sur-Mer in the
-south.](grid_files/figure-html/french_cities_log_pop_dest_vars_geo-1.png)
+destination cities are represented by nested disks. The cities receiving
+flows are spread over the set of destination cities: several cities
+around Paris, Saint-Quentin in the north, Saint-Herblain and Cholet in
+the west, Vaulx-en-Velin (the largest light blue disk) in the east, and
+Bayonne, Albi, Arles (the second largest disk) and Cagnes-sur-Mer in the
+south. Only Vaulx-en-Velin, Arles and Saint-Herblain have a black median
+outline, the other cities are light blue disks only (zero median flow).
+The country borders are drawn in light grey under the
+map.](grid_files/figure-html/french_cities_log_pop_dest_vars_geo-1.png)
 
 We then use the population size directly (with the same random starting
 points).
@@ -1252,11 +1316,12 @@ which attracts in turn the flows of most of the other origins. This
 makes Vaulx-en-Velin less attractive, to the benefit of
 Saint-Ouen-sur-Seine (or Massy) and Arles. Overall, fewer cities receive
 flows. This is revealed in the graphical representation thanks to the
-origin-based normalisation.
+origin-based normalisation of the flows, the default of the variability
+plot.
 
 ``` r
 
-autoplot(fr_models_direct, with_names = TRUE, normalisation = "origin") +
+autoplot(fr_models_direct, with_names = TRUE) +
   theme_light() +
   theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1)) +
   labs(title = "Population")
@@ -1269,11 +1334,13 @@ apart from Saint-Ouen-sur-Seine and Massy, the cities around Paris
 receive no flow. The full column of squares associated with
 Vaulx-en-Velin has been replaced by a column with large squares for the
 eastern cities only (Lyon, Villeurbanne, Saint-Étienne, Dijon, Grenoble
-and Strasbourg). On the contrary, Saint-Ouen-sur-Seine and Massy show
-full columns of squares, as they receive flows from almost all the large
-cities (thick inner squares for Saint-Ouen-sur-Seine, outer squares for
-Massy, which is active in fewer models). Arles keeps its full column,
-and Saint-Herblain receives the flows of Nantes, Rennes and
+and Strasbourg). On the contrary, Saint-Ouen-sur-Seine shows a full
+column of squares, as it receives flows from almost all the large
+cities, with large black median outlines for the northern and western
+ones and full dark blue squares (flow received in all the models) from
+Paris and Le Havre. Arles keeps its full column, with full dark blue
+squares from Marseille, Montpellier and Nîmes, and Saint-Herblain
+receives the flows of Nantes, Rennes and
 Angers.](grid_files/figure-html/french_cities_pop_flow_vars_norm-1.png)
 
 This can also be seen on the destination flow variability plots,
@@ -1282,15 +1349,14 @@ especially by comparing both graphical representations.
 ``` r
 
 autoplot(fr_models, with_names = TRUE, flows = "destination") +
-  labs(title = "Log population") +
-  coord_flip()
+  labs(title = "Log population")
 ```
 
-![A horizontal bar chart displaying flow statistics for the 20 small
-French cities. Vaulx-en-Velin dominates with a very long bar, up to the
-total production (about 250), and a median of about 68. Arles (median
-about 54, up to about 128) and Massy (zero median, up to about 125)
-follow. Only 3 cities out of 20 have a non-zero median incoming flow
+![A bar chart displaying flow statistics for the 20 small French cities.
+Vaulx-en-Velin dominates with a very long bar, up to the total
+production (about 250), and a median of about 68. Arles (median about
+54, up to about 128) and Massy (zero median, up to about 125) follow.
+Only 3 cities out of 20 have a non-zero median incoming flow
 (Vaulx-en-Velin, Arles and Saint-Herblain). 7 cities have no visible
 bar: Vannes, La Roche-sur-Yon, Chelles, Corbeil-Essonnes,
 Épinay-sur-Seine, Sartrouville and
@@ -1299,17 +1365,16 @@ Bondy.](grid_files/figure-html/french_cities_log_pop_bar_dest-1.png)
 ``` r
 
 autoplot(fr_models_direct, with_names = TRUE, flows = "destination") +
-  labs(title = "Population") +
-  coord_flip()
+  labs(title = "Population")
 ```
 
-![A horizontal bar chart displaying flow statistics for the 20 small
-French cities. Saint-Ouen-sur-Seine has the largest median incoming flow
-(about 3.2 million, with a bar up to about 4.3 million), followed by
-Arles (median about 2.6 million). Massy has the longest bar (up to about
-5.6 million) but a zero median. Only 4 cities have a non-zero median
-incoming flow: Saint-Ouen-sur-Seine, Arles, Vaulx-en-Velin and
-Saint-Herblain. 11 cities have no visible
+![A bar chart displaying flow statistics for the 20 small French cities.
+Saint-Ouen-sur-Seine has the largest median incoming flow (about 3.2
+million, with a bar up to about 4.3 million), followed by Arles (median
+about 2.6 million). Massy has the longest bar (up to about 5.6 million)
+but a zero median. Only 4 cities have a non-zero median incoming flow:
+Saint-Ouen-sur-Seine, Arles, Vaulx-en-Velin and Saint-Herblain. 11
+cities have no visible
 bar.](grid_files/figure-html/french_cities_pop_bar_dest-1.png)
 
 Finally, the geographical representation shows the concentration of the
@@ -1320,27 +1385,30 @@ flows on fewer cities.
 options("ggrepel.max.overlaps" = 20)
 autoplot(fr_models_direct,
   flows = "destination", with_names = TRUE,
-  with_positions = TRUE
+  with_positions = TRUE, background = country_borders
 ) +
   coord_sf(crs = "epsg:4326") +
   labs(title = "Population")
 ```
 
 ![A geographic plot of France where flow statistics for the 20
-destination cities are represented by circles of varying sizes and
-thicknesses. The cities receiving flows are spread over the set of
-destination cities. Compared to the log population case, the figure
-displays only two active cities around Paris, Saint-Ouen-sur-Seine (the
-largest circle) and Massy, a reduced influence of Vaulx-en-Velin and a
-large circle for
-Arles.](grid_files/figure-html/french_cities_pop_geo_var-1.png)
+destination cities are represented by nested disks. The cities receiving
+flows are spread over the set of destination cities. Compared to the log
+population case, the figure displays only one active city around Paris,
+Saint-Ouen-sur-Seine (the largest disk), a reduced influence of
+Vaulx-en-Velin and a large disk for Arles. Saint-Ouen-sur-Seine and
+Arles are dark blue disks with a black outline, as they receive flows in
+all the models, Vaulx-en-Velin and Saint-Herblain small light blue disks
+with a black median outline, and the other cities small light blue disks
+only. The country borders are drawn in light grey under the
+map.](grid_files/figure-html/french_cities_pop_geo_var-1.png)
 
-By default, the flows are not normalised in the variability plot, and
-the global normalisation emphasises Paris’ dominance and its preferred
-destinations, Saint-Ouen-sur-Seine and Massy, more strongly. This
-representation shows similar patterns for Marseille with Arles and to a
-lesser extent for Lyon with Vaulx-en-Velin, Toulouse with Albi and
-Nantes with Saint-Herblain.
+The global normalisation, which divides all the flows by the total
+population, emphasises Paris’ dominance and its preferred destinations,
+Saint-Ouen-sur-Seine and Massy, more strongly. This representation shows
+similar patterns for Marseille with Arles and to a lesser extent for
+Lyon with Vaulx-en-Velin, Toulouse with Albi and Nantes with
+Saint-Herblain.
 
 ``` r
 
@@ -1354,9 +1422,8 @@ autoplot(fr_models_direct, with_names = TRUE, normalisation = "full") +
 small cities (x-axis). Compared to the normalised representation, it
 shows far fewer large squares as the global flow is dominated by Paris,
 followed by Marseille, Lyon and Toulouse. This manifests itself by the
-presence of many small squares together with two large ones between
-Paris and Saint-Ouen-sur-Seine (thick) and Paris and Massy (thin, as
-Massy is active in fewer models). There is also a relatively large
+presence of many small squares together with a large dark blue one
+between Paris and Saint-Ouen-sur-Seine. There is also a relatively large
 square between Marseille and Arles, as well as medium ones between Lyon
 and Vaulx-en-Velin, Toulouse and Albi, and Nantes and
 Saint-Herblain.](grid_files/figure-html/french_cities_pop_flow_vars-1.png)
@@ -1465,49 +1532,53 @@ model, and clusters 7, 9, 10 and 14 for the direct population model).
 
 grid_var_autoplot(fr_models_df, cluster,
   flows = "destination",
-  with_positions = TRUE
+  with_positions = TRUE, background = country_borders
 ) +
-  scale_size_continuous(range = c(0, 6)) +
   coord_sf(crs = "epsg:4326") +
+  theme(axis.text = element_blank(), axis.ticks = element_blank()) +
   labs(title = "Log population")
 ```
 
-![A 4x4 panel showing spatial flow circles for each of the 16 clusters
-of small French cities. Most of the circles have no inner or outer
-circles, showing a very strong homogeneity of the clusters. The flow
-distributions vary from 10 active cities in cluster 1 to a single
-destination, Vaulx-en-Velin, in cluster 15. Clusters 5, 7, 8 and 10
-share the same pattern of four active cities (one city around Paris,
-Saint-Herblain, Vaulx-en-Velin and Arles), clusters 9, 11, 12 and 13
-show two cities (one around Paris and Arles) and cluster 16 two cities
-(one around Paris and Vaulx-en-Velin). The reduction in the number of
-active cities consists first in reducing local redundancy (two close
-cities are replaced by a single one) and then reducing the flow to
-cities on the border of the
+![A 4x4 panel showing destination flow disks for each of the 16 clusters
+of small French cities. All the disks are dark blue and fill their black
+median outline, without light blue ring, showing a very strong
+homogeneity of the clusters. The flow distributions vary from 10 active
+cities in cluster 1 to a single destination, Vaulx-en-Velin, in cluster
+15. Clusters 5, 7, 8 and 10 share the same pattern of four active cities
+(one city around Paris, Saint-Herblain, Vaulx-en-Velin and Arles),
+cluster 11 shows two cities (one around Paris and Arles), cluster 14
+three cities (one around Paris, Vaulx-en-Velin and Arles) and cluster 16
+two cities (Saint-Herblain and a large disk for Vaulx-en-Velin). The
+reduction in the number of active cities consists first in reducing
+local redundancy (two close cities are replaced by a single one) and
+then reducing the flow to cities on the border of the map. The country
+borders are drawn in light grey under the
 map.](grid_files/figure-html/french_cities_log_pop_cluster_var_geo-1.png)
 
 ``` r
 
 grid_var_autoplot(fr_models_direct_df, cluster,
   flows = "destination",
-  with_positions = TRUE
+  with_positions = TRUE, background = country_borders
 ) +
-  scale_size_continuous(range = c(0, 6)) +
   coord_sf(crs = "epsg:4326") +
+  theme(axis.text = element_blank(), axis.ticks = element_blank()) +
   labs(title = "Population")
 ```
 
-![A 4x4 panel showing spatial flow circles for each of the 16 clusters
-of small French cities. Most of the circles have no inner or outer
-circles, showing a very strong homogeneity of the clusters. The flow
-distributions vary from about 8 to 10 active cities in cluster 1 to a
-single one, Massy, in cluster 15. Clusters 7 to 14 and 16 concentrate
-the flows on a large circle around Paris and on Arles (or Cagnes-sur-Mer
-in clusters 11 to 13), with Vaulx-en-Velin as a third active city in
-cluster 8. A striking difference with the log population model is that
-there is always a single active city around Paris, whose circle is the
-largest of the map in most
-clusters.](grid_files/figure-html/french_cities_pop_cluster_var_geo-1.png)
+![A 4x4 panel showing destination flow disks for each of the 16 clusters
+of small French cities. Almost all the disks are dark blue and fill
+their black median outline (a single small light blue disk appears at
+Cagnes-sur-Mer in cluster 7), showing a very strong homogeneity of the
+clusters. The flow distributions vary from 9 active cities in cluster 1
+to two in clusters 9 and 13 to 16, which concentrate the flows on a
+large disk around Paris and on Arles, with Vaulx-en-Velin as a third
+active city in cluster 10. A striking difference with the log population
+model is that there is always a single active city around Paris,
+Saint-Ouen-sur-Seine (Massy in cluster 16), whose disk is the largest of
+the map in all the clusters. The country borders are drawn in light grey
+under the
+map.](grid_files/figure-html/french_cities_pop_cluster_var_geo-1.png)
 One could extend the analysis by investigating individual clusters, for
 instance by displaying the median models or a selection of diverse
 models.

@@ -80,6 +80,8 @@ destinations <- french_cities[
   (nrow(french_cities) - 19):nrow(french_cities),
   c("th_longitude", "th_latitude")
 ]
+colnames(origins) <- c("longitude", "latitude")
+colnames(destinations) <- c("longitude", "latitude")
 ## cost matrix
 cost_matrix <-
   french_cities_distances[
@@ -226,8 +228,11 @@ Ideally, we aim for the following condition to hold in the limit:
 
 \\Z_j =\sum\_{i=1}^{n}Y\_{ij}, \\
 
-where the flows are given by the equations above. The model is estimated
-using the
+where the flows are given by the equations above (more generally, the
+incoming flow is \\\kappa_j Z_j\\, with conversion factors \\\kappa_j\\
+equal to 1 by default, see
+[`sim_conversion()`](https://fabrice-rossi.github.io/blvim/reference/sim_conversion.md)).
+The model is estimated using the
 [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
 function as follows. By default,
 [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
@@ -285,8 +290,7 @@ attractiveness values:
 
 ``` r
 
-autoplot(a_blv_model, "attractiveness", with_names = TRUE) +
-  coord_flip()
+autoplot(a_blv_model, "attractiveness", with_names = TRUE)
 ```
 
 ![A bar plot representation of the attractivenesses of the destination
@@ -309,8 +313,7 @@ b_blv_model
 
 ``` r
 
-autoplot(b_blv_model, "attractiveness", with_names = TRUE) +
-  coord_flip()
+autoplot(b_blv_model, "attractiveness", with_names = TRUE)
 ```
 
 ![A bar plot representation of the attractivenesses of the destination
@@ -338,31 +341,47 @@ who share incoming flows.](reference/figures/README-b_blv_flow-1.png)
 `blvim` offers a collection of graphical representations that can
 leverage the data associated with the origin and destination locations.
 For instance, we can display the full flows using geographical
-coordinates of the cities.
+coordinates of the cities, over the country borders of [Natural
+Earth](https://www.naturalearthdata.com/) given by the rnaturalearth and
+rnaturalearthdata packages (when they are installed), drawn below the
+flows without changing the limits of the map.
 
 ``` r
 
 origin_positions(b_blv_model) <- as.matrix(origins)
 destination_positions(b_blv_model) <- as.matrix(destinations)
+has_borders <- requireNamespace("rnaturalearth", quietly = TRUE) &&
+  requireNamespace("rnaturalearthdata", quietly = TRUE)
+country_borders <- if (has_borders) {
+  geom_sf(
+    data = rnaturalearth::ne_countries(
+      scale = "medium", continent = "Europe", returnclass = "sf"
+    ),
+    fill = "grey95", colour = "grey70", linewidth = 0.2,
+    inherit.aes = FALSE
+  )
+}
 autoplot(b_blv_model,
   with_positions = TRUE,
   show_destination = TRUE,
   show_production = TRUE,
-  cut_off = 0
+  cut_off = 0,
+  background = country_borders
 ) +
   coord_sf(crs = "epsg:4326") +
-  scale_color_discrete(type = c("darkorange", "blueviolet"))
+  scale_fill_discrete(type = c("darkorange", "blueviolet"))
 ```
 
 ![A geographical representation of the flows with dots showing the
-locations and arrows between them representation the flows. The figure
-tells the same story of the previous ones. It shows in particular star
-patterns with a central destination location that receives flows for all
-the surrounding origin locations. The figure confirms that flows are
-organised in a geographical way as most of the flow goes from one origin
-to its closests destination. However, the figure shows also destination
-locations that do not receive any flow, emphasizing the concentration
-effects associated to the return to scale
+locations and arrows between them representing the flows, over the
+country borders drawn in light grey. The figure tells the same story as
+the previous ones. It shows in particular star patterns with a central
+destination location that receives flows from all the surrounding origin
+locations. The figure confirms that flows are organised in a
+geographical way as most of the flow goes from one origin to its closest
+destination. However, the figure also shows destination locations that
+do not receive any flow, emphasising the concentration effects
+associated with the return to scale
 parameter.](reference/figures/README-b_blv_france-1.png)
 
 # Package index
@@ -391,6 +410,8 @@ parameters.
   flows
 - [`sim_is_bipartite()`](https://fabrice-rossi.github.io/blvim/reference/sim_is_bipartite.md)
   : Report whether a spatial interaction model is bipartite
+- [`location_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/location_autoplot.md)
+  : Create a complete ggplot of values attached to the locations
 - [`location_names()`](https://fabrice-rossi.github.io/blvim/reference/location_names.md)
   [`` `location_names<-`() ``](https://fabrice-rossi.github.io/blvim/reference/location_names.md)
   : Names of origin and destination locations in a spatial interaction
@@ -398,6 +419,10 @@ parameters.
 - [`location_positions()`](https://fabrice-rossi.github.io/blvim/reference/location_positions.md)
   [`` `location_positions<-`() ``](https://fabrice-rossi.github.io/blvim/reference/location_positions.md)
   : Positions of origin and destination locations in a spatial
+  interaction model
+- [`location_variables()`](https://fabrice-rossi.github.io/blvim/reference/location_variables.md)
+  [`` `location_variables<-`() ``](https://fabrice-rossi.github.io/blvim/reference/location_variables.md)
+  : Variables of origin and destination locations in a spatial
   interaction model
 - [`destination_flow()`](https://fabrice-rossi.github.io/blvim/reference/destination_flow.md)
   : Compute the incoming flow at each destination location
@@ -407,12 +432,18 @@ parameters.
 - [`destination_positions()`](https://fabrice-rossi.github.io/blvim/reference/destination_positions.md)
   [`` `destination_positions<-`() ``](https://fabrice-rossi.github.io/blvim/reference/destination_positions.md)
   : Positions of destination locations in a spatial interaction model
+- [`destination_variables()`](https://fabrice-rossi.github.io/blvim/reference/destination_variables.md)
+  [`` `destination_variables<-`() ``](https://fabrice-rossi.github.io/blvim/reference/destination_variables.md)
+  : Variables of destination locations in a spatial interaction model
 - [`origin_names()`](https://fabrice-rossi.github.io/blvim/reference/origin_names.md)
   [`` `origin_names<-`() ``](https://fabrice-rossi.github.io/blvim/reference/origin_names.md)
   : Names of origin locations in a spatial interaction model
 - [`origin_positions()`](https://fabrice-rossi.github.io/blvim/reference/origin_positions.md)
   [`` `origin_positions<-`() ``](https://fabrice-rossi.github.io/blvim/reference/origin_positions.md)
   : Positions of origin locations in a spatial interaction model
+- [`origin_variables()`](https://fabrice-rossi.github.io/blvim/reference/origin_variables.md)
+  [`` `origin_variables<-`() ``](https://fabrice-rossi.github.io/blvim/reference/origin_variables.md)
+  : Variables of origin locations in a spatial interaction model
 
 ## Using spatial interaction models
 
@@ -433,6 +464,8 @@ Functions for getting properties of spatial interaction models.
 - [`flows_df()`](https://fabrice-rossi.github.io/blvim/reference/flows_df.md)
   : Extract the flow matrix from a spatial interaction model object in
   data frame format
+- [`main_flows()`](https://fabrice-rossi.github.io/blvim/reference/main_flows.md)
+  : Compute the main flows of a spatial interaction model
 - [`production()`](https://fabrice-rossi.github.io/blvim/reference/production.md)
   : Extract the production constraints from a spatial interaction model
   object
@@ -601,6 +634,8 @@ models.
 - [`grid_var_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_var_autoplot.md)
   : Create a complete variability plot for spatial interaction models in
   a data frame
+- [`location_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/location_autoplot.md)
+  : Create a complete ggplot of values attached to the locations
 
 ## Helper functions
 
@@ -627,6 +662,8 @@ models.
 
 - [Getting started with blvim: retail centres in
   Île-de-France](https://fabrice-rossi.github.io/blvim/articles/tutorial.md):
+- [Graphical
+  Representations](https://fabrice-rossi.github.io/blvim/articles/graphics.md):
 - [Systematic exploration of the BLV solution
   space](https://fabrice-rossi.github.io/blvim/articles/grid.md):
 

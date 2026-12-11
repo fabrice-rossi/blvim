@@ -91,16 +91,16 @@ multistart_flows <- blvim(
 head(sim_logs(multistart_flows))
 #>   run potential iterations converged    status          gap evaluations
 #> 1   1 -8.431680         41      TRUE converged 1.908660e-06          55
-#> 2   2 -9.193965         21      TRUE converged 9.389845e-06          30
-#> 3   3 -8.505239         32      TRUE converged 8.621229e-06          44
-#> 4   4 -8.561907         50      TRUE converged 9.338627e-06          66
-#> 5   5 -8.607270         75      TRUE converged 7.404967e-06          97
-#> 6   6 -8.431680         29      TRUE converged 9.382402e-06          40
+#> 2   2 -8.589906         58      TRUE converged 7.307320e-06          76
+#> 3   3 -8.660665         31      TRUE converged 8.197403e-06          43
+#> 4   4 -8.431680         28      TRUE converged 8.029624e-06          39
+#> 5   5 -8.561907         49      TRUE converged 7.617986e-06          66
+#> 6   6 -8.660665         23      TRUE converged 5.906354e-06          33
 #>   n_active configuration selected
 #> 1        8             1     TRUE
-#> 2        8            28    FALSE
-#> 3        7             4    FALSE
-#> 4        8             6    FALSE
-#> 5        7             9    FALSE
-#> 6        8             1    FALSE
+#> 2        7             7    FALSE
+#> 3        7            13    FALSE
+#> 4        8             1    FALSE
+#> 5        8             6    FALSE
+#> 6        7            13    FALSE
 ```

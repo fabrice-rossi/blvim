@@ -48,10 +48,14 @@ an object of class `sim_sensitivity`: a \\p\times 2\\ matrix, where
 \\p\\ is the number of destinations, with columns `alpha` and `beta`
 containing the derivatives of the attractivenesses with respect to the
 corresponding parameter, or `NA` when the equilibrium is not defined.
-The positions of the destinations (see
-[`destination_positions()`](https://fabrice-rossi.github.io/blvim/reference/destination_positions.md))
-are kept in the `positions` attribute for
-[`autoplot.sim_sensitivity()`](https://fabrice-rossi.github.io/blvim/reference/autoplot.sim_sensitivity.md).
+The positions and the variables of the destinations (see
+[`destination_positions()`](https://fabrice-rossi.github.io/blvim/reference/destination_positions.md)
+and
+[`destination_variables()`](https://fabrice-rossi.github.io/blvim/reference/destination_variables.md))
+are kept in the `positions` and `variables` attributes for
+[`autoplot.sim_sensitivity()`](https://fabrice-rossi.github.io/blvim/reference/autoplot.sim_sensitivity.md)
+and
+[`fortify.sim_sensitivity()`](https://fabrice-rossi.github.io/blvim/reference/fortify.sim_sensitivity.md).
 For a `sim_list`, a list of such objects, one per model.
 
 ## Details
@@ -70,9 +74,16 @@ and the partial derivatives of the destination flows \\\mathbf{D}\\ are
 taken at fixed attractivenesses. The computation is done on the model
 restricted to the active destinations, as inactive destinations remain
 inactive for small changes of the parameters (for \\\alpha\>1\\): their
-derivatives are zero. The derivatives satisfy \\\sum_j\kappa_j
-dZ^\*\_j/d\theta=0\\, as \\\sum_j\kappa_j Z^\*\_j\\ is equal to the
-total production whatever the parameters.
+derivatives are zero. For \\\alpha\<1\\, all the attractivenesses are
+positive at the equilibrium, but the destinations below
+`active_tolerance` (see
+[`sim_active()`](https://fabrice-rossi.github.io/blvim/reference/sim_active.md))
+are also left out of the restricted model, with their negligible flows,
+as in
+[`sim_stability()`](https://fabrice-rossi.github.io/blvim/reference/sim_stability.md):
+their derivatives are set to zero. The derivatives satisfy
+\\\sum_j\kappa_j dZ^\*\_j/d\theta=0\\, as \\\sum_j\kappa_j Z^\*\_j\\ is
+equal to the total production whatever the parameters.
 
 The derivatives become large close to a bifurcation, when the stability
 margin

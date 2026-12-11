@@ -470,6 +470,15 @@ destination locations, using
 and
 [`destination_positions<-()`](https://fabrice-rossi.github.io/blvim/reference/destination_positions.md).
 
+### Origin and destination location variables
+
+Spatial interaction models can store any other data about the origin and
+destination locations (e.g. their population or their region) as data
+frames with one row per location, using
+[`origin_variables<-()`](https://fabrice-rossi.github.io/blvim/reference/origin_variables.md)
+and
+[`destination_variables<-()`](https://fabrice-rossi.github.io/blvim/reference/destination_variables.md).
+
 ### Specifying location data
 
 In addition to the functions mentioned above, location data can be
@@ -488,6 +497,12 @@ interpreted except for the following ones:
   [`origin_positions<-()`](https://fabrice-rossi.github.io/blvim/reference/origin_positions.md)
   and
   [`destination_positions<-()`](https://fabrice-rossi.github.io/blvim/reference/destination_positions.md)
+
+- `variables` is used to specify location variables and its content has
+  to follow the restrictions documented in
+  [`origin_variables<-()`](https://fabrice-rossi.github.io/blvim/reference/origin_variables.md)
+  and
+  [`destination_variables<-()`](https://fabrice-rossi.github.io/blvim/reference/destination_variables.md)
 
 ## References
 

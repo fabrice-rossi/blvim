@@ -29,6 +29,7 @@ object)."><meta property="og:image" content="https://fabrice-rossi.github.io/blv
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
+    <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
@@ -66,7 +67,7 @@ object).</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="co"># S3 method for class 'sim_list'</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span></span>
 <span>  <span class="va">object</span>,</span>
-<span>  flows <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"full"</span>, <span class="st">"destination"</span>, <span class="st">"attractiveness"</span><span class="op">)</span>,</span>
+<span>  flows <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"full"</span>, <span class="st">"destination"</span>, <span class="st">"attractiveness"</span>, <span class="st">"activity"</span>, <span class="st">"nodal"</span>, <span class="st">"main"</span><span class="op">)</span>,</span>
 <span>  with_names <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  with_positions <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  cut_off <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">.Machine</span><span class="op">$</span><span class="va">double.eps</span><span class="op">^</span><span class="fl">0.5</span>,</span>
@@ -74,8 +75,19 @@ object).</p>
 <span>  with_labels <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  qmin <span class="op">=</span> <span class="fl">0.05</span>,</span>
 <span>  qmax <span class="op">=</span> <span class="fl">0.95</span>,</span>
-<span>  normalisation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"origin"</span>, <span class="st">"full"</span><span class="op">)</span>,</span>
-<span>  <span class="va">...</span></span>
+<span>  normalisation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"origin"</span>, <span class="st">"none"</span>, <span class="st">"full"</span><span class="op">)</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  flow_transform <span class="op">=</span> <span class="st">"identity"</span>,</span>
+<span>  flow_linewidth <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  flow_alpha <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  disk_alpha <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  disk_size <span class="op">=</span> <span class="fl">6</span>,</span>
+<span>  quantile_colours <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>upper <span class="op">=</span> <span class="st">"#9ecae1"</span>, median <span class="op">=</span> <span class="cn">NA</span>, lower <span class="op">=</span> <span class="st">"#3182bd"</span><span class="op">)</span>,</span>
+<span>  disk_colour <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  name_avoid_flows <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"blvim.name_avoid_flows"</span>, <span class="fl">0.25</span><span class="op">)</span>,</span>
+<span>  name_locations <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"values"</span>, <span class="st">"all"</span><span class="op">)</span>,</span>
+<span>  main_tolerance <span class="op">=</span> <span class="fl">0.1</span>,</span>
+<span>  background <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -88,7 +100,8 @@ object).</p>
 
 
 <dt id="arg-flows">flows<a class="anchor" aria-label="anchor" href="#arg-flows"></a></dt>
-<dd><p><code>"full"</code> (default), <code>"destination"</code> or <code>"attractiveness"</code>, see
+<dd><p><code>"full"</code> (default), <code>"destination"</code>, <code>"attractiveness"</code>,
+<code>"activity"</code>, <code>"nodal"</code> (non bipartite models only) or <code>"main"</code>, see
 details.</p></dd>
 
 
@@ -103,10 +116,18 @@ on location positions (<code>FALSE</code> by default)</p></dd>
 
 
 <dt id="arg-cut-off">cut_off<a class="anchor" aria-label="anchor" href="#arg-cut-off"></a></dt>
-<dd><p>cut-off limit for inclusion of a graphical primitive when
-<code>with_positions = TRUE</code>. In the attractiveness or destination
-representation, circles are removed when the corresponding upper quantile
-value is below the cut-off.</p></dd>
+<dd><p>cut-off limit for inclusion of a graphical primitive, see
+details. In the flow representations, the flows are removed when their
+upper quantile is below the cut-off (after normalisation). In the
+destination flow or attractiveness maps, the disks are removed when the
+corresponding upper quantile is below the cut-off, and in the activity
+map when the share of the models in which the destination is active is
+below it. In the representations of the nodal and main flows, the pairs
+of locations are removed when their share is below the cut-off. The
+cut-off is absolute, in the unit of the represented values. The default
+value, <code>100 * sqrt(.Machine$double.eps)</code> (about 1.5e-6), only removes the
+numerical zeros: all the flows that are nodal (or main) in at least one
+model are represented.</p></dd>
 
 
 <dt id="arg-adjust-limits">adjust_limits<a class="anchor" aria-label="anchor" href="#arg-adjust-limits"></a></dt>
@@ -131,15 +152,123 @@ text. If <code>TRUE</code>, names are shown using labels.</p></dd>
 
 
 <dt id="arg-normalisation">normalisation<a class="anchor" aria-label="anchor" href="#arg-normalisation"></a></dt>
-<dd><p>when <code>flows="full"</code>, the flows can be reported without
-normalisation (<code>normalisation="none"</code>, the default value) or they can be
-normalised, either to sum to one for each origin location
-(<code>normalisation="origin"</code>) or to sum to one globally
-(<code>normalisation="full"</code>).</p></dd>
+<dd><p>when <code>flows="full"</code>, the flows can be normalised to sum
+to one for each origin location (<code>normalisation="origin"</code>, the default
+value), normalised to sum to one globally (<code>normalisation="full"</code>) or
+reported without normalisation (<code>normalisation="none"</code>). The default
+shows the variability of the flows of each origin whatever its
+production: without it, the origins with large productions set the scale
+of the figure and can hide the variability of the other ones.
+<code><a href="fortify.sim_list.html">fortify.sim_list()</a></code> returns the flows without normalisation by default.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>additional parameters, not used currently</p></dd>
+<dd><p>additional (named) parameters of the layer of the arrows, for
+<code>flows = "full"</code>, <code>"nodal"</code> or <code>"main"</code> with positions, see details</p></dd>
+
+
+<dt id="arg-flow-transform">flow_transform<a class="anchor" aria-label="anchor" href="#arg-flow-transform"></a></dt>
+<dd><p>transformation of the scale of the widths of the
+lines that represent the individual flows (<code>flows = "full"</code> with
+positions), see <code><a href="autoplot.sim.html">autoplot.sim()</a></code></p></dd>
+
+
+<dt id="arg-flow-linewidth">flow_linewidth<a class="anchor" aria-label="anchor" href="#arg-flow-linewidth"></a></dt>
+<dd><p>range of the widths of the lines that represent the
+individual flows (<code>flows = "full"</code>, <code>"nodal"</code> or <code>"main"</code> with
+positions), see <code><a href="autoplot.sim.html">autoplot.sim()</a></code>: two non negative values, <code>NULL</code>
+(default) for <code>c(0, 1.5)</code> for <code>"full"</code>, and for <code>c(0.25, 1.5)</code> for
+<code>"nodal"</code> and <code>"main"</code> (whose widths go from a share of 0 to a share
+of 1)</p></dd>
+
+
+<dt id="arg-flow-alpha">flow_alpha<a class="anchor" aria-label="anchor" href="#arg-flow-alpha"></a></dt>
+<dd><p>transparency of the lines that represent the individual
+flows (<code>flows = "full"</code>, <code>"nodal"</code> or <code>"main"</code> with positions), a value
+between 0 (transparent) and 1 (opaque, the default)</p></dd>
+
+
+<dt id="arg-disk-alpha">disk_alpha<a class="anchor" aria-label="anchor" href="#arg-disk-alpha"></a></dt>
+<dd><p>transparency of the disks of the maps
+(<code>flows = "destination"</code>, <code>"attractiveness"</code> or <code>"activity"</code>, with
+positions), a value between 0 (transparent) and 1 (opaque, the default)</p></dd>
+
+
+<dt id="arg-disk-size">disk_size<a class="anchor" aria-label="anchor" href="#arg-disk-size"></a></dt>
+<dd><p>size of the largest disk of the maps (same cases as
+<code>disk_alpha</code>), a positive number (6 by default), as with the <code>max_size</code>
+parameter of <code><a href="https://ggplot2.tidyverse.org/reference/scale_size.html" class="external-link">ggplot2::scale_size_area()</a></code></p></dd>
+
+
+<dt id="arg-quantile-colours">quantile_colours<a class="anchor" aria-label="anchor" href="#arg-quantile-colours"></a></dt>
+<dd><p>colours of the quantiles, in the representations
+of the flows (<code>flows = "full"</code>) and in the maps of the destination
+values (<code>flows = "destination"</code> or <code>"attractiveness"</code> with
+<code>with_positions = TRUE</code>): a character vector of three colours named
+<code>"upper"</code>, <code>"median"</code> and <code>"lower"</code>, in any order. The median can be
+<code>NA</code> (default) for the ink of the theme of the plot (black with the
+default theme), even when the theme is added after the plot is built.
+The default is light blue for the upper quantile and dark blue for the
+lower one. With positions and <code>flows = "full"</code>, the median colour is the
+colour of the arrows: it replaces the deprecated <code>colour</code> parameter in
+<code>...</code>.</p></dd>
+
+
+<dt id="arg-disk-colour">disk_colour<a class="anchor" aria-label="anchor" href="#arg-disk-colour"></a></dt>
+<dd><p>colour of the disks of the activity map
+(<code>flows = "activity"</code> with <code>with_positions = TRUE</code>): a single colour,
+<code>NULL</code> (default) for the default colour of the theme</p></dd>
+
+
+<dt id="arg-name-avoid-flows">name_avoid_flows<a class="anchor" aria-label="anchor" href="#arg-name-avoid-flows"></a></dt>
+<dd><p>the arrows avoided by the names on the flow maps
+with names (<code>flows = "full"</code>, <code>"nodal"</code> or <code>"main"</code> with
+<code>with_positions = TRUE</code> and <code>with_names = TRUE</code>): a single number between
+0 and 1, the names avoid the drawn arrows of the medians whose median is
+at least this fraction of the largest drawn median (of the shares whose
+share is at least this fraction of the largest drawn share for <code>"nodal"</code>
+and <code>"main"</code>; 0 for all the drawn arrows). <code>NULL</code> or <code>NA</code>
+disables this repulsion. The default value is given by the package
+option <code>blvim.name_avoid_flows</code>, 0.25 when it is not set: use
+<code>options(blvim.name_avoid_flows = NA)</code> to disable the repulsion
+globally. The width of the zones avoided along the arrows is set by the
+option <code>blvim.name_avoid_size</code> (the <code>point.size</code> of ggrepel, 1 by
+default, see <a href="blvim-package.html">blvim-package</a>). This argument has no effect without the
+ggrepel package, as the names are then placed next to the locations
+without repulsion.</p></dd>
+
+
+<dt id="arg-name-locations">name_locations<a class="anchor" aria-label="anchor" href="#arg-name-locations"></a></dt>
+<dd><p>the locations named on the flow maps with names
+(same cases as <code>name_avoid_flows</code>): <code>"values"</code> (default) names the
+destinations of the drawn flows, while <code>"all"</code> also names their origins,
+each location being named once (in each panel of
+<code><a href="grid_var_autoplot.html">grid_var_autoplot()</a></code>).</p></dd>
+
+
+<dt id="arg-main-tolerance">main_tolerance<a class="anchor" aria-label="anchor" href="#arg-main-tolerance"></a></dt>
+<dd><p>the relative tolerance of the main flows
+(<code>flows = "main"</code>), a single number in \([0, 1)\) (0.1 by default): the
+main flows of an origin are its flows that are at least
+<code>1 - main_tolerance</code> times its largest flow, see <code><a href="main_flows.html">main_flows()</a></code>. A
+warning is issued when it is given for another representation.</p></dd>
+
+
+<dt id="arg-background">background<a class="anchor" aria-label="anchor" href="#arg-background"></a></dt>
+<dd><p>a background drawn below all the layers of the maps
+(<code>with_positions = TRUE</code>): a ggplot2 layer, such as
+<code>ggplot2::geom_sf(data = borders)</code> for the borders of regions (an sf
+object) or <code><a href="https://ggplot2.tidyverse.org/reference/annotation_raster.html" class="external-link">ggplot2::annotation_raster()</a></code> for an image, or a list of
+layers, drawn in their order. The layers keep their own data and do not
+inherit the aesthetics of the map (<code>inherit.aes = FALSE</code>); they are
+repeated in all the panels. <code>NULL</code> (default) draws no background. A
+warning is issued when it is given for a figure that is not a map. With
+<code><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">ggplot2::geom_sf()</a></code>, ggplot2 uses <code><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">ggplot2::coord_sf()</a></code> by default, and
+a coordinate system added to the plot, e.g.
+<code>coord_sf(crs = "epsg:4326")</code>, replaces it. Unless <code>adjust_limits</code> is
+<code>TRUE</code>, the limits of the map remain those of the locations, whatever
+the extent of the background; otherwise, they include the background
+(the limits of <code><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">ggplot2::coord_sf()</a></code>, <code>xlim</code> and <code>ylim</code>, restrict them).</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -149,24 +278,37 @@ normalised, either to sum to one for each origin location
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The graphical representation depends on the values of <code>flows</code> and
-<code>with_positions</code>. It is based on the data frame representation produced by
-<code><a href="fortify.sim_list.html">fortify.sim_list()</a></code>. In all cases, the variations of the flows are
-represented via quantiles of their distribution over the collection of models
-(computed with <code><a href="quantile.sim_list.html">quantile.sim_list()</a></code>). For instance, when <code>flows</code> is
-<code>"destination"</code>, the function computes the quantiles of the incoming flows
-observed in the collection at each destination. We consider three quantiles:</p><ul><li><p>a lower quantile <code>qmin</code> defaulting to 0.05;</p></li>
+<code>with_positions</code>. Except for <code>flows = "activity"</code>, <code>"nodal"</code> and <code>"main"</code>,
+it is based on the data frame representation produced by
+<code><a href="fortify.sim_list.html">fortify.sim_list()</a></code>: the variations of
+the flows are represented via quantiles of their distribution over the
+collection of models (computed with <code><a href="quantile.sim_list.html">quantile.sim_list()</a></code>). For instance,
+when <code>flows</code> is <code>"destination"</code>, the function computes the quantiles of the
+incoming flows observed in the collection at each destination. We consider
+three quantiles:</p><ul><li><p>a lower quantile <code>qmin</code> defaulting to 0.05;</p></li>
 <li><p>the median;</p></li>
 <li><p>an upper quantile <code>qmax</code> defaulting to 0.95.</p></li>
-</ul><p>If <code>with_positions</code> is <code>FALSE</code> (default value), the graphical representations
+</ul><p>The nested squares and disks described below use the same encoding of the
+three quantiles: a light blue square or disk for the upper quantile, a dark
+blue one for the lower quantile, and the outline of a square or disk for
+the median, in the ink of the theme of the plot (black with the default
+theme). Their areas are proportional to the represented values, and a
+zero quantile gives no square or disk: a destination with no dark
+disk receives no flow in some of the models, and a destination with only a
+light disk in most of them. A legend explains the encoding. Its colours
+are set by <code>quantile_colours</code> (use it rather than adding a fill or colour
+scale, which would replace the manual scales built by the function,
+ggplot2 reports it).</p>
+<p>If <code>with_positions</code> is <code>FALSE</code> (default value), the graphical representations
 are "abstract". Depending on <code>flows</code> we have the following representations:</p><ul><li><p><code>"full"</code>: the function displays the quantiles over the collection of
 models of the flows using nested squares (<code><a href="flows.html">flows()</a></code>). The graph is organised
 as a matrix with origin locations on rows and destination locations on columns.
 At each row and column intersection, three nested squares represent
 respectively the lower quantile, the median and the upper quantile of the
 distribution of the flows between the corresponding origin and destination
-locations over the collection of models. The median square borders are
-thicker than the other two squares. The area of each square is proportional
-to the represented value.</p></li>
+locations over the collection of models, as described above. The quantiles
+are divided by their maximal value (unless <code>normalisation = "origin"</code>), so
+that the largest square almost fills its cell.</p></li>
 <li><p><code>"destination"</code>: the function displays the quantiles over the collection
 of models of the incoming flows for each destination location (using
 <code><a href="destination_flow.html">destination_flow()</a></code>). Quantiles are represented using
@@ -178,43 +320,115 @@ collection of models of the attractiveness of each destination location (as
 given by <code><a href="attractiveness.html">attractiveness()</a></code>). The graphical representation is the same as for
 <code>"destination"</code>. This is interesting for dynamic models where those values
 are updated during the iterations (see <code><a href="blvim.html">blvim()</a></code> for details). When the
-calculation has converged (see <code><a href="sim_converged.html">sim_converged()</a></code>), both <code>"destination"</code> and
-<code>"attractiveness"</code> graphics should be almost identical.</p></li>
-</ul><p>When the <code>with_names</code> parameter is <code>TRUE</code>, the location names
+calculations have converged (see <code><a href="sim_converged.html">sim_converged()</a></code>), the <code>"destination"</code> and
+<code>"attractiveness"</code> graphics are almost identical when all the conversion
+factors are equal to one (the default, see <code><a href="sim_conversion.html">sim_conversion()</a></code>), and differ
+by these factors otherwise.</p></li>
+<li><p><code>"activity"</code>: the function displays with a bar plot the share of the
+models of the collection in which each destination is active (see
+<code><a href="sim_active.html">sim_active()</a></code>, the share is computed with <code><a href="grid_sim_active.html">grid_sim_active()</a></code>), from 0 to</p></li>
+</ul><ol><li><p>The activity of the destinations is only defined for models computed
+by <code><a href="blvim.html">blvim()</a></code>. In the collections of models of the
+Boltzmann-Lotka-Volterra model, the main variation of the destinations is
+often whether they are active: this representation shows it directly.</p></li>
+</ol><ul><li><p><code>"nodal"</code>: for each pair of an origin and a destination, the function
+computes the share of the models of the collection in which the flow from
+the origin to the destination is a nodal flow (see <code><a href="nd_graph.html">nd_graph()</a></code> and the
+<code>"nodal"</code> representation of <code><a href="autoplot.sim.html">autoplot.sim()</a></code>), and displays these shares as
+a matrix with origin locations in rows and destination locations in
+columns. The colour of a cell gives the share, on a fixed scale from 0 to
+1, from light blue to dark blue (the legend is titled "share"), and the
+pairs whose share is below <code>cut_off</code> give empty cells: with the default
+<code>cut_off</code>, every flow that is nodal in at least one model is shown. The
+nodal flows are only defined for non bipartite models.</p></li>
+<li><p><code>"main"</code>: the same representation for the main flows (see <code><a href="main_flows.html">main_flows()</a></code>
+and the <code>"main"</code> representation of <code><a href="autoplot.sim.html">autoplot.sim()</a></code>): the share of the
+models in which the flow is a main flow of its origin, i.e. is at least
+<code>1 - main_tolerance</code> times its largest flow. The main flows are defined for
+all the collections, bipartite or not. In non bipartite collections, the
+diagonal cells show the share of the models in which a location is a main
+destination of itself.</p></li>
+</ul><p>The quantiles are not used by <code>"activity"</code>, <code>"nodal"</code> and <code>"main"</code>: a
+warning is issued when <code>qmin</code> or <code>qmax</code> is given for them, as for
+<code>normalisation</code> with any representation but <code>"full"</code>.</p>
+<p>When the <code>with_names</code> parameter is <code>TRUE</code>, the location names
 (<code><a href="location_names.html">location_names()</a></code>) are used to label the axes of the graphical
 representation. If names are not specified, they are replaced by indexes.
-In the matrix representations of the flows, the names of the destinations
-are displayed vertically when they would overlap otherwise (adding a
-complete theme such as <code><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">ggplot2::theme_light()</a></code> cancels this setting).</p>
+In the matrix representations of the flows, with the crossbars and in the
+bar plots, the destinations are shown from left to right in their order,
+and their names are displayed vertically when they would overlap otherwise
+(adding a complete theme such as <code><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">ggplot2::theme_light()</a></code> cancels this
+setting).</p>
 <p>When the <code>with_positions</code> parameter is <code>TRUE</code>, the location positions
 (<code><a href="location_positions.html">location_positions()</a></code>) are used to produce more "geographically informed"
 representations. Note that if no positions are known for the locations,
-using <code>with_positions = TRUE</code> is an error. Moreover, <code>flows = "full"</code> is not
-supported: the function will issue a warning and revert to the position-free
-representation if this value is used.</p>
-<p>The representations for <code>flows="destination"</code> and <code>flows="attractiveness"</code>
-are based on the same principle. Each destination location is represented by
-a collection of three nested circles centred on the corresponding location
-position, representing respectively the lower quantile, the median and the
-upper quantile of the incoming flows or of the attractivenesses. The
-diameters of the circles are proportional to the quantities they represent.
-The border of the median circle is thicker than those of the other
-circles.</p>
+using <code>with_positions = TRUE</code> is an error. Depending on <code>flows</code> we have the
+following representations:</p><ul><li><p><code>"full"</code>: the individual flows are drawn as arrows from the origin
+locations to the destination locations, as in <code><a href="autoplot.sim.html">autoplot.sim()</a></code>. The width
+of each arrow is proportional to the median of the flow (from 0 to 1.5 by
+default, see <code>flow_linewidth</code>), and the arrow is drawn over a light blue
+line whose width is proportional to the upper quantile of the flow: this
+line shows how large the flow can be in the collection. Only the flows
+whose upper quantile is above <code>cut_off</code> are drawn (without their arrow when
+their median is below <code>cut_off</code>). The arrows are drawn by the layer used by
+<code><a href="autoplot.sim.html">autoplot.sim()</a></code>, with the same parameters: <code>flow_transform</code>,
+<code>flow_linewidth</code> and <code>flow_alpha</code>, and the parameters in <code>...</code> (they must
+be named), such as <code>arrow</code>, <code>separation</code>, <code>gap</code> or <code>exclusion_radius</code>.
+The light lines and the arrows have the colours of the upper quantile and
+of the median given by <code>quantile_colours</code>. The flows can be normalised as
+in the matrix representation (<code>normalisation</code>).</p></li>
+<li><p><code>"destination"</code> and <code>"attractiveness"</code>: each destination location is
+represented by three nested disks centred on its position, representing
+respectively the lower quantile, the median and the upper quantile of the
+incoming flows or of the attractivenesses, as described above. Only the
+destinations whose upper quantile is above <code>cut_off</code> are drawn, and the
+quantiles below <code>cut_off</code> give no disk.</p></li>
+<li><p><code>"activity"</code>: the function draws at each destination location a disk
+(of the default colour of the theme, or of the colour <code>disk_colour</code>) whose
+area is proportional to the share of the models in which the destination
+is active. The scale goes from 0 to 1, so that a destination
+active in all the models has the largest disk, and the maps of different
+collections can be compared. Only the destinations whose share is above
+<code>cut_off</code> are drawn.</p></li>
+<li><p><code>"nodal"</code> and <code>"main"</code>: each pair of locations whose share (see above)
+is at least <code>cut_off</code> is drawn as an arrow from the origin to the
+destination, as in <code><a href="autoplot.sim.html">autoplot.sim()</a></code>, whose width gives the share on a fixed
+scale from 0 to 1 (from 0.25 to 1.5 by default, see <code>flow_linewidth</code>), so
+that the maps of different collections can be compared; the legend of the
+widths is titled "share". The arrows have the ink of the theme (black with
+the default theme), the transparency <code>flow_alpha</code> and the parameters in
+<code>...</code> (<code>flow_transform</code> is not used, as the scale of the shares is fixed).
+As the zero-length segments of the other flow maps, the main flows of the
+locations to themselves are not drawn. With the default <code>cut_off</code>, every
+flow that is nodal (or main) in at least one model is drawn: a larger
+<code>cut_off</code>, e.g. 0.5, keeps only the flows that are nodal (or main) in a
+given share of the models.</p></li>
+</ul><p>The size of the largest disk is given by <code>disk_size</code> (6 by default), and
+their transparency by <code>disk_alpha</code> (1, opaque disks, by default): use these
+parameters rather than adding a size scale, which would replace the area
+scale built by the function (<code><a href="https://ggplot2.tidyverse.org/reference/scale_size.html" class="external-link">ggplot2::scale_size_area()</a></code>, ggplot2 reports
+it).</p>
 <p>When both <code>with_positions</code> and <code>with_names</code> are <code>TRUE</code>, the names of the
-destinations are added to the graphical representation. If <code>with_labels</code> is
-<code>TRUE</code> the names are represented as labels instead of plain text (see
-<code><a href="https://ggplot2.tidyverse.org/reference/geom_text.html" class="external-link">ggplot2::geom_label()</a></code>). If the <code>ggrepel</code> package is installed, its
-functions are used instead of <code>ggplot2</code> native functions.</p>
+destinations are added to the graphical representation (the destinations of
+the drawn flows for <code>flows = "full"</code>, <code>"nodal"</code> and <code>"main"</code>). If
+<code>with_labels</code> is <code>TRUE</code> the names are represented as labels instead of plain
+text (see <code><a href="https://ggplot2.tidyverse.org/reference/geom_text.html" class="external-link">ggplot2::geom_label()</a></code>). If the <code>ggrepel</code> package is installed,
+its functions are used instead of <code>ggplot2</code> native functions, and the names
+are kept away from the disks, whatever their size. On the flow maps, they are
+also kept away from the largest arrows of the medians (see
+<code>name_avoid_flows</code>), or of the shares for <code>"nodal"</code> and <code>"main"</code>, and
+<code>name_locations = "all"</code> also names the origins of the drawn flows.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="fortify.sim_list.html">fortify.sim_list()</a></code>, <code><a href="quantile.sim_list.html">quantile.sim_list()</a></code>, <code><a href="autoplot.sim.html">autoplot.sim()</a></code>,
-<code><a href="grid_var_autoplot.html">grid_var_autoplot()</a></code></p></div>
+    <div class="dont-index"><p><code><a href="fortify.sim_list.html">fortify.sim_list()</a></code>, <code><a href="quantile.sim_list.html">quantile.sim_list()</a></code>, <code><a href="grid_sim_active.html">grid_sim_active()</a></code>,
+<code><a href="nd_graph.html">nd_graph()</a></code>, <code><a href="main_flows.html">main_flows()</a></code>, <code><a href="autoplot.sim.html">autoplot.sim()</a></code>, <code><a href="grid_var_autoplot.html">grid_var_autoplot()</a></code></p></div>
     </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">positions</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">french_cities</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"th_longitude"</span>, <span class="st">"th_latitude"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">positions</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"longitude"</span>, <span class="st">"latitude"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">distances</span> <span class="op">&lt;-</span> <span class="va">french_cities_distances</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">]</span> <span class="op">/</span> <span class="fl">1000</span> <span class="co">## convert to km</span></span></span>
 <span class="r-in"><span><span class="va">production</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">10</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">attractiveness</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">french_cities</span><span class="op">$</span><span class="va">area</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">]</span><span class="op">)</span></span></span>
@@ -241,19 +455,22 @@ functions are used instead of <code>ggplot2</code> native functions.</p>
 <span class="r-in"><span>  qmin <span class="op">=</span> <span class="fl">0</span>, qmax <span class="op">=</span> <span class="fl">1</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="autoplot.sim_list-3.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="co">## share of the models in which each destination is active</span></span></span>
+<span class="r-in"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">all_flows</span>, flows <span class="op">=</span> <span class="st">"activity"</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="autoplot.sim_list-4.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">all_flows</span>,</span></span>
 <span class="r-in"><span>  flows <span class="op">=</span> <span class="st">"destination"</span>, with_positions <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
 <span class="r-in"><span>  qmin <span class="op">=</span> <span class="fl">0</span>, qmax <span class="op">=</span> <span class="fl">1</span></span></span>
-<span class="r-in"><span><span class="op">)</span> <span class="op">+</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_size.html" class="external-link">scale_size_continuous</a></span><span class="op">(</span>range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">6</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="autoplot.sim_list-4.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="autoplot.sim_list-5.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">all_flows</span>,</span></span>
 <span class="r-in"><span>  flows <span class="op">=</span> <span class="st">"destination"</span>, with_positions <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
 <span class="r-in"><span>  qmin <span class="op">=</span> <span class="fl">0</span>, qmax <span class="op">=</span> <span class="fl">1</span>,</span></span>
 <span class="r-in"><span>  cut_off <span class="op">=</span> <span class="fl">1.1</span></span></span>
 <span class="r-in"><span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="autoplot.sim_list-5.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="autoplot.sim_list-6.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">all_flows</span>,</span></span>
 <span class="r-in"><span>  flows <span class="op">=</span> <span class="st">"destination"</span>, with_positions <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
 <span class="r-in"><span>  with_names <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
@@ -262,7 +479,45 @@ functions are used instead of <code>ggplot2</code> native functions.</p>
 <span class="r-in"><span>  cut_off <span class="op">=</span> <span class="fl">1.1</span></span></span>
 <span class="r-in"><span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="autoplot.sim_list-6.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="autoplot.sim_list-7.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="co">## median flows over their 95% quantile</span></span></span>
+<span class="r-in"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">all_flows</span>,</span></span>
+<span class="r-in"><span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
+<span class="r-in"><span>  cut_off <span class="op">=</span> <span class="fl">0.05</span></span></span>
+<span class="r-in"><span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="autoplot.sim_list-8.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="co">## other colours of the quantiles</span></span></span>
+<span class="r-in"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">all_flows</span>,</span></span>
+<span class="r-in"><span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, cut_off <span class="op">=</span> <span class="fl">0.05</span>,</span></span>
+<span class="r-in"><span>  quantile_colours <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    upper <span class="op">=</span> <span class="st">"grey80"</span>, median <span class="op">=</span> <span class="st">"darkred"</span>, lower <span class="op">=</span> <span class="st">"grey40"</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="autoplot.sim_list-9.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="co">## activity map, with smaller disks</span></span></span>
+<span class="r-in"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">all_flows</span>,</span></span>
+<span class="r-in"><span>  flows <span class="op">=</span> <span class="st">"activity"</span>, with_positions <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
+<span class="r-in"><span>  with_names <span class="op">=</span> <span class="cn">TRUE</span>, disk_size <span class="op">=</span> <span class="fl">4</span></span></span>
+<span class="r-in"><span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="autoplot.sim_list-10.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="co">## share of the models in which each flow is a nodal flow</span></span></span>
+<span class="r-in"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">all_flows</span>, flows <span class="op">=</span> <span class="st">"nodal"</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="autoplot.sim_list-11.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">all_flows</span>,</span></span>
+<span class="r-in"><span>  flows <span class="op">=</span> <span class="st">"nodal"</span>, with_positions <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span></span></span>
+<span class="r-in"><span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="autoplot.sim_list-12.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="co">## main flows present in at least half of the models</span></span></span>
+<span class="r-in"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">all_flows</span>,</span></span>
+<span class="r-in"><span>  flows <span class="op">=</span> <span class="st">"main"</span>, with_positions <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
+<span class="r-in"><span>  cut_off <span class="op">=</span> <span class="fl">0.5</span></span></span>
+<span class="r-in"><span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="autoplot.sim_list-13.png" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

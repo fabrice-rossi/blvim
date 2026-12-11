@@ -20,7 +20,12 @@ autoplot(
   cut_off = 0.01,
   adjust_limits = FALSE,
   with_labels = FALSE,
-  ...
+  ...,
+  disk_alpha = 1,
+  disk_size = 6,
+  kind_colours = NULL,
+  sign_colours = NULL,
+  background = NULL
 )
 ```
 
@@ -54,8 +59,9 @@ autoplot(
 
 - cut_off:
 
-  cut-off limit for inclusion of a destination in the position-based
-  representation of an eigenvector (default: 0.01)
+  relative cut-off limit for inclusion of a destination in the
+  position-based representation of an eigenvector (default: 0.01), see
+  details
 
 - adjust_limits:
 
@@ -72,7 +78,60 @@ autoplot(
 
 - ...:
 
-  additional parameters (not used currently)
+  not used, must be empty (an error is raised otherwise, e.g. for a
+  misspelled argument name)
+
+- disk_alpha:
+
+  transparency of the disks of the position-based representation of an
+  eigenvector, a value between 0 (transparent) and 1 (opaque, the
+  default)
+
+- disk_size:
+
+  size of the largest disk of the position-based representation of an
+  eigenvector, a positive number (6 by default), as with the `max_size`
+  parameter of
+  [`ggplot2::scale_size_area()`](https://ggplot2.tidyverse.org/reference/scale_size.html)
+
+- kind_colours:
+
+  colours of the points of the spectrum (`type = "spectrum"`): a
+  character vector of two colours named `"eigenvalue"` and
+  `"transverse rate"`, e.g.
+  `c(eigenvalue = "black", "transverse rate" = "grey60")`. The default
+  `NULL` gives the colours of the default colour scale of ggplot2.
+
+- sign_colours:
+
+  colours of the disks of the position-based representation of an
+  eigenvector: a character vector of two colours named `"+"` (positive
+  components) and `"-"` (negative components), e.g.
+  `c("+" = "darkred", "-" = "steelblue")`. The default `NULL` gives the
+  colours of the default fill scale of ggplot2.
+
+- background:
+
+  a background drawn below all the layers of the maps
+  (`with_positions = TRUE`): a ggplot2 layer, such as
+  `ggplot2::geom_sf(data = borders)` for the borders of regions (an sf
+  object) or
+  [`ggplot2::annotation_raster()`](https://ggplot2.tidyverse.org/reference/annotation_raster.html)
+  for an image, or a list of layers, drawn in their order. The layers
+  keep their own data and do not inherit the aesthetics of the map
+  (`inherit.aes = FALSE`); they are repeated in all the panels. `NULL`
+  (default) draws no background. A warning is issued when it is given
+  for a figure that is not a map. With
+  [`ggplot2::geom_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html),
+  ggplot2 uses
+  [`ggplot2::coord_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html)
+  by default, and a coordinate system added to the plot, e.g.
+  `coord_sf(crs = "epsg:4326")`, replaces it. Unless `adjust_limits` is
+  `TRUE`, the limits of the map remain those of the locations, whatever
+  the extent of the background; otherwise, they include the background
+  (the limits of
+  [`ggplot2::coord_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html),
+  `xlim` and `ylim`, restrict them).
 
 ## Value
 
@@ -85,7 +144,8 @@ rates of the linear dynamics around the equilibrium in decreasing order:
 the eigenvalues associated to the active destinations and the transverse
 rates of the inactive destinations, distinguished by colour. The
 equilibrium is stable if all of them are negative (below the dashed
-line), and the stability margin is the leftmost rate.
+line), and the stability margin is the leftmost rate. `kind_colours`
+sets the colours of the two kinds of rates.
 
 With `type = "eigenvector"`, the function displays the eigenvector of
 rank `which`, that is the eigenvector associated to the `which`-th
@@ -102,22 +162,27 @@ components. See
 for an interpretation of the eigenvectors.
 
 If `with_positions` is `FALSE` (default value), the components of the
-eigenvector are displayed with a bar plot (one bar per destination).
+eigenvector are displayed with a bar plot (one bar per destination, from
+left to right in the order of the destinations, as the columns of the
+flow matrix in
+[`autoplot.sim()`](https://fabrice-rossi.github.io/blvim/reference/autoplot.sim.md)).
 When `with_names` is `TRUE`, the destination names are used to label the
-horizontal axis (adding
-[`ggplot2::coord_flip()`](https://ggplot2.tidyverse.org/reference/coord_flip.html)
-makes long names easier to read).
+horizontal axis, vertically when they would overlap otherwise.
 
 If `with_positions` is `TRUE`, the function draws a disk at the position
 of each destination (see
 [`destination_positions()`](https://fabrice-rossi.github.io/blvim/reference/destination_positions.md)),
 whose area is proportional to the absolute value of the component and
-whose colour is its sign. Only destinations whose component is above the
-`cut_off` value in absolute value are included: as the eigenvectors have
-a unit Euclidean norm, the default value of 0.01 removes the negligible
-components. When `with_names` is `TRUE`, the names of those destinations
-are added as in
+whose colour is its sign. Only destinations whose component is above
+`cut_off` times the largest component in absolute value are included: as
+the scale of an eigenvector is arbitrary, `cut_off` is relative, as for
+[`autoplot.sim_sensitivity()`](https://fabrice-rossi.github.io/blvim/reference/autoplot.sim_sensitivity.md),
+and its default value of 0.01 removes the negligible components. When
+`with_names` is `TRUE`, the names of those destinations are added as in
 [`autoplot.sim()`](https://fabrice-rossi.github.io/blvim/reference/autoplot.sim.md).
+The largest component gives a disk of size `disk_size`, and `disk_alpha`
+sets the transparency of the disks. `sign_colours` sets the colours of
+the two signs.
 
 ## See also
 
@@ -130,6 +195,7 @@ are added as in
 
 ``` r
 positions <- as.matrix(french_cities[1:15, c("th_longitude", "th_latitude")])
+colnames(positions) <- c("longitude", "latitude")
 distances <- french_cities_distances[1:15, 1:15] / 1000 ## convert to km
 production <- rep(1, 15)
 attractiveness <- rep(1, 15)
@@ -141,9 +207,19 @@ model <- blvim(distances, production, 1.5, 1 / 50, attractiveness,
 stability <- sim_stability(model)
 ggplot2::autoplot(stability)
 
-ggplot2::autoplot(stability, "eigenvector", with_names = TRUE) +
-  ggplot2::coord_flip()
+ggplot2::autoplot(stability, "eigenvector", with_names = TRUE)
 
 ggplot2::autoplot(stability, "eigenvector", with_positions = TRUE) +
+  ggplot2::coord_sf(crs = "epsg:4326")
+
+## other colours
+ggplot2::autoplot(stability,
+  kind_colours = c(eigenvalue = "black", "transverse rate" = "grey60")
+)
+
+ggplot2::autoplot(stability, "eigenvector",
+  with_positions = TRUE,
+  sign_colours = c("+" = "darkred", "-" = "steelblue")
+) +
   ggplot2::coord_sf(crs = "epsg:4326")
 ```

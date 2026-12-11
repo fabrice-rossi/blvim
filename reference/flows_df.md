@@ -81,55 +81,42 @@ head(flows_df(model))
 #> 6          6               1 1.9685175       44109            75056
 ## with location data
 positions <- as.matrix(french_cities[1:10, c("th_longitude", "th_latitude")])
+colnames(positions) <- c("longitude", "latitude")
 model <- static_blvim(distances, production, 1.5, 1 / 500, attractiveness,
   origin_data = list(positions = positions),
   destination_data = list(positions = positions)
 )
 head(flows_df(model))
-#>   origin_idx destination_idx      flow origin_name origin_th_longitude
-#> 1          1               1 4.0969692       75056              2.3525
-#> 2          2               1 0.7071741       13055              5.3699
-#> 3          3               1 1.3143837       69123              4.8350
-#> 4          4               1 0.8712958       31555              1.4442
-#> 5          5               1 0.5849998       06088              7.2715
-#> 6          6               1 1.9685175       44109             -1.5543
-#>   origin_th_latitude destination_name destination_th_longitude
-#> 1            48.8564            75056                   2.3525
-#> 2            43.2966            75056                   2.3525
-#> 3            45.7676            75056                   2.3525
-#> 4            43.6046            75056                   2.3525
-#> 5            43.6960            75056                   2.3525
-#> 6            47.2184            75056                   2.3525
-#>   destination_th_latitude
-#> 1                 48.8564
-#> 2                 48.8564
-#> 3                 48.8564
-#> 4                 48.8564
-#> 5                 48.8564
-#> 6                 48.8564
+#>   origin_idx destination_idx      flow origin_name origin_longitude
+#> 1          1               1 4.0969692       75056           2.3525
+#> 2          2               1 0.7071741       13055           5.3699
+#> 3          3               1 1.3143837       69123           4.8350
+#> 4          4               1 0.8712958       31555           1.4442
+#> 5          5               1 0.5849998       06088           7.2715
+#> 6          6               1 1.9685175       44109          -1.5543
+#>   origin_latitude destination_name destination_longitude destination_latitude
+#> 1         48.8564            75056                2.3525              48.8564
+#> 2         43.2966            75056                2.3525              48.8564
+#> 3         45.7676            75056                2.3525              48.8564
+#> 4         43.6046            75056                2.3525              48.8564
+#> 5         43.6960            75056                2.3525              48.8564
+#> 6         47.2184            75056                2.3525              48.8564
 ## with names
 origin_names(model) <- french_cities$name[1:10]
 destination_names(model) <- french_cities$name[1:10]
 head(flows_df(model))
-#>   origin_idx destination_idx      flow origin_name origin_th_longitude
-#> 1          1               1 4.0969692       Paris              2.3525
-#> 2          2               1 0.7071741   Marseille              5.3699
-#> 3          3               1 1.3143837        Lyon              4.8350
-#> 4          4               1 0.8712958    Toulouse              1.4442
-#> 5          5               1 0.5849998        Nice              7.2715
-#> 6          6               1 1.9685175      Nantes             -1.5543
-#>   origin_th_latitude destination_name destination_th_longitude
-#> 1            48.8564            Paris                   2.3525
-#> 2            43.2966            Paris                   2.3525
-#> 3            45.7676            Paris                   2.3525
-#> 4            43.6046            Paris                   2.3525
-#> 5            43.6960            Paris                   2.3525
-#> 6            47.2184            Paris                   2.3525
-#>   destination_th_latitude
-#> 1                 48.8564
-#> 2                 48.8564
-#> 3                 48.8564
-#> 4                 48.8564
-#> 5                 48.8564
-#> 6                 48.8564
+#>   origin_idx destination_idx      flow origin_name origin_longitude
+#> 1          1               1 4.0969692       Paris           2.3525
+#> 2          2               1 0.7071741   Marseille           5.3699
+#> 3          3               1 1.3143837        Lyon           4.8350
+#> 4          4               1 0.8712958    Toulouse           1.4442
+#> 5          5               1 0.5849998        Nice           7.2715
+#> 6          6               1 1.9685175      Nantes          -1.5543
+#>   origin_latitude destination_name destination_longitude destination_latitude
+#> 1         48.8564            Paris                2.3525              48.8564
+#> 2         43.2966            Paris                2.3525              48.8564
+#> 3         45.7676            Paris                2.3525              48.8564
+#> 4         43.6046            Paris                2.3525              48.8564
+#> 5         43.6960            Paris                2.3525              48.8564
+#> 6         47.2184            Paris                2.3525              48.8564
 ```

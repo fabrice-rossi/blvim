@@ -31,6 +31,7 @@ defined."><meta property="og:image" content="https://fabrice-rossi.github.io/blv
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
+    <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
@@ -122,6 +123,8 @@ it is larger than <code>tolerance</code> and <code>NA</code> otherwise (degenera
 <li><p><code>active</code>: a logical vector identifying the active destinations</p></li>
 <li><p><code>positions</code>: the positions of the destinations (see
 <code><a href="destination_positions.html">destination_positions()</a></code>), used by <code><a href="autoplot.sim_stability.html">autoplot.sim_stability()</a></code></p></li>
+<li><p><code>variables</code>: the variables of the destinations (see
+<code><a href="destination_variables.html">destination_variables()</a></code>), used by <code><a href="fortify.sim_stability.html">fortify.sim_stability()</a></code></p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -150,7 +153,12 @@ the rate
 equilibrium. This rate is <code>Inf</code> (unstable) for a zero attractiveness,
 except in a converged model, where a zero is a positive value too small to be
 represented (for \(\alpha\) very close to one) and has the rate
-\(\alpha-1\).</p>
+\(\alpha-1\). The analysis is thus restricted to the destinations above
+<code>active_tolerance</code> for \(\alpha&lt;1\) too, although the maximum of the
+potential is then unique and interior: the tiny destinations only
+contribute their transverse rates, and their negligible flows are left out
+of the restricted model, whose eigenvalues neglect their coupling with the
+other destinations.</p>
 <p>The stability margin is the largest of all these rates. When it is negative,
 the equilibrium is stable and \(-1/\text{margin}\) is its slowest
 relaxation time. After a small perturbation, the deviation from the

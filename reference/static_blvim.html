@@ -29,6 +29,7 @@ proposed by A. Wilson."><meta property="og:image" content="https://fabrice-rossi
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
+    <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
@@ -172,6 +173,16 @@ destination locations, using <code><a href="origin_positions.html">origin_positi
 </div>
 
 <div class="section">
+<h3 id="origin-and-destination-location-variables">Origin and destination location variables<a class="anchor" aria-label="anchor" href="#origin-and-destination-location-variables"></a></h3>
+
+
+<p>Spatial interaction models can store any other data about the origin and
+destination locations (e.g. their population or their region) as data
+frames with one row per location, using <code><a href="origin_variables.html">origin_variables&lt;-()</a></code> and
+<code><a href="destination_variables.html">destination_variables&lt;-()</a></code>.</p>
+</div>
+
+<div class="section">
 <h3 id="specifying-location-data">Specifying location data<a class="anchor" aria-label="anchor" href="#specifying-location-data"></a></h3>
 
 
@@ -184,6 +195,9 @@ the restrictions documented in <code><a href="origin_names.html">origin_names&lt
 <li><p><code>positions</code> is used to specify location positions and its content has
 to follow the restrictions documented in <code><a href="origin_positions.html">origin_positions&lt;-()</a></code> and
 <code><a href="destination_positions.html">destination_positions&lt;-()</a></code></p></li>
+<li><p><code>variables</code> is used to specify location variables and its content has
+to follow the restrictions documented in <code><a href="origin_variables.html">origin_variables&lt;-()</a></code> and
+<code><a href="destination_variables.html">destination_variables&lt;-()</a></code></p></li>
 </ul></div>
 
     </div>
@@ -204,6 +218,7 @@ for location data.</p></div>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">positions</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">french_cities</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"th_longitude"</span>, <span class="st">"th_latitude"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">positions</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"longitude"</span>, <span class="st">"latitude"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">distances</span> <span class="op">&lt;-</span> <span class="va">french_cities_distances</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">]</span> <span class="op">/</span> <span class="fl">1000</span> <span class="co">## convert to km</span></span></span>
 <span class="r-in"><span><span class="va">production</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">10</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">attractiveness</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">french_cities</span><span class="op">$</span><span class="va">area</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">]</span><span class="op">)</span></span></span>
@@ -233,30 +248,30 @@ for location data.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="fu"><a href="location_positions.html">location_positions</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $origin</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    th_longitude th_latitude</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1        2.3525     48.8564</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2        5.3699     43.2966</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3        4.8350     45.7676</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4        1.4442     43.6046</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5        7.2715     43.6960</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6       -1.5543     47.2184</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7        3.8968     43.5985</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8        7.7520     48.5733</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9       -0.5794     44.8379</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10       3.0713     50.6305</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    longitude latitude</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     2.3525  48.8564</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2     5.3699  43.2966</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3     4.8350  45.7676</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4     1.4442  43.6046</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5     7.2715  43.6960</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6    -1.5543  47.2184</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7     3.8968  43.5985</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8     7.7520  48.5733</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9    -0.5794  44.8379</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10    3.0713  50.6305</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $destination</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    th_longitude th_latitude</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1        2.3525     48.8564</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2        5.3699     43.2966</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3        4.8350     45.7676</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4        1.4442     43.6046</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5        7.2715     43.6960</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6       -1.5543     47.2184</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7        3.8968     43.5985</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8        7.7520     48.5733</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9       -0.5794     44.8379</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10       3.0713     50.6305</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    longitude latitude</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     2.3525  48.8564</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2     5.3699  43.2966</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3     4.8350  45.7676</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4     1.4442  43.6046</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5     7.2715  43.6960</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6    -1.5543  47.2184</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7     3.8968  43.5985</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8     7.7520  48.5733</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9    -0.5794  44.8379</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10    3.0713  50.6305</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 </code></pre></div>
     </div>

@@ -725,21 +725,27 @@ In this example, the 20 starting points lead to 16 distinct final
 configurations, several of them with a potential very close to the best
 one.
 
-We can extract the corresponding models to display them all at once.
+We can extract the corresponding models to display them all at once. As
+the flows are concentrated on a few destinations, the widths of the
+lines are made proportional to the square root of the flows
+(`flow_transform = "sqrt"`) to reveal the smaller ones.
 
 ``` r
 
-destination_positions(model) <-
-  as.matrix(french_cities[1:15, c("th_longitude", "th_latitude")])
+positions <- as.matrix(french_cities[1:15, c("th_longitude", "th_latitude")])
+colnames(positions) <- c("longitude", "latitude")
+destination_positions(model) <- positions
 grid_autoplot(sim_df_runs(model, unique = TRUE), round(potential, 4),
-  with_positions = TRUE
+  with_positions = TRUE, flow_transform = "sqrt"
 ) +
-  coord_sf(crs = "epsg:4326")
+  coord_sf(crs = "epsg:4326") +
+  theme(axis.text = element_blank(), axis.ticks = element_blank())
 ```
 
 ![A grid of maps of the 15 French cities, one panel per distinct final
 configuration labelled by its potential, showing the flows between the
-cities.](potential_files/figure-html/unnamed-chunk-10-1.png)
+cities with line widths proportional to their square
+roots.](potential_files/figure-html/unnamed-chunk-10-1.png)
 
 The figure shows small variations in flows between the different
 solutions. Those differences are not massive, but they show that

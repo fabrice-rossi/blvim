@@ -125,9 +125,10 @@ Z_j=\frac{(D_j-\kappa_jZ_j)\\Z_j}{\kappa_j}
 \quad\text{("quadratic")}. \\ Osawa, Akamatsu and Kogure (2025) study
 the stability of the equilibria under a third dynamics, \\\dot
 Z_j=Z_j\pi_j(\mathbf{Z})\\, where \\\pi_j=D_j/Z_j-\kappa_j=\partial
-f/\partial Z_j\\ is the profit of a retailer located at destination
-\\j\\. It is a replicator dynamics (Taylor and Jonker, 1978) with a zero
-average payoff. The three dynamics have the common form
+f/\partial Z_j\\, which they interpret as the profit of a retailer
+located at destination \\j\\. It is a replicator dynamics (Taylor and
+Jonker, 1978) with a zero average payoff. The three dynamics have the
+common form
 
 \\ \dot{\mathbf{Z}}=M(\mathbf{Z})\\\nabla f(\mathbf{Z}), \qquad
 M(\mathbf{Z})={\rm diag}(\mathbf{Z}/\pmb{\kappa}),\quad {\rm
@@ -430,8 +431,9 @@ model <- blvim(distances, production, 1.5, 1 / 50, blvim_initialise(n = 20),
   bipartite = FALSE
 )
 destination_names(model) <- french_cities$name[1:15]
-destination_positions(model) <-
-  as.matrix(french_cities[1:15, c("th_longitude", "th_latitude")])
+positions <- as.matrix(french_cities[1:15, c("th_longitude", "th_latitude")])
+colnames(positions) <- c("longitude", "latitude")
+destination_positions(model) <- positions
 ```
 
 ### The Equilibrium
@@ -446,8 +448,7 @@ autoplot(model,
   flows = "full", with_positions = TRUE,
   show_attractiveness = TRUE, with_names = TRUE
 ) +
-  coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL)
+  coord_sf(crs = "epsg:4326")
 ```
 
 ![Map of the equilibrium. Marseille and Saint-Étienne have the largest
@@ -581,8 +582,7 @@ meaningful.
 ``` r
 
 autoplot(stability, "eigenvector", with_positions = TRUE, with_names = TRUE) +
-  coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL)
+  coord_sf(crs = "epsg:4326")
 ```
 
 ![Map of the slowest direction. Two disks of similar sizes and opposite
@@ -608,14 +608,13 @@ here for the third one.
 
 ``` r
 
-autoplot(stability, "eigenvector", which = 3, with_names = TRUE) +
-  coord_flip()
+autoplot(stability, "eigenvector", which = 3, with_names = TRUE)
 ```
 
-![Horizontal bar plot of the components of the third eigenvector, one
-bar per city. Marseille has a large positive component, Montpellier and
-Nice negative ones, Toulouse a small positive one; the other cities have
-negligible
+![Bar plot of the components of the third eigenvector, one bar per city,
+with vertical names. Marseille has a large positive component,
+Montpellier and Nice negative ones, Toulouse a small positive one; the
+other cities have negligible
 components.](stability_files/figure-html/unnamed-chunk-10-1.png)
 
 ### Computing the Sensitivity
@@ -646,8 +645,7 @@ much less affected.
 ``` r
 
 autoplot(sensitivity, with_positions = TRUE, with_names = TRUE) +
-  coord_sf(crs = "epsg:4326") +
-  labs(x = NULL, y = NULL)
+  coord_sf(crs = "epsg:4326")
 ```
 
 ![Two maps of the derivatives of the attractivenesses, for alpha on the
@@ -690,6 +688,64 @@ round(cbind(sensitivity, finite_difference), 3)
 #> Saint-Étienne  0.006   0.746             0.745
 #> Le Havre       0.000   0.661             0.661
 ```
+
+### The Stability Margin over a Parameter Grid
+
+[`sim_stability_margin()`](https://fabrice-rossi.github.io/blvim/reference/sim_stability_margin.md)
+gives the stability margin of a model, and
+[`grid_sim_stability_margin()`](https://fabrice-rossi.github.io/blvim/reference/grid_sim_stability_margin.md)
+those of the models of a collection. Combined with the
+[`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+method of a `sim_df` (see
+[`vignette("grid")`](https://fabrice-rossi.github.io/blvim/articles/grid.md)),
+they show how the stability of the equilibria varies with the
+parameters. We compute the models of an \\8\times 8\\ grid around the
+running example, with \\\alpha\\ from 1.1 to 1.8 and a cost scale
+\\1/\beta\\ from 25 to 200 km, each model being the best of 20 runs of
+[`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
+from random starting points. The title of the legend, the expression by
+default, is changed with `labs(fill = )`.
+
+``` r
+
+set.seed(1)
+models <- grid_blvim(distances, production,
+  alphas = seq(1.1, 1.8, length.out = 8),
+  betas = 1 / seq(25, 200, length.out = 8),
+  Z = blvim_initialise(n = 20), bipartite = FALSE
+)
+models_df <- sim_df(models)
+```
+
+``` r
+
+autoplot(models_df, grid_sim_stability_margin(sim)) +
+  labs(fill = "margin")
+```
+
+![Heatmap of the stability margin of the 64 models, with 1/beta from 25
+to 200 on the horizontal axis and alpha from 1.1 to 1.8 on the vertical
+axis, from dark blue (-1) to light blue (close to 0). The light cells
+form a diagonal band, from the long cost scales with alpha equal to 1.1
+to a cost scale of about 100 with alpha equal to 1.7. The cells on the
+left, with a cost scale of 25, and those of the upper right part are
+darker, and the two cells at the top right corner are the
+darkest.](stability_files/figure-html/unnamed-chunk-15-1.png)
+
+All the equilibria are stable (negative margins), but they are close to
+losing their stability (light cells, margins close to zero) in a
+diagonal band, between the configurations with many active destinations
+of the short cost scales and the configurations with two active
+destinations, Paris and Marseille, of the upper right part. In this
+band, the configuration of the best run changes quickly with the
+parameters, from one equilibrium to another one with fewer active
+destinations: a small change of the parameters can make an equilibrium
+disappear. On both sides, the equilibria are more stable. In the two
+cells at the top right corner, the best run keeps a single destination:
+the only rates are the transverse rates of the inactive destinations,
+equal to \\-1\\. Each cell shows the margin of a single equilibrium, the
+best of the runs, while other stable equilibria can coexist with
+different margins.
 
 ## References
 

@@ -33,6 +33,7 @@ frame representation produced by fortify.sim_sensitivity()."><meta property="og:
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
+    <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
@@ -78,7 +79,11 @@ frame representation produced by <code><a href="fortify.sim_sensitivity.html">fo
 <span>  cut_off <span class="op">=</span> <span class="fl">0.01</span>,</span>
 <span>  adjust_limits <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  with_labels <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  <span class="va">...</span></span>
+<span>  <span class="va">...</span>,</span>
+<span>  disk_alpha <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  disk_size <span class="op">=</span> <span class="fl">6</span>,</span>
+<span>  sign_colours <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  background <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -125,7 +130,45 @@ text. If <code>TRUE</code>, names are shown using labels.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>additional parameters (not used currently)</p></dd>
+<dd><p>not used, must be empty (an error is raised otherwise, e.g.
+for a misspelled argument name)</p></dd>
+
+
+<dt id="arg-disk-alpha">disk_alpha<a class="anchor" aria-label="anchor" href="#arg-disk-alpha"></a></dt>
+<dd><p>transparency of the disks of the position-based
+representation, a value between 0 (transparent) and 1 (opaque, the
+default)</p></dd>
+
+
+<dt id="arg-disk-size">disk_size<a class="anchor" aria-label="anchor" href="#arg-disk-size"></a></dt>
+<dd><p>size of the largest disk of the position-based
+representation, a positive number (6 by default), as with the <code>max_size</code>
+parameter of <code><a href="https://ggplot2.tidyverse.org/reference/scale_size.html" class="external-link">ggplot2::scale_size_area()</a></code></p></dd>
+
+
+<dt id="arg-sign-colours">sign_colours<a class="anchor" aria-label="anchor" href="#arg-sign-colours"></a></dt>
+<dd><p>colours of the disks of the position-based
+representation: a character vector of two colours named <code>"+"</code> (positive
+derivatives) and <code>"-"</code> (negative derivatives), e.g.
+<code>c("+" = "darkred", "-" = "steelblue")</code>. The default <code>NULL</code> gives the
+colours of the default fill scale of ggplot2.</p></dd>
+
+
+<dt id="arg-background">background<a class="anchor" aria-label="anchor" href="#arg-background"></a></dt>
+<dd><p>a background drawn below all the layers of the maps
+(<code>with_positions = TRUE</code>): a ggplot2 layer, such as
+<code>ggplot2::geom_sf(data = borders)</code> for the borders of regions (an sf
+object) or <code><a href="https://ggplot2.tidyverse.org/reference/annotation_raster.html" class="external-link">ggplot2::annotation_raster()</a></code> for an image, or a list of
+layers, drawn in their order. The layers keep their own data and do not
+inherit the aesthetics of the map (<code>inherit.aes = FALSE</code>); they are
+repeated in all the panels. <code>NULL</code> (default) draws no background. A
+warning is issued when it is given for a figure that is not a map. With
+<code><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">ggplot2::geom_sf()</a></code>, ggplot2 uses <code><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">ggplot2::coord_sf()</a></code> by default, and
+a coordinate system added to the plot, e.g.
+<code>coord_sf(crs = "epsg:4326")</code>, replaces it. Unless <code>adjust_limits</code> is
+<code>TRUE</code>, the limits of the map remain those of the locations, whatever
+the extent of the background; otherwise, they include the background
+(the limits of <code><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">ggplot2::coord_sf()</a></code>, <code>xlim</code> and <code>ylim</code>, restrict them).</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -135,11 +178,12 @@ text. If <code>TRUE</code>, names are shown using labels.</p></dd>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>If <code>with_positions</code> is <code>FALSE</code> (default value), the derivatives are
-displayed with horizontal bar plots (one bar per destination, from top to
-bottom in the order of the destinations), side by side with their own
-horizontal scales, as the two derivatives can have very different orders of
-magnitude. When <code>with_names</code> is <code>TRUE</code>, the destination names are used to
-label the vertical axis.</p>
+displayed with bar plots (one bar per destination, from left to right in
+the order of the destinations, as the columns of the flow matrix in
+<code><a href="autoplot.sim.html">autoplot.sim()</a></code>), one above the other with their own vertical scales, as
+the two derivatives can have very different orders of magnitude. When
+<code>with_names</code> is <code>TRUE</code>, the destination names are used to label the
+horizontal axis, vertically when they would overlap otherwise.</p>
 <p>If <code>with_positions</code> is <code>TRUE</code>, the two panels are maps, side by side. The
 function draws a disk at the position of each destination (see
 <code><a href="destination_positions.html">destination_positions()</a></code>), whose colour is the sign of the derivative:
@@ -148,7 +192,10 @@ increases with the parameter. The area of the disks is proportional to the
 absolute value of the derivative relative to the largest absolute value for
 the same parameter, in order to compare the two panels. Only destinations
 whose relative derivative is above <code>cut_off</code> are included. When <code>with_names</code>
-is <code>TRUE</code>, the names of those destinations are added as in <code><a href="autoplot.sim.html">autoplot.sim()</a></code>.</p>
+is <code>TRUE</code>, the names of those destinations are added as in <code><a href="autoplot.sim.html">autoplot.sim()</a></code>.
+The largest relative derivative (1) gives a disk of size <code>disk_size</code>, and
+<code>disk_alpha</code> sets the transparency of the disks. <code>sign_colours</code> sets the
+colours of the two signs.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -159,6 +206,7 @@ is <code>TRUE</code>, the names of those destinations are added as in <code><a h
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">positions</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">french_cities</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">15</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"th_longitude"</span>, <span class="st">"th_latitude"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">positions</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"longitude"</span>, <span class="st">"latitude"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">distances</span> <span class="op">&lt;-</span> <span class="va">french_cities_distances</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">15</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">15</span><span class="op">]</span> <span class="op">/</span> <span class="fl">1000</span> <span class="co">## convert to km</span></span></span>
 <span class="r-in"><span><span class="va">production</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">15</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">attractiveness</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">15</span><span class="op">)</span></span></span>

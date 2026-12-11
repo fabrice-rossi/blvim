@@ -27,6 +27,7 @@ flows in a collection of spatial interaction models."><meta property="og:image" 
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
+    <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
@@ -122,14 +123,14 @@ to the number of destination locations.</p></li>
 <li><p>if <code>flows="destination"</code>, the function computes quantiles for each
 destination location \(d\) of the distribution of its incoming flow
 (<code><a href="destination_flow.html">destination_flow()</a></code>) in the collection of models. In addition to the
-quantiles, the data frame has one column <code>destination</code> that identifies the
-destination location by its index from 1 to the number of destination
+quantiles, the data frame has one column <code>destination_idx</code> that identifies
+the destination location by its index from 1 to the number of destination
 locations.</p></li>
 <li><p>if <code>flows="attractiveness"</code>, the function computes quantiles for each
 destination location \(d\) of the distribution of its attractiveness
 (<code><a href="attractiveness.html">attractiveness()</a></code>) in the collection of models. In addition to the
-quantiles, the data frame has one column <code>destination</code> that identifies the
-destination location by its index from 1 to the number of destination
+quantiles, the data frame has one column <code>destination_idx</code> that identifies
+the destination location by its index from 1 to the number of destination
 locations.</p></li>
 </ul></div>
     <div class="section level2">
@@ -164,24 +165,24 @@ locations.</p></li>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5    1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6    1</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">all_flows</span>, flows <span class="op">=</span> <span class="st">"destination"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   destination       0%      25%      50%       75%       100%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1           1 1.064013 1.964557 4.104370 4.8625979 10.0000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2           2 0.000000 1.556657 3.972801 5.0923702  5.5627564</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3           3 0.000000 0.000000 0.000000 0.0000000  0.9023743</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4           4 0.000000 0.000000 0.000000 0.9126152  1.9903233</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5           5 0.000000 0.000000 0.000000 0.0000000  0.8184982</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6           6 0.000000 0.000000 0.000000 0.7397207  0.9752022</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   destination_idx       0%      25%      50%       75%       100%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1               1 1.064013 1.964557 4.104370 4.8625979 10.0000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2               2 0.000000 1.556657 3.972801 5.0923702  5.5627564</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3               3 0.000000 0.000000 0.000000 0.0000000  0.9023743</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4               4 0.000000 0.000000 0.000000 0.9126152  1.9903233</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5               5 0.000000 0.000000 0.000000 0.0000000  0.8184982</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6               6 0.000000 0.000000 0.000000 0.7397207  0.9752022</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">all_flows</span>,</span></span>
 <span class="r-in"><span>  flows <span class="op">=</span> <span class="st">"attractiveness"</span>,</span></span>
 <span class="r-in"><span>  probs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.3</span>, <span class="fl">0.6</span>, <span class="fl">0.9</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   destination      10%      30%      60%      90%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1           1 1.149833 2.447289 4.503379 4.923938</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2           2 0.000000 3.228005 4.368018 5.139331</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3           3 0.000000 0.000000 0.000000 0.689130</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4           4 0.000000 0.000000 0.000000 1.338021</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5           5 0.000000 0.000000 0.000000 0.000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6           6 0.000000 0.000000 0.000000 0.954236</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   destination_idx      10%      30%      60%      90%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1               1 1.149833 2.447289 4.503379 4.923938</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2               2 0.000000 3.228005 4.368018 5.139331</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3               3 0.000000 0.000000 0.000000 0.689130</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4               4 0.000000 0.000000 0.000000 1.338021</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5               5 0.000000 0.000000 0.000000 0.000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6               6 0.000000 0.000000 0.000000 0.954236</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

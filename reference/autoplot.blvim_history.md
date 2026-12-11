@@ -36,7 +36,8 @@ autoplot(
 
 - ...:
 
-  additional parameters (not used currently)
+  not used, must be empty (an error is raised otherwise, e.g. for a
+  misspelled argument name)
 
 ## Value
 

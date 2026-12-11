@@ -31,6 +31,7 @@ function to produce its graphical representations."><meta property="og:image" co
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
+    <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
@@ -75,6 +76,7 @@ function to produce its graphical representations.</p>
 <span>  with_names <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  with_positions <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  cut_off <span class="op">=</span> <span class="fl">0.01</span>,</span>
+<span>  with_variables <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -112,13 +114,20 @@ destination positions when <code>type = "eigenvector"</code> (<code>FALSE</code>
 
 
 <dt id="arg-cut-off">cut_off<a class="anchor" aria-label="anchor" href="#arg-cut-off"></a></dt>
-<dd><p>cut-off limit for inclusion of a destination in the
-position-based data frame (default: 0.01). As the eigenvectors have a unit
-Euclidean norm, the default value removes the negligible components.</p></dd>
+<dd><p>relative cut-off limit for inclusion of a destination in the
+position-based data frame (default: 0.01), see details. The default value
+removes the negligible components.</p></dd>
+
+
+<dt id="arg-with-variables">with_variables<a class="anchor" aria-label="anchor" href="#arg-with-variables"></a></dt>
+<dd><p>specifies whether the extracted data frame includes
+the variables of the destinations when <code>type = "eigenvector"</code> (<code>FALSE</code> by
+default)</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>additional parameters, not used currently</p></dd>
+<dd><p>not used, must be empty (an error is raised otherwise, e.g.
+for a misspelled argument name)</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -139,9 +148,16 @@ inactive destinations)</p></li>
 eigenvector of rank <code>which</code> (the slowest direction of return to the
 equilibrium for <code>which = 1</code>), with one row per destination, in the same
 format as for <code><a href="fortify.sim.html">fortify.sim()</a></code> with <code>flows = "attractiveness"</code>: the
-components are in the <code>component</code> column. When
+components are in the <code>component</code> column, after <code>destination_idx</code> (the
+index of the destination) and before <code>name</code> (if <code>with_names</code> is <code>TRUE</code>),
+the coordinates of the destinations coming first when <code>with_positions</code> is
+<code>TRUE</code>. When
 <code>with_positions</code> is <code>TRUE</code>, the destinations whose component is smaller than
-<code>cut_off</code> in absolute value are excluded.</p>
+<code>cut_off</code> times the largest component in absolute value are excluded: as
+the scale of an eigenvector is arbitrary, <code>cut_off</code> is relative, as for
+<code><a href="fortify.sim_sensitivity.html">fortify.sim_sensitivity()</a></code>. When <code>with_variables</code> is <code>TRUE</code>,
+the variables of the destinations (see <code><a href="destination_variables.html">destination_variables()</a></code>) are added
+as the last columns, prefixed by <code>destination_</code>, as in <code><a href="fortify.sim.html">fortify.sim()</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -152,6 +168,7 @@ components are in the <code>component</code> column. When
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">positions</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">french_cities</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">15</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"th_longitude"</span>, <span class="st">"th_latitude"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">positions</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"longitude"</span>, <span class="st">"latitude"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">distances</span> <span class="op">&lt;-</span> <span class="va">french_cities_distances</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">15</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">15</span><span class="op">]</span> <span class="op">/</span> <span class="fl">1000</span> <span class="co">## convert to km</span></span></span>
 <span class="r-in"><span><span class="va">locations</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>names <span class="op">=</span> <span class="va">french_cities</span><span class="op">$</span><span class="va">name</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">15</span><span class="op">]</span>, positions <span class="op">=</span> <span class="va">positions</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="blvim.html">blvim</a></span><span class="op">(</span><span class="va">distances</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">15</span><span class="op">)</span>, <span class="fl">1.5</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">50</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">15</span><span class="op">)</span>,</span></span>
@@ -176,27 +193,27 @@ components are in the <code>component</code> column. When
 <span class="r-out co"><span class="r-pr">#&gt;</span> 13   13 -1.0000000 transverse rate</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 14   14 -1.0000000 transverse rate</span>
 <span class="r-in"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/fortify.html" class="external-link">fortify</a></span><span class="op">(</span><span class="va">stability</span>, type <span class="op">=</span> <span class="st">"eigenvector"</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>               destination     component          name</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Paris                   1 -4.911542e-04         Paris</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Marseille               2 -1.725885e-06     Marseille</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Lyon                    3  0.000000e+00          Lyon</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Toulouse                4 -8.034759e-05      Toulouse</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Nice                    5  2.935973e-07          Nice</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Nantes                  6 -7.024686e-01        Nantes</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Montpellier             7  3.985570e-06   Montpellier</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Strasbourg              8 -4.332975e-07    Strasbourg</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Bordeaux                9  2.818678e-03      Bordeaux</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Lille                  10  1.127957e-04         Lille</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Rennes                 11  7.116138e-01        Rennes</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Toulon                 12  0.000000e+00        Toulon</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Reims                  13  1.240605e-04         Reims</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Saint-Étienne          14  5.090274e-06 Saint-Étienne</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Le Havre               15 -1.163650e-02      Le Havre</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    destination_idx     component          name</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                1 -4.911542e-04         Paris</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                2 -1.725885e-06     Marseille</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                3  0.000000e+00          Lyon</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                4 -8.034759e-05      Toulouse</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5                5  2.935973e-07          Nice</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6                6 -7.024686e-01        Nantes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7                7  3.985570e-06   Montpellier</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8                8 -4.332975e-07    Strasbourg</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9                9  2.818678e-03      Bordeaux</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10              10  1.127957e-04         Lille</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11              11  7.116138e-01        Rennes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12              12  0.000000e+00        Toulon</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13              13  1.240605e-04         Reims</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 14              14  5.090274e-06 Saint-Étienne</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 15              15 -1.163650e-02      Le Havre</span>
 <span class="r-in"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/fortify.html" class="external-link">fortify</a></span><span class="op">(</span><span class="va">stability</span>, type <span class="op">=</span> <span class="st">"eigenvector"</span>, with_positions <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    th_longitude th_latitude  component</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6       -1.5543     47.2184 -0.7024686</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11      -1.6801     48.1116  0.7116138</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 15       0.1078     49.4943 -0.0116365</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   longitude latitude destination_idx  component</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   -1.5543  47.2184               6 -0.7024686</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   -1.6801  48.1116              11  0.7116138</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3    0.1078  49.4943              15 -0.0116365</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

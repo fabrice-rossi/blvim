@@ -30,7 +30,8 @@ autoplot(object, value, inverse = TRUE, ...)
 
 - ...:
 
-  additional parameters (not used currently)
+  not used, must be empty (an error is raised otherwise, e.g. for a
+  misspelled argument name)
 
 ## Value
 
@@ -41,7 +42,10 @@ a ggplot object
 The value to display is specified via an expression evaluated in the
 context of the data frame. It defaults to the diversity as computed by
 [`diversity()`](https://fabrice-rossi.github.io/blvim/reference/diversity.md).
-See below for examples of use.
+See below for examples of use. As with
+[`ggplot2::aes()`](https://ggplot2.tidyverse.org/reference/aes.html),
+the title of the legend is the expression: change it with
+`ggplot2::labs(fill = "...")`.
 
 The horizontal axis is used by default for the cost scale parameter,
 that is \\1/\beta\\. This is generally easier to read than the inverse
@@ -60,6 +64,7 @@ parameter.
 
 ``` r
 positions <- as.matrix(french_cities[1:10, c("th_longitude", "th_latitude")])
+colnames(positions) <- c("longitude", "latitude")
 distances <- french_cities_distances[1:10, 1:10] / 1000 ## convert to km
 production <- rep(1, 10)
 attractiveness <- log(french_cities$area[1:10])

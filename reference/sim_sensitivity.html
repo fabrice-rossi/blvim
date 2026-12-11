@@ -33,6 +33,7 @@ equilibrium is not defined."><meta property="og:image" content="https://fabrice-
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
+    <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
@@ -105,8 +106,10 @@ a destination is considered active (default <code>1e-5</code>)</p></dd>
 where \(p\) is the number of destinations, with columns <code>alpha</code> and
 <code>beta</code> containing the derivatives of the attractivenesses with respect to
 the corresponding parameter, or <code>NA</code> when the equilibrium is not defined.
-The positions of the destinations (see <code><a href="destination_positions.html">destination_positions()</a></code>) are
-kept in the <code>positions</code> attribute for <code><a href="autoplot.sim_sensitivity.html">autoplot.sim_sensitivity()</a></code>. For a
+The positions and the variables of the destinations (see
+<code><a href="destination_positions.html">destination_positions()</a></code> and <code><a href="destination_variables.html">destination_variables()</a></code>) are kept in the
+<code>positions</code> and <code>variables</code> attributes for <code><a href="autoplot.sim_sensitivity.html">autoplot.sim_sensitivity()</a></code>
+and <code><a href="fortify.sim_sensitivity.html">fortify.sim_sensitivity()</a></code>. For a
 <code>sim_list</code>, a list of such objects, one per model.</p>
     </div>
     <div class="section level2">
@@ -122,7 +125,11 @@ implicit function theorem,</p>
 flows \(\mathbf{D}\) are taken at fixed attractivenesses. The computation is
 done on the model restricted to the active destinations, as inactive
 destinations remain inactive for small changes of the parameters (for
-\(\alpha&gt;1\)): their derivatives are zero. The derivatives satisfy
+\(\alpha&gt;1\)): their derivatives are zero. For \(\alpha&lt;1\), all the
+attractivenesses are positive at the equilibrium, but the destinations
+below <code>active_tolerance</code> (see <code><a href="sim_active.html">sim_active()</a></code>) are also left out of the
+restricted model, with their negligible flows, as in <code><a href="sim_stability.html">sim_stability()</a></code>:
+their derivatives are set to zero. The derivatives satisfy
 \(\sum_j\kappa_j dZ^*_j/d\theta=0\), as \(\sum_j\kappa_j Z^*_j\) is equal
 to the total production whatever the parameters.</p>
 <p>The derivatives become large close to a bifurcation, when the stability

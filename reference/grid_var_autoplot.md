@@ -16,7 +16,7 @@ for collections of spatial interaction models in a `sim_df` object.
 grid_var_autoplot(
   sim_df,
   key,
-  flows = c("full", "destination", "attractiveness"),
+  flows = c("full", "destination", "attractiveness", "activity", "nodal", "main"),
   with_names = FALSE,
   with_positions = FALSE,
   cut_off = 100 * .Machine$double.eps^0.5,
@@ -26,7 +26,18 @@ grid_var_autoplot(
   qmax = 0.95,
   normalisation = c("origin", "full", "none"),
   fw_params = NULL,
-  ...
+  ...,
+  flow_transform = "identity",
+  flow_linewidth = NULL,
+  flow_alpha = 1,
+  disk_alpha = 1,
+  disk_size = 6,
+  quantile_colours = c(upper = "#9ecae1", median = NA, lower = "#3182bd"),
+  disk_colour = NULL,
+  name_avoid_flows = getOption("blvim.name_avoid_flows", 0.25),
+  name_locations = c("values", "all"),
+  main_tolerance = 0.1,
+  background = NULL
 )
 ```
 
@@ -44,8 +55,8 @@ grid_var_autoplot(
 
 - flows:
 
-  `"full"` (default), `"destination"` or `"attractiveness"`, see
-  details.
+  `"full"` (default), `"destination"`, `"attractiveness"`, `"activity"`,
+  `"nodal"` (non bipartite models only) or `"main"`, see details.
 
 - with_names:
 
@@ -59,10 +70,18 @@ grid_var_autoplot(
 
 - cut_off:
 
-  cut-off limit for inclusion of a graphical primitive when
-  `with_positions = TRUE`. In the attractiveness or destination
-  representation, circles are removed when the corresponding upper
-  quantile value is below the cut-off.
+  cut-off limit for inclusion of a graphical primitive, see details. In
+  the flow representations, the flows are removed when their upper
+  quantile is below the cut-off (after normalisation). In the
+  destination flow or attractiveness maps, the disks are removed when
+  the corresponding upper quantile is below the cut-off, and in the
+  activity map when the share of the models in which the destination is
+  active is below it. In the representations of the nodal and main
+  flows, the pairs of locations are removed when their share is below
+  the cut-off. The cut-off is absolute, in the unit of the represented
+  values. The default value, `100 * sqrt(.Machine$double.eps)` (about
+  1.5e-6), only removes the numerical zeros: all the flows that are
+  nodal (or main) in at least one model are represented.
 
 - adjust_limits:
 
@@ -100,8 +119,120 @@ grid_var_autoplot(
 
 - ...:
 
-  additional parameters passed to
+  additional (named) parameters of the layer of the arrows, for
+  `flows = "full"`, `"nodal"` or `"main"` with positions, see
   [`autoplot.sim_list()`](https://fabrice-rossi.github.io/blvim/reference/autoplot.sim_list.md)
+
+- flow_transform:
+
+  transformation of the scale of the widths of the lines that represent
+  the individual flows (`flows = "full"` with positions), see
+  [`autoplot.sim()`](https://fabrice-rossi.github.io/blvim/reference/autoplot.sim.md)
+
+- flow_linewidth:
+
+  range of the widths of the lines that represent the individual flows
+  (`flows = "full"`, `"nodal"` or `"main"` with positions), see
+  [`autoplot.sim()`](https://fabrice-rossi.github.io/blvim/reference/autoplot.sim.md):
+  two non negative values, `NULL` (default) for `c(0, 1.5)` for
+  `"full"`, and for `c(0.25, 1.5)` for `"nodal"` and `"main"` (whose
+  widths go from a share of 0 to a share of 1)
+
+- flow_alpha:
+
+  transparency of the lines that represent the individual flows
+  (`flows = "full"`, `"nodal"` or `"main"` with positions), a value
+  between 0 (transparent) and 1 (opaque, the default)
+
+- disk_alpha:
+
+  transparency of the disks of the maps (`flows = "destination"`,
+  `"attractiveness"` or `"activity"`, with positions), a value between 0
+  (transparent) and 1 (opaque, the default)
+
+- disk_size:
+
+  size of the largest disk of the maps (same cases as `disk_alpha`), a
+  positive number (6 by default), as with the `max_size` parameter of
+  [`ggplot2::scale_size_area()`](https://ggplot2.tidyverse.org/reference/scale_size.html)
+
+- quantile_colours:
+
+  colours of the quantiles, in the representations of the flows
+  (`flows = "full"`) and in the maps of the destination values
+  (`flows = "destination"` or `"attractiveness"` with
+  `with_positions = TRUE`): a character vector of three colours named
+  `"upper"`, `"median"` and `"lower"`, in any order. The median can be
+  `NA` (default) for the ink of the theme of the plot (black with the
+  default theme), even when the theme is added after the plot is built.
+  The default is light blue for the upper quantile and dark blue for the
+  lower one. With positions and `flows = "full"`, the median colour is
+  the colour of the arrows: it replaces the deprecated `colour`
+  parameter in `...`.
+
+- disk_colour:
+
+  colour of the disks of the activity map (`flows = "activity"` with
+  `with_positions = TRUE`): a single colour, `NULL` (default) for the
+  default colour of the theme
+
+- name_avoid_flows:
+
+  the arrows avoided by the names on the flow maps with names
+  (`flows = "full"`, `"nodal"` or `"main"` with `with_positions = TRUE`
+  and `with_names = TRUE`): a single number between 0 and 1, the names
+  avoid the drawn arrows of the medians whose median is at least this
+  fraction of the largest drawn median (of the shares whose share is at
+  least this fraction of the largest drawn share for `"nodal"` and
+  `"main"`; 0 for all the drawn arrows). `NULL` or `NA` disables this
+  repulsion. The default value is given by the package option
+  `blvim.name_avoid_flows`, 0.25 when it is not set: use
+  `options(blvim.name_avoid_flows = NA)` to disable the repulsion
+  globally. The width of the zones avoided along the arrows is set by
+  the option `blvim.name_avoid_size` (the `point.size` of ggrepel, 1 by
+  default, see
+  [blvim-package](https://fabrice-rossi.github.io/blvim/reference/blvim-package.md)).
+  This argument has no effect without the ggrepel package, as the names
+  are then placed next to the locations without repulsion.
+
+- name_locations:
+
+  the locations named on the flow maps with names (same cases as
+  `name_avoid_flows`): `"values"` (default) names the destinations of
+  the drawn flows, while `"all"` also names their origins, each location
+  being named once (in each panel of `grid_var_autoplot()`).
+
+- main_tolerance:
+
+  the relative tolerance of the main flows (`flows = "main"`), a single
+  number in \\\[0, 1)\\ (0.1 by default): the main flows of an origin
+  are its flows that are at least `1 - main_tolerance` times its largest
+  flow, see
+  [`main_flows()`](https://fabrice-rossi.github.io/blvim/reference/main_flows.md).
+  A warning is issued when it is given for another representation.
+
+- background:
+
+  a background drawn below all the layers of the maps
+  (`with_positions = TRUE`): a ggplot2 layer, such as
+  `ggplot2::geom_sf(data = borders)` for the borders of regions (an sf
+  object) or
+  [`ggplot2::annotation_raster()`](https://ggplot2.tidyverse.org/reference/annotation_raster.html)
+  for an image, or a list of layers, drawn in their order. The layers
+  keep their own data and do not inherit the aesthetics of the map
+  (`inherit.aes = FALSE`); they are repeated in all the panels. `NULL`
+  (default) draws no background. A warning is issued when it is given
+  for a figure that is not a map. With
+  [`ggplot2::geom_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html),
+  ggplot2 uses
+  [`ggplot2::coord_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html)
+  by default, and a coordinate system added to the plot, e.g.
+  `coord_sf(crs = "epsg:4326")`, replaces it. Unless `adjust_limits` is
+  `TRUE`, the limits of the map remain those of the locations, whatever
+  the extent of the background; otherwise, they include the background
+  (the limits of
+  [`ggplot2::coord_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html),
+  `xlim` and `ylim`, restrict them).
 
 ## Value
 
@@ -133,6 +264,32 @@ Parameters of
 [`ggplot2::facet_wrap()`](https://ggplot2.tidyverse.org/reference/facet_wrap.html)
 can be set using the `fw_params` parameter (in a list).
 
+The representations and their parameters are those of
+[`autoplot.sim_list()`](https://fabrice-rossi.github.io/blvim/reference/autoplot.sim_list.md):
+in particular, `flows = "activity"` shows the share of the models of
+each group in which each destination is active, `flows = "nodal"` and
+`flows = "main"` the share of the models of each group in which each
+flow is a nodal flow (see
+[`nd_graph()`](https://fabrice-rossi.github.io/blvim/reference/nd_graph.md),
+non bipartite models only) or a main flow (see
+[`main_flows()`](https://fabrice-rossi.github.io/blvim/reference/main_flows.md)),
+and the flows can be drawn as arrows on a map (`flows = "full"`,
+`"nodal"` or `"main"` with `with_positions = TRUE`). As there, the flows
+are normalised by origin by default (`normalisation = "origin"`).
+
+On the maps of neighbouring panels, the labels of the longitudes can
+overlap, and `ggplot2::guide_axis(check.overlap = TRUE)` has no effect
+with
+[`ggplot2::coord_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html).
+Fewer breaks avoid the overlap, e.g.
+`ggplot2::scale_x_continuous(n.breaks = 3)`, which works with
+[`ggplot2::coord_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html):
+this scale replaces the one that holds the limits of the maps (ggplot2
+reports it), whose limits are then adjusted to the drawn elements, as
+with `adjust_limits = TRUE`. Alternatively,
+`ggplot2::theme(axis.text = ggplot2::element_blank(), axis.ticks = ggplot2::element_blank())`
+removes the graduations of the axes.
+
 ## See also
 
 [`autoplot.sim_list()`](https://fabrice-rossi.github.io/blvim/reference/autoplot.sim_list.md),
@@ -144,6 +301,7 @@ can be set using the `fw_params` parameter (in a list).
 
 ``` r
 positions <- as.matrix(french_cities[1:10, c("th_longitude", "th_latitude")])
+colnames(positions) <- c("longitude", "latitude")
 distances <- french_cities_distances[1:10, 1:10] / 1000 ## convert to km
 production <- rep(1, 10)
 attractiveness <- log(french_cities$area[1:10])
@@ -169,13 +327,27 @@ grid_var_autoplot(all_flows_df, iterations)
 grid_var_autoplot(all_flows_df, converged,
   flows = "destination",
   with_names = TRUE
-) + ggplot2::coord_flip()
+)
 
 ## using positions
 grid_var_autoplot(all_flows_df, iterations,
   flows = "destination",
+  with_positions = TRUE, disk_size = 3
+) +
+  ggplot2::coord_sf(crs = "epsg:4326")
+
+## share of the models in which each destination is active, by value of
+## alpha
+grid_var_autoplot(all_flows_df, alpha,
+  flows = "activity",
+  with_positions = TRUE, disk_size = 3
+) +
+  ggplot2::coord_sf(crs = "epsg:4326")
+
+## share of the models in which each flow is a main flow, by value of alpha
+grid_var_autoplot(all_flows_df, alpha,
+  flows = "main",
   with_positions = TRUE
 ) +
-  ggplot2::scale_size_continuous(range = c(0, 3)) +
   ggplot2::coord_sf(crs = "epsg:4326")
 ```

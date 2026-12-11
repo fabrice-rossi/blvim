@@ -24,6 +24,8 @@ parameters.
   flows
 - [`sim_is_bipartite()`](https://fabrice-rossi.github.io/blvim/reference/sim_is_bipartite.md)
   : Report whether a spatial interaction model is bipartite
+- [`location_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/location_autoplot.md)
+  : Create a complete ggplot of values attached to the locations
 - [`location_names()`](https://fabrice-rossi.github.io/blvim/reference/location_names.md)
   [`` `location_names<-`() ``](https://fabrice-rossi.github.io/blvim/reference/location_names.md)
   : Names of origin and destination locations in a spatial interaction
@@ -31,6 +33,10 @@ parameters.
 - [`location_positions()`](https://fabrice-rossi.github.io/blvim/reference/location_positions.md)
   [`` `location_positions<-`() ``](https://fabrice-rossi.github.io/blvim/reference/location_positions.md)
   : Positions of origin and destination locations in a spatial
+  interaction model
+- [`location_variables()`](https://fabrice-rossi.github.io/blvim/reference/location_variables.md)
+  [`` `location_variables<-`() ``](https://fabrice-rossi.github.io/blvim/reference/location_variables.md)
+  : Variables of origin and destination locations in a spatial
   interaction model
 - [`destination_flow()`](https://fabrice-rossi.github.io/blvim/reference/destination_flow.md)
   : Compute the incoming flow at each destination location
@@ -40,12 +46,18 @@ parameters.
 - [`destination_positions()`](https://fabrice-rossi.github.io/blvim/reference/destination_positions.md)
   [`` `destination_positions<-`() ``](https://fabrice-rossi.github.io/blvim/reference/destination_positions.md)
   : Positions of destination locations in a spatial interaction model
+- [`destination_variables()`](https://fabrice-rossi.github.io/blvim/reference/destination_variables.md)
+  [`` `destination_variables<-`() ``](https://fabrice-rossi.github.io/blvim/reference/destination_variables.md)
+  : Variables of destination locations in a spatial interaction model
 - [`origin_names()`](https://fabrice-rossi.github.io/blvim/reference/origin_names.md)
   [`` `origin_names<-`() ``](https://fabrice-rossi.github.io/blvim/reference/origin_names.md)
   : Names of origin locations in a spatial interaction model
 - [`origin_positions()`](https://fabrice-rossi.github.io/blvim/reference/origin_positions.md)
   [`` `origin_positions<-`() ``](https://fabrice-rossi.github.io/blvim/reference/origin_positions.md)
   : Positions of origin locations in a spatial interaction model
+- [`origin_variables()`](https://fabrice-rossi.github.io/blvim/reference/origin_variables.md)
+  [`` `origin_variables<-`() ``](https://fabrice-rossi.github.io/blvim/reference/origin_variables.md)
+  : Variables of origin locations in a spatial interaction model
 
 ## Using spatial interaction models
 
@@ -66,6 +78,8 @@ Functions for getting properties of spatial interaction models.
 - [`flows_df()`](https://fabrice-rossi.github.io/blvim/reference/flows_df.md)
   : Extract the flow matrix from a spatial interaction model object in
   data frame format
+- [`main_flows()`](https://fabrice-rossi.github.io/blvim/reference/main_flows.md)
+  : Compute the main flows of a spatial interaction model
 - [`production()`](https://fabrice-rossi.github.io/blvim/reference/production.md)
   : Extract the production constraints from a spatial interaction model
   object
@@ -234,6 +248,8 @@ models.
 - [`grid_var_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_var_autoplot.md)
   : Create a complete variability plot for spatial interaction models in
   a data frame
+- [`location_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/location_autoplot.md)
+  : Create a complete ggplot of values attached to the locations
 
 ## Helper functions
 

@@ -126,6 +126,15 @@ destination locations, using
 and
 [`destination_positions<-()`](https://fabrice-rossi.github.io/blvim/reference/destination_positions.md).
 
+### Origin and destination location variables
+
+Spatial interaction models can store any other data about the origin and
+destination locations (e.g. their population or their region) as data
+frames with one row per location, using
+[`origin_variables<-()`](https://fabrice-rossi.github.io/blvim/reference/origin_variables.md)
+and
+[`destination_variables<-()`](https://fabrice-rossi.github.io/blvim/reference/destination_variables.md).
+
 ### Specifying location data
 
 In addition to the functions mentioned above, location data can be
@@ -144,6 +153,12 @@ interpreted except for the following ones:
   [`origin_positions<-()`](https://fabrice-rossi.github.io/blvim/reference/origin_positions.md)
   and
   [`destination_positions<-()`](https://fabrice-rossi.github.io/blvim/reference/destination_positions.md)
+
+- `variables` is used to specify location variables and its content has
+  to follow the restrictions documented in
+  [`origin_variables<-()`](https://fabrice-rossi.github.io/blvim/reference/origin_variables.md)
+  and
+  [`destination_variables<-()`](https://fabrice-rossi.github.io/blvim/reference/destination_variables.md)
 
 ## References
 
@@ -170,6 +185,7 @@ for location data.
 
 ``` r
 positions <- as.matrix(french_cities[1:10, c("th_longitude", "th_latitude")])
+colnames(positions) <- c("longitude", "latitude")
 distances <- french_cities_distances[1:10, 1:10] / 1000 ## convert to km
 production <- rep(1, 10)
 attractiveness <- log(french_cities$area[1:10])
@@ -199,29 +215,29 @@ location_names(model)
 #> 
 location_positions(model)
 #> $origin
-#>    th_longitude th_latitude
-#> 1        2.3525     48.8564
-#> 2        5.3699     43.2966
-#> 3        4.8350     45.7676
-#> 4        1.4442     43.6046
-#> 5        7.2715     43.6960
-#> 6       -1.5543     47.2184
-#> 7        3.8968     43.5985
-#> 8        7.7520     48.5733
-#> 9       -0.5794     44.8379
-#> 10       3.0713     50.6305
+#>    longitude latitude
+#> 1     2.3525  48.8564
+#> 2     5.3699  43.2966
+#> 3     4.8350  45.7676
+#> 4     1.4442  43.6046
+#> 5     7.2715  43.6960
+#> 6    -1.5543  47.2184
+#> 7     3.8968  43.5985
+#> 8     7.7520  48.5733
+#> 9    -0.5794  44.8379
+#> 10    3.0713  50.6305
 #> 
 #> $destination
-#>    th_longitude th_latitude
-#> 1        2.3525     48.8564
-#> 2        5.3699     43.2966
-#> 3        4.8350     45.7676
-#> 4        1.4442     43.6046
-#> 5        7.2715     43.6960
-#> 6       -1.5543     47.2184
-#> 7        3.8968     43.5985
-#> 8        7.7520     48.5733
-#> 9       -0.5794     44.8379
-#> 10       3.0713     50.6305
+#>    longitude latitude
+#> 1     2.3525  48.8564
+#> 2     5.3699  43.2966
+#> 3     4.8350  45.7676
+#> 4     1.4442  43.6046
+#> 5     7.2715  43.6960
+#> 6    -1.5543  47.2184
+#> 7     3.8968  43.5985
+#> 8     7.7520  48.5733
+#> 9    -0.5794  44.8379
+#> 10    3.0713  50.6305
 #> 
 ```

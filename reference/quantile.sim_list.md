@@ -75,14 +75,14 @@ graphical representation of those quantiles, see
   destination location \\d\\ of the distribution of its incoming flow
   ([`destination_flow()`](https://fabrice-rossi.github.io/blvim/reference/destination_flow.md))
   in the collection of models. In addition to the quantiles, the data
-  frame has one column `destination` that identifies the destination
+  frame has one column `destination_idx` that identifies the destination
   location by its index from 1 to the number of destination locations.
 
 - if `flows="attractiveness"`, the function computes quantiles for each
   destination location \\d\\ of the distribution of its attractiveness
   ([`attractiveness()`](https://fabrice-rossi.github.io/blvim/reference/attractiveness.md))
   in the collection of models. In addition to the quantiles, the data
-  frame has one column `destination` that identifies the destination
+  frame has one column `destination_idx` that identifies the destination
   location by its index from 1 to the number of destination locations.
 
 ## See also
@@ -119,22 +119,22 @@ head(quantile(all_flows))
 #> 5    1
 #> 6    1
 head(quantile(all_flows, flows = "destination"))
-#>   destination       0%      25%      50%       75%       100%
-#> 1           1 1.064013 1.964557 4.104370 4.8625979 10.0000000
-#> 2           2 0.000000 1.556657 3.972801 5.0923702  5.5627564
-#> 3           3 0.000000 0.000000 0.000000 0.0000000  0.9023743
-#> 4           4 0.000000 0.000000 0.000000 0.9126152  1.9903233
-#> 5           5 0.000000 0.000000 0.000000 0.0000000  0.8184982
-#> 6           6 0.000000 0.000000 0.000000 0.7397207  0.9752022
+#>   destination_idx       0%      25%      50%       75%       100%
+#> 1               1 1.064013 1.964557 4.104370 4.8625979 10.0000000
+#> 2               2 0.000000 1.556657 3.972801 5.0923702  5.5627564
+#> 3               3 0.000000 0.000000 0.000000 0.0000000  0.9023743
+#> 4               4 0.000000 0.000000 0.000000 0.9126152  1.9903233
+#> 5               5 0.000000 0.000000 0.000000 0.0000000  0.8184982
+#> 6               6 0.000000 0.000000 0.000000 0.7397207  0.9752022
 head(quantile(all_flows,
   flows = "attractiveness",
   probs = c(0.1, 0.3, 0.6, 0.9)
 ))
-#>   destination      10%      30%      60%      90%
-#> 1           1 1.149833 2.447289 4.503379 4.923938
-#> 2           2 0.000000 3.228005 4.368018 5.139331
-#> 3           3 0.000000 0.000000 0.000000 0.689130
-#> 4           4 0.000000 0.000000 0.000000 1.338021
-#> 5           5 0.000000 0.000000 0.000000 0.000000
-#> 6           6 0.000000 0.000000 0.000000 0.954236
+#>   destination_idx      10%      30%      60%      90%
+#> 1               1 1.149833 2.447289 4.503379 4.923938
+#> 2               2 0.000000 3.228005 4.368018 5.139331
+#> 3               3 0.000000 0.000000 0.000000 0.689130
+#> 4               4 0.000000 0.000000 0.000000 1.338021
+#> 5               5 0.000000 0.000000 0.000000 0.000000
+#> 6               6 0.000000 0.000000 0.000000 0.954236
 ```

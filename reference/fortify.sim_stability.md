@@ -19,6 +19,7 @@ fortify(
   with_names = FALSE,
   with_positions = FALSE,
   cut_off = 0.01,
+  with_variables = FALSE,
   ...
 )
 ```
@@ -56,13 +57,19 @@ fortify(
 
 - cut_off:
 
-  cut-off limit for inclusion of a destination in the position-based
-  data frame (default: 0.01). As the eigenvectors have a unit Euclidean
-  norm, the default value removes the negligible components.
+  relative cut-off limit for inclusion of a destination in the
+  position-based data frame (default: 0.01), see details. The default
+  value removes the negligible components.
+
+- with_variables:
+
+  specifies whether the extracted data frame includes the variables of
+  the destinations when `type = "eigenvector"` (`FALSE` by default)
 
 - ...:
 
-  additional parameters, not used currently
+  not used, must be empty (an error is raised otherwise, e.g. for a
+  misspelled argument name)
 
 ## Value
 
@@ -89,8 +96,18 @@ equilibrium for `which = 1`), with one row per destination, in the same
 format as for
 [`fortify.sim()`](https://fabrice-rossi.github.io/blvim/reference/fortify.sim.md)
 with `flows = "attractiveness"`: the components are in the `component`
-column. When `with_positions` is `TRUE`, the destinations whose
-component is smaller than `cut_off` in absolute value are excluded.
+column, after `destination_idx` (the index of the destination) and
+before `name` (if `with_names` is `TRUE`), the coordinates of the
+destinations coming first when `with_positions` is `TRUE`. When
+`with_positions` is `TRUE`, the destinations whose component is smaller
+than `cut_off` times the largest component in absolute value are
+excluded: as the scale of an eigenvector is arbitrary, `cut_off` is
+relative, as for
+[`fortify.sim_sensitivity()`](https://fabrice-rossi.github.io/blvim/reference/fortify.sim_sensitivity.md).
+When `with_variables` is `TRUE`, the variables of the destinations (see
+[`destination_variables()`](https://fabrice-rossi.github.io/blvim/reference/destination_variables.md))
+are added as the last columns, prefixed by `destination_`, as in
+[`fortify.sim()`](https://fabrice-rossi.github.io/blvim/reference/fortify.sim.md).
 
 ## See also
 
@@ -102,6 +119,7 @@ component is smaller than `cut_off` in absolute value are excluded.
 
 ``` r
 positions <- as.matrix(french_cities[1:15, c("th_longitude", "th_latitude")])
+colnames(positions) <- c("longitude", "latitude")
 distances <- french_cities_distances[1:15, 1:15] / 1000 ## convert to km
 locations <- list(names = french_cities$name[1:15], positions = positions)
 model <- blvim(distances, rep(1, 15), 1.5, 1 / 50, rep(1, 15),
@@ -126,25 +144,25 @@ ggplot2::fortify(stability)
 #> 13   13 -1.0000000 transverse rate
 #> 14   14 -1.0000000 transverse rate
 ggplot2::fortify(stability, type = "eigenvector", with_names = TRUE)
-#>               destination     component          name
-#> Paris                   1 -4.911542e-04         Paris
-#> Marseille               2 -1.725885e-06     Marseille
-#> Lyon                    3  0.000000e+00          Lyon
-#> Toulouse                4 -8.034759e-05      Toulouse
-#> Nice                    5  2.935973e-07          Nice
-#> Nantes                  6 -7.024686e-01        Nantes
-#> Montpellier             7  3.985570e-06   Montpellier
-#> Strasbourg              8 -4.332975e-07    Strasbourg
-#> Bordeaux                9  2.818678e-03      Bordeaux
-#> Lille                  10  1.127957e-04         Lille
-#> Rennes                 11  7.116138e-01        Rennes
-#> Toulon                 12  0.000000e+00        Toulon
-#> Reims                  13  1.240605e-04         Reims
-#> Saint-Étienne          14  5.090274e-06 Saint-Étienne
-#> Le Havre               15 -1.163650e-02      Le Havre
+#>    destination_idx     component          name
+#> 1                1 -4.911542e-04         Paris
+#> 2                2 -1.725885e-06     Marseille
+#> 3                3  0.000000e+00          Lyon
+#> 4                4 -8.034759e-05      Toulouse
+#> 5                5  2.935973e-07          Nice
+#> 6                6 -7.024686e-01        Nantes
+#> 7                7  3.985570e-06   Montpellier
+#> 8                8 -4.332975e-07    Strasbourg
+#> 9                9  2.818678e-03      Bordeaux
+#> 10              10  1.127957e-04         Lille
+#> 11              11  7.116138e-01        Rennes
+#> 12              12  0.000000e+00        Toulon
+#> 13              13  1.240605e-04         Reims
+#> 14              14  5.090274e-06 Saint-Étienne
+#> 15              15 -1.163650e-02      Le Havre
 ggplot2::fortify(stability, type = "eigenvector", with_positions = TRUE)
-#>    th_longitude th_latitude  component
-#> 6       -1.5543     47.2184 -0.7024686
-#> 11      -1.6801     48.1116  0.7116138
-#> 15       0.1078     49.4943 -0.0116365
+#>   longitude latitude destination_idx  component
+#> 1   -1.5543  47.2184               6 -0.7024686
+#> 2   -1.6801  48.1116              11  0.7116138
+#> 3    0.1078  49.4943              15 -0.0116365
 ```

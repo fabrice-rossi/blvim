@@ -87,10 +87,16 @@ parameter `activity` is set to `"destination"`).
 For dynamic models produced by
 [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md),
 the destination attractivenesses can also be considered as activity
-measures. When convergence occurs, the values are identical, but prior
-to convergence they can be quite different. When `activity` is set to
-`"attractiveness"`, the diversity measures are computed using the
-formulas below but with \\D_j\\ replaced by \\Z_j\\ (as given by
+measures. At equilibrium, the destination flow of each destination is
+its attractiveness multiplied by its conversion factor, \\D_j = \kappa_j
+Z_j\\ (see
+[`sim_conversion()`](https://fabrice-rossi.github.io/blvim/reference/sim_conversion.md)):
+the two measures give the same diversity when all the conversion factors
+are equal (the normalisation below removes their common value), but not
+otherwise. Prior to convergence they can be quite different. When
+`activity` is set to `"attractiveness"`, the diversity measures are
+computed using the formulas below but with \\D_j\\ replaced by \\Z_j\\
+(as given by
 [`attractiveness()`](https://fabrice-rossi.github.io/blvim/reference/attractiveness.md)).
 
 To compute their diversity using entropy-based definitions, the

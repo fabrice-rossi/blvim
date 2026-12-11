@@ -71,6 +71,21 @@ each Nystuen & Dacey terminal is a Rihll & Wilson terminal, but the
 converse does not hold in general. The function uses the Rihll & Wilson
 definition when `definition` is `"RW"`.
 
+On a map of the flows of the model, the terminals can be coloured with
+the `disk_colour_by` argument of
+[`autoplot.sim()`](https://fabrice-rossi.github.io/blvim/reference/autoplot.sim.md)
+and the logical vector given by
+[`is_terminal()`](https://fabrice-rossi.github.io/blvim/reference/is_terminal.md),
+e.g. `terminal <- is_terminal(model)` then
+`autoplot(model, with_positions = TRUE, show_production = TRUE, disk_colour_by = terminal)`.
+The disks of the productions mark all the locations, while those of the
+attractivenesses (`show_attractiveness = TRUE`) or of the destination
+flows are limited to the active destinations, which are often all
+terminals. `disk_colour_by` is evaluated in the variables of the
+locations: use `.env$terminal` when they include a `terminal` variable.
+With `flows = "nodal"`, the map links each location that is not a
+terminal to the destination of its largest flow.
+
 ## References
 
 Nystuen, J.D. and Dacey, M.F. (1961), "A graph theory interpretation of

@@ -27,6 +27,7 @@ algorithm runs performed by blvim()."><meta property="og:image" content="https:/
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
+    <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
@@ -120,8 +121,8 @@ models are retained.</p>
 <code>k</code>-th element of the result is the best run of configuration <code>k</code>: the
 first element is the model returned by <code><a href="blvim.html">blvim()</a></code> and the potentials are
 decreasing. The tolerances are not used when <code>unique</code> is <code>FALSE</code>.</p>
-<p>The location data of the returned models (names and positions of the
-origin and destination locations) are those of <code>sim</code>, including
+<p>The location data of the returned models (names, positions and variables
+of the origin and destination locations) are those of <code>sim</code>, including
 modifications made after the call to <code><a href="blvim.html">blvim()</a></code>, for instance with
 <code><a href="destination_positions.html">destination_positions&lt;-()</a></code> or <code><a href="location_names.html">location_names&lt;-()</a></code>.</p>
 <p>Use <code><a href="sim_logs.html">sim_logs()</a></code> to extract the summary information recorded for multiple

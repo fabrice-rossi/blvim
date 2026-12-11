@@ -27,6 +27,7 @@ format"><meta property="og:image" content="https://fabrice-rossi.github.io/blvim
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
+    <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
@@ -126,57 +127,44 @@ and <code>"latitude"</code>, the resulting columns will be <code>destination_lon
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6          6               1 1.9685175       44109            75056</span>
 <span class="r-in"><span><span class="co">## with location data</span></span></span>
 <span class="r-in"><span><span class="va">positions</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">french_cities</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"th_longitude"</span>, <span class="st">"th_latitude"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">positions</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"longitude"</span>, <span class="st">"latitude"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="static_blvim.html">static_blvim</a></span><span class="op">(</span><span class="va">distances</span>, <span class="va">production</span>, <span class="fl">1.5</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">500</span>, <span class="va">attractiveness</span>,</span></span>
 <span class="r-in"><span>  origin_data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>positions <span class="op">=</span> <span class="va">positions</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  destination_data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>positions <span class="op">=</span> <span class="va">positions</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu">flows_df</span><span class="op">(</span><span class="va">model</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   origin_idx destination_idx      flow origin_name origin_th_longitude</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1          1               1 4.0969692       75056              2.3525</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2          2               1 0.7071741       13055              5.3699</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3          3               1 1.3143837       69123              4.8350</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4          4               1 0.8712958       31555              1.4442</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5          5               1 0.5849998       06088              7.2715</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6          6               1 1.9685175       44109             -1.5543</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   origin_th_latitude destination_name destination_th_longitude</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1            48.8564            75056                   2.3525</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2            43.2966            75056                   2.3525</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3            45.7676            75056                   2.3525</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4            43.6046            75056                   2.3525</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5            43.6960            75056                   2.3525</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6            47.2184            75056                   2.3525</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   destination_th_latitude</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                 48.8564</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                 48.8564</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                 48.8564</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                 48.8564</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5                 48.8564</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6                 48.8564</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   origin_idx destination_idx      flow origin_name origin_longitude</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1          1               1 4.0969692       75056           2.3525</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2          2               1 0.7071741       13055           5.3699</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3          3               1 1.3143837       69123           4.8350</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4          4               1 0.8712958       31555           1.4442</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5          5               1 0.5849998       06088           7.2715</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6          6               1 1.9685175       44109          -1.5543</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   origin_latitude destination_name destination_longitude destination_latitude</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1         48.8564            75056                2.3525              48.8564</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2         43.2966            75056                2.3525              48.8564</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3         45.7676            75056                2.3525              48.8564</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4         43.6046            75056                2.3525              48.8564</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5         43.6960            75056                2.3525              48.8564</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6         47.2184            75056                2.3525              48.8564</span>
 <span class="r-in"><span><span class="co">## with names</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="origin_names.html">origin_names</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">french_cities</span><span class="op">$</span><span class="va">name</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">]</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="destination_names.html">destination_names</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">french_cities</span><span class="op">$</span><span class="va">name</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">]</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu">flows_df</span><span class="op">(</span><span class="va">model</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   origin_idx destination_idx      flow origin_name origin_th_longitude</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1          1               1 4.0969692       Paris              2.3525</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2          2               1 0.7071741   Marseille              5.3699</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3          3               1 1.3143837        Lyon              4.8350</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4          4               1 0.8712958    Toulouse              1.4442</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5          5               1 0.5849998        Nice              7.2715</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6          6               1 1.9685175      Nantes             -1.5543</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   origin_th_latitude destination_name destination_th_longitude</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1            48.8564            Paris                   2.3525</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2            43.2966            Paris                   2.3525</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3            45.7676            Paris                   2.3525</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4            43.6046            Paris                   2.3525</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5            43.6960            Paris                   2.3525</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6            47.2184            Paris                   2.3525</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   destination_th_latitude</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                 48.8564</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                 48.8564</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                 48.8564</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                 48.8564</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5                 48.8564</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6                 48.8564</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   origin_idx destination_idx      flow origin_name origin_longitude</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1          1               1 4.0969692       Paris           2.3525</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2          2               1 0.7071741   Marseille           5.3699</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3          3               1 1.3143837        Lyon           4.8350</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4          4               1 0.8712958    Toulouse           1.4442</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5          5               1 0.5849998        Nice           7.2715</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6          6               1 1.9685175      Nantes          -1.5543</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   origin_latitude destination_name destination_longitude destination_latitude</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1         48.8564            Paris                2.3525              48.8564</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2         43.2966            Paris                2.3525              48.8564</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3         45.7676            Paris                2.3525              48.8564</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4         43.6046            Paris                2.3525              48.8564</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5         43.6960            Paris                2.3525              48.8564</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6         47.2184            Paris                2.3525              48.8564</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

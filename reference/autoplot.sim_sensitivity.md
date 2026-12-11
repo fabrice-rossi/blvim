@@ -20,7 +20,11 @@ autoplot(
   cut_off = 0.01,
   adjust_limits = FALSE,
   with_labels = FALSE,
-  ...
+  ...,
+  disk_alpha = 1,
+  disk_size = 6,
+  sign_colours = NULL,
+  background = NULL
 )
 ```
 
@@ -67,7 +71,50 @@ autoplot(
 
 - ...:
 
-  additional parameters (not used currently)
+  not used, must be empty (an error is raised otherwise, e.g. for a
+  misspelled argument name)
+
+- disk_alpha:
+
+  transparency of the disks of the position-based representation, a
+  value between 0 (transparent) and 1 (opaque, the default)
+
+- disk_size:
+
+  size of the largest disk of the position-based representation, a
+  positive number (6 by default), as with the `max_size` parameter of
+  [`ggplot2::scale_size_area()`](https://ggplot2.tidyverse.org/reference/scale_size.html)
+
+- sign_colours:
+
+  colours of the disks of the position-based representation: a character
+  vector of two colours named `"+"` (positive derivatives) and `"-"`
+  (negative derivatives), e.g. `c("+" = "darkred", "-" = "steelblue")`.
+  The default `NULL` gives the colours of the default fill scale of
+  ggplot2.
+
+- background:
+
+  a background drawn below all the layers of the maps
+  (`with_positions = TRUE`): a ggplot2 layer, such as
+  `ggplot2::geom_sf(data = borders)` for the borders of regions (an sf
+  object) or
+  [`ggplot2::annotation_raster()`](https://ggplot2.tidyverse.org/reference/annotation_raster.html)
+  for an image, or a list of layers, drawn in their order. The layers
+  keep their own data and do not inherit the aesthetics of the map
+  (`inherit.aes = FALSE`); they are repeated in all the panels. `NULL`
+  (default) draws no background. A warning is issued when it is given
+  for a figure that is not a map. With
+  [`ggplot2::geom_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html),
+  ggplot2 uses
+  [`ggplot2::coord_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html)
+  by default, and a coordinate system added to the plot, e.g.
+  `coord_sf(crs = "epsg:4326")`, replaces it. Unless `adjust_limits` is
+  `TRUE`, the limits of the map remain those of the locations, whatever
+  the extent of the background; otherwise, they include the background
+  (the limits of
+  [`ggplot2::coord_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html),
+  `xlim` and `ylim`, restrict them).
 
 ## Value
 
@@ -76,11 +123,13 @@ a ggplot object
 ## Details
 
 If `with_positions` is `FALSE` (default value), the derivatives are
-displayed with horizontal bar plots (one bar per destination, from top
-to bottom in the order of the destinations), side by side with their own
-horizontal scales, as the two derivatives can have very different orders
-of magnitude. When `with_names` is `TRUE`, the destination names are
-used to label the vertical axis.
+displayed with bar plots (one bar per destination, from left to right in
+the order of the destinations, as the columns of the flow matrix in
+[`autoplot.sim()`](https://fabrice-rossi.github.io/blvim/reference/autoplot.sim.md)),
+one above the other with their own vertical scales, as the two
+derivatives can have very different orders of magnitude. When
+`with_names` is `TRUE`, the destination names are used to label the
+horizontal axis, vertically when they would overlap otherwise.
 
 If `with_positions` is `TRUE`, the two panels are maps, side by side.
 The function draws a disk at the position of each destination (see
@@ -93,6 +142,9 @@ parameter, in order to compare the two panels. Only destinations whose
 relative derivative is above `cut_off` are included. When `with_names`
 is `TRUE`, the names of those destinations are added as in
 [`autoplot.sim()`](https://fabrice-rossi.github.io/blvim/reference/autoplot.sim.md).
+The largest relative derivative (1) gives a disk of size `disk_size`,
+and `disk_alpha` sets the transparency of the disks. `sign_colours` sets
+the colours of the two signs.
 
 ## See also
 
@@ -105,6 +157,7 @@ is `TRUE`, the names of those destinations are added as in
 
 ``` r
 positions <- as.matrix(french_cities[1:15, c("th_longitude", "th_latitude")])
+colnames(positions) <- c("longitude", "latitude")
 distances <- french_cities_distances[1:15, 1:15] / 1000 ## convert to km
 production <- rep(1, 15)
 attractiveness <- rep(1, 15)

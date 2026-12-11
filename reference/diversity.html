@@ -35,6 +35,7 @@ represented by a sim_list."><meta property="og:image" content="https://fabrice-r
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
+    <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
@@ -143,9 +144,12 @@ destination flows are computed as follows</p>
 calculation mode in this function (when the parameter <code>activity</code> is set
 to <code>"destination"</code>).</p>
 <p>For dynamic models produced by <code><a href="blvim.html">blvim()</a></code>, the destination attractivenesses
-can also be considered as activity measures. When convergence occurs,
-the values are identical, but prior to convergence they can be quite
-different. When <code>activity</code> is set to <code>"attractiveness"</code>, the diversity
+can also be considered as activity measures. At equilibrium, the
+destination flow of each destination is its attractiveness multiplied by
+its conversion factor, \(D_j = \kappa_j Z_j\) (see <code><a href="sim_conversion.html">sim_conversion()</a></code>):
+the two measures give the same diversity when all the conversion factors
+are equal (the normalisation below removes their common value), but not
+otherwise. Prior to convergence they can be quite different. When <code>activity</code> is set to <code>"attractiveness"</code>, the diversity
 measures are computed using the formulas below but with \(D_j\) replaced by
 \(Z_j\) (as given by <code><a href="attractiveness.html">attractiveness()</a></code>).</p>
 <p>To compute their diversity using entropy-based definitions, the activities
