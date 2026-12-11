@@ -673,7 +673,7 @@ finite_difference <- (perturbed_equilibrium(1 / 50 + h) -
 round(cbind(sensitivity, finite_difference), 3)
 #>                alpha    beta finite_difference
 #> Paris          0.001  -1.515            -1.516
-#> Marseille      0.278 -29.253           -29.251
+#> Marseille      0.278 -29.253           -29.250
 #> Lyon           0.000   0.000             0.000
 #> Toulouse       0.004  -0.333            -0.333
 #> Nice          -0.120   7.584             7.583

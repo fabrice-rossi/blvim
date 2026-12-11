@@ -787,7 +787,7 @@ vertex_model <- blvim(distances, production, 0.99, 1 / 500,
   bipartite = FALSE
 )
 max(abs(attractiveness(vertex_model) / attractiveness(newton_model) - 1))
-#> [1] 1.166935e-09
+#> [1] 1.166825e-09
 ```
 
 Multiple starting points are therefore useless:
