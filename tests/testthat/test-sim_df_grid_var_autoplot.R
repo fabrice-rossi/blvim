@@ -309,8 +309,9 @@ test_that("grid_var_autoplot normalises the flows by origin by default", {
   by_default <- grid_var_autoplot(models_df, range)
   by_origin <- grid_var_autoplot(models_df, range, normalisation = "origin")
   expect_equal(by_default$data, by_origin$data)
-  ## normalised flows: the largest square almost fills its cell
-  expect_lte(max(by_default$data$side), 0.9)
+  ## normalised flows: the largest square almost fills its cell (a share of 1
+  ## can exceed 1 by a rounding error)
+  expect_lte(max(by_default$data$side), 0.9 * (1 + 1e-12))
   unnormalised <- grid_var_autoplot(models_df, range, normalisation = "none")
   expect_false(identical(by_default$data$value, unnormalised$data$value))
 })
