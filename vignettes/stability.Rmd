@@ -449,8 +449,8 @@ destination_positions(model) <- positions
 As in `vignette("graphics")`, the maps are drawn over the country borders of
 [Natural Earth](https://www.naturalearthdata.com/) (public domain data), given
 by the rnaturalearth and rnaturalearthdata packages when they are installed
-(`background` argument), and show the whole of metropolitan France (limits of
-`coord_sf()`).
+(`background` argument), and show the whole of mainland France, without
+Corsica where the data have no city (limits of `coord_sf()`).
 
 ```{r}
 has_borders <- requireNamespace("rnaturalearth", quietly = TRUE) &&
@@ -464,8 +464,9 @@ country_borders <- if (has_borders) {
     inherit.aes = FALSE
   )
 }
-## the extent of metropolitan France, Corsica included (in degrees)
-france <- list(longitude = c(-5.2, 9.6), latitude = c(41.3, 51.1))
+## the limits of the maps (in degrees): mainland France, with the margins
+## added by coord_sf(), leaving out Corsica, where the data have no city
+france <- list(longitude = c(-5.2, 7.8), latitude = c(42.3, 51.1))
 ```
 
 ### The Equilibrium
