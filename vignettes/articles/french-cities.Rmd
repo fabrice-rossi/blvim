@@ -24,9 +24,8 @@ differ, and studies the effect of the production constraints on the models.
 The maps are drawn over the country borders of
 [Natural Earth](https://www.naturalearthdata.com/) (public domain data), given
 by the rnaturalearth and rnaturalearthdata packages when they are installed,
-as in `vignette("grid")`. The maps that are not divided into panels show the
-whole of mainland France, without Corsica where the data have no city
-(limits of `coord_sf()`).
+as in `vignette("grid")`. All the maps show the whole of mainland France,
+without Corsica where the data have no city (limits of `coord_sf()`).
 
 ```{r}
 has_borders <- requireNamespace("rnaturalearth", quietly = TRUE) &&
@@ -539,7 +538,7 @@ grid_var_autoplot(fr_models_df, cluster,
   flows = "destination",
   with_positions = TRUE, background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326") +
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude) +
   theme(axis.text = element_blank(), axis.ticks = element_blank()) +
   labs(title = "Log population")
 ```
@@ -566,7 +565,7 @@ grid_var_autoplot(fr_models_direct_df, cluster,
   flows = "destination",
   with_positions = TRUE, background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326") +
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude) +
   theme(axis.text = element_blank(), axis.ticks = element_blank()) +
   labs(title = "Population")
 ```

@@ -202,7 +202,8 @@ by the rnaturalearth and rnaturalearthdata packages when they are installed,
 with the `background` argument: this layer is drawn below the flows and the
 disks, without changing the limits of the map, those of the locations. The
 `xlim` and `ylim` arguments of `coord_sf()` extend them to the whole of
-mainland France (without Corsica, where the data have no city).
+mainland France (without Corsica, where the data have no city), on all the
+maps, including those of several panels.
 
 ```{r}
 has_borders <- requireNamespace("rnaturalearth", quietly = TRUE) &&
@@ -1123,14 +1124,16 @@ default (`max_sims`).
 #|   have disks and short arrows join neighbours. When 1/beta increases, the
 #|   disks concentrate on fewer cities, until only Paris and Marseille remain at
 #|   200 km, receiving thick arrows from all the other cities.
+#|   The country borders are drawn in light grey under the maps.
 selected <- round(models_df$alpha, 2) == 1.25 &
   round(1 / models_df$beta) %in% c(50, 100, 150, 200)
 some_models <- models_df[selected, ]
 grid_autoplot(some_models, 1 / beta,
   with_positions = TRUE, show_attractiveness = TRUE,
-  flow_transform = "sqrt", fw_params = list(labeller = "label_both")
+  flow_transform = "sqrt", fw_params = list(labeller = "label_both"),
+  background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326") +
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude) +
   theme(axis.text = element_blank(), axis.ticks = element_blank())
 ```
 
@@ -1142,7 +1145,8 @@ element_blank(), axis.ticks = element_blank())`. Fewer breaks also avoid the
 overlap, with `scale_x_continuous(n.breaks = 3)`, which works with
 `coord_sf()`. This scale replaces the one that holds the limits of the maps
 (ggplot2 reports it), whose limits are then adjusted to the drawn elements,
-as with `adjust_limits = TRUE`.
+as with `adjust_limits = TRUE`, unless `coord_sf()` sets them, as on these
+maps.
 
 ### One Panel per Group of Models
 
@@ -1163,13 +1167,15 @@ the models of each group in which each destination is active.
 #|   Strasbourg, Lyon, Toulouse and Rennes, a small one on Nantes, tiny or no
 #|   disks on the other cities. Long: large disks on Paris and Marseille and a
 #|   tiny one on Lyon.
+#|   The country borders are drawn in light grey under the maps.
 models_df$scale <- cut(1 / models_df$beta, c(0, 100, 175, 250),
   labels = c("short", "medium", "long")
 )
 grid_var_autoplot(models_df, scale,
-  flows = "activity", with_positions = TRUE, disk_size = 4
+  flows = "activity", with_positions = TRUE, disk_size = 4,
+  background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326") +
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude) +
   theme(axis.text = element_blank(), axis.ticks = element_blank())
 ```
 
