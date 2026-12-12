@@ -752,19 +752,42 @@ configurations, several of them with a potential very close to the best one.
 We can extract the corresponding models to display them all at once. As the
 flows are concentrated on a few destinations, the widths of the lines are made
 proportional to the square root of the flows (`flow_transform = "sqrt"`) to
-reveal the smaller ones.
+reveal the smaller ones. As in `vignette("graphics")`, the maps are drawn
+over the country borders of
+[Natural Earth](https://www.naturalearthdata.com/) (public domain data), given
+by the rnaturalearth and rnaturalearthdata packages when they are installed
+(`background` argument), and show the whole of mainland France, without
+Corsica where the data have no city (limits of `coord_sf()`).
+```{r}
+has_borders <- requireNamespace("rnaturalearth", quietly = TRUE) &&
+  requireNamespace("rnaturalearthdata", quietly = TRUE)
+country_borders <- if (has_borders) {
+  geom_sf(
+    data = rnaturalearth::ne_countries(
+      scale = "medium", continent = "Europe", returnclass = "sf"
+    ),
+    fill = "grey95", colour = "grey70", linewidth = 0.2,
+    inherit.aes = FALSE
+  )
+}
+## the limits of the maps (in degrees): mainland France, with the margins
+## added by coord_sf(), leaving out Corsica, where the data have no city
+france <- list(longitude = c(-5.2, 7.8), latitude = c(42.3, 51.1))
+```
+
 ```{r, fig.width = 7, fig.height = 8}
 #| fig.alt: >
 #|   A grid of maps of the 15 French cities, one panel per distinct final
 #|   configuration labelled by its potential, showing the flows between the
 #|   cities with line widths proportional to their square roots.
+#|   The country borders are drawn in light grey under the maps.
 positions <- as.matrix(french_cities[1:15, c("th_longitude", "th_latitude")])
 colnames(positions) <- c("longitude", "latitude")
 destination_positions(model) <- positions
 grid_autoplot(sim_df_runs(model, unique = TRUE), round(potential, 4),
-  with_positions = TRUE, flow_transform = "sqrt"
+  with_positions = TRUE, flow_transform = "sqrt", background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326") +
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude) +
   theme(axis.text = element_blank(), axis.ticks = element_blank())
 ```
 
