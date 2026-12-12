@@ -160,7 +160,8 @@ the previous value of \code{beta}:
 \itemize{
 \item for the largest \code{beta}, where the exchanges are local, the ascents start
 from the large \code{beta} configuration, in which each origin sends its
-production to its cheapest destination, and from the starting points
+production to its cheapest destination (split equally between its
+cheapest destinations in case of ties), and from the starting points
 given by \code{Z} (for \eqn{\alpha < 1}, with the default algorithm, a single
 ascent starts from the first starting point);
 \item for each smaller \code{beta}, the ascent starts from the attractivenesses of

@@ -898,9 +898,15 @@ greedy_destination_distances <- function(costs) {
 #' Large beta configuration
 #'
 #' Computes the large `beta` configuration, in which each origin sends its
-#' production to its cheapest destination (ties to the first one): the
-#' attractiveness of a destination is the total production of the origins
-#' for which it is the cheapest, divided by its conversion factor.
+#' production to its cheapest destination: the attractiveness of a
+#' destination is the production it receives, divided by its conversion
+#' factor. When several destinations share the smallest cost of an origin (up
+#' to a relative tolerance of `sqrt(.Machine$double.eps)`), its production is
+#' split equally between them: this is the limit of the flows when `beta`
+#' tends to infinity with equal attractivenesses, and the configuration does
+#' not depend on the order of the destinations (sending the production to the
+#' first one could leave the others at zero, from which the ascents cannot
+#' reactivate them for \eqn{\alpha > 1}).
 #'
 #' @param costs a cost matrix with one row per origin and one column per
 #'   destination
@@ -911,11 +917,12 @@ greedy_destination_distances <- function(costs) {
 #'   for a destination that is the cheapest of no origin)
 #' @noRd
 greedy_large_beta_z <- function(costs, X, kappa) {
-  closest <- apply(costs, 1, which.min)
-  D <- vapply(seq_len(ncol(costs)), function(j) {
-    sum(X[closest == j])
-  }, numeric(1))
-  D / kappa
+  cheapest <- apply(costs, 1, min)
+  tied <- costs <= cheapest + sqrt(.Machine$double.eps) * abs(cheapest)
+  ## row i of tied * share is X_i / (number of cheapest destinations of i)
+  ## on the cheapest destinations of i
+  share <- X / rowSums(tied)
+  as.vector(colSums(tied * share)) / kappa
 }
 
 #' Whether the potential has local maxima for the local search

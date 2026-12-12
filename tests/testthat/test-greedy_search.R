@@ -46,6 +46,22 @@ test_that("greedy_large_beta_z sends productions to the cheapest destination", {
   )
 })
 
+test_that("greedy_large_beta_z splits the production of tied destinations", {
+  costs <- rbind(c(1, 1, 3), c(2, 2, 2), c(0, 0, 4), c(5, 0, 5))
+  X <- c(2, 3, 4, 1)
+  kappa <- c(1, 2, 1)
+  expected <- c(1 + 1 + 2, (1 + 1 + 2 + 1) / 2, 1)
+  expect_equal(greedy_large_beta_z(costs, X, kappa), expected)
+  ## independent of the order of the destinations
+  perm <- c(3, 1, 2)
+  expect_equal(
+    greedy_large_beta_z(costs[, perm], X, kappa[perm]), expected[perm]
+  )
+  ## ties up to a relative tolerance only
+  costs <- rbind(c(1, 1 + 1e-12, 2), c(1, 1 + 1e-6, 2))
+  expect_equal(greedy_large_beta_z(costs, c(2, 4), 1), c(5, 1, 0))
+})
+
 test_that("greedy_candidates keeps the first candidates and samples the rest", {
   expect_equal(greedy_candidates(c(5, 3, 1), 4), c(5, 3, 1))
   withr::local_seed(1)
