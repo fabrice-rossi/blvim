@@ -34,7 +34,13 @@ default_configuration_tolerance <- function(precision) {
 #' destinations (U_j > `active_tolerance`) and their U differ by at most
 #' `configuration_tolerance` (max norm). The runs are processed by decreasing
 #' potential and compared to the best run of each configuration found so far,
-#' so that the configurations are numbered by decreasing best potential.
+#' so that the configurations are numbered by decreasing best potential. As
+#' only runs with the same active destinations can share a configuration, the
+#' runs are first grouped by active destinations, and a run is only compared
+#' to the configurations of its group, in their order (a run whose activity
+#' is undefined, with a missing value of U, shares no configuration): the
+#' local search of the greedy search records thousands of runs per model,
+#' with hundreds of configurations.
 #'
 #' @param U a numeric matrix of the rescaled attractivenesses of the final
 #'   configurations (see `rescaled_attractiveness()`), with one row per run
@@ -53,21 +59,34 @@ run_configurations <- function(U, potential, active_tolerance,
                                configuration_tolerance =
                                  default_configuration_tolerance(1e-6)) {
   active <- active_destinations(U, active_tolerance)
+  ## the active destinations of each run, as a key
+  keys <- vapply(seq_len(nrow(active)), function(k) {
+    if (anyNA(active[k, ])) {
+      NA_character_
+    } else {
+      paste(which(active[k, ]), collapse = " ")
+    }
+  }, "")
+  group <- match(keys, unique(keys))
+  ## the best run of each configuration of each group, by configuration
+  representatives <- vector(mode = "list", length = max(c(0L, group)))
   configuration <- rep(NA_integer_, nrow(U))
-  representatives <- integer()
+  n_configurations <- 0L
   for (k in order(potential, decreasing = TRUE)) {
-    for (r in seq_along(representatives)) {
-      best <- representatives[r]
-      same <- isTRUE(all(active[k, ] == active[best, ])) &&
-        isTRUE(max(abs(U[k, ] - U[best, ])) <= configuration_tolerance)
-      if (same) {
-        configuration[k] <- r
-        break
+    if (!is.na(keys[k])) {
+      for (best in representatives[[group[k]]]) {
+        if (isTRUE(max(abs(U[k, ] - U[best, ])) <= configuration_tolerance)) {
+          configuration[k] <- configuration[best]
+          break
+        }
       }
     }
     if (is.na(configuration[k])) {
-      representatives <- c(representatives, k)
-      configuration[k] <- length(representatives)
+      n_configurations <- n_configurations + 1L
+      configuration[k] <- n_configurations
+      if (!is.na(keys[k])) {
+        representatives[[group[k]]] <- c(representatives[[group[k]]], k)
+      }
     }
   }
   data.frame(

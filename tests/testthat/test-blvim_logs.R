@@ -31,6 +31,70 @@ test_that("run_configurations groups identical final configurations", {
   expect_equal(conf$configuration, c(3L, 1L, 3L, 3L, 2L))
 })
 
+## the first implementation of run_configurations(), which compares each
+## run with all the configurations found before it
+reference_run_configurations <- function(U, potential, active_tolerance,
+                                         configuration_tolerance) {
+  active <- U > active_tolerance
+  configuration <- rep(NA_integer_, nrow(U))
+  representatives <- integer()
+  for (k in order(potential, decreasing = TRUE)) {
+    for (r in seq_along(representatives)) {
+      best <- representatives[r]
+      same <- isTRUE(all(active[k, ] == active[best, ])) &&
+        isTRUE(max(abs(U[k, ] - U[best, ])) <= configuration_tolerance)
+      if (same) {
+        configuration[k] <- r
+        break
+      }
+    }
+    if (is.na(configuration[k])) {
+      representatives <- c(representatives, k)
+      configuration[k] <- length(representatives)
+    }
+  }
+  data.frame(
+    n_active = as.integer(rowSums(active)),
+    configuration = configuration
+  )
+}
+
+test_that("run_configurations compares the runs of the same active set", {
+  withr::local_seed(4)
+  p <- 8
+  ## a few configurations, some with the same active destinations
+  bases <- t(replicate(6, {
+    u <- stats::runif(p) * (stats::runif(p) < 0.6)
+    u / sum(u)
+  }))
+  shifted <- which(bases[1, ] > 0)[1:2]
+  bases[2, ] <- bases[1, ]
+  bases[2, shifted] <- bases[2, shifted] + c(0.01, -0.01)
+  ## runs near the configurations, closer or farther than the tolerance
+  which_base <- sample(nrow(bases), 300, replace = TRUE)
+  noise <- matrix(stats::rnorm(300 * p, sd = 2e-4), 300, p)
+  noise[bases[which_base, ] == 0] <- 0
+  U <- bases[which_base, ] + noise * sample(c(0, 1), 300, replace = TRUE)
+  U[c(10, 20), 3] <- NA
+  ## ties in the potentials
+  potential <- round(-stats::runif(300), 1)
+  for (tolerance in c(1e-5, 1e-3, 1)) {
+    expect_identical(
+      run_configurations(U, potential, active_tolerance = 1e-5,
+        configuration_tolerance = tolerance
+      ),
+      reference_run_configurations(U, potential, active_tolerance = 1e-5,
+        configuration_tolerance = tolerance
+      )
+    )
+  }
+  ## a single run
+  expect_identical(
+    run_configurations(U[1, , drop = FALSE], 1, active_tolerance = 1e-5),
+    data.frame(n_active = sum(U[1, ] > 1e-5), configuration = 1L)
+  )
+})
+
 test_that("blvim logs describe the final configurations of the runs", {
   config <- create_locations(20, 25, seed = 21)
   withr::local_seed(21)
