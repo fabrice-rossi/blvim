@@ -82,6 +82,9 @@ reference:
   contents:
   - sample_weighted_simplex
   - blvim_simplex_initialise
+- title: "Package options"
+  contents:
+  - blvim-package
 - title: "Data sets"
   contents:
   - has_keyword("datasets")
