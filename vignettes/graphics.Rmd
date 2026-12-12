@@ -531,7 +531,11 @@ given in the `...` argument of `autoplot()`:
   the disks (0.75 by default);
 - `exclusion_radius` is the smallest distance in mm between the end of the
   arrows and the locations (1.5 by default), so that the arrowheads that
-  converge on a location without disk do not overlap.
+  converge on a location without disk do not overlap. It can also be a grid
+  unit relative to the panel, such as `unit(0.03, "snpc")` (3 % of its
+  smaller side). With arrowheads relative to the panels, small on the many
+  panels of `grid_autoplot()`, a smaller radius (e.g. 1 mm) avoids large
+  empty zones around the locations that receive many flows.
 
 The arrows have the default colour of the theme, black with the default
 theme: the `flow_colour` argument changes it (see also

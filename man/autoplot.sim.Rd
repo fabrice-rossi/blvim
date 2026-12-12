@@ -362,7 +362,12 @@ disks, the segments are kept at \code{exclusion_radius} mm (1.5 by default, 0 to
 draw the segments up to the locations) from the locations, so that the
 arrowheads that converge on a location without disk do not overlap: the
 segments stop at the furthest of this distance and of \code{gap} mm from the
-disk.
+disk. The radius can also be a grid unit, such as \code{unit(0.03, "snpc")}
+for 3 \% of the smaller side of the panel. When the arrowheads are relative
+to the panels (e.g. \code{arrow = arrow(length = unit(0.015, "npc"))}), they
+are small on the many panels of \code{\link[=grid_autoplot]{grid_autoplot()}}, and a smaller radius
+(e.g. 1 mm) avoids large empty zones around the locations that receive
+many flows.
 }
 
 \section{Names}{

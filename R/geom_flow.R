@@ -206,8 +206,11 @@ flow_segments_mm <- function(x0, y0, x1, y1, r0, r1, width, two_way,
 #' @param arrow specification of the arrowheads (`grid::arrow()`), whose
 #'   length is the one of the heads of the thinnest lines (the heads grow with
 #'   the width of the lines), or `NULL` for no arrowhead
-#' @param gap,separation,exclusion_radius lengths in mm, see
-#'   `flow_segments_mm()`
+#' @param gap,separation lengths in mm, see `flow_segments_mm()`
+#' @param exclusion_radius radius of the space around each location that the
+#'   segments do not enter, see `flow_segments_mm()`: a length in mm or a
+#'   grid unit (e.g. `grid::unit(0.03, "snpc")`), converted to mm at draw
+#'   time
 #' @param segment_gp graphical parameters of the segments (`grid::gpar()`)
 #' @returns a `grid::gTree()` of class `blvim_flow_grob`, without children,
 #'   that stores all the arguments: its segments are created at draw time
@@ -246,10 +249,18 @@ makeContent.blvim_flow_grob <- function(x) {
     ## ends: 1 = "first", 2 = "last", 3 = "both"
     n_heads <- ifelse(rep_len(arrow$ends, n) == 3L, 2, 1)
   }
+  exclusion_radius <- x$exclusion_radius
+  if (grid::is.unit(exclusion_radius)) {
+    ## e.g. relative to the panel
+    exclusion_radius <- grid::convertWidth(
+      exclusion_radius, "mm",
+      valueOnly = TRUE
+    )
+  }
   geometry <- flow_segments_mm(
     to_mm_x(x$x0), to_mm_y(x$y0), to_mm_x(x$x1), to_mm_y(x$y1),
     x$r0, x$r1, x$width, x$two_way, head, n_heads, x$gap, x$separation,
-    x$exclusion_radius
+    exclusion_radius
   )
   ## hidden segments get missing coordinates (not drawn by grid), which keeps
   ## the graphical parameters aligned with the segments
@@ -294,8 +305,8 @@ makeContent.blvim_flow_grob <- function(x) {
 #' @param arrow.fill fill colour of the closed arrowheads, `NULL` to use the
 #'   colour of the lines
 #' @param lineend,linejoin line end and line join styles of the segments
-#' @param gap,separation,exclusion_radius lengths in mm, see
-#'   `flow_segments_mm()`
+#' @param gap,separation lengths in mm, see `flow_segments_mm()`
+#' @param exclusion_radius length in mm or grid unit, see `flow_grob()`
 #' @param na.rm whether missing values are removed silently: they are handled
 #'   by ggplot2 before drawing, so this parameter is not used here
 #' @returns a flow grob (see `flow_grob()`), or a null grob when the panel has
@@ -400,8 +411,10 @@ flow_geom <- function() {
 #'   a segment (0.75 by default)
 #' @param separation space in mm between the two directions of a two-way flow
 #'   (0.5 by default), `NULL` to draw them on top of each other
-#' @param exclusion_radius radius in mm of the space around each location that
-#'   the segments do not enter (1.5 by default)
+#' @param exclusion_radius radius of the space around each location that the
+#'   segments do not enter: a length in mm (1.5 by default) or a grid unit
+#'   (e.g. `grid::unit(0.03, "snpc")`, relative to the smaller side of the
+#'   panel)
 #' @param na.rm if `FALSE` (default), missing values are removed with a
 #'   warning, if `TRUE`, they are removed silently
 #' @returns a ggplot2 layer

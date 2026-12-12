@@ -161,6 +161,31 @@ test_that("the flow grob shortens the segments at draw time", {
   expect_null(segments$arrow)
 })
 
+test_that("the exclusion radius can be a grid unit", {
+  withr::local_pdf(NULL, width = 100 / 25.4, height = 50 / 25.4)
+  grid::grid.newpage()
+  grid::pushViewport(grid::viewport())
+  start_mm <- function(grob) {
+    segments <- grid::makeContent(grob)$children[[1]]
+    grid::convertX(segments$x0, "mm", valueOnly = TRUE)
+  }
+  ## no disk at the start: the segment starts at the exclusion radius plus
+  ## half the width of the line (0.5 mm)
+  grob <- flow_grob(
+    x0 = 0.1, y0 = 0.5, x1 = 0.9, y1 = 0.5, r0 = 0, r1 = 0, width = 1,
+    two_way = FALSE, arrow = grid::arrow(length = grid::unit(2, "mm")),
+    gap = 1, separation = 0.5, segment_gp = grid::gpar(),
+    exclusion_radius = 1
+  )
+  expect_equal(start_mm(grob), 10 + 1 + 0.5)
+  ## converted at draw time: 3 % of the smaller side of the panel (50 mm)
+  grob$exclusion_radius <- grid::unit(0.03, "snpc")
+  expect_equal(start_mm(grob), 10 + 1.5 + 0.5)
+  ## or of its width (100 mm) in npc
+  grob$exclusion_radius <- grid::unit(0.03, "npc")
+  expect_equal(start_mm(grob), 10 + 3 + 0.5)
+})
+
 test_that("the flow geom is created once", {
   skip_if_not_installed("ggplot2")
   geom <- flow_geom()
