@@ -93,8 +93,49 @@
 #' whether the move was `accepted`, and `keep_runs = TRUE` keeps the
 #' corresponding models.
 #'
+#' @section Parallel computation:
+#'
+#' The calculations are spread over the workers of the plan set with
+#' [future::plan()], when the \pkg{future.apply} package is installed and
+#' the plan has several workers, for instance:
+#'
+#' ```r
+#' future::plan(future::multisession, workers = 4)
+#' models <- grid_blvim(costs, X, alphas, betas, blvim_initialise(n = 20))
+#' future::plan(future::sequential)
+#' ```
+#'
+#' With `search = "independent"`, each model is computed by one worker, with
+#' all its starting points. A generator of starting points
+#' ([blvim_initialise()] or a function) is evaluated for each model in the
+#' main process, before the parallel calculation, exactly as in a sequential
+#' calculation: with `shared_start = FALSE`, the starting points of all the
+#' models are therefore held in memory at once.
+#'
+#' With `search = "greedy"`, the models of each value of `alpha` (its sweep
+#' over `beta`) are computed by one worker: this phase uses at most as many
+#' workers as there are values of `alpha`. The neighbour restarts are then
+#' computed in the main process. The random numbers of the search (the
+#' starting points, some of the candidate moves, the restarts) come from
+#' independent random streams, one for each value of `alpha` and one for the
+#' neighbour restarts, created from the seed of the session before the
+#' parallel calculation.
+#'
+#' In both cases, the results do not depend on the plan. With
+#' `progress = TRUE`, the progress of a parallel calculation is reported with
+#' the \pkg{progressr} package, if it is installed, with the handlers set by
+#' [progressr::handlers()], or a cli progress bar when none is set (without
+#' \pkg{progressr}, a message says that no progress is shown). In a
+#' non-interactive session (a script run with `Rscript`, for instance),
+#' \pkg{progressr} shows the progress only when
+#' `options(progressr.enable = TRUE)` is set.
+#'
+#' The section "Parallel computation" of [blvim-package] describes what
+#' holds for all the parallel calculations of the package: the threads of the
+#' workers, the calls of `grid_blvim()` by the workers of another parallel
+#' calculation and the workers on other machines.
+#'
 #' @inheritSection blvim Threads
-#' @inheritSection blvim Parallel computation
 #' @inheritSection static_blvim Location data
 #' @inheritParams blvim
 #' @param alphas a vector of return to scale parameters
@@ -108,11 +149,8 @@
 #' @param progress if `TRUE`, a progress bar is shown during the calculation
 #'   (defaults to `FALSE`). With `search = "greedy"`, it is followed by one
 #'   progress bar for each pass of the neighbour restarts (see the Greedy
-#'   search section), whose number is not known in advance. During a
-#'   parallel calculation (see the section
-#'   "Parallel computation"), the progress is reported with the
-#'   \pkg{progressr} package, if it is installed, with the handlers set by
-#'   [progressr::handlers()], or a cli progress bar when none is set
+#'   search section), whose number is not known in advance. For a parallel
+#'   calculation, see the section "Parallel computation"
 #' @param search `"independent"` (default) to compute each model from the
 #'   starting points given by `Z`, or `"greedy"` to follow the values of
 #'   `beta` in decreasing order for each `alpha`, with warm starts and a local

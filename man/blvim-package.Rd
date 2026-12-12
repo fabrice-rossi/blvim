@@ -66,12 +66,49 @@ library (such as \code{OPENBLAS_NUM_THREADS=1}) before starting R. The reference
 BLAS of R uses a single thread.
 
 The parallel calculations of \code{\link[=blvim]{blvim()}} and \code{\link[=grid_blvim]{grid_blvim()}} with
-\pkg{future} (see the section "Parallel computation" of \code{\link[=blvim]{blvim()}}) use a
-single thread in each worker. When several models are computed in parallel
+\pkg{future} (see the section "Parallel computation" below) use a single
+thread in each worker. When several models are computed in parallel
 by other means (for instance with \code{\link[parallel:mclapply]{parallel::mclapply()}}), use
 \code{options(blvim.threads = 1)} (or the environment variable of the library),
 so that the parallel processes do not compete with the threads of the BLAS
 for the cores, whatever the size of the models.
+}
+
+\section{Parallel computation}{
+
+
+\code{\link[=blvim]{blvim()}} (its runs from several starting points) and \code{\link[=grid_blvim]{grid_blvim()}} (its
+models) spread their calculations over the workers of the plan of the
+\pkg{future} framework set with \code{\link[future:plan]{future::plan()}}, when the
+\pkg{future.apply} package is installed and the plan has several workers:
+their sections "Parallel computation" describe what each one computes in
+parallel. The following holds for all these calculations.
+\itemize{
+\item The results do not depend on the plan: the random numbers are drawn
+before the parallel calculation, or from random streams created before
+it, so that the same seed gives the same results whatever the plan and
+the number of workers.
+\item Each worker uses a single thread of the linear algebra library, whatever
+the size of the models (see the section "Threads of the linear algebra
+library" above): for models with 500 destinations or more, the results
+can therefore differ from those of a sequential calculation with a
+multi-threaded library by rounding errors.
+\item A calculation run by a worker of a parallel calculation is sequential.
+For instance, when \code{\link[future.apply:future_lapply]{future.apply::future_lapply()}} calls \code{grid_blvim()}
+for several cost matrices, each grid is computed by one worker, as
+\pkg{future} gives by default a single worker to the calculations
+nested in a worker (a nested plan, see \code{\link[future:plan]{future::plan()}}, changes this).
+In the same way, the runs of the starting points of a model of
+\code{grid_blvim()} are computed by the worker of the model.
+\item With workers on other machines, such as a \code{cluster} plan on the nodes of
+a computing cluster, set \code{gc = FALSE} in the plan, for instance
+\code{future::plan(future::cluster, workers = cl, gc = FALSE)}. The
+calculations are split into about four futures per worker, and recent
+versions of \pkg{future} make each worker collect its garbage after each
+future by default, an exchange with the main process that can cost about
+a second per future with remote workers. The workers still collect their
+garbage when needed.
+}
 }
 
 \seealso{
