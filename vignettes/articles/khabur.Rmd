@@ -35,7 +35,10 @@ paper.
 
 The sites are given with a rough estimate of their size, in hectares, and the
 waterways of the region. Some sites have no name, and some names are shared
-by distinct sites: we label them by their identifier.
+by distinct sites: we label them by their identifier. The maps show the
+relief of the region as a shading, computed from the SRTM elevation model
+(NASA, Terrain Tiles of the AWS Open Data registry) by the script
+`khabur/relief.R` of the article, which stores it in `khabur/relief.rds`.
 
 ```{r sites}
 site_labels <- function(sites) {
@@ -56,17 +59,26 @@ rivers <- geom_path(
   data = khabur_rivers, aes(longitude, latitude, group = part),
   colour = "steelblue", linewidth = 0.3, inherit.aes = FALSE
 )
+## the shading of the relief, from 0 (dark) to 255 (light), lightened
+## towards white so that the points and the names stay readable
+relief_data <- readRDS("khabur/relief.rds")
+relief <- with(relief_data, annotation_raster(
+  as.raster(1 - 0.5 * (1 - shading / 255)),
+  xmin = extent[["xmin"]], xmax = extent[["xmax"]],
+  ymin = extent[["ymin"]], ymax = extent[["ymax"]],
+  interpolate = TRUE
+))
 ```
 
 ```{r sites_map}
 #| fig.width: 9
-#| fig.height: 3
+#| fig.height: 7.5
 #| fig.alt: >
-#|   Two maps of the sites of the Khabur Triangle, for the Middle Bronze Age
-#|   and the Iron Age, as points whose size gives the estimated size of the
-#|   site, over the rivers drawn in blue. The sites cover the whole region,
-#|   with a few large sites (up to 90 hectares in the Middle Bronze Age) and
-#|   many small ones.
+#|   Two maps of the sites of the Khabur Triangle, one above the other, for
+#|   the Middle Bronze Age and the Iron Age, as points whose size gives the
+#|   estimated size of the site, over the shaded relief and the rivers drawn
+#|   in blue. The sites cover the whole region, with a few large sites (up to
+#|   90 hectares in the Middle Bronze Age) and many small ones.
 all_sites <- rbind(
   data.frame(khabur_mba_sites, period = "Middle Bronze Age"),
   data.frame(khabur_ia_sites, period = "Iron Age")
@@ -75,11 +87,17 @@ all_sites$period <- factor(all_sites$period,
   levels = c("Middle Bronze Age", "Iron Age")
 )
 ggplot(all_sites, aes(longitude, latitude)) +
+  relief +
   rivers +
   geom_point(aes(size = size), alpha = 0.6) +
-  facet_wrap(vars(period)) +
+  facet_wrap(vars(period), ncol = 1) +
   scale_size_area(max_size = 6) +
-  coord_quickmap() +
+  ## the extent of the relief: the rivers go further south
+  coord_quickmap(
+    xlim = relief_data$extent[c("xmin", "xmax")],
+    ylim = relief_data$extent[c("ymin", "ymax")],
+    expand = FALSE
+  ) +
   labs(size = "size (ha)")
 ```
 
@@ -366,9 +384,10 @@ where Tell Hamoukar, in the east, is active in about two thirds of them.
 #| fig.height: 4.5
 #| fig.alt: >
 #|   Map of the share of the plausible Middle Bronze Age models in which each
-#|   site is active, over the rivers.
+#|   site is active, over the shaded relief and the rivers.
 autoplot(mba_plausible, "activity",
-  with_positions = TRUE, with_names = TRUE, background = rivers
+  with_positions = TRUE, with_names = TRUE,
+  background = list(relief, rivers)
 ) +
   coord_quickmap() +
   labs(title = "Middle Bronze Age")
@@ -379,9 +398,10 @@ autoplot(mba_plausible, "activity",
 #| fig.height: 4.5
 #| fig.alt: >
 #|   Map of the share of the plausible Iron Age models in which each site is
-#|   active, over the rivers.
+#|   active, over the shaded relief and the rivers.
 autoplot(ia_plausible, "activity",
-  with_positions = TRUE, with_names = TRUE, background = rivers
+  with_positions = TRUE, with_names = TRUE,
+  background = list(relief, rivers)
 ) +
   coord_quickmap() +
   labs(title = "Iron Age")
