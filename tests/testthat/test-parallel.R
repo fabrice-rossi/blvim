@@ -309,32 +309,36 @@ test_that("parallel calculations report their progress with progressr", {
   config <- parallel_config()
   local_mocked_bindings(parallel_plan = function() TRUE)
   local_plan(future::sequential)
+  ## the cli progress bars write their events
+  withr::local_options(cli.progress_handlers_only = "logger")
   for (search in c("independent", "greedy")) {
     bars <- local_progress_recorder()
     withr::local_seed(3)
-    with_progress <- grid_blvim(config$costs, config$X, c(1.1, 1.4),
-      c(0.01, 0.02, 0.05), blvim_initialise(n = 2),
-      bipartite = FALSE, search = search, progress = TRUE
-    )
-    bars <- bars()
-    expect_identical(bars[[1]]$message, "Computing models")
-    expect_equal(bars[[1]]$total, 6)
-    ## every bar is completed
-    expect_equal(
-      vapply(bars, function(b) b$step, 1), vapply(bars, function(b) b$total, 1)
-    )
-    if (search == "independent") {
-      expect_length(bars, 1)
-    } else {
-      ## then one bar per pass of the neighbour restarts, the first one with
-      ## all the models
-      passes <- bars[-1]
-      expect_gte(length(passes), 1)
-      expect_identical(
-        vapply(passes, function(b) b$message, ""),
-        paste("Neighbour restarts, pass", seq_along(passes))
+    events <- capture_output_lines(
+      with_progress <- grid_blvim(config$costs, config$X, c(1.1, 1.4),
+        c(0.01, 0.02, 0.05), blvim_initialise(n = 2),
+        bipartite = FALSE, search = search, progress = TRUE
       )
-      expect_equal(passes[[1]]$total, 6)
+    )
+    ## the calculation of the models, reported by the workers, is completed
+    bars <- bars()
+    expect_length(bars, 1)
+    expect_identical(
+      bars[[1]]$message,
+      if (search == "greedy") "Phase 1/2: computing models" else
+        "Computing models"
+    )
+    expect_equal(bars[[1]]$total, 6)
+    expect_equal(bars[[1]]$step, 6)
+    if (search == "independent") {
+      expect_length(events, 0)
+    } else {
+      ## the neighbour restarts, computed by the main process, are shown
+      ## with a cli progress bar, created for the first pass (all the
+      ## models) and closed at the end of the last one
+      expect_length(events, 2)
+      expect_match(events[[1]], " 0/6 created$")
+      expect_match(events[[2]], " terminated \\(done\\)$")
     }
     withr::local_seed(3)
     without <- grid_blvim(config$costs, config$X, c(1.1, 1.4),

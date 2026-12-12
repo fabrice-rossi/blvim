@@ -94,9 +94,10 @@ complete fitted models of all the runs are kept in each model of the grid
 (see \code{\link[=blvim]{blvim()}} and \code{\link[=sim_runs]{sim_runs()}}, defaults to \code{FALSE})}
 
 \item{progress}{if \code{TRUE}, a progress bar is shown during the calculation
-(defaults to \code{FALSE}). With \code{search = "greedy"}, it is followed by one
-progress bar for each pass of the neighbour restarts (see the Greedy
-search section), whose number is not known in advance. For a parallel
+(defaults to \code{FALSE}). With \code{search = "greedy"}, the calculation of the
+models is the first of two phases: the progress bar of the neighbour
+restarts (see the Greedy search section) follows, started again at each
+pass, as their number is not known in advance. For a parallel
 calculation, see the section "Parallel computation"}
 
 \item{search}{\code{"independent"} (default) to compute each model from the
@@ -246,13 +247,15 @@ neighbour restarts, created from the seed of the session before the
 parallel calculation.
 
 In both cases, the results do not depend on the plan. With
-\code{progress = TRUE}, the progress of a parallel calculation is reported with
-the \pkg{progressr} package, if it is installed, with the handlers set by
-\code{\link[progressr:handlers]{progressr::handlers()}}, or a cli progress bar when none is set (without
-\pkg{progressr}, a message says that no progress is shown). In a
-non-interactive session (a script run with \code{Rscript}, for instance),
-\pkg{progressr} shows the progress only when
-\code{options(progressr.enable = TRUE)} is set.
+\code{progress = TRUE}, the progress of the calculation of the models by the
+workers is reported with the \pkg{progressr} package, if it is installed,
+with the handlers set by \code{\link[progressr:handlers]{progressr::handlers()}}, or a cli progress bar
+when none is set (without \pkg{progressr}, a message says that no
+progress is shown). In a non-interactive session (a script run with
+\code{Rscript}, for instance), \pkg{progressr} shows the progress only when
+\code{options(progressr.enable = TRUE)} is set. The neighbour restarts of the
+greedy search, computed in the main process, are shown with a cli progress
+bar, as in a sequential calculation.
 
 The section "Parallel computation" of \link{blvim-package} describes what
 holds for all the parallel calculations of the package: the threads of the

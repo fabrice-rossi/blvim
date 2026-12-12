@@ -1037,7 +1037,8 @@ A few points are worth knowing (see the Parallel computation section of
 - with `progress = TRUE`, the progress of a parallel calculation is reported
   by the workers with the `progressr` package, when it is installed, with the
   handlers set by `progressr::handlers()`, or a cli progress bar when none is
-  set;
+  set; the neighbour restarts of the greedy search, computed afterwards by the
+  main process, have a second progress bar (cli);
 - with workers on other machines, such as a `cluster` plan on the nodes of a
   computing cluster, set `gc = FALSE` in the plan, for instance
   `future::plan(future::cluster, workers = cl, gc = FALSE)`, which avoids an

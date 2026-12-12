@@ -259,21 +259,63 @@ test_that("greedy_destination_distances compares the costs of destinations", {
   expect_equal(greedy_destination_distances(costs)[1, 2], Inf)
 })
 
-## a progress reporter (see grid_progress()) that records its phases
-local_phase_recorder <- function() {
-  phases <- list()
+## a progress reporter (see grid_progress()) that records the passes of its
+## phases in passes
+local_pass_recorder <- function() {
+  passes <- list()
   list(
-    report = function(total, label, compute) {
-      steps <- 0
-      value <- compute(function() steps <<- steps + 1)
-      phases[[length(phases) + 1L]] <<- list(
-        label = label, total = total, steps = steps
-      )
-      value
-    },
-    phases = function() phases
+    report = list(
+      phase = function(total, label, compute) compute(function() NULL),
+      passes = function(label, compute) {
+        compute(function(pass, total) {
+          passes[[pass]] <<- list(
+            label = label, pass = pass, total = total, steps = 0
+          )
+          function() passes[[pass]]$steps <<- passes[[pass]]$steps + 1
+        })
+      }
+    ),
+    passes = function() passes
   )
 }
+
+test_that("the phases of the greedy search have their own progress bars", {
+  ## the cli progress bars write their events
+  withr::local_options(cli.progress_handlers_only = "logger")
+  costs <- french_cities_distances[1:15, 1:15] / 1000
+  withr::local_seed(3)
+  events <- capture_output_lines(
+    with_progress <- grid_blvim(costs, rep(1, 15), c(1.1, 1.4),
+      c(0.01, 0.02, 0.05), blvim_initialise(n = 2),
+      bipartite = FALSE, search = "greedy", progress = TRUE
+    )
+  )
+  ## the bar of the models is completed, then the bar of the neighbour
+  ## restarts is created for the first pass (all the models) and closed at
+  ## the end of the last one
+  expect_length(events, 4)
+  expect_match(events[[1]], " 0/6 created$")
+  expect_match(events[[2]], " 6/6 terminated \\(done\\)$")
+  expect_match(events[[3]], " 0/6 created$")
+  expect_match(events[[4]], " terminated \\(done\\)$")
+  ## same results without progress bars
+  withr::local_seed(3)
+  without <- grid_blvim(costs, rep(1, 15), c(1.1, 1.4),
+    c(0.01, 0.02, 0.05), blvim_initialise(n = 2),
+    bipartite = FALSE, search = "greedy"
+  )
+  expect_identical(
+    grid_attractiveness(with_progress), grid_attractiveness(without)
+  )
+  ## a single phase without neighbour restarts
+  events <- capture_output_lines(
+    grid_blvim(costs, rep(1, 15), c(1.1, 1.4), c(0.01, 0.02, 0.05),
+      bipartite = FALSE, search = "greedy", progress = TRUE,
+      greedy_control = blvim_greedy_control(neighbours = FALSE)
+    )
+  )
+  expect_length(events, 2)
+})
 
 test_that("greedy neighbour restarts improve a model from its neighbours", {
   ## two models of the same parameters (as neighbours on the grid): the
@@ -299,7 +341,7 @@ test_that("greedy neighbour restarts improve a model from its neighbours", {
   restarted <- greedy_neighbour_restarts(list(setup), c(2, 2), list(low, high))
   ## each pass is a phase of the progress reporter, with one step per
   ## restarted model, and the progress does not change the results
-  reporter <- local_phase_recorder()
+  reporter <- local_pass_recorder()
   expect_identical(
     greedy_neighbour_restarts(
       list(setup), c(2, 2), list(low, high), reporter$report
@@ -309,20 +351,30 @@ test_that("greedy neighbour restarts improve a model from its neighbours", {
   ## pass 1 improves the first model from the second one, then the second
   ## one from the improved first one; pass 2 restarts both again, without
   ## change
-  expect_identical(reporter$phases(), list(
-    list(label = "Neighbour restarts, pass 1", total = 2L, steps = 2),
-    list(label = "Neighbour restarts, pass 2", total = 2L, steps = 2)
+  label <- "Phase 2/2: neighbour restarts"
+  expect_identical(reporter$passes(), list(
+    list(label = label, pass = 1L, total = 2L, steps = 2),
+    list(label = label, pass = 2L, total = 2L, steps = 2)
   ))
   ## the models without local maxima are not restarted
   concave <- setup
   concave$with_moves <- FALSE
-  reporter <- local_phase_recorder()
+  reporter <- local_pass_recorder()
   one_pass <- greedy_neighbour_restarts(
     list(concave, setup), 2, list(high, low), reporter$report
   )
-  expect_identical(reporter$phases(), list(
-    list(label = "Neighbour restarts, pass 1", total = 1L, steps = 1)
+  expect_identical(reporter$passes(), list(
+    list(label = label, pass = 1L, total = 1L, steps = 1)
   ))
+  ## without models to restart, no pass
+  reporter <- local_pass_recorder()
+  expect_identical(
+    greedy_neighbour_restarts(
+      list(concave), 2, list(high), reporter$report
+    ),
+    list(high)
+  )
+  expect_length(reporter$passes(), 0)
   expect_length(one_pass[[1]]$runs, 1)
   expect_true(one_pass[[2]]$runs[[2]]$accepted)
   ## the inputs are not modified

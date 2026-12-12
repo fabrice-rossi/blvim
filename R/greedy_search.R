@@ -940,6 +940,20 @@ greedy_with_moves <- function(alpha, algorithm) {
   alpha > 1 && algorithm != "newton"
 }
 
+#' Whether the greedy search of a grid uses the local search
+#'
+#' @param alphas a vector of return to scale parameters
+#' @param algorithm the algorithm given to `grid_blvim()`, before its
+#'   resolution by `resolve_algorithm()`
+#' @returns `TRUE` when the search of at least one value of `alpha` uses the
+#'   local search (see `greedy_with_moves()`), `FALSE` otherwise
+#' @noRd
+greedy_moves_used <- function(alphas, algorithm) {
+  any(vapply(alphas, function(alpha) {
+    greedy_with_moves(alpha, resolve_algorithm(algorithm, alpha))
+  }, logical(1)))
+}
+
 #' Settings of the greedy search of one value of alpha
 #'
 #' Collects the data of the model and the parameters of the ascents used by
@@ -1157,13 +1171,14 @@ greedy_grid_neighbours <- function(k, n_alphas, n_betas) {
 #' @param all_runs the list of the runs of the models (see `greedy_runs()`),
 #'   in the order of the rows of `expand.grid(alpha = alphas, beta = betas)`
 #' @param progress the progress reporter of the calculation (see
-#'   `grid_progress()`): each pass is a phase, whose steps are the models
+#'   `grid_progress()`): the restarts are the second phase of the greedy
+#'   search, shown with `passes()`; the steps of a pass are the models
 #'   restarted during the pass
 #' @returns `all_runs`, with the restarts added to the runs of the models and
 #'   their best runs updated
 #' @noRd
 greedy_neighbour_restarts <- function(setups, betas, all_runs,
-                                      progress = no_grid_progress) {
+                                      progress = no_grid_progress()) {
   n_alphas <- length(setups)
   n_models <- length(all_runs)
   neighbours <- lapply(
@@ -1172,51 +1187,47 @@ greedy_neighbour_restarts <- function(setups, betas, all_runs,
   with_moves <- vapply(seq_len(n_models), function(k) {
     setups[[(k - 1L) %% n_alphas + 1L]]$with_moves
   }, logical(1))
-  changed <- rep(TRUE, n_models)
-  pass <- 0L
-  repeat {
-    ## the models of the pass: with local maxima and a neighbour that
-    ## changed during the previous pass
-    restarted <- which(with_moves & vapply(neighbours, function(l) {
-      any(changed[l])
-    }, logical(1)))
-    if (length(restarted) == 0L) {
-      break
-    }
-    pass <- pass + 1L
-    result <- progress(
-      length(restarted), paste("Neighbour restarts, pass", pass),
-      function(progress_update) {
-        new_changed <- rep(FALSE, n_models)
-        for (k in restarted) {
-          setup <- setups[[(k - 1L) %% n_alphas + 1L]]
-          beta <- betas[(k - 1L) %/% n_alphas + 1L]
-          model_runs <- all_runs[[k]]
-          for (l in neighbours[[k]][changed[neighbours[[k]]]]) {
-            current <- greedy_best_run(model_runs)
-            start <- greedy_best_run(all_runs[[l]])$Z
-            run <- greedy_ascent(setup, beta, start)
-            threshold <- greedy_threshold(setup, current$potential)
-            accepted <- run$potential > current$potential + threshold
-            model_runs <- greedy_add_run(
-              model_runs, run, "neighbour", NA_character_, accepted
-            )
-            if (accepted) {
-              model_runs$best <- length(model_runs$runs)
-              model_runs <- greedy_local_search(setup, beta, model_runs)
-              new_changed[k] <- TRUE
-            }
-          }
-          all_runs[[k]] <- greedy_compact_runs(model_runs, setup$keep_runs)
-          progress_update()
-        }
-        list(all_runs = all_runs, changed = new_changed)
+  progress$passes("Phase 2/2: neighbour restarts", function(start_pass) {
+    changed <- rep(TRUE, n_models)
+    pass <- 0L
+    repeat {
+      ## the models of the pass: with local maxima and a neighbour that
+      ## changed during the previous pass
+      restarted <- which(with_moves & vapply(neighbours, function(l) {
+        any(changed[l])
+      }, logical(1)))
+      if (length(restarted) == 0L) {
+        break
       }
-    )
-    all_runs <- result$all_runs
-    changed <- result$changed
-  }
-  all_runs
+      pass <- pass + 1L
+      progress_update <- start_pass(pass, length(restarted))
+      new_changed <- rep(FALSE, n_models)
+      for (k in restarted) {
+        setup <- setups[[(k - 1L) %% n_alphas + 1L]]
+        beta <- betas[(k - 1L) %/% n_alphas + 1L]
+        model_runs <- all_runs[[k]]
+        for (l in neighbours[[k]][changed[neighbours[[k]]]]) {
+          current <- greedy_best_run(model_runs)
+          start <- greedy_best_run(all_runs[[l]])$Z
+          run <- greedy_ascent(setup, beta, start)
+          threshold <- greedy_threshold(setup, current$potential)
+          accepted <- run$potential > current$potential + threshold
+          model_runs <- greedy_add_run(
+            model_runs, run, "neighbour", NA_character_, accepted
+          )
+          if (accepted) {
+            model_runs$best <- length(model_runs$runs)
+            model_runs <- greedy_local_search(setup, beta, model_runs)
+            new_changed[k] <- TRUE
+          }
+        }
+        all_runs[[k]] <- greedy_compact_runs(model_runs, setup$keep_runs)
+        progress_update()
+      }
+      changed <- new_changed
+    }
+    all_runs
+  })
 }
 
 #' Greedy search on the grid of parameters
@@ -1255,8 +1266,9 @@ greedy_neighbour_restarts <- function(setups, betas, all_runs,
 #' @param active_tolerance the threshold on the rescaled attractivenesses of
 #'   the active destinations, as in `grid_blvim()`
 #' @param progress the progress reporter of the calculation (see
-#'   `grid_progress()`), called for the calculation of the models (the
-#'   sweeps over `beta`) and for each pass of the neighbour restarts
+#'   `grid_progress()`): the calculation of the models (the sweeps over
+#'   `beta`) is its first phase, followed by the neighbour restarts when
+#'   there are some (see `greedy_moves_used()`)
 #' @param parallel whether to search the values of `alpha` in parallel, by
 #'   default when a parallel plan is set (see `parallel_plan()`)
 #' @returns a list with components `value`, a list of objects of class
@@ -1269,7 +1281,7 @@ greedy_grid <- function(costs, X, alphas, betas, Z, kappa, bipartite,
                         origin_data, destination_data, epsilon, iter_max,
                         precision, algorithm, control, greedy, keep_runs,
                         active_tolerance,
-                        progress = no_grid_progress,
+                        progress = no_grid_progress(),
                         parallel = parallel_plan()) {
   ## one stream per alpha, then one for the neighbour restarts
   streams <- rng_streams(length(alphas) + 1L)
@@ -1277,8 +1289,13 @@ greedy_grid <- function(costs, X, alphas, betas, Z, kappa, bipartite,
     function(alpha, stream) list(alpha = alpha, stream = stream),
     alphas, streams[seq_along(alphas)]
   )
-  searches <- progress(
-    length(alphas) * length(betas), "Computing models",
+  ## the neighbour restarts follow, as a second phase, when some models have
+  ## local maxima and neighbours on the grid
+  with_restarts <- greedy$neighbours && length(alphas) * length(betas) > 1L &&
+    greedy_moves_used(alphas, algorithm)
+  searches <- progress$phase(
+    length(alphas) * length(betas),
+    if (with_restarts) "Phase 1/2: computing models" else "Computing models",
     function(progress_update) {
       task <- greedy_alpha_task(
         costs, X, betas, Z, kappa, bipartite, origin_data, destination_data,

@@ -122,13 +122,15 @@
 #' parallel calculation.
 #'
 #' In both cases, the results do not depend on the plan. With
-#' `progress = TRUE`, the progress of a parallel calculation is reported with
-#' the \pkg{progressr} package, if it is installed, with the handlers set by
-#' [progressr::handlers()], or a cli progress bar when none is set (without
-#' \pkg{progressr}, a message says that no progress is shown). In a
-#' non-interactive session (a script run with `Rscript`, for instance),
-#' \pkg{progressr} shows the progress only when
-#' `options(progressr.enable = TRUE)` is set.
+#' `progress = TRUE`, the progress of the calculation of the models by the
+#' workers is reported with the \pkg{progressr} package, if it is installed,
+#' with the handlers set by [progressr::handlers()], or a cli progress bar
+#' when none is set (without \pkg{progressr}, a message says that no
+#' progress is shown). In a non-interactive session (a script run with
+#' `Rscript`, for instance), \pkg{progressr} shows the progress only when
+#' `options(progressr.enable = TRUE)` is set. The neighbour restarts of the
+#' greedy search, computed in the main process, are shown with a cli progress
+#' bar, as in a sequential calculation.
 #'
 #' The section "Parallel computation" of [blvim-package] describes what
 #' holds for all the parallel calculations of the package: the threads of the
@@ -147,9 +149,10 @@
 #'   complete fitted models of all the runs are kept in each model of the grid
 #'   (see [blvim()] and [sim_runs()], defaults to `FALSE`)
 #' @param progress if `TRUE`, a progress bar is shown during the calculation
-#'   (defaults to `FALSE`). With `search = "greedy"`, it is followed by one
-#'   progress bar for each pass of the neighbour restarts (see the Greedy
-#'   search section), whose number is not known in advance. For a parallel
+#'   (defaults to `FALSE`). With `search = "greedy"`, the calculation of the
+#'   models is the first of two phases: the progress bar of the neighbour
+#'   restarts (see the Greedy search section) follows, started again at each
+#'   pass, as their number is not known in advance. For a parallel
 #'   calculation, see the section "Parallel computation"
 #' @param search `"independent"` (default) to compute each model from the
 #'   starting points given by `Z`, or `"greedy"` to follow the values of
@@ -244,7 +247,7 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
       parallel = parallel
     )
   } else {
-    computed <- report(
+    computed <- report$phase(
       length(alphas) * length(betas), "Computing models",
       function(progress_update) {
         grid_independent(
@@ -321,45 +324,55 @@ grid_independent <- function(costs, X, alphas, betas, Z, kappa, bipartite,
 #' @noRd
 no_progress <- function() NULL
 
-#' No progress of a phase of a grid calculation
+#' No progress of a grid calculation
 #'
 #' The progress reporter of a calculation without progress bar (see
 #' `grid_progress()`), the default of the functions of the greedy search.
 #'
-#' @param total,label,compute see the value of `grid_progress()`
-#' @returns the value of `compute()`
+#' @returns a progress reporter (see `grid_progress()`) that shows nothing
 #' @noRd
-no_grid_progress <- function(total, label, compute) {
-  compute(no_progress)
+no_grid_progress <- function() {
+  list(
+    phase = function(total, label, compute) compute(no_progress),
+    passes = function(label, compute) {
+      compute(function(pass, total) no_progress)
+    }
+  )
 }
 
 #' Progress of the calculation of a grid of models
 #'
-#' Returns a progress reporter: a function that shows the progress of one
-#' phase of the calculation of a grid of models with its own progress bar.
-#' The phases are the calculation of the models, then, with the greedy
-#' search, each pass of the neighbour restarts (see
-#' `greedy_neighbour_restarts()`), whose number of steps is only known when
-#' it starts. When `progress` is `TRUE`, a sequential calculation shows cli
-#' progress bars; a parallel one reports its progress with \pkg{progressr},
-#' whose conditions are relayed by \pkg{future} from the workers, with the
-#' handlers set by [progressr::handlers()], or a cli progress bar when none is
-#' set: the label of the phase is the message of the progressor, shown as the
-#' status of the cli bar. The neighbour restarts, computed by the main
-#' process, are shown in the same way as the calculation of the models.
-#' Without \pkg{progressr}, a parallel calculation shows no progress, and a
-#' message says so, once, when the reporter is created.
+#' Returns a progress reporter, which shows the progress of the phases of the
+#' calculation of a grid of models: the calculation of the models, then, with
+#' the greedy search, the neighbour restarts (see
+#' `greedy_neighbour_restarts()`), computed by the main process in passes
+#' whose number is not known in advance. When `progress` is `TRUE`, the
+#' calculation of the models of a sequential calculation is shown with a cli
+#' progress bar (see `cli_phase()`), the one of a parallel calculation with
+#' \pkg{progressr} (see `progressr_phase()`), whose conditions are relayed by
+#' \pkg{future} from the workers. The neighbour restarts are shown with a
+#' single cli progress bar, started again at each pass (see `cli_passes()`):
+#' a bar per pass would blink, each bar being cleared at its end. Without
+#' \pkg{progressr}, a parallel calculation shows no progress, and a message
+#' says so, once, when the reporter is created.
 #'
 #' @param progress whether to show the progress of the calculation
-#' @param parallel whether the calculation is parallel. The progress update
-#'   given to `compute()` (see below) is then sent to the workers (as part
-#'   of the tasks): it is a progressor of \pkg{progressr}, which does not
-#'   hold the data of the calculation
-#' @returns a function with arguments `total` (the number of steps of the
-#'   phase), `label` (the name of the phase, shown with its progress bar) and
-#'   `compute` (a function of one argument, the function without argument to
-#'   call after each step), which returns the value of `compute()`. A phase
-#'   without steps shows no progress bar
+#' @param parallel whether the calculation of the models is parallel. The
+#'   progress update given to the `compute()` function of `phase()` (see
+#'   below) is then sent to the workers (as part of the tasks): it is a
+#'   progressor of \pkg{progressr}, which does not hold the data of the
+#'   calculation
+#' @returns a list of two functions, which return the value of their
+#'   `compute()` function:
+#'   - `phase(total, label, compute)` shows the progress of a phase of `total`
+#'     steps, named `label`; `compute` is a function of one argument, the
+#'     function without argument to call after each step. A phase without
+#'     steps shows no progress bar;
+#'   - `passes(label, compute)` shows the progress of a phase computed by the
+#'     main process in passes, named `label`; `compute` is a function of one
+#'     argument, `start_pass()`, to call at the start of each pass with the
+#'     number of the pass and its number of steps: it returns the function
+#'     without argument to call after each step of the pass.
 #' @noRd
 grid_progress <- function(progress, parallel) {
   use_progressr <- progress && parallel && has_progressr()
@@ -373,31 +386,119 @@ grid_progress <- function(progress, parallel) {
       class = "blvim_progress_parallel"
     )
   }
-  show <- progress && (!parallel || use_progressr)
-  function(total, label, compute) {
-    if (!show || total == 0) {
-      return(compute(no_progress))
-    }
-    if (use_progressr) {
-      handlers <- if (is.null(getOption("progressr.handlers"))) {
-        list(progressr::handler_cli())
-      } else {
-        progressr::handlers()
-      }
-      return(progressr::with_progress(
-        {
-          update <- progressr::progressor(steps = total, message = label)
-          compute(update)
-        },
-        handlers = handlers
-      ))
-    }
-    # nocov start
-    frame <- environment()
-    cli::cli_progress_bar(label, total = total, .envir = frame)
-    compute(function() cli::cli_progress_update(.envir = frame))
-    # nocov end
+  if (!progress || (parallel && !use_progressr)) {
+    return(no_grid_progress())
   }
+  list(
+    phase = function(total, label, compute) {
+      if (total == 0) {
+        return(compute(no_progress))
+      }
+      if (use_progressr) {
+        progressr_phase(total, label, compute)
+      } else {
+        cli_phase(total, label, compute)
+      }
+    },
+    passes = cli_passes
+  )
+}
+
+#' Format of the progress bar of a phase
+#'
+#' @param label the name of the phase
+#' @returns the format of a cli progress bar (see [cli::cli_progress_bar()])
+#'   that shows the name of the phase from its start, then the bar, the
+#'   percentage and the estimated remaining time. The braces of the name are
+#'   doubled, as cli interpolates the format
+#' @noRd
+phase_format <- function(label) {
+  paste(
+    gsub("([{}])", "\\1\\1", label),
+    "{cli::pb_bar} {cli::pb_percent} | ETA: {cli::pb_eta}"
+  )
+}
+
+#' Progress bar of a phase with progressr
+#'
+#' Shows the progress of a phase of a parallel calculation with
+#' \pkg{progressr}, with the handlers set by [progressr::handlers()], or a
+#' cli progress bar when none is set, with the format of `phase_format()`:
+#' the cli handler of \pkg{progressr} would show the label of the phase, the
+#' message of the progressor, only from the first step.
+#'
+#' @param total,label,compute see `phase()` in the value of
+#'   `grid_progress()`
+#' @returns the value of `compute()`
+#' @noRd
+progressr_phase <- function(total, label, compute) {
+  handlers <- if (is.null(getOption("progressr.handlers"))) {
+    list(progressr::handler_cli(format = phase_format(label)))
+  } else {
+    progressr::handlers()
+  }
+  progressr::with_progress(
+    {
+      update <- progressr::progressor(steps = total, message = label)
+      compute(update)
+    },
+    handlers = handlers
+  )
+}
+
+#' Progress bar of a phase with cli
+#'
+#' Shows the progress of a phase of a sequential calculation with a cli
+#' progress bar, with the format of `phase_format()`.
+#'
+#' @param total,label,compute see `phase()` in the value of
+#'   `grid_progress()`
+#' @returns the value of `compute()`
+#' @noRd
+cli_phase <- function(total, label, compute) {
+  frame <- environment()
+  cli::cli_progress_bar(
+    total = total, format = phase_format(label), .envir = frame
+  )
+  compute(function() cli::cli_progress_update(.envir = frame))
+}
+
+#' Progress bar of a phase in passes
+#'
+#' Shows the progress of a phase computed by the main process in passes whose
+#' number is not known in advance (the neighbour restarts of the greedy
+#' search) with a single cli progress bar, created at the start of the first
+#' pass and started again at each pass: its text gives the label of the phase
+#' and the number of the pass, then the bar and the steps of the pass (an
+#' estimate of the remaining time would count the time of the previous
+#' passes). The bar is kept at the end of each pass (`auto_terminate =
+#' FALSE`) and closed at the end of the phase.
+#'
+#' @param label,compute see `passes()` in the value of `grid_progress()`
+#' @returns the value of `compute()`
+#' @noRd
+cli_passes <- function(label, compute) {
+  frame <- environment()
+  started <- FALSE
+  compute(function(pass, total) {
+    status <- paste0(label, ", pass ", pass)
+    if (started) {
+      cli::cli_progress_update(
+        set = 0, total = total, status = status, .envir = frame
+      )
+    } else {
+      cli::cli_progress_bar(
+        total = total, status = status,
+        format = paste0(
+          "{cli::pb_status}{cli::pb_bar} ",
+          "{cli::pb_current}/{cli::pb_total}"
+        ),
+        auto_terminate = FALSE, .envir = frame
+      )
+      started <<- TRUE
+    }
+    function() cli::cli_progress_update(.envir = frame)
+  })
 }
 
 #' Starting points of the models of the independent search
