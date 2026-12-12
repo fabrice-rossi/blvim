@@ -60,3 +60,16 @@ in `data-raw/download/` and run `khabur.R` from the root of the project. The
 production of the data is described in the paper; the changes made to the
 original files (duplicate site, extra cost columns) are listed at the top of
 the script.
+
+# Department borders of Île-de-France
+
+The borders of the eight departments of Île-de-France drawn under the maps of
+`vignette("tutorial")` are installed with the package in
+`inst/extdata/idf_departments.rds` (an sf object with the code and the name of
+each department). The `departments.R` script, run by hand from the root of the
+project, downloads them from the WFS service of the IGN Géoplateforme
+(ADMIN EXPRESS COG CARTO, the cartographic version of the administrative
+boundaries, distributed under the [Etalab Open Licence
+2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/)), simplifies
+them with a tolerance of 100 m and saves them with the date of the download
+(downloaded on 12 December 2026).
