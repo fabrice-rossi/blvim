@@ -102,10 +102,12 @@
 #' number of destinations \eqn{p}, but at least 20 and at most 100: all the
 #' kills and all the reactivations are tried for up to 100 destinations, and
 #' at least 20 swaps. More trials find better maxima: on a grid of 2170 models
-#' with 109 destinations, the search with 109 trials of each kind (all the
-#' kills and reactivations) misses the best known maximum for about 80
-#' models, against about 510 with 20 trials, in a comparable time. The limit
-#' of 100 bounds the cost of the search for large problems.
+#' of the 109 sites of Geometric Greece of Rihll and Wilson (1987), also
+#' studied by Evans and Rivers (2017), with travel costs that are not public
+#' data, the search with 109 trials of each kind (all the kills and
+#' reactivations) misses the best known maximum for about 80 models, against
+#' about 510 with 20 trials, in a comparable time. The limit of 100 bounds the
+#' cost of the search for large problems.
 #' `max_moves` sets its depth:
 #' the maximum number of accepted moves of one local search (one model, after
 #' its warm start or after a neighbour restart), each accepted move starting a
@@ -180,6 +182,15 @@
 #'   unchanged.
 #'
 #' @returns a list of class `blvim_greedy_control` with the parameters
+#' @references
+#'   Evans, T.S., and Rivers, R.J. (2017). "Was Thebes necessary? Contingency
+#'   in spatial modeling", Frontiers in Digital Humanities 4: 8.
+#'   \doi{10.3389/fdigh.2017.00008}
+#'
+#'   Rihll, T.E., and Wilson, A.G. (1987). "Spatial interaction and structural
+#'   models in historical analysis: some possibilities and an example", Histoire
+#'   & Mesure 2: 5-32. \doi{10.3406/hism.1987.1300}
+#'
 #' @seealso [grid_blvim()], [blvim()]
 #' @export
 #' @examples
