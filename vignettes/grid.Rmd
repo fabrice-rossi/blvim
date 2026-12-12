@@ -436,7 +436,10 @@ grid_autoplot(models_centre_df) +
 ```
 
 The function supports all the individual representations, for instance flows
-with positions. 
+with positions. On these small panels, the arrowheads are given relative to
+the panels (in `npc` units), and the arrows stop at 1 mm from the locations
+(`exclusion_radius`, 1.5 mm by default), so that the locations that receive
+many flows are not surrounded by a large empty zone.
 
 ```{r regular_grid_model_centres_flows_positions}
 #| fig.height: 8
@@ -449,7 +452,7 @@ with positions.
 #|   medoid 8.
 grid_autoplot(models_centre_df,
   flows = "full", with_positions = TRUE,
-  arrow = arrow(length = unit(0.015, "npc")),
+  arrow = arrow(length = unit(0.015, "npc")), exclusion_radius = 1,
   flow_linewidth = c(0, 0.5)
 ) +
   coord_fixed()
@@ -919,7 +922,8 @@ grid_autoplot(euro_models_centre_df,
 #|   The country borders are drawn in light grey under the map.
 grid_autoplot(euro_models_centre_df,
   with_positions = TRUE, arrow = arrow(length = unit(0.015, "npc")),
-  flow_linewidth = c(0, 0.75), background = country_borders
+  exclusion_radius = 1, flow_linewidth = c(0, 0.75),
+  background = country_borders
 ) +
   coord_sf(crs = "epsg:4326") +
   theme(axis.text = element_blank(), axis.ticks = element_blank())
