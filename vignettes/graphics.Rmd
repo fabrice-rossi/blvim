@@ -196,6 +196,30 @@ of the French cities are longitudes and latitudes: `coord_sf()` gives the
 map a correct aspect ratio (it needs the sf package). The axes are named
 after the columns of the positions, here `longitude` and `latitude`.
 
+The maps are drawn over the country borders of
+[Natural Earth](https://www.naturalearthdata.com/) (public domain data), given
+by the rnaturalearth and rnaturalearthdata packages when they are installed,
+with the `background` argument: this layer is drawn below the flows and the
+disks, without changing the limits of the map, those of the locations. The
+`xlim` and `ylim` arguments of `coord_sf()` extend them to the whole of
+metropolitan France.
+
+```{r}
+has_borders <- requireNamespace("rnaturalearth", quietly = TRUE) &&
+  requireNamespace("rnaturalearthdata", quietly = TRUE)
+country_borders <- if (has_borders) {
+  geom_sf(
+    data = rnaturalearth::ne_countries(
+      scale = "medium", continent = "Europe", returnclass = "sf"
+    ),
+    fill = "grey95", colour = "grey70", linewidth = 0.2,
+    inherit.aes = FALSE
+  )
+}
+## the extent of metropolitan France, Corsica included (in degrees)
+france <- list(longitude = c(-5.2, 9.6), latitude = c(41.3, 51.1))
+```
+
 ```{r full_map}
 #| fig.width: 6
 #| fig.height: 5
@@ -204,8 +228,9 @@ after the columns of the positions, here `longitude` and `latitude`.
 #|   converge on Paris from the north and the west, on Marseille from the west
 #|   and the east, and on Nantes from the north. Many thinner arrows join the
 #|   other cities.
-autoplot(model, with_positions = TRUE) +
-  coord_sf(crs = "epsg:4326")
+#|   The country borders are drawn in light grey under the map.
+autoplot(model, with_positions = TRUE, background = country_borders) +
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude)
 ```
 
 The map can show the attractivenesses (`show_attractiveness = TRUE`) or the
@@ -227,10 +252,12 @@ removes the numerical zeros): here, only the active cities are named.
 #|   attractiveness, and the names of these cities. Paris and Marseille have the
 #|   largest disks, Nantes and Lyon medium ones, Bordeaux, Strasbourg and
 #|   Toulouse small ones. The arrows stop before the disks.
+#|   The country borders are drawn in light grey under the map.
 autoplot(model,
-  with_positions = TRUE, show_attractiveness = TRUE, with_names = TRUE
+  with_positions = TRUE, show_attractiveness = TRUE, with_names = TRUE,
+  background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326")
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude)
 ```
 
 The destination flows and the attractivenesses alone are shown as disks
@@ -243,8 +270,11 @@ whose area is proportional to the value: a zero value gives no disk.
 #|   Map of the destination flows, with black disks on the seven active cities
 #|   and their names. Paris and Marseille have the largest disks, Nantes and
 #|   Lyon medium ones, Bordeaux, Strasbourg and Toulouse small ones.
-autoplot(model, "destination", with_positions = TRUE, with_names = TRUE) +
-  coord_sf(crs = "epsg:4326")
+#|   The country borders are drawn in light grey under the map.
+autoplot(model, "destination",
+  with_positions = TRUE, with_names = TRUE, background = country_borders
+) +
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude)
 ```
 
 The nodal flows link each location that is not a terminal to the location to
@@ -260,10 +290,12 @@ destinations, and the map shows their catchment areas.
 #|   Marseille, from Montpellier, Nice and the nearby Toulon. A thin arrow joins
 #|   Rennes to Nantes and a short one Saint-Étienne to Lyon. Bordeaux, Toulouse
 #|   and Strasbourg receive no nodal flow.
+#|   The country borders are drawn in light grey under the map.
 autoplot(model, "nodal",
-  with_positions = TRUE, show_destination = TRUE, with_names = TRUE
+  with_positions = TRUE, show_destination = TRUE, with_names = TRUE,
+  background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326")
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude)
 ```
 
 If the ggrepel package is installed, the names of the flow maps are kept
@@ -288,11 +320,13 @@ named, here the cities that send their nodal flows to the active ones.
 #|   converge on Marseille, and Toulon just below Marseille. Rennes is named
 #|   above the thin arrow to Nantes and Saint-Étienne below the short arrow to
 #|   Lyon. Bordeaux, Toulouse and Strasbourg have a disk but no arrow.
+#|   The country borders are drawn in light grey under the map.
 autoplot(model, "nodal",
   with_positions = TRUE, show_attractiveness = TRUE, with_names = TRUE,
-  name_locations = "all"
+  name_locations = "all",
+  background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326")
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude)
 ```
 
 The terminals can also be shown on a map of all the flows, by colouring the
@@ -317,12 +351,14 @@ variable of this name (`.env$terminal` designates it otherwise).
 #|   thick arrows to Paris, Nice and Montpellier, with thick arrows to
 #|   Marseille, Toulon, next to Marseille, Rennes, with an arrow to Nantes,
 #|   and Saint-Étienne, next to Lyon.
+#|   The country borders are drawn in light grey under the map.
 terminal <- is_terminal(model)
 autoplot(model,
   with_positions = TRUE, show_production = TRUE, with_names = TRUE,
-  disk_colour_by = terminal, disk_size = 4
+  disk_colour_by = terminal, disk_size = 4,
+  background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326")
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude)
 ```
 
 The map of the main flows links each origin to its main destinations, also
@@ -346,11 +382,13 @@ nodal flows.
 #|   Nantes and Saint-Étienne to Lyon. Paris, Marseille, Lyon, Toulouse,
 #|   Nantes, Strasbourg and Bordeaux, their own main destinations, have no
 #|   outgoing arrow.
+#|   The country borders are drawn in light grey under the map.
 autoplot(model, "main",
   with_positions = TRUE, show_destination = TRUE, with_names = TRUE,
-  name_locations = "all"
+  name_locations = "all",
+  background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326")
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude)
 ```
 
 A larger tolerance reveals the secondary destinations that receive almost as
@@ -371,11 +409,13 @@ destination, now has an arrow to its second destination.
 #|   show secondary destinations: from Rennes to Paris, from Saint-Étienne to
 #|   Marseille and from Toulouse to Marseille. Bordeaux, Strasbourg and the
 #|   other active cities have no outgoing arrow.
+#|   The country borders are drawn in light grey under the map.
 autoplot(model, "main",
   with_positions = TRUE, show_destination = TRUE, with_names = TRUE,
-  name_locations = "all", main_tolerance = 0.7
+  name_locations = "all", main_tolerance = 0.7,
+  background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326")
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude)
 ```
 
 ### Selecting and Scaling the Flows
@@ -395,11 +435,13 @@ the maps (from 0 to 1.5 by default).
 #|   The flow map with a square root scale and wider lines: arrows join almost
 #|   all the pairs of cities, the thickest ones still converging on Paris,
 #|   Marseille and Nantes.
+#|   The country borders are drawn in light grey under the map.
 autoplot(model,
   with_positions = TRUE, show_attractiveness = TRUE,
-  flow_transform = "sqrt", flow_linewidth = c(0, 2)
+  flow_transform = "sqrt", flow_linewidth = c(0, 2),
+  background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326")
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude)
 ```
 
 `flow_transform` applies also to the colours of the flow matrix.
@@ -425,10 +467,12 @@ the disks of the destinations whose value is below it).
 #|   0.05: about twenty arrows remain, the thick ones to Paris, Marseille and
 #|   Nantes and a few thinner ones, for instance between Bordeaux and Toulouse.
 #|   The limits of the map are unchanged.
+#|   The country borders are drawn in light grey under the map.
 autoplot(model,
-  with_positions = TRUE, show_attractiveness = TRUE, cut_off = 0.05
+  with_positions = TRUE, show_attractiveness = TRUE, cut_off = 0.05,
+  background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326")
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude)
 ```
 
 The limits of the map are those of all the locations, whatever the cut-off,
@@ -436,7 +480,9 @@ so that maps with different cut-off values can be compared. Above, the
 cut-off removes arrows but no location. With a larger cut-off, here on the
 destination flows, the remaining disks can occupy a small part of the map:
 only four cities receive more than 1.5, and the map keeps the empty space of
-the northern and eastern cities.
+the northern and eastern cities (this map and the next one, which illustrate
+the limits, are drawn with the limits of the locations and without the
+borders).
 
 ```{r destination_map_cut_off}
 #| fig.width: 6
@@ -506,13 +552,15 @@ larger exclusion radius and a semi-transparent colour.
 #|   blue arrows with long and narrow heads, which stop further away from the
 #|   cities. The two-way flows, for instance between Bordeaux and Toulouse or
 #|   between Lyon and Marseille, are drawn as two parallel arrows.
+#|   The country borders are drawn in light grey under the map.
 autoplot(model,
   with_positions = TRUE, show_attractiveness = TRUE, with_names = TRUE,
   cut_off = 0.02, arrow = arrow(length = unit(2, "mm"), angle = 20),
   separation = 1, exclusion_radius = 3, flow_colour = "darkblue",
-  flow_alpha = 0.6
+  flow_alpha = 0.6,
+  background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326")
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude)
 ```
 
 ### Names and Labels
@@ -529,10 +577,12 @@ above).
 #| fig.alt: >
 #|   Map of the attractivenesses with the names of the seven active cities in
 #|   framed labels, placed next to the disks without covering them.
+#|   The country borders are drawn in light grey under the map.
 autoplot(model, "attractiveness",
-  with_positions = TRUE, with_names = TRUE, with_labels = TRUE
+  with_positions = TRUE, with_names = TRUE, with_labels = TRUE,
+  background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326")
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude)
 ```
 
 ### Any Value of the Locations
@@ -554,9 +604,12 @@ minus its production, shows which cities attract visitors from the others.
 #|   disks, Nantes and Lyon small positive ones. The eight inactive cities have
 #|   medium negative disks (a balance of -1), and Bordeaux, Strasbourg and
 #|   Toulouse tiny negative ones.
+#|   The country borders are drawn in light grey under the map.
 balance <- destination_flow(model) - production(model)
-location_autoplot(model, balance, with_positions = TRUE, with_names = TRUE) +
-  coord_sf(crs = "epsg:4326")
+location_autoplot(model, balance,
+  with_positions = TRUE, with_names = TRUE, background = country_borders
+) +
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude)
 ```
 
 The values can also be categorical (a factor, a character or a logical
@@ -574,11 +627,13 @@ catchment areas of the destinations.
 #|   go mainly to Paris, Rennes and Nantes to Nantes, Lyon and Saint-Étienne
 #|   to Lyon, Montpellier, Marseille, Nice and Toulon to Marseille, while
 #|   Bordeaux, Toulouse and Strasbourg are their own main destinations.
+#|   The country borders are drawn in light grey under the map.
 main_destination <- destination_names(model)[apply(flows(model), 1, which.max)]
 location_autoplot(model, main_destination, "origin",
-  with_positions = TRUE, with_names = TRUE
+  with_positions = TRUE, with_names = TRUE,
+  background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326") +
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude) +
   labs(fill = "main destination")
 ```
 
@@ -681,8 +736,11 @@ autoplot(stability)
 #|   Map of the slowest direction: disks of positive sign on Toulouse (the
 #|   largest), Nantes and Lyon, of negative sign on Bordeaux (large), Marseille
 #|   and Paris (small). Strasbourg is not shown.
-autoplot(stability, "eigenvector", with_positions = TRUE, with_names = TRUE) +
-  coord_sf(crs = "epsg:4326")
+#|   The country borders are drawn in light grey under the map.
+autoplot(stability, "eigenvector",
+  with_positions = TRUE, with_names = TRUE, background = country_borders
+) +
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude)
 ```
 
 `sim_sensitivity()` computes the derivatives of the attractivenesses with
@@ -825,10 +883,12 @@ nested squares. The names avoid the largest disks, as on the maps of a model.
 #|   Lyon, Nantes, Rennes, Nice, Lille, Reims and Le Havre have light disks with
 #|   a black outline but no dark core, Saint-Étienne and Montpellier only a
 #|   light disk, and Toulon a tiny light disk.
+#|   The country borders are drawn in light grey under the map.
 autoplot(intermediate, "destination",
-  with_positions = TRUE, with_names = TRUE
+  with_positions = TRUE, with_names = TRUE,
+  background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326")
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude)
 ```
 
 The map of the flows draws the median flows as black arrows, over light blue
@@ -851,10 +911,12 @@ the parameters of the arrows in `...`).
 #|   wide light lines, and Nantes and Rennes in both directions. Light lines
 #|   without black arrow, for instance from Lyon to Saint-Étienne, show flows
 #|   that exist in some models only.
+#|   The country borders are drawn in light grey under the map.
 autoplot(intermediate,
-  with_positions = TRUE, with_names = TRUE, cut_off = 0.02
+  with_positions = TRUE, with_names = TRUE, cut_off = 0.02,
+  background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326")
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude)
 ```
 
 The two directions of a pair of cities often appear together, side by side.
@@ -882,8 +944,11 @@ largest disk corresponds to a destination active in all the models.
 #|   (0.8). Lille, Nantes, Reims, Le Havre and Nice are active in about half of
 #|   the models, Montpellier and Saint-Étienne in about a third, and Toulon in
 #|   one model.
-autoplot(intermediate, "activity", with_positions = TRUE, with_names = TRUE) +
-  coord_sf(crs = "epsg:4326")
+#|   The country borders are drawn in light grey under the map.
+autoplot(intermediate, "activity",
+  with_positions = TRUE, with_names = TRUE, background = country_borders
+) +
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude)
 ```
 
 ### Co-activation of the Destinations
@@ -972,10 +1037,12 @@ used.
 #|   (0.8), medium ones Montpellier (0.65) and Nice (0.5) to Marseille, and
 #|   thin ones Lille, Reims and Le Havre to Paris and Nantes to Rennes (0.25 to
 #|   0.3). The other cities send no nodal flow in any model.
+#|   The country borders are drawn in light grey under the map.
 autoplot(intermediate, "nodal",
-  with_positions = TRUE, with_names = TRUE, name_locations = "all"
+  with_positions = TRUE, with_names = TRUE, name_locations = "all",
+  background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326")
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude)
 ```
 
 The matrix of the main flows also shows the flows of the cities to
@@ -1025,10 +1092,12 @@ direction or the other depending on the models.
 #|   Saint-Étienne in 35%. Lille and Le Havre send to Paris in 60% of the
 #|   models. Thin arrows join Saint-Étienne, Lyon and Toulouse to Marseille,
 #|   Le Havre to Rennes and Nantes to Paris.
+#|   The country borders are drawn in light grey under the map.
 autoplot(intermediate, "presence",
-  with_positions = TRUE, with_names = TRUE, presence_threshold = 0.1
+  with_positions = TRUE, with_names = TRUE, presence_threshold = 0.1,
+  background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326")
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude)
 ```
 
 ### One Panel per Model
@@ -1139,10 +1208,12 @@ following map uses larger disks, a title and another theme.
 #|   Map of the attractivenesses on a light theme, with the title
 #|   Attractiveness: large black disks on Paris and Marseille, medium ones on
 #|   Nantes and Lyon, small ones on Bordeaux, Strasbourg and Toulouse.
+#|   The country borders are drawn in light grey under the map.
 autoplot(model, "attractiveness",
-  with_positions = TRUE, with_names = TRUE, disk_size = 10
+  with_positions = TRUE, with_names = TRUE, disk_size = 10,
+  background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326") +
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude) +
   labs(title = "Attractiveness") +
   theme_light()
 ```
@@ -1205,11 +1276,13 @@ attractivenesses.
 #| fig.alt: >
 #|   Flow map with grey arrows and dark red disks proportional to the
 #|   attractivenesses, the largest on Paris and Marseille.
+#|   The country borders are drawn in light grey under the map.
 autoplot(model,
   with_positions = TRUE, show_attractiveness = TRUE, with_names = TRUE,
-  flow_colour = "grey50", disk_colour = "darkred"
+  flow_colour = "grey50", disk_colour = "darkred",
+  background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326")
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude)
 ```
 
 The named vectors need all their names: here, the slowest direction of the
@@ -1222,11 +1295,13 @@ blue.
 #| fig.alt: >
 #|   Map of the slowest direction of the stability analysis, with dark red
 #|   disks for the positive components and blue disks for the negative ones.
+#|   The country borders are drawn in light grey under the map.
 autoplot(sim_stability(model), "eigenvector",
   with_positions = TRUE, with_names = TRUE,
-  sign_colours = c("+" = "darkred", "-" = "steelblue")
+  sign_colours = c("+" = "darkred", "-" = "steelblue"),
+  background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326")
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude)
 ```
 
 The disks of the maps are drawn with the shape 21 of `geom_point()`, and their
@@ -1295,11 +1370,13 @@ The disks are coloured by the region of the cities with
 #|   Havre), Marseille (from Nice, Montpellier and Toulon) and Nantes (from
 #|   Rennes); the short arrow from Saint-Étienne to Lyon is hidden by the
 #|   disk of Lyon.
+#|   The country borders are drawn in light grey under the map.
 autoplot(model, "nodal",
   with_positions = TRUE, show_destination = TRUE, with_names = TRUE,
-  disk_colour_by = region
+  disk_colour_by = region,
+  background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326")
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude)
 ```
 
 The arrows are coloured by the region of the destination of the flows with
@@ -1319,12 +1396,14 @@ two legends.
 #|   colour of Île-de-France, those on Marseille the colour of
 #|   Provence-Alpes-Côte d'Azur and the arrow from Rennes to Nantes the colour
 #|   of Pays de la Loire. A single legend shows the colours of the regions.
+#|   The country borders are drawn in light grey under the map.
 autoplot(model, "nodal",
   with_positions = TRUE, show_destination = TRUE, with_names = TRUE,
-  disk_colour_by = region, flow_colour_by = destination_region
+  disk_colour_by = region, flow_colour_by = destination_region,
+  background = country_borders
 ) +
   scale_colour_discrete(aesthetics = c("colour", "fill")) +
-  coord_sf(crs = "epsg:4326") +
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude) +
   labs(colour = "region", fill = "region")
 ```
 
@@ -1346,15 +1425,17 @@ with a few levels are easier to read, especially on thin arrows.
 #|   and Toulon to Marseille and Saint-Étienne to Lyon, and thin ones
 #|   Montpellier to Toulouse and Reims to Strasbourg, while most arrows, such
 #|   as those to Paris, are grey.
+#|   The country borders are drawn in light grey under the map.
 autoplot(model,
   with_positions = TRUE, cut_off = 0.02,
-  flow_colour_by = origin_region == destination_region
+  flow_colour_by = origin_region == destination_region,
+  background = country_borders
 ) +
   scale_colour_manual(
     values = c("TRUE" = "darkred", "FALSE" = "grey60"),
     labels = c("TRUE" = "within a region", "FALSE" = "between regions")
   ) +
-  coord_sf(crs = "epsg:4326") +
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude) +
   labs(colour = "flows")
 ```
 

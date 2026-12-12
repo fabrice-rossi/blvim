@@ -446,6 +446,28 @@ colnames(positions) <- c("longitude", "latitude")
 destination_positions(model) <- positions
 ```
 
+As in `vignette("graphics")`, the maps are drawn over the country borders of
+[Natural Earth](https://www.naturalearthdata.com/) (public domain data), given
+by the rnaturalearth and rnaturalearthdata packages when they are installed
+(`background` argument), and show the whole of metropolitan France (limits of
+`coord_sf()`).
+
+```{r}
+has_borders <- requireNamespace("rnaturalearth", quietly = TRUE) &&
+  requireNamespace("rnaturalearthdata", quietly = TRUE)
+country_borders <- if (has_borders) {
+  geom_sf(
+    data = rnaturalearth::ne_countries(
+      scale = "medium", continent = "Europe", returnclass = "sf"
+    ),
+    fill = "grey95", colour = "grey70", linewidth = 0.2,
+    inherit.aes = FALSE
+  )
+}
+## the extent of metropolitan France, Corsica included (in degrees)
+france <- list(longitude = c(-5.2, 9.6), latitude = c(41.3, 51.1))
+```
+
 ### The Equilibrium
 
 Before analysing its stability, we represent the equilibrium on a map: the
@@ -461,11 +483,13 @@ width of each segment to the flow between two cities.
 #|   which have no disk. Thin segments join Nantes and Rennes, Paris and its
 #|   neighbours, and Marseille and its neighbours; the other links are barely
 #|   visible.
+#|   The country borders are drawn in light grey under the map.
 autoplot(model,
   flows = "full", with_positions = TRUE,
-  show_attractiveness = TRUE, with_names = TRUE
+  show_attractiveness = TRUE, with_names = TRUE,
+  background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326")
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude)
 ```
 
 Marseille and Saint-Étienne are the most attractive cities: they receive
@@ -559,8 +583,11 @@ its sign. Only the relative signs are meaningful.
 #|   signs, on Nantes and Rennes in western France, dominate the figure; Le
 #|   Havre has a tiny disk of the same sign as Nantes and the other cities are
 #|   not shown.
-autoplot(stability, "eigenvector", with_positions = TRUE, with_names = TRUE) +
-  coord_sf(crs = "epsg:4326")
+#|   The country borders are drawn in light grey under the map.
+autoplot(stability, "eigenvector",
+  with_positions = TRUE, with_names = TRUE, background = country_borders
+) +
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude)
 ```
 
 The slowest direction opposes Nantes and Rennes, the two most interdependent
@@ -617,8 +644,11 @@ opposite effect. The other cities are much less affected.
 #|   signs are reversed: Marseille is negative, Montpellier and Nice are
 #|   positive. A few small disks appear elsewhere, mainly in the north for
 #|   beta.
-autoplot(sensitivity, with_positions = TRUE, with_names = TRUE) +
-  coord_sf(crs = "epsg:4326")
+#|   The country borders are drawn in light grey under the maps.
+autoplot(sensitivity,
+  with_positions = TRUE, with_names = TRUE, background = country_borders
+) +
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude)
 ```
 
 We check the derivatives with respect to $\beta$ with centred finite

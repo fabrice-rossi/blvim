@@ -295,7 +295,8 @@ For instance, we can display the full flows using geographical
 coordinates of the cities, over the country borders of [Natural
 Earth](https://www.naturalearthdata.com/) given by the rnaturalearth and
 rnaturalearthdata packages (when they are installed), drawn below the
-flows without changing the limits of the map.
+flows without changing the limits of the map, which the limits of
+`coord_sf()` extend to the whole of metropolitan France.
 
 ``` r
 origin_positions(b_blv_model) <- as.matrix(origins)
@@ -311,6 +312,8 @@ country_borders <- if (has_borders) {
     inherit.aes = FALSE
   )
 }
+## the extent of metropolitan France, Corsica included (in degrees)
+france <- list(longitude = c(-5.2, 9.6), latitude = c(41.3, 51.1))
 autoplot(b_blv_model,
   with_positions = TRUE,
   show_destination = TRUE,
@@ -318,7 +321,7 @@ autoplot(b_blv_model,
   cut_off = 0,
   background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326") +
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude) +
   scale_fill_discrete(type = c("darkorange", "blueviolet"))
 ```
 
