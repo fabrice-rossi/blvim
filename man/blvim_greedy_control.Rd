@@ -14,7 +14,9 @@ blvim_greedy_control(
   improvement = c("first", "best"),
   random_restarts = 0L,
   random_spread = 2L,
-  activation_first_step = 0.01
+  activation_first_step = 0.01,
+  perturbation_restarts = 0L,
+  perturbation_size = 2L
 )
 }
 \arguments{
@@ -62,6 +64,14 @@ a reactivation, as the \code{first_step} parameter of
 \code{\link[=blvim_gradient_control]{blvim_gradient_control()}}, which it replaces for these ascents (see
 details). \code{NULL} uses the \code{control} of \code{\link[=grid_blvim]{grid_blvim()}} (or \code{\link[=blvim]{blvim()}})
 unchanged.}
+
+\item{perturbation_restarts}{number of restarts around the current maximum
+after the local search and the random restarts of each model (see
+details); \code{0} (default) disables them}
+
+\item{perturbation_size}{maximal number of destinations removed from (and
+of destinations added to) the active destinations of the current maximum
+by a restart around it (a positive integer, see details)}
 }
 \value{
 a list of class \code{blvim_greedy_control} with the parameters
@@ -186,10 +196,29 @@ increases the potential is accepted and followed by a new local search. The
 random restarts escape from maxima that no single move can improve, at the
 cost of \code{random_restarts} ascents per model (plus the local searches of the
 accepted restarts). They are not used after the neighbour restarts.
+
+When \code{perturbation_restarts} is positive, the random restarts (if any) are
+followed by \code{perturbation_restarts} restarts around the current maximum,
+which explore the faces of the simplex close to its activation pattern
+rather than all of them: each one removes \eqn{r} active destinations and
+adds \eqn{a} inactive ones, drawn uniformly at random, where the pair
+\eqn{(r, a)} is drawn uniformly among the pairs of integers between 0 and
+\code{perturbation_size} such that \eqn{r + a \geq 2} (the single changes are
+the moves of the local search), at least one destination remaining active.
+The ascent starts from the current maximum, with the removed destinations
+set to zero and the weight of a reactivation (see \code{activation_weight}) on
+each added destination, rescaled to the simplex; as after a reactivation,
+its first step is limited by \code{activation_first_step} when destinations are
+added. A restart that increases the potential is accepted and followed by a
+new local search. These restarts cost \code{perturbation_restarts} ascents per
+model (plus the local searches of the accepted restarts) and are not used
+after the neighbour restarts either. No restart is possible when no pair
+\eqn{(r, a)} is (for instance with two destinations).
 }
 \examples{
 blvim_greedy_control(max_trials = 10, swaps = FALSE)
 blvim_greedy_control(random_restarts = 5, random_spread = 1)
+blvim_greedy_control(perturbation_restarts = 5, perturbation_size = 3)
 }
 \references{
 Evans, T.S., and Rivers, R.J. (2017). "Was Thebes necessary? Contingency

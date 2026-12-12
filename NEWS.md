@@ -202,7 +202,10 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   increases, accepting the first improving move or, with
   `improvement = "best"`, the best move of each round. Optional random
   restarts (`random_restarts`), from random faces of the simplex with about
-  as many active destinations as the best maximum, follow the local search.
+  as many active destinations as the best maximum, and optional restarts
+  around the best maximum (`perturbation_restarts`), which remove a few of
+  its active destinations and add a few inactive ones at random
+  (`perturbation_size`), follow the local search.
   A reactivated destination starts by default as the smallest active one
   (`activation_weight = "min"`), and the ascent that follows a reactivation
   starts with a short step (`activation_first_step`), so that the
@@ -217,7 +220,8 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
 * `blvim()` gains a `search` argument: with `search = "local"`, the best run
   of the starting points is improved by the local search of the greedy
   search of `grid_blvim()` (kills, reactivations and swaps of destinations,
-  optional random restarts), with the options given by the new
+  optional random restarts and restarts around the maximum), with the
+  options given by the new
   `greedy_control` argument (see `blvim_greedy_control()`). Its ascents are
   recorded as runs in the logs of the model (see `sim_logs()`).
 * `blvim()` and `grid_blvim()` now support conversion factors between 

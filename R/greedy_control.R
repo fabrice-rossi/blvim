@@ -122,6 +122,24 @@
 #' cost of `random_restarts` ascents per model (plus the local searches of the
 #' accepted restarts). They are not used after the neighbour restarts.
 #'
+#' When `perturbation_restarts` is positive, the random restarts (if any) are
+#' followed by `perturbation_restarts` restarts around the current maximum,
+#' which explore the faces of the simplex close to its activation pattern
+#' rather than all of them: each one removes \eqn{r} active destinations and
+#' adds \eqn{a} inactive ones, drawn uniformly at random, where the pair
+#' \eqn{(r, a)} is drawn uniformly among the pairs of integers between 0 and
+#' `perturbation_size` such that \eqn{r + a \geq 2} (the single changes are
+#' the moves of the local search), at least one destination remaining active.
+#' The ascent starts from the current maximum, with the removed destinations
+#' set to zero and the weight of a reactivation (see `activation_weight`) on
+#' each added destination, rescaled to the simplex; as after a reactivation,
+#' its first step is limited by `activation_first_step` when destinations are
+#' added. A restart that increases the potential is accepted and followed by a
+#' new local search. These restarts cost `perturbation_restarts` ascents per
+#' model (plus the local searches of the accepted restarts) and are not used
+#' after the neighbour restarts either. No restart is possible when no pair
+#' \eqn{(r, a)} is (for instance with two destinations).
+#'
 #' @param max_trials `NULL` (default) or a positive integer: the maximum
 #'   number of moves of each kind (kill, reactivation, swap) tried from a
 #'   given maximum (width of the local search, see details). `NULL` uses the
@@ -157,6 +175,12 @@
 #'   [blvim_gradient_control()], which it replaces for these ascents (see
 #'   details). `NULL` uses the `control` of [grid_blvim()] (or [blvim()])
 #'   unchanged.
+#' @param perturbation_restarts number of restarts around the current maximum
+#'   after the local search and the random restarts of each model (see
+#'   details); `0` (default) disables them
+#' @param perturbation_size maximal number of destinations removed from (and
+#'   of destinations added to) the active destinations of the current maximum
+#'   by a restart around it (a positive integer, see details)
 #'
 #' @returns a list of class `blvim_greedy_control` with the parameters
 #' @references
@@ -173,6 +197,7 @@
 #' @examples
 #' blvim_greedy_control(max_trials = 10, swaps = FALSE)
 #' blvim_greedy_control(random_restarts = 5, random_spread = 1)
+#' blvim_greedy_control(perturbation_restarts = 5, perturbation_size = 3)
 blvim_greedy_control <- function(max_trials = NULL,
                                  activation_weight = "min",
                                  swaps = TRUE,
@@ -182,7 +207,9 @@ blvim_greedy_control <- function(max_trials = NULL,
                                  improvement = c("first", "best"),
                                  random_restarts = 0L,
                                  random_spread = 2L,
-                                 activation_first_step = 0.01) {
+                                 activation_first_step = 0.01,
+                                 perturbation_restarts = 0L,
+                                 perturbation_size = 2L) {
   improvement <- rlang::arg_match(improvement)
   check_number_or_null(activation_first_step)
   valid_trials <- is.null(max_trials) ||
@@ -210,6 +237,8 @@ blvim_greedy_control <- function(max_trials = NULL,
   check_count(max_moves)
   check_count(random_restarts)
   check_count(random_spread)
+  check_count(perturbation_restarts)
+  check_count(perturbation_size, positive = TRUE)
   valid_tolerance <- is.numeric(tolerance) && length(tolerance) == 1 &&
     is.finite(tolerance) && tolerance >= 0
   valid_tolerance <- is.null(tolerance) || valid_tolerance
@@ -239,7 +268,9 @@ blvim_greedy_control <- function(max_trials = NULL,
         NULL
       } else {
         as.double(activation_first_step)
-      }
+      },
+      perturbation_restarts = as.integer(perturbation_restarts),
+      perturbation_size = as.integer(perturbation_size)
     ),
     class = "blvim_greedy_control"
   )

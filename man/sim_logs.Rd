@@ -44,13 +44,15 @@ moves of the search:
 \itemize{
 \item \code{move}: the kind of move that gave the starting point of the run
 (\code{"start"} for a starting point given by \code{Z}, \code{"large beta"},
-\code{"warm start"}, \code{"kill"}, \code{"activate"}, \code{"swap"}, \code{"random"} or
-\code{"neighbour"}, see the Local search section of \code{\link[=blvim]{blvim()}} and the Greedy
-search section of \code{\link[=grid_blvim]{grid_blvim()}});
+\code{"warm start"}, \code{"kill"}, \code{"activate"}, \code{"swap"}, \code{"random"},
+\code{"perturbation"} or \code{"neighbour"}, see the Local search section of
+\code{\link[=blvim]{blvim()}} and the Greedy search section of \code{\link[=grid_blvim]{grid_blvim()}});
 \item \code{destinations}: the destinations concerned by the move, as a character
 string (for instance \code{"2 -> 12"} for a swap of the active destination 2
-and the inactive destination 12), the number of active destinations of
-the starting point for \code{"random"}, \code{NA} for the other moves;
+and the inactive destination 12, \code{"-3 -7 +12"} for a perturbation that
+removes the active destinations 3 and 7 and adds the inactive
+destination 12), the number of active destinations of the starting
+point for \code{"random"}, \code{NA} for the other moves;
 \item \code{accepted}: whether the move was accepted, i.e. whether the run
 improved the potential of the search and became its current maximum.
 }

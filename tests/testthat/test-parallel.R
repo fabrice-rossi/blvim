@@ -138,7 +138,9 @@ run_grids <- function(config) {
   withr::local_seed(42)
   local <- blvim(config$costs, config$X, 1.3, 0.02, blvim_initialise(n = 6),
     bipartite = FALSE, search = "local",
-    greedy_control = blvim_greedy_control(random_restarts = 2)
+    greedy_control = blvim_greedy_control(
+      random_restarts = 2, perturbation_restarts = 2
+    )
   )
   withr::local_seed(42)
   expect_message(
@@ -146,7 +148,9 @@ run_grids <- function(config) {
       greedy <- grid_blvim(config$costs, config$X, c(0.9, 1.2, 1.4),
         c(0.01, 0.05), blvim_initialise(n = 3),
         bipartite = FALSE, search = "greedy",
-        greedy_control = blvim_greedy_control(random_restarts = 2)
+        greedy_control = blvim_greedy_control(
+          random_restarts = 2, perturbation_restarts = 2
+        )
       ),
       class = "blvim_single_start"
     ),

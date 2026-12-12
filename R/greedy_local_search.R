@@ -1,6 +1,6 @@
-## Local search of the greedy search: the moves (kill, reactivate, swap) and
-## the random restarts from the best maximum of one model, the runs recorded
-## in its logs, and blvim(search = "local"). The options are in
+## Local search of the greedy search: the moves (kill, reactivate, swap), the
+## random restarts and the restarts around the best maximum of one model, the
+## runs recorded in its logs, and blvim(search = "local"). The options are in
 ## greedy_control.R, the search along the (alpha, beta) grid in
 ## greedy_search.R.
 
@@ -146,8 +146,8 @@ greedy_runs <- function() {
 #' @param model_runs the runs of the model (see `greedy_runs()`)
 #' @param run an ascent, as returned by `greedy_ascent()`
 #' @param move the kind of move of the ascent (`"large beta"`, `"start"`,
-#'   `"warm start"`, `"kill"`, `"activate"`, `"swap"`, `"random"` or
-#'   `"neighbour"`)
+#'   `"warm start"`, `"kill"`, `"activate"`, `"swap"`, `"random"`,
+#'   `"perturbation"` or `"neighbour"`)
 #' @param destinations the destinations concerned by the move, as a character
 #'   string, or `NA_character_`
 #' @param accepted whether the move is accepted
@@ -460,6 +460,112 @@ greedy_random_restarts <- function(setup, beta, model_runs) {
   model_runs
 }
 
+#' Perturbation of the active destinations of a maximum
+#'
+#' Draws the destinations removed from and added to the active destinations
+#' of a maximum by a restart around it (see `blvim_greedy_control()`): the
+#' numbers `r` of removed and `a` of added destinations are drawn uniformly
+#' among the pairs of integers such that `0 <= r <= min(size, n_active - 1)`,
+#' `0 <= a <= min(size, n_inactive)` and `a + r >= 2`, then the destinations
+#' uniformly among the active and the inactive ones.
+#'
+#' @param active,inactive the indices of the active and of the inactive
+#'   destinations of the maximum
+#' @param size the maximal number of removed (and of added) destinations, the
+#'   `perturbation_size` option of `blvim_greedy_control()`
+#' @returns `NULL` when no pair `(r, a)` is possible (no random number is then
+#'   drawn), otherwise a list with components `removed` and `added`, the
+#'   sorted indices of the removed and of the added destinations (possibly
+#'   empty)
+#' @noRd
+greedy_perturbation <- function(active, inactive, size) {
+  pairs <- expand.grid(
+    r = seq.int(0L, min(size, length(active) - 1L)),
+    a = seq.int(0L, min(size, length(inactive)))
+  )
+  pairs <- pairs[pairs$r + pairs$a >= 2L, , drop = FALSE]
+  if (nrow(pairs) == 0L) {
+    return(NULL)
+  }
+  pair <- pairs[sample.int(nrow(pairs), 1L), ]
+  list(
+    removed = sort(active[sample.int(length(active), pair$r)]),
+    added = sort(inactive[sample.int(length(inactive), pair$a)])
+  )
+}
+
+#' Restarts around the best run of a model
+#'
+#' Runs the `perturbation_restarts` restarts around the current maximum (see
+#' `blvim_greedy_control()`): each restart removes active destinations of the
+#' current maximum (the best run of `model_runs`, with the `active_tolerance`
+#' of the settings) and adds inactive ones, drawn by `greedy_perturbation()`,
+#' and starts an ascent from the rescaled attractivenesses `U` of the
+#' maximum, with zero on the removed destinations and the weight of a
+#' reactivation (see `greedy_activation_weight()`, computed on the remaining
+#' active destinations) on the added ones, rescaled to the simplex. As after
+#' a reactivation, the first step of the ascent is limited by the
+#' `activation_first_step` option when destinations are added. A restart that
+#' improves the potential by more than `greedy_threshold()` is accepted,
+#' becomes the best run and is followed by `greedy_local_search()`. The
+#' restarts are recorded as runs with the move `"perturbation"` and the
+#' removed and added destinations as `destinations` (e.g. `"-3 -7 +12"`). The
+#' restarts stop when no perturbation of the current maximum is possible. No
+#' random number is drawn when `perturbation_restarts` is `0`.
+#'
+#' @param setup the settings of the greedy search of one value of `alpha` (see
+#'   `greedy_setup()`)
+#' @param beta the inverse cost scale parameter of the model
+#' @param model_runs the runs of the model (see `greedy_runs()`)
+#' @returns the runs of the model, with the restarts (and the runs of the
+#'   following local searches) added and the best run updated
+#' @noRd
+greedy_perturbation_restarts <- function(setup, beta, model_runs) {
+  options <- setup$greedy
+  for (r in seq_len(options$perturbation_restarts)) {
+    current <- greedy_best_run(model_runs)
+    U <- current$U
+    is_active <- active_destinations(U, setup$active_tolerance)
+    change <- greedy_perturbation(
+      which(is_active), which(!is_active), options$perturbation_size
+    )
+    if (is.null(change)) {
+      break
+    }
+    V <- U
+    V[change$removed] <- 0
+    first_step <- NULL
+    if (length(change$added) > 0) {
+      kept <- setdiff(which(is_active), change$removed)
+      V[change$added] <- greedy_activation_weight(
+        options$activation_weight, U[kept]
+      )
+      first_step <- options$activation_first_step
+    }
+    run <- greedy_ascent(setup, beta, greedy_z(setup, V),
+      first_step = first_step
+    )
+    threshold <- greedy_threshold(setup, current$potential)
+    accepted <- run$potential > current$potential + threshold
+    ## paste0() gives "-" for an empty vector
+    label <- paste(
+      c(
+        if (length(change$removed) > 0) paste0("-", change$removed),
+        if (length(change$added) > 0) paste0("+", change$added)
+      ),
+      collapse = " "
+    )
+    model_runs <- greedy_add_run(
+      model_runs, run, "perturbation", label, accepted
+    )
+    if (accepted) {
+      model_runs$best <- length(model_runs$runs)
+      model_runs <- greedy_local_search(setup, beta, model_runs)
+    }
+  }
+  model_runs
+}
+
 #' Model of the greedy search with all its ascents as runs
 #'
 #' Builds the `sim_blvim` of one model of the greedy search, with all its
@@ -688,11 +794,11 @@ greedy_setup <- function(costs, X, alpha, kappa, all_kappa, bipartite,
   )
 }
 
-#' Local search and random restarts from the best run of a model
+#' Local search and restarts from the best run of a model
 #'
 #' Improves the best run of a model with `greedy_local_search()` followed by
-#' `greedy_random_restarts()`, when the potential has local maxima (the
-#' `with_moves` component of the settings).
+#' `greedy_random_restarts()` and `greedy_perturbation_restarts()`, when the
+#' potential has local maxima (the `with_moves` component of the settings).
 #'
 #' @param setup the settings of the greedy search (see `greedy_setup()`)
 #' @param beta the inverse cost scale parameter of the model
@@ -706,7 +812,8 @@ greedy_improve <- function(setup, beta, model_runs) {
     return(model_runs)
   }
   model_runs <- greedy_local_search(setup, beta, model_runs)
-  greedy_random_restarts(setup, beta, model_runs)
+  model_runs <- greedy_random_restarts(setup, beta, model_runs)
+  greedy_perturbation_restarts(setup, beta, model_runs)
 }
 
 #' Local search of blvim()
@@ -715,9 +822,10 @@ greedy_improve <- function(setup, beta, model_runs) {
 #' starting points (in parallel when a parallel plan is set, see
 #' `blvim_lapply()`), recorded with the move `"start"`, then the local search
 #' of the greedy search from the best of them, followed by the random restarts
-#' (see `greedy_improve()`). Only used when the potential has local maxima
-#' (see `greedy_with_moves()`). The local search draws its random numbers
-#' (some of the candidate moves, the random restarts) from its own stream
+#' and the restarts around the maximum (see `greedy_improve()`). Only used
+#' when the potential has local maxima (see `greedy_with_moves()`). The local
+#' search draws its random numbers (some of the candidate moves, the
+#' restarts) from its own stream
 #' (see `rng_streams()`), drawn before the runs of the starting points, so
 #' that the results do not depend on the plan: the backend of the parallel
 #' runs may use the generator of the session (future.batchtools draws the

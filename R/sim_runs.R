@@ -204,13 +204,15 @@ sim_runs <- function(sim, unique = FALSE, configuration_tolerance = NULL,
 #'
 #'   * `move`: the kind of move that gave the starting point of the run
 #'     (`"start"` for a starting point given by `Z`, `"large beta"`,
-#'     `"warm start"`, `"kill"`, `"activate"`, `"swap"`, `"random"` or
-#'     `"neighbour"`, see the Local search section of [blvim()] and the Greedy
-#'     search section of [grid_blvim()]);
+#'     `"warm start"`, `"kill"`, `"activate"`, `"swap"`, `"random"`,
+#'     `"perturbation"` or `"neighbour"`, see the Local search section of
+#'     [blvim()] and the Greedy search section of [grid_blvim()]);
 #'   * `destinations`: the destinations concerned by the move, as a character
 #'     string (for instance `"2 -> 12"` for a swap of the active destination 2
-#'     and the inactive destination 12), the number of active destinations of
-#'     the starting point for `"random"`, `NA` for the other moves;
+#'     and the inactive destination 12, `"-3 -7 +12"` for a perturbation that
+#'     removes the active destinations 3 and 7 and adds the inactive
+#'     destination 12), the number of active destinations of the starting
+#'     point for `"random"`, `NA` for the other moves;
 #'   * `accepted`: whether the move was accepted, i.e. whether the run
 #'     improved the potential of the search and became its current maximum.
 #'

@@ -204,8 +204,10 @@ preferably moved to a nearby one. The search stops when no move improves
 the potential;
 \item optionally (\code{random_restarts} option of \code{\link[=blvim_greedy_control]{blvim_greedy_control()}}), the
 local search is followed by ascents from random starting points with
-about as many active destinations as the best maximum, each improvement
-being followed by a new local search;
+about as many active destinations as the best maximum, and
+(\code{perturbation_restarts} option) by ascents from the best maximum with a
+few active destinations removed and a few inactive ones added at random,
+each improvement being followed by a new local search;
 \item once all the values of \code{alpha} are done, each model is restarted from the
 maxima of its neighbours on the grid (previous and next values of \code{alpha}
 and of \code{beta}), with a local search after each improvement, until no
@@ -239,8 +241,10 @@ lists the values of \code{alpha} for which the local search is skipped. Each
 ascent is recorded as a run of the model: \code{\link[=sim_logs]{sim_logs()}} gives them in order,
 with the kind of \code{move}
 (\code{"large beta"}, \code{"start"}, \code{"warm start"}, \code{"kill"}, \code{"activate"},
-\code{"swap"}, \code{"random"} or \code{"neighbour"}), the \code{destinations} concerned (the
-number of active destinations of the starting point for \code{"random"}) and
+\code{"swap"}, \code{"random"}, \code{"perturbation"} or \code{"neighbour"}), the
+\code{destinations} concerned (the number of active destinations of the
+starting point for \code{"random"}, the removed and added destinations for
+\code{"perturbation"}) and
 whether the move was \code{accepted}, and \code{keep_runs = TRUE} keeps the
 corresponding models.
 }

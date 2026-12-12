@@ -215,28 +215,31 @@ reactivation improves the potential, swaps of an active and an inactive
 destination are tried. The search stops when no move improves the
 potential. Optionally (\code{random_restarts} option), it is followed by ascents
 from random starting points with about as many active destinations as the
-best maximum, each improvement being followed by a new local search.
+best maximum, and (\code{perturbation_restarts} option) by ascents from the best
+maximum with a few active destinations removed and a few inactive ones
+added at random, each improvement being followed by a new local search.
 
 The options of the search are set by \code{greedy_control} (see
 \code{\link[=blvim_greedy_control]{blvim_greedy_control()}}, which describes the moves and the order in which
 they are tried; its \code{neighbours} option is not used). The active and
 inactive destinations of the moves are defined by \code{active_tolerance}. When
 the possible moves of a kind are more numerous than the \code{max_trials}
-option, a part of them is drawn at random, as are the starting points of
-the random restarts: the result can then depend on the state of the random
-number generator. The local search is also used with a single starting
-point. For \eqn{\alpha\leq 1}, the potential is concave and all its local
-maxima are global: the local search is skipped, with a message of class
-\code{blvim_local_search_skipped}, and \code{search = "local"} gives the same result
-as \code{search = "independent"}.
+option, a part of them is drawn at random, as are the starting points of the
+random restarts and of the restarts around the maximum: the result can then
+depend on the state of the random number generator. The local search is also
+used with a single starting point. For \eqn{\alpha\leq 1}, the potential is
+concave and all its local maxima are global: the local search is skipped,
+with a message of class \code{blvim_local_search_skipped}, and \code{search = "local"}
+gives the same result as \code{search = "independent"}.
 
 The ascents of the local search are recorded as runs of the model:
 \code{\link[=sim_logs]{sim_logs()}} gives the runs of the starting points (in their order) followed
 by those of the local search, with the kind of \code{move} (\code{"start"},
-\code{"kill"}, \code{"activate"}, \code{"swap"} or \code{"random"}), the \code{destinations}
-concerned (the number of active destinations of the starting point for
-\code{"random"}) and whether the move was \code{accepted}, and \code{keep_runs = TRUE}
-keeps the corresponding models.
+\code{"kill"}, \code{"activate"}, \code{"swap"}, \code{"random"} or \code{"perturbation"}), the
+\code{destinations} concerned (the number of active destinations of the
+starting point for \code{"random"}, the removed and added destinations for
+\code{"perturbation"}) and whether the move was \code{accepted}, and
+\code{keep_runs = TRUE} keeps the corresponding models.
 }
 
 \subsection{Default algorithm}{

@@ -535,6 +535,159 @@ test_that("random restarts are recorded in the logs of the greedy search", {
   }
 })
 
+test_that("blvim_greedy_control validates the restarts around the maximum", {
+  control <- blvim_greedy_control()
+  expect_identical(control$perturbation_restarts, 0L)
+  expect_identical(control$perturbation_size, 2L)
+  control <- blvim_greedy_control(
+    perturbation_restarts = 4, perturbation_size = 1
+  )
+  expect_identical(control$perturbation_restarts, 4L)
+  expect_identical(control$perturbation_size, 1L)
+  expect_error(
+    blvim_greedy_control(perturbation_restarts = -1), "perturbation_restarts"
+  )
+  expect_error(
+    blvim_greedy_control(perturbation_restarts = 1.5), "perturbation_restarts"
+  )
+  expect_error(
+    blvim_greedy_control(perturbation_size = 0), "perturbation_size"
+  )
+  expect_error(
+    blvim_greedy_control(perturbation_size = NA), "perturbation_size"
+  )
+})
+
+test_that("greedy_perturbation draws at least two changes", {
+  withr::local_seed(2)
+  active <- c(2, 5, 7)
+  inactive <- c(1, 3, 4, 6, 8)
+  changes <- replicate(200, greedy_perturbation(active, inactive, 2),
+    simplify = FALSE
+  )
+  removed <- lapply(changes, `[[`, "removed")
+  added <- lapply(changes, `[[`, "added")
+  expect_true(all(unlist(removed) %in% active))
+  expect_true(all(unlist(added) %in% inactive))
+  expect_false(any(vapply(removed, anyDuplicated, 1L) > 0))
+  expect_false(any(vapply(added, anyDuplicated, 1L) > 0))
+  sizes <- paste(lengths(removed), lengths(added))
+  ## all the pairs (r, a) with r, a <= 2 and r + a >= 2, and only them
+  expect_setequal(sizes, c("0 2", "1 1", "1 2", "2 0", "2 1", "2 2"))
+  ## at least one active destination remains
+  change <- greedy_perturbation(4, c(1, 2, 3), 3)
+  expect_length(change$removed, 0)
+  expect_gte(length(change$added), 2)
+  ## no perturbation possible: no random number drawn
+  seed <- .Random.seed
+  expect_null(greedy_perturbation(1, 2, 2))
+  expect_identical(.Random.seed, seed)
+})
+
+test_that("restarts around the maximum perturb its active destinations", {
+  config <- create_locations(12, 10, seed = 5)
+  setup <- greedy_alpha(config$costs, config$X, 1.3, 2, config$Z,
+    1, TRUE, NULL, NULL, 0.01, 5000, 1e-6, "automatic",
+    blvim_gradient_control(),
+    blvim_greedy_control(max_moves = 0, perturbation_restarts = 8),
+    active_tolerance = 1e-5
+  )$setup
+  start <- greedy_ascent(setup, 2, config$Z)
+  model_runs <- greedy_add_run(greedy_runs(), start, "start", NA)
+  model_runs$best <- 1L
+  ## no restart: no change and no random number drawn
+  setup_none <- setup
+  setup_none$greedy$perturbation_restarts <- 0L
+  withr::local_seed(4)
+  seed <- .Random.seed
+  expect_identical(
+    greedy_perturbation_restarts(setup_none, 2, model_runs), model_runs
+  )
+  expect_identical(.Random.seed, seed)
+  restarted <- greedy_perturbation_restarts(setup, 2, model_runs)
+  runs <- restarted$runs
+  ## max_moves = 0: no local search after the accepted restarts
+  expect_length(runs, 9)
+  expect_true(all(vapply(runs[-1], function(r) r$move, "") == "perturbation"))
+  best <- 1L
+  for (k in 2:9) {
+    current <- runs[[best]]
+    active <- which(current$U > 1e-5)
+    tokens <- strsplit(runs[[k]]$destinations, " ")[[1]]
+    removed <- as.integer(sub("-", "", grep("^-", tokens, value = TRUE)))
+    added <- as.integer(sub("+", "", grep("^[+]", tokens, value = TRUE),
+      fixed = TRUE
+    ))
+    expect_true(all(removed %in% active))
+    expect_false(any(added %in% active))
+    expect_lte(length(removed), min(2, length(active) - 1))
+    expect_lte(length(added), 2)
+    expect_gte(length(removed) + length(added), 2)
+    start <- runs[[k]]$initial_Z
+    expect_equal(sum(start), sum(config$X))
+    expect_true(all(start[removed] == 0))
+    expect_true(all(start[added] > 0))
+    ## the other destinations keep their relative values
+    kept <- setdiff(active, removed)
+    expect_equal(
+      start[kept] / sum(start[kept]), current$U[kept] / sum(current$U[kept])
+    )
+    threshold <- greedy_threshold(setup, current$potential)
+    accepted <- runs[[k]]$potential > current$potential + threshold
+    expect_identical(runs[[k]]$accepted, accepted)
+    if (accepted) {
+      best <- k
+    }
+  }
+  expect_identical(restarted$best, best)
+})
+
+test_that("restarts around the maximum are recorded in the logs", {
+  config <- create_locations(15, 20, seed = 8)
+  withr::local_seed(5)
+  expect_message(
+    models <- grid_blvim(config$costs, config$X, c(0.9, 1.5), c(1, 4),
+      config$Z,
+      search = "greedy",
+      greedy_control = blvim_greedy_control(
+        perturbation_restarts = 3, neighbours = FALSE
+      )
+    ),
+    class = "blvim_local_search_skipped"
+  )
+  for (k in seq_along(models)) {
+    logs <- sim_logs(models[[k]])
+    n_perturbed <- sum(logs$move == "perturbation")
+    expect_equal(n_perturbed, if (return_to_scale(models[[k]]) > 1) 3 else 0)
+    best <- logs$potential[logs$selected]
+    threshold <- 1e-5 * max(1, sum(config$X), abs(best))
+    expect_gte(best, max(logs$potential) - threshold)
+  }
+  withr::local_seed(3)
+  local <- blvim(config$costs, config$X, 1.3, 2, config$Z,
+    search = "local",
+    greedy_control = blvim_greedy_control(
+      random_restarts = 2, perturbation_restarts = 3
+    )
+  )
+  logs <- sim_logs(local)
+  expect_equal(sum(logs$move == "random"), 2L)
+  expect_equal(sum(logs$move == "perturbation"), 3L)
+  ## the restarts around the maximum follow the random restarts
+  expect_lt(
+    max(which(logs$move == "random")), min(which(logs$move == "perturbation"))
+  )
+  expect_match(
+    logs$destinations[logs$move == "perturbation"], "^[-+][0-9]+( [-+][0-9]+)+$"
+  )
+  ## with two destinations, no perturbation is possible
+  two <- blvim(config$costs[, 1:2], config$X, 1.3, 2,
+    search = "local",
+    greedy_control = blvim_greedy_control(perturbation_restarts = 3)
+  )
+  expect_false(any(sim_logs(two)$move == "perturbation"))
+})
+
 test_that("the runs of the greedy search do not keep their flows", {
   config <- create_locations(12, 10, seed = 5)
   ## the greedy search draws some of its candidates at random
