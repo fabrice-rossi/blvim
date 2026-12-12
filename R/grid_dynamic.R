@@ -350,7 +350,8 @@ no_grid_progress <- function() {
 #' calculation of the models of a sequential calculation is shown with a cli
 #' progress bar (see `cli_phase()`), the one of a parallel calculation with
 #' \pkg{progressr} (see `progressr_phase()`), whose conditions are relayed by
-#' \pkg{future} from the workers. The neighbour restarts are shown with a
+#' \pkg{future} from the workers, by default with a cli progress bar too
+#' (see `progressr_cli_handler()`). The neighbour restarts are shown with a
 #' single cli progress bar, started again at each pass (see `cli_passes()`):
 #' a bar per pass would blink, each bar being cleared at its end. Without
 #' \pkg{progressr}, a parallel calculation shows no progress, and a message
@@ -422,10 +423,8 @@ phase_format <- function(label) {
 #' Progress bar of a phase with progressr
 #'
 #' Shows the progress of a phase of a parallel calculation with
-#' \pkg{progressr}, with the handlers set by [progressr::handlers()], or a
-#' cli progress bar when none is set, with the format of `phase_format()`:
-#' the cli handler of \pkg{progressr} would show the label of the phase, the
-#' message of the progressor, only from the first step.
+#' \pkg{progressr}, with the handlers set by [progressr::handlers()], or the
+#' cli progress bar of `progressr_cli_handler()` when none is set.
 #'
 #' @param total,label,compute see `phase()` in the value of
 #'   `grid_progress()`
@@ -433,7 +432,7 @@ phase_format <- function(label) {
 #' @noRd
 progressr_phase <- function(total, label, compute) {
   handlers <- if (is.null(getOption("progressr.handlers"))) {
-    list(progressr::handler_cli(format = phase_format(label)))
+    list(progressr_cli_handler(label))
   } else {
     progressr::handlers()
   }
@@ -444,6 +443,62 @@ progressr_phase <- function(total, label, compute) {
     },
     handlers = handlers
   )
+}
+
+#' Progressr handler of the progress bar of a phase
+#'
+#' Returns a \pkg{progressr} handler that shows the progress of a phase with
+#' a cli progress bar, with the format of `phase_format()`, updated in place.
+#' The cli handler of \pkg{progressr} ([progressr::handler_cli()]) is not
+#' used: it erases its bar (with a line of spaces) and draws it again each
+#' time \pkg{progressr} hides it, around the output relayed by \pkg{future}
+#' from the workers, so that the bar blinks in the RStudio console, which
+#' shows the erased line; it also shows the label of the phase only from the
+#' first step. This handler does not hide its bar. As
+#' [progressr::handler_cli()], it draws the bar with the colours of the
+#' console, counted when the handler is created: during the calculation,
+#' \pkg{progressr} diverts the standard output, and cli would draw the bar
+#' without colours.
+#'
+#' @param label the name of the phase
+#' @returns a progression handler (see
+#'   [progressr::make_progression_handler()])
+#' @noRd
+progressr_cli_handler <- function(label) {
+  ## the environment of the cli progress bar, which outlives the calls of
+  ## the reporter
+  envir <- new.env()
+  started <- FALSE
+  n_colors <- cli::num_ansi_colors()
+  with_colors <- function(code) {
+    old <- options(cli.num_colors = n_colors)
+    on.exit(options(old))
+    code
+  }
+  reporter <- list(
+    initiate = function(config, state, ...) {
+      if (!state$enabled || started) {
+        return()
+      }
+      with_colors(cli::cli_progress_bar(
+        total = config$max_steps, format = phase_format(label),
+        auto_terminate = FALSE, .auto_close = FALSE, .envir = envir
+      ))
+      started <<- TRUE
+    },
+    update = function(config, state, ...) {
+      if (started) {
+        with_colors(cli::cli_progress_update(set = state$step, .envir = envir))
+      }
+    },
+    finish = function(config, state, ...) {
+      if (started) {
+        with_colors(cli::cli_progress_done(.envir = envir))
+        started <<- FALSE
+      }
+    }
+  )
+  progressr::make_progression_handler("blvim_cli", reporter)
 }
 
 #' Progress bar of a phase with cli

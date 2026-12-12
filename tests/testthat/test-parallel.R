@@ -347,13 +347,27 @@ test_that("parallel calculations report their progress with progressr", {
     )
     compare_grids(with_progress, without)
   }
-  ## the default handler (a cli progress bar, not shown in the tests)
-  withr::local_options(progressr.handlers = NULL, progressr.enable = FALSE)
-  expect_length(
-    grid_blvim(config$costs, config$X, 1.1, c(0.01, 0.02),
+  ## the default handler: a cli progress bar, created at the start and
+  ## closed at the end
+  withr::local_options(progressr.handlers = NULL, progressr.enable = TRUE)
+  events <- capture_output_lines(
+    models <- grid_blvim(config$costs, config$X, 1.1, c(0.01, 0.02),
       bipartite = FALSE, progress = TRUE
+    )
+  )
+  expect_length(models, 2)
+  expect_length(events, 2)
+  expect_match(events[[1]], " 0/2 created$")
+  expect_match(events[[2]], " 2/2 terminated \\(done\\)$")
+  ## no bar when progressr is disabled
+  withr::local_options(progressr.enable = FALSE)
+  expect_length(
+    capture_output_lines(
+      grid_blvim(config$costs, config$X, 1.1, c(0.01, 0.02),
+        bipartite = FALSE, progress = TRUE
+      )
     ),
-    2
+    0
   )
 })
 
