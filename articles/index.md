@@ -8,6 +8,8 @@
   Representations](https://fabrice-rossi.github.io/blvim/articles/graphics.md):
 - [Systematic exploration of the BLV solution
   space](https://fabrice-rossi.github.io/blvim/articles/grid.md):
+- [Case study: bipartite flows between French
+  cities](https://fabrice-rossi.github.io/blvim/articles/french-cities.md):
 
 ### Mathematical foundations
 

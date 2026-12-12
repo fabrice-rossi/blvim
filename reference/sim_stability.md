@@ -15,7 +15,7 @@ sim_stability(sim, ...)
 sim_stability(sim, ...)
 
 # S3 method for class 'sim_blvim'
-sim_stability(sim, tolerance = 1e-06, active_tolerance = 1e-05, ...)
+sim_stability(sim, tolerance = 1e-06, active_tolerance = NULL, ...)
 
 # S3 method for class 'sim_list'
 sim_stability(sim, ...)
@@ -40,8 +40,11 @@ sim_stability(sim, ...)
 
 - active_tolerance:
 
-  threshold on the rescaled attractivenesses above which a destination
-  is considered active (default `1e-5`)
+  `NULL` (default) or a positive number: threshold on the rescaled
+  attractivenesses above which a destination is considered active.
+  `NULL` uses the tolerance of the model (see the Tolerance of the
+  active destinations section of
+  [`sim_active()`](https://fabrice-rossi.github.io/blvim/reference/sim_active.md))
 
 ## Value
 

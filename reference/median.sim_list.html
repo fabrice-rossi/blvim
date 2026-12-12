@@ -37,6 +37,7 @@ collection."><meta property="og:image" content="https://fabrice-rossi.github.io/
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
+    <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
@@ -149,19 +150,19 @@ the other SIMs</p></li>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">all_flows_median</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">all_flows</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">all_flows_median</span>, <span class="st">"index"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 9</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">all_flows_median</span>, <span class="st">"distortion"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1.58009</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1.683822</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">all_flows</span>, flows <span class="op">=</span> <span class="st">"destination"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Spatial interaction model with <span style="color: #0000BB;">10</span> origin locations and <span style="color: #0000BB;">10</span> destination locations</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> • Model: Wilson's production constrained</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> • Parameters: return to scale (alpha) = <span style="color: #0000BB;">1.35</span> and inverse cost scale (beta) =</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> • Parameters: return to scale (alpha) = <span style="color: #0000BB;">1.45</span> and inverse cost scale (beta) =</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">0.00375</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ℹ The BLV model converged after <span style="color: #0000BB;">10</span> iterations.</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">all_flows</span>, flows <span class="op">=</span> <span class="st">"attractiveness"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Spatial interaction model with <span style="color: #0000BB;">10</span> origin locations and <span style="color: #0000BB;">10</span> destination locations</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> • Model: Wilson's production constrained</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> • Parameters: return to scale (alpha) = <span style="color: #0000BB;">1.35</span> and inverse cost scale (beta) =</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> • Parameters: return to scale (alpha) = <span style="color: #0000BB;">1.45</span> and inverse cost scale (beta) =</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">0.00375</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ℹ The BLV model converged after <span style="color: #0000BB;">10</span> iterations.</span>
 </code></pre></div>

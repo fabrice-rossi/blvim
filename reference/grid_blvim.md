@@ -30,7 +30,10 @@ grid_blvim(
   control = blvim_gradient_control(),
   shared_start = FALSE,
   keep_runs = FALSE,
-  progress = FALSE
+  progress = FALSE,
+  search = c("independent", "greedy"),
+  greedy_control = blvim_greedy_control(),
+  active_tolerance = getOption("blvim.active_tolerance", 1e-05)
 )
 ```
 
@@ -144,6 +147,31 @@ grid_blvim(
   if `TRUE`, a progress bar is shown during the calculation (defaults to
   `FALSE`)
 
+- search:
+
+  `"independent"` (default) to compute each model from the starting
+  points given by `Z`, or `"greedy"` to follow the values of `beta` in
+  decreasing order for each `alpha`, with warm starts and a local search
+  over the active destinations (see the Greedy search section)
+
+- greedy_control:
+
+  the options of the greedy search, see
+  [`blvim_greedy_control()`](https://fabrice-rossi.github.io/blvim/reference/blvim_greedy_control.md)
+  (only used with `search = "greedy"`)
+
+- active_tolerance:
+
+  A positive number: a destination is active when its rescaled
+  attractiveness is larger than `active_tolerance` (see
+  [`sim_active()`](https://fabrice-rossi.github.io/blvim/reference/sim_active.md)).
+  It is used for the number of active destinations of the iteration
+  histories and of the runs and is stored in the model, as the default
+  of the functions that analyse it. Defaults to the value of the
+  `blvim.active_tolerance` option, or `1e-5` when the option is not set
+  (see the Tolerance of the active destinations section of
+  [`sim_active()`](https://fabrice-rossi.github.io/blvim/reference/sim_active.md)).
+
 ## Value
 
 an object of class `sim_list` containing one spatial interaction model
@@ -178,6 +206,82 @@ Rather than one message per model, `grid_blvim()` gives a single message
 calculation. Similarly, the warning about the slow convergence of the
 `"linear"` and `"quadratic"` algorithms for \\\alpha\\ close to 1 (of
 class `blvim_slow_algorithm`) is given once, before the calculation.
+
+### Greedy search
+
+For \\\alpha \> 1\\, the potential maximised by
+[`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
+has in general many local maxima, most often with different sets of
+active destinations (see
+[`vignette("potential")`](https://fabrice-rossi.github.io/blvim/articles/potential.md)),
+and the starting points can miss the global maximum. With
+`search = "greedy"`, the models of each value of `alpha` are computed in
+decreasing order of `beta`, each one from the maximum found for the
+previous value of `beta`:
+
+- for the largest `beta`, where the exchanges are local, the ascents
+  start from the large `beta` configuration, in which each origin sends
+  its production to its cheapest destination (split equally between its
+  cheapest destinations in case of ties), and from the starting points
+  given by `Z` (for \\\alpha \< 1\\, with the default algorithm, a
+  single ascent starts from the first starting point);
+
+- for each smaller `beta`, the ascent starts from the attractivenesses
+  of the model of the previous `beta` (warm start);
+
+- from the best maximum, a local search tries to kill an active
+  destination or to reactivate an inactive one, with an ascent from the
+  modified configuration, and accepts the first move that increases the
+  potential (or the best move, with the `improvement` option of
+  [`blvim_greedy_control()`](https://fabrice-rossi.github.io/blvim/reference/blvim_greedy_control.md)).
+  After an accepted move, the moves in the same direction are tried
+  first. When neither kind of move improves the potential, swaps of an
+  active and an inactive destination are tried, a destination being
+  preferably moved to a nearby one. The search stops when no move
+  improves the potential;
+
+- optionally (`random_restarts` option of
+  [`blvim_greedy_control()`](https://fabrice-rossi.github.io/blvim/reference/blvim_greedy_control.md)),
+  the local search is followed by ascents from random starting points
+  with about as many active destinations as the best maximum, each
+  improvement being followed by a new local search;
+
+- once all the values of `alpha` are done, each model is restarted from
+  the maxima of its neighbours on the grid (previous and next values of
+  `alpha` and of `beta`), with a local search after each improvement,
+  until no restart improves a model.
+
+This search finds better maxima than many random starts, at a lower
+cost: on the grids of
+[`vignette("grid")`](https://fabrice-rossi.github.io/blvim/articles/grid.md),
+it uses fewer than 50 ascents per model and misses the best known
+maximum for less than 1 % of the models, against 12 % to 16 % with 100
+random starts.
+
+The moves and their number are set by `greedy_control` (see
+[`blvim_greedy_control()`](https://fabrice-rossi.github.io/blvim/reference/blvim_greedy_control.md),
+which also describes the order in which they are tried, based on the
+derivatives of the potential for the reactivations): by default, all the
+kills and all the reactivations are tried for up to 100 destinations,
+but when the possible moves of a kind (often the swaps) are more
+numerous than `max_trials`, only a part of them is tried, partly at
+random. The local search alone is available in
+[`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
+(`search = "local"`). The active and inactive destinations of the moves
+are defined by `active_tolerance` (see
+[`sim_active()`](https://fabrice-rossi.github.io/blvim/reference/sim_active.md)).
+The local search is only used for \\\alpha \> 1\\: for \\\alpha \leq
+1\\, the potential is concave and all its local maxima are global, so
+that the warm start only speeds up the calculation. A single message (of
+class `blvim_local_search_skipped`) then lists the values of `alpha` for
+which the local search is skipped. Each ascent is recorded as a run of
+the model:
+[`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md)
+gives them in order, with the kind of `move` (`"large beta"`, `"start"`,
+`"warm start"`, `"kill"`, `"activate"`, `"swap"`, `"random"` or
+`"neighbour"`), the `destinations` concerned (the number of active
+destinations of the starting point for `"random"`) and whether the move
+was `accepted`, and `keep_runs = TRUE` keeps the corresponding models.
 
 ## Location data
 
@@ -272,7 +376,7 @@ all_flows[[2]]
 #> • Model: Wilson's production constrained
 #> • Parameters: return to scale (alpha) = 1.5 and inverse cost scale (beta) =
 #> 0.002
-#> ℹ The BLV model converged after 3 iterations.
+#> ℹ The BLV model converged after 4 iterations.
 
 # Same random starting points for all the models
 shared_flows <- grid_blvim(

@@ -17,6 +17,8 @@ sim_df_runs(
   unique = FALSE,
   configuration_tolerance = NULL,
   active_tolerance = NULL,
+  top = NULL,
+  potential_gap = NULL,
   sim_column = "sim"
 )
 ```
@@ -47,7 +49,21 @@ sim_df_runs(
 
   `NULL` or a positive number: threshold on the rescaled
   attractivenesses above which a destination is active (see details).
-  The default `NULL` uses \\10^{-5}\\.
+  The default `NULL` uses the tolerance of the model (see the Tolerance
+  of the active destinations section of
+  [`sim_active()`](https://fabrice-rossi.github.io/blvim/reference/sim_active.md)).
+
+- top:
+
+  `NULL` (default) or a positive integer: the number of best runs to
+  keep (the number of best distinct final configurations when `unique`
+  is `TRUE`), see the Selection of the best runs section.
+
+- potential_gap:
+
+  `NULL` (default) or a non-negative number: the largest relative gap
+  between the potential of a kept run and the best potential, see the
+  Selection of the best runs section.
 
 - sim_column:
 
@@ -56,7 +72,8 @@ sim_df_runs(
 ## Value
 
 A `sim_df` with one row per run (or per final configuration when
-`unique` is `TRUE`). In addition to the standard columns of
+`unique` is `TRUE`), restricted to the best ones when `top` or
+`potential_gap` is given. In addition to the standard columns of
 [`sim_df()`](https://fabrice-rossi.github.io/blvim/reference/sim_df.md),
 it contains the following columns, inserted before the `sim_list`
 column:
@@ -90,6 +107,18 @@ the order of the final configurations when `unique` is `TRUE` (see
 The final configurations are identified as explained in
 [`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md),
 with the tolerances `configuration_tolerance` and `active_tolerance`.
+
+Distinct but similar local maxima generally have different active
+destinations, so that no tolerance can group them. `top` and
+`potential_gap` keep instead the best runs (or final configurations), by
+decreasing potential, as explained in the Selection of the best runs
+section of
+[`sim_runs()`](https://fabrice-rossi.github.io/blvim/reference/sim_runs.md):
+`potential_gap` keeps the runs whose potential \\P\\ satisfies \\(P^\* -
+P) / \|P^\*\| \leq\\ `potential_gap`, where \\P^\*\\ is the best
+potential (the absolute gap \\P^\* - P\\ is used when \\P^\* = 0\\),
+then `top` keeps the `top` first ones. The columns are the same, in
+particular `n_runs` still counts all the runs of each configuration.
 
 As the complete models are needed, multiple runs must be retained with
 `keep_runs = TRUE` in
@@ -148,4 +177,24 @@ sim_df_runs(model, unique = TRUE)
 #> 3        9    FALSE converged 6.007746e-06          25 c(0.9997....
 #> 4        9    FALSE converged 8.965801e-06          29 c(0.9875....
 #> 5        8    FALSE converged 8.785174e-06          23 c(0.9908....
+# the final configurations within 20% of the best one
+sim_df_runs(model, unique = TRUE, potential_gap = 0.2)
+#>   alpha beta diversity  potential iterations converged run configuration n_runs
+#> 1   1.5 0.02  9.999985  -9.882603         13      TRUE   6             1      6
+#> 2   1.5 0.02  8.827634 -11.436721         20      TRUE   8             2      1
+#> 3   1.5 0.02  8.704955 -11.446650         16      TRUE  10             3      1
+#>   n_active selected    status          gap evaluations          sim
+#> 1       10     TRUE converged 3.279968e-06          21 c(0.9872....
+#> 2        9    FALSE converged 5.228435e-06          30 c(0.9872....
+#> 3        9    FALSE converged 6.007746e-06          25 c(0.9997....
+# the three best runs
+sim_df_runs(model, top = 3)
+#>   alpha beta diversity potential iterations converged run configuration
+#> 1   1.5 0.02  9.999985 -9.882603         13      TRUE   6             1
+#> 2   1.5 0.02  9.999985 -9.882603         18      TRUE   4             1
+#> 3   1.5 0.02  9.999985 -9.882603         15      TRUE   2             1
+#>   n_active selected    status          gap evaluations          sim
+#> 1       10     TRUE converged 3.279968e-06          21 c(0.9872....
+#> 2       10    FALSE converged 1.806911e-06          28 c(0.9872....
+#> 3       10    FALSE converged 3.014473e-06          24 c(0.9872....
 ```

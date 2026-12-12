@@ -11,7 +11,9 @@ sim_runs(
   sim,
   unique = FALSE,
   configuration_tolerance = NULL,
-  active_tolerance = NULL
+  active_tolerance = NULL,
+  top = NULL,
+  potential_gap = NULL
 )
 ```
 
@@ -41,7 +43,21 @@ sim_runs(
 
   `NULL` or a positive number: threshold on the rescaled
   attractivenesses above which a destination is active (see details).
-  The default `NULL` uses \\10^{-5}\\.
+  The default `NULL` uses the tolerance of the model (see the Tolerance
+  of the active destinations section of
+  [`sim_active()`](https://fabrice-rossi.github.io/blvim/reference/sim_active.md)).
+
+- top:
+
+  `NULL` (default) or a positive integer: the number of best runs to
+  keep (the number of best distinct final configurations when `unique`
+  is `TRUE`), see the Selection of the best runs section.
+
+- potential_gap:
+
+  `NULL` (default) or a non-negative number: the largest relative gap
+  between the potential of a kept run and the best potential, see the
+  Selection of the best runs section.
 
 ## Value
 
@@ -53,7 +69,8 @@ For multiple runs retained with `keep_runs = TRUE`, the models are
 returned in the same order as the starting points supplied to
 [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
 when `unique` is `FALSE`, and in the order of the final configurations
-when `unique` is `TRUE`.
+when `unique` is `TRUE`. When `top` or `potential_gap` is given, the
+models are returned by decreasing potential.
 
 When multiple runs were performed with `keep_runs = FALSE`, only the
 model associated with the largest final potential was retained: the
@@ -89,6 +106,31 @@ or
 Use
 [`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md)
 to extract the summary information recorded for multiple runs.
+
+## Selection of the best runs
+
+Distinct local maxima of the potential can be very similar: they often
+differ only by the activity of a few small destinations. As two runs
+reach the same final configuration only when they have the same active
+destinations (see
+[`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md)),
+no value of `configuration_tolerance` can group such maxima. `top` and
+`potential_gap` select instead the runs (or the final configurations
+when `unique` is `TRUE`) by their potential, which
+[`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
+maximises.
+
+When `top` or `potential_gap` is given, the runs are sorted by
+decreasing potential, the runs with the same potential being kept in
+their original order. Let \\P^\*\\ be the largest potential of the runs.
+`potential_gap` keeps the runs whose potential \\P\\ satisfies
+\$\$\frac{P^\* - P}{\|P^\*\|} \leq \textrm{potential\\gap},\$\$ a
+relative gap that does not depend on the sign of the potential (which is
+often negative). When \\P^\* = 0\\, the absolute gap \\P^\* - P\\ is
+used instead. `top` then keeps (at most) the `top` first runs. For
+instance, `potential_gap = 1e-3` keeps the runs whose potential is
+within 0.1% of the best one and `potential_gap = 0` the runs that reach
+exactly the best potential.
 
 ## See also
 
@@ -147,4 +189,10 @@ length(distinct)
 #> [1] 5
 grid_sim_potential(distinct)
 #> [1]  -9.882603 -11.436721 -11.446650 -12.269134 -13.780108
+
+# The three best runs, and the configurations within 20% of the best one
+grid_sim_potential(sim_runs(many, top = 3))
+#> [1] -9.882603 -9.882603 -9.882603
+grid_sim_potential(sim_runs(many, unique = TRUE, potential_gap = 0.2))
+#> [1]  -9.882603 -11.436721 -11.446650
 ```

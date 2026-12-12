@@ -74,15 +74,13 @@ columns:
   (0 for the `"linear"` and `"quadratic"` algorithms, 10 for a
   fixed-point step of the Newton method);
 
-- `n_active`: number of active destinations (with a positive rescaled
-  attractiveness) at the current point, which changes when the algorithm
-  moves from one face of the simplex to another. As the `"linear"` and
-  `"quadratic"` algorithms and the Newton method of
+- `n_active`: number of active destinations at the current point, those
+  whose rescaled attractiveness is larger than the `active_tolerance` of
   [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
-  never cancel an attractiveness exactly, a destination is considered
-  active for them when its rescaled attractiveness is larger than
-  \\10^{-5}\\ (see
-  [`sim_active()`](https://fabrice-rossi.github.io/blvim/reference/sim_active.md));
+  (see
+  [`sim_active()`](https://fabrice-rossi.github.io/blvim/reference/sim_active.md)),
+  which changes when the algorithm moves from one face of the simplex to
+  another;
 
 - `min_U`: smallest rescaled attractiveness at the current point.
 
@@ -117,35 +115,35 @@ model <- blvim(distances, production, 1.5, 1 / 100, attractiveness,
 )
 sim_diagnostic(model)
 #> BLV model obtained with the "gradient" algorithm.
-#> ℹ The algorithm converged after 35 iterations:
-#> • Number of potential evaluations: 52.
-#> • Duality gap: 5.063753e-05.
+#> ℹ The algorithm converged after 30 iterations:
+#> • Number of potential evaluations: 45.
+#> • Duality gap: 0.0001089094.
 #> • Return status: "converged".
-#> • Iteration history (35 rows) available via `sim_history()`.
+#> • Iteration history (30 rows) available via `sim_history()`.
 history <- sim_history(model)
 head(history)
-#>   iteration       gap potential        step  step_norm line_search_reductions
-#> 1         0 13.202832  217.7197 0.001953125 0.03413314                      8
-#> 2         1  6.812050  217.9130 0.001953125 0.02952523                      0
-#> 3         2 12.405944  217.9645 0.001220703 0.02360967                      1
-#> 4         3  6.530400  218.1298 0.001220703 0.01457876                      0
-#> 5         4  5.428017  218.2434 0.001525879 0.01524895                      0
-#> 6         5  7.344117  218.3899 0.001907349 0.02264912                      0
+#>   iteration       gap potential         step   step_norm line_search_reductions
+#> 1         0 13.153699  217.7540 0.0019531250 0.047213680                      8
+#> 2         1 13.344453  217.8135 0.0009765625 0.026400492                      1
+#> 3         2  5.245225  218.1813 0.0009765625 0.008896785                      0
+#> 4         3  6.412834  218.2602 0.0012207031 0.011547442                      0
+#> 5         4  6.861054  218.3786 0.0015258789 0.017116950                      0
+#> 6         5  8.565116  218.6029 0.0019073486 0.029317420                      0
 #>   n_active      min_U
-#> 1       10 0.09413106
-#> 2       10 0.08603530
-#> 3       10 0.07773592
-#> 4       10 0.08089690
-#> 5       10 0.07543261
-#> 6       10 0.06521078
+#> 1       10 0.08228953
+#> 2       10 0.07598199
+#> 3       10 0.07896652
+#> 4       10 0.07329879
+#> 5       10 0.06595119
+#> 6       10 0.05406595
 summary(history)
 #> 
 #> ── Iteration history of a blvim run ──
 #> 
-#> • 35 iterations, potential from 217.7197 to 225.1725.
-#> • Final duality gap: 5.064e-05.
-#> • Convergence rate of the duality gap: 0.6415 per iteration.
-#> • Line search: 17 step reductions, smallest accepted step 0.00101.
+#> • 30 iterations, potential from 217.754 to 225.1725.
+#> • Final duality gap: 0.0001089.
+#> • Convergence rate of the duality gap: 0.5867 per iteration.
+#> • Line search: 15 step reductions, smallest accepted step 0.0009095.
 #> • Active destinations: from 10 to 8, 2 face changes, the last one at iteration
 #> 9.
 #> • The final configuration is on a face of the simplex.

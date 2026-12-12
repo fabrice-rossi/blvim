@@ -583,8 +583,8 @@ the gradient steps matters.
 
 compare_algorithms(kappa = seq(0.5, 2, length.out = 15))
 #>    algorithm potential iterations           status active diversity
-#> 1  automatic -11.31982         22        converged      8  6.789843
-#> 2 gradient_z -11.31982        145        converged      8  6.789843
+#> 1  automatic -11.31982         25        converged      8  6.789843
+#> 2 gradient_z -15.64851         62        converged      6  5.277879
 #> 3     linear -11.31983       3735        converged     15  6.789844
 #> 4  quadratic -11.36752      29401 slow convergence     15  6.810038
 ```
@@ -755,6 +755,79 @@ location reverses. This manifests in the two best models where the flow
 from Toulon to Marseille (best configuration) turns into a flow from
 Marseille to Toulon (second best configuration).
 
+Maxima this close cannot be grouped with a larger
+`configuration_tolerance`: two runs reach the same final configuration
+only when they have the same active destinations (see
+[`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md)),
+and the configurations of this example all differ by their active
+destinations. The `top` and `potential_gap` arguments of
+[`sim_runs()`](https://fabrice-rossi.github.io/blvim/reference/sim_runs.md)
+and
+[`sim_df_runs()`](https://fabrice-rossi.github.io/blvim/reference/sim_df_runs.md)
+select instead the best runs, or the best configurations with
+`unique = TRUE`, by their potential. Here, four configurations have a
+potential within 0.1% of the best one (`potential_gap` is a relative
+gap, see
+[`?sim_runs`](https://fabrice-rossi.github.io/blvim/reference/sim_runs.md)).
+
+``` r
+
+near_optimal <- sim_df_runs(model, unique = TRUE, potential_gap = 1e-3)
+near_optimal[c("potential", "configuration", "n_runs", "n_active")]
+#>   potential configuration n_runs n_active
+#> 1 -13.42567             1      3       13
+#> 2 -13.42744             2      1       13
+#> 3 -13.43283             3      2       13
+#> 4 -13.43340             4      1       13
+active <- grid_sim_active(sim_column(near_optimal))
+colnames(active) <- french_cities$name[1:15]
+## Marseille, Toulon, Lyon and Saint-Étienne
+active[, c(2, 12, 3, 14)]
+#>      Marseille Toulon  Lyon Saint-Étienne
+#> [1,]      TRUE  FALSE FALSE          TRUE
+#> [2,]     FALSE   TRUE FALSE          TRUE
+#> [3,]      TRUE  FALSE  TRUE         FALSE
+#> [4,]     FALSE   TRUE  TRUE         FALSE
+```
+
+The four configurations have 13 active destinations and combine two
+choices, Marseille or Toulon and Saint-Étienne or Lyon: the two best
+ones keep Saint-Étienne, with Marseille (best configuration) or Toulon
+(second best configuration), the next two keep Lyon instead.
+
+Random starting points give no guarantee of reaching the global maximum.
+With `search = "local"` (see the Local search section of
+[`?blvim`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)),
+[`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
+improves the best run with the local search of the greedy search of
+[`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md):
+it restarts the ascent after killing an active destination, reactivating
+an inactive one or swapping an active destination and an inactive one,
+and accepts the moves that increase the potential. Here, none of the
+moves tried from the best of the 20 runs improves it. Starting instead
+from the worst final configuration of the 20 runs, the local search
+reaches the best configuration in two moves, a reactivation and a swap.
+The search can draw some candidate moves at random, hence the seed.
+
+``` r
+
+worst <- which.min(sim_logs(model)$potential)
+set.seed(2)
+local_model <- blvim(distances, production, 1.5, 1 / 50,
+  attractiveness(sim_runs(model)[[worst]]),
+  bipartite = FALSE, search = "local"
+)
+local_logs <- sim_logs(local_model)
+local_logs[
+  local_logs$move == "start" | local_logs$accepted,
+  c("potential", "move", "destinations", "n_active")
+]
+#>    potential     move destinations n_active
+#> 1  -15.29029    start         <NA>       12
+#> 14 -13.43283 activate            9       13
+#> 30 -13.42567     swap      3 -> 14       13
+```
+
 ### Unique Maximum for \\\alpha\<1\\
 
 For \\\alpha\<1\\,
@@ -787,7 +860,7 @@ vertex_model <- blvim(distances, production, 0.99, 1 / 500,
   bipartite = FALSE
 )
 max(abs(attractiveness(vertex_model) / attractiveness(newton_model) - 1))
-#> [1] 1.166825e-09
+#> [1] 1.166935e-09
 ```
 
 Multiple starting points are therefore useless:

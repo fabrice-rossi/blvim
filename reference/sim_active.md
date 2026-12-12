@@ -15,10 +15,10 @@ sim_active(sim, ...)
 sim_active(sim, ...)
 
 # S3 method for class 'sim_blvim'
-sim_active(sim, active_tolerance = 1e-05, ...)
+sim_active(sim, active_tolerance = NULL, ...)
 
 # S3 method for class 'sim_list'
-sim_active(sim, active_tolerance = 1e-05, ...)
+sim_active(sim, active_tolerance = NULL, ...)
 ```
 
 ## Arguments
@@ -35,8 +35,10 @@ sim_active(sim, active_tolerance = 1e-05, ...)
 
 - active_tolerance:
 
-  threshold on the rescaled attractivenesses above which a destination
-  is considered active (default `1e-5`)
+  `NULL` (default) or a positive number: threshold on the rescaled
+  attractivenesses above which a destination is considered active.
+  `NULL` uses the tolerance of the model (see the Tolerance of the
+  active destinations section)
 
 ## Value
 
@@ -84,6 +86,26 @@ Applied to a collection of spatial interaction models (an object of
 class `sim_list`), it returns a logical matrix with one row per model
 and one column per destination, as
 [`grid_sim_active()`](https://fabrice-rossi.github.io/blvim/reference/grid_sim_active.md).
+
+## Tolerance of the active destinations
+
+The tolerance is set when the model is computed, by the
+`active_tolerance` argument of
+[`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
+and
+[`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md),
+whose default is the value of the `blvim.active_tolerance` option, or
+`1e-5` when the option is not set (see
+[`options()`](https://rdrr.io/r/base/options.html)). It is used during
+the calculation (number of active destinations in the iteration
+histories, configurations of the runs, moves of the greedy search of
+[`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md))
+and stored in the model. The functions that analyse a model use this
+stored tolerance by default (`active_tolerance = NULL`), so that their
+results are consistent with the calculation, whatever the current value
+of the option. A different value can be given explicitly to each of
+them. For a model without stored tolerance, the default is the current
+value of the option.
 
 ## See also
 

@@ -30,7 +30,9 @@ sim_logs(sim, configuration_tolerance = NULL, active_tolerance = NULL)
 
   `NULL` or a positive number: threshold on the rescaled
   attractivenesses above which a destination is active (see details).
-  The default `NULL` uses \\10^{-5}\\.
+  The default `NULL` uses the tolerance of the model (see the Tolerance
+  of the active destinations section of
+  [`sim_active()`](https://fabrice-rossi.github.io/blvim/reference/sim_active.md)).
 
 ## Value
 
@@ -70,7 +72,7 @@ Run summaries are retained independently of the value of `keep_runs`.
 The final configuration of a run is described by its rescaled
 attractivenesses \\U_j = \kappa_j Z_j / \sum_k \kappa_k Z_k\\. A
 destination is active when \\U_j\\ is larger than `active_tolerance`
-(\\10^{-5}\\ by default, see
+(the tolerance of the model by default, see
 [`sim_active()`](https://fabrice-rossi.github.io/blvim/reference/sim_active.md)).
 Two runs reach the same configuration when they have the same active
 destinations and their rescaled attractivenesses differ by at most

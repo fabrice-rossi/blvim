@@ -9,7 +9,7 @@ model and each column to a destination location.
 ## Usage
 
 ``` r
-grid_sim_active(sim, active_tolerance = 1e-05, ...)
+grid_sim_active(sim, active_tolerance = NULL, ...)
 ```
 
 ## Arguments
@@ -21,8 +21,10 @@ grid_sim_active(sim, active_tolerance = 1e-05, ...)
 
 - active_tolerance:
 
-  threshold on the rescaled attractivenesses above which a destination
-  is considered active (default `1e-5`)
+  `NULL` (default) or a positive number: threshold on the rescaled
+  attractivenesses above which a destination is considered active.
+  `NULL` uses the tolerance of the model (see the Tolerance of the
+  active destinations section)
 
 - ...:
 

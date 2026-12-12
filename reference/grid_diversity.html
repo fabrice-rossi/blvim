@@ -35,6 +35,7 @@ models."><meta property="og:image" content="https://fabrice-rossi.github.io/blvi
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
+    <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
@@ -137,11 +138,11 @@ start with <code>"grid_"</code>).</p>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">diversities</span> <span class="op">&lt;-</span> <span class="fu">grid_diversity</span><span class="op">(</span><span class="va">all_flows</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">diversities</span> <span class="co">## should be a length 12 vector</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 1.000000 1.000000 1.000000 1.976166 1.000000 1.000000 1.987338 1.985608</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [9] 1.000000 6.907065 1.991578 1.990212</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 1.000000 1.000000 1.000000 1.976166 1.000000 1.000000 3.534663 1.985608</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [9] 1.000000 6.907065 5.460122 1.990213</span>
 <span class="r-in"><span><span class="fu">grid_diversity</span><span class="op">(</span><span class="va">all_flows</span>, <span class="st">"renyi"</span>, <span class="fl">3</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 1.000000 1.000000 1.000000 1.931991 1.000000 1.000000 1.963025 1.958124</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [9] 1.000000 4.905167 1.975186 1.971246</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 1.000000 1.000000 1.000000 1.931990 1.000000 1.000000 3.053520 1.958124</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [9] 1.000000 4.905166 4.077707 1.971246</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -49,6 +49,7 @@ implemented by static_blvim()."><meta property="og:image" content="https://fabri
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
+    <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
@@ -107,7 +108,10 @@ implemented by <code><a href="static_blvim.html">static_blvim()</a></code>.</p>
 <span>  precision <span class="op">=</span> <span class="fl">1e-06</span>,</span>
 <span>  algorithm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"automatic"</span>, <span class="st">"gradient_z"</span>, <span class="st">"linear"</span>, <span class="st">"quadratic"</span><span class="op">)</span>,</span>
 <span>  control <span class="op">=</span> <span class="fu"><a href="blvim_gradient_control.html">blvim_gradient_control</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>  keep_runs <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  keep_runs <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  search <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"independent"</span>, <span class="st">"local"</span><span class="op">)</span>,</span>
+<span>  greedy_control <span class="op">=</span> <span class="fu"><a href="blvim_greedy_control.html">blvim_greedy_control</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  active_tolerance <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"blvim.active_tolerance"</span>, <span class="fl">1e-05</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -206,7 +210,29 @@ by <code><a href="blvim_gradient_control.html">blvim_gradient_control()</a></cod
 are retained when multiple starting points are used. If <code>FALSE</code>, only the
 selected model and the run summaries are retained. If <code>TRUE</code>, all fitted
 models are stored in a <code>sim_list</code>. This argument has no effect for a
-single starting point.</p></dd>
+single starting point (unless <code>search = "local"</code>).</p></dd>
+
+
+<dt id="arg-search">search<a class="anchor" aria-label="anchor" href="#arg-search"></a></dt>
+<dd><p>A character string: <code>"independent"</code> (default) to keep the
+best of the runs of the starting points, or <code>"local"</code> to improve it with
+a local search over the active destinations, for \(\alpha&gt;1\) (see the
+Local search section).</p></dd>
+
+
+<dt id="arg-greedy-control">greedy_control<a class="anchor" aria-label="anchor" href="#arg-greedy-control"></a></dt>
+<dd><p>The options of the local search, created by
+<code><a href="blvim_greedy_control.html">blvim_greedy_control()</a></code> (only used with <code>search = "local"</code>).</p></dd>
+
+
+<dt id="arg-active-tolerance">active_tolerance<a class="anchor" aria-label="anchor" href="#arg-active-tolerance"></a></dt>
+<dd><p>A positive number: a destination is active when its
+rescaled attractiveness is larger than <code>active_tolerance</code> (see
+<code><a href="sim_active.html">sim_active()</a></code>). It is used for the number of active destinations of the
+iteration histories and of the runs and is stored in the model, as the
+default of the functions that analyse it. Defaults to the value of the
+<code>blvim.active_tolerance</code> option, or <code>1e-5</code> when the option is not set
+(see the Tolerance of the active destinations section of <code><a href="sim_active.html">sim_active()</a></code>).</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -231,8 +257,11 @@ runs that reach the same configuration and numbered by decreasing
 potential (see <code><a href="sim_logs.html">sim_logs()</a></code> for the tolerances used to compare the
 final configurations);</p></li>
 <li><p><code>selected</code>: whether the run is the returned one.</p></li>
-</ul><p>If <code>keep_runs = TRUE</code>, the complete fitted models are additionally
-available through <code><a href="sim_runs.html">sim_runs()</a></code>, in the same order as the starting points.</p>
+</ul><p>With <code>search = "local"</code>, the logs also contain the runs of the local
+search, with the additional columns <code>move</code>, <code>destinations</code> and
+<code>accepted</code> (see the Local search section).</p>
+<p>If <code>keep_runs = TRUE</code>, the complete fitted models are additionally
+available through <code><a href="sim_runs.html">sim_runs()</a></code>, in the same order as the runs.</p>
 <p>When the <code>history</code> parameter of <code><a href="blvim_gradient_control.html">blvim_gradient_control()</a></code> is <code>TRUE</code>, the
 iteration history of the algorithm is available through
 <code><a href="sim_history.html">sim_history()</a></code> for the returned model and, if <code>keep_runs = TRUE</code>, for
@@ -281,6 +310,46 @@ retained and can be obtained with <code><a href="sim_runs.html">sim_runs()</a></
 </div>
 
 <div class="section">
+<h3 id="local-search">Local search<a class="anchor" aria-label="anchor" href="#local-search"></a></h3>
+
+
+<p>For \(\alpha&gt;1\), the potential has in general many local maxima, most
+often with different sets of active destinations (see
+<code><a href="../articles/potential.html">vignette("potential")</a></code>), and many starting points can be needed to reach
+the global maximum. With
+<code>search = "local"</code>, the best run of the starting points is improved by the
+local search of the greedy search of <code><a href="grid_blvim.html">grid_blvim()</a></code>: the ascent is
+restarted from the current maximum modified by killing an active
+destination or by reactivating an inactive one, and the first move that
+increases the potential is accepted (or the best one, with the
+<code>improvement</code> option of <code><a href="blvim_greedy_control.html">blvim_greedy_control()</a></code>). When no kill or
+reactivation improves the potential, swaps of an active and an inactive
+destination are tried. The search stops when no move improves the
+potential. Optionally (<code>random_restarts</code> option), it is followed by ascents
+from random starting points with about as many active destinations as the
+best maximum, each improvement being followed by a new local search.</p>
+<p>The options of the search are set by <code>greedy_control</code> (see
+<code><a href="blvim_greedy_control.html">blvim_greedy_control()</a></code>, which describes the moves and the order in which
+they are tried; its <code>neighbours</code> option is not used). The active and
+inactive destinations of the moves are defined by <code>active_tolerance</code>. When
+the possible moves of a kind are more numerous than the <code>max_trials</code>
+option, a part of them is drawn at random, as are the starting points of
+the random restarts: the result can then depend on the state of the random
+number generator. The local search is also used with a single starting
+point. For \(\alpha\leq 1\), the potential is concave and all its local
+maxima are global: the local search is skipped, with a message of class
+<code>blvim_local_search_skipped</code>, and <code>search = "local"</code> gives the same result
+as <code>search = "independent"</code>.</p>
+<p>The ascents of the local search are recorded as runs of the model:
+<code><a href="sim_logs.html">sim_logs()</a></code> gives the runs of the starting points (in their order) followed
+by those of the local search, with the kind of <code>move</code> (<code>"start"</code>,
+<code>"kill"</code>, <code>"activate"</code>, <code>"swap"</code> or <code>"random"</code>), the <code>destinations</code>
+concerned (the number of active destinations of the starting point for
+<code>"random"</code>) and whether the move was <code>accepted</code>, and <code>keep_runs = TRUE</code>
+keeps the corresponding models.</p>
+</div>
+
+<div class="section">
 <h3 id="default-algorithm">Default algorithm<a class="anchor" aria-label="anchor" href="#default-algorithm"></a></h3>
 
 
@@ -304,6 +373,11 @@ generated, so that the random numbers drawn do not depend on
 <p>$$
   \sum_{j=1}^{p} U_j = 1.
 $$</p>
+<p>As the flows depend only on the ratios of the attractivenesses, a starting
+point can be given at any scale: it is multiplied by a constant to satisfy
+this constraint, its zero attractivenesses staying zero (a starting point
+with negative values or with only zeros is instead projected onto the
+simplex).</p>
 </div>
 
 <div class="section">
@@ -640,6 +714,25 @@ fitted models can be obtained with <code><a href="sim_logs.html">sim_logs()</a><
 <span class="r-in"><span>  <span class="va">distances</span>, <span class="va">production</span>, <span class="fl">1.5</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">250</span>,</span></span>
 <span class="r-in"><span>  Z <span class="op">=</span> <span class="fu"><a href="blvim_initialise.html">blvim_initialise</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">20</span>, face_fraction <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Local search from the maximum reached from attractiveness (some</span></span></span>
+<span class="r-in"><span><span class="co"># candidate moves can be drawn at random)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">local_flows</span> <span class="op">&lt;-</span> <span class="fu">blvim</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">distances</span>, <span class="va">production</span>, <span class="fl">1.5</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">250</span>, <span class="va">attractiveness</span>,</span></span>
+<span class="r-in"><span>  search <span class="op">=</span> <span class="st">"local"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="sim_potential.html">sim_potential</a></span><span class="op">(</span><span class="va">gradient_flows</span><span class="op">)</span>, <span class="fu"><a href="sim_potential.html">sim_potential</a></span><span class="op">(</span><span class="va">local_flows</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.01523465 0.99604133</span>
+<span class="r-in"><span><span class="va">logs</span> <span class="op">&lt;-</span> <span class="fu"><a href="sim_logs.html">sim_logs</a></span><span class="op">(</span><span class="va">local_flows</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">logs</span><span class="op">$</span><span class="va">move</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> activate     kill    start     swap </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       22        4        1       13 </span>
+<span class="r-in"><span><span class="va">logs</span><span class="op">[</span><span class="va">logs</span><span class="op">$</span><span class="va">accepted</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"potential"</span>, <span class="st">"move"</span>, <span class="st">"destinations"</span><span class="op">)</span><span class="op">]</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    potential     move destinations</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8  0.4422980 activate            7</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 22 0.9960413     swap       7 -&gt; 3</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

@@ -29,6 +29,7 @@ performed by blvim()."><meta property="og:image" content="https://fabrice-rossi.
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
+    <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
@@ -83,7 +84,8 @@ value chosen by <code><a href="blvim.html">blvim()</a></code>, the square root o
 <dt id="arg-active-tolerance">active_tolerance<a class="anchor" aria-label="anchor" href="#arg-active-tolerance"></a></dt>
 <dd><p><code>NULL</code> or a positive number: threshold on the
 rescaled attractivenesses above which a destination is active (see
-details). The default <code>NULL</code> uses \(10^{-5}\).</p></dd>
+details). The default <code>NULL</code> uses the tolerance of the model (see the
+Tolerance of the active destinations section of <code><a href="sim_active.html">sim_active()</a></code>).</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -110,8 +112,8 @@ algorithms) or of the flows (Newton method, <code>"linear"</code> and
 <p>The final configuration of a run is described by its rescaled
 attractivenesses \(U_j = \kappa_j Z_j / \sum_k \kappa_k Z_k\). A
 destination is active when \(U_j\) is larger than <code>active_tolerance</code>
-(\(10^{-5}\) by default, see <code><a href="sim_active.html">sim_active()</a></code>). Two runs reach the same
-configuration when they have the same active destinations and their
+(the tolerance of the model by default, see <code><a href="sim_active.html">sim_active()</a></code>). Two runs reach
+the same configuration when they have the same active destinations and their
 rescaled attractivenesses differ by at most <code>configuration_tolerance</code>
 (maximum of the absolute differences). By default, this tolerance is the
 square root of the <code>precision</code> used by <code><a href="blvim.html">blvim()</a></code> (\(10^{-3}\) for the

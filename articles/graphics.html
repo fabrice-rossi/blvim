@@ -46,6 +46,7 @@
 <li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
+    <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul>
@@ -769,13 +770,15 @@ magnitude.</p>
 <h2 id="collections-of-models">Collections of Models<a class="anchor" aria-label="anchor" href="#collections-of-models"></a>
 </h2>
 <p>We compute now the models of a grid of 100 pairs of parameters <span class="math inline">\((\alpha,
-\beta)\)</span> with <code><a href="../reference/grid_blvim.html">grid_blvim()</a></code>, and put them in a data
-frame with <code><a href="../reference/sim_df.html">sim_df()</a></code>.</p>
+\beta)\)</span>, with the greedy search of the global maximum of the
+potential (see <code><a href="../reference/grid_blvim.html">grid_blvim()</a></code>), and put them in a data frame
+with <code><a href="../reference/sim_df.html">sim_df()</a></code>.</p>
 <div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">models</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/grid_blvim.html">grid_blvim</a></span><span class="op">(</span><span class="va">distances</span>, <span class="va">production</span>,</span>
 <span>  alphas <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">1.05</span>, <span class="fl">1.5</span>, length.out <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>,</span>
 <span>  betas <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">25</span>, <span class="fl">250</span>, length.out <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>,</span>
-<span>  bipartite <span class="op">=</span> <span class="cn">FALSE</span>, origin_data <span class="op">=</span> <span class="va">locations</span>, destination_data <span class="op">=</span> <span class="va">locations</span></span>
+<span>  bipartite <span class="op">=</span> <span class="cn">FALSE</span>, origin_data <span class="op">=</span> <span class="va">locations</span>, destination_data <span class="op">=</span> <span class="va">locations</span>,</span>
+<span>  search <span class="op">=</span> <span class="st">"greedy"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">models_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_df.html">sim_df</a></span><span class="op">(</span><span class="va">models</span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">

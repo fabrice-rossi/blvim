@@ -21,7 +21,8 @@ blvim_gradient_control(
   sufficient_increase = 1e-05,
   ls_iter_max = 50,
   preconditioner = NULL,
-  history = FALSE
+  history = FALSE,
+  first_step = NULL
 )
 ```
 
@@ -73,6 +74,22 @@ blvim_gradient_control(
   the history is kept only for the retained models (the selected one, or
   all of them when `keep_runs = TRUE`).
 
+- first_step:
+
+  `NULL` (default) or a positive number: the maximal Euclidean length of
+  the first step of the gradient ascent, in the rescaled
+  attractivenesses \\U_j\\, which sum to one (the limit applies to the
+  trial step before its projection onto the simplex: with a
+  `preconditioner` or the `"gradient_z"` algorithm, the projected step
+  can be slightly longer). The step then grows by a factor 1.25 after
+  each step accepted without shrinking, up to the steps allowed by
+  `rho_init`. A short first step keeps the ascent close to its starting
+  point: with \\\alpha\>1\\, a long first step can set small
+  attractivenesses to zero, from where they cannot grow again. With
+  `NULL`, the first trial step is given by `rho_init` only, whose effect
+  depends on the scale of the gradient, proportional to the total
+  production.
+
 ## Value
 
 a list containing the values of the parameters, to be used as the
@@ -114,6 +131,9 @@ blvim_gradient_control(0.5, 0.7, 1e-4, 25)
 #> $history
 #> [1] FALSE
 #> 
+#> $first_step
+#> NULL
+#> 
 ## favour moves of the first destination
 blvim_gradient_control(preconditioner = c(10, rep(1, 9)))
 #> $rho_init
@@ -133,5 +153,31 @@ blvim_gradient_control(preconditioner = c(10, rep(1, 9)))
 #> 
 #> $history
 #> [1] FALSE
+#> 
+#> $first_step
+#> NULL
+#> 
+## a first step of length at most 0.001
+blvim_gradient_control(first_step = 1e-3)
+#> $rho_init
+#> [1] 0.5
+#> 
+#> $shrink
+#> [1] 0.5
+#> 
+#> $sufficient_increase
+#> [1] 1e-05
+#> 
+#> $ls_iter_max
+#> [1] 50
+#> 
+#> $preconditioner
+#> NULL
+#> 
+#> $history
+#> [1] FALSE
+#> 
+#> $first_step
+#> [1] 0.001
 #> 
 ```

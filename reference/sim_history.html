@@ -37,6 +37,7 @@ collection of spatial interaction models as represented by a sim_list."><meta pr
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
+    <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
@@ -119,13 +120,10 @@ attractivenesses (0 for the final point);</p></li>
 <li><p><code>line_search_reductions</code>: number of step reductions in the line search
 (0 for the <code>"linear"</code> and <code>"quadratic"</code> algorithms, 10 for a
 fixed-point step of the Newton method);</p></li>
-<li><p><code>n_active</code>: number of active destinations (with a positive rescaled
-attractiveness) at the current point, which changes when the algorithm
-moves from one face of the simplex to another. As the <code>"linear"</code> and
-<code>"quadratic"</code> algorithms and the Newton method of <code><a href="blvim.html">blvim()</a></code> never cancel
-an attractiveness exactly, a destination is considered active for them
-when its rescaled attractiveness is larger than \(10^{-5}\) (see
-<code><a href="sim_active.html">sim_active()</a></code>);</p></li>
+<li><p><code>n_active</code>: number of active destinations at the current point, those
+whose rescaled attractiveness is larger than the <code>active_tolerance</code> of
+<code><a href="blvim.html">blvim()</a></code> (see <code><a href="sim_active.html">sim_active()</a></code>), which changes when the algorithm moves
+from one face of the simplex to another;</p></li>
 <li><p><code>min_U</code>: smallest rescaled attractiveness at the current point.</p></li>
 </ul><p>When multiple starting points are used in <code><a href="blvim.html">blvim()</a></code>, the history is
 available only for the retained models, that is the selected one and, if
@@ -152,35 +150,35 @@ models in a single data frame; see <code><a href="grid_sim_history.html">grid_si
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="sim_diagnostic.html">sim_diagnostic</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> BLV model obtained with the "gradient" algorithm.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ℹ The algorithm converged after <span style="color: #0000BB;">35</span> iterations:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> • Number of potential evaluations: <span style="color: #0000BB;">52</span>.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> • Duality gap: <span style="color: #0000BB;">5.063753e-05</span>.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ℹ The algorithm converged after <span style="color: #0000BB;">30</span> iterations:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> • Number of potential evaluations: <span style="color: #0000BB;">45</span>.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> • Duality gap: <span style="color: #0000BB;">0.0001089094</span>.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> • Return status: "converged".</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> • Iteration history (<span style="color: #0000BB;">35</span> rows) available via `sim_history()`.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> • Iteration history (<span style="color: #0000BB;">30</span> rows) available via `sim_history()`.</span>
 <span class="r-in"><span><span class="va">history</span> <span class="op">&lt;-</span> <span class="fu">sim_history</span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">history</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   iteration       gap potential        step  step_norm line_search_reductions</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1         0 13.202832  217.7197 0.001953125 0.03413314                      8</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2         1  6.812050  217.9130 0.001953125 0.02952523                      0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3         2 12.405944  217.9645 0.001220703 0.02360967                      1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4         3  6.530400  218.1298 0.001220703 0.01457876                      0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5         4  5.428017  218.2434 0.001525879 0.01524895                      0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6         5  7.344117  218.3899 0.001907349 0.02264912                      0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   iteration       gap potential         step   step_norm line_search_reductions</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1         0 13.153699  217.7540 0.0019531250 0.047213680                      8</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2         1 13.344453  217.8135 0.0009765625 0.026400492                      1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3         2  5.245225  218.1813 0.0009765625 0.008896785                      0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4         3  6.412834  218.2602 0.0012207031 0.011547442                      0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5         4  6.861054  218.3786 0.0015258789 0.017116950                      0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6         5  8.565116  218.6029 0.0019073486 0.029317420                      0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   n_active      min_U</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1       10 0.09413106</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2       10 0.08603530</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3       10 0.07773592</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4       10 0.08089690</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5       10 0.07543261</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6       10 0.06521078</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1       10 0.08228953</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2       10 0.07598199</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3       10 0.07896652</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4       10 0.07329879</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5       10 0.06595119</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6       10 0.05406595</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">history</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">Iteration history of a blvim run</span> ──</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> • <span style="color: #0000BB;">35</span> iterations, potential from <span style="color: #0000BB;">217.7197</span> to <span style="color: #0000BB;">225.1725</span>.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> • Final duality gap: <span style="color: #0000BB;">5.064e-05</span>.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> • Convergence rate of the duality gap: <span style="color: #0000BB;">0.6415</span> per iteration.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> • Line search: <span style="color: #0000BB;">17</span> step reductions, smallest accepted step <span style="color: #0000BB;">0.00101</span>.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> • <span style="color: #0000BB;">30</span> iterations, potential from <span style="color: #0000BB;">217.754</span> to <span style="color: #0000BB;">225.1725</span>.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> • Final duality gap: <span style="color: #0000BB;">0.0001089</span>.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> • Convergence rate of the duality gap: <span style="color: #0000BB;">0.5867</span> per iteration.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> • Line search: <span style="color: #0000BB;">15</span> step reductions, smallest accepted step <span style="color: #0000BB;">0.0009095</span>.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> • Active destinations: from <span style="color: #0000BB;">10</span> to <span style="color: #0000BB;">8</span>, <span style="color: #0000BB;">2</span> face changes, the last one at iteration</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">9</span>.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> • The final configuration is on a face of the simplex.</span>

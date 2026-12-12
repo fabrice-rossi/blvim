@@ -37,6 +37,7 @@ object of class sim_list which contains the resulting models."><meta property="o
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
+    <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
@@ -91,7 +92,10 @@ object of class <code>sim_list</code> which contains the resulting models.</p>
 <span>  control <span class="op">=</span> <span class="fu"><a href="blvim_gradient_control.html">blvim_gradient_control</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  shared_start <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  keep_runs <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  progress <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  progress <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  search <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"independent"</span>, <span class="st">"greedy"</span><span class="op">)</span>,</span>
+<span>  greedy_control <span class="op">=</span> <span class="fu"><a href="blvim_greedy_control.html">blvim_greedy_control</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  active_tolerance <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"blvim.active_tolerance"</span>, <span class="fl">1e-05</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -201,6 +205,28 @@ complete fitted models of all the runs are kept in each model of the grid
 <dd><p>if <code>TRUE</code>, a progress bar is shown during the calculation
 (defaults to <code>FALSE</code>)</p></dd>
 
+
+<dt id="arg-search">search<a class="anchor" aria-label="anchor" href="#arg-search"></a></dt>
+<dd><p><code>"independent"</code> (default) to compute each model from the
+starting points given by <code>Z</code>, or <code>"greedy"</code> to follow the values of
+<code>beta</code> in decreasing order for each <code>alpha</code>, with warm starts and a local
+search over the active destinations (see the Greedy search section)</p></dd>
+
+
+<dt id="arg-greedy-control">greedy_control<a class="anchor" aria-label="anchor" href="#arg-greedy-control"></a></dt>
+<dd><p>the options of the greedy search, see
+<code><a href="blvim_greedy_control.html">blvim_greedy_control()</a></code> (only used with <code>search = "greedy"</code>)</p></dd>
+
+
+<dt id="arg-active-tolerance">active_tolerance<a class="anchor" aria-label="anchor" href="#arg-active-tolerance"></a></dt>
+<dd><p>A positive number: a destination is active when its
+rescaled attractiveness is larger than <code>active_tolerance</code> (see
+<code><a href="sim_active.html">sim_active()</a></code>). It is used for the number of active destinations of the
+iteration histories and of the runs and is stored in the model, as the
+default of the functions that analyse it. Defaults to the value of the
+<code>blvim.active_tolerance</code> option, or <code>1e-5</code> when the option is not set
+(see the Tolerance of the active destinations section of <code><a href="sim_active.html">sim_active()</a></code>).</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -233,6 +259,68 @@ gives a single message (of class <code>blvim_single_start</code>) for the whole 
 after the calculation. Similarly, the warning about the slow convergence of
 the <code>"linear"</code> and <code>"quadratic"</code> algorithms for \(\alpha\) close to 1
 (of class <code>blvim_slow_algorithm</code>) is given once, before the calculation.</p>
+</div>
+
+<div class="section">
+<h3 id="greedy-search">Greedy search<a class="anchor" aria-label="anchor" href="#greedy-search"></a></h3>
+
+
+<p>For \(\alpha &gt; 1\), the potential maximised by <code><a href="blvim.html">blvim()</a></code> has in general
+many local maxima, most often with different sets of active destinations
+(see <code><a href="../articles/potential.html">vignette("potential")</a></code>), and the starting points can miss the global
+maximum. With <code>search = "greedy"</code>, the models of each value of <code>alpha</code> are
+computed in decreasing order of <code>beta</code>, each one from the maximum found for
+the previous value of <code>beta</code>:</p><ul><li><p>for the largest <code>beta</code>, where the exchanges are local, the ascents start
+from the large <code>beta</code> configuration, in which each origin sends its
+production to its cheapest destination (split equally between its
+cheapest destinations in case of ties), and from the starting points
+given by <code>Z</code> (for \(\alpha &lt; 1\), with the default algorithm, a single
+ascent starts from the first starting point);</p></li>
+<li><p>for each smaller <code>beta</code>, the ascent starts from the attractivenesses of
+the model of the previous <code>beta</code> (warm start);</p></li>
+<li><p>from the best maximum, a local search tries to kill an active
+destination or to reactivate an inactive one, with an ascent from the
+modified configuration, and accepts the first move that increases the
+potential (or the best move, with the <code>improvement</code> option of
+<code><a href="blvim_greedy_control.html">blvim_greedy_control()</a></code>). After an accepted move, the moves in the same
+direction are tried first. When neither kind of move improves the
+potential, swaps of
+an active and an inactive destination are tried, a destination being
+preferably moved to a nearby one. The search stops when no move improves
+the potential;</p></li>
+<li><p>optionally (<code>random_restarts</code> option of <code><a href="blvim_greedy_control.html">blvim_greedy_control()</a></code>), the
+local search is followed by ascents from random starting points with
+about as many active destinations as the best maximum, each improvement
+being followed by a new local search;</p></li>
+<li><p>once all the values of <code>alpha</code> are done, each model is restarted from the
+maxima of its neighbours on the grid (previous and next values of <code>alpha</code>
+and of <code>beta</code>), with a local search after each improvement, until no
+restart improves a model.</p></li>
+</ul><p>This search finds better maxima than many random starts, at a lower cost:
+on the grids of <code><a href="../articles/grid.html">vignette("grid")</a></code>, it uses fewer than 50 ascents per
+model and misses the best known maximum for less than 1 % of the models,
+against 12 % to 16 % with 100 random starts.</p>
+<p>The moves and their number are set by <code>greedy_control</code> (see
+<code><a href="blvim_greedy_control.html">blvim_greedy_control()</a></code>, which also describes the order in which they are
+tried, based on the derivatives of the potential for the reactivations):
+by default, all the kills and all the reactivations are tried for up to 100
+destinations, but when the possible moves of a kind (often the swaps) are
+more numerous than <code>max_trials</code>, only a part of them is tried, partly at
+random. The local search alone is available in <code><a href="blvim.html">blvim()</a></code>
+(<code>search = "local"</code>). The active and inactive
+destinations of the moves are defined by <code>active_tolerance</code> (see
+<code><a href="sim_active.html">sim_active()</a></code>). The local search is only used for
+\(\alpha &gt; 1\): for \(\alpha \leq 1\), the potential is concave and
+all its local maxima are global, so that the warm start only speeds up the
+calculation. A single message (of class <code>blvim_local_search_skipped</code>) then
+lists the values of <code>alpha</code> for which the local search is skipped. Each
+ascent is recorded as a run of the model: <code><a href="sim_logs.html">sim_logs()</a></code> gives them in order,
+with the kind of <code>move</code>
+(<code>"large beta"</code>, <code>"start"</code>, <code>"warm start"</code>, <code>"kill"</code>, <code>"activate"</code>,
+<code>"swap"</code>, <code>"random"</code> or <code>"neighbour"</code>), the <code>destinations</code> concerned (the
+number of active destinations of the starting point for <code>"random"</code>) and
+whether the move was <code>accepted</code>, and <code>keep_runs = TRUE</code> keeps the
+corresponding models.</p>
 </div>
 
     </div>
@@ -317,7 +405,7 @@ into a data frame, and <code><a href="grid_attractiveness.html">grid_attractiven
 <span class="r-out co"><span class="r-pr">#&gt;</span> • Model: Wilson's production constrained</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> • Parameters: return to scale (alpha) = <span style="color: #0000BB;">1.5</span> and inverse cost scale (beta) =</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">0.002</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ℹ The BLV model converged after <span style="color: #0000BB;">3</span> iterations.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ℹ The BLV model converged after <span style="color: #0000BB;">4</span> iterations.</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Same random starting points for all the models</span></span></span>
 <span class="r-in"><span><span class="va">shared_flows</span> <span class="op">&lt;-</span> <span class="fu">grid_blvim</span><span class="op">(</span></span></span>

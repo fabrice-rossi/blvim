@@ -7,54 +7,79 @@ parameters.
 
 - [`static_blvim()`](https://fabrice-rossi.github.io/blvim/reference/static_blvim.md)
   : Compute flows between origin and destination locations
+
 - [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
   : Compute an equilibrium solution of the Harris and Wilson model
+
 - [`blvim_gradient_control()`](https://fabrice-rossi.github.io/blvim/reference/blvim_gradient_control.md)
   : Control parameters for the blvim algorithms
+
+- [`blvim_greedy_control()`](https://fabrice-rossi.github.io/blvim/reference/blvim_greedy_control.md)
+  :
+
+  Options of the greedy search of
+  [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md)
+
 - [`blvim_initialise()`](https://fabrice-rossi.github.io/blvim/reference/blvim_initialise.md)
   : Specify how initial attractivenesses are generated
+
 - [`costs()`](https://fabrice-rossi.github.io/blvim/reference/costs.md)
   : Extract the cost matrix used to compute a model
+
 - [`inverse_cost()`](https://fabrice-rossi.github.io/blvim/reference/inverse_cost.md)
   : Extract the inverse cost scale parameter used to compute a model
+
 - [`return_to_scale()`](https://fabrice-rossi.github.io/blvim/reference/return_to_scale.md)
   : Extract the return to scale parameter used to compute a model
+
 - [`sim_conversion()`](https://fabrice-rossi.github.io/blvim/reference/sim_conversion.md)
   : Return the conversion factors between attractivenesses and incoming
   flows
+
 - [`sim_is_bipartite()`](https://fabrice-rossi.github.io/blvim/reference/sim_is_bipartite.md)
   : Report whether a spatial interaction model is bipartite
+
 - [`location_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/location_autoplot.md)
   : Create a complete ggplot of values attached to the locations
+
 - [`location_names()`](https://fabrice-rossi.github.io/blvim/reference/location_names.md)
   [`` `location_names<-`() ``](https://fabrice-rossi.github.io/blvim/reference/location_names.md)
   : Names of origin and destination locations in a spatial interaction
   model
+
 - [`location_positions()`](https://fabrice-rossi.github.io/blvim/reference/location_positions.md)
   [`` `location_positions<-`() ``](https://fabrice-rossi.github.io/blvim/reference/location_positions.md)
   : Positions of origin and destination locations in a spatial
   interaction model
+
 - [`location_variables()`](https://fabrice-rossi.github.io/blvim/reference/location_variables.md)
   [`` `location_variables<-`() ``](https://fabrice-rossi.github.io/blvim/reference/location_variables.md)
   : Variables of origin and destination locations in a spatial
   interaction model
+
 - [`destination_flow()`](https://fabrice-rossi.github.io/blvim/reference/destination_flow.md)
   : Compute the incoming flow at each destination location
+
 - [`destination_names()`](https://fabrice-rossi.github.io/blvim/reference/destination_names.md)
   [`` `destination_names<-`() ``](https://fabrice-rossi.github.io/blvim/reference/destination_names.md)
   : Names of destination locations in a spatial interaction model
+
 - [`destination_positions()`](https://fabrice-rossi.github.io/blvim/reference/destination_positions.md)
   [`` `destination_positions<-`() ``](https://fabrice-rossi.github.io/blvim/reference/destination_positions.md)
   : Positions of destination locations in a spatial interaction model
+
 - [`destination_variables()`](https://fabrice-rossi.github.io/blvim/reference/destination_variables.md)
   [`` `destination_variables<-`() ``](https://fabrice-rossi.github.io/blvim/reference/destination_variables.md)
   : Variables of destination locations in a spatial interaction model
+
 - [`origin_names()`](https://fabrice-rossi.github.io/blvim/reference/origin_names.md)
   [`` `origin_names<-`() ``](https://fabrice-rossi.github.io/blvim/reference/origin_names.md)
   : Names of origin locations in a spatial interaction model
+
 - [`origin_positions()`](https://fabrice-rossi.github.io/blvim/reference/origin_positions.md)
   [`` `origin_positions<-`() ``](https://fabrice-rossi.github.io/blvim/reference/origin_positions.md)
   : Positions of origin locations in a spatial interaction model
+
 - [`origin_variables()`](https://fabrice-rossi.github.io/blvim/reference/origin_variables.md)
   [`` `origin_variables<-`() ``](https://fabrice-rossi.github.io/blvim/reference/origin_variables.md)
   : Variables of origin locations in a spatial interaction model
@@ -257,6 +282,11 @@ models.
   : Sample points from a weighted simplex
 - [`blvim_simplex_initialise()`](https://fabrice-rossi.github.io/blvim/reference/blvim_simplex_initialise.md)
   : Generate initial attractivenesses from the weighted simplex
+
+## Package options
+
+- [`blvim-package`](https://fabrice-rossi.github.io/blvim/reference/blvim-package.md)
+  : blvim: Boltzmann–Lotka–Volterra Interaction Model
 
 ## Data sets
 

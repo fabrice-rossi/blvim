@@ -29,7 +29,10 @@ blvim(
   precision = 1e-06,
   algorithm = c("automatic", "gradient_z", "linear", "quadratic"),
   control = blvim_gradient_control(),
-  keep_runs = FALSE
+  keep_runs = FALSE,
+  search = c("independent", "local"),
+  greedy_control = blvim_greedy_control(),
+  active_tolerance = getOption("blvim.active_tolerance", 1e-05)
 )
 ```
 
@@ -129,7 +132,32 @@ blvim(
   retained when multiple starting points are used. If `FALSE`, only the
   selected model and the run summaries are retained. If `TRUE`, all
   fitted models are stored in a `sim_list`. This argument has no effect
-  for a single starting point.
+  for a single starting point (unless `search = "local"`).
+
+- search:
+
+  A character string: `"independent"` (default) to keep the best of the
+  runs of the starting points, or `"local"` to improve it with a local
+  search over the active destinations, for \\\alpha\>1\\ (see the Local
+  search section).
+
+- greedy_control:
+
+  The options of the local search, created by
+  [`blvim_greedy_control()`](https://fabrice-rossi.github.io/blvim/reference/blvim_greedy_control.md)
+  (only used with `search = "local"`).
+
+- active_tolerance:
+
+  A positive number: a destination is active when its rescaled
+  attractiveness is larger than `active_tolerance` (see
+  [`sim_active()`](https://fabrice-rossi.github.io/blvim/reference/sim_active.md)).
+  It is used for the number of active destinations of the iteration
+  histories and of the runs and is stored in the model, as the default
+  of the functions that analyse it. Defaults to the value of the
+  `blvim.active_tolerance` option, or `1e-5` when the option is not set
+  (see the Tolerance of the active destinations section of
+  [`sim_active()`](https://fabrice-rossi.github.io/blvim/reference/sim_active.md)).
 
 ## Value
 
@@ -169,10 +197,14 @@ and contain:
 
 - `selected`: whether the run is the returned one.
 
+With `search = "local"`, the logs also contain the runs of the local
+search, with the additional columns `move`, `destinations` and
+`accepted` (see the Local search section).
+
 If `keep_runs = TRUE`, the complete fitted models are additionally
 available through
 [`sim_runs()`](https://fabrice-rossi.github.io/blvim/reference/sim_runs.md),
-in the same order as the starting points.
+in the same order as the runs.
 
 When the `history` parameter of
 [`blvim_gradient_control()`](https://fabrice-rossi.github.io/blvim/reference/blvim_gradient_control.md)
@@ -241,6 +273,50 @@ If `keep_runs = TRUE`, the complete fitted models are retained and can
 be obtained with
 [`sim_runs()`](https://fabrice-rossi.github.io/blvim/reference/sim_runs.md).
 
+### Local search
+
+For \\\alpha\>1\\, the potential has in general many local maxima, most
+often with different sets of active destinations (see
+[`vignette("potential")`](https://fabrice-rossi.github.io/blvim/articles/potential.md)),
+and many starting points can be needed to reach the global maximum. With
+`search = "local"`, the best run of the starting points is improved by
+the local search of the greedy search of
+[`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md):
+the ascent is restarted from the current maximum modified by killing an
+active destination or by reactivating an inactive one, and the first
+move that increases the potential is accepted (or the best one, with the
+`improvement` option of
+[`blvim_greedy_control()`](https://fabrice-rossi.github.io/blvim/reference/blvim_greedy_control.md)).
+When no kill or reactivation improves the potential, swaps of an active
+and an inactive destination are tried. The search stops when no move
+improves the potential. Optionally (`random_restarts` option), it is
+followed by ascents from random starting points with about as many
+active destinations as the best maximum, each improvement being followed
+by a new local search.
+
+The options of the search are set by `greedy_control` (see
+[`blvim_greedy_control()`](https://fabrice-rossi.github.io/blvim/reference/blvim_greedy_control.md),
+which describes the moves and the order in which they are tried; its
+`neighbours` option is not used). The active and inactive destinations
+of the moves are defined by `active_tolerance`. When the possible moves
+of a kind are more numerous than the `max_trials` option, a part of them
+is drawn at random, as are the starting points of the random restarts:
+the result can then depend on the state of the random number generator.
+The local search is also used with a single starting point. For
+\\\alpha\leq 1\\, the potential is concave and all its local maxima are
+global: the local search is skipped, with a message of class
+`blvim_local_search_skipped`, and `search = "local"` gives the same
+result as `search = "independent"`.
+
+The ascents of the local search are recorded as runs of the model:
+[`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md)
+gives the runs of the starting points (in their order) followed by those
+of the local search, with the kind of `move` (`"start"`, `"kill"`,
+`"activate"`, `"swap"` or `"random"`), the `destinations` concerned (the
+number of active destinations of the starting point for `"random"`) and
+whether the move was `accepted`, and `keep_runs = TRUE` keeps the
+corresponding models.
+
 ### Default algorithm
 
 Computing an equilibrium is equivalent to finding a local maximum of the
@@ -272,6 +348,12 @@ Both methods work with rescaled variables \\U_j = \kappa_j Z_j /
 \sum\_{i=1}^{n} X_i\\ satisfying
 
 \$\$ \sum\_{j=1}^{p} U_j = 1. \$\$
+
+As the flows depend only on the ratios of the attractivenesses, a
+starting point can be given at any scale: it is multiplied by a constant
+to satisfy this constraint, its zero attractivenesses staying zero (a
+starting point with negative values or with only zeros is instead
+projected onto the simplex).
 
 ### Gradient algorithms
 
@@ -615,4 +697,23 @@ generated_flows <- blvim(
   distances, production, 1.5, 1 / 250,
   Z = blvim_initialise(n = 20, face_fraction = 0.5)
 )
+
+# Local search from the maximum reached from attractiveness (some
+# candidate moves can be drawn at random)
+set.seed(1)
+local_flows <- blvim(
+  distances, production, 1.5, 1 / 250, attractiveness,
+  search = "local"
+)
+c(sim_potential(gradient_flows), sim_potential(local_flows))
+#> [1] 0.01523465 0.99604133
+logs <- sim_logs(local_flows)
+table(logs$move)
+#> 
+#> activate     kill    start     swap 
+#>       22        4        1       13 
+logs[logs$accepted, c("potential", "move", "destinations")]
+#>    potential     move destinations
+#> 8  0.4422980 activate            7
+#> 22 0.9960413     swap       7 -> 3
 ```

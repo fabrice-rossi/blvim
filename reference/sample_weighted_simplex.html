@@ -20,7 +20,9 @@ one coordinate equal to zero.
 Interior points are sampled uniformly after mapping the weighted simplex
 to the standard simplex. Points on faces are allocated preferentially to
 faces of increasing codimension: codimension-one faces are selected first,
-followed by codimension-two faces, and so on."><meta property="og:description" content="Generates random points in the weighted simplex
+followed by codimension-two faces, and so on. Alternatively, support_size
+prescribes the number of positive coordinates of each point, whose face is
+then drawn at random among the faces of this size."><meta property="og:description" content="Generates random points in the weighted simplex
 $$
   \mathcal{S}
   =
@@ -35,7 +37,9 @@ one coordinate equal to zero.
 Interior points are sampled uniformly after mapping the weighted simplex
 to the standard simplex. Points on faces are allocated preferentially to
 faces of increasing codimension: codimension-one faces are selected first,
-followed by codimension-two faces, and so on."><meta property="og:image" content="https://fabrice-rossi.github.io/blvim/logo.svg"></head><body>
+followed by codimension-two faces, and so on. Alternatively, support_size
+prescribes the number of positive coordinates of each point, whose face is
+then drawn at random among the faces of this size."><meta property="og:image" content="https://fabrice-rossi.github.io/blvim/logo.svg"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -57,6 +61,7 @@ followed by codimension-two faces, and so on."><meta property="og:image" content
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
+    <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
@@ -98,7 +103,9 @@ one coordinate equal to zero.</p>
 <p>Interior points are sampled uniformly after mapping the weighted simplex
 to the standard simplex. Points on faces are allocated preferentially to
 faces of increasing codimension: codimension-one faces are selected first,
-followed by codimension-two faces, and so on.</p>
+followed by codimension-two faces, and so on. Alternatively, <code>support_size</code>
+prescribes the number of positive coordinates of each point, whose face is
+then drawn at random among the faces of this size.</p>
     </div>
 
     <div class="section level2">
@@ -109,6 +116,7 @@ followed by codimension-two faces, and so on.</p>
 <span>  n <span class="op">=</span> <span class="fl">1000L</span>,</span>
 <span>  face_fraction <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>  points_per_face <span class="op">=</span> <span class="fl">0L</span>,</span>
+<span>  support_size <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  max_partial_attempts <span class="op">=</span> <span class="fl">1000000L</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -149,11 +157,21 @@ the requested value is incompatible with the number and capacities of the
 available faces.</p></dd>
 
 
+<dt id="arg-support-size">support_size<a class="anchor" aria-label="anchor" href="#arg-support-size"></a></dt>
+<dd><p><code>NULL</code> (default) or a vector of integers between 1 and
+<code>length(kappa)</code> giving the number of positive coordinates of each point,
+recycled to length <code>n</code> (its length must be 1 or <code>n</code>). When it is not
+<code>NULL</code>, <code>face_fraction</code> and <code>points_per_face</code> are ignored and the faces
+are drawn at random given their support sizes (see the Support sizes
+section).</p></dd>
+
+
 <dt id="arg-max-partial-attempts">max_partial_attempts<a class="anchor" aria-label="anchor" href="#arg-max-partial-attempts"></a></dt>
 <dd><p>A positive integer giving the maximum number of
 random proposals allowed when selecting distinct faces in the final,
-partially covered codimension layer. Increasing this value may be
-necessary when most faces in that layer must be selected.</p></dd>
+partially covered codimension layer (or, when <code>support_size</code> is given, in
+a support size). Increasing this value may be necessary when most faces
+in that layer must be selected.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -244,6 +262,28 @@ $$</p>
 final selected codimension layer can be partial.</p>
     </div>
     <div class="section level2">
+    <h2 id="support-sizes">Support sizes<a class="anchor" aria-label="anchor" href="#support-sizes"></a></h2>
+
+
+<p>When <code>support_size</code> is given, the point <code>i</code> has exactly <code>support_size[i]</code>
+positive coordinates: it is in the relative interior of the simplex when
+<code>support_size[i] = length(kappa)</code>, and on a face of codimension
+<code>length(kappa) - support_size[i]</code> otherwise. For each support size
+\(s &lt; d\), the faces of the points of this size are drawn uniformly at
+random among the \(d \choose s\) faces with this support
+size, without replacement as long as there are enough such faces. When
+there are more points of size \(s\) than faces, all the faces are used,
+and their numbers of points differ by at most one. Each point is uniformly
+distributed on its face (after mapping the weighted simplex to the
+standard one). The returned list has the same components as above, where
+<code>partial_codim</code> is <code>NA_integer_</code>, <code>n_face_points</code> is the number of points
+with a support size smaller than <code>length(kappa)</code> and <code>points_per_face</code> is
+the largest number of points on a selected nonvertex face.</p>
+<p>This mode is used to draw random starting points with a prescribed number
+of active destinations, for instance around the number of active
+destinations of a known solution.</p>
+    </div>
+    <div class="section level2">
     <h2 id="reproducibility">Reproducibility<a class="anchor" aria-label="anchor" href="#reproducibility"></a></h2>
 
 
@@ -309,6 +349,37 @@ this function to generate starting points for <code><a href="blvim.html">blvim()
 <span class="r-in"><span><span class="co"># Inspect the selected codimension layers.</span></span></span>
 <span class="r-in"><span><span class="va">broad_sample</span><span class="op">$</span><span class="va">layer_count</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1]  5 10 10  5</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Prescribe the number of positive coordinates of each point.</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">123</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">sized_sample</span> <span class="op">&lt;-</span> <span class="fu">sample_weighted_simplex</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  kappa <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">10</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  n <span class="op">=</span> <span class="fl">6</span>,</span></span>
+<span class="r-in"><span>  support_size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">3</span>, <span class="fl">4</span>, <span class="fl">10</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">sized_sample</span><span class="op">$</span><span class="va">Z</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1]  2  2  3  3  4 10</span>
+<span class="r-in"><span><span class="va">sized_sample</span><span class="op">$</span><span class="va">zero</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [[1]]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1]  1  2  4  5  6  7  9 10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [[2]]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1]  1  2  3  4  6  7  8 10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [[3]]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1]  1  3  4  5  7  8 10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [[4]]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1]  1  2  3  4  5  8 10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [[5]]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1 4 5 6 7 8</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [[6]]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> integer(0)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

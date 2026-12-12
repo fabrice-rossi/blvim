@@ -10,7 +10,7 @@ for one model or for a collection of models.
 
 ``` r
 # S3 method for class 'blvim_history'
-summary(object, ...)
+summary(object, active_tolerance = NULL, ...)
 
 # S3 method for class 'summary_blvim_history'
 print(x, ...)
@@ -22,6 +22,15 @@ print(x, ...)
 
   a data frame of class `blvim_history` produced by
   [`sim_history()`](https://fabrice-rossi.github.io/blvim/reference/sim_history.md)
+
+- active_tolerance:
+
+  `NULL` (default) or a positive number: threshold on the rescaled
+  attractivenesses above which a destination is active. `NULL` uses the
+  tolerance of the models of the history, or, when they differ or are
+  not known, the value of the `blvim.active_tolerance` option (see the
+  Tolerance of the active destinations section of
+  [`sim_active()`](https://fabrice-rossi.github.io/blvim/reference/sim_active.md))
 
 - ...:
 
@@ -66,11 +75,11 @@ can come back later. Each change of the number of active destinations is
 a face change. The duality gap often decreases quickly only once the
 ascent stays on the face of its final configuration, that is after the
 last face change. A final configuration whose smallest rescaled
-attractiveness is below \\10^{-5}\\ is on a face of the simplex.
-Conversely, when the final configuration is not on a face but its
-smallest rescaled attractiveness decreased by more than a factor 10 over
-the last half of the iterations, a destination may be slowly vanishing,
-which slows down the convergence.
+attractiveness is at most `active_tolerance` is on a face of the
+simplex. Conversely, when the final configuration is not on a face but
+its smallest rescaled attractiveness decreased by more than a factor 10
+over the last half of the iterations, a destination may be slowly
+vanishing, which slows down the convergence.
 
 ## See also
 

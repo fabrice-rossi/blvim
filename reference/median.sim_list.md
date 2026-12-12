@@ -89,19 +89,19 @@ all_flows <- grid_blvim(distances, production, seq(1.05, 1.45, by = 0.1),
 )
 all_flows_median <- median(all_flows)
 attr(all_flows_median, "index")
-#> [1] 3
+#> [1] 9
 attr(all_flows_median, "distortion")
-#> [1] 1.58009
+#> [1] 1.683822
 median(all_flows, flows = "destination")
 #> Spatial interaction model with 10 origin locations and 10 destination locations
 #> • Model: Wilson's production constrained
-#> • Parameters: return to scale (alpha) = 1.35 and inverse cost scale (beta) =
+#> • Parameters: return to scale (alpha) = 1.45 and inverse cost scale (beta) =
 #> 0.00375
 #> ℹ The BLV model converged after 10 iterations.
 median(all_flows, flows = "attractiveness")
 #> Spatial interaction model with 10 origin locations and 10 destination locations
 #> • Model: Wilson's production constrained
-#> • Parameters: return to scale (alpha) = 1.35 and inverse cost scale (beta) =
+#> • Parameters: return to scale (alpha) = 1.45 and inverse cost scale (beta) =
 #> 0.00375
 #> ℹ The BLV model converged after 10 iterations.
 ```

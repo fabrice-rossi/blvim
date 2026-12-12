@@ -31,6 +31,7 @@ destination \(j\) is active when its rescaled attractiveness"><meta property="og
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
+    <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
@@ -70,10 +71,10 @@ destination \(j\) is active when its rescaled attractiveness</p>
 <span><span class="fu">sim_active</span><span class="op">(</span><span class="va">sim</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'sim_blvim'</span></span>
-<span><span class="fu">sim_active</span><span class="op">(</span><span class="va">sim</span>, active_tolerance <span class="op">=</span> <span class="fl">1e-05</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="fu">sim_active</span><span class="op">(</span><span class="va">sim</span>, active_tolerance <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'sim_list'</span></span>
-<span><span class="fu">sim_active</span><span class="op">(</span><span class="va">sim</span>, active_tolerance <span class="op">=</span> <span class="fl">1e-05</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">sim_active</span><span class="op">(</span><span class="va">sim</span>, active_tolerance <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -91,8 +92,10 @@ a collection of spatial interaction models (an object of class
 
 
 <dt id="arg-active-tolerance">active_tolerance<a class="anchor" aria-label="anchor" href="#arg-active-tolerance"></a></dt>
-<dd><p>threshold on the rescaled attractivenesses above
-which a destination is considered active (default <code>1e-5</code>)</p></dd>
+<dd><p><code>NULL</code> (default) or a positive number: threshold on
+the rescaled attractivenesses above which a destination is considered
+active. <code>NULL</code> uses the tolerance of the model (see the Tolerance of the
+active destinations section)</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -125,6 +128,23 @@ not computed by <code><a href="blvim.html">blvim()</a></code>, such as those of 
 collection of spatial interaction models (an object of class <code>sim_list</code>),
 it returns a logical matrix with one row per model and one column per
 destination, as <code><a href="grid_sim_active.html">grid_sim_active()</a></code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="tolerance-of-the-active-destinations">Tolerance of the active destinations<a class="anchor" aria-label="anchor" href="#tolerance-of-the-active-destinations"></a></h2>
+
+
+
+<p>The tolerance is set when the model is computed, by the <code>active_tolerance</code>
+argument of <code><a href="blvim.html">blvim()</a></code> and <code><a href="grid_blvim.html">grid_blvim()</a></code>, whose default is the value of the
+<code>blvim.active_tolerance</code> option, or <code>1e-5</code> when the option is not set (see
+<code><a href="https://rdrr.io/r/base/options.html" class="external-link">options()</a></code>). It is used during the calculation (number of active
+destinations in the iteration histories, configurations of the runs, moves
+of the greedy search of <code><a href="grid_blvim.html">grid_blvim()</a></code>) and stored in the model. The
+functions that analyse a model use this stored tolerance by default
+(<code>active_tolerance = NULL</code>), so that their results are consistent with the
+calculation, whatever the current value of the option. A different value
+can be given explicitly to each of them. For a model without stored
+tolerance, the default is the current value of the option.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

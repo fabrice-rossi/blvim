@@ -747,8 +747,9 @@ have zero derivatives.](graphics_files/figure-html/sensitivity-1.png)
 ## Collections of Models
 
 We compute now the models of a grid of 100 pairs of parameters
-\\(\alpha, \beta)\\ with
-[`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md),
+\\(\alpha, \beta)\\, with the greedy search of the global maximum of the
+potential (see
+[`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md)),
 and put them in a data frame with
 [`sim_df()`](https://fabrice-rossi.github.io/blvim/reference/sim_df.md).
 
@@ -757,7 +758,8 @@ and put them in a data frame with
 models <- grid_blvim(distances, production,
   alphas = seq(1.05, 1.5, length.out = 10),
   betas = 1 / seq(25, 250, length.out = 10),
-  bipartite = FALSE, origin_data = locations, destination_data = locations
+  bipartite = FALSE, origin_data = locations, destination_data = locations,
+  search = "greedy"
 )
 models_df <- sim_df(models)
 ```

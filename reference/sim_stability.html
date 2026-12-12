@@ -33,6 +33,7 @@ defined."><meta property="og:image" content="https://fabrice-rossi.github.io/blv
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
+    <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
@@ -73,7 +74,7 @@ defined.</p>
 <span><span class="fu">sim_stability</span><span class="op">(</span><span class="va">sim</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'sim_blvim'</span></span>
-<span><span class="fu">sim_stability</span><span class="op">(</span><span class="va">sim</span>, tolerance <span class="op">=</span> <span class="fl">1e-06</span>, active_tolerance <span class="op">=</span> <span class="fl">1e-05</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="fu">sim_stability</span><span class="op">(</span><span class="va">sim</span>, tolerance <span class="op">=</span> <span class="fl">1e-06</span>, active_tolerance <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'sim_list'</span></span>
 <span><span class="fu">sim_stability</span><span class="op">(</span><span class="va">sim</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
@@ -98,8 +99,10 @@ considered as zero (default <code>1e-6</code>)</p></dd>
 
 
 <dt id="arg-active-tolerance">active_tolerance<a class="anchor" aria-label="anchor" href="#arg-active-tolerance"></a></dt>
-<dd><p>threshold on the rescaled attractivenesses above which
-a destination is considered active (default <code>1e-5</code>)</p></dd>
+<dd><p><code>NULL</code> (default) or a positive number: threshold on
+the rescaled attractivenesses above which a destination is considered
+active. <code>NULL</code> uses the tolerance of the model (see the Tolerance of the
+active destinations section of <code><a href="sim_active.html">sim_active()</a></code>)</p></dd>
 
 </dl></div>
     <div class="section level2">
