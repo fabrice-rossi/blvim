@@ -12,6 +12,8 @@ knitr::opts_chunk$set(
 ```{r setup}
 library(blvim)
 library(ggplot2)
+## the minimal theme of ggplot2 for all the figures
+theme_set(theme_minimal())
 ```
 
 This case study applies the exploration tools of `vignette("grid")`
@@ -217,7 +219,6 @@ western cities (Nantes, Rennes and Angers).
 #|   significant flows: Vannes, La Roche-sur-Yon, Chelles, Corbeil-Essonnes,
 #|   Épinay-sur-Seine, Sartrouville and Bondy.
 autoplot(fr_models, with_names = TRUE) +
-  theme_light() +
   theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1)) +
   labs(title = "Log population")
 ```
@@ -335,7 +336,6 @@ origin-based normalisation of the flows, the default of the variability plot.
 #|   Nîmes, and Saint-Herblain receives the flows of Nantes, Rennes and
 #|   Angers.
 autoplot(fr_models_direct, with_names = TRUE) +
-  theme_light() +
   theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1)) +
   labs(title = "Population")
 ```
@@ -416,7 +416,6 @@ Saint-Herblain.
 #|   Vaulx-en-Velin, Toulouse and Albi, Nice and Cagnes-sur-Mer, and Nantes and
 #|   Saint-Herblain.
 autoplot(fr_models_direct, with_names = TRUE, normalisation = "full") +
-  theme_light() +
   theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1)) +
   labs(title = "Population global normalisation")
 ```

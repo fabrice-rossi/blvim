@@ -85,6 +85,8 @@ default value of 0.01.
 library(blvim)
 ## we use ggplot2 for graphical representations
 library(ggplot2)
+## the minimal theme of ggplot2 for all the figures
+theme_set(theme_minimal())
 ```
 
 We use the first 15 French cities of the `french_cities` data set, as in

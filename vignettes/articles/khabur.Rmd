@@ -12,6 +12,8 @@ knitr::opts_chunk$set(
 ```{r setup}
 library(blvim)
 library(ggplot2)
+## the minimal theme of ggplot2 for all the figures
+theme_set(theme_minimal())
 ```
 
 This case study applies the model to the archaeological sites of the Khabur

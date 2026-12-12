@@ -18,6 +18,8 @@ knitr::opts_chunk$set(
 library(blvim)
 ## we use ggplot2 for graphical representations
 library(ggplot2)
+## the minimal theme of ggplot2 for all the figures
+theme_set(theme_minimal())
 ```
 
 One of the main objectives of the `blvim` package is to ease the systematic
@@ -152,8 +154,7 @@ representation focuses on individual flows as shown below.
 #|   size and no dark blue square: most models send all flows to M. Columns G, I,
 #|   Q and S contain smaller light blue squares of varying sizes without outline,
 #|   while all other columns are empty: those locations receive almost no flow.
-autoplot(models, with_names = TRUE) +
-  theme_light()
+autoplot(models, with_names = TRUE)
 ```
 
 Each flow is represented by up to three nested squares whose areas are

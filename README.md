@@ -174,6 +174,8 @@ location to all destination locations. The package also provides a
 
 ``` r
 library(ggplot2)
+## the minimal theme of ggplot2 for all the figures
+theme_set(theme_minimal())
 autoplot(a_model, "full") +
   scale_fill_gradient(low = "white", high = "black") +
   coord_fixed()
