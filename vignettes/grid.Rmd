@@ -792,7 +792,7 @@ homogeneous in terms of destination flows, and thus median flows will give a
 good idea of typical behaviours.
 
 ```{r euro_cities_cluster_var_geo}
-#| fig.height: 6
+#| fig.height: 8
 #| fig.width: 8.5
 #| fig.align: center
 #| fig.alt: >
@@ -888,7 +888,7 @@ grid_autoplot(euro_models_centre_df) +
 ```
 
 ```{r euro_cities_cluster_medoid_inflow_pos}
-#| fig.height: 6
+#| fig.height: 8
 #| fig.width: 8.5
 #| fig.align: center
 #| fig.alt: >
@@ -905,7 +905,7 @@ grid_autoplot(euro_models_centre_df,
 ```
 
 ```{r euro_cities_cluster_medoid_flow_geo}
-#| fig.height: 6
+#| fig.height: 8
 #| fig.width: 8.5
 #| fig.align: center
 #| fig.alt: >
@@ -977,7 +977,7 @@ Stockholm), which are present in some configurations only (compare 4 to 8, for
 instance). 
 
 ```{r euro_cities_cluster_four_content}
-#| fig.height: 6
+#| fig.height: 8
 #| fig.width: 8.5
 #| fig.align: center
 #| fig.alt: >

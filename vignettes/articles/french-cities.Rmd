@@ -515,7 +515,7 @@ shares of the two cities), and there is no single site configuration: Massy
 replaces Saint-Ouen-sur-Seine in cluster 16 only.
 
 ```{r french_cities_log_pop_cluster_var_geo}
-#| fig.height: 6
+#| fig.height: 8
 #| fig.width: 8.5
 #| fig.align: center
 #| fig.alt: >
@@ -545,7 +545,7 @@ grid_var_autoplot(fr_models_df, cluster,
 
 
 ```{r french_cities_pop_cluster_var_geo}
-#| fig.height: 6
+#| fig.height: 8
 #| fig.width: 8.5
 #| fig.align: center
 #| fig.alt: >
