@@ -94,7 +94,10 @@ complete fitted models of all the runs are kept in each model of the grid
 (see \code{\link[=blvim]{blvim()}} and \code{\link[=sim_runs]{sim_runs()}}, defaults to \code{FALSE})}
 
 \item{progress}{if \code{TRUE}, a progress bar is shown during the calculation
-(defaults to \code{FALSE}). During a parallel calculation (see the section
+(defaults to \code{FALSE}). With \code{search = "greedy"}, it is followed by one
+progress bar for each pass of the neighbour restarts (see the Greedy
+search section), whose number is not known in advance. During a
+parallel calculation (see the section
 "Parallel computation"), the progress is reported with the
 \pkg{progressr} package, if it is installed, with the handlers set by
 \code{\link[progressr:handlers]{progressr::handlers()}}, or a cli progress bar when none is set}

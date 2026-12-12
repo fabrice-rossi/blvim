@@ -259,6 +259,22 @@ test_that("greedy_destination_distances compares the costs of destinations", {
   expect_equal(greedy_destination_distances(costs)[1, 2], Inf)
 })
 
+## a progress reporter (see grid_progress()) that records its phases
+local_phase_recorder <- function() {
+  phases <- list()
+  list(
+    report = function(total, label, compute) {
+      steps <- 0
+      value <- compute(function() steps <<- steps + 1)
+      phases[[length(phases) + 1L]] <<- list(
+        label = label, total = total, steps = steps
+      )
+      value
+    },
+    phases = function() phases
+  )
+}
+
 test_that("greedy neighbour restarts improve a model from its neighbours", {
   ## two models of the same parameters (as neighbours on the grid): the
   ## second one is restarted from the better maximum of the first one
@@ -281,12 +297,42 @@ test_that("greedy neighbour restarts improve a model from its neighbours", {
   high$best <- 1L
   expect_gt(high$runs[[1]]$potential, low$runs[[1]]$potential)
   restarted <- greedy_neighbour_restarts(list(setup), c(2, 2), list(low, high))
+  ## each pass is a phase of the progress reporter, with one step per
+  ## restarted model, and the progress does not change the results
+  reporter <- local_phase_recorder()
+  expect_identical(
+    greedy_neighbour_restarts(
+      list(setup), c(2, 2), list(low, high), reporter$report
+    ),
+    restarted
+  )
+  ## pass 1 improves the first model from the second one, then the second
+  ## one from the improved first one; pass 2 restarts both again, without
+  ## change
+  expect_identical(reporter$phases(), list(
+    list(label = "Neighbour restarts, pass 1", total = 2L, steps = 2),
+    list(label = "Neighbour restarts, pass 2", total = 2L, steps = 2)
+  ))
+  ## the models without local maxima are not restarted
+  concave <- setup
+  concave$with_moves <- FALSE
+  reporter <- local_phase_recorder()
+  one_pass <- greedy_neighbour_restarts(
+    list(concave, setup), 2, list(high, low), reporter$report
+  )
+  expect_identical(reporter$phases(), list(
+    list(label = "Neighbour restarts, pass 1", total = 1L, steps = 1)
+  ))
+  expect_length(one_pass[[1]]$runs, 1)
+  expect_true(one_pass[[2]]$runs[[2]]$accepted)
   ## the inputs are not modified
   expect_length(low$runs, 1)
   low <- restarted[[1]]
   high <- restarted[[2]]
   expect_equal(low$runs[[2]]$move, "neighbour")
   expect_true(low$runs[[2]]$accepted)
+  ## the second model is then improved from the first one
+  expect_true(high$runs[[2]]$accepted)
   expect_gte(low$runs[[low$best]]$potential, high$runs[[1]]$potential)
   ## both models end at the same maximum
   expect_equal(

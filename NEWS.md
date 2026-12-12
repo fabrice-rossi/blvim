@@ -162,7 +162,9 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   With `progress = TRUE`, the progress of a parallel calculation of
   `grid_blvim()` is reported by the workers with the progressr package, when
   it is installed (with the handlers of `progressr::handlers()`, or a cli
-  progress bar by default).
+  progress bar by default). With `search = "greedy"`, the progress bar of the
+  models is followed by one progress bar for each pass of the neighbour
+  restarts.
 * the logs of the runs of `blvim()` (see `sim_logs()`) identify the final
   configuration of each run (number of active destinations and identifier
   shared by the runs that reach the same configuration) and the selected run.

@@ -276,21 +276,31 @@ test_that("grid_blvim() reports the single starts of parallel calculations", {
 })
 
 ## a handler of progressr that records the number of steps
-local_progress_counter <- function(.local_envir = parent.frame()) {
-  steps <- 0
-  handler <- progressr::make_progression_handler("count",
-    reporter = list(
-      update = function(config, state, progression, ...) {
-        steps <<- state$step
-      }
-    ),
-    enable = TRUE
-  )
+## records the progress bars of progressr (one per progressor): message,
+## total and last step
+local_progress_recorder <- function(.local_envir = parent.frame()) {
+  bars <- list()
+  recorder <- function(...) {
+    progressr::make_progression_handler("record",
+      reporter = list(
+        initiate = function(config, state, progression, ...) {
+          bars[[length(bars) + 1L]] <<- list(
+            message = progression$message, total = config$max_steps,
+            step = state$step
+          )
+        },
+        update = function(config, state, progression, ...) {
+          bars[[length(bars)]]$step <<- state$step
+        }
+      ),
+      enable = TRUE, ...
+    )
+  }
   withr::local_options(
-    progressr.enable = TRUE, progressr.handlers = list(handler),
+    progressr.enable = TRUE, progressr.handlers = list(recorder),
     .local_envir = .local_envir
   )
-  function() steps
+  function() bars
 }
 
 test_that("parallel calculations report their progress with progressr", {
@@ -300,13 +310,32 @@ test_that("parallel calculations report their progress with progressr", {
   local_mocked_bindings(parallel_plan = function() TRUE)
   local_plan(future::sequential)
   for (search in c("independent", "greedy")) {
-    steps <- local_progress_counter()
+    bars <- local_progress_recorder()
     withr::local_seed(3)
     with_progress <- grid_blvim(config$costs, config$X, c(1.1, 1.4),
       c(0.01, 0.02, 0.05), blvim_initialise(n = 2),
       bipartite = FALSE, search = search, progress = TRUE
     )
-    expect_identical(steps(), 6)
+    bars <- bars()
+    expect_identical(bars[[1]]$message, "Computing models")
+    expect_equal(bars[[1]]$total, 6)
+    ## every bar is completed
+    expect_equal(
+      vapply(bars, function(b) b$step, 1), vapply(bars, function(b) b$total, 1)
+    )
+    if (search == "independent") {
+      expect_length(bars, 1)
+    } else {
+      ## then one bar per pass of the neighbour restarts, the first one with
+      ## all the models
+      passes <- bars[-1]
+      expect_gte(length(passes), 1)
+      expect_identical(
+        vapply(passes, function(b) b$message, ""),
+        paste("Neighbour restarts, pass", seq_along(passes))
+      )
+      expect_equal(passes[[1]]$total, 6)
+    }
     withr::local_seed(3)
     without <- grid_blvim(config$costs, config$X, c(1.1, 1.4),
       c(0.01, 0.02, 0.05), blvim_initialise(n = 2),

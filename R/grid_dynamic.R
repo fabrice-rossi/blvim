@@ -106,7 +106,10 @@
 #'   complete fitted models of all the runs are kept in each model of the grid
 #'   (see [blvim()] and [sim_runs()], defaults to `FALSE`)
 #' @param progress if `TRUE`, a progress bar is shown during the calculation
-#'   (defaults to `FALSE`). During a parallel calculation (see the section
+#'   (defaults to `FALSE`). With `search = "greedy"`, it is followed by one
+#'   progress bar for each pass of the neighbour restarts (see the Greedy
+#'   search section), whose number is not known in advance. During a
+#'   parallel calculation (see the section
 #'   "Parallel computation"), the progress is reported with the
 #'   \pkg{progressr} package, if it is installed, with the handlers set by
 #'   [progressr::handlers()], or a cli progress bar when none is set
@@ -193,18 +196,19 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
     report_local_search_skipped(alphas[alphas <= 1])
   }
   parallel <- parallel_plan()
-  computed <- with_grid_progress(
-    progress, length(alphas) * length(betas), parallel,
-    function(progress_update) {
-      if (search == "greedy") {
-        greedy_grid(
-          costs, X, alphas, betas, Z, kappa, bipartite,
-          origin_data, destination_data, epsilon, iter_max, precision,
-          algorithm, control, greedy_control, keep_runs, active_tolerance,
-          progress_update = progress_update,
-          parallel = parallel
-        )
-      } else {
+  report <- grid_progress(progress, parallel)
+  if (search == "greedy") {
+    computed <- greedy_grid(
+      costs, X, alphas, betas, Z, kappa, bipartite,
+      origin_data, destination_data, epsilon, iter_max, precision,
+      algorithm, control, greedy_control, keep_runs, active_tolerance,
+      progress = report,
+      parallel = parallel
+    )
+  } else {
+    computed <- report(
+      length(alphas) * length(betas), "Computing models",
+      function(progress_update) {
         grid_independent(
           costs, X, alphas, betas, Z, kappa, bipartite,
           origin_data, destination_data, epsilon, iter_max, precision,
@@ -213,8 +217,8 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
           parallel = parallel
         )
       }
-    }
-  )
+    )
+  }
   report_single_starts(computed$single_starts)
   new_sim_list(computed$value)
 }
@@ -231,7 +235,7 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
 #' @param active_tolerance the threshold on the rescaled attractivenesses of
 #'   the active destinations, as in `grid_blvim()`
 #' @param progress_update a function without argument, called after the
-#'   calculation of each model (see `with_grid_progress()`)
+#'   calculation of each model (see `grid_progress()`)
 #' @param parallel whether to compute the models in parallel
 #' @returns a list with components `value`, the list of the models in the
 #'   order of `expand.grid(alpha = alphas, beta = betas)`, and
@@ -279,60 +283,83 @@ grid_independent <- function(costs, X, alphas, betas, Z, kappa, bipartite,
 #' @noRd
 no_progress <- function() NULL
 
-#' Progress of the calculation of a grid of models
+#' No progress of a phase of a grid calculation
 #'
-#' Calls `compute()` with a function that reports the progress of the
-#' calculation of one model. When `progress` is `TRUE`, a sequential
-#' calculation shows a cli progress bar; a parallel one reports its progress
-#' with \pkg{progressr}, whose conditions are relayed by \pkg{future} from
-#' the workers, with the handlers set by [progressr::handlers()], or a cli
-#' progress bar when none is set. Without \pkg{progressr}, a parallel
-#' calculation shows no progress, and a message says so.
+#' The progress reporter of a calculation without progress bar (see
+#' `grid_progress()`), the default of the functions of the greedy search.
 #'
-#' @param progress whether to show the progress of the calculation
-#' @param total the number of models
-#' @param parallel whether the calculation is parallel. The function given to
-#'   `compute()` is then sent to the workers (as part of the tasks): it is a
-#'   progressor of \pkg{progressr}, which does not hold the data of the
-#'   calculation
-#' @param compute a function of one argument, the function without argument
-#'   to call after the calculation of each model
+#' @param total,label,compute see the value of `grid_progress()`
 #' @returns the value of `compute()`
 #' @noRd
-with_grid_progress <- function(progress, total, parallel, compute) {
-  if (!progress) {
-    return(compute(no_progress))
+no_grid_progress <- function(total, label, compute) {
+  compute(no_progress)
+}
+
+#' Progress of the calculation of a grid of models
+#'
+#' Returns a progress reporter: a function that shows the progress of one
+#' phase of the calculation of a grid of models with its own progress bar.
+#' The phases are the calculation of the models, then, with the greedy
+#' search, each pass of the neighbour restarts (see
+#' `greedy_neighbour_restarts()`), whose number of steps is only known when
+#' it starts. When `progress` is `TRUE`, a sequential calculation shows cli
+#' progress bars; a parallel one reports its progress with \pkg{progressr},
+#' whose conditions are relayed by \pkg{future} from the workers, with the
+#' handlers set by [progressr::handlers()], or a cli progress bar when none is
+#' set: the label of the phase is the message of the progressor, shown as the
+#' status of the cli bar. The neighbour restarts, computed by the main
+#' process, are shown in the same way as the calculation of the models.
+#' Without \pkg{progressr}, a parallel calculation shows no progress, and a
+#' message says so, once, when the reporter is created.
+#'
+#' @param progress whether to show the progress of the calculation
+#' @param parallel whether the calculation is parallel. The progress update
+#'   given to `compute()` (see below) is then sent to the workers (as part
+#'   of the tasks): it is a progressor of \pkg{progressr}, which does not
+#'   hold the data of the calculation
+#' @returns a function with arguments `total` (the number of steps of the
+#'   phase), `label` (the name of the phase, shown with its progress bar) and
+#'   `compute` (a function of one argument, the function without argument to
+#'   call after each step), which returns the value of `compute()`. A phase
+#'   without steps shows no progress bar
+#' @noRd
+grid_progress <- function(progress, parallel) {
+  use_progressr <- progress && parallel && has_progressr()
+  if (progress && parallel && !use_progressr) {
+    cli::cli_inform(
+      c(
+        "No progress bar during a parallel calculation without the
+        {.pkg progressr} package.",
+        "i" = "Install it to follow the progress of the calculation."
+      ),
+      class = "blvim_progress_parallel"
+    )
   }
-  if (parallel) {
-    if (!has_progressr()) {
-      cli::cli_inform(
-        c(
-          "No progress bar during a parallel calculation without the
-          {.pkg progressr} package.",
-          "i" = "Install it to follow the progress of the calculation."
-        ),
-        class = "blvim_progress_parallel"
-      )
+  show <- progress && (!parallel || use_progressr)
+  function(total, label, compute) {
+    if (!show || total == 0) {
       return(compute(no_progress))
     }
-    handlers <- if (is.null(getOption("progressr.handlers"))) {
-      list(progressr::handler_cli())
-    } else {
-      progressr::handlers()
+    if (use_progressr) {
+      handlers <- if (is.null(getOption("progressr.handlers"))) {
+        list(progressr::handler_cli())
+      } else {
+        progressr::handlers()
+      }
+      return(progressr::with_progress(
+        {
+          update <- progressr::progressor(steps = total, message = label)
+          compute(update)
+        },
+        handlers = handlers
+      ))
     }
-    return(progressr::with_progress(
-      {
-        update <- progressr::progressor(steps = total)
-        compute(update)
-      },
-      handlers = handlers
-    ))
+    # nocov start
+    frame <- environment()
+    cli::cli_progress_bar(label, total = total, .envir = frame)
+    compute(function() cli::cli_progress_update(.envir = frame))
+    # nocov end
   }
-  # nocov start
-  frame <- environment()
-  cli::cli_progress_bar("Computing models", total = total, .envir = frame)
-  compute(function() cli::cli_progress_update(.envir = frame))
-  # nocov end
 }
 
 #' Starting points of the models of the independent search
@@ -380,7 +407,7 @@ grid_model_starts <- function(costs, X, params, Z, kappa, bipartite, resolve) {
 #' @param keep_runs,active_tolerance the other parameters of the calculation,
 #'   as in `grid_blvim()`
 #' @param progress_update a function without argument, called after the
-#'   calculation of the model (see `with_grid_progress()`)
+#'   calculation of the model (see `grid_progress()`)
 #' @returns a function of a list with components `alpha`, `beta` and `Z` (the
 #'   parameters and the starting points of a model), which returns the result
 #'   of `grid_one_blvim()`
