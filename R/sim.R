@@ -38,36 +38,58 @@ check_side_location_data <- function(data, location_number, side,
 #' Checks the components of the location data that are interpreted (`names`,
 #' `positions` and `variables`), converting the names to a character vector,
 #' and, for a non bipartite model, that the origin and destination data are
-#' identical (only one of them can be given).
+#' identical (only one of them can be given, see `share_location_data()`).
 #'
 #' @param bipartite whether the model is bipartite
 #' @param origin_data,destination_data `NULL` or lists of data about the
 #'   origin and destination locations
-#' @param Y the flow matrix (origins in rows, destinations in columns)
+#' @param n_origins,n_destinations the numbers of origin and destination
+#'   locations
+#' @param call caller environment for proper error reporting
 #' @returns a list with two components, `origin` and `destination`, the
 #'   validated location data (empty lists for `NULL`)
 #' @noRd
-check_location_data <- function(bipartite, origin_data, destination_data, Y) {
-  call <- rlang::current_env()
-  origin_data <- check_side_location_data(origin_data, nrow(Y), "origin",
+check_location_data <- function(bipartite, origin_data, destination_data,
+                                n_origins, n_destinations,
+                                call = rlang::caller_env()) {
+  shared <- share_location_data(bipartite, origin_data, destination_data)
+  origin_data <- check_side_location_data(shared$origin, n_origins, "origin",
     call = call
   )
-  destination_data <- check_side_location_data(destination_data, ncol(Y),
-    "destination",
+  destination_data <- check_side_location_data(shared$destination,
+    n_destinations, "destination",
     call = call
   )
+  if (!bipartite && !identical(origin_data, destination_data)) {
+    cli::cli_abort(
+      paste(
+        "If {.arg bipartite} is {.val FALSE}, {.arg origin_data} and",
+        "{.arg destination_data} must be identical."
+      ),
+      call = call
+    )
+  }
+  list(origin = origin_data, destination = destination_data)
+}
+
+#' Share the location data of a non bipartite model
+#'
+#' A non bipartite model has a single set of locations: when the data of one
+#' side are missing (`NULL` or empty), those of the other side are used for
+#' both.
+#'
+#' @param bipartite whether the model is bipartite
+#' @param origin_data,destination_data `NULL` or lists of data about the
+#'   origin and destination locations
+#' @returns a list with two components, `origin` and `destination`, the
+#'   location data, unchanged for a bipartite model
+#' @noRd
+share_location_data <- function(bipartite, origin_data, destination_data) {
   if (!bipartite) {
-    if (length(origin_data) > 0) {
-      ## we keep only origin_data after checking that it is equal
-      ## to destination_data
-      if (length(destination_data) > 0) {
-        if (!identical(origin_data, destination_data)) {
-          cli::cli_abort("If {.arg bipartite} is {.val FALSE}, {.arg origin_data} and {.arg destination_data} must be identical.")
-        }
-      }
-      destination_data <- origin_data
-    } else {
+    if (length(origin_data) == 0) {
       origin_data <- destination_data
+    } else if (length(destination_data) == 0) {
+      destination_data <- origin_data
     }
   }
   list(origin = origin_data, destination = destination_data)
@@ -107,7 +129,9 @@ new_sim <- function(Y,
                     destination_data,
                     ...,
                     class = character()) {
-  location_data <- check_location_data(bipartite, origin_data, destination_data, Y)
+  location_data <- check_location_data(
+    bipartite, origin_data, destination_data, nrow(Y), ncol(Y)
+  )
   structure(
     list(
       Y = Y,

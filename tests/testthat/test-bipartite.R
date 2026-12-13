@@ -35,3 +35,32 @@ test_that("location data are copied in the non bipartite case", {
   expect_equal(origin_positions(model), config$pp)
   expect_equal(origin_names(model), location_data$names)
 })
+
+test_that("the location data of one side are used for both with a named cost matrix", {
+  ## the names of the cost matrix completed the missing side before it was
+  ## copied, so that the two sides differed
+  config <- create_locations(12, 12, seed = 0, symmetric = TRUE)
+  costs <- config$costs
+  dimnames(costs) <- list(paste0("c", 1:12), paste0("c", 1:12))
+  for (side in c("origin_data", "destination_data")) {
+    data <- stats::setNames(list(list(positions = config$pp)), side)
+    models <- list(
+      do.call(static_blvim, c(
+        list(costs, config$X, 1.5, 2, config$Z, bipartite = FALSE), data
+      )),
+      do.call(blvim, c(
+        list(costs, config$X, 1.5, 2, config$Z, bipartite = FALSE), data
+      )),
+      do.call(grid_blvim, c(
+        list(costs, config$X, c(1.2, 1.5), 2, config$Z, bipartite = FALSE),
+        data
+      ))[[2]]
+    )
+    for (model in models) {
+      expect_equal(origin_positions(model), config$pp)
+      expect_equal(destination_positions(model), config$pp)
+      expect_equal(origin_names(model), rownames(costs))
+      expect_equal(destination_names(model), rownames(costs))
+    }
+  }
+})

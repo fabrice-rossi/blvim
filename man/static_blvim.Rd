@@ -35,8 +35,9 @@ cost) at least one destination with a positive attractiveness.}
 \item{bipartite}{A logical scalar. When \code{TRUE} (default value), the origin
 and destination locations are considered to be distinct. When \code{FALSE}, a
 single set of locations plays both roles: the cost matrix must be square,
-the origin and destination location data are identical (\code{origin_data}
-and \code{destination_data} must be identical when both are given) and the
+the origin and destination location data are identical (when only one
+of \code{origin_data} and \code{destination_data} is given, it is used for both;
+when both are given, they must be identical) and the
 functions specific to this case, such as \code{\link[=terminals]{terminals()}}, can be used. In
 \code{\link[=blvim]{blvim()}} and \code{\link[=grid_blvim]{grid_blvim()}}, it also changes the default starting point
 (see the Initialisation and multiple runs section of \code{\link[=blvim]{blvim()}}).}
@@ -132,6 +133,11 @@ to follow the restrictions documented in \code{\link[=origin_positions<-]{origin
 to follow the restrictions documented in \code{\link[=origin_variables<-]{origin_variables<-()}} and
 \code{\link[=destination_variables<-]{destination_variables<-()}}
 }
+
+The location data are checked before any calculation. When \code{bipartite} is
+\code{FALSE}, a single set of locations plays both roles: the data given in one
+of \code{origin_data} and \code{destination_data} are used for both, the other being
+left to \code{NULL}.
 }
 }
 

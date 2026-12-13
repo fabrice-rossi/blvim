@@ -73,6 +73,11 @@
 #' to follow the restrictions documented in [`origin_variables<-()`] and
 #' [`destination_variables<-()`]
 #'
+#' The location data are checked before any calculation. When `bipartite` is
+#' `FALSE`, a single set of locations plays both roles: the data given in one
+#' of `origin_data` and `destination_data` are used for both, the other being
+#' left to `NULL`.
+#'
 #' @param costs A numeric cost matrix, with one row per origin and one column
 #'   per destination, without missing values. Infinite costs are allowed (an
 #'   origin does not reach a destination) but each origin must reach at least
@@ -87,8 +92,9 @@
 #' @param bipartite A logical scalar. When `TRUE` (default value), the origin
 #'   and destination locations are considered to be distinct. When `FALSE`, a
 #'   single set of locations plays both roles: the cost matrix must be square,
-#'   the origin and destination location data are identical (`origin_data`
-#'   and `destination_data` must be identical when both are given) and the
+#'   the origin and destination location data are identical (when only one
+#'   of `origin_data` and `destination_data` is given, it is used for both;
+#'   when both are given, they must be identical) and the
 #'   functions specific to this case, such as [terminals()], can be used. In
 #'   [blvim()] and [grid_blvim()], it also changes the default starting point
 #'   (see the Initialisation and multiple runs section of [blvim()]).
@@ -133,9 +139,12 @@
 static_blvim <- function(costs, X, alpha, beta, Z, bipartite = TRUE,
                          origin_data = NULL, destination_data = NULL) {
   check_model_inputs(costs, X, alpha, beta, Z, 1, bipartite, model = "static")
+  location <- model_location_data(
+    costs, bipartite, origin_data, destination_data
+  )
   Y <- we_oc(costs, X, alpha, beta, Z)
   new_sim_wpc(
-    Y, Z, costs, alpha, beta, bipartite, origin_data,
-    destination_data
+    Y, Z, costs, alpha, beta, bipartite, location$origin,
+    location$destination
   )
 }

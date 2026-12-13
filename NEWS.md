@@ -531,7 +531,14 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   each origin must reach a destination with a positive attractiveness, as its
   flows are not defined otherwise. The productions `X` must be positive, as
   documented, `iter_max` must be a positive integer and `precision` and
-  `epsilon` positive numbers.
+  `epsilon` positive numbers. The location data (`origin_data` and
+  `destination_data`) are also checked first: invalid data failed only once
+  all the models were computed.
+* for a non-bipartite model, `static_blvim()`, `blvim()` and `grid_blvim()`
+  use the location data given in only one of `origin_data` and
+  `destination_data` for both sides, as documented, also when the cost matrix
+  has row and column names: these names completed the other side, so that
+  the two sides differed and the call failed.
 * the quantiles of the flows of a collection (`quantile()` for a `sim_list`,
   variability plots of `autoplot()` and `grid_var_autoplot()`) are computed
   with a single sort instead of one call to `stats::quantile()` per flow,

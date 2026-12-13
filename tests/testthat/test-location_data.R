@@ -150,3 +150,22 @@ test_that("the location data of a non bipartite sim_df stay identical", {
   expect_identical(origin_names(models_df$sim[[2]]), letters[1:6])
   expect_identical(destination_positions(models_df$sim[[1]]), config$pp)
 })
+
+test_that("the model functions check the location data before any calculation", {
+  config <- create_locations(10, 12, seed = 1)
+  local_mocked_bindings(
+    we_oc = function(...) stop("computed"),
+    blvim_context = function(...) stop("computed"),
+    parallel_plan = function(...) stop("computed")
+  )
+  names <- list(names = letters[1:3])
+  expect_snapshot(error = TRUE, {
+    static_blvim(config$costs, config$X, 1.5, 2, config$Z, origin_data = names)
+  })
+  expect_snapshot(error = TRUE, {
+    blvim(config$costs, config$X, 1.5, 2, config$Z, destination_data = names)
+  })
+  expect_snapshot(error = TRUE, {
+    grid_blvim(config$costs, config$X, 1.5, 2, config$Z, origin_data = names)
+  })
+})

@@ -18,11 +18,43 @@ insert_names <- function(data, names) {
   data
 }
 
+#' Location data of a model
+#'
+#' Completes and validates the location data given to a model function
+#' (`static_blvim()`, `blvim()`, `grid_blvim()`), which call it before any
+#' calculation so that invalid data fail fast. For a non bipartite model, the
+#' data of one side are used for both when the other side has none (see
+#' `share_location_data()`); this is done before the names of the rows and
+#' columns of `costs` are used as location names when the data have no names,
+#' as these default names would otherwise make the two sides differ. The data
+#' are then checked with `check_location_data()`.
+#'
+#' @param costs the cost matrix
+#' @param bipartite whether the origin and destination locations are distinct
+#' @param origin_data,destination_data `NULL` or lists of data about the
+#'   origin and destination locations (see `new_sim()`)
+#' @param call caller environment for proper error reporting
+#' @returns a list with two components, `origin` and `destination`, the
+#'   completed and validated location data (empty lists when there are none)
+#' @noRd
+model_location_data <- function(costs, bipartite, origin_data,
+                                destination_data,
+                                call = rlang::caller_env()) {
+  shared <- share_location_data(bipartite, origin_data, destination_data)
+  check_location_data(bipartite,
+    insert_names(shared$origin, rownames(costs)),
+    insert_names(shared$destination, colnames(costs)),
+    nrow(costs), ncol(costs),
+    call = call
+  )
+}
+
 #' Create a production constrained spatial interaction model object
 #'
 #' Low level constructor of the `sim_wpc` class (Wilson's production
-#' constrained model). The names of the rows and columns of `costs` are used
-#' as location names when the location data have no names.
+#' constrained model). The location data are completed and validated by
+#' `model_location_data()`: the names of the rows and columns of `costs` are
+#' used as location names when the location data have no names.
 #'
 #' @param Y the flow matrix, with one row per origin and one column per
 #'   destination
@@ -39,11 +71,14 @@ insert_names <- function(data, names) {
 #' @noRd
 new_sim_wpc <- function(Y, Z, costs, alpha, beta, bipartite, origin_data,
                         destination_data, ..., class = character()) {
+  location <- model_location_data(
+    costs, bipartite, origin_data, destination_data
+  )
   new_sim(Y,
     Z,
     bipartite,
-    insert_names(origin_data, rownames(costs)),
-    insert_names(destination_data, colnames(costs)),
+    location$origin,
+    location$destination,
     costs = costs,
     alpha = alpha,
     beta = beta,

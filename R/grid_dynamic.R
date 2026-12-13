@@ -241,6 +241,11 @@ grid_blvim <- function(costs, X, alphas, betas, Z = NULL,
   check_model_inputs(costs, X, alphas, betas, Z, kappa, bipartite,
     model = "grid"
   )
+  location <- model_location_data(
+    costs, bipartite, origin_data, destination_data
+  )
+  origin_data <- location$origin
+  destination_data <- location$destination
   check_run_parameters(
     epsilon, iter_max, precision, keep_runs, active_tolerance
   )
