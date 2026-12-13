@@ -210,17 +210,17 @@ cities (Nantes, Rennes and Angers).</p>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>axis.text.x <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>angle <span class="op">=</span> <span class="fl">90</span>, vjust <span class="op">=</span> <span class="fl">0.5</span>, hjust <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Log population"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="french-cities_files/figure-html/french_cities_log_pop_flow_vars-1.png" class="r-plt" alt="A variability plot matrix for flows from large cities (y-axis) to small cities (x-axis). One of the main differences with the non-bipartite case is the absence of a dominant diagonal. Vaulx-en-Velin and Arles have full columns of light blue squares, showing that they receive flows from almost all origin locations, with large black median outlines (high median flows) from the eastern cities for Vaulx-en-Velin and from the southern ones for Arles, and small or no dark blue squares. Saint-Herblain receives large median flows from Nantes, Rennes and Angers. Paris sends its flow to several cities around Paris (large light blue squares without outline for Saint-Ouen-sur-Seine, Fontenay-sous-Bois, Sevran, Gennevilliers and Massy), and Massy also has a column of light blue squares. The matrix also shows large empty zones corresponding to cities that never receive any significant flows: Vannes, La Roche-sur-Yon, Chelles, Corbeil-Essonnes, Épinay-sur-Seine, Sartrouville and Bondy." width="672"></p>
-<p>Random starting points have their limits in this bipartite case. With
-100 random starting points shared by all the parameter pairs, about 140
-of the 900 models have a strictly lower potential than with the greedy
-search (and about 115 models with the population as the production
-constraint, below). Most of these differences concern the small city
-around Paris that receives the flow of Paris. These cities are close to
-each other, so configurations that differ only by this city have close
-potentials, and the random starting points select one of them almost
-arbitrarily, producing small scattered clusters. With the greedy search,
-which moves active destinations to nearby ones, the active city around
-Paris changes in an orderly way with the parameters:
+<p>Random starting points have their limits in this bipartite case. In
+our runs, with 100 random starting points shared by all the parameter
+pairs, about 140 of the 900 models had a strictly lower potential than
+with the greedy search (and about 115 models with the population as the
+production constraint, below). Most of these differences concern the
+small city around Paris that receives the flow of Paris. These cities
+are close to each other, so configurations that differ only by this city
+have close potentials, and the random starting points select one of them
+almost arbitrarily, producing small scattered clusters. With the greedy
+search, which moves active destinations to nearby ones, the active city
+around Paris changes in an orderly way with the parameters:
 Saint-Ouen-sur-Seine (or Gennevilliers) for the smallest cost scales,
 Sevran or Fontenay-sous-Bois for intermediate ones and Massy for the
 largest ones. The other differences mostly let one more peripheral city

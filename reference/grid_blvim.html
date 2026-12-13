@@ -203,7 +203,11 @@ complete fitted models of all the runs are kept in each model of the grid
 
 <dt id="arg-progress">progress<a class="anchor" aria-label="anchor" href="#arg-progress"></a></dt>
 <dd><p>if <code>TRUE</code>, a progress bar is shown during the calculation
-(defaults to <code>FALSE</code>)</p></dd>
+(defaults to <code>FALSE</code>). With <code>search = "greedy"</code>, the calculation of the
+models is the first of two phases: the progress bar of the neighbour
+restarts (see the Greedy search section) follows, started again at each
+pass, as their number is not known in advance. For a parallel
+calculation, see the section "Parallel computation"</p></dd>
 
 
 <dt id="arg-search">search<a class="anchor" aria-label="anchor" href="#arg-search"></a></dt>
@@ -323,6 +327,56 @@ whether the move was <code>accepted</code>, and <code>keep_runs = TRUE</code> ke
 corresponding models.</p>
 </div>
 
+    </div>
+    <div class="section level2">
+    <h2 id="parallel-computation">Parallel computation<a class="anchor" aria-label="anchor" href="#parallel-computation"></a></h2>
+
+
+
+<p>The calculations are spread over the workers of the plan set with
+<code><a href="https://future.futureverse.org/reference/plan.html" class="external-link">future::plan()</a></code>, when the <span class="pkg">future.apply</span> package is installed and
+the plan has several workers, for instance:</p>
+<p></p><div class="sourceCode r"><pre><code><span><span class="fu">future</span><span class="fu">::</span><span class="fu"><a href="https://future.futureverse.org/reference/plan.html" class="external-link">plan</a></span><span class="op">(</span><span class="fu">future</span><span class="fu">::</span><span class="va"><a href="https://future.futureverse.org/reference/multisession.html" class="external-link">multisession</a></span>, workers <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
+<span><span class="va">models</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/grid_blvim.html">grid_blvim</a></span><span class="op">(</span><span class="va">costs</span>, <span class="va">X</span>, <span class="va">alphas</span>, <span class="va">betas</span>, <span class="fu"><a href="../reference/blvim_initialise.html">blvim_initialise</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">20</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">future</span><span class="fu">::</span><span class="fu"><a href="https://future.futureverse.org/reference/plan.html" class="external-link">plan</a></span><span class="op">(</span><span class="fu">future</span><span class="fu">::</span><span class="va"><a href="https://future.futureverse.org/reference/sequential.html" class="external-link">sequential</a></span><span class="op">)</span></span></code></pre><p></p></div>
+<p>With <code>search = "independent"</code>, each model is computed by one worker, with
+all its starting points. A generator of starting points
+(<code><a href="blvim_initialise.html">blvim_initialise()</a></code> or a function) is evaluated for each model in the
+main process, before the parallel calculation, exactly as in a sequential
+calculation: with <code>shared_start = FALSE</code>, the starting points of all the
+models are therefore held in memory at once.</p>
+<p>With <code>search = "greedy"</code>, the models of each value of <code>alpha</code> (its sweep
+over <code>beta</code>) are computed by one worker: this phase uses at most as many
+workers as there are values of <code>alpha</code>. The neighbour restarts are then
+computed in the main process. The random numbers of the search (the
+starting points, some of the candidate moves, the restarts) come from
+independent random streams, one for each value of <code>alpha</code> and one for the
+neighbour restarts, created from the seed of the session before the
+parallel calculation.</p>
+<p>In both cases, the results do not depend on the plan. With
+<code>progress = TRUE</code>, the progress of the calculation of the models by the
+workers is reported with the <span class="pkg">progressr</span> package, if it is installed,
+with the handlers set by <code><a href="https://progressr.futureverse.org/reference/handlers.html" class="external-link">progressr::handlers()</a></code>, or a cli progress bar
+when none is set (without <span class="pkg">progressr</span>, a message says that no
+progress is shown). In a non-interactive session (a script run with
+<code>Rscript</code>, for instance), <span class="pkg">progressr</span> shows the progress only when
+<code>options(progressr.enable = TRUE)</code> is set. The neighbour restarts of the
+greedy search, computed in the main process, are shown with a cli progress
+bar, as in a sequential calculation.</p>
+<p>The section "Parallel computation" of <a href="blvim-package.html">blvim-package</a> describes what
+holds for all the parallel calculations of the package: the threads of the
+workers, the calls of <code>grid_blvim()</code> by the workers of another parallel
+calculation and the workers on other machines.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="threads">Threads<a class="anchor" aria-label="anchor" href="#threads"></a></h2>
+
+
+
+<p>For the models with less than 500 destinations, the linear algebra library
+uses a single thread during the calculation, which is faster with a
+multi-threaded BLAS. This is set by the <code>blvim.threads</code> option (see the
+package options in <a href="blvim-package.html">blvim-package</a>).</p>
     </div>
     <div class="section level2">
     <h2 id="location-data">Location data<a class="anchor" aria-label="anchor" href="#location-data"></a></h2>

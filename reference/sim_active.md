@@ -105,7 +105,8 @@ stored tolerance by default (`active_tolerance = NULL`), so that their
 results are consistent with the calculation, whatever the current value
 of the option. A different value can be given explicitly to each of
 them. For a model without stored tolerance, the default is the current
-value of the option.
+value of the option. The options of the package are listed in
+[blvim-package](https://fabrice-rossi.github.io/blvim/reference/blvim-package.md).
 
 ## See also
 

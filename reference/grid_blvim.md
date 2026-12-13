@@ -145,7 +145,11 @@ grid_blvim(
 - progress:
 
   if `TRUE`, a progress bar is shown during the calculation (defaults to
-  `FALSE`)
+  `FALSE`). With `search = "greedy"`, the calculation of the models is
+  the first of two phases: the progress bar of the neighbour restarts
+  (see the Greedy search section) follows, started again at each pass,
+  as their number is not known in advance. For a parallel calculation,
+  see the section "Parallel computation"
 
 - search:
 
@@ -282,6 +286,60 @@ gives them in order, with the kind of `move` (`"large beta"`, `"start"`,
 `"neighbour"`), the `destinations` concerned (the number of active
 destinations of the starting point for `"random"`) and whether the move
 was `accepted`, and `keep_runs = TRUE` keeps the corresponding models.
+
+## Parallel computation
+
+The calculations are spread over the workers of the plan set with
+[`future::plan()`](https://future.futureverse.org/reference/plan.html),
+when the future.apply package is installed and the plan has several
+workers, for instance:
+
+    future::plan(future::multisession, workers = 4)
+    models <- grid_blvim(costs, X, alphas, betas, blvim_initialise(n = 20))
+    future::plan(future::sequential)
+
+With `search = "independent"`, each model is computed by one worker,
+with all its starting points. A generator of starting points
+([`blvim_initialise()`](https://fabrice-rossi.github.io/blvim/reference/blvim_initialise.md)
+or a function) is evaluated for each model in the main process, before
+the parallel calculation, exactly as in a sequential calculation: with
+`shared_start = FALSE`, the starting points of all the models are
+therefore held in memory at once.
+
+With `search = "greedy"`, the models of each value of `alpha` (its sweep
+over `beta`) are computed by one worker: this phase uses at most as many
+workers as there are values of `alpha`. The neighbour restarts are then
+computed in the main process. The random numbers of the search (the
+starting points, some of the candidate moves, the restarts) come from
+independent random streams, one for each value of `alpha` and one for
+the neighbour restarts, created from the seed of the session before the
+parallel calculation.
+
+In both cases, the results do not depend on the plan. With
+`progress = TRUE`, the progress of the calculation of the models by the
+workers is reported with the progressr package, if it is installed, with
+the handlers set by
+[`progressr::handlers()`](https://progressr.futureverse.org/reference/handlers.html),
+or a cli progress bar when none is set (without progressr, a message
+says that no progress is shown). In a non-interactive session (a script
+run with `Rscript`, for instance), progressr shows the progress only
+when `options(progressr.enable = TRUE)` is set. The neighbour restarts
+of the greedy search, computed in the main process, are shown with a cli
+progress bar, as in a sequential calculation.
+
+The section "Parallel computation" of
+[blvim-package](https://fabrice-rossi.github.io/blvim/reference/blvim-package.md)
+describes what holds for all the parallel calculations of the package:
+the threads of the workers, the calls of `grid_blvim()` by the workers
+of another parallel calculation and the workers on other machines.
+
+## Threads
+
+For the models with less than 500 destinations, the linear algebra
+library uses a single thread during the calculation, which is faster
+with a multi-threaded BLAS. This is set by the `blvim.threads` option
+(see the package options in
+[blvim-package](https://fabrice-rossi.github.io/blvim/reference/blvim-package.md)).
 
 ## Location data
 

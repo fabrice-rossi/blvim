@@ -139,9 +139,18 @@ simple example, all models send their flows to the central location as
 soon as <span class="math inline">\(\frac{1}{\beta}\)</span> is slightly
 larger than 1, so we restrict <span class="math inline">\(\frac{1}{\beta}\)</span> to <span class="math inline">\([0.5, 1.75]\)</span> and <span class="math inline">\(\alpha\)</span> to <span class="math inline">\([1.05, 1.75]\)</span>.</p>
 <p>The collection of models is computed by <code><a href="../reference/grid_blvim.html">grid_blvim()</a></code> as
-follows. Note that while we could specify the location data as
-parameters of the call, it is generally simpler to do so on the
-resulting <code><a href="../reference/sim_list.html">sim_list()</a></code>.</p>
+follows. Each model is computed independently (the default
+<code>search = "independent"</code>) from a single starting point, the
+uniform attractivenesses <code>location_att</code>. This is enough for
+this small and symmetric example, but in general the potential has
+several local maxima, which a single starting point can miss: the greedy
+search used for the European cities below
+(<code>search = "greedy"</code>) is then recommended. The location data
+could be given as parameters of the call (<code>origin_data</code> and
+<code>destination_data</code>, as in <code><a href="../articles/tutorial.html">vignette("tutorial")</a></code>);
+for a collection of models, they can also be set afterwards on the
+resulting <code><a href="../reference/sim_list.html">sim_list()</a></code>, for all the models at once, as we do
+here.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">models</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/grid_blvim.html">grid_blvim</a></span><span class="op">(</span><span class="va">costs</span>,</span>
 <span>  <span class="va">location_prod</span>,</span>
@@ -580,16 +589,17 @@ number of possible moves is large, hence the seed.</p>
 <div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/destination_positions.html">destination_positions</a></span><span class="op">(</span><span class="va">euro_models</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">eurodist_coord</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">euro_models_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_df.html">sim_df</a></span><span class="op">(</span><span class="va">euro_models</span><span class="op">)</span></span></code></pre></div>
-<p>All the models converged, and the selected runs need at most about
-300 iterations, as most of them start from the maximum of a neighbouring
-model. Convergence is almost immediate for large values of the cost
-scale (on the right of the figure), where all the flows go to a single
-city, and slowest in the transition region between configurations with
-several active cities and the concentrated ones.</p>
+<p>All the models converged, and the selected runs (the runs that give
+the maxima retained for the models, see <code><a href="../reference/sim_logs.html">sim_logs()</a></code>) need at
+most 233 iterations, as most of them start from the maximum of a
+neighbouring model. Convergence is almost immediate for large values of
+the cost scale (on the right of the figure), where all the flows go to a
+single city, and slowest in the transition region between configurations
+with several active cities and the concentrated ones.</p>
 <div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">euro_models_df</span>, <span class="va">iterations</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_viridis.html" class="external-link">scale_fill_viridis_c</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="grid_files/figure-html/euro_cities_iterations-1.png" class="r-plt" alt="A heatmap plot showing the iteration numbers of the selected runs relative to two model parameters: alpha (return to scale) on the y-axis (ranging from 1.05 to 1.75) and one over beta (cost scale) on the x-axis (ranging from 50 to 750). Iteration numbers are represented by a colour gradient, where dark purple indicates fast convergence (a few iterations) and bright yellow indicates slow convergence (up to about 300 iterations). The upper right triangle (large cost scale, especially for large return to scale) is uniformly dark: convergence takes a few iterations. Slower convergence (100 to 200 iterations) occurs in a diagonal band going from a cost scale of about 250 for the largest return to scale to about 750 for the smallest one. The two slowest models (about 300 iterations) are isolated, at a cost scale of about 280 and a return to scale of about 1.05 and 1.14." width="576" style="display: block; margin: auto;"></p>
+<p><img src="grid_files/figure-html/euro_cities_iterations-1.png" class="r-plt" alt="A heatmap plot showing the iteration numbers of the selected runs relative to two model parameters: alpha (return to scale) on the y-axis (ranging from 1.05 to 1.75) and one over beta (cost scale) on the x-axis (ranging from 50 to 750). Iteration numbers are represented by a colour gradient, where dark purple indicates fast convergence (a few iterations) and bright yellow indicates slow convergence (up to about 230 iterations). The upper right triangle (large cost scale, especially for large return to scale) is uniformly dark: convergence takes a few iterations. Slower convergence (100 to 200 iterations) occurs in a diagonal band going from a cost scale of about 230 for the largest return to scale to about 750 for the smallest one. The slowest model (about 230 iterations) lies in this band, at a cost scale of about 510 and a return to scale of about 1.15." width="576" style="display: block; margin: auto;"></p>
 <p>The full range of diversity possible with 21 cities is covered in the
 parameter space, which indicates that extending the parameter range is
 unlikely to uncover SIMs that differ significantly from those obtained
@@ -645,31 +655,31 @@ space rather than to identify distinct clusters.</p>
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">euro_models_hc</span>, hang <span class="op">=</span> <span class="op">-</span><span class="fl">1</span>, labels <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <p><img src="grid_files/figure-html/euro_cities_dendrogram-1.png" class="r-plt" alt="A Cluster Dendrogram for European city models using the ward.D2 method. The tree splits into two primary branches at a height of approximately 310. The left branch contains a large group of identical models (merged at a height of zero) joined by a few slightly different ones below a height of 35, representing highly similar models. The right branch splits again at a height of approximately 145 into two groups, which are further subdivided into several smaller groups at heights between 15 and 65, indicating higher variability among those model classes." width="700"></p>
 <p>The clusters are well organised on the parameter set.</p>
-<p>The greedy search matters here. If we fit each model independently
-from 100 random starting points generated by
-<code><a href="../reference/blvim_initialise.html">blvim_initialise()</a></code> (shared by all the parameter pairs with
-<code>shared_start = TRUE</code>), about 110 of the 900 selected runs
-have a strictly lower potential than the maxima found by the greedy
-search, which takes about half the time. In most cases, the better
-configuration lets one more isolated city keep its own production,
-Athens or Stockholm, in addition to the flows sent to Lyon: those maxima
-are rarely reached from random starting points, even with 100 of them,
-and increasing their number is not an efficient remedy. With random
-starting points, the clustering also shows a small cluster in which
-Copenhagen appears as a secondary destination: it disappears with the
-greedy search, as a configuration in which Stockholm keeps its own
-production instead has a higher potential. The greedy search is not
-guaranteed to find the global maximum either (the random starting points
-find a slightly better maximum, by less than 1 %, for 10 models), so the
-boundaries between the regions of the parameter space and the small
-clusters must still be interpreted with care: they may be artefacts of
-the optimisation rather than properties of the model.</p>
 <div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">euro_models_df</span><span class="op">$</span><span class="va">cluster</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">as.factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/cutree.html" class="external-link">cutree</a></span><span class="op">(</span><span class="va">euro_models_hc</span>, k <span class="op">=</span> <span class="fl">16</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">euro_models_df</span>, <span class="va">cluster</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guides.html" class="external-link">guides</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guide_legend.html" class="external-link">guide_legend</a></span><span class="op">(</span>nrow <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="grid_files/figure-html/euro_cities_df_cluster-1.png" class="r-plt" alt="A heatmap showing the distribution of 16 clusters across a parameter space defined by alpha (y-axis) and 1/beta (x-axis) for European city models. The clusters are organised in regular successive diagonal bands, going from cluster 1 on the left (1/beta below about 120) to cluster 15 (pink) which dominates the right side of the space (1/beta above about 400 for the largest values of alpha, and about 750 for small ones), preceded by bands of clusters 11, 12 and 14. Cluster 13 is a band at the bottom (alpha below about 1.35 and 1/beta between about 340 and 630), and cluster 16 occupies a thin strip at the bottom right (the smallest values of alpha and 1/beta between about 580 and 750)." width="768" style="display: block; margin: auto;"></p>
+<p>The greedy search matters here. In our runs, when we fitted each
+model independently from 100 random starting points generated by
+<code><a href="../reference/blvim_initialise.html">blvim_initialise()</a></code> (shared by all the parameter pairs with
+<code>shared_start = TRUE</code>), about one model in eight reached a
+strictly lower potential than the maximum found by the greedy search,
+which took about half the time. In most cases, the better configuration
+lets one more isolated city keep its own production, Athens or
+Stockholm, in addition to the flows sent to Lyon: those maxima are
+rarely reached from random starting points, even with 100 of them, and
+increasing their number is not an efficient remedy. With random starting
+points, the clustering also showed a small cluster in which Copenhagen
+appears as a secondary destination: it disappears with the greedy
+search, as a configuration in which Stockholm keeps its own production
+instead has a higher potential. The greedy search is not guaranteed to
+find the global maximum either (the random starting points found a
+slightly better maximum, by less than 1 %, for about 1 % of the models),
+so the boundaries between the regions of the parameter space and the
+small clusters must still be interpreted with care: they may be
+artefacts of the optimisation rather than properties of the model.</p>
 <p>The variability plot shows mostly dark blue disks filling their
 median outline, with no light blue ring. This means that the clusters
 are relatively homogeneous in terms of destination flows, and thus
@@ -781,11 +791,71 @@ present in some configurations only (compare 4 to 8, for instance).</p>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>axis.text <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span>, axis.ticks <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="grid_files/figure-html/euro_cities_cluster_four_content-1.png" class="r-plt" alt="A faceted grid of network flow maps. Unlike the previous exploration, this grid shows high stability across all 16 facets. In every panel, the main flow arrows are nearly identical, converging on two main hubs, Brussels in the north and Lyon in the centre, illustrating that the cluster is largely homogeneous. Some panels (for instance 3, 7 and 8) show additional thin arrows towards peripheral cities such as Lisbon, Gibraltar and Stockholm. The country borders are drawn in light grey under the map." width="816" style="display: block; margin: auto;"></p>
+</div>
+</div>
+<div class="section level2">
+<h2 id="computing-large-grids">Computing large grids<a class="anchor" aria-label="anchor" href="#computing-large-grids"></a>
+</h2>
+<p>The grids of this vignette are small enough to be computed
+sequentially. Larger grids (more values of the parameters, more
+locations, more starting points) can be computed in parallel with the <a href="https://future.futureverse.org/" class="external-link">future</a> framework: when the
+<code>future.apply</code> package is installed,
+<code><a href="../reference/grid_blvim.html">grid_blvim()</a></code> (as well as the multiple starting points of
+<code><a href="../reference/blvim.html">blvim()</a></code>) spreads its calculations over the workers of the
+plan set with <code><a href="https://future.futureverse.org/reference/plan.html" class="external-link">future::plan()</a></code>. For instance, the grid of the
+European cities can be computed with four local workers, with a progress
+bar:</p>
+<div class="sourceCode" id="cb49"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">future</span><span class="fu">::</span><span class="fu"><a href="https://future.futureverse.org/reference/plan.html" class="external-link">plan</a></span><span class="op">(</span><span class="fu">future</span><span class="fu">::</span><span class="va"><a href="https://future.futureverse.org/reference/multisession.html" class="external-link">multisession</a></span>, workers <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span></span>
+<span><span class="va">euro_models</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/grid_blvim.html">grid_blvim</a></span><span class="op">(</span><span class="va">eurodist_mat</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">21</span><span class="op">)</span>,</span>
+<span>  alphas <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">1.05</span>, <span class="fl">1.75</span>, length.out <span class="op">=</span> <span class="fl">30</span><span class="op">)</span>,</span>
+<span>  betas <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">750</span>, length.out <span class="op">=</span> <span class="fl">30</span><span class="op">)</span>,</span>
+<span>  bipartite <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  iter_max <span class="op">=</span> <span class="fl">4000</span>,</span>
+<span>  search <span class="op">=</span> <span class="st">"greedy"</span>,</span>
+<span>  progress <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu">future</span><span class="fu">::</span><span class="fu"><a href="https://future.futureverse.org/reference/plan.html" class="external-link">plan</a></span><span class="op">(</span><span class="fu">future</span><span class="fu">::</span><span class="va"><a href="https://future.futureverse.org/reference/sequential.html" class="external-link">sequential</a></span><span class="op">)</span></span></code></pre></div>
+<p>A few points are worth knowing (see the Parallel computation section
+of <code><a href="../reference/grid_blvim.html">grid_blvim()</a></code> for details):</p>
+<ul>
+<li>the results do not depend on the plan: the random numbers (the
+starting points generated by <code><a href="../reference/blvim_initialise.html">blvim_initialise()</a></code>, the random
+choices of the greedy search) are drawn as in a sequential calculation,
+so that the same seed gives the same models whatever the number of
+workers;</li>
+<li>with the independent search (<code>search = "independent"</code>,
+the default), all the models are computed in parallel. The greedy search
+follows the values of <span class="math inline">\(\beta\)</span> of each
+value of <span class="math inline">\(\alpha\)</span> in parallel, and
+then restarts the models from their neighbours sequentially: it uses at
+most as many workers as there are values of <span class="math inline">\(\alpha\)</span>. It remains in general preferable
+to many random starting points (see the European cities above);</li>
+<li>with <code>progress = TRUE</code>, the progress of a parallel
+calculation is reported by the workers with the <code>progressr</code>
+package, when it is installed, with the handlers set by
+<code><a href="https://progressr.futureverse.org/reference/handlers.html" class="external-link">progressr::handlers()</a></code>, or a cli progress bar when none is
+set; the neighbour restarts of the greedy search, computed afterwards by
+the main process, have a second progress bar (cli);</li>
+<li>with workers on other machines, such as a <code>cluster</code> plan
+on the nodes of a computing cluster, set <code>gc = FALSE</code> in the
+plan, for instance
+<code>future::plan(future::cluster, workers = cl, gc = FALSE)</code>,
+which avoids an exchange with each worker after each of its
+futures;</li>
+<li>each worker uses a single thread of the linear algebra library (see
+the package options in <code>?blvim-package</code>).</li>
+</ul>
+</div>
+<div class="section level2">
+<h2 id="further-examples">Further examples<a class="anchor" aria-label="anchor" href="#further-examples"></a>
+</h2>
 <p>A second case study, with bipartite flows from the largest French
 cities to the smallest ones and the effect of the production
 constraints, is available on the <a href="https://fabrice-rossi.github.io/blvim/articles/french-cities.html">package
 website</a>.</p>
-</div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

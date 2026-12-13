@@ -218,6 +218,30 @@ Akamatsu, and Kogure in a recent paper
   [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md),
   to keep the complete fitted models of all the runs (see
   [`sim_runs()`](https://fabrice-rossi.github.io/blvim/reference/sim_runs.md)).
+- the runs of the multiple starting points of
+  [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
+  and the models of
+  [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md)
+  with the independent search are computed in parallel with the future
+  framework when the future.apply package is installed and the plan set
+  by
+  [`future::plan()`](https://future.futureverse.org/reference/plan.html)
+  has several workers. The results do not depend on the plan, and each
+  worker uses a single thread of the linear algebra library. The greedy
+  search of
+  [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md)
+  follows the values of `beta` of the different values of `alpha` in
+  parallel, with an independent random stream for each value of `alpha`,
+  so that its results do not depend on the plan either. With
+  `progress = TRUE`, the progress of a parallel calculation of
+  [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md)
+  is reported by the workers with the progressr package, when it is
+  installed (with the handlers of
+  [`progressr::handlers()`](https://progressr.futureverse.org/reference/handlers.html),
+  or a cli progress bar by default). With `search = "greedy"`, the
+  progress bar of the models (phase 1/2) is followed by a cli progress
+  bar of the neighbour restarts (phase 2/2), computed by the main
+  process, started again at each pass.
 - the logs of the runs of
   [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
   (see
@@ -641,6 +665,12 @@ Akamatsu, and Kogure in a recent paper
   is now a case study on the package website, “Case study: bipartite
   flows between French cities”, which reduces the size and the build
   time of the package.
+- the new section “Computing large grids” of
+  [`vignette("grid")`](https://fabrice-rossi.github.io/blvim/articles/grid.md)
+  explains how to compute the models of
+  [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md)
+  in parallel with a future plan, with a progress bar and reproducible
+  results.
 - the documentation has been proofread, with more cross-references
   between related functions and corrections of several inaccuracies.
 
@@ -773,6 +803,27 @@ Akamatsu, and Kogure in a recent paper
   parameters of the plots as
   [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
   does for a `sim_list`.
+
+- Armadillo no longer parallelises the element-wise operations of the
+  C++ code with OpenMP. It brought no gain for the sizes of the models,
+  and its threads competed with those of a multi-threaded BLAS: with
+  both running as many threads as available cores, the gradient ascent
+  could be dozens of times slower.
+
+- the models with less than 500 destinations are computed with a single
+  thread of the linear algebra library, which is several times faster
+  with a multi-threaded BLAS such as OpenBLAS. The new `blvim.threads`
+  option sets the number of threads of
+  [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md),
+  [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md),
+  [`sim_stability()`](https://fabrice-rossi.github.io/blvim/reference/sim_stability.md)
+  and
+  [`sim_sensitivity()`](https://fabrice-rossi.github.io/blvim/reference/sim_sensitivity.md),
+  and the package options are documented in `?blvim-package`. The
+  threads of a BLAS built with OpenMP are always controlled, those of
+  the other builds when the suggested package RhpcBLASctl is installed;
+  otherwise, a message of class `blvim_thread_control` explains how to
+  set them.
 
 ## blvim 0.1.1
 

@@ -192,17 +192,17 @@ Vannes, La Roche-sur-Yon, Chelles, Corbeil-Essonnes, Épinay-sur-Seine,
 Sartrouville and
 Bondy.](french-cities_files/figure-html/french_cities_log_pop_flow_vars-1.png)
 
-Random starting points have their limits in this bipartite case. With
-100 random starting points shared by all the parameter pairs, about 140
-of the 900 models have a strictly lower potential than with the greedy
-search (and about 115 models with the population as the production
-constraint, below). Most of these differences concern the small city
-around Paris that receives the flow of Paris. These cities are close to
-each other, so configurations that differ only by this city have close
-potentials, and the random starting points select one of them almost
-arbitrarily, producing small scattered clusters. With the greedy search,
-which moves active destinations to nearby ones, the active city around
-Paris changes in an orderly way with the parameters:
+Random starting points have their limits in this bipartite case. In our
+runs, with 100 random starting points shared by all the parameter pairs,
+about 140 of the 900 models had a strictly lower potential than with the
+greedy search (and about 115 models with the population as the
+production constraint, below). Most of these differences concern the
+small city around Paris that receives the flow of Paris. These cities
+are close to each other, so configurations that differ only by this city
+have close potentials, and the random starting points select one of them
+almost arbitrarily, producing small scattered clusters. With the greedy
+search, which moves active destinations to nearby ones, the active city
+around Paris changes in an orderly way with the parameters:
 Saint-Ouen-sur-Seine (or Gennevilliers) for the smallest cost scales,
 Sevran or Fontenay-sous-Bois for intermediate ones and Massy for the
 largest ones. The other differences mostly let one more peripheral city

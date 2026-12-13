@@ -156,13 +156,15 @@ residents of a city stay in the city, at no cost, as the diagonal of
 <p>The names and the positions of the cities are not used by the model,
 but they are needed by most of the representations of the results. They
 can be given at creation with the <code>origin_data</code> and
-<code>destination_data</code> arguments, which saves setting them on
-each model with <code>origin_positions&lt;-()</code> and
-<code>destination_positions&lt;-()</code>. For a non-bipartite model,
-both must be identical. The positions are the longitudes and latitudes
-of the town halls, whose columns are renamed <code>longitude</code> and
-<code>latitude</code>: the axis titles of the maps come from these
-names.</p>
+<code>destination_data</code> arguments, as here, or set afterwards with
+<code>origin_positions&lt;-()</code>,
+<code>destination_positions&lt;-()</code> and the other replacement
+functions, on a model or on a whole collection of models (see
+<code><a href="../articles/grid.html">vignette("grid")</a></code>). For a non-bipartite model, both
+arguments must be identical. The positions are the longitudes and
+latitudes of the town halls, whose columns are renamed
+<code>longitude</code> and <code>latitude</code>: the axis titles of the
+maps come from these names.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">positions</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">cities</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"th_longitude"</span>, <span class="st">"th_latitude"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">positions</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"longitude"</span>, <span class="st">"latitude"</span><span class="op">)</span></span>

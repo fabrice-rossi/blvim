@@ -80,12 +80,14 @@ at no cost, as the diagonal of `times` is zero.
 The names and the positions of the cities are not used by the model, but
 they are needed by most of the representations of the results. They can
 be given at creation with the `origin_data` and `destination_data`
-arguments, which saves setting them on each model with
-`origin_positions<-()` and `destination_positions<-()`. For a
-non-bipartite model, both must be identical. The positions are the
-longitudes and latitudes of the town halls, whose columns are renamed
-`longitude` and `latitude`: the axis titles of the maps come from these
-names.
+arguments, as here, or set afterwards with `origin_positions<-()`,
+`destination_positions<-()` and the other replacement functions, on a
+model or on a whole collection of models (see
+[`vignette("grid")`](https://fabrice-rossi.github.io/blvim/articles/grid.md)).
+For a non-bipartite model, both arguments must be identical. The
+positions are the longitudes and latitudes of the town halls, whose
+columns are renamed `longitude` and `latitude`: the axis titles of the
+maps come from these names.
 
 ``` r
 

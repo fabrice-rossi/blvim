@@ -71,7 +71,13 @@ Estimates Boltzmann–Lotka–Volterra (BLV) interaction model efficiently. Enab
     <h2 id="package-options">Package options<a class="anchor" aria-label="anchor" href="#package-options"></a></h2>
 
 
-<ul><li><p><code>blvim.name_avoid_flows</code>: default value of the <code>name_avoid_flows</code>
+<ul><li><p><code>blvim.active_tolerance</code>: default threshold on the rescaled
+attractivenesses above which a destination is considered active, <code>1e-5</code>
+when the option is not set. It is the default of the <code>active_tolerance</code>
+argument of <code><a href="blvim.html">blvim()</a></code> and <code><a href="grid_blvim.html">grid_blvim()</a></code>, and it is stored in the models
+(see the section "Tolerance of the active destinations" of
+<code><a href="sim_active.html">sim_active()</a></code>).</p></li>
+<li><p><code>blvim.name_avoid_flows</code>: default value of the <code>name_avoid_flows</code>
 argument of the flow maps with names (<code><a href="autoplot.sim.html">autoplot.sim()</a></code>,
 <code><a href="grid_autoplot.html">grid_autoplot()</a></code>, <code><a href="autoplot.sim_list.html">autoplot.sim_list()</a></code> and <code><a href="grid_var_autoplot.html">grid_var_autoplot()</a></code>),
 0.25 when the option is not set: with ggrepel, the names avoid the drawn
@@ -81,6 +87,79 @@ arrows whose flow is at least this fraction of the largest drawn flow.
 the arrows (the <code>point.size</code> of ggrepel), a non negative number, 1 when
 the option is not set. Larger values keep the names further from the
 arrows, 0 lets them touch the arrows.</p></li>
+<li><p><code>blvim.threads</code>: number of threads of the linear algebra library (BLAS
+and LAPACK) during the calculations of <code><a href="blvim.html">blvim()</a></code>, <code><a href="grid_blvim.html">grid_blvim()</a></code>,
+<code><a href="sim_stability.html">sim_stability()</a></code> and <code><a href="sim_sensitivity.html">sim_sensitivity()</a></code> (see the section "Threads of
+the linear algebra library" below). The possible values are:</p><ul><li><p><code>"auto"</code> (default): one thread for the models with less than 500
+destinations, the current setting otherwise;</p></li>
+<li><p>a positive integer: this number of threads;</p></li>
+<li><p><code>NA</code>: the current setting, always.</p></li>
+</ul><p>The previous setting is restored after each calculation.</p></li>
+</ul></div>
+    <div class="section level2">
+    <h2 id="threads-of-the-linear-algebra-library">Threads of the linear algebra library<a class="anchor" aria-label="anchor" href="#threads-of-the-linear-algebra-library"></a></h2>
+
+
+
+<p>A multi-threaded linear algebra library, such as OpenBLAS or the Intel MKL,
+spreads each matrix product over several threads. For models with less
+than a few hundred destinations, this is slower than a single thread: each
+matrix-vector product of the gradient ascent takes about a microsecond,
+less than the synchronisation of the threads, and the calculations can be
+several times slower. Threads pay off from about 1000 destinations, with at
+most one thread per physical core.</p>
+<p>With the default <code>blvim.threads = "auto"</code>, the small models are therefore
+computed with one thread. The number of threads is set through the OpenMP
+runtime, which controls a BLAS built with OpenMP (such as the OpenMP build
+of OpenBLAS), and through the <span class="pkg">RhpcBLASctl</span> package, if it is
+installed, for the other builds (OpenBLAS built with pthreads, MKL, BLIS).
+When the threads of a multi-threaded BLAS cannot be set, a message of
+class <code>blvim_thread_control</code> (given at most once every 8 hours) suggests
+to install <span class="pkg">RhpcBLASctl</span>, or to set the environment variable of the
+library (such as <code>OPENBLAS_NUM_THREADS=1</code>) before starting R. The reference
+BLAS of R uses a single thread.</p>
+<p>The parallel calculations of <code><a href="blvim.html">blvim()</a></code> and <code><a href="grid_blvim.html">grid_blvim()</a></code> with
+<span class="pkg">future</span> (see the section "Parallel computation" below) use a single
+thread in each worker. When several models are computed in parallel
+by other means (for instance with <code><a href="https://rdrr.io/r/parallel/mclapply.html" class="external-link">parallel::mclapply()</a></code>), use
+<code>options(blvim.threads = 1)</code> (or the environment variable of the library),
+so that the parallel processes do not compete with the threads of the BLAS
+for the cores, whatever the size of the models.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="parallel-computation">Parallel computation<a class="anchor" aria-label="anchor" href="#parallel-computation"></a></h2>
+
+
+
+<p><code><a href="blvim.html">blvim()</a></code> (its runs from several starting points) and <code><a href="grid_blvim.html">grid_blvim()</a></code> (its
+models) spread their calculations over the workers of the plan of the
+<span class="pkg">future</span> framework set with <code><a href="https://future.futureverse.org/reference/plan.html" class="external-link">future::plan()</a></code>, when the
+<span class="pkg">future.apply</span> package is installed and the plan has several workers:
+their sections "Parallel computation" describe what each one computes in
+parallel. The following holds for all these calculations.</p><ul><li><p>The results do not depend on the plan: the random numbers are drawn
+before the parallel calculation, or from random streams created before
+it, so that the same seed gives the same results whatever the plan and
+the number of workers.</p></li>
+<li><p>Each worker uses a single thread of the linear algebra library, whatever
+the size of the models (see the section "Threads of the linear algebra
+library" above): for models with 500 destinations or more, the results
+can therefore differ from those of a sequential calculation with a
+multi-threaded library by rounding errors.</p></li>
+<li><p>A calculation run by a worker of a parallel calculation is sequential.
+For instance, when <code><a href="https://future.apply.futureverse.org/reference/future_lapply.html" class="external-link">future.apply::future_lapply()</a></code> calls <code><a href="grid_blvim.html">grid_blvim()</a></code>
+for several cost matrices, each grid is computed by one worker, as
+<span class="pkg">future</span> gives by default a single worker to the calculations
+nested in a worker (a nested plan, see <code><a href="https://future.futureverse.org/reference/plan.html" class="external-link">future::plan()</a></code>, changes this).
+In the same way, the runs of the starting points of a model of
+<code><a href="grid_blvim.html">grid_blvim()</a></code> are computed by the worker of the model.</p></li>
+<li><p>With workers on other machines, such as a <code>cluster</code> plan on the nodes of
+a computing cluster, set <code>gc = FALSE</code> in the plan, for instance
+<code>future::plan(future::cluster, workers = cl, gc = FALSE)</code>. The
+calculations are split into about four futures per worker, and recent
+versions of <span class="pkg">future</span> make each worker collect its garbage after each
+future by default, an exchange with the main process that can cost about
+a second per future with remote workers. The workers still collect their
+garbage when needed.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
