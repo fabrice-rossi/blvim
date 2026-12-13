@@ -7,7 +7,7 @@ test_that("parallel_plan() follows the plan of future", {
   expect_false(parallel_plan())
   skip_on_os("windows")
   local_plan(future::multicore, workers = 2)
-  expect_identical(parallel_plan(), future::supportsMulticore())
+  expect_identical(parallel_plan(), parallelly::supportsMulticore())
 })
 
 test_that("future is only checked when a plan can be set", {
@@ -38,7 +38,7 @@ test_that("blvim_lapply() sends each element to its own worker", {
   skip_on_cran()
   skip_on_os("windows")
   skip_if_not_installed("future.apply")
-  skip_if_not(future::supportsMulticore())
+  skip_if_not(parallelly::supportsMulticore())
   ## each chunk is computed by a new forked process: the process ids count
   ## the chunks. More workers than elements (as the values of alpha of a
   ## greedy search): one chunk per element
@@ -199,7 +199,7 @@ test_that("parallel calculations do not depend on the plan (multicore)", {
   skip_on_cran()
   skip_on_os("windows")
   skip_if_not_installed("future.apply")
-  skip_if_not(future::supportsMulticore())
+  skip_if_not(parallelly::supportsMulticore())
   config <- parallel_config()
   sequential <- run_grids(config)
   local_plan(future::multicore, workers = 2)

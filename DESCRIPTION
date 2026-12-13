@@ -43,6 +43,7 @@ Suggests:
     ggplot2,
     ggrepel,
     knitr,
+    parallelly,
     pkgload,
     progressr,
     RhpcBLASctl,
