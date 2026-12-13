@@ -63,6 +63,13 @@ future_plan_possible <- function(loaded = isNamespaceLoaded("future"),
 #' variable `X` of `fun` (the productions of the models) was taken for the
 #' whole list of the elements, sent to each future.
 #'
+#' `parallel_task()` is sent without its source references
+#' ([utils::removeSource()]). When the package is installed with its source
+#' kept (`R_KEEP_PKG_SOURCE=yes`, as in the checks of GitHub Actions, or by
+#' \pkg{covr}), they lead to a copy of the source of the whole package
+#' (about 1 MB), loaded lazily: once it has been read (by a backtrace, for
+#' instance), it would be sent with each future.
+#'
 #' @param items a list
 #' @param fun a function of one element of `items`. Its environment is sent
 #'   to the workers: it should contain only the data needed by the
@@ -80,7 +87,7 @@ blvim_lapply <- function(items, fun, parallel = parallel_plan()) {
   ## each chunk gets every n_chunks-th element
   interleaved <- order((seq_along(items) - 1L) %% n_chunks)
   values <- future.apply::future_lapply(
-    items[interleaved], parallel_task,
+    items[interleaved], utils::removeSource(parallel_task),
     fun = fun,
     future.seed = FALSE,
     future.globals = FALSE,

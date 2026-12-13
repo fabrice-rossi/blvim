@@ -5,7 +5,10 @@
 ## whole file (its lines and their parse data), which future counts in the
 ## size of the globals: about 15 kB here, but about 200 kB in the 12 kB of
 ## test-parallel.R, close to the limit of 300 kB used here, so that a few
-## more tests there would make this one fail. Keep this file short.
+## more tests there would make this one fail. Keep this file short. The
+## functions of the package installed with its source kept (in the checks of
+## GitHub Actions and with covr) refer to the source of the whole package:
+## blvim_lapply() sends parallel_task() without it.
 
 test_that("blvim_lapply() sends only the function and the elements", {
   skip_if_not_installed("future.apply")
