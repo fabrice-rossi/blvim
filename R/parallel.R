@@ -63,17 +63,19 @@ future_plan_possible <- function(loaded = isNamespaceLoaded("future"),
 #' variable `X` of `fun` (the productions of the models) was taken for the
 #' whole list of the elements, sent to each future.
 #'
-#' `parallel_task()` is sent without its source references
+#' `parallel_task()` and `fun` are sent without their source references
 #' ([utils::removeSource()]). When the package is installed with its source
 #' kept (`R_KEEP_PKG_SOURCE=yes`, as in the checks of GitHub Actions, or by
 #' \pkg{covr}), they lead to a copy of the source of the whole package
 #' (about 1 MB), loaded lazily: once it has been read (by a backtrace, for
-#' instance), it would be sent with each future.
+#' instance), it would be sent with each future. The environment of `fun`
+#' can refer to it too: see `force_arguments()`.
 #'
 #' @param items a list
 #' @param fun a function of one element of `items`. Its environment is sent
 #'   to the workers: it should contain only the data needed by the
-#'   calculation (create it in a dedicated function)
+#'   calculation (create it in a dedicated function that calls
+#'   `force_arguments()`)
 #' @param parallel whether to use \pkg{future.apply}, by default when a
 #'   parallel plan is set (see `parallel_plan()`)
 #' @returns a list of the values of `fun`, in the order of `items`
@@ -88,7 +90,7 @@ blvim_lapply <- function(items, fun, parallel = parallel_plan()) {
   interleaved <- order((seq_along(items) - 1L) %% n_chunks)
   values <- future.apply::future_lapply(
     items[interleaved], utils::removeSource(parallel_task),
-    fun = fun,
+    fun = utils::removeSource(fun),
     future.seed = FALSE,
     future.globals = FALSE,
     ## chunks per worker, future.apply capping the workers at the elements
@@ -101,21 +103,51 @@ blvim_lapply <- function(items, fun, parallel = parallel_plan()) {
 
 #' Force the arguments of a function that creates a parallel task
 #'
-#' Evaluates all the arguments of the calling function, a factory of the
-#' function sent to the workers by `blvim_lapply()`. An unevaluated argument
-#' is a promise, serialised with its environment, the frame of the caller of
-#' the factory, which usually holds all the elements of the calculation:
-#' they would be sent with each future. A forced promise keeps its value
-#' only.
+#' Replaces all the arguments of the calling function, a factory of the
+#' function sent to the workers by `blvim_lapply()`, by their values,
+#' without the source references of the functions they hold (see
+#' `strip_sources()`). An argument is a promise. Unevaluated, it is
+#' serialised with its environment, the frame of the caller of the factory,
+#' which usually holds all the elements of the calculation: they would be
+#' sent with each future. Forced, it keeps its code: the byte code of the
+#' caller, which refers to the source of the whole package when the package
+#' is installed with its source kept (see `blvim_lapply()`), as do the
+#' functions of the package (e.g. `no_progress()`) and the functions they
+#' create.
 #'
 #' @param env the frame of the factory, by default the calling frame
 #' @returns `NULL`, invisibly
 #' @noRd
 force_arguments <- function(env = parent.frame()) {
   for (name in ls(env, all.names = TRUE)) {
-    get(name, envir = env)
+    assign(name, strip_sources(get(name, envir = env)), envir = env)
   }
   invisible(NULL)
+}
+
+#' Remove the source references of the functions of a value
+#'
+#' Removes the source references of `value` when it is a function, of the
+#' functions of its elements, recursively, when it is a list (e.g. the
+#' generator of a `blvim_initialise` object), with [utils::removeSource()].
+#' Functions without source references are kept as they are, with their
+#' byte code.
+#'
+#' @param value any value
+#' @returns `value`, with the same attributes, whose functions have no source
+#'   references
+#' @noRd
+strip_sources <- function(value) {
+  if (is.function(value)) {
+    if (is.null(utils::getSrcref(value))) value else utils::removeSource(value)
+  } else if (is.list(value)) {
+    attrs <- attributes(value)
+    value <- lapply(unclass(value), strip_sources)
+    attributes(value) <- attrs
+    value
+  } else {
+    value
+  }
 }
 
 #' Compute an element in a parallel worker
