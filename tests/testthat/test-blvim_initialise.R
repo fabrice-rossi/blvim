@@ -9,7 +9,7 @@ test_that("blvim_initialise constructs a default initialisation specification", 
 })
 
 test_that("blvim_initialise stores a generator, its label and arguments", {
-  custom_initialise <- function(context, n = 1L) rep(context$C, n)
+  custom_initialise <- function(context, n = 1L) rep(context$X_tot, n)
   initialise <- blvim_initialise(generator = custom_initialise, n = 4L, method = "custom")
   expect_s3_class(initialise, "blvim_initialise")
   expect_identical(initialise$generator, custom_initialise)
@@ -80,7 +80,7 @@ test_that("print.blvim_initialise format is the one expected", {
 })
 
 test_that("blvim_simplex_initialise includes the centre and sampled points", {
-  context <- list(C = 12, n_destinations = 3L, kappa = c(1, 2, 4))
+  context <- list(X_tot = 12, n_destinations = 3L, kappa = c(1, 2, 4))
   sampled <- list(
     Z = matrix(c(1, 2, 1.75, 2, 1, 2), nrow = 2L, byrow = TRUE),
     marker = "sampling diagnostics"
@@ -88,7 +88,7 @@ test_that("blvim_simplex_initialise includes the centre and sampled points", {
   local_mocked_bindings(sample_weighted_simplex = function(kappa, C, n, face_fraction,
                                                            points_per_face, max_partial_attempts) {
     expect_identical(kappa, context$kappa)
-    expect_identical(C, context$C)
+    expect_identical(C, context$X_tot)
     expect_identical(n, 2L)
     expect_identical(face_fraction, 0.7)
     expect_identical(points_per_face, 4L)
@@ -106,7 +106,7 @@ test_that("blvim_simplex_initialise includes the centre and sampled points", {
 })
 
 test_that("blvim_simplex_initialise can omit the centre", {
-  context <- list(C = 6, n_destinations = 2L, kappa = c(1, 2))
+  context <- list(X_tot = 6, n_destinations = 2L, kappa = c(1, 2))
   sampled_Z <- matrix(c(2, 2, 4, 1), nrow = 2L, byrow = TRUE)
   local_mocked_bindings(sample_weighted_simplex = function(kappa, C, n, face_fraction,
                                                            points_per_face, max_partial_attempts) {
@@ -118,14 +118,14 @@ test_that("blvim_simplex_initialise can omit the centre", {
 })
 
 test_that("blvim_simplex_initialise returns only the centre when n is one", {
-  context <- list(C = 12, n_destinations = 3L, kappa = c(1, 2, 4))
+  context <- list(X_tot = 12, n_destinations = 3L, kappa = c(1, 2, 4))
   result <- blvim_simplex_initialise(context, n = 1L, include_centre = TRUE)
   expect_identical(result$Z, matrix(c(4, 2, 1), nrow = 1L))
   expect_null(result$sampling)
 })
 
 test_that("blvim_simplex_initialise samples one point when centre is omitted", {
-  context <- list(C = 4, n_destinations = 2L, kappa = c(1, 1))
+  context <- list(X_tot = 4, n_destinations = 2L, kappa = c(1, 1))
   sampled_Z <- matrix(c(1, 3), nrow = 1L)
   local_mocked_bindings(sample_weighted_simplex = function(kappa, C, n, face_fraction,
                                                            points_per_face, max_partial_attempts) {
@@ -144,13 +144,13 @@ test_that("blvim_simplex_initialise rejects invalid n values", {
 })
 
 test_that("blvim_simplex_initialise accepts integer-valued numeric n", {
-  context <- list(C = 4, n_destinations = 2L, kappa = c(1, 1))
+  context <- list(X_tot = 4, n_destinations = 2L, kappa = c(1, 1))
   result <- blvim_simplex_initialise(context, n = 1, include_centre = TRUE)
   expect_identical(result$Z, matrix(c(2, 2), nrow = 1L))
 })
 
 test_that("blvim_simplex_initialise rejects invalid include_centre values", {
-  context <- list(C = 4, n_destinations = 2L, kappa = c(1, 1))
+  context <- list(X_tot = 4, n_destinations = 2L, kappa = c(1, 1))
   invalid <- list(1, "yes", logical(), c(TRUE, FALSE), NA)
   for (include_centre in invalid) {
     expect_error(
@@ -227,10 +227,10 @@ test_that("normalise_generated_Z rejects negative infinity", {
 })
 
 test_that("resolve_blvim_initialise resolves an initialisation specification", {
-  context <- list(C = 10, n_destinations = 2L, costs = matrix(1, 4, 2))
+  context <- list(X_tot = 10, n_destinations = 2L, costs = matrix(1, 4, 2))
   generator <- function(context, n, scale) {
     list(
-      Z = matrix(rep(context$C / scale, n * context$n_destinations), nrow = n),
+      Z = matrix(rep(context$X_tot / scale, n * context$n_destinations), nrow = n),
       n = n, scale = scale
     )
   }
@@ -242,8 +242,8 @@ test_that("resolve_blvim_initialise resolves an initialisation specification", {
 })
 
 test_that("resolve_blvim_initialise resolves a raw generator function", {
-  context <- list(C = 12, n_destinations = 3L, costs = matrix(1, 2, 3))
-  generator <- function(context) context$C / seq_len(context$n_destinations)
+  context <- list(X_tot = 12, n_destinations = 3L, costs = matrix(1, 2, 3))
+  generator <- function(context) context$X_tot / seq_len(context$n_destinations)
   result <- resolve_blvim_initialise(generator, context)
   expect_identical(result$Z, c(12, 6, 4))
   expect_identical(result$generation, c(12, 6, 4))
@@ -251,7 +251,7 @@ test_that("resolve_blvim_initialise resolves a raw generator function", {
 
 test_that("resolve_blvim_initialise checks the generated attractivenesses", {
   costs <- matrix(c(1, Inf, 1, 1), 2, 2)
-  context <- list(C = 2, n_destinations = 2L, costs = costs)
+  context <- list(X_tot = 2, n_destinations = 2L, costs = costs)
   generated <- function(Z) blvim_initialise(generator = function(context) Z)
   expect_error(
     resolve_blvim_initialise(generated(c(-1, 3)), context),
@@ -300,7 +300,7 @@ test_that("blvim passes the complete model context to an initialiser", {
   received_context <- NULL
   generator <- function(context, scale) {
     received_context <<- context
-    context$C / context$n_destinations / context$kappa * scale
+    context$X_tot / context$n_destinations / context$kappa * scale
   }
   initialise <- blvim_initialise(generator = generator, scale = 1)
   local_mocked_bindings(
@@ -321,7 +321,7 @@ test_that("blvim passes the complete model context to an initialiser", {
   expect_identical(received_context$alpha, 1.5)
   expect_identical(received_context$beta, 0.25)
   expect_identical(received_context$kappa, c(1, 2, 4))
-  expect_identical(received_context$C, 10)
+  expect_identical(received_context$X_tot, 10)
   expect_true(received_context$bipartite)
   expect_identical(received_context$n_origins, 2L)
   expect_identical(received_context$n_destinations, 3L)
@@ -336,7 +336,7 @@ test_that("blvim forwards stored arguments to the initialiser", {
       n = n, concentration = concentration,
       include_centre = include_centre
     )
-    rep(context$C / context$n_destinations, context$n_destinations)
+    rep(context$X_tot / context$n_destinations, context$n_destinations)
   }
   initialise <- blvim_initialise(
     generator = generator, n = 20L,
@@ -533,7 +533,7 @@ test_that("blvim expands scalar kappa before calling the initialiser", {
   received_kappa <- NULL
   generator <- function(context) {
     received_kappa <<- context$kappa
-    context$C / context$n_destinations / context$kappa
+    context$X_tot / context$n_destinations / context$kappa
   }
   initialise <- blvim_initialise(generator = generator)
   local_mocked_bindings(
@@ -559,7 +559,7 @@ test_that("blvim passes destination-specific kappa to the initialiser", {
   received_kappa <- NULL
   generator <- function(context) {
     received_kappa <<- context$kappa
-    context$C / context$n_destinations / context$kappa
+    context$X_tot / context$n_destinations / context$kappa
   }
   initialise <- blvim_initialise(generator = generator)
   local_mocked_bindings(

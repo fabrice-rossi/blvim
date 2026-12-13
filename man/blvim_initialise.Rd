@@ -41,16 +41,16 @@ The \code{context} argument is a named list containing:
 the grid when the generator is shared by the models computed by
 \code{\link[=grid_blvim]{grid_blvim()}} with \code{shared_start = TRUE});
 \item \code{kappa}: the conversion factors expanded to one value per destination;
-\item \code{C}: the total production, equal to \code{sum(X)} (denoted \eqn{X_{\rm tot}}
+\item \code{X_tot}: the total production, equal to \code{sum(X)} (denoted \eqn{X_{\rm tot}}
 in the vignettes);
 \item \code{bipartite}: whether the model is bipartite;
 \item \code{n_origins}: number of origins;
 \item \code{n_destinations}: number of destinations.
 }
 
-Some of the parameters can easily be deduced from others (\code{C}, \code{n_origins}
-and \code{n_destinations}) but are included to simplify the design of
-initialisers.
+Some of the parameters can easily be deduced from others (\code{X_tot},
+\code{n_origins} and \code{n_destinations}) but are included to simplify the design
+of initialisers.
 
 Additional arguments supplied through \code{...} are stored in the specification
 and passed to \code{generator} when starting points are generated.
@@ -83,7 +83,7 @@ concentrated_initialise <- function(context, n = 20, concentration = 100) {
     nrow = n, byrow = TRUE
   )
   U <- U / rowSums(U)
-  sweep(U * context$C, 2, context$kappa, "/")
+  sweep(U * context$X_tot, 2, context$kappa, "/")
 }
 
 initialise <- blvim_initialise(

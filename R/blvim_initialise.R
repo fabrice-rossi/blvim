@@ -20,15 +20,15 @@
 #'   the grid when the generator is shared by the models computed by
 #'   [grid_blvim()] with `shared_start = TRUE`);
 #' * `kappa`: the conversion factors expanded to one value per destination;
-#' * `C`: the total production, equal to `sum(X)` (denoted \eqn{X_{\rm tot}}
+#' * `X_tot`: the total production, equal to `sum(X)` (denoted \eqn{X_{\rm tot}}
 #'   in the vignettes);
 #' * `bipartite`: whether the model is bipartite;
 #' * `n_origins`: number of origins;
 #' * `n_destinations`: number of destinations.
 #'
-#' Some of the parameters can easily be deduced from others (`C`, `n_origins`
-#' and `n_destinations`) but are included to simplify the design of
-#' initialisers.
+#' Some of the parameters can easily be deduced from others (`X_tot`,
+#' `n_origins` and `n_destinations`) but are included to simplify the design
+#' of initialisers.
 #'
 #' Additional arguments supplied through `...` are stored in the specification
 #' and passed to `generator` when starting points are generated.
@@ -74,7 +74,7 @@
 #'     nrow = n, byrow = TRUE
 #'   )
 #'   U <- U / rowSums(U)
-#'   sweep(U * context$C, 2, context$kappa, "/")
+#'   sweep(U * context$X_tot, 2, context$kappa, "/")
 #' }
 #'
 #' initialise <- blvim_initialise(
@@ -225,7 +225,7 @@ blvim_simplex_initialise <- function(
     )
   }
   n <- as.integer(n)
-  centre <- (context$C / context$n_destinations) / context$kappa
+  centre <- (context$X_tot / context$n_destinations) / context$kappa
   if (include_centre) {
     n_random <- n - 1L
   } else {
@@ -234,7 +234,7 @@ blvim_simplex_initialise <- function(
   if (n_random > 0L) {
     sampling <- sample_weighted_simplex(
       kappa = context$kappa,
-      C = context$C,
+      C = context$X_tot,
       n = n_random,
       face_fraction = face_fraction,
       points_per_face = points_per_face,
@@ -345,7 +345,7 @@ normalise_generated_Z <- function(result, n_destinations) {
 #' @param costs,X,alpha,beta,kappa,bipartite the model, as in `blvim()`
 #'   (`alpha` and `beta` can be vectors, see `grid_blvim()`)
 #' @returns a list with components `costs`, `X`, `alpha`, `beta`, `kappa`
-#'   (one value per destination), `C` (the total production), `bipartite`,
+#'   (one value per destination), `X_tot` (the total production), `bipartite`,
 #'   `n_origins` and `n_destinations`
 #' @noRd
 blvim_context <- function(costs, X, alpha, beta, kappa, bipartite) {
@@ -359,7 +359,7 @@ blvim_context <- function(costs, X, alpha, beta, kappa, bipartite) {
     alpha = alpha,
     beta = beta,
     kappa = all_kappa,
-    C = sum(X),
+    X_tot = sum(X),
     bipartite = bipartite,
     n_origins = nrow(costs),
     n_destinations = ncol(costs)

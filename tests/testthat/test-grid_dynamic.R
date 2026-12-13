@@ -66,7 +66,7 @@ test_that("grid_blvim shares generated starting points when asked to", {
     contexts[[n_calls]] <<- context
     U <- matrix(stats::runif(3 * context$n_destinations), nrow = 3)
     U <- U / rowSums(U)
-    sweep(U * context$C, 2, context$kappa, "/")
+    sweep(U * context$X_tot, 2, context$kappa, "/")
   }
   withr::local_seed(42)
   shared <- grid_blvim(config$costs, config$X, alphas, betas, generator,
