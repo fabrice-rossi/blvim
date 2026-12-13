@@ -298,7 +298,7 @@ departments <- readRDS(
   system.file("extdata", "idf_departments.rds", package = "blvim")
 )
 department_borders <- geom_sf(
-  data = departments, fill = "grey95", colour = "grey60", linewidth = 0.3,
+  data = departments, fill = NA, colour = "grey60", linewidth = 0.3,
   inherit.aes = FALSE
 )
 ```
@@ -484,7 +484,10 @@ grid_autoplot(models_df,
   background = department_borders
 ) +
   coord_sf(crs = "epsg:4326") +
-  theme(axis.text = element_blank(), axis.ticks = element_blank())
+  theme(
+    axis.text = element_blank(), axis.ticks = element_blank(),
+    panel.grid = element_blank()
+  )
 ```
 
 Larger values of $\alpha$ and of the cost scale $1/\beta$ concentrate the
@@ -652,7 +655,10 @@ grid_autoplot(kappa_df, paris,
   background = department_borders
 ) +
   coord_sf(crs = "epsg:4326") +
-  theme(axis.text = element_blank(), axis.ticks = element_blank())
+  theme(
+    axis.text = element_blank(), axis.ticks = element_blank(),
+    panel.grid = element_blank()
+  )
 ```
 
 `location_autoplot()` maps any value attached to the destinations. The
