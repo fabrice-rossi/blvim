@@ -586,7 +586,19 @@ is affordable up to a few thousand destinations.
 
 The algorithm stops with the duality gap criterion of the other algorithms.
 As the potential is concave, the gap bounds the distance to the maximum
-potential: the result is a certified global maximum. As the maximum
+potential: the result is a certified global maximum. The gap bounds the
+potential, not the attractivenesses: when the potential is almost flat
+between the maximum and a point where a destination that vanishes at the
+maximum keeps a small attractiveness, this point can reach the precision.
+For instance, with the 121 cities of `french_cities_distances`, unit
+productions, $\alpha=1$ and a range of 780 km ($\beta=1/780$), the point
+reached after 4 iterations from equal attractivenesses keeps about 1% of the
+attractiveness on a second city, with a gap within the default precision,
+while the maximum has a single city. Close to the maximum, the quadratic
+subproblem identifies its active destinations: the algorithm stops only when
+the solution of the next subproblem keeps the active destinations of the
+current point (see `sim_active()`), and takes its step otherwise, which costs
+one more iteration here. As the maximum
 potential does not depend on the starting point, `blvim()` uses a single
 starting point, as for $\alpha<1$.
 

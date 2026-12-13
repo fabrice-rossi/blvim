@@ -494,7 +494,14 @@ when
 where \eqn{\delta} is specified by \code{precision}. For \eqn{\alpha=1}, as
 the potential is concave, \eqn{\gamma} bounds the distance between the
 potential of the result and the maximum potential: a converged result is a
-certified global maximum. As the iterates of the
+certified global maximum. The gap bounds the potential, not the
+attractivenesses: when the potential is almost flat between the maximum and
+a point where a destination that vanishes at the maximum keeps a small
+attractiveness, this point can reach the precision. The sequential
+quadratic programming method used by \code{"automatic"} for \eqn{\alpha=1}
+therefore also requires the solution of its next quadratic subproblem to
+keep the active destinations of the current point (see \code{\link[=sim_active]{sim_active()}}),
+and takes its step otherwise. As the iterates of the
 \code{"quadratic"} algorithm do not satisfy the constraint
 \eqn{\sum_j \kappa_j Z_j = \sum_i X_i}, this algorithm also requires its
 relative residual,

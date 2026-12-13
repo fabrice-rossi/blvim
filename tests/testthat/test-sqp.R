@@ -106,6 +106,28 @@ test_that("the sequential quadratic programming method activates destinations", 
   expect_equal(sim_potential(model), sim_potential(from_z), tolerance = 1e-10)
 })
 
+test_that("the sequential quadratic programming method stops on the active destinations of the maximum", {
+  ## the potential is flat between the maximum, a single city, and the point
+  ## reached after 4 iterations, where a second city keeps about 1 % of the
+  ## attractiveness: its duality gap is within the default precision
+  costs <- french_cities_distances / 1000
+  X <- rep(1, 121)
+  Z <- rep(1, 121)
+  model <- blvim(costs, X, 1, 1 / 780, Z, bipartite = FALSE)
+  best <- blvim(costs, X, 1, 1 / 780, Z, bipartite = FALSE, precision = 1e-10)
+  expect_true(sim_converged(model))
+  expect_equal(sum(sim_active(model)), 1)
+  expect_identical(sim_active(model), sim_active(best))
+  ## without a further iteration, the duality gap alone decides
+  early <- blvim(costs, X, 1, 1 / 780, Z, bipartite = FALSE, iter_max = 3)
+  expect_true(sim_converged(early))
+  expect_equal(sum(sim_active(early)), 2)
+  expect_lte(
+    sim_potential(best) - sim_potential(early),
+    sim_diagnostic(early)$cd$duality_gap + 1e-10
+  )
+})
+
 test_that("the sequential quadratic programming method handles degenerate models", {
   config <- create_locations(10, 12, seed = 7)
   ## duplicated destinations: the maximum is not unique (singular Hessian)

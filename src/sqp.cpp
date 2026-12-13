@@ -51,6 +51,21 @@ namespace {
   // Mass given to the uniform distribution to lift a starting point at which
   // a producing origin reaches none of the destinations.
   constexpr double sqp_interior_lift = 1e-6;
+  // Maximal number of iterations taken once the duality gap has reached the
+  // precision because the solution of the quadratic subproblem changes the
+  // active destinations; the gap alone decides the convergence afterwards.
+  constexpr int sqp_max_active_set_changes = 10;
+
+  // Whether U and the solution x of a quadratic subproblem, rescaled onto the
+  // simplex, have the same active destinations, those above tolerance (as in
+  // sim_active()).
+  bool same_active_set(const arma::vec& U, const arma::vec& x,
+                       double tolerance) {
+    const double total = arma::accu(x);
+    if(!(total > 0.0) || !x.is_finite())
+      return false;
+    return arma::all((U > tolerance) == (x / total > tolerance));
+  }
 
   // Minimises q(x) = x' H x / 2 + b' x subject to x >= 0 with a primal active
   // set method (Nocedal and Wright, 2006, Algorithm 16.3), starting from the
@@ -206,7 +221,9 @@ namespace {
 
 // Maximum of the potential of the model at alpha = 1, by sequential quadratic
 // programming (see above). Convergence is assessed with the duality gap of the
-// potential maximisation, as for the other algorithms. When the line search
+// potential maximisation, as for the other algorithms, and with the active
+// destinations (above active_tolerance) of the solution of the quadratic
+// subproblem, which must be those of the current point. When the line search
 // fails, a fixed-point step (linear BLV update with epsilon = 1) is taken
 // instead. Unlike the gradient ascent and the BLV updates, the method can
 // activate a destination whose starting attractiveness is zero. Destinations
@@ -257,6 +274,7 @@ Rcpp::List blv_sqp(const arma::mat& costs,
   out.evaluations = 1;
   bool converged = false;
   bool stalled = false;
+  int active_set_changes = 0;
   blvim::SolverCode code = blvim::SolverCode::maximum_iterations;
   const char* message = "maximum iteration reached";
 
@@ -278,22 +296,33 @@ Rcpp::List blv_sqp(const arma::mat& costs,
       record.beta = beta;
       out.history.push_back(record);
     }
-    if(out.gap <= precision + precision * scale) {
+    // the gap certifies the potential, not the active destinations: when the
+    // potential is flat between the maximum and a point where a destination
+    // that vanishes at the maximum keeps a small attractiveness, this point
+    // can reach the precision. The convergence also requires the solution of
+    // the quadratic subproblem to keep the active destinations (see below),
+    // unless no further step can be taken
+    const bool gap_reached = out.gap <= precision + precision * scale;
+    if(gap_reached &&
+       (stalled || iter >= iter_max ||
+        active_set_changes >= sqp_max_active_set_changes)) {
       converged = true;
       break;
     }
-    if(stalled) {
-      code = blvim::SolverCode::step_too_small;
-      message = "stalled";
-      break;
+    if(!gap_reached) {
+      if(stalled) {
+        code = blvim::SolverCode::step_too_small;
+        message = "stalled";
+        break;
+      }
+      if(!std::isfinite(out.gap)) {
+        code = blvim::SolverCode::invalid_state;
+        message = "invalid state";
+        break;
+      }
+      if(iter >= iter_max)
+        break;
     }
-    if(!std::isfinite(out.gap)) {
-      code = blvim::SolverCode::invalid_state;
-      message = "invalid state";
-      break;
-    }
-    if(iter >= iter_max)
-      break;
 
     // quadratic model of -Phi at U: gradient X_tot - g, Hessian
     // H = W' diag(X / A^2) W, so that H U = g and the linear term of the
@@ -304,6 +333,15 @@ Rcpp::List blv_sqp(const arma::mat& costs,
     const arma::vec b = X_tot - 2.0 * g;
     arma::vec x = U;
     active_set_qp(H, b, x);
+    if(gap_reached) {
+      // the quadratic subproblem identifies the active destinations of the
+      // maximum close to it: when it changes them, its step is taken
+      if(same_active_set(U, x, active_tolerance)) {
+        converged = true;
+        break;
+      }
+      ++active_set_changes;
+    }
     const arma::vec direction = x - U;
     const double slope = arma::dot(X_tot - g, direction);
 
