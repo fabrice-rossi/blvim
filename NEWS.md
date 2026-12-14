@@ -288,7 +288,9 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   `summary.sim_list()` does (`summary()` used to summarise the models as a
   column of the data frame, which garbled the output). The summary of
   `sim_sensitivity()` gives the most sensitive destinations to each
-  parameter and the correlation between the two parameters.
+  parameter and the correlation between the two parameters. `summary()`
+  returns the objects of `sim_stability()` and `sim_diagnostic()`
+  themselves, whose printed form is already a summary.
 * `mean_cost()` computes the mean cost of the trips of a model (for instance
   their mean duration with travel times as costs), `grid_mean_cost()` the
   mean costs of a collection of models, and the data frames produced by

@@ -219,6 +219,11 @@ transverse_rates <- function(model) {
 #' The analysis is meaningful at an equilibrium only, i.e. for a converged
 #' model (see [sim_converged()]).
 #'
+#' The printed representation of the result is a summary of the analysis
+#' (status, number of active destinations, stability margin, slowest
+#' relaxation time and largest eigenvalues). `summary()` returns the result
+#' itself, so that it prints the same summary.
+#'
 #' @param sim a spatial interaction model object (an object of class `sim`) or a
 #'   collection of spatial interaction models (an object of class `sim_list`)
 #' @param tolerance rates whose absolute value is smaller than `tolerance` are
@@ -372,6 +377,14 @@ format.sim_stability <- function(x, ...) {
 print.sim_stability <- function(x, ...) {
   cat(format(x, ...), sep = "\n")
   invisible(x)
+}
+
+#' @export
+#' @param object an object of class `sim_stability` produced by
+#'   `sim_stability()`
+#' @rdname sim_stability
+summary.sim_stability <- function(object, ...) {
+  object
 }
 
 #' Stability margin of an equilibrium of the Harris and Wilson model

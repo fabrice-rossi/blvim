@@ -246,3 +246,16 @@ test_that("summary.sim_sensitivity agrees with sim_sensitivity", {
     unname(values[order(abs(values[, "beta"]), decreasing = TRUE)[1:2], "beta"])
   )
 })
+
+test_that("summary of sim_stability and sim_diagnostic objects returns them", {
+  config <- create_locations(10, 10, seed = 8, symmetric = TRUE)
+  model <- blvim(config$costs, config$X, 1.5, 4, config$Z,
+    bipartite = FALSE, precision = 1e-6
+  )
+  stability <- sim_stability(model)
+  expect_identical(summary(stability), stability)
+  diagnostic <- sim_diagnostic(model)
+  expect_identical(summary(diagnostic), diagnostic)
+  static <- static_blvim(config$costs, config$X, 1.5, 1, config$Z)
+  expect_identical(summary(sim_diagnostic(static)), sim_diagnostic(static))
+})

@@ -45,3 +45,11 @@ print.sim_diagnostic <- function(x, ...) {
   cat(format(x, ...), sep = "\n")
   invisible(x)
 }
+
+#' @export
+#' @param object a diagnostic object, of class `sim_diagnostic`, produced by
+#'   `sim_diagnostic()`
+#' @rdname sim_diagnostic
+summary.sim_diagnostic <- function(object, ...) {
+  object
+}

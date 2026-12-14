@@ -515,6 +515,9 @@ sim_converged.sim <- function(sim, ...) {
 #' spatial interaction model that is not the result of an iterative
 #' calculation, the diagnostic object is essentially empty.
 #'
+#' The printed representation of the diagnostic object summarises it.
+#' `summary()` returns the object itself, so that it prints the same summary.
+#'
 #' @param sim a spatial interaction model object (an object of class `sim`)
 #' @param ... additional parameters
 #'

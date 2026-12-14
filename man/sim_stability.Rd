@@ -5,6 +5,7 @@
 \alias{sim_stability.sim}
 \alias{sim_stability.sim_blvim}
 \alias{sim_stability.sim_list}
+\alias{summary.sim_stability}
 \title{Stability of an equilibrium of the Harris and Wilson model}
 \usage{
 sim_stability(sim, ...)
@@ -14,6 +15,8 @@ sim_stability(sim, ...)
 \method{sim_stability}{sim_blvim}(sim, tolerance = 1e-06, active_tolerance = NULL, ...)
 
 \method{sim_stability}{sim_list}(sim, ...)
+
+\method{summary}{sim_stability}(object, ...)
 }
 \arguments{
 \item{sim}{a spatial interaction model object (an object of class \code{sim}) or a
@@ -28,6 +31,9 @@ considered as zero (default \code{1e-6})}
 the rescaled attractivenesses above which a destination is considered
 active. \code{NULL} uses the tolerance of the model (see the Tolerance of the
 active destinations section of \code{\link[=sim_active]{sim_active()}})}
+
+\item{object}{an object of class \code{sim_stability} produced by
+\code{sim_stability()}}
 }
 \value{
 an object of class \code{sim_stability}, a list with the following
@@ -109,6 +115,11 @@ gives the direction in which the attractivenesses start to reorganise. See
 
 The analysis is meaningful at an equilibrium only, i.e. for a converged
 model (see \code{\link[=sim_converged]{sim_converged()}}).
+
+The printed representation of the result is a summary of the analysis
+(status, number of active destinations, stability margin, slowest
+relaxation time and largest eigenvalues). \code{summary()} returns the result
+itself, so that it prints the same summary.
 }
 \examples{
 distances <- french_cities_distances[1:15, 1:15] / 1000 ## convert to km
