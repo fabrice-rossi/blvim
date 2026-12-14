@@ -219,9 +219,10 @@ is the number of runs that reach it.
 ```{r random_runs, fig.width = 6, fig.height = 3.5}
 #| fig.alt: >
 #|   Staircase plot of the final potentials of the 50 runs, by decreasing
-#|   value. The first three runs reach three distinct configurations with
-#|   potentials between about 25700 and 26400, and all the other runs reach
-#|   the same configuration, with a potential of about 22900.
+#|   value. The first three runs reach three distinct configurations, two
+#|   with potentials of about 26200 and one with a potential of about 23200,
+#|   and all the other runs reach the same configuration, with a potential of
+#|   about 22900.
 autoplot(sim_logs(random_model))
 ```
 
@@ -378,10 +379,10 @@ of their destination, `destination_name`.
 #|   grows with their attractiveness and labelled by their names, with lines
 #|   linking each other city to the centre where its residents mainly shop,
 #|   the line width growing with the flow and its colour giving the centre,
-#|   with a legend of the five centres. Drancy and Asnières-sur-Seine,
+#|   with a legend of the three centres. Drancy and Asnières-sur-Seine,
 #|   north-east and north-west of Paris, are linked to about ten cities
-#|   each, Paris to a few of its neighbours, Boulogne-Billancourt and Antony
-#|   to one city each, and the other centres to no other city.
+#|   each, Paris to four of its neighbours, and the other centres to no
+#|   other city.
 #|   The department borders are drawn in light grey under the map.
 autoplot(model, "nodal",
   with_positions = TRUE, show_attractiveness = TRUE, with_names = TRUE,
@@ -416,10 +417,10 @@ destination_variables(model) <- data.frame(department = cities$department)
 #|   The map of the nodal flows with the disks of the attractivenesses
 #|   coloured by department, and the arrows in grey when they stay in the
 #|   department of their origin and in dark red when they cross a border.
-#|   The arrows to Drancy and Asnières-sur-Seine are mostly grey, but those
-#|   from Sarcelles and Fontenay-sous-Bois to Drancy, from Épinay-sur-Seine,
-#|   Saint-Ouen-sur-Seine and Sartrouville to Asnières-sur-Seine, from Massy
-#|   to Antony and all the arrows to Paris are dark red.
+#|   The arrows to Drancy and Asnières-sur-Seine are mostly grey, but the
+#|   one from Fontenay-sous-Bois to Drancy, those from Épinay-sur-Seine,
+#|   Saint-Ouen-sur-Seine and Sartrouville to Asnières-sur-Seine and all the
+#|   arrows to Paris are dark red.
 #|   The department borders are drawn in light grey under the map.
 autoplot(model, "nodal",
   with_positions = TRUE, show_attractiveness = TRUE,
@@ -494,9 +495,9 @@ data frame, here with the incoming flows of the destinations on the map.
 #|   4, 5 and 6 minutes in columns. Each map shows the incoming flows of the
 #|   destinations as discs. With a cost scale of 3 minutes, many small
 #|   centres surround a large disc for Paris. The number of centres decreases
-#|   to the right and to the bottom, and the last maps show a single disc,
-#|   Paris, from a cost scale of 5 minutes with alpha equal to 1.3 and of 6
-#|   minutes with alpha equal to 1.2.
+#|   to the right and to the bottom, and the last maps show only three
+#|   discs, Paris, Drancy and Asnières-sur-Seine, from a cost scale of 5
+#|   minutes with alpha equal to 1.3 and of 6 minutes with any alpha.
 #|   The department borders are drawn in light grey under the maps.
 grid_autoplot(models_df,
   paste0("alpha = ", alpha, ", scale = ", scale),
@@ -512,8 +513,9 @@ grid_autoplot(models_df,
 
 Larger values of $\alpha$ and of the cost scale $1/\beta$ concentrate the
 retail activity: fewer centres, a larger share for Paris and longer trips.
-Above a cost scale of about 5 minutes, the retail structure collapses into a
-single centre, Paris, all the sooner as $\alpha$ is large. Small changes of
+From a cost scale of about 5 minutes, the retail structure reduces to three
+centres, Paris, Drancy and Asnières-sur-Seine, all the sooner as $\alpha$ is
+large. Small changes of
 the parameters can therefore lead to completely different equilibria;
 `vignette("grid")` shows how to explore these changes on larger grids, and
 `vignette("stability")` how to measure the stability of an equilibrium and
@@ -660,7 +662,8 @@ The two models share their costs and locations, so they can be gathered in a
 #|   Two maps of Île-de-France with the flows between the cities and the
 #|   incoming flows of the destinations, for a cost scale of 5 minutes. On
 #|   the left, with the same conversion factor everywhere, almost all the
-#|   flows go to Paris and to two other centres north of Paris. On the
+#|   flows go to Paris and to two other centres north of Paris, the small
+#|   remainder to two centres on the outskirts of the region. On the
 #|   right, with a conversion factor of 2 for Paris, Paris has a smaller disc
 #|   and several suburban centres around it receive the flows of their
 #|   neighbours.
@@ -684,7 +687,8 @@ grid_autoplot(kappa_df, paris,
 `location_autoplot()` maps any value attached to the destinations. The
 difference of the incoming flows of the two models shows in a single map the
 visitors that the suburban centres take from Paris: the total number of trips
-is the same in both models, so the gains balance the loss of Paris. The
+is the same in both models, so the gains balance the losses, mostly the loss
+of Paris. The
 default title of the size legend is the expression of the value, too long
 here: `labs()` replaces it, and the legends go below the map.
 
@@ -692,10 +696,11 @@ here: `labs()` replaces it, and the legends go below the map.
 #| fig.alt: >
 #|   Map of Île-de-France with one disc per destination whose incoming flow
 #|   changes by more than 1 between the two models. Paris has the largest
-#|   disc, coloured as a loss. Eight suburban centres around it, the largest
-#|   being Vitry-sur-Seine and Boulogne-Billancourt, have smaller discs
-#|   coloured as gains. The legends of the sign and of the size of the change
-#|   in visits are below the map.
+#|   disc, coloured as a loss, as are two small discs on the outskirts of the
+#|   region, Cergy and Évry-Courcouronnes. Seven suburban centres around
+#|   Paris, the largest being Vitry-sur-Seine, Drancy and
+#|   Boulogne-Billancourt, have smaller discs coloured as gains. The legends
+#|   of the sign and of the size of the change in visits are below the map.
 #|   The department borders are drawn in light grey under the map.
 location_autoplot(paris_kappa,
   destination_flow(paris_kappa) - destination_flow(same_kappa),

@@ -685,10 +685,13 @@ gradient steps matters.
 compare_algorithms(kappa = seq(0.5, 2, length.out = 15))
 ```
 
-The `"automatic"` algorithm, whose metric does not depend on the
+From the same starting point, the two gradient algorithms reach different
+local maxima: the metric changes the path of the ascent, and thus the maximum
+it reaches. The `"automatic"` algorithm, whose metric does not depend on the
 $\kappa_j$, converges much faster than the `"gradient_z"` algorithm in this
-example. This depends on the problem and should not be taken as a general
-rule.
+example, but to a lower maximum than the one reached by the `"gradient_z"`
+algorithm and by the linear update. This depends on the problem and should
+not be taken as a general rule.
 
 ### Monitoring the Ascent
 
@@ -864,8 +867,9 @@ reactivating an inactive one or swapping an active destination and an
 inactive one, and accepts the moves that increase the potential. Here, none
 of the moves tried from the best of the 20 runs improves it. Starting
 instead from the worst final configuration of the 20 runs, the local search
-reaches the best configuration in two moves, a reactivation and a swap. The
-search can draw some candidate moves at random, hence the seed.
+reaches the best configuration in three moves, each reactivating a
+destination. The search can draw some candidate moves at random, hence the
+seed.
 
 ```{r}
 worst <- which.min(sim_logs(model)$potential)

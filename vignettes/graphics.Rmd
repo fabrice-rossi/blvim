@@ -673,7 +673,7 @@ best of the 20 runs may not be the global maximum.
 #| fig.height: 4
 #| fig.alt: >
 #|   Staircase of the final potentials of the 20 runs, all converged, from about
-#|   -6.45 for the best run down to about -8.7 for the worst one. Almost all
+#|   -6.45 for the best run down to about -8.2 for the worst one. Almost all
 #|   the steps have a width of one run.
 logs <- sim_logs(model)
 autoplot(logs)
@@ -707,8 +707,8 @@ active destinations.
 #| fig.alt: >
 #|   Two panels of lines against the iteration number, one line per run, on a
 #|   logarithmic scale. Left: the duality gap decreases from about 40 to below
-#|   1e-4 in 10 to 85 iterations. Right: the number of active destinations drops
-#|   by steps from 15 to its final value, between 4 and 8, in the first 40
+#|   2e-5 in 15 to 85 iterations. Right: the number of active destinations drops
+#|   by steps from 15 to its final value, between 5 and 8, in the first 20
 #|   iterations.
 history <- sim_history(sim_runs(model))
 autoplot(history, what = c("gap", "n_active"))
