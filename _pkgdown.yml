@@ -43,6 +43,7 @@ reference:
   - main_flows
   - production
   - sim_potential
+  - summary.sim
 - title: "Stability and sensitivity of equilibria"
   desc: >
     Functions for analysing the active destinations, the stability and the
