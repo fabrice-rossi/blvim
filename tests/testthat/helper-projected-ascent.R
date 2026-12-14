@@ -35,7 +35,7 @@ reference_ascent <- function(fixture, Z) {
   list(
     U = U,
     gap = max(gradient) - lambda,
-    gap_scale = max(1, abs(lambda), max(abs(gradient))),
+    gap_scale = max(abs(lambda), max(abs(gradient))),
     flows = sweep(W, 2, U^fixture$alpha, "*") * (fixture$X / A)
   )
 }

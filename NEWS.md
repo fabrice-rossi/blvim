@@ -22,7 +22,8 @@
   The previous test, based on the norm of
   the update, depended on the scale of the attractivenesses and on `epsilon`,
   and could be fooled by slow phases of the iterations. `precision` now has
-  the same meaning for all algorithms. The returned flows and
+  the same meaning for all algorithms, and the test is relative: it does not
+  depend on the scale of the productions. The returned flows and
   attractivenesses now correspond to the same iterate. The iterations stop
   early, with the status `"slow convergence"`, when the estimated convergence
   rate shows that the precision cannot be reached within `iter_max`

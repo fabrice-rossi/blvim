@@ -13,9 +13,12 @@
 namespace blvim {
 
 // Duality gap max(gradient) - gradient' U of the simplex-constrained problem
-// and its scale max(1, |gradient' U|, max |gradient|). Returns
+// and its scale max(|gradient' U|, max |gradient|). Returns
 // lambda = gradient' U. Used as the stopping criterion of all the equilibrium
-// algorithms of blvim(): gap <= tolerance * (1 + scale).
+// algorithms of blvim(): gap <= tolerance * scale. On the simplex,
+// gradient' U = sum(X) > 0, so that the test is relative: it does not depend
+// on the scale of the productions (gap and scale are both proportional to
+// sum(X)).
 //
 // For alpha < 1, the gradient is infinite at a vanishing coordinate: the gap
 // is then infinite, while lambda and the scale use the positive coordinates
@@ -31,16 +34,18 @@ inline double simplex_gap(const arma::vec& gradient,
         arma::dot(gradient.elem(positive), U.elem(positive));
     const arma::vec finite = gradient.elem(arma::find_finite(gradient));
     gap = R_PosInf;
-    scale = 1.0;
+    scale = 0.0;
     if(std::isfinite(lambda))
       scale = std::max(scale, std::abs(lambda));
     if(!finite.is_empty())
       scale = std::max(scale, arma::abs(finite).max());
+    if(scale <= 0.0)
+      scale = 1.0;
     return lambda;
   }
   const double lambda = arma::dot(gradient, U);
   gap = gradient.max() - lambda;
-  scale = std::max({1.0, std::abs(lambda), arma::abs(gradient).max()});
+  scale = std::max(std::abs(lambda), arma::abs(gradient).max());
   return lambda;
 }
 
@@ -126,7 +131,7 @@ class DiagonalMetric {
  * Projected gradient ascent of the potential in U = kappa Z / sum(X) on the
  * unit simplex, with Armijo backtracking, for the metric given by `metric`.
  * Stops when the duality gap max(gradient) - gradient' U is below
- * gap_tolerance * (1 + scale). The duality gap does not depend on the metric.
+ * gap_tolerance * scale. The duality gap does not depend on the metric.
  *
  * costs is origins by destinations; kappa has one entry per destination.
  */

@@ -104,7 +104,7 @@ namespace {
 
     // Duality gap max_j g_j - sum_j g_j U_j, with g_j = D_j / U_j: as
     // sum_j g_j U_j = X_tot, the gap is X_tot (exp(-min F) - 1). Its scale is
-    // max(1, X_tot, max g), as in simplex_gap(). F is finite for valid data
+    // max(X_tot, max g), as in simplex_gap(). F is finite for valid data
     // (all the quantities are computed in logs): the gap is NaN otherwise.
     double gap(const LogState& s, double& scale) const {
       if(!s.F.is_finite()) {
@@ -112,7 +112,7 @@ namespace {
         return R_NaN;
       }
       const double excess = -s.F.min();
-      scale = std::max({1.0, X_tot_, X_tot_ * std::exp(excess)});
+      scale = X_tot_ * std::max(1.0, std::exp(excess));
       return X_tot_ * std::expm1(excess);
     }
 
@@ -226,7 +226,7 @@ Rcpp::List blv_newton(const arma::mat& costs,
       record.beta = beta;
       out.history.push_back(record);
     }
-    if(out.gap <= precision + precision * scale) {
+    if(out.gap <= precision * scale) {
       converged = true;
       break;
     }

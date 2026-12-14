@@ -81,7 +81,7 @@ namespace blvim {
         record.beta = beta;
         out.history.push_back(record);
       }
-      if(out.gap <= tolerance + tolerance * gap_scale) {
+      if(out.gap <= tolerance * gap_scale) {
         converged = true;
         break;
       }
@@ -164,7 +164,7 @@ namespace blvim {
       gradient = arma::pow(U, alpha - 1.0) % (W.t() * (X / A));
       double gap_scale;
       simplex_gap(gradient, U, out.gap, gap_scale);
-      converged = out.gap <= tolerance + tolerance * gap_scale;
+      converged = out.gap <= tolerance * gap_scale;
     }
     if(converged)
       set_solver_status(out, SolverCode::converged, "converged");

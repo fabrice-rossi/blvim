@@ -12,7 +12,7 @@ r_gap <- function(Z, D, kappa) {
   lambda <- sum(g * U)
   list(
     gap = max(g) - lambda,
-    scale = max(1, abs(lambda), max(abs(g)))
+    scale = max(abs(lambda), max(abs(g)))
   )
 }
 
@@ -75,7 +75,7 @@ r_blv <- function(costs, X, alpha, beta, Z_init, kappa, quadratic,
     } else {
       0
     }
-    if (max(gap$gap / (1 + gap$scale), constraint_residual) <= precision) {
+    if (max(gap$gap / gap$scale, constraint_residual) <= precision) {
       converged <- TRUE
       break
     }
@@ -111,7 +111,7 @@ r_gradient <- function(costs, X, alpha, beta, Z_init, kappa, iter_max,
     g[U == 0] <- 0
     lambda <- sum(g * U)
     gap <- max(g) - lambda
-    if (gap <= precision * (1 + max(1, abs(lambda), max(abs(g))))) {
+    if (gap <= precision * max(abs(lambda), max(abs(g)))) {
       converged <- TRUE
       break
     }

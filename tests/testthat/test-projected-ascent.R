@@ -10,7 +10,7 @@ test_that("projected ascent converges to a point with a small duality gap", {
     expect_equal(result$status, "converged")
     expect_equal(sum(reference$U), 1)
     expect_equal(result$gap, reference$gap, tolerance = 1e-6)
-    expect_lte(reference$gap, precision * (1 + reference$gap_scale))
+    expect_lte(reference$gap, precision * reference$gap_scale)
   }
 })
 
@@ -113,7 +113,7 @@ test_that("projected ascent with a metric converges to a small duality gap", {
     expect_true(result$converged)
     expect_equal(sum(reference$U), 1)
     expect_equal(result$gap, reference$gap, tolerance = 1e-6)
-    expect_lte(reference$gap, precision * (1 + reference$gap_scale))
+    expect_lte(reference$gap, precision * reference$gap_scale)
     expect_equal(result$Y, reference$flows)
   }
 })

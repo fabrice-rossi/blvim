@@ -192,12 +192,12 @@ test_that("the BLV algorithms stop on the duality gap", {
     ## same gap up to rounding errors (the gap is a difference of numbers of
     ## the order of the scale)
     expect_lt(abs(diagnostic$duality_gap - gap$gap), 1e-10 * gap$scale)
-    expect_lte(diagnostic$duality_gap, precision * (1 + gap$scale))
+    expect_lte(diagnostic$duality_gap, precision * gap$scale)
     expect_equal(flows(model), r_flows(config$costs, config$X, 1.5, 5, Z))
     ## the largest relative excess of incoming flow is bounded
     expect_lte(
       max(D / (config$kappa * Z)) - 1,
-      precision * (1 + gap$scale) / X_tot + 1e-12
+      precision * gap$scale / X_tot + 1e-12
     )
     ## linear iterates stay on the weighted simplex
     expect_equal(sum(config$kappa * Z), X_tot)

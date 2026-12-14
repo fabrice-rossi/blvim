@@ -774,12 +774,15 @@ one_blvim <- function(costs, X, alpha, beta, Z,
 #' when
 #'
 #' \deqn{
-#'   \gamma \leq \delta\,(1 + s),
+#'   \gamma \leq \delta\,s,
 #'   \qquad
-#'   s = \max\left(1, \sum_i X_i, \max_j |g_j|\right),
+#'   s = \max\left(\sum_i X_i, \max_j |g_j|\right),
 #' }
 #'
-#' where \eqn{\delta} is specified by `precision`. For \eqn{\alpha=1}, as
+#' where \eqn{\delta} is specified by `precision`. As \eqn{\gamma} and
+#' \eqn{s} are proportional to \eqn{\sum_i X_i}, the test does not depend
+#' on the scale of the productions: near an equilibrium, it requires the
+#' largest relative excess to be smaller than about \eqn{\delta}. For \eqn{\alpha=1}, as
 #' the potential is concave, \eqn{\gamma} bounds the distance between the
 #' potential of the result and the maximum potential: a converged result is a
 #' certified global maximum. The gap bounds the potential, not the

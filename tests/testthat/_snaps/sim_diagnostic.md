@@ -11,9 +11,9 @@
       sim_diagnostic(model)
     Output
       BLV model obtained with the "linear" algorithm.
-      i The algorithm converged after 2135 iterations:
-      * Number of flow evaluations: 2135.
-      * Duality gap: 6.221054e-07.
+      i The algorithm converged after 2138 iterations:
+      * Number of flow evaluations: 2138.
+      * Duality gap: 6.036292e-07.
       * Estimated convergence rate: 0.9900007.
       * Return status: "converged".
 
@@ -26,7 +26,7 @@
       ! The algorithm stopped after 400 iterations:
       * Number of flow evaluations: 401.
       * Duality gap: 6.915909.
-      * Estimated convergence rate: 0.9984425.
+      * Estimated convergence rate: 0.9984483.
       * Return status: "slow convergence".
 
 ---

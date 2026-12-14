@@ -300,10 +300,8 @@ test_that("gradient algorithms do not depend on the scale of the productions", {
   ## unit of production: from the same starting point in U, the ascent
   ## reaches the same maximum (the gradient used to be proportional to the
   ## total production: here 3 of the 8 runs reached another maximum with X
-  ## times 7). The stopping test, max(1, X_tot) in its scale, is not exactly
-  ## invariant: the runs stop at slightly different points (up to 1e-5 in
-  ## relative terms with X_tot = 0.2), after slightly different numbers of
-  ## iterations
+  ## times 7). The stopping test is relative: the same iterations, up to
+  ## rounding errors
   config <- create_locations(20, 25, seed = 21, kappa = TRUE)
   withr::local_seed(21)
   starts <- sample_weighted_simplex(config$kappa, C = sum(config$X), n = 8)$Z
@@ -330,7 +328,10 @@ test_that("gradient algorithms do not depend on the scale of the productions", {
           expect_equal(
             attractiveness(runs[[k]]) / factor,
             attractiveness(reference_runs[[k]]),
-            tolerance = 1e-4
+            tolerance = 1e-8
+          )
+          expect_equal(
+            sim_iterations(runs[[k]]), sim_iterations(reference_runs[[k]])
           )
         }
       }

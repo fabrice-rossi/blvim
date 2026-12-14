@@ -45,7 +45,7 @@ namespace {
 // the quadratic rule, whose iterates are not on the weighted simplex, the
 // relative constraint residual |sum(kappa Z) - sum(X)| / sum(X) must also be
 // small. The iterations stop when the normalised residual
-// max(gap / (1 + scale), constraint_residual) is below precision. The
+// max(gap / scale, constraint_residual) is below precision. The
 // returned Z, Y and potential correspond to the same (last evaluated) iterate.
 //
 // The convergence rate of the normalised residual is estimated over windows of
@@ -139,7 +139,7 @@ Rcpp::List blv(const arma::mat& costs,
     out.constraint_residual =
         quadratic ? std::abs(total - X_tot) / X_tot : 0.0;
     const double residual =
-        std::max(out.gap / (1.0 + scale), out.constraint_residual);
+        std::max(out.gap / scale, out.constraint_residual);
     log_residual(iter) =
         std::log(std::max(residual, std::numeric_limits<double>::min()));
     if(iter >= rate_window) {

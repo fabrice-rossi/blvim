@@ -302,7 +302,7 @@ Rcpp::List blv_sqp(const arma::mat& costs,
     // can reach the precision. The convergence also requires the solution of
     // the quadratic subproblem to keep the active destinations (see below),
     // unless no further step can be taken
-    const bool gap_reached = out.gap <= precision + precision * scale;
+    const bool gap_reached = out.gap <= precision * scale;
     if(gap_reached &&
        (stalled || iter >= iter_max ||
         active_set_changes >= sqp_max_active_set_changes)) {

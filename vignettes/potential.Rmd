@@ -337,8 +337,10 @@ $\alpha\leq1$ (see below): for $\alpha=1$, $\gamma$ is a certificate of
 global optimality.
 
 The ascent stops when
-$\gamma\leq\delta\,(1+\max(1, X_{\rm tot},\max_j|g_j|))$, where $\delta$ is the
-`precision` argument of `blvim()`. It also stops after `iter_max` iterations,
+$\gamma\leq\delta\,\max(X_{\rm tot},\max_j|g_j|)$, where $\delta$ is the
+`precision` argument of `blvim()`: the test is relative, as $\gamma$ and the
+right hand side are proportional to $X_{\rm tot}$; near an equilibrium, the
+largest relative excess must be smaller than about $\delta$. It also stops after `iter_max` iterations,
 when the steps become negligible (status `"stalled"`), and when the line
 search fails. The status and the final gap are reported by `sim_diagnostic()`.
 
