@@ -109,7 +109,9 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   even when some attractivenesses are astronomically small (the projected
   gradient ascent cannot be used in this case). `"gradient_z"` is a projected
   gradient ascent in the geometry of the attractivenesses (for `alpha >= 1`
-  only).
+  only). The gradient ascents follow the gradient of the potential per unit
+  of production, so that the path of the ascent, and the local maximum it
+  reaches for `alpha > 1`, do not depend on the scale of the productions.
 * `sim_diagnostic()` gives details about the behaviour of the iterative
   algorithms for `blvim()` (stopping status, final duality gap, number of
   evaluations and, for `"linear"` and `"quadratic"`, estimated convergence

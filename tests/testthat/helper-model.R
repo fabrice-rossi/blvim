@@ -120,7 +120,8 @@ r_gradient <- function(costs, X, alpha, beta, Z_init, kappa, iter_max,
     }
     rho <- rho_init
     repeat {
-      U_new <- r_project_simplex(U + rho * (g - lambda))
+      ## step along the gradient of the potential per unit of production
+      U_new <- r_project_simplex(U + rho * (g - lambda) / X_tot)
       step <- U_new - U
       ## increase of the potential computed from the relative changes of A,
       ## as in the C++ code: the difference of the two potentials cancels

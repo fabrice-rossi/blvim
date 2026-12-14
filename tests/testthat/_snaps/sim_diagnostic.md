@@ -35,9 +35,9 @@
       sim_diagnostic(model)
     Output
       BLV model obtained with the "gradient" algorithm.
-      ! The algorithm stopped after 416 iterations:
-      * Number of potential evaluations: 529.
-      * Duality gap: 1.183232e-06.
+      ! The algorithm stopped after 242 iterations:
+      * Number of potential evaluations: 306.
+      * Duality gap: 9.985522e-07.
       * Return status: "stalled".
 
 ---
@@ -46,9 +46,9 @@
       sim_diagnostic(model)
     Output
       BLV model obtained with the "gradient" algorithm.
-      i The algorithm converged after 305 iterations:
-      * Number of potential evaluations: 390.
-      * Duality gap: 4.071842e-05.
+      i The algorithm converged after 179 iterations:
+      * Number of potential evaluations: 227.
+      * Duality gap: 4.036717e-05.
       * Return status: "converged".
 
 ---
@@ -58,7 +58,7 @@
     Output
       BLV model obtained with the "gradient_z" algorithm.
       ! The algorithm stopped after 100 iterations:
-      * Number of potential evaluations: 134.
-      * Duality gap: 0.09929525.
+      * Number of potential evaluations: 130.
+      * Duality gap: 0.01498998.
       * Return status: "maximum iteration reached".
 

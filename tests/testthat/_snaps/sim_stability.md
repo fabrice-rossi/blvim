@@ -38,9 +38,8 @@
       -- Stability under the linear dynamics --
       
       * Status: stable (strict local maximum of the potential).
-      * Active destinations: 8 out of 25.
-      * Stability margin: -0.2432.
-      * Slowest relaxation time: 4.112.
-      * Largest eigenvalues: -0.2432, -0.6309, -0.8233, -0.8717, -0.9038 (and 2
-      more).
+      * Active destinations: 10 out of 25.
+      * Stability margin: -0.2573.
+      * Slowest relaxation time: 3.886.
+      * Largest eigenvalues: -0.2573, -0.6384, -0.8424, -0.9137, -0.963 (and 4 more).
 

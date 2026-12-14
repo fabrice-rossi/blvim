@@ -13,8 +13,10 @@
 #'
 #' @param rho_init Initial value of the gradient step in the line search, a
 #'   positive number. The step is applied to the rescaled attractivenesses
-#'   \eqn{U_j}, which sum to one, and has the same meaning for the gradient
-#'   ascent of `"automatic"` and for `"gradient_z"`; see [blvim()].
+#'   \eqn{U_j}, which sum to one, along the gradient of the potential per
+#'   unit of production, so that it does not depend on the scale of the
+#'   productions. It has the same meaning for the gradient ascent of
+#'   `"automatic"` and for `"gradient_z"`; see [blvim()].
 #' @param shrink Shrink factor for the gradient step in the line search, a
 #'   number in \eqn{(0, 1)}.
 #' @param sufficient_increase Relative sufficient increase in the line search,
@@ -50,8 +52,7 @@
 #'   to its starting point: with \eqn{\alpha>1}, a long first step can set
 #'   small attractivenesses to zero, from where they cannot grow again. With
 #'   `NULL`, the first trial step is given by `rho_init` only, whose effect
-#'   depends on the scale of the gradient, proportional to the total
-#'   production.
+#'   depends on the size of the gradient.
 #' @returns a list containing the values of the parameters, to be used as the
 #'   `control` argument of [blvim()] or [grid_blvim()]
 #' @seealso [blvim()], [grid_blvim()], [sim_history()]

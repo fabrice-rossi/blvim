@@ -86,12 +86,12 @@
 <polyline points='463.41,545.11 463.41,22.13 ' style='stroke-width: 1.07; stroke: #FFFFFF; stroke-linecap: butt;' />
 <polyline points='571.31,545.11 571.31,22.13 ' style='stroke-width: 1.07; stroke: #FFFFFF; stroke-linecap: butt;' />
 <circle cx='611.86' cy='405.29' r='2.10' style='stroke-width: 0.71; fill: #000000;' />
-<circle cx='467.09' cy='87.38' r='4.25' style='stroke-width: 0.71; fill: #000000;' />
+<circle cx='467.09' cy='87.38' r='3.84' style='stroke-width: 0.71; fill: #000000;' />
 <circle cx='408.09' cy='391.25' r='3.37' style='stroke-width: 0.71; fill: #000000;' />
 <circle cx='627.93' cy='203.38' r='3.37' style='stroke-width: 0.71; fill: #000000;' />
 <circle cx='367.64' cy='501.05' r='2.10' style='stroke-width: 0.71; fill: #000000;' />
 <circle cx='405.23' cy='188.94' r='2.82' style='stroke-width: 0.71; fill: #000000;' />
-<circle cx='505.71' cy='324.79' r='2.82' style='stroke-width: 0.71; fill: #000000;' />
+<circle cx='505.71' cy='324.79' r='3.84' style='stroke-width: 0.71; fill: #000000;' />
 <circle cx='559.59' cy='64.19' r='2.10' style='stroke-width: 0.71; fill: #000000;' />
 <circle cx='590.36' cy='378.81' r='2.82' style='stroke-width: 0.71; fill: #000000;' />
 <text x='622.64' y='390.79' text-anchor='middle' style='font-size: 11.00px; font-family: sans;' textLength='7.34px' lengthAdjust='spacingAndGlyphs'>A</text>

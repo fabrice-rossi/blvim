@@ -508,7 +508,15 @@ test_that("the default potential_gap does not depend on a shift of the costs", {
   selected <- sim_runs(model, potential_gap = gap)
   expect_gt(length(selected), 1)
   expect_lt(length(selected), nrow(logs))
-  expect_equal(sim_runs(shifted, potential_gap = gap), selected)
+  ## the shift can swap two runs of the same final configuration whose
+  ## potentials differ by rounding errors: compare the selected runs ordered
+  ## by their starting points (identical starting points give identical runs)
+  by_start <- function(runs) {
+    runs[order(vapply(runs, function(run) run$initial_Z[1], numeric(1)))]
+  }
+  expect_equal(
+    by_start(sim_runs(shifted, potential_gap = gap)), by_start(selected)
+  )
   ## the relative gap changes: all the runs are within it after the shift
   relative <- (max(logs$potential) - logs$potential) / abs(max(logs$potential))
   gap <- stats::median(relative)

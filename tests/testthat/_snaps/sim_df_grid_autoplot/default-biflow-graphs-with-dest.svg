@@ -140,23 +140,38 @@
 <polyline points='73.47,272.56 73.47,158.41 ' style='stroke-width: 1.07; stroke: #FFFFFF; stroke-linecap: butt;' />
 <polyline points='99.36,272.56 99.36,158.41 ' style='stroke-width: 1.07; stroke: #FFFFFF; stroke-linecap: butt;' />
 <polyline points='125.25,272.56 125.25,158.41 ' style='stroke-width: 1.07; stroke: #FFFFFF; stroke-linecap: butt;' />
-<line x1='48.04' y1='233.79' x2='51.97' y2='232.69' style='stroke-width: 4.27;' />
-<polyline points='50.54,234.15 51.97,232.69 50.00,232.18 ' style='stroke-width: 4.27;' />
-<line x1='75.43' y1='231.20' x2='73.76' y2='230.99' style='stroke-width: 3.37;' />
-<polyline points='74.54,230.67 73.76,230.99 74.43,231.50 ' style='stroke-width: 3.37;' />
-<line x1='42.77' y1='230.92' x2='52.32' y2='230.31' style='stroke-width: 2.78;' />
-<polyline points='48.34,232.96 52.32,230.31 48.03,228.19 ' style='stroke-width: 2.78;' />
-<line x1='75.04' y1='242.26' x2='70.53' y2='237.56' style='stroke-width: 3.51;' />
-<polyline points='73.66,238.46 70.53,237.56 71.31,240.72 ' style='stroke-width: 3.51;' />
-<line x1='62.29' y1='216.19' x2='62.48' y2='220.16' style='stroke-width: 0.49;' />
-<polyline points='61.41,218.48 62.48,220.16 63.39,218.39 ' style='stroke-width: 0.49;' />
-<line x1='51.57' y1='211.54' x2='57.57' y2='221.10' style='stroke-width: 1.67;' />
-<polyline points='52.58,218.46 57.57,221.10 57.36,215.46 ' style='stroke-width: 1.67;' />
-<line x1='57.13' y1='196.29' x2='61.29' y2='220.25' style='stroke-width: 0.55;' />
-<polyline points='58.21,216.56 61.29,220.25 62.95,215.74 ' style='stroke-width: 0.55;' />
-<line x1='136.86' y1='208.01' x2='73.67' y2='226.48' style='stroke-width: 3.94;' />
-<polyline points='79.33,220.56 73.67,226.48 81.63,228.42 ' style='stroke-width: 3.94;' />
-<circle cx='62.92' cy='229.63' r='6.76' style='stroke-width: 0.71; fill: #000000;' />
+<line x1='47.99' y1='233.80' x2='53.19' y2='232.35' style='stroke-width: 4.15;' />
+<polyline points='51.30,234.28 53.19,232.35 50.57,231.68 ' style='stroke-width: 4.15;' />
+<line x1='76.59' y1='231.35' x2='71.40' y2='230.70' style='stroke-width: 1.04;' />
+<polyline points='73.81,229.68 71.40,230.70 73.48,232.28 ' style='stroke-width: 1.04;' />
+<line x1='42.74' y1='230.93' x2='53.55' y2='230.23' style='stroke-width: 2.72;' />
+<polyline points='49.04,233.23 53.55,230.23 48.70,227.83 ' style='stroke-width: 2.72;' />
+<line x1='76.16' y1='243.43' x2='68.57' y2='235.51' style='stroke-width: 0.26;' />
+<polyline points='72.91,236.77 68.57,235.51 69.65,239.90 ' style='stroke-width: 0.26;' />
+<line x1='62.29' y1='216.18' x2='62.54' y2='221.37' style='stroke-width: 0.48;' />
+<polyline points='61.13,219.18 62.54,221.37 63.73,219.06 ' style='stroke-width: 0.48;' />
+<line x1='51.56' y1='211.53' x2='58.22' y2='222.13' style='stroke-width: 1.65;' />
+<polyline points='53.00,219.37 58.22,222.13 58.00,216.23 ' style='stroke-width: 1.65;' />
+<line x1='57.13' y1='196.29' x2='61.50' y2='221.45' style='stroke-width: 0.54;' />
+<polyline points='58.43,217.77 61.50,221.45 63.15,216.95 ' style='stroke-width: 0.54;' />
+<line x1='138.12' y1='207.64' x2='71.25' y2='227.19' style='stroke-width: 1.31;' />
+<polyline points='75.09,223.17 71.25,227.19 76.65,228.51 ' style='stroke-width: 1.31;' />
+<line x1='46.16' y1='236.13' x2='68.93' y2='239.43' style='stroke-width: 0.12;' />
+<polyline points='64.87,241.05 68.93,239.43 65.50,236.72 ' style='stroke-width: 0.12;' />
+<line x1='67.25' y1='227.66' x2='71.89' y2='234.82' style='stroke-width: 0.087;' />
+<polyline points='68.09,232.88 71.89,234.82 71.67,230.56 ' style='stroke-width: 0.087;' />
+<line x1='41.30' y1='232.27' x2='69.07' y2='238.86' style='stroke-width: 0.056;' />
+<polyline points='64.94,240.09 69.07,238.86 65.93,235.90 ' style='stroke-width: 0.056;' />
+<line x1='63.89' y1='215.55' x2='72.71' y2='234.41' style='stroke-width: 0.0096;' />
+<polyline points='69.21,231.97 72.71,234.41 73.07,230.17 ' style='stroke-width: 0.0096;' />
+<line x1='51.53' y1='210.55' x2='71.37' y2='235.24' style='stroke-width: 0.020;' />
+<polyline points='67.39,233.70 71.37,235.24 70.72,231.02 ' style='stroke-width: 0.020;' />
+<line x1='57.92' y1='195.79' x2='73.08' y2='234.25' style='stroke-width: 0.011;' />
+<polyline points='69.74,231.60 73.08,234.25 73.71,230.04 ' style='stroke-width: 0.011;' />
+<line x1='137.86' y1='208.78' x2='82.54' y2='236.81' style='stroke-width: 2.63;' />
+<polyline points='86.30,231.05 82.54,236.81 89.41,237.19 ' style='stroke-width: 2.63;' />
+<circle cx='62.92' cy='229.63' r='5.55' style='stroke-width: 0.71; fill: #000000;' />
+<circle cx='75.50' cy='240.38' r='4.10' style='stroke-width: 0.71; fill: #000000;' />
 </g>
 <g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
 </g>
@@ -364,23 +379,38 @@
 <polyline points='196.28,272.56 196.28,158.41 ' style='stroke-width: 1.07; stroke: #FFFFFF; stroke-linecap: butt;' />
 <polyline points='222.17,272.56 222.17,158.41 ' style='stroke-width: 1.07; stroke: #FFFFFF; stroke-linecap: butt;' />
 <polyline points='248.06,272.56 248.06,158.41 ' style='stroke-width: 1.07; stroke: #FFFFFF; stroke-linecap: butt;' />
-<line x1='170.85' y1='233.79' x2='174.78' y2='232.69' style='stroke-width: 4.27;' />
-<polyline points='173.35,234.15 174.78,232.69 172.80,232.18 ' style='stroke-width: 4.27;' />
-<line x1='198.24' y1='231.20' x2='196.57' y2='230.99' style='stroke-width: 3.37;' />
-<polyline points='197.34,230.67 196.57,230.99 197.24,231.50 ' style='stroke-width: 3.37;' />
-<line x1='165.58' y1='230.92' x2='175.13' y2='230.31' style='stroke-width: 2.78;' />
-<polyline points='171.14,232.96 175.13,230.31 170.84,228.19 ' style='stroke-width: 2.78;' />
-<line x1='197.85' y1='242.26' x2='193.34' y2='237.56' style='stroke-width: 3.51;' />
-<polyline points='196.47,238.46 193.34,237.56 194.12,240.72 ' style='stroke-width: 3.51;' />
-<line x1='185.10' y1='216.19' x2='185.29' y2='220.16' style='stroke-width: 0.49;' />
-<polyline points='184.22,218.48 185.29,220.16 186.20,218.39 ' style='stroke-width: 0.49;' />
-<line x1='174.38' y1='211.54' x2='180.38' y2='221.10' style='stroke-width: 1.67;' />
-<polyline points='175.39,218.46 180.38,221.10 180.17,215.46 ' style='stroke-width: 1.67;' />
-<line x1='179.94' y1='196.29' x2='184.10' y2='220.25' style='stroke-width: 0.55;' />
-<polyline points='181.02,216.56 184.10,220.25 185.76,215.74 ' style='stroke-width: 0.55;' />
-<line x1='259.66' y1='208.01' x2='196.48' y2='226.48' style='stroke-width: 3.94;' />
-<polyline points='202.14,220.56 196.48,226.48 204.44,228.42 ' style='stroke-width: 3.94;' />
-<circle cx='185.73' cy='229.63' r='6.76' style='stroke-width: 0.71; fill: #000000;' />
+<line x1='170.75' y1='233.82' x2='175.82' y2='232.40' style='stroke-width: 4.06;' />
+<polyline points='173.98,234.28 175.82,232.40 173.27,231.74 ' style='stroke-width: 4.06;' />
+<line x1='199.11' y1='231.31' x2='194.73' y2='230.76' style='stroke-width: 1.63;' />
+<polyline points='196.76,229.91 194.73,230.76 196.49,232.09 ' style='stroke-width: 1.63;' />
+<line x1='165.52' y1='230.93' x2='176.16' y2='230.24' style='stroke-width: 2.66;' />
+<polyline points='171.72,233.20 176.16,230.24 171.38,227.88 ' style='stroke-width: 2.66;' />
+<line x1='198.79' y1='243.24' x2='191.72' y2='235.87' style='stroke-width: 0.78;' />
+<polyline points='196.55,237.27 191.72,235.87 192.92,240.76 ' style='stroke-width: 0.78;' />
+<line x1='185.10' y1='216.18' x2='185.33' y2='221.14' style='stroke-width: 0.47;' />
+<polyline points='183.99,219.05 185.33,221.14 186.47,218.94 ' style='stroke-width: 0.47;' />
+<line x1='174.37' y1='211.52' x2='180.91' y2='221.94' style='stroke-width: 1.62;' />
+<polyline points='175.72,219.20 180.91,221.94 180.69,216.07 ' style='stroke-width: 1.62;' />
+<line x1='179.94' y1='196.28' x2='184.27' y2='221.23' style='stroke-width: 0.53;' />
+<polyline points='181.20,217.55 184.27,221.23 185.92,216.73 ' style='stroke-width: 0.53;' />
+<line x1='260.61' y1='207.73' x2='194.60' y2='227.03' style='stroke-width: 1.97;' />
+<polyline points='198.90,222.53 194.60,227.03 200.65,228.51 ' style='stroke-width: 1.97;' />
+<line x1='169.01' y1='236.13' x2='192.03' y2='239.47' style='stroke-width: 0.21;' />
+<polyline points='187.89,241.12 192.03,239.47 188.53,236.71 ' style='stroke-width: 0.21;' />
+<line x1='190.08' y1='227.70' x2='194.87' y2='235.08' style='stroke-width: 0.17;' />
+<polyline points='190.95,233.08 194.87,235.08 194.64,230.68 ' style='stroke-width: 0.17;' />
+<line x1='164.14' y1='232.28' x2='192.18' y2='238.93' style='stroke-width: 0.11;' />
+<polyline points='188.00,240.18 192.18,238.93 189.01,235.93 ' style='stroke-width: 0.11;' />
+<line x1='186.70' y1='215.56' x2='195.66' y2='234.72' style='stroke-width: 0.019;' />
+<polyline points='192.16,232.28 195.66,234.72 196.03,230.47 ' style='stroke-width: 0.019;' />
+<line x1='174.35' y1='210.56' x2='194.38' y2='235.50' style='stroke-width: 0.047;' />
+<polyline points='190.38,233.94 194.38,235.50 193.73,231.25 ' style='stroke-width: 0.047;' />
+<line x1='180.73' y1='195.79' x2='196.01' y2='234.57' style='stroke-width: 0.021;' />
+<polyline points='192.67,231.91 196.01,234.57 196.64,230.34 ' style='stroke-width: 0.021;' />
+<line x1='260.97' y1='208.63' x2='204.74' y2='237.12' style='stroke-width: 1.96;' />
+<polyline points='208.14,231.91 204.74,237.12 210.95,237.46 ' style='stroke-width: 1.96;' />
+<circle cx='185.73' cy='229.63' r='5.78' style='stroke-width: 0.71; fill: #000000;' />
+<circle cx='198.30' cy='240.38' r='3.76' style='stroke-width: 0.71; fill: #000000;' />
 </g>
 <g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
 </g>
@@ -713,23 +743,38 @@
 <polyline points='441.90,136.28 441.90,22.13 ' style='stroke-width: 1.07; stroke: #FFFFFF; stroke-linecap: butt;' />
 <polyline points='467.79,136.28 467.79,22.13 ' style='stroke-width: 1.07; stroke: #FFFFFF; stroke-linecap: butt;' />
 <polyline points='493.68,136.28 493.68,22.13 ' style='stroke-width: 1.07; stroke: #FFFFFF; stroke-linecap: butt;' />
-<line x1='416.47' y1='97.51' x2='420.40' y2='96.41' style='stroke-width: 4.27;' />
-<polyline points='418.97,97.87 420.40,96.41 418.42,95.90 ' style='stroke-width: 4.27;' />
-<line x1='443.86' y1='94.93' x2='442.18' y2='94.71' style='stroke-width: 3.37;' />
-<polyline points='442.96,94.39 442.18,94.71 442.86,95.22 ' style='stroke-width: 3.37;' />
-<line x1='411.19' y1='94.65' x2='420.74' y2='94.03' style='stroke-width: 2.78;' />
-<polyline points='416.76,96.68 420.74,94.03 416.45,91.91 ' style='stroke-width: 2.78;' />
-<line x1='443.47' y1='105.98' x2='438.96' y2='101.28' style='stroke-width: 3.51;' />
-<polyline points='442.08,102.19 438.96,101.28 439.73,104.44 ' style='stroke-width: 3.51;' />
-<line x1='430.72' y1='79.91' x2='430.90' y2='83.88' style='stroke-width: 0.49;' />
-<polyline points='429.83,82.21 430.90,83.88 431.82,82.11 ' style='stroke-width: 0.49;' />
-<line x1='420.00' y1='75.26' x2='425.99' y2='84.82' style='stroke-width: 1.67;' />
-<polyline points='421.01,82.18 425.99,84.82 425.79,79.18 ' style='stroke-width: 1.67;' />
-<line x1='425.56' y1='60.01' x2='429.72' y2='83.97' style='stroke-width: 0.55;' />
-<polyline points='426.64,80.28 429.72,83.97 431.37,79.46 ' style='stroke-width: 0.55;' />
-<line x1='505.28' y1='71.73' x2='442.10' y2='90.20' style='stroke-width: 3.94;' />
-<polyline points='447.76,84.28 442.10,90.20 450.06,92.14 ' style='stroke-width: 3.94;' />
-<circle cx='431.35' cy='93.35' r='6.76' style='stroke-width: 0.71; fill: #000000;' />
+<line x1='416.39' y1='97.53' x2='421.74' y2='96.03' style='stroke-width: 4.11;' />
+<polyline points='419.80,98.02 421.74,96.03 419.05,95.34 ' style='stroke-width: 4.11;' />
+<line x1='445.12' y1='95.08' x2='439.61' y2='94.39' style='stroke-width: 0.83;' />
+<polyline points='442.17,93.31 439.61,94.39 441.82,96.07 ' style='stroke-width: 0.83;' />
+<line x1='411.16' y1='94.65' x2='422.10' y2='93.94' style='stroke-width: 2.70;' />
+<polyline points='417.54,96.98 422.10,93.94 417.18,91.51 ' style='stroke-width: 2.70;' />
+<line x1='444.61' y1='107.17' x2='436.90' y2='99.13' style='stroke-width: 0.20;' />
+<polyline points='441.17,100.37 436.90,99.13 437.96,103.45 ' style='stroke-width: 0.20;' />
+<line x1='430.72' y1='79.90' x2='430.97' y2='85.20' style='stroke-width: 0.48;' />
+<polyline points='429.53,82.97 430.97,85.20 432.18,82.85 ' style='stroke-width: 0.48;' />
+<line x1='419.99' y1='75.25' x2='426.70' y2='85.95' style='stroke-width: 1.64;' />
+<polyline points='421.49,83.19 426.70,85.95 426.49,80.06 ' style='stroke-width: 1.64;' />
+<line x1='425.56' y1='60.01' x2='429.95' y2='85.28' style='stroke-width: 0.54;' />
+<polyline points='426.87,81.60 429.95,85.28 431.60,80.78 ' style='stroke-width: 0.54;' />
+<line x1='506.67' y1='71.32' x2='439.45' y2='90.98' style='stroke-width: 1.05;' />
+<polyline points='443.11,87.15 439.45,90.98 444.60,92.23 ' style='stroke-width: 1.05;' />
+<line x1='414.61' y1='99.85' x2='437.19' y2='103.13' style='stroke-width: 0.16;' />
+<polyline points='433.09,104.76 437.19,103.13 433.72,100.40 ' style='stroke-width: 0.16;' />
+<line x1='435.68' y1='91.40' x2='440.23' y2='98.41' style='stroke-width: 0.12;' />
+<polyline points='436.51,96.51 440.23,98.41 440.01,94.24 ' style='stroke-width: 0.12;' />
+<line x1='409.74' y1='96.00' x2='437.34' y2='102.54' style='stroke-width: 0.075;' />
+<polyline points='433.19,103.78 437.34,102.54 434.19,99.57 ' style='stroke-width: 0.075;' />
+<line x1='432.31' y1='79.28' x2='441.07' y2='98.00' style='stroke-width: 0.013;' />
+<polyline points='437.57,95.56 441.07,98.00 441.44,93.75 ' style='stroke-width: 0.013;' />
+<line x1='419.96' y1='74.27' x2='439.70' y2='98.85' style='stroke-width: 0.027;' />
+<polyline points='435.71,97.30 439.70,98.85 439.05,94.62 ' style='stroke-width: 0.027;' />
+<line x1='426.34' y1='59.51' x2='441.45' y2='97.84' style='stroke-width: 0.014;' />
+<polyline points='438.11,95.18 441.45,97.84 442.08,93.62 ' style='stroke-width: 0.014;' />
+<line x1='506.17' y1='72.56' x2='451.21' y2='100.41' style='stroke-width: 2.89;' />
+<polyline points='455.11,94.43 451.21,100.41 458.34,100.80 ' style='stroke-width: 2.89;' />
+<circle cx='431.35' cy='93.35' r='5.44' style='stroke-width: 0.71; fill: #000000;' />
+<circle cx='443.92' cy='104.10' r='4.25' style='stroke-width: 0.71; fill: #000000;' />
 </g>
 <g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
 </g>
@@ -845,23 +890,38 @@
 <polyline points='564.71,136.28 564.71,22.13 ' style='stroke-width: 1.07; stroke: #FFFFFF; stroke-linecap: butt;' />
 <polyline points='590.60,136.28 590.60,22.13 ' style='stroke-width: 1.07; stroke: #FFFFFF; stroke-linecap: butt;' />
 <polyline points='616.49,136.28 616.49,22.13 ' style='stroke-width: 1.07; stroke: #FFFFFF; stroke-linecap: butt;' />
-<line x1='539.28' y1='97.51' x2='543.21' y2='96.41' style='stroke-width: 4.27;' />
-<polyline points='541.78,97.87 543.21,96.41 541.23,95.90 ' style='stroke-width: 4.27;' />
-<line x1='566.67' y1='94.93' x2='564.99' y2='94.71' style='stroke-width: 3.37;' />
-<polyline points='565.77,94.39 564.99,94.71 565.66,95.22 ' style='stroke-width: 3.37;' />
-<line x1='534.00' y1='94.65' x2='543.55' y2='94.03' style='stroke-width: 2.78;' />
-<polyline points='539.57,96.68 543.55,94.03 539.26,91.91 ' style='stroke-width: 2.78;' />
-<line x1='566.27' y1='105.98' x2='561.76' y2='101.28' style='stroke-width: 3.51;' />
-<polyline points='564.89,102.19 561.76,101.28 562.54,104.44 ' style='stroke-width: 3.51;' />
-<line x1='553.53' y1='79.91' x2='553.71' y2='83.88' style='stroke-width: 0.49;' />
-<polyline points='552.64,82.21 553.71,83.88 554.62,82.11 ' style='stroke-width: 0.49;' />
-<line x1='542.80' y1='75.26' x2='548.80' y2='84.82' style='stroke-width: 1.67;' />
-<polyline points='543.81,82.18 548.80,84.82 548.59,79.18 ' style='stroke-width: 1.67;' />
-<line x1='548.37' y1='60.01' x2='552.53' y2='83.97' style='stroke-width: 0.55;' />
-<polyline points='549.45,80.28 552.53,83.97 554.18,79.46 ' style='stroke-width: 0.55;' />
-<line x1='628.09' y1='71.73' x2='564.91' y2='90.20' style='stroke-width: 3.94;' />
-<polyline points='570.57,84.28 564.91,90.20 572.87,92.14 ' style='stroke-width: 3.94;' />
-<circle cx='554.15' cy='93.35' r='6.76' style='stroke-width: 0.71; fill: #000000;' />
+<line x1='539.21' y1='97.53' x2='544.50' y2='96.05' style='stroke-width: 4.13;' />
+<polyline points='542.58,98.01 544.50,96.05 541.84,95.37 ' style='stroke-width: 4.13;' />
+<line x1='567.89' y1='95.08' x2='562.51' y2='94.40' style='stroke-width: 0.92;' />
+<polyline points='565.01,93.35 562.51,94.40 564.67,96.04 ' style='stroke-width: 0.92;' />
+<line x1='533.97' y1='94.65' x2='544.86' y2='93.95' style='stroke-width: 2.71;' />
+<polyline points='540.32,96.97 544.86,93.95 539.97,91.53 ' style='stroke-width: 2.71;' />
+<line x1='567.41' y1='107.16' x2='559.75' y2='99.17' style='stroke-width: 0.22;' />
+<polyline points='564.05,100.42 559.75,99.17 560.82,103.52 ' style='stroke-width: 0.22;' />
+<line x1='553.53' y1='79.90' x2='553.77' y2='85.15' style='stroke-width: 0.48;' />
+<polyline points='552.35,82.94 553.77,85.15 554.98,82.82 ' style='stroke-width: 0.48;' />
+<line x1='542.80' y1='75.25' x2='549.48' y2='85.91' style='stroke-width: 1.65;' />
+<polyline points='544.27,83.15 549.48,85.91 549.27,80.01 ' style='stroke-width: 1.65;' />
+<line x1='548.37' y1='60.01' x2='552.75' y2='85.23' style='stroke-width: 0.54;' />
+<polyline points='549.67,81.55 552.75,85.23 554.40,80.73 ' style='stroke-width: 0.54;' />
+<line x1='629.42' y1='71.34' x2='562.35' y2='90.95' style='stroke-width: 1.16;' />
+<polyline points='566.09,87.04 562.35,90.95 567.61,92.23 ' style='stroke-width: 1.16;' />
+<line x1='537.40' y1='99.85' x2='560.07' y2='103.14' style='stroke-width: 0.14;' />
+<polyline points='555.99,104.76 560.07,103.14 556.62,100.42 ' style='stroke-width: 0.14;' />
+<line x1='558.49' y1='91.39' x2='563.08' y2='98.47' style='stroke-width: 0.10;' />
+<polyline points='559.32,96.55 563.08,98.47 562.86,94.26 ' style='stroke-width: 0.10;' />
+<line x1='532.54' y1='96.00' x2='560.21' y2='102.56' style='stroke-width: 0.066;' />
+<polyline points='556.08,103.79 560.21,102.56 557.07,99.59 ' style='stroke-width: 0.066;' />
+<line x1='555.12' y1='79.28' x2='563.90' y2='98.06' style='stroke-width: 0.011;' />
+<polyline points='560.41,95.62 563.90,98.06 564.27,93.81 ' style='stroke-width: 0.011;' />
+<line x1='542.77' y1='74.27' x2='562.55' y2='98.90' style='stroke-width: 0.024;' />
+<polyline points='558.56,97.35 562.55,98.90 561.90,94.67 ' style='stroke-width: 0.024;' />
+<line x1='549.15' y1='59.51' x2='564.28' y2='97.90' style='stroke-width: 0.013;' />
+<polyline points='560.95,95.24 564.28,97.90 564.91,93.68 ' style='stroke-width: 0.013;' />
+<line x1='629.03' y1='72.53' x2='573.92' y2='100.46' style='stroke-width: 2.78;' />
+<polyline points='577.76,94.57 573.92,100.46 580.93,100.85 ' style='stroke-width: 2.78;' />
+<circle cx='554.15' cy='93.35' r='5.48' style='stroke-width: 0.71; fill: #000000;' />
+<circle cx='566.73' cy='104.10' r='4.19' style='stroke-width: 0.71; fill: #000000;' />
 </g>
 <g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
 </g>

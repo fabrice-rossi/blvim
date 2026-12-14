@@ -48,6 +48,13 @@ namespace blvim {
     arma::vec U_alpha = arma::pow(U, alpha);
     arma::vec A = W * U_alpha;
     arma::vec gradient;
+    // The gradient of the potential is proportional to the total production,
+    // while U lives on the unit simplex: the steps follow the gradient of the
+    // potential per unit of production, Phi / X_tot, so that the path in U,
+    // hence the maximum reached for alpha > 1, does not depend on the scale
+    // of the productions. The line search and the stopping test use the
+    // potential itself (both sides of their inequalities scale with X_tot).
+    const double inverse_total = 1.0 / arma::accu(X);
     out.evaluations = 1;
     double rho_trial = control.rho_initial;
     bool converged = false;
@@ -80,7 +87,8 @@ namespace blvim {
       }
 
       metric.update(U);
-      const arma::vec direction = metric.direction(gradient, lambda);
+      const arma::vec direction =
+          inverse_total * metric.direction(gradient, lambda);
       const double step_tolerance =
           std::max(10.0 * eps * std::max(1.0, arma::norm(U, 2)),
                    control.projection_tolerance);

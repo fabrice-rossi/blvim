@@ -263,16 +263,20 @@ simplex, and a projection back onto it. Starting from $\mathbf{U}^0\in\Delta$
 (the projection of the initial attractivenesses), the iteration is
 
 $$
-\mathbf{U}^{t+1}=\Pi_\Delta\left(\mathbf{U}^t+\rho_t\left(\mathbf{g}(\mathbf{U}^t)-X_{\rm tot}\mathbf{1}\right)\right),
+\mathbf{U}^{t+1}=\Pi_\Delta\left(\mathbf{U}^t+\frac{\rho_t}{X_{\rm tot}}\left(\mathbf{g}(\mathbf{U}^t)-X_{\rm tot}\mathbf{1}\right)\right),
 $$
 where $\rho_t>0$ is a step size chosen by a line search and $\Pi_\Delta$ is the
-Euclidean projection onto $\Delta$. The shift of the gradient by
+Euclidean projection onto $\Delta$. The ascent follows the gradient of the
+potential per unit of production, $\Phi/X_{\rm tot}$: as the $g_j$ are
+proportional to $X_{\rm tot}$, the path in $\mathbf{U}$, and therefore the
+local maximum reached for $\alpha>1$, does not depend on the scale of the
+productions, which leaves the model unchanged. The shift of the gradient by
 $X_{\rm tot}\mathbf{1}=(\mathbf{g}^T\mathbf{U}^t)\mathbf{1}$ does not change the
 projected point, because $\Pi_\Delta(\mathbf{y}+c\mathbf{1})=\Pi_\Delta(\mathbf{y})$
 for all $c$, but it keeps the trial points close to the simplex. The shifted
-gradient $g_j-X_{\rm tot}$ is positive for destinations that receive more flow
-than their attractiveness supports ($D_j>\kappa_jZ_j$), and negative for the
-others.
+gradient $g_j/X_{\rm tot}-1=D_j/(\kappa_jZ_j)-1$ is positive for destinations
+that receive more flow than their attractiveness supports
+($D_j>\kappa_jZ_j$), and negative for the others.
 
 The projection is given by
 
@@ -305,8 +309,9 @@ line search of iteration $t$ needed reductions, and $\min(\rho_{\rm init},
 The parameters of the line search are set with `blvim_gradient_control()`:
 `rho_init` is $\rho_{\rm init}$, `shrink` is the shrink factor,
 `sufficient_increase` is $c$ and `ls_iter_max` is the maximal number of
-reductions. As the step applies to the $U_j$, which sum to one, `rho_init`
-does not depend on the scale of the productions or of the attractivenesses.
+reductions. As the step applies to the $U_j$, which sum to one, along the
+gradient per unit of production, `rho_init` does not depend on the scale of
+the productions or of the attractivenesses.
 
 ### Stopping Criterion
 
@@ -377,7 +382,7 @@ $$
 \qquad\textstyle\sum_j\max(y_j-\tau d_j,0)=1.
 $$
 The projected ascent with this metric uses the direction
-$\mathbf{d}\odot(\mathbf{g}-X_{\rm tot}\mathbf{1})$ and the projection
+$\mathbf{d}\odot(\mathbf{g}-X_{\rm tot}\mathbf{1})/X_{\rm tot}$ and the projection
 $\Pi^{\mathbf{d}}_\Delta$. The metric is rescaled so that the $d_j$ have a
 unit mean, which keeps the meaning of `rho_init`.
 

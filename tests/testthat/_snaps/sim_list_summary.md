@@ -13,13 +13,12 @@
       -- Median spatial interaction model 
       Spatial interaction model with 20 origin locations and 30 destination locations
       * Model: Wilson's production constrained
-      * Parameters: return to scale (alpha) = 2 and inverse cost scale (beta) =
-      4.28571428571429
-      i The BLV model converged after 2 iterations.
+      * Parameters: return to scale (alpha) = 1.75 and inverse cost scale (beta) = 2
+      i The BLV model converged after 13 iterations.
       
       -- Homogeneity 
-      distortion: 3.42
-      within variance: 514.198
+      distortion: 2.675
+      within variance: 393.794
 
 # summary calculation non bipartite
 
@@ -36,14 +35,14 @@
       -- Median spatial interaction model 
       Spatial interaction model with 20 origin locations and 20 destination locations
       * Model: Wilson's production constrained
-      * Parameters: return to scale (alpha) = 1.5 and inverse cost scale (beta) = 10
-      i The BLV model converged after 20 iterations.
+      * Parameters: return to scale (alpha) = 1.25 and inverse cost scale (beta) = 2
+      i The BLV model converged after 31 iterations.
       
       -- Homogeneity 
-      distortion: 3.95
-      within variance: 558.467
+      distortion: 3.477
+      within variance: 492.583
       
       -- Terminals --
       
-      The list has 8 different terminal configurations
+      The list has 7 different terminal configurations
 

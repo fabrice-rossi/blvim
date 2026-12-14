@@ -118,9 +118,10 @@ test_that("gradient follows the Euclidean geometry of the attractivenesses", {
   W <- exp(-fixture$beta * fixture$costs)
   A <- drop(W %*% Z^fixture$alpha)
   grad_Z <- Z^(fixture$alpha - 1) * drop(crossprod(W, fixture$X / A))
-  ## rho_init is applied in U with a unit mean metric
+  ## rho_init is applied in U, to the gradient of the potential per unit of
+  ## production, with a unit mean metric
   metric <- fixture$kappa^2
-  rho_Z <- 1e-3 * X_tot^2 / mean(metric)
+  rho_Z <- 1e-3 * X_tot / mean(metric)
   Z_new <- cpp_test_project_weighted_simplex(
     Z + rho_Z * grad_Z, fixture$kappa, X_tot
   )
@@ -291,6 +292,50 @@ test_that("gradient algorithms do not depend on the scale of the start", {
   }
   model <- blvim(costs, X, 1.2, 1 / 100, 0.1 * face, kappa = kappa)
   expect_identical(unname(attractiveness(model))[c(2, 5, 11, 17)], rep(0, 4))
+})
+
+test_that("gradient algorithms do not depend on the scale of the productions", {
+  ## the model is invariant (Z scales with X, U is unchanged); so is the path
+  ## of the ascent in U, as the steps follow the gradient of the potential per
+  ## unit of production: from the same starting point in U, the ascent
+  ## reaches the same maximum (the gradient used to be proportional to the
+  ## total production: here 3 of the 8 runs reached another maximum with X
+  ## times 7). The stopping test, max(1, X_tot) in its scale, is not exactly
+  ## invariant: the runs stop at slightly different points (up to 1e-5 in
+  ## relative terms with X_tot = 0.2), after slightly different numbers of
+  ## iterations
+  config <- create_locations(20, 25, seed = 21, kappa = TRUE)
+  withr::local_seed(21)
+  starts <- sample_weighted_simplex(config$kappa, C = sum(config$X), n = 8)$Z
+  for (algorithm in c("automatic", "gradient_z")) {
+    for (first_step in list(NULL, 0.01)) {
+      control <- blvim_gradient_control(first_step = first_step)
+      reference <- blvim(config$costs, config$X, 1.5, 20, starts,
+        kappa = config$kappa, algorithm = algorithm, control = control,
+        keep_runs = TRUE
+      )
+      for (factor in c(1e-2, 7, 1e3)) {
+        model <- blvim(config$costs, factor * config$X, 1.5, 20,
+          factor * starts,
+          kappa = config$kappa, algorithm = algorithm, control = control,
+          keep_runs = TRUE
+        )
+        runs <- sim_runs(model)
+        reference_runs <- sim_runs(reference)
+        for (k in seq_along(runs)) {
+          expect_identical(
+            attractiveness(runs[[k]]) == 0,
+            attractiveness(reference_runs[[k]]) == 0
+          )
+          expect_equal(
+            attractiveness(runs[[k]]) / factor,
+            attractiveness(reference_runs[[k]]),
+            tolerance = 1e-4
+          )
+        }
+      }
+    }
+  }
 })
 
 test_that("blvim_gradient_control validates the first step", {

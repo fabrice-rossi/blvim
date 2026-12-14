@@ -41,10 +41,9 @@ test_that("grid_sim_coactivation computes the co-activation measures", {
   expect_false(isTRUE(all.equal(conditional, t(conditional),
     check.attributes = FALSE
   )))
-  ## the centres of the pairs are only active together, and never with the
-  ## central location
+  ## the centres of the symmetric pairs are only active together
   expect_equal(correlation["C", "I"], 1)
-  expect_equal(conditional["C", "F"], 0)
+  expect_equal(correlation["D", "H"], 1)
   expect_equal(conditional["C", "I"], 1)
 })
 

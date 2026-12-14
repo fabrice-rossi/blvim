@@ -47,6 +47,8 @@ inline double simplex_gap(const arma::vec& gradient,
 struct AscentControl {
   int max_iterations = 1000;
   int max_linesearch = 50;
+  // initial step along the gradient of the potential per unit of production
+  // (the gradient divided by sum(X)), applied to U on the unit simplex
   double rho_initial = 0.5;
   // maximal Euclidean length of the first trial step (in U), when positive:
   // the step then grows by growth after each step accepted without

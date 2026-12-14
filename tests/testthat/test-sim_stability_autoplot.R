@@ -264,9 +264,11 @@ test_that("autoplot.sim_sensitivity matches the names to the bars", {
   bars <- built$data[[1]]
   alpha_bars <- bars[bars$PANEL == 1, ]
   largest <- which.max(abs(sensitivity[, "alpha"]))
-  ## the bar of the largest derivative is at the position of its name
+  ## the bar of the largest derivative is at the position of its name (the
+  ## signed height of a bar is ymin + ymax: y is 0 for a negative bar)
+  heights <- alpha_bars$ymin + alpha_bars$ymax
   expect_equal(
-    alpha_bars$x[which.max(abs(alpha_bars$y))],
+    alpha_bars$x[which.max(abs(heights))],
     largest,
     ignore_attr = TRUE
   )
