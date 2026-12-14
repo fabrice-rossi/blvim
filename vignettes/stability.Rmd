@@ -669,6 +669,71 @@ finite_difference <- (perturbed_equilibrium(1 / 50 + h) -
 round(cbind(sensitivity, finite_difference), 3)
 ```
 
+### Elasticities and Other Parameters
+
+The derivatives with respect to $\alpha$ and $\beta$ have different units,
+which is why the maps above compare the destinations within each parameter,
+not the parameters. With `elasticity = TRUE`, `sim_sensitivity()` computes
+instead the elasticities $(dZ^*_j/d\theta)(\theta/Z^*_j)$, the relative
+change of the attractiveness per relative change of the parameter: a value
+of $0.2$ means that an increase of the parameter by 1% increases the
+attractiveness by about 0.2%. They have no unit and are defined for the
+active destinations only (those of the inactive destinations are zero).
+
+```{r}
+elasticities <- sim_sensitivity(model, elasticity = TRUE)
+active <- sim_active(model)
+round(elasticities[active, ], 3)
+cor(elasticities[active, "alpha"], elasticities[active, "beta"])
+```
+
+The elasticities with respect to $\alpha$ and $\beta$ are almost opposite.
+This is not a coincidence: the probability of a trip from $i$ to $j$ is
+proportional to $(Z_j\exp(-\gamma c_{ij}))^\alpha$, with $\gamma=\beta/\alpha$.
+The parameter $\gamma$ sets the weights $Z_j\exp(-\gamma c_{ij})$ of the
+destinations and $\alpha$ how strongly the trips concentrate on the
+destinations of largest weight. An increase of $\alpha$ at fixed $\beta$
+therefore also decreases $\gamma$, i.e. makes the costs matter less, which is
+what a decrease of $\beta$ does. With `cost_parameter = "beta/alpha"`, the
+derivatives are taken in the parameters $\alpha$ and $\gamma$: the one with
+respect to $\alpha$ at fixed $\gamma$ isolates the effect of the
+concentration of the trips. Its elasticity is the sum of the elasticities
+with respect to $\alpha$ and $\beta$ above, the effect of increasing both
+parameters by the same percentage.
+
+```{r}
+#| fig.width: 7
+#| fig.height: 4
+#| fig.alt: >
+#|   Two maps of the elasticities of the attractivenesses, for alpha at fixed
+#|   beta over alpha on the left and for beta over alpha on the right, with
+#|   disks on a common scale. On the right, Montpellier has the largest
+#|   positive disk and Marseille a large negative one, Nice a positive one.
+#|   On the left, the disks are smaller: Montpellier is positive, Marseille
+#|   and Nice negative.
+#|   The country borders are drawn in light grey under the maps.
+by_ratio <- sim_sensitivity(model,
+  cost_parameter = "beta/alpha",
+  elasticity = TRUE
+)
+autoplot(by_ratio,
+  with_positions = TRUE, with_names = TRUE, background = country_borders
+) +
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude)
+```
+
+The area of the disks is now proportional to the elasticities themselves, on
+the same scale in both panels. At fixed $\beta/\alpha$, a stronger return to
+scale moves the attractivenesses about
+`r round(sum(abs(by_ratio[, 2])) / sum(abs(by_ratio[, 1])), 1)` times less
+than the same relative change of $\beta/\alpha$ (in the sum of the absolute
+elasticities), and in a different way: it favours Montpellier at the expense
+of Marseille, whereas at fixed $\beta$ it seemed to favour Marseille. In
+this example, the map of the derivatives with respect to $\alpha$ mostly
+mirrors the one of $\beta$. Finally, `cost_parameter = "cost_scale"` gives
+the derivatives with respect to the cost scale $1/\beta$ (here in units of
+attractiveness per km), often easier to interpret than $\beta$ itself.
+
 ### The Stability Margin over a Parameter Grid
 
 `sim_stability_margin()` gives the stability margin of a model, and

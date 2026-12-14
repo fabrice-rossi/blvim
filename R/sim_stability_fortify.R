@@ -240,22 +240,37 @@ check_sensitivity <- function(object, call = rlang::caller_env()) {
 #' Match the parameters selected for a sensitivity
 #'
 #' Returns the parameters selected by the user, in the order of the columns
-#' of the `sim_sensitivity` object (`"alpha"` then `"beta"`), without
-#' duplicates. The function aborts when a value is neither `"alpha"` nor
-#' `"beta"`.
+#' of the `sim_sensitivity` object (`"alpha"` then the cost parameter, see
+#' [sim_sensitivity()]), without duplicates. The function aborts when a value
+#' is not a column of the object.
 #'
-#' @param parameter character vector of the parameters selected by the user,
-#'   among `"alpha"` and `"beta"`
+#' @param parameter `NULL` (all the parameters) or a character vector of the
+#'   parameters selected by the user, among the columns of `object`
+#' @param object the sensitivity, a `sim_sensitivity` object
 #' @param call caller environment for proper error reporting
-#' @returns a character vector, `"alpha"`, `"beta"` or both, in this order
+#' @returns a character vector of column names of `object`, in their order
 #' @noRd
-match_sensitivity_parameter <- function(parameter,
+match_sensitivity_parameter <- function(parameter, object,
                                         call = rlang::caller_env()) {
+  available <- colnames(object)
+  if (is.null(parameter)) {
+    return(available)
+  }
   parameter <- rlang::arg_match(
-    parameter, c("alpha", "beta"),
+    parameter, available,
     multiple = TRUE, error_call = call
   )
-  intersect(c("alpha", "beta"), parameter)
+  intersect(available, parameter)
+}
+
+#' Name of the values of a sensitivity
+#'
+#' @param object the sensitivity, a `sim_sensitivity` object
+#' @returns `"elasticity"` when the object holds elasticities (see
+#'   [sim_sensitivity()]), `"derivative"` otherwise
+#' @noRd
+sensitivity_value_name <- function(object) {
+  if (isTRUE(attr(object, "elasticity"))) "elasticity" else "derivative"
 }
 
 #' Data of the plots of the sensitivity of an equilibrium
@@ -266,8 +281,8 @@ match_sensitivity_parameter <- function(parameter,
 #' the format of `destination_values_df()` plus the `parameter` factor.
 #'
 #' @param object the sensitivity, a `sim_sensitivity` object
-#' @param parameters the parameters, `"alpha"`, `"beta"` or both, in this
-#'   order (see `match_sensitivity_parameter()`)
+#' @param parameters the parameters, columns of `object` in their order (see
+#'   `match_sensitivity_parameter()`)
 #' @param with_names,with_positions,cut_off,with_variables as in
 #'   [fortify.sim_sensitivity()]
 #' @returns a data frame
@@ -277,9 +292,10 @@ fortify_sensitivity_internal <- function(object, parameters, with_names,
                                          with_variables = FALSE) {
   derivatives <- unclass_sensitivity(object)
   variables <- requested_variables(attr(object, "variables"), with_variables)
+  value_name <- sensitivity_value_name(object)
   parts <- lapply(parameters, function(parameter) {
     values <- derivatives[, parameter]
-    part <- destination_values_df(values, "derivative",
+    part <- destination_values_df(values, value_name,
       with_names, with_positions,
       positions = attr(object, "positions"), cut_off = cut_off,
       cut_values = relative_magnitude(values), variables = variables
@@ -301,8 +317,10 @@ fortify_sensitivity_internal <- function(object, parameters, with_names,
 #'
 #' The data frame is in a long format, with one row per destination and per
 #' parameter selected by `parameter` (both by default). The derivatives are in
-#' the `derivative` column, while the `parameter` column is a factor
-#' identifying the parameter (`"alpha"` or `"beta"`). The other columns are
+#' the `derivative` column (the `elasticity` column for the elasticities, see
+#' [sim_sensitivity()]), while the `parameter` column is a factor
+#' identifying the parameter (`"alpha"` or the cost parameter of the object,
+#' `"beta"` by default). The other columns are
 #' the ones of [fortify.sim()] with `flows = "attractiveness"`:
 #' `destination_idx` (the index of the destination) and optionally `name`,
 #' preceded by the coordinates of the destinations when `with_positions` is
@@ -320,7 +338,9 @@ fortify_sensitivity_internal <- function(object, parameters, with_names,
 #'   object of class `sim_sensitivity` produced by [sim_sensitivity()]
 #' @param data not used
 #' @param parameter the parameters with respect to which the derivatives are
-#'   extracted: `"alpha"`, `"beta"` or both (default)
+#'   extracted: `"alpha"`, the cost parameter of `model` (`"beta"`,
+#'   `"cost_scale"` or `"beta/alpha"`, see [sim_sensitivity()]) or both
+#'   (`NULL`, the default)
 #' @param with_names specifies whether the extracted data frame includes
 #'   destination names (`FALSE` by default)
 #' @param with_positions specifies whether the extracted data frame is based on
@@ -350,7 +370,7 @@ fortify_sensitivity_internal <- function(object, parameters, with_names,
 #' ggplot2::fortify(sensitivity, with_positions = TRUE)
 #' ggplot2::fortify(sensitivity, parameter = "beta", with_positions = TRUE)
 fortify.sim_sensitivity <- function(model, data,
-                                    parameter = c("alpha", "beta"),
+                                    parameter = NULL,
                                     with_names = FALSE,
                                     with_positions = FALSE,
                                     cut_off = 0.01,
@@ -362,7 +382,7 @@ fortify.sim_sensitivity <- function(model, data,
     NULL, with_names, with_positions, FALSE, FALSE, FALSE,
     cut_off, FALSE, FALSE
   )
-  parameter <- match_sensitivity_parameter(parameter)
+  parameter <- match_sensitivity_parameter(parameter, model)
   check_with_variables(with_variables)
   check_sensitivity(model)
   if (with_positions && is.null(attr(model, "positions"))) {

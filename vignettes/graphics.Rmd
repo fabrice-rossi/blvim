@@ -753,7 +753,10 @@ autoplot(stability, "eigenvector",
 respect to $\alpha$ and $\beta$. Its `autoplot()` method shows them in two
 panels, as bar plots one above the other or, with `with_positions = TRUE`, as
 maps side by side. Each panel has its own scale, as the two derivatives can
-have very different orders of magnitude.
+have very different orders of magnitude. The elasticities given by
+`sim_sensitivity()` with `elasticity = TRUE` have no unit: on the maps,
+they are shown on the same scale in both panels (see
+`vignette("stability")`).
 
 ```{r sensitivity}
 #| fig.width: 7

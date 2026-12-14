@@ -6,7 +6,7 @@
 \usage{
 \method{autoplot}{sim_sensitivity}(
   object,
-  parameter = c("alpha", "beta"),
+  parameter = NULL,
   with_names = FALSE,
   with_positions = FALSE,
   cut_off = 0.01,
@@ -24,7 +24,9 @@
 object of class \code{sim_sensitivity} produced by \code{\link[=sim_sensitivity]{sim_sensitivity()}}}
 
 \item{parameter}{the parameters with respect to which the derivatives are
-displayed: \code{"alpha"}, \code{"beta"} or both (default)}
+displayed: \code{"alpha"}, the cost parameter of \code{object} (\code{"beta"},
+\code{"cost_scale"} or \code{"beta/alpha"}, see \code{\link[=sim_sensitivity]{sim_sensitivity()}}) or both
+(\code{NULL}, the default)}
 
 \item{with_names}{specifies whether the graphical representation includes
 destination names (\code{FALSE} by default)}
@@ -80,11 +82,12 @@ the extent of the background; otherwise, they include the background
 a ggplot object
 }
 \description{
-This function graphically represents the derivatives of the
-attractivenesses at equilibrium with respect to the parameters \eqn{\alpha}
-and \eqn{\beta}, as computed by \code{\link[=sim_sensitivity]{sim_sensitivity()}}, with one panel per
-parameter selected by \code{parameter} (both by default). It is based on the data
-frame representation produced by \code{\link[=fortify.sim_sensitivity]{fortify.sim_sensitivity()}}.
+This function graphically represents the derivatives (or the
+elasticities) of the attractivenesses at equilibrium with respect to the
+parameters \eqn{\alpha} and \eqn{\beta} (or the cost parameter chosen in
+\code{\link[=sim_sensitivity]{sim_sensitivity()}}), with one panel per parameter selected by \code{parameter}
+(both by default). It is based on the data frame representation produced
+by \code{\link[=fortify.sim_sensitivity]{fortify.sim_sensitivity()}}.
 }
 \details{
 If \code{with_positions} is \code{FALSE} (default value), the derivatives are
@@ -99,14 +102,20 @@ If \code{with_positions} is \code{TRUE}, the two panels are maps, side by side. 
 function draws a disk at the position of each destination (see
 \code{\link[=destination_positions]{destination_positions()}}), whose colour is the sign of the derivative:
 positive derivatives correspond to destinations whose attractiveness
-increases with the parameter. The area of the disks is proportional to the
-absolute value of the derivative relative to the largest absolute value for
-the same parameter, in order to compare the two panels. Only destinations
-whose relative derivative is above \code{cut_off} are included. When \code{with_names}
-is \code{TRUE}, the names of those destinations are added as in \code{\link[=autoplot.sim]{autoplot.sim()}}.
-The largest relative derivative (1) gives a disk of size \code{disk_size}, and
-\code{disk_alpha} sets the transparency of the disks. \code{sign_colours} sets the
-colours of the two signs.
+increases with the parameter. As the derivatives with respect to the two
+parameters have different units, the area of the disks is proportional to
+the absolute value of the derivative divided by the largest absolute value
+for the same parameter (the size legend, from 0 to 1): the largest disk of
+each panel is the destination most affected by its parameter, and the
+panels compare the destinations, not the parameters. The elasticities
+(\code{elasticity = TRUE} in \code{\link[=sim_sensitivity]{sim_sensitivity()}}) have no unit: the area of the
+disks is proportional to their absolute value, on the same scale in both
+panels, which compares the parameters too. Only destinations whose
+absolute value is above \code{cut_off} times the largest one of the panel are
+included. When \code{with_names} is \code{TRUE}, the names of those destinations
+are added as in \code{\link[=autoplot.sim]{autoplot.sim()}}. The largest value gives a disk of size
+\code{disk_size}, and \code{disk_alpha} sets the transparency of the disks.
+\code{sign_colours} sets the colours of the two signs.
 }
 \examples{
 \dontshow{if (rlang::is_installed(c("ggplot2", "sf"))) withAutoprint(\{ # examplesIf}
@@ -128,6 +137,13 @@ ggplot2::autoplot(sensitivity, with_positions = TRUE, with_names = TRUE) +
 ggplot2::autoplot(sensitivity, "beta",
   with_positions = TRUE, with_names = TRUE
 ) +
+  ggplot2::coord_sf(crs = "epsg:4326")
+## elasticities, on a common scale
+elasticities <- sim_sensitivity(model,
+  cost_parameter = "beta/alpha",
+  elasticity = TRUE
+)
+ggplot2::autoplot(elasticities, with_positions = TRUE, with_names = TRUE) +
   ggplot2::coord_sf(crs = "epsg:4326")
 \dontshow{\}) # examplesIf}
 }

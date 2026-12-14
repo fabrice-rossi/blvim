@@ -274,11 +274,12 @@ autoplot.sim_stability <- function(object,
 
 #' Create a complete ggplot for the sensitivity of an equilibrium
 #'
-#' This function graphically represents the derivatives of the
-#' attractivenesses at equilibrium with respect to the parameters \eqn{\alpha}
-#' and \eqn{\beta}, as computed by [sim_sensitivity()], with one panel per
-#' parameter selected by `parameter` (both by default). It is based on the data
-#' frame representation produced by [fortify.sim_sensitivity()].
+#' This function graphically represents the derivatives (or the
+#' elasticities) of the attractivenesses at equilibrium with respect to the
+#' parameters \eqn{\alpha} and \eqn{\beta} (or the cost parameter chosen in
+#' [sim_sensitivity()]), with one panel per parameter selected by `parameter`
+#' (both by default). It is based on the data frame representation produced
+#' by [fortify.sim_sensitivity()].
 #'
 #' If `with_positions` is `FALSE` (default value), the derivatives are
 #' displayed with bar plots (one bar per destination, from left to right in
@@ -292,19 +293,27 @@ autoplot.sim_stability <- function(object,
 #' function draws a disk at the position of each destination (see
 #' [destination_positions()]), whose colour is the sign of the derivative:
 #' positive derivatives correspond to destinations whose attractiveness
-#' increases with the parameter. The area of the disks is proportional to the
-#' absolute value of the derivative relative to the largest absolute value for
-#' the same parameter, in order to compare the two panels. Only destinations
-#' whose relative derivative is above `cut_off` are included. When `with_names`
-#' is `TRUE`, the names of those destinations are added as in [autoplot.sim()].
-#' The largest relative derivative (1) gives a disk of size `disk_size`, and
-#' `disk_alpha` sets the transparency of the disks. `sign_colours` sets the
-#' colours of the two signs.
+#' increases with the parameter. As the derivatives with respect to the two
+#' parameters have different units, the area of the disks is proportional to
+#' the absolute value of the derivative divided by the largest absolute value
+#' for the same parameter (the size legend, from 0 to 1): the largest disk of
+#' each panel is the destination most affected by its parameter, and the
+#' panels compare the destinations, not the parameters. The elasticities
+#' (`elasticity = TRUE` in [sim_sensitivity()]) have no unit: the area of the
+#' disks is proportional to their absolute value, on the same scale in both
+#' panels, which compares the parameters too. Only destinations whose
+#' absolute value is above `cut_off` times the largest one of the panel are
+#' included. When `with_names` is `TRUE`, the names of those destinations
+#' are added as in [autoplot.sim()]. The largest value gives a disk of size
+#' `disk_size`, and `disk_alpha` sets the transparency of the disks.
+#' `sign_colours` sets the colours of the two signs.
 #'
 #' @param object the derivatives of the attractivenesses at equilibrium, an
 #'   object of class `sim_sensitivity` produced by [sim_sensitivity()]
 #' @param parameter the parameters with respect to which the derivatives are
-#'   displayed: `"alpha"`, `"beta"` or both (default)
+#'   displayed: `"alpha"`, the cost parameter of `object` (`"beta"`,
+#'   `"cost_scale"` or `"beta/alpha"`, see [sim_sensitivity()]) or both
+#'   (`NULL`, the default)
 #' @param with_names specifies whether the graphical representation includes
 #'   destination names (`FALSE` by default)
 #' @param with_positions specifies whether the graphical representation is
@@ -349,8 +358,15 @@ autoplot.sim_stability <- function(object,
 #'   with_positions = TRUE, with_names = TRUE
 #' ) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
+#' ## elasticities, on a common scale
+#' elasticities <- sim_sensitivity(model,
+#'   cost_parameter = "beta/alpha",
+#'   elasticity = TRUE
+#' )
+#' ggplot2::autoplot(elasticities, with_positions = TRUE, with_names = TRUE) +
+#'   ggplot2::coord_sf(crs = "epsg:4326")
 autoplot.sim_sensitivity <- function(object,
-                                     parameter = c("alpha", "beta"),
+                                     parameter = NULL,
                                      with_names = FALSE,
                                      with_positions = FALSE,
                                      cut_off = 0.01,
@@ -382,7 +398,7 @@ autoplot.sim_sensitivity <- function(object,
     reasons = c(sign_colours = "for the maps, with
 {.code with_positions = TRUE}")
   )
-  parameter <- match_sensitivity_parameter(parameter)
+  parameter <- match_sensitivity_parameter(parameter, object)
   check_sensitivity(object)
   positions <- attr(object, "positions")
   if (with_positions && is.null(positions)) {
@@ -400,31 +416,62 @@ autoplot.sim_sensitivity <- function(object,
     object, parameter, with_names,
     with_positions, cut_off
   )
+  value_name <- sensitivity_value_name(object)
+  labeller <- sensitivity_labeller(colnames(object))
   if (with_positions) {
-    abs_derivative <- abs(sim_data$derivative)
-    sim_data$relative <- abs_derivative /
-      stats::ave(abs_derivative, sim_data$parameter, FUN = max)
+    magnitude <- abs(sim_data[[value_name]])
+    if (value_name == "elasticity") {
+      sim_data$magnitude <- magnitude
+      size_title <- "|elasticity|"
+    } else {
+      sim_data$magnitude <- magnitude /
+        stats::ave(magnitude, sim_data$parameter, FUN = max)
+      size_title <- "|derivative| /\nlargest\n|derivative|"
+    }
     pre <- signed_destination_pos(
-      positions, sim_data, "derivative", "relative",
+      positions, sim_data, value_name, "magnitude",
       with_names, adjust_limits, with_labels, disk_alpha, disk_size,
       sign_colours
     ) +
       ggplot2::facet_wrap(
         ggplot2::vars(.data$parameter),
-        nrow = 1, labeller = ggplot2::label_parsed
+        nrow = 1, labeller = labeller
       ) +
       ggplot2::theme(panel.spacing.x = ggplot2::unit(1.5, "lines")) +
-      ggplot2::labs(size = "relative\n|derivative|")
+      ggplot2::labs(size = size_title)
     add_background(pre, background)
   } else {
     destination_bar_plot(
-      sim_data, "derivative", with_names,
+      sim_data, value_name, with_names,
       location_labels(rownames(object), nrow(object))
     ) +
       ggplot2::geom_hline(yintercept = 0, colour = "grey50") +
       ggplot2::facet_wrap(
         ggplot2::vars(.data$parameter),
-        ncol = 1, scales = "free_y", labeller = ggplot2::label_parsed
+        ncol = 1, scales = "free_y", labeller = labeller
       )
   }
+}
+
+#' Labels of the panels of the sensitivity plots
+#'
+#' The parameters of a sensitivity (see [sim_sensitivity()]) as plotmath
+#' expressions: \eqn{\alpha}, \eqn{\beta}, \eqn{1/\beta} and
+#' \eqn{\beta/\alpha}; with the cost parameter `"beta/alpha"`, the label of
+#' \eqn{\alpha} says that its derivatives are taken at fixed
+#' \eqn{\beta/\alpha}.
+#'
+#' @param parameters the parameters of the sensitivity, the column names of
+#'   the `sim_sensitivity` object
+#' @returns a ggplot2 labeller
+#' @noRd
+sensitivity_labeller <- function(parameters) {
+  labels <- c(
+    alpha = "alpha", beta = "beta", cost_scale = "1/beta",
+    "beta/alpha" = "beta/alpha"
+  )
+  if ("beta/alpha" %in% parameters) {
+    labels[["alpha"]] <- "alpha~(fixed~beta/alpha)"
+  }
+  ggplot2::as_labeller(labels, default = ggplot2::label_parsed)
 }

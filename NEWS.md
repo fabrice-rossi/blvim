@@ -255,7 +255,17 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   to the equilibrium. `sim_stability_margin()` and
   `grid_sim_stability_margin()` return the stability margin of one or several
   models. `sim_sensitivity()` computes the derivatives of the attractivenesses
-  at equilibrium with respect to `alpha` and `beta` (#29).
+  at equilibrium with respect to `alpha` and `beta` (#29). With
+  `elasticity = TRUE`, it gives instead their elasticities (relative change
+  of the attractiveness per relative change of the parameter), which do not
+  depend on the units and compare the parameters and the destinations. With
+  `cost_parameter = "cost_scale"`, the second parameter is the cost scale
+  `1 / beta`; with `cost_parameter = "beta/alpha"`, the parameters are
+  `alpha` and `beta / alpha`, the derivative with respect to `alpha` being
+  taken at fixed `beta / alpha`: the trips depend on the weights
+  `Z_j exp(-(beta / alpha) c_ij)` of the destinations, and `alpha` alone
+  sets how strongly they concentrate on the largest ones, while a change of
+  `alpha` at fixed `beta` also changes these weights.
 * `sim_configurations()` lists the distinct final configurations of the runs
   of a model (starting points, local or greedy search) by decreasing
   potential and compares each one with the best one: gap of its potential
@@ -436,7 +446,10 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   Similar methods for the results of `sim_sensitivity()` (now objects of class
   `sim_sensitivity`) show the derivatives of the attractivenesses with respect
   to `alpha` and `beta` in two panels (or one, selected with `parameter`),
-  with bar plots or maps.
+  with bar plots or maps. On the maps, the area of a disk is the absolute
+  value of the derivative divided by the largest one of its panel (the
+  derivatives have different units), or the absolute value of the
+  elasticity, on the same scale in both panels.
 * `autoplot()` methods for the results of `sim_logs()` and `sim_history()`
   show the final potentials of the runs (by decreasing value, or as a
   function of their number of evaluations) and the iterations (duality gap,

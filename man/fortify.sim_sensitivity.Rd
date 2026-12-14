@@ -7,7 +7,7 @@
 \method{fortify}{sim_sensitivity}(
   model,
   data,
-  parameter = c("alpha", "beta"),
+  parameter = NULL,
   with_names = FALSE,
   with_positions = FALSE,
   cut_off = 0.01,
@@ -22,7 +22,9 @@ object of class \code{sim_sensitivity} produced by \code{\link[=sim_sensitivity]
 \item{data}{not used}
 
 \item{parameter}{the parameters with respect to which the derivatives are
-extracted: \code{"alpha"}, \code{"beta"} or both (default)}
+extracted: \code{"alpha"}, the cost parameter of \code{model} (\code{"beta"},
+\code{"cost_scale"} or \code{"beta/alpha"}, see \code{\link[=sim_sensitivity]{sim_sensitivity()}}) or both
+(\code{NULL}, the default)}
 
 \item{with_names}{specifies whether the extracted data frame includes
 destination names (\code{FALSE} by default)}
@@ -51,8 +53,10 @@ this function to produce its graphical representations.
 \details{
 The data frame is in a long format, with one row per destination and per
 parameter selected by \code{parameter} (both by default). The derivatives are in
-the \code{derivative} column, while the \code{parameter} column is a factor
-identifying the parameter (\code{"alpha"} or \code{"beta"}). The other columns are
+the \code{derivative} column (the \code{elasticity} column for the elasticities, see
+\code{\link[=sim_sensitivity]{sim_sensitivity()}}), while the \code{parameter} column is a factor
+identifying the parameter (\code{"alpha"} or the cost parameter of the object,
+\code{"beta"} by default). The other columns are
 the ones of \code{\link[=fortify.sim]{fortify.sim()}} with \code{flows = "attractiveness"}:
 \code{destination_idx} (the index of the destination) and optionally \code{name},
 preceded by the coordinates of the destinations when \code{with_positions} is

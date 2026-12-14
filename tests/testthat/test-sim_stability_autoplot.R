@@ -169,6 +169,7 @@ test_that("sim_sensitivity results keep the positions and print as matrices", {
   expect_false(inherits(sensitivity[, "beta"], "sim_sensitivity"))
   plain <- sensitivity
   attr(plain, "positions") <- NULL
+  attr(plain, "elasticity") <- NULL
   expect_equal(
     capture.output(print(sensitivity)),
     capture.output(print(unclass(plain)))
@@ -322,6 +323,85 @@ test_that("the sensitivity methods select the parameters", {
     "NL Sensitivity to beta with positions",
     \() print(ggplot2::autoplot(sensitivity, "beta", with_positions = TRUE) +
       ggplot2::theme(legend.position = "none"))
+  )
+})
+
+test_that("the sensitivity methods use the parameters of the object", {
+  skip_if_not_installed("ggplot2")
+  model <- stability_plot_model()
+  scale <- sim_sensitivity(model, cost_parameter = "cost_scale")
+  values <- ggplot2::fortify(scale)
+  expect_equal(levels(values$parameter), c("alpha", "cost_scale"))
+  expect_equal(
+    values$derivative[values$parameter == "cost_scale"],
+    scale[, "cost_scale"],
+    ignore_attr = TRUE
+  )
+  expect_equal(
+    levels(ggplot2::fortify(scale, parameter = "cost_scale")$parameter),
+    "cost_scale"
+  )
+  expect_error(ggplot2::fortify(scale, parameter = "beta"), "parameter")
+  expect_error(ggplot2::autoplot(scale, "beta"), "parameter")
+  ## elasticities
+  elasticities <- sim_sensitivity(model,
+    cost_parameter = "beta/alpha",
+    elasticity = TRUE
+  )
+  values <- ggplot2::fortify(elasticities, with_names = TRUE)
+  expect_named(values, c("destination_idx", "elasticity", "name", "parameter"))
+  expect_equal(levels(values$parameter), c("alpha", "beta/alpha"))
+  expect_equal(
+    values$elasticity,
+    c(elasticities[, "alpha"], elasticities[, "beta/alpha"]),
+    ignore_attr = TRUE
+  )
+  ## the labels of the panels
+  labels <- function(parameters) {
+    labeller <- sensitivity_labeller(parameters)
+    vapply(
+      labeller(data.frame(parameter = parameters))[[1]],
+      function(label) paste(deparse(label[[1]]), collapse = ""), ""
+    )
+  }
+  expect_equal(labels(c("alpha", "beta")), c("alpha", "beta"))
+  expect_equal(labels(c("alpha", "cost_scale")), c("alpha", "1/beta"))
+  expect_equal(
+    labels(c("alpha", "beta/alpha")),
+    c("alpha ~ (fixed ~ beta/alpha)", "beta/alpha")
+  )
+})
+
+test_that("the sensitivity maps size the disks by derivative or elasticity", {
+  skip_if_not_installed("ggplot2")
+  model <- stability_plot_model()
+  disk_sizes <- function(plot) {
+    built <- ggplot2::ggplot_build(plot)
+    built$data[[1]]
+  }
+  ## the derivatives relative to the largest one of each panel
+  derivatives <- sim_sensitivity(model)
+  plot <- ggplot2::autoplot(derivatives, with_positions = TRUE)
+  expect_match(plot$labels$size, "largest")
+  expect_equal(
+    as.vector(tapply(plot$data$magnitude, plot$data$parameter, max)),
+    c(1, 1)
+  )
+  ## the elasticities on a common scale
+  elasticities <- sim_sensitivity(model, elasticity = TRUE)
+  plot <- ggplot2::autoplot(elasticities, with_positions = TRUE)
+  expect_equal(plot$labels$size, "|elasticity|")
+  expect_equal(plot$data$magnitude, abs(plot$data$elasticity))
+  expect_doppelganger(
+    "Elasticities with positions",
+    \() print(ggplot2::autoplot(elasticities, with_positions = TRUE))
+  )
+  by_ratio <- sim_sensitivity(model,
+    cost_parameter = "beta/alpha", elasticity = TRUE
+  )
+  expect_doppelganger(
+    "Elasticities in beta over alpha",
+    \() print(ggplot2::autoplot(by_ratio))
   )
 })
 

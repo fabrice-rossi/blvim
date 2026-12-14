@@ -485,17 +485,63 @@ grid_sim_stability_margin <- function(sim, ...) {
 #' equilibrium only, i.e. for a converged model (see [sim_converged()]). See
 #' `vignette("stability")` for details.
 #'
+#' @section Other parameters and elasticities:
+#'
+#' The second parameter can be changed with `cost_parameter`:
+#'
+#' - `"beta"` (default): the derivatives with respect to \eqn{\alpha} (at fixed
+#'   \eqn{\beta}) and to \eqn{\beta} (at fixed \eqn{\alpha});
+#' - `"cost_scale"`: the derivative with respect to the cost scale
+#'   \eqn{1/\beta} (at fixed \eqn{\alpha}), in units of attractiveness per
+#'   unit of cost, \eqn{dZ^*_j/d(1/\beta)=-\beta^2dZ^*_j/d\beta}. The
+#'   derivative with respect to \eqn{\alpha} does not change;
+#' - `"beta/alpha"`: the derivatives in the parameters \eqn{\alpha} and
+#'   \eqn{\gamma=\beta/\alpha}. As the probability of a trip from \eqn{i} to
+#'   \eqn{j} is proportional to \eqn{(Z_j\exp(-\gamma c_{ij}))^\alpha},
+#'   \eqn{\gamma} sets the weights \eqn{Z_j\exp(-\gamma c_{ij})} of the
+#'   destinations and \eqn{\alpha} how strongly the trips concentrate on the
+#'   destinations of largest weight. A change of \eqn{\alpha} at fixed
+#'   \eqn{\beta} changes both, which is why the derivatives with respect to
+#'   \eqn{\alpha} and \eqn{\beta} are often strongly (negatively)
+#'   correlated. Here, the derivative with respect to \eqn{\alpha} is taken
+#'   at fixed \eqn{\gamma}, \eqn{dZ^*_j/d\alpha+\gamma dZ^*_j/d\beta}, and
+#'   the derivative with respect to \eqn{\gamma} at fixed \eqn{\alpha},
+#'   \eqn{\alpha dZ^*_j/d\beta}.
+#'
+#' With `elasticity = TRUE`, the function returns the elasticities
+#' \eqn{(dZ^*_j/d\theta)(\theta/Z^*_j)} instead of the derivatives: the
+#' relative change of the attractiveness per relative change of the
+#' parameter (e.g. in percents per percent). They do not depend on the units
+#' of the costs and of the attractivenesses, and can be compared between the
+#' parameters and between the destinations. They are defined for the active
+#' destinations only: those of the inactive destinations are set to zero, as
+#' their attractiveness remains zero. The elasticities with respect to
+#' \eqn{1/\beta} are the opposite of those with respect to \eqn{\beta}, and
+#' those with respect to \eqn{\beta/\alpha} are equal to them; with
+#' `cost_parameter = "beta/alpha"`, the elasticity with respect to
+#' \eqn{\alpha} is the sum of the elasticities with respect to \eqn{\alpha}
+#' and \eqn{\beta} of the default parameters: the relative change of the
+#' attractiveness when both parameters increase by the same percentage.
+#'
 #' @inheritParams sim_stability
 #' @inheritParams sim_residual_jacobian
+#' @param cost_parameter the second parameter of the derivatives: `"beta"`
+#'   (default), `"cost_scale"` (\eqn{1/\beta}) or `"beta/alpha"` (see the
+#'   Other parameters and elasticities section)
+#' @param elasticity if `TRUE`, the function returns the elasticities of the
+#'   attractivenesses instead of their derivatives (see the Other parameters
+#'   and elasticities section). Defaults to `FALSE`
 #' @returns an object of class `sim_sensitivity`: a \eqn{p\times 2} matrix,
 #'   where \eqn{p} is the number of destinations, with columns `alpha` and
-#'   `beta` containing the derivatives of the attractivenesses with respect to
-#'   the corresponding parameter, or `NA` when the equilibrium is not defined.
-#'   The positions and the variables of the destinations (see
+#'   `beta` (or the column named by `cost_parameter`) containing the
+#'   derivatives (or the elasticities) of the attractivenesses with respect
+#'   to the corresponding parameter, or `NA` when the equilibrium is not
+#'   defined. The positions and the variables of the destinations (see
 #'   [destination_positions()] and [destination_variables()]) are kept in the
 #'   `positions` and `variables` attributes for [autoplot.sim_sensitivity()]
-#'   and [fortify.sim_sensitivity()]. For a
-#'   `sim_list`, a list of such objects, one per model.
+#'   and [fortify.sim_sensitivity()], and the `elasticity` attribute says
+#'   whether the values are elasticities. For a `sim_list`, a list of such
+#'   objects, one per model.
 #' @seealso [sim_stability()], [sim_residual_jacobian()], [attractiveness()]
 #'   and [autoplot.sim_sensitivity()] for graphical representations
 #' @export
@@ -507,6 +553,8 @@ grid_sim_stability_margin <- function(sim, ...) {
 #'   bipartite = FALSE
 #' )
 #' sim_sensitivity(model)
+#' ## in percents per percent, the return to scale at a fixed beta / alpha
+#' sim_sensitivity(model, cost_parameter = "beta/alpha", elasticity = TRUE)
 sim_sensitivity <- function(sim, ...) {
   UseMethod("sim_sensitivity")
 }
@@ -519,7 +567,14 @@ sim_sensitivity.sim <- function(sim, ...) {
 
 #' @export
 #' @rdname sim_sensitivity
-sim_sensitivity.sim_blvim <- function(sim, active_tolerance = NULL, ...) {
+sim_sensitivity.sim_blvim <- function(sim, active_tolerance = NULL,
+                                      cost_parameter = c(
+                                        "beta", "cost_scale",
+                                        "beta/alpha"
+                                      ),
+                                      elasticity = FALSE, ...) {
+  cost_parameter <- rlang::arg_match(cost_parameter)
+  check_flag(elasticity)
   active_tolerance <- model_active_tolerance(sim, active_tolerance)
   local_blas_threads(length(attractiveness(sim)))
   model <- restricted_model(sim, active_tolerance)
@@ -555,11 +610,50 @@ sim_sensitivity.sim_blvim <- function(sim, active_tolerance = NULL, ...) {
     }
   )
   result[active, ] <- derivatives
+  result <- sensitivity_parametrisation(
+    result, model$alpha, model$beta, cost_parameter
+  )
+  if (elasticity) {
+    value <- c(
+      alpha = model$alpha, beta = model$beta, cost_scale = 1 / model$beta,
+      "beta/alpha" = model$beta / model$alpha
+    )[colnames(result)]
+    result[active, ] <- sweep(result[active, , drop = FALSE], 2, value, "*") /
+      model$Z
+  }
   structure(result,
     class = "sim_sensitivity",
     positions = destination_positions(sim),
-    variables = destination_variables(sim)
+    variables = destination_variables(sim),
+    elasticity = elasticity
   )
+}
+
+#' Derivatives of the attractivenesses in another parametrisation
+#'
+#' Turns the derivatives of the attractivenesses with respect to `alpha` (at
+#' fixed `beta`) and `beta` (at fixed `alpha`) into the derivatives in the
+#' parameters `alpha` and `cost_parameter` (see the Other parameters and
+#' elasticities section of [sim_sensitivity()]), by the chain rule.
+#'
+#' @param derivatives a matrix with one row per destination and the columns
+#'   `alpha` and `beta`
+#' @param alpha,beta the parameters of the model
+#' @param cost_parameter `"beta"`, `"cost_scale"` or `"beta/alpha"`
+#' @returns a matrix with one row per destination and the columns `alpha` and
+#'   `cost_parameter`
+#' @noRd
+sensitivity_parametrisation <- function(derivatives, alpha, beta,
+                                        cost_parameter) {
+  d_alpha <- derivatives[, "alpha"]
+  d_beta <- derivatives[, "beta"]
+  result <- switch(cost_parameter,
+    beta = cbind(d_alpha, d_beta),
+    cost_scale = cbind(d_alpha, -beta^2 * d_beta),
+    "beta/alpha" = cbind(d_alpha + beta / alpha * d_beta, alpha * d_beta)
+  )
+  dimnames(result) <- list(rownames(derivatives), c("alpha", cost_parameter))
+  result
 }
 
 #' @export
@@ -576,11 +670,12 @@ print.sim_sensitivity <- function(x, ...) {
 #' @param x an object of class `sim_sensitivity` produced by
 #'   `sim_sensitivity()`
 #' @returns a numeric matrix with one row per destination and two columns,
-#'   `alpha` and `beta`
+#'   `alpha` and the cost parameter
 #' @noRd
 unclass_sensitivity <- function(x) {
   attr(x, "positions") <- NULL
   attr(x, "variables") <- NULL
+  attr(x, "elasticity") <- NULL
   unclass(x)
 }
 

@@ -282,3 +282,99 @@ test_that("sensitivity handles infinite costs", {
   expect_equal(sensitivity[, "beta"], fd_beta, tolerance = 1e-6)
   expect_equal(sensitivity[, "alpha"], fd_alpha, tolerance = 1e-6)
 })
+
+test_that("sensitivity in other parameters matches finite differences", {
+  h <- 1e-4
+  alpha <- 1.5
+  beta <- 10
+  config <- create_locations(20, 25, seed = 2, kappa = TRUE)
+  model <- blvim(config$costs, config$X, alpha, beta, config$Z,
+    kappa = config$kappa
+  )
+  Z <- refine_equilibrium(config, alpha, beta, attractiveness(model))
+  model$Z <- Z
+  equilibrium <- function(alpha, beta) {
+    refine_equilibrium(config, alpha, beta, Z)
+  }
+  ## the cost scale 1 / beta
+  sensitivity <- sim_sensitivity(model, cost_parameter = "cost_scale")
+  expect_equal(colnames(sensitivity), c("alpha", "cost_scale"))
+  expect_false(attr(sensitivity, "elasticity"))
+  ## the same relative step as for beta
+  scale <- 1 / beta
+  h_scale <- h * scale / beta
+  fd_scale <- (
+    equilibrium(alpha, 1 / (scale + h_scale)) -
+      equilibrium(alpha, 1 / (scale - h_scale))
+  ) / (2 * h_scale)
+  expect_equal(sensitivity[, "cost_scale"], fd_scale, tolerance = 1e-6)
+  expect_equal(sensitivity[, "alpha"], sim_sensitivity(model)[, "alpha"])
+  ## alpha and gamma = beta / alpha, alpha at fixed gamma
+  sensitivity <- sim_sensitivity(model, cost_parameter = "beta/alpha")
+  expect_equal(colnames(sensitivity), c("alpha", "beta/alpha"))
+  gamma <- beta / alpha
+  fd_gamma <- (
+    equilibrium(alpha, (gamma + h) * alpha) -
+      equilibrium(alpha, (gamma - h) * alpha)
+  ) / (2 * h)
+  fd_alpha <- (
+    equilibrium(alpha + h, gamma * (alpha + h)) -
+      equilibrium(alpha - h, gamma * (alpha - h))
+  ) / (2 * h)
+  expect_equal(sensitivity[, "beta/alpha"], fd_gamma, tolerance = 1e-6)
+  expect_equal(sensitivity[, "alpha"], fd_alpha, tolerance = 1e-6)
+  expect_equal(as.vector(crossprod(config$kappa, sensitivity)), c(0, 0),
+    tolerance = 1e-8
+  )
+})
+
+test_that("sensitivity gives elasticities", {
+  config <- create_locations(20, 25, seed = 1, kappa = TRUE)
+  model <- blvim(config$costs, config$X, 1.5, 10, config$Z,
+    kappa = config$kappa
+  )
+  Z <- attractiveness(model)
+  active <- sim_active(model)
+  expect_true(any(!active))
+  for (cost_parameter in c("beta", "cost_scale", "beta/alpha")) {
+    derivatives <- sim_sensitivity(model, cost_parameter = cost_parameter)
+    elasticities <- sim_sensitivity(model,
+      cost_parameter = cost_parameter, elasticity = TRUE
+    )
+    expect_s3_class(elasticities, "sim_sensitivity")
+    expect_true(attr(elasticities, "elasticity"))
+    value <- c(
+      alpha = 1.5, beta = 10, cost_scale = 1 / 10, "beta/alpha" = 10 / 1.5
+    )
+    for (parameter in colnames(derivatives)) {
+      expect_equal(
+        elasticities[active, parameter],
+        derivatives[active, parameter] * value[[parameter]] / Z[active]
+      )
+      expect_true(all(elasticities[!active, parameter] == 0))
+    }
+  }
+  ## relations between the elasticities of the parametrisations
+  e_beta <- sim_sensitivity(model, elasticity = TRUE)
+  e_scale <- sim_sensitivity(model,
+    cost_parameter = "cost_scale", elasticity = TRUE
+  )
+  e_ratio <- sim_sensitivity(model,
+    cost_parameter = "beta/alpha", elasticity = TRUE
+  )
+  expect_equal(e_scale[, "cost_scale"], -e_beta[, "beta"])
+  expect_equal(e_ratio[, "beta/alpha"], e_beta[, "beta"])
+  expect_equal(e_ratio[, "alpha"], e_beta[, "alpha"] + e_beta[, "beta"])
+})
+
+test_that("sensitivity checks its new parameters", {
+  config <- create_locations(10, 10, seed = 3)
+  model <- blvim(config$costs, config$X, 1.5, 1, config$Z)
+  expect_error(
+    sim_sensitivity(model, cost_parameter = "range"), "cost_parameter"
+  )
+  expect_error(sim_sensitivity(model, elasticity = NA), "elasticity")
+  expect_error(
+    sim_sensitivity(model, elasticity = c(TRUE, FALSE)), "elasticity"
+  )
+})

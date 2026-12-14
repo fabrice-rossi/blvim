@@ -12,7 +12,13 @@ sim_sensitivity(sim, ...)
 
 \method{sim_sensitivity}{sim}(sim, ...)
 
-\method{sim_sensitivity}{sim_blvim}(sim, active_tolerance = NULL, ...)
+\method{sim_sensitivity}{sim_blvim}(
+  sim,
+  active_tolerance = NULL,
+  cost_parameter = c("beta", "cost_scale", "beta/alpha"),
+  elasticity = FALSE,
+  ...
+)
 
 \method{sim_sensitivity}{sim_list}(sim, ...)
 }
@@ -26,17 +32,27 @@ collection of spatial interaction models (an object of class \code{sim_list})}
 the rescaled attractivenesses above which a destination is considered
 active. \code{NULL} uses the tolerance of the model (see the Tolerance of the
 active destinations section of \code{\link[=sim_active]{sim_active()}})}
+
+\item{cost_parameter}{the second parameter of the derivatives: \code{"beta"}
+(default), \code{"cost_scale"} (\eqn{1/\beta}) or \code{"beta/alpha"} (see the
+Other parameters and elasticities section)}
+
+\item{elasticity}{if \code{TRUE}, the function returns the elasticities of the
+attractivenesses instead of their derivatives (see the Other parameters
+and elasticities section). Defaults to \code{FALSE}}
 }
 \value{
 an object of class \code{sim_sensitivity}: a \eqn{p\times 2} matrix,
 where \eqn{p} is the number of destinations, with columns \code{alpha} and
-\code{beta} containing the derivatives of the attractivenesses with respect to
-the corresponding parameter, or \code{NA} when the equilibrium is not defined.
-The positions and the variables of the destinations (see
+\code{beta} (or the column named by \code{cost_parameter}) containing the
+derivatives (or the elasticities) of the attractivenesses with respect
+to the corresponding parameter, or \code{NA} when the equilibrium is not
+defined. The positions and the variables of the destinations (see
 \code{\link[=destination_positions]{destination_positions()}} and \code{\link[=destination_variables]{destination_variables()}}) are kept in the
 \code{positions} and \code{variables} attributes for \code{\link[=autoplot.sim_sensitivity]{autoplot.sim_sensitivity()}}
-and \code{\link[=fortify.sim_sensitivity]{fortify.sim_sensitivity()}}. For a
-\code{sim_list}, a list of such objects, one per model.
+and \code{\link[=fortify.sim_sensitivity]{fortify.sim_sensitivity()}}, and the \code{elasticity} attribute says
+whether the values are elasticities. For a \code{sim_list}, a list of such
+objects, one per model.
 }
 \description{
 The function computes the derivatives of the attractivenesses at the
@@ -73,6 +89,47 @@ the derivatives are \code{NA} with a warning. The analysis is meaningful at an
 equilibrium only, i.e. for a converged model (see \code{\link[=sim_converged]{sim_converged()}}). See
 \code{vignette("stability")} for details.
 }
+\section{Other parameters and elasticities}{
+
+
+The second parameter can be changed with \code{cost_parameter}:
+\itemize{
+\item \code{"beta"} (default): the derivatives with respect to \eqn{\alpha} (at fixed
+\eqn{\beta}) and to \eqn{\beta} (at fixed \eqn{\alpha});
+\item \code{"cost_scale"}: the derivative with respect to the cost scale
+\eqn{1/\beta} (at fixed \eqn{\alpha}), in units of attractiveness per
+unit of cost, \eqn{dZ^*_j/d(1/\beta)=-\beta^2dZ^*_j/d\beta}. The
+derivative with respect to \eqn{\alpha} does not change;
+\item \code{"beta/alpha"}: the derivatives in the parameters \eqn{\alpha} and
+\eqn{\gamma=\beta/\alpha}. As the probability of a trip from \eqn{i} to
+\eqn{j} is proportional to \eqn{(Z_j\exp(-\gamma c_{ij}))^\alpha},
+\eqn{\gamma} sets the weights \eqn{Z_j\exp(-\gamma c_{ij})} of the
+destinations and \eqn{\alpha} how strongly the trips concentrate on the
+destinations of largest weight. A change of \eqn{\alpha} at fixed
+\eqn{\beta} changes both, which is why the derivatives with respect to
+\eqn{\alpha} and \eqn{\beta} are often strongly (negatively)
+correlated. Here, the derivative with respect to \eqn{\alpha} is taken
+at fixed \eqn{\gamma}, \eqn{dZ^*_j/d\alpha+\gamma dZ^*_j/d\beta}, and
+the derivative with respect to \eqn{\gamma} at fixed \eqn{\alpha},
+\eqn{\alpha dZ^*_j/d\beta}.
+}
+
+With \code{elasticity = TRUE}, the function returns the elasticities
+\eqn{(dZ^*_j/d\theta)(\theta/Z^*_j)} instead of the derivatives: the
+relative change of the attractiveness per relative change of the
+parameter (e.g. in percents per percent). They do not depend on the units
+of the costs and of the attractivenesses, and can be compared between the
+parameters and between the destinations. They are defined for the active
+destinations only: those of the inactive destinations are set to zero, as
+their attractiveness remains zero. The elasticities with respect to
+\eqn{1/\beta} are the opposite of those with respect to \eqn{\beta}, and
+those with respect to \eqn{\beta/\alpha} are equal to them; with
+\code{cost_parameter = "beta/alpha"}, the elasticity with respect to
+\eqn{\alpha} is the sum of the elasticities with respect to \eqn{\alpha}
+and \eqn{\beta} of the default parameters: the relative change of the
+attractiveness when both parameters increase by the same percentage.
+}
+
 \examples{
 distances <- french_cities_distances[1:15, 1:15] / 1000 ## convert to km
 production <- rep(1, 15)
@@ -81,6 +138,8 @@ model <- blvim(distances, production, 1.5, 1 / 50, attractiveness,
   bipartite = FALSE
 )
 sim_sensitivity(model)
+## in percents per percent, the return to scale at a fixed beta / alpha
+sim_sensitivity(model, cost_parameter = "beta/alpha", elasticity = TRUE)
 }
 \seealso{
 \code{\link[=sim_stability]{sim_stability()}}, \code{\link[=sim_residual_jacobian]{sim_residual_jacobian()}}, \code{\link[=attractiveness]{attractiveness()}}
