@@ -1,4 +1,5 @@
-## Tests of the summaries of spatial interaction models
+## Tests of the summaries of spatial interaction models and of SIM data
+## frames
 
 test_that("summary.sim summarises a static model", {
   config <- create_locations(12, 12, seed = 3, symmetric = TRUE)
@@ -135,4 +136,41 @@ test_that("summary.sim_blvim prints the equilibrium", {
   no_runs$n_runs <- NULL
   no_runs$n_configurations <- NULL
   expect_snapshot(no_runs)
+})
+
+test_that("summary.sim_df summarises the columns and the collection", {
+  config <- create_locations(10, 10, seed = 7, symmetric = TRUE)
+  sims <- sim_list(lapply(c(1, 2, 4), function(beta) {
+    static_blvim(config$costs, config$X, 1.2, beta, config$Z,
+      bipartite = FALSE
+    )
+  }))
+  df <- sim_df(sims, sim_column = "model")
+  df$label <- c("short", "medium", "long")
+  result <- summary(df)
+  expect_s3_class(result, c("summary_sim_df", "list"))
+  expect_equal(result$n_models, 3)
+  expect_equal(result$sim_column, "model")
+  expect_s3_class(result$columns, "table")
+  expect_false(any(grepl("model", colnames(result$columns))))
+  expect_true(any(grepl("label", colnames(result$columns))))
+  expect_equal(result$sims, summary(sims))
+  expect_snapshot(result)
+  ## digits is passed to summary.data.frame()
+  expect_equal(
+    summary(df, digits = 2)$columns,
+    summary(as.data.frame(df)[c(sim_df_reserved_column(), "label")], digits = 2)
+  )
+})
+
+test_that("summary.sim_df handles an empty data frame", {
+  config <- create_locations(10, 10, seed = 7, symmetric = TRUE)
+  sims <- sim_list(list(static_blvim(config$costs, config$X, 1.2, 1, config$Z,
+    bipartite = FALSE
+  )))
+  df <- sim_df(sims)[integer(0), ]
+  result <- summary(df)
+  expect_equal(result$n_models, 0)
+  expect_null(result$sims)
+  expect_no_error(format(result))
 })

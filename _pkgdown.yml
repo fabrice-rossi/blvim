@@ -90,6 +90,7 @@ reference:
   - quantile.sim_list
   - sim_df
   - sim_df_extract
+  - summary.sim_df
   - names<-.sim_df
   - sim_column
   - sim_distance

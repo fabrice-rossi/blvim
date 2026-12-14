@@ -141,3 +141,47 @@
                  B    5  0.25              5
                  C    4  0.20              4
 
+# summary.sim_df summarises the columns and the collection
+
+    Code
+      result
+    Output
+      
+      -- Summary of a SIM data frame of 3 models -------------------------------------
+      
+      -- Columns other than model --
+      
+           alpha          beta         diversity       mean_cost       potential     
+       Min.   :1.2   Min.   :1.000   Min.   :9.141   Min.   :0.08792   Mode:logical  
+       1st Qu.:1.2   1st Qu.:1.500   1st Qu.:9.279   1st Qu.:0.19236   NAs :3        
+       Median :1.2   Median :2.000   Median :9.417   Median :0.29680                 
+       Mean   :1.2   Mean   :2.333   Mean   :9.423   Mean   :0.38160                 
+       3rd Qu.:1.2   3rd Qu.:3.000   3rd Qu.:9.563   3rd Qu.:0.52844                 
+       Max.   :1.2   Max.   :4.000   Max.   :9.710   Max.   :0.76009                 
+         iterations converged            label  
+       Min.   :1    Mode:logical   Length   :3  
+       1st Qu.:1    NAs :3         N.unique :3  
+       Median :1                   N.blank  :0  
+       Mean   :1                   Min.nchar:4  
+       3rd Qu.:1                   Max.nchar:6  
+       Max.   :1                                
+      
+      -- Summary of a collection of 3 spatial interaction models --
+      
+      All models have 10 origin locations and 10 destination locations.
+      
+      -- Median representation --
+      
+      -- Median spatial interaction model 
+      Spatial interaction model with 10 origin locations and 10 destination locations
+      * Model: Wilson's production constrained
+      * Parameters: return to scale (alpha) = 1.2 and inverse cost scale (beta) = 2
+      
+      -- Homogeneity 
+      distortion: 0.779
+      within variance: 4.593
+      
+      -- Terminals --
+      
+      The list has 1 different terminal configuration
+
