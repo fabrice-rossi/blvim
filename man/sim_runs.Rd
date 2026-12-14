@@ -10,7 +10,8 @@ sim_runs(
   configuration_tolerance = NULL,
   active_tolerance = NULL,
   top = NULL,
-  potential_gap = NULL
+  potential_gap = NULL,
+  gap_type = c("production", "relative")
 )
 }
 \arguments{
@@ -36,8 +37,14 @@ to keep (the number of best distinct final configurations when \code{unique}
 is \code{TRUE}), see the Selection of the best runs section.}
 
 \item{potential_gap}{\code{NULL} (default) or a non-negative number: the largest
-relative gap between the potential of a kept run and the best potential,
-see the Selection of the best runs section.}
+gap between the potential of a kept run and the best potential, per unit
+of production by default (see \code{gap_type} and the Selection of the best
+runs section).}
+
+\item{gap_type}{the measure of the gap used by \code{potential_gap}:
+\code{"production"} (default), the gap per unit of production, or
+\code{"relative"}, the gap relative to the best potential (see the Selection
+of the best runs section).}
 }
 \value{
 A \code{sim_list} containing the available spatial interaction models
@@ -91,16 +98,37 @@ the final configurations when \code{unique} is \code{TRUE}) by their potential, 
 
 When \code{top} or \code{potential_gap} is given, the runs are sorted by decreasing
 potential, the runs with the same potential being kept in their original
-order. Let \eqn{P^*} be the largest potential of the runs. \code{potential_gap}
-keeps the runs whose potential \eqn{P} satisfies
+order. Let \eqn{P^*} be the largest potential of the runs. By default
+(\code{gap_type = "production"}), \code{potential_gap} keeps the runs whose
+potential \eqn{P} satisfies
+\deqn{\frac{P^* - P}{\sum_i X_i} \leq \textrm{potential\_gap},}{(P* -
+P) / sum(X) <= potential_gap,}
+where \eqn{\sum_i X_i} is the total production of the model: the gap per
+unit of production, as in \code{\link[=sim_configurations]{sim_configurations()}}. It does not depend on
+the scale of the productions nor on a shift of the costs, which both
+change the potentials of all the runs by the same amount. Multiplied by
+\eqn{\alpha/\beta}, it is in units of cost: the difference between the
+mean accessibilities of the origins in the two configurations (see
+\code{\link[=sim_configurations]{sim_configurations()}} for details). For instance, with travel times in
+minutes, \code{alpha = 1.5} and \code{beta = 0.25}, \code{potential_gap = 0.1} keeps the
+runs whose mean accessibility is within 0.6 minutes of the best one.
+
+With \code{gap_type = "relative"}, \code{potential_gap} keeps instead the runs whose
+potential satisfies
 \deqn{\frac{P^* - P}{|P^*|} \leq \textrm{potential\_gap},}{(P* - P) /
 |P*| <= potential_gap,}
 a relative gap that does not depend on the sign of the potential (which is
 often negative). When \eqn{P^* = 0}, the absolute gap \eqn{P^* - P} is
-used instead. \code{top} then keeps (at most) the \code{top} first runs. For
-instance, \code{potential_gap = 1e-3} keeps the runs whose potential is within
-0.1\% of the best one and \code{potential_gap = 0} the runs that reach exactly
-the best potential.
+used instead. For instance, \code{potential_gap = 1e-3} keeps the runs whose
+potential is within 0.1\% of the best one. As the potential itself depends
+on the scale of the productions and on a shift of the costs, so does the
+relative gap.
+
+As all the runs of a model share its parameters and its data, both gaps
+are proportional to \eqn{P^* - P}: they order the runs in the same way
+and differ only by the meaning of \code{potential_gap}. In both cases,
+\code{potential_gap = 0} keeps the runs that reach exactly the best potential.
+\code{top} then keeps (at most) the \code{top} first runs.
 }
 
 \examples{
@@ -146,13 +174,20 @@ distinct <- sim_runs(many, unique = TRUE)
 length(distinct)
 grid_sim_potential(distinct)
 
-# The three best runs, and the configurations within 20\% of the best one
+# The three best runs, and the configurations within 0.2 per unit of
+# production of the best one
 grid_sim_potential(sim_runs(many, top = 3))
 grid_sim_potential(sim_runs(many, unique = TRUE, potential_gap = 0.2))
+# the configurations within 20\% of the best potential
+grid_sim_potential(sim_runs(many,
+  unique = TRUE, potential_gap = 0.2,
+  gap_type = "relative"
+))
 
 }
 \seealso{
 \code{\link[=blvim]{blvim()}} for computing equilibrium spatial interaction models,
-\code{\link[=sim_logs]{sim_logs()}} for summaries of the individual runs, and \code{\link[=sim_list]{sim_list()}} for
-collections of spatial interaction models.
+\code{\link[=sim_logs]{sim_logs()}} for summaries of the individual runs,
+\code{\link[=sim_configurations]{sim_configurations()}} to compare the final configurations with the best
+one, and \code{\link[=sim_list]{sim_list()}} for collections of spatial interaction models.
 }

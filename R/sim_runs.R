@@ -13,8 +13,13 @@
 #'   to keep (the number of best distinct final configurations when `unique`
 #'   is `TRUE`), see the Selection of the best runs section.
 #' @param potential_gap `NULL` (default) or a non-negative number: the largest
-#'   relative gap between the potential of a kept run and the best potential,
-#'   see the Selection of the best runs section.
+#'   gap between the potential of a kept run and the best potential, per unit
+#'   of production by default (see `gap_type` and the Selection of the best
+#'   runs section).
+#' @param gap_type the measure of the gap used by `potential_gap`:
+#'   `"production"` (default), the gap per unit of production, or
+#'   `"relative"`, the gap relative to the best potential (see the Selection
+#'   of the best runs section).
 #'
 #' @returns A `sim_list` containing the available spatial interaction models
 #'   produced by the algorithm runs.
@@ -61,16 +66,37 @@
 #'
 #' When `top` or `potential_gap` is given, the runs are sorted by decreasing
 #' potential, the runs with the same potential being kept in their original
-#' order. Let \eqn{P^*} be the largest potential of the runs. `potential_gap`
-#' keeps the runs whose potential \eqn{P} satisfies
+#' order. Let \eqn{P^*} be the largest potential of the runs. By default
+#' (`gap_type = "production"`), `potential_gap` keeps the runs whose
+#' potential \eqn{P} satisfies
+#' \deqn{\frac{P^* - P}{\sum_i X_i} \leq \textrm{potential\_gap},}{(P* -
+#' P) / sum(X) <= potential_gap,}
+#' where \eqn{\sum_i X_i} is the total production of the model: the gap per
+#' unit of production, as in [sim_configurations()]. It does not depend on
+#' the scale of the productions nor on a shift of the costs, which both
+#' change the potentials of all the runs by the same amount. Multiplied by
+#' \eqn{\alpha/\beta}, it is in units of cost: the difference between the
+#' mean accessibilities of the origins in the two configurations (see
+#' [sim_configurations()] for details). For instance, with travel times in
+#' minutes, `alpha = 1.5` and `beta = 0.25`, `potential_gap = 0.1` keeps the
+#' runs whose mean accessibility is within 0.6 minutes of the best one.
+#'
+#' With `gap_type = "relative"`, `potential_gap` keeps instead the runs whose
+#' potential satisfies
 #' \deqn{\frac{P^* - P}{|P^*|} \leq \textrm{potential\_gap},}{(P* - P) /
 #' |P*| <= potential_gap,}
 #' a relative gap that does not depend on the sign of the potential (which is
 #' often negative). When \eqn{P^* = 0}, the absolute gap \eqn{P^* - P} is
-#' used instead. `top` then keeps (at most) the `top` first runs. For
-#' instance, `potential_gap = 1e-3` keeps the runs whose potential is within
-#' 0.1% of the best one and `potential_gap = 0` the runs that reach exactly
-#' the best potential.
+#' used instead. For instance, `potential_gap = 1e-3` keeps the runs whose
+#' potential is within 0.1% of the best one. As the potential itself depends
+#' on the scale of the productions and on a shift of the costs, so does the
+#' relative gap.
+#'
+#' As all the runs of a model share its parameters and its data, both gaps
+#' are proportional to \eqn{P^* - P}: they order the runs in the same way
+#' and differ only by the meaning of `potential_gap`. In both cases,
+#' `potential_gap = 0` keeps the runs that reach exactly the best potential.
+#' `top` then keeps (at most) the `top` first runs.
 #'
 #' @examples
 #' distances <- french_cities_distances[1:10, 1:10] / 1000
@@ -115,19 +141,27 @@
 #' length(distinct)
 #' grid_sim_potential(distinct)
 #'
-#' # The three best runs, and the configurations within 20% of the best one
+#' # The three best runs, and the configurations within 0.2 per unit of
+#' # production of the best one
 #' grid_sim_potential(sim_runs(many, top = 3))
 #' grid_sim_potential(sim_runs(many, unique = TRUE, potential_gap = 0.2))
+#' # the configurations within 20% of the best potential
+#' grid_sim_potential(sim_runs(many,
+#'   unique = TRUE, potential_gap = 0.2,
+#'   gap_type = "relative"
+#' ))
 #'
 #' @seealso
 #' [blvim()] for computing equilibrium spatial interaction models,
-#' [sim_logs()] for summaries of the individual runs, and [sim_list()] for
-#' collections of spatial interaction models.
+#' [sim_logs()] for summaries of the individual runs,
+#' [sim_configurations()] to compare the final configurations with the best
+#' one, and [sim_list()] for collections of spatial interaction models.
 #'
 #' @export
 sim_runs <- function(sim, unique = FALSE, configuration_tolerance = NULL,
                      active_tolerance = NULL, top = NULL,
-                     potential_gap = NULL) {
+                     potential_gap = NULL,
+                     gap_type = c("production", "relative")) {
   if (!inherits(sim, "sim_blvim")) {
     cli::cli_abort("{.arg sim} must be an object of class {.cls sim_blvim}")
   }
@@ -138,6 +172,7 @@ sim_runs <- function(sim, unique = FALSE, configuration_tolerance = NULL,
   check_number_or_null(active_tolerance)
   check_top(top)
   check_potential_gap(potential_gap)
+  gap_type <- rlang::arg_match(gap_type)
   if (is.null(sim$logs)) {
     ## single run (kept by any selection)
     return(sim_list(list(sim), validate = FALSE))
@@ -162,7 +197,7 @@ sim_runs <- function(sim, unique = FALSE, configuration_tolerance = NULL,
     configuration_tolerance = configuration_tolerance,
     active_tolerance = active_tolerance
   )
-  runs[selected_runs(logs, unique, top, potential_gap)]
+  runs[selected_runs(logs, unique, top, potential_gap, gap_type)]
 }
 
 

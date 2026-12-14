@@ -188,7 +188,10 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   destinations, which no tolerance can group, `sim_runs()` and
   `sim_df_runs()` also select the best runs (or configurations) by their
   potential: `top` keeps the `top` best ones and `potential_gap` those whose
-  potential is within this relative gap of the best one.
+  potential is within this gap of the best one, per unit of production
+  (which does not depend on the scale of the productions nor on a shift of
+  the costs, see `sim_configurations()`), or relative to the best potential
+  with `gap_type = "relative"`.
   `summary()` methods for the results of `sim_logs()` and `sim_history()`
   describe the runs (distinct configurations found, share of the runs that
   reach the best one, convergence) and the iterations (convergence rate of

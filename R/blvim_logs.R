@@ -114,25 +114,31 @@ best_configuration_runs <- function(logs) {
 #' Best runs by potential
 #'
 #' Orders runs (or final configurations) by decreasing potential, keeps those
-#' within a relative gap of the best potential and then the first ones.
+#' within a gap of the best potential and then the first ones.
 #'
 #' @param potential a numeric vector of potentials, one per run or
 #'   configuration
 #' @param top `NULL` or a positive integer: the number of best elements to
 #'   keep
-#' @param potential_gap `NULL` or a non-negative number: largest relative gap
-#'   to the best potential, \eqn{(P^* - P) / |P^*|}, or absolute gap
-#'   \eqn{P^* - P} when the best potential \eqn{P^*} is zero
+#' @param potential_gap `NULL` or a non-negative number: largest gap to the
+#'   best potential \eqn{P^*}, per unit of production, \eqn{(P^* - P) /
+#'   \sum_i X_i}, when `production` is given, relative otherwise,
+#'   \eqn{(P^* - P) / |P^*|} (absolute gap \eqn{P^* - P} when \eqn{P^*} is
+#'   zero)
+#' @param production `NULL` for the relative gap, or the total production
+#'   \eqn{\sum_i X_i} of the model for the gap per unit of production
 #' @returns an integer vector of indices of `potential`, by decreasing
 #'   potential, ties in their original order
 #' @noRd
-select_best_runs <- function(potential, top = NULL, potential_gap = NULL) {
+select_best_runs <- function(potential, top = NULL, potential_gap = NULL,
+                             production = NULL) {
   selected <- order(-potential)
   if (!is.null(potential_gap)) {
     best <- max(potential, na.rm = TRUE)
     gap <- best - potential[selected]
-    if (best != 0) {
-      gap <- gap / abs(best)
+    scale <- if (is.null(production)) abs(best) else production
+    if (scale != 0) {
+      gap <- gap / scale
     }
     selected <- selected[!is.na(gap) & gap <= potential_gap]
   }
@@ -148,15 +154,26 @@ select_best_runs <- function(potential, top = NULL, potential_gap = NULL) {
 #' the best run of each final configuration, optionally restricted to the
 #' best ones by potential (see `select_best_runs()`).
 #'
-#' @param logs a `blvim_logs` data frame produced by `sim_logs()`
+#' @param logs a `blvim_logs` data frame produced by `sim_logs()`, with the
+#'   total production of the model in its `production` attribute
 #' @param unique whether to keep one run per final configuration
+#' @param gap_type `"production"` for the gap per unit of production,
+#'   `"relative"` for the relative gap (see `select_best_runs()`)
 #' @inheritParams select_best_runs
 #' @returns an integer vector of row indices of `logs`
 #' @noRd
-selected_runs <- function(logs, unique, top = NULL, potential_gap = NULL) {
+selected_runs <- function(logs, unique, top = NULL, potential_gap = NULL,
+                          gap_type = "production") {
   index <- if (unique) best_configuration_runs(logs) else seq_len(nrow(logs))
   if (!is.null(top) || !is.null(potential_gap)) {
-    index <- index[select_best_runs(logs$potential[index], top, potential_gap)]
+    production <- NULL
+    if (gap_type == "production") {
+      production <- attr(logs, "production", exact = TRUE)
+      stopifnot(!is.null(production))
+    }
+    index <- index[select_best_runs(
+      logs$potential[index], top, potential_gap, production
+    )]
   }
   index
 }

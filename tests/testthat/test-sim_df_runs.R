@@ -78,10 +78,24 @@ test_that("sim_df_runs keeps the best runs with top and potential_gap", {
   gap <- stats::median(relative_gap)
   expected <- order(-logs$potential)
   expected <- expected[relative_gap[expected] <= gap]
+  production_gap <- (best - logs$potential) / sum(production(model))
+  gap_production <- stats::median(production_gap)
+  expected_production <- order(-logs$potential)
+  expected_production <- expected_production[
+    production_gap[expected_production] <= gap_production
+  ]
   cases <- list(
     list(args = list(top = 4), rows = order(-logs$potential)[1:4]),
-    list(args = list(potential_gap = gap), rows = expected),
-    list(args = list(potential_gap = gap, top = 2), rows = expected[1:2])
+    list(
+      args = list(potential_gap = gap, gap_type = "relative"), rows = expected
+    ),
+    list(
+      args = list(potential_gap = gap, top = 2, gap_type = "relative"),
+      rows = expected[1:2]
+    ),
+    list(
+      args = list(potential_gap = gap_production), rows = expected_production
+    )
   )
   for (case in cases) {
     args <- case$args
