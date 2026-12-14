@@ -185,3 +185,69 @@
       
       The list has 1 different terminal configuration
 
+# summary.sim_sensitivity finds the most sensitive destinations
+
+    Code
+      result
+    Output
+      
+      -- Sensitivity of the equilibrium to its parameters --
+      
+      * Derivatives of the attractivenesses with respect to alpha and beta.
+      * Destinations with a nonzero value: 4 out of 5.
+      * Correlation between alpha and beta: -0.998.
+      
+      -- Most sensitive destinations to alpha 
+       destination alpha
+                 A   0.5
+                 E  -0.4
+                 B  -0.2
+      
+      -- Most sensitive destinations to beta 
+       destination beta
+                 A -3.0
+                 E  2.5
+                 B  1.0
+
+---
+
+    Code
+      result
+    Output
+      
+      -- Sensitivity of the equilibrium to its parameters --
+      
+      * Elasticities of the attractivenesses with respect to alpha and beta/alpha.
+      * Destinations with a nonzero value: 4 out of 5.
+      * Correlation between alpha and beta/alpha: -0.998.
+      
+      -- Most sensitive destinations to alpha 
+       destination alpha
+                 1   0.5
+                 5  -0.4
+      
+      -- Most sensitive destinations to beta/alpha 
+       destination beta/alpha
+                 1       -3.0
+                 5        2.5
+
+# summary.sim_sensitivity handles degenerate cases
+
+    Code
+      result
+    Output
+      
+      -- Sensitivity of the equilibrium to its parameters --
+      
+      * Derivatives of the attractivenesses with respect to alpha and beta.
+      * ! The derivatives are not defined (singular Jacobian).
+
+---
+
+    Code
+      summary(synthetic_sensitivity(values), top = 0)
+    Condition
+      Error in `summary()`:
+      ! `top` must be a positive integer
+      x `top` is 0
+

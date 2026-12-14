@@ -1,5 +1,5 @@
-## Tests of the summaries of spatial interaction models and of SIM data
-## frames
+## Tests of the summaries of spatial interaction models, of SIM data frames
+## and of sensitivity analyses
 
 test_that("summary.sim summarises a static model", {
   config <- create_locations(12, 12, seed = 3, symmetric = TRUE)
@@ -173,4 +173,76 @@ test_that("summary.sim_df handles an empty data frame", {
   expect_equal(result$n_models, 0)
   expect_null(result$sims)
   expect_no_error(format(result))
+})
+
+## a sensitivity matrix built by hand
+synthetic_sensitivity <- function(values, elasticity = FALSE) {
+  structure(values, class = "sim_sensitivity", elasticity = elasticity)
+}
+
+test_that("summary.sim_sensitivity finds the most sensitive destinations", {
+  values <- matrix(c(0.5, -0.2, 0, 0.1, -0.4, -3, 1, 0, -0.5, 2.5),
+    ncol = 2, dimnames = list(c("A", "B", "C", "D", "E"), c("alpha", "beta"))
+  )
+  result <- summary(synthetic_sensitivity(values), top = 3)
+  expect_s3_class(result, c("summary_sim_sensitivity", "list"))
+  expect_equal(result$parameters, c("alpha", "beta"))
+  expect_false(result$elasticity)
+  expect_equal(result$n_destinations, 5)
+  expect_equal(result$n_nonzero, 4)
+  nonzero <- c(1, 2, 4, 5)
+  expect_equal(result$correlation, cor(values[nonzero, 1], values[nonzero, 2]))
+  expect_equal(result$most_sensitive$alpha$destination, c("A", "E", "B"))
+  expect_equal(result$most_sensitive$alpha$value, c(0.5, -0.4, -0.2))
+  expect_equal(result$most_sensitive$beta$destination, c("A", "E", "B"))
+  expect_equal(result$most_sensitive$beta$value, c(-3, 2.5, 1))
+  expect_snapshot(result)
+  ## the zero values are never listed
+  result <- summary(synthetic_sensitivity(values), top = 5)
+  expect_equal(result$most_sensitive$alpha$destination, c("A", "E", "B", "D"))
+  expect_equal(result$most_sensitive$beta$destination, c("A", "E", "B", "D"))
+  ## no names: indexes
+  unnamed <- values
+  dimnames(unnamed) <- list(NULL, c("alpha", "beta/alpha"))
+  result <- summary(synthetic_sensitivity(unnamed, elasticity = TRUE), top = 2)
+  expect_true(result$elasticity)
+  expect_equal(result$most_sensitive$alpha$destination, c(1, 5))
+  expect_named(result$most_sensitive, c("alpha", "beta/alpha"))
+  expect_snapshot(result)
+})
+
+test_that("summary.sim_sensitivity handles degenerate cases", {
+  values <- matrix(c(0.5, -0.5, 0, 0, 1, -1, 0, 0),
+    ncol = 2, dimnames = list(NULL, c("alpha", "beta"))
+  )
+  result <- summary(synthetic_sensitivity(values))
+  expect_equal(result$n_nonzero, 2)
+  expect_true(is.na(result$correlation))
+  singular <- matrix(NA_real_, 4, 2, dimnames = list(NULL, c("alpha", "beta")))
+  result <- summary(synthetic_sensitivity(singular))
+  expect_true(is.na(result$n_nonzero))
+  expect_null(result$most_sensitive)
+  expect_snapshot(result)
+  expect_snapshot(error = TRUE, summary(synthetic_sensitivity(values), top = 0))
+})
+
+test_that("summary.sim_sensitivity agrees with sim_sensitivity", {
+  config <- create_locations(15, 15, seed = 5, symmetric = TRUE)
+  model <- blvim(config$costs, config$X, 1.5, 4, config$Z,
+    bipartite = FALSE, precision = 1e-6
+  )
+  sensitivity <- sim_sensitivity(model)
+  result <- summary(sensitivity, top = 2)
+  values <- unclass_sensitivity(sensitivity)
+  nonzero <- rowSums(values != 0) > 0
+  expect_equal(result$n_nonzero, sum(nonzero))
+  expect_equal(result$n_nonzero, sum(sim_active(model)))
+  expect_equal(
+    result$correlation,
+    cor(values[nonzero, "alpha"], values[nonzero, "beta"])
+  )
+  expect_equal(
+    result$most_sensitive$beta$value,
+    unname(values[order(abs(values[, "beta"]), decreasing = TRUE)[1:2], "beta"])
+  )
 })

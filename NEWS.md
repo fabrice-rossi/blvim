@@ -277,8 +277,8 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   other destinations, destinations lost and gained. It measures the lead of
   the selected model over its competitors. The summary of `sim_logs()` gives
   the same gaps in its table of configurations.
-* `summary()` methods for spatial interaction models and SIM data
-  frames. The summary of a model gives its size, total flow,
+* `summary()` methods for spatial interaction models, SIM data frames and
+  sensitivity analyses. The summary of a model gives its size, total flow,
   mean cost of the trips, diversity of the destination flows (an effective
   number of destinations), terminals and main destinations, and, for a model
   of `blvim()`, its convergence, active destinations, potential and the lead
@@ -286,7 +286,9 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   `sim_configurations()`). The summary of a SIM data frame summarises its
   columns other than the models, then the collection of models as
   `summary.sim_list()` does (`summary()` used to summarise the models as a
-  column of the data frame, which garbled the output).
+  column of the data frame, which garbled the output). The summary of
+  `sim_sensitivity()` gives the most sensitive destinations to each
+  parameter and the correlation between the two parameters.
 * `mean_cost()` computes the mean cost of the trips of a model (for instance
   their mean duration with travel times as costs), `grid_mean_cost()` the
   mean costs of a collection of models, and the data frames produced by

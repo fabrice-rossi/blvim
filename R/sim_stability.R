@@ -662,6 +662,153 @@ print.sim_sensitivity <- function(x, ...) {
   invisible(x)
 }
 
+#' Summary of the sensitivity of an equilibrium to its parameters
+#'
+#' This function summarises the derivatives (or the elasticities) of the
+#' attractivenesses computed by [sim_sensitivity()]: the destinations whose
+#' attractiveness is the most sensitive to each parameter, and the
+#' correlation between the two parameters.
+#'
+#' The most sensitive destinations to a parameter are those of largest
+#' absolute derivative (or elasticity); their values keep their sign: as
+#' \eqn{\sum_j\kappa_j Z^*_j} does not depend on the parameters, some
+#' attractivenesses increase when others decrease. The correlation is the
+#' Pearson correlation of the two columns over the destinations with a
+#' nonzero value (the inactive destinations have zero derivatives), computed
+#' with at least three such destinations. A strong negative correlation
+#' between the derivatives with respect to \eqn{\alpha} and \eqn{\beta}
+#' means that the two parameters act mostly in opposite directions on the
+#' same destinations: `cost_parameter = "beta/alpha"` in [sim_sensitivity()]
+#' separates their effects (see its Other parameters and elasticities
+#' section).
+#'
+#' @param object an object of class `sim_sensitivity` produced by
+#'   [sim_sensitivity()]
+#' @param top the number of most sensitive destinations given for each
+#'   parameter (defaults to 5)
+#' @param ... additional parameters (not used currently)
+#'
+#' @returns an object of class `summary_sim_sensitivity` and `list` with the
+#'   following elements:
+#'
+#'   - `parameters`: the names of the two parameters (`alpha` and `beta`, or
+#'     the cost parameter of [sim_sensitivity()]);
+#'   - `elasticity`: whether the values are elasticities;
+#'   - `n_destinations`: the number of destinations;
+#'   - `n_nonzero`: the number of destinations with a nonzero value (`NA`
+#'     when the derivatives are `NA`, for a singular Jacobian);
+#'   - `correlation`: the correlation between the two parameters (see
+#'     details), `NA` with less than three destinations with a nonzero value;
+#'   - `most_sensitive`: a list with one data frame per parameter (named by
+#'     the parameters), with the columns `destination` (name, or index when
+#'     the destinations have no names) and `value`, for the `top`
+#'     destinations of largest absolute value, by decreasing absolute value
+#'     (`NULL` when the derivatives are `NA`).
+#' @seealso [sim_sensitivity()], [autoplot.sim_sensitivity()]
+#' @export
+#' @examples
+#' distances <- french_cities_distances[1:15, 1:15] / 1000 ## convert to km
+#' production <- rep(1, 15)
+#' attractiveness <- rep(1, 15)
+#' model <- blvim(distances, production, 1.5, 1 / 50, attractiveness,
+#'   bipartite = FALSE,
+#'   destination_data = list(names = french_cities$name[1:15])
+#' )
+#' summary(sim_sensitivity(model))
+#' summary(sim_sensitivity(model, cost_parameter = "beta/alpha",
+#'   elasticity = TRUE
+#' ), top = 3)
+summary.sim_sensitivity <- function(object, top = 5, ...) {
+  check_count(top, positive = TRUE)
+  values <- unclass_sensitivity(object)
+  parameters <- colnames(values)
+  destinations <- rownames(values)
+  if (is.null(destinations)) {
+    destinations <- seq_len(nrow(values))
+  }
+  defined <- !anyNA(values)
+  nonzero <- rowSums(values != 0) > 0
+  most_sensitive <- NULL
+  correlation <- NA_real_
+  if (defined) {
+    most_sensitive <- lapply(parameters, function(parameter) {
+      value <- values[, parameter]
+      kept <- order(abs(value), decreasing = TRUE)
+      kept <- utils::head(kept[value[kept] != 0], top)
+      data.frame(destination = destinations[kept], value = unname(value[kept]))
+    })
+    names(most_sensitive) <- parameters
+    if (sum(nonzero) >= 3) {
+      correlation <- stats::cor(values[nonzero, 1], values[nonzero, 2])
+    }
+  }
+  structure(
+    list(
+      parameters = parameters,
+      elasticity = isTRUE(attr(object, "elasticity")),
+      n_destinations = nrow(values),
+      n_nonzero = if (defined) sum(nonzero) else NA_integer_,
+      correlation = correlation,
+      most_sensitive = most_sensitive
+    ),
+    class = c("summary_sim_sensitivity", "list")
+  )
+}
+
+#' @export
+format.summary_sim_sensitivity <- function(x, ...) {
+  kind <- if (x$elasticity) "Elasticities" else "Derivatives"
+  tables <- lapply(names(x$most_sensitive), function(parameter) {
+    table <- x$most_sensitive[[parameter]]
+    table$value <- signif(table$value, 4)
+    names(table)[2] <- parameter
+    c(
+      cli::cli_format_method(
+        cli::cli_h3("Most sensitive destinations to {.field {parameter}}")
+      ),
+      utils::capture.output(print(table, row.names = FALSE))
+    )
+  })
+  c(
+    cli::cli_format_method({
+      cli::cli_h2("Sensitivity of the equilibrium to its parameters")
+      list_id <- cli::cli_ul()
+      cli::cli_li(
+        "{kind} of the attractivenesses with respect to
+{.field {x$parameters[1]}} and {.field {x$parameters[2]}}."
+      )
+      if (is.na(x$n_nonzero)) {
+        cli::cli_li(
+          "{cli::symbol$warning} The derivatives are not defined (singular
+Jacobian)."
+        )
+      } else {
+        cli::cli_li(
+          "Destinations with a nonzero value: {.val {x$n_nonzero}} out of
+{.val {x$n_destinations}}."
+        )
+        if (!is.na(x$correlation)) {
+          cli::cli_li(
+            "Correlation between {.field {x$parameters[1]}} and
+{.field {x$parameters[2]}}: {.val {signif(x$correlation, 3)}}."
+          )
+        }
+      }
+      cli::cli_end(list_id)
+    }),
+    unlist(tables)
+  )
+}
+
+#' @export
+#' @param x an object of class `summary_sim_sensitivity` produced by
+#'   [summary.sim_sensitivity()]
+#' @rdname summary.sim_sensitivity
+print.summary_sim_sensitivity <- function(x, ...) {
+  cat(format(x, ...), sep = "\n")
+  invisible(x)
+}
+
 #' Matrix of derivatives of a sim_sensitivity object
 #'
 #' Returns the matrix of derivatives of a `sim_sensitivity` object, without
