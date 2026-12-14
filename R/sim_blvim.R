@@ -45,8 +45,17 @@ new_sim_blvim <- function(Y, Z, costs, alpha, beta, bipartite, origin_data,
   )
 }
 
+#' cli representation of a BLV model
+#'
+#' @param sim a BLV model, an object of class `sim_blvim`
+#' @param ... additional parameters (passed to the next methods)
+#' @param with_search whether to describe the search of the model (see
+#'   `sim_search_cli_rep()`), `TRUE` by default; the summary of a collection
+#'   of models leaves it out for its median model
+#' @returns the value of the last cli call, used for its side effect
+#' @noRd
 #' @export
-sim_cli_rep.sim_blvim <- function(sim, ...) {
+sim_cli_rep.sim_blvim <- function(sim, ..., with_search = TRUE) {
   if (sim$converged) {
     status <- "{cli::symbol$info} The BLV model converged after
 {.val {sim$iteration}} iterations."
@@ -58,8 +67,74 @@ sim_cli_rep.sim_blvim <- function(sim, ...) {
     NextMethod(),
     cli::cli_text(
       status
-    )
+    ),
+    if (with_search) sim_search_cli_rep(sim)
   )
+}
+
+#' Describe the search of a BLV model in its printed representation
+#'
+#' Emits cli text (in a `cli::cli_format_method()` context) saying how the
+#' model was selected (the runs of a multiple start or of a local search, see
+#' `sim_logs()`) and, for a converged model, what kind of maximum of the
+#' potential it is: the global maximum for `alpha <= 1` (concave potential), a
+#' local maximum for `alpha > 1`, with a pointer to the means of finding
+#' better ones.
+#'
+#' @param sim a BLV model, an object of class `sim_blvim`
+#' @returns the value of the last cli call, used for its side effect
+#' @noRd
+sim_search_cli_rep <- function(sim) {
+  logs <- sim$logs
+  local_search <- !is.null(logs) && "move" %in% names(logs)
+  if (!is.null(logs)) {
+    selected <- if ("selected" %in% names(logs)) {
+      which(logs$selected)[1]
+    } else {
+      which.max(logs$potential)
+    }
+    n_runs <- nrow(logs)
+    n_configurations <- length(unique(logs$configuration))
+    reached <- sum(logs$configuration == logs$configuration[selected])
+    origin <- if (local_search) {
+      "of a local search"
+    } else {
+      "from different starting points"
+    }
+    cli::cli_text(
+      "{cli::symbol$info} Best of {.val {n_runs}} runs {origin}:
+{.val {n_configurations}} distinct final configuration{?s}, the selected one
+reached by {.val {reached}} run{?s} (see {.fn sim_logs})."
+    )
+  }
+  if (sim$converged) {
+    if (sim$alpha <= 1) {
+      cli::cli_text(
+        "{cli::symbol$info} For alpha <= 1, the potential is concave: the model
+is its global maximum."
+      )
+    } else if (local_search) {
+      cli::cli_text(
+        "{cli::symbol$info} For alpha > 1, the potential can have several local
+maxima: the model is the best one found by the local search, not necessarily
+the global maximum."
+      )
+    } else if (is.null(logs)) {
+      cli::cli_text(
+        "{cli::symbol$info} For alpha > 1, the potential can have several local
+maxima: the model is the one reached from its starting point. Several
+starting points or {.code search\u00a0=\u00a0\"local\"} can find better ones
+(see {.fn blvim})."
+      )
+    } else {
+      cli::cli_text(
+        "{cli::symbol$info} For alpha > 1, the potential can have several local
+maxima: the model is the best one reached by the runs, not necessarily the
+global maximum. {.code search\u00a0=\u00a0\"local\"} can find better ones (see
+{.fn blvim})."
+      )
+    }
+  }
 }
 
 #' @export

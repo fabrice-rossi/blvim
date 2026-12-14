@@ -9,7 +9,7 @@ format.summary_sim_list <- function(x, ...) {
     )
     cli::cli_h2("Median representation")
     cli::cli_h3("Median spatial interaction model")
-    sim_cli_rep(x$median)
+    sim_cli_rep(x$median, with_search = FALSE)
     cli::cli_h3("Homogeneity")
     divid <- cli::cli_div(theme = list(.val = list(digits = 3)))
     cli::cli_ul(

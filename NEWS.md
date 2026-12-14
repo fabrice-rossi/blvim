@@ -224,6 +224,13 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   options given by the new
   `greedy_control` argument (see `blvim_greedy_control()`). Its ascents are
   recorded as runs in the logs of the model (see `sim_logs()`).
+* a printed model computed by `blvim()` says how it was selected (best of how
+  many runs, from starting points or of a local search, how many distinct
+  final configurations, how many runs reached the selected one) and what
+  kind of maximum of the potential it is: the global maximum for
+  `alpha <= 1`, a local maximum, not necessarily the global one, for
+  `alpha > 1`, with a pointer to several starting points and to
+  `search = "local"`.
 * `blvim()` and `grid_blvim()` now support conversion factors between 
   attractivenesses and incoming flows, together with the new function 
   `sim_conversion()`.
