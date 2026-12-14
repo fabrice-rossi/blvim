@@ -760,6 +760,21 @@ summary(sim_logs(model))
 
 In this example, the 20 starting points lead to 16 distinct final
 configurations, several of them with a potential very close to the best one.
+`sim_configurations()` compares each of them with the best one: the gap of
+its potential per unit of production (which does not depend on the scale of
+the productions), the share of the attractiveness at other destinations
+(`moved`) and the destinations it loses and gains.
+
+```{r}
+destination_names(model) <- french_cities$name[1:15]
+head(sim_configurations(model))
+```
+
+The three best competitors are almost as good as the selected configuration
+(a gap of the order of $10^{-4}$ per unit of production, against more than
+$10^{-2}$ for the next ones), although they move between 13% and 28% of the
+attractiveness: they exchange Marseille for Toulon, Saint-Étienne for Lyon,
+or both.
 
 We can extract the corresponding models to display them all at once. As the
 flows are concentrated on a few destinations, the widths of the lines are made

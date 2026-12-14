@@ -264,6 +264,26 @@ configurations <- sim_df_runs(model, unique = TRUE)
 configurations[c("configuration", "potential", "n_active", "n_runs")]
 ```
 
+`sim_configurations()` compares these configurations with the selected one.
+It gives the gap of their potential per unit of production, here per trip,
+which multiplied by $\alpha/\beta$ is a difference between the mean
+accessibilities of the cities, in minutes (see `sim_configurations()`), the
+share of the visits that go to other destinations (`moved`), and the cities
+that they deactivate (`lost`) and activate (`gained`).
+
+```{r}
+competitors <- sim_configurations(model)
+in_minutes <- competitors$gap_to_best * return_to_scale(model) /
+  inverse_cost(model)
+cbind(competitors[c("configuration", "n_active", "moved")], in_minutes)
+```
+
+The best competitor of the selected configuration is
+`r round(in_minutes[2], 2)` minutes of mean accessibility below it. It
+moves `r round(100 * competitors$moved[2])`% of the visits:
+`r length(competitors$lost[[2]])` of the `r competitors$n_active[1]` active
+cities lose their centre and `r competitors$gained[[2]]` gains one.
+
 ## Reading the equilibrium
 
 The attractivenesses at equilibrium show which cities host retail centres.

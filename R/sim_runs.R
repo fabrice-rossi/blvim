@@ -216,6 +216,11 @@ sim_runs <- function(sim, unique = FALSE, configuration_tolerance = NULL,
 #'   * `accepted`: whether the move was accepted, i.e. whether the run
 #'     improved the potential of the search and became its current maximum.
 #'
+#'   The data frame has a `production` attribute, the total production of
+#'   the model \eqn{\sum_iX_i}, with which [summary.blvim_logs()] gives the
+#'   gaps of the potentials per unit of production (see
+#'   [sim_configurations()]).
+#'
 #' @details
 #' Without local or greedy search, the rows are in the same order as the
 #' starting points supplied to [blvim()]. With `search = "local"`, they give
@@ -284,7 +289,8 @@ sim_runs <- function(sim, unique = FALSE, configuration_tolerance = NULL,
 #' sim_logs(single)
 #'
 #' @seealso [blvim()], [sim_runs()], [sim_diagnostic()],
-#'   [summary.blvim_logs()], [autoplot.blvim_logs()]
+#'   [summary.blvim_logs()], [autoplot.blvim_logs()],
+#'   [sim_configurations()]
 #'
 #' @export
 sim_logs <- function(sim, configuration_tolerance = NULL,
@@ -324,5 +330,5 @@ sim_logs <- function(sim, configuration_tolerance = NULL,
     logs$n_active <- configurations$n_active
     logs$configuration <- configurations$configuration
   }
-  new_blvim_logs(logs)
+  new_blvim_logs(logs, production = sum(production(sim)))
 }

@@ -56,6 +56,11 @@ point for \code{"random"}, \code{NA} for the other moves;
 \item \code{accepted}: whether the move was accepted, i.e. whether the run
 improved the potential of the search and became its current maximum.
 }
+
+The data frame has a \code{production} attribute, the total production of
+the model \eqn{\sum_iX_i}, with which \code{\link[=summary.blvim_logs]{summary.blvim_logs()}} gives the
+gaps of the potentials per unit of production (see
+\code{\link[=sim_configurations]{sim_configurations()}}).
 }
 \description{
 Extracts the summary information recorded for the individual algorithm runs
@@ -131,5 +136,6 @@ sim_logs(single)
 }
 \seealso{
 \code{\link[=blvim]{blvim()}}, \code{\link[=sim_runs]{sim_runs()}}, \code{\link[=sim_diagnostic]{sim_diagnostic()}},
-\code{\link[=summary.blvim_logs]{summary.blvim_logs()}}, \code{\link[=autoplot.blvim_logs]{autoplot.blvim_logs()}}
+\code{\link[=summary.blvim_logs]{summary.blvim_logs()}}, \code{\link[=autoplot.blvim_logs]{autoplot.blvim_logs()}},
+\code{\link[=sim_configurations]{sim_configurations()}}
 }

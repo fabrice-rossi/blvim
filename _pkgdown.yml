@@ -66,6 +66,7 @@ reference:
   - sim_iterations
   - sim_logs
   - summary.blvim_logs
+  - sim_configurations
   - sim_runs
   - sim_df_runs
 - title: "Non-bipartite models"

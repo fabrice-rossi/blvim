@@ -256,6 +256,14 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   `grid_sim_stability_margin()` return the stability margin of one or several
   models. `sim_sensitivity()` computes the derivatives of the attractivenesses
   at equilibrium with respect to `alpha` and `beta` (#29).
+* `sim_configurations()` lists the distinct final configurations of the runs
+  of a model (starting points, local or greedy search) by decreasing
+  potential and compares each one with the best one: gap of its potential
+  per unit of production (which does not depend on the scale of the
+  productions nor on a shift of the costs), share of the attractiveness at
+  other destinations, destinations lost and gained. It measures the lead of
+  the selected model over its competitors. The summary of `sim_logs()` gives
+  the same gaps in its table of configurations.
 * `mean_cost()` computes the mean cost of the trips of a model (for instance
   their mean duration with travel times as costs), `grid_mean_cost()` the
   mean costs of a collection of models, and the data frames produced by

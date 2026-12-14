@@ -202,10 +202,13 @@ check_potential_gap <- function(potential_gap, call = rlang::caller_env()) {
 #' Create a blvim_logs object
 #'
 #' @param logs a data frame with the columns produced by `sim_logs()`
+#' @param production `NULL` or the total production of the model, kept in the
+#'   `production` attribute (used by `summary.blvim_logs()`)
 #' @returns the data frame, with class `blvim_logs`
 #' @noRd
-new_blvim_logs <- function(logs) {
+new_blvim_logs <- function(logs, production = NULL) {
   class(logs) <- c("blvim_logs", setdiff(class(logs), "blvim_logs"))
+  attr(logs, "production") <- production
   logs
 }
 
@@ -293,11 +296,14 @@ range_summary <- function(x) {
 #'     not reported);
 #'   - `configurations`: a data frame with one row per final configuration,
 #'     by decreasing potential, with columns `configuration`, `potential` (best
-#'     potential of its runs), `n_active`, `runs` (number of runs reaching
-#'     it), `share` (proportion of the runs) and `converged` (number of
-#'     converged runs reaching it);
+#'     potential of its runs), `gap_to_best` (gap of this potential to the
+#'     best one per unit of production, see [sim_configurations()], when the
+#'     logs give the total production, as those of [sim_logs()] do),
+#'     `n_active`, `runs` (number of runs reaching it), `share` (proportion of
+#'     the runs) and `converged` (number of converged runs reaching it);
 #'   - `selected_converged`: whether the selected run converged.
-#' @seealso [sim_logs()], [blvim()], [autoplot.blvim_logs()]
+#' @seealso [sim_logs()], [blvim()], [autoplot.blvim_logs()],
+#'   [sim_configurations()] to compare the configurations with the best one
 #' @export
 #' @examples
 #' distances <- french_cities_distances[1:15, 1:15] / 1000
@@ -322,6 +328,19 @@ summary.blvim_logs <- function(object, ...) {
   )
   configurations <- configurations[order(ids), ]
   rownames(configurations) <- NULL
+  production <- attr(object, "production")
+  if (!is.null(production)) {
+    gap_to_best <- (max(configurations$potential) - configurations$potential) /
+      production
+    configurations <- cbind(
+      configurations[c("configuration", "potential")],
+      gap_to_best = gap_to_best,
+      configurations[setdiff(
+        names(configurations),
+        c("configuration", "potential")
+      )]
+    )
+  }
   status <- object$status[!is.na(object$status)]
   if (length(status) > 0) {
     status <- table(status)
