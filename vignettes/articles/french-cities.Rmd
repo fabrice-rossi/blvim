@@ -239,7 +239,12 @@ ones, the active city around Paris changes in an orderly way with the
 parameters: Saint-Ouen-sur-Seine (or Gennevilliers) for the smallest cost
 scales, Sevran or Fontenay-sous-Bois for intermediate ones and Massy for the
 largest ones. The other differences mostly let one more peripheral city
-(Bayonne or Saint-Herblain) keep some incoming flow.
+(Bayonne or Saint-Herblain) keep some incoming flow. The greedy search is not
+guaranteed to reach the global maximum either: the random starting points
+find a slightly higher potential (by less than 0.05 %) for
+`r maxima$grids$log_population$random_higher` of the models with the log
+population and `r maxima$grids$population$random_higher` of those with the
+population, with another city around Paris or one more peripheral city.
 
 The geographic representation emphasises the fact that the bipartite case 
 induces a form of local selection rather than a global one. Indeed all the

@@ -334,15 +334,16 @@ ggplot(gaps, aes(factor(round(range, 2)), factor(alpha), fill = extra_sites)) +
 ```
 
 The single starts almost never reach the maximum of the greedy search: in
-one model of the Middle Bronze Age, the equal start finds a slightly better
-maximum (the greedy search is a heuristic), and in all the others its
-potential is lower, by more than 10 % in a quarter to a third of the
-models. The
+the Middle Bronze Age, the equal start finds a slightly better maximum in one
+model (the greedy search is a heuristic) and the same one in three models of
+the longest ranges; in all the others its potential is lower, by more than
+10 % in about one model in seven. The
 start from the observed sizes is even further from the best maxima: the
 configuration of the large sites is not close to an equilibrium of the
 model. The numbers of active sites differ too: the equal start keeps too
 many centres for the shortest ranges and too few for the intermediate ones,
-while the start from the sizes ends in general with too few. Conclusions
+while the start from the sizes ends in general with too few, except for the
+shortest range. Conclusions
 drawn from single starts, such as the number of centres, depend on the
 starting point more than on the parameters.
 
@@ -412,8 +413,9 @@ alternation (red) share the same catchment, while two sites active together
 (blue) are distinct centres. For instance, in the Iron Age, al-Saudiya is
 only active in models where Tell Hamoukar, 36 minutes away, is not; four
 sites spread over the region (Tell Doukri, Tell Oum Ourhafa, site 125 and
-al-Andalus) are active in exactly the same models, the centres of a single
-configuration (for a range of 1.17 hours). With only `r length(mba_plausible)` models, a
+al-Andalus) are active together, at a range of 1.17 hours: the first three
+in exactly the same models (alpha from 1.2 to 1.5), al-Andalus in one more
+(alpha = 1.6). With only `r length(mba_plausible)` models, a
 site active in a single model would be kept by the default threshold (5 %
 of the models): we keep the sites active, and inactive, in at least 20 % of
 the models (`coactivation_min_variation`).
