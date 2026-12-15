@@ -1,3 +1,5 @@
+skip_figure_tests_on_cran()
+
 test_that("autoplot.sim_df works as expected", {
   config <- create_locations(25, 25, seed = 25, symmetric = TRUE)
   alphas <- seq(1.25, 2, by = 0.125)

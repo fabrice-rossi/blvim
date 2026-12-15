@@ -1,5 +1,7 @@
 ## colours mapped to values: disk_colour_by and flow_colour_by
 
+skip_figure_tests_on_cran()
+
 colour_by_model <- function(bipartite = FALSE) {
   if (bipartite) {
     config <- create_locations(8, 12, seed = 3)

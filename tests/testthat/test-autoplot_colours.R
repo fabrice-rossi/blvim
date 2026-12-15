@@ -1,6 +1,8 @@
 ## colour parameters of the figures: flow_colour, disk_colour,
 ## location_colours, sign_colours, kind_colours and quantile_colours
 
+skip_figure_tests_on_cran()
+
 colour_test_model <- function(bipartite = FALSE) {
   if (bipartite) {
     config <- create_locations(8, 12, seed = 3)

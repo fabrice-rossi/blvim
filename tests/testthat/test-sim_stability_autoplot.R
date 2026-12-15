@@ -1,3 +1,5 @@
+skip_figure_tests_on_cran()
+
 ## stability of a model with several active and inactive destinations
 stability_plot_model <- function(with_names = TRUE) {
   config <- create_locations(20, 25, seed = 1, kappa = TRUE)

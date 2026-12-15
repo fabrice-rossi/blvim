@@ -1,5 +1,7 @@
 ## background layers of the maps
 
+skip_figure_tests_on_cran()
+
 background_model <- function() {
   config <- create_locations(10, 10, seed = 7, symmetric = TRUE)
   model <- blvim(config$costs, config$X, 1.5, 2, config$Z,

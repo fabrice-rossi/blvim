@@ -19,3 +19,21 @@ expect_doppelganger <- function(title, fig, ...) {
   }
   vdiffr::expect_doppelganger(title, fig, ...)
 }
+
+#' Skip a file of figure tests on CRAN
+#'
+#' The figure tests build many plots, often with `ggplot2::ggplot_build()` to
+#' check their layers, colours and disks: on CRAN, where their vdiffr
+#' snapshots are not compared anyway (see `expect_doppelganger()`), they took
+#' more than a third of the test time of the package. Called at the top of a
+#' test file, this function skips the whole file on CRAN, to keep the check
+#' time of the package reasonable (about 12 minutes on a loaded win-builder,
+#' above the 10 minutes of the CRAN incoming checks, in December 2026). The
+#' tests run everywhere else (`NOT_CRAN=true`, as set by devtools and on the
+#' GitHub CI).
+#'
+#' @returns nothing, called for its side effect (a skip condition on CRAN)
+#' @noRd
+skip_figure_tests_on_cran <- function() {
+  testthat::skip_on_cran()
+}

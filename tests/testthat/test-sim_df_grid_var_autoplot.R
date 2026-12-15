@@ -1,3 +1,5 @@
+skip_figure_tests_on_cran()
+
 test_that("grid_var_autoplot works as expected", {
   config <- create_locations(15, 15, seed = 2828, symmetric = TRUE)
   alphas <- seq(1.25, 1.5, by = 0.125)

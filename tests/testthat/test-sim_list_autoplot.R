@@ -1,3 +1,5 @@
+skip_figure_tests_on_cran()
+
 test_that("autoplot.sim_list works as expected (destination without names)", {
   config <- create_locations(20, 30, seed = 20)
   alphas <- seq(1.25, 2.25, by = 0.25)

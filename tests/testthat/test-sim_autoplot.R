@@ -1,3 +1,5 @@
+skip_figure_tests_on_cran()
+
 test_that("autoplot.sim detects wrong parameters", {
   config <- create_locations(25, 25, seed = 25, symmetric = TRUE)
   model <- blvim(config$costs, config$X, 1.2, 5, config$Z, bipartite = FALSE)

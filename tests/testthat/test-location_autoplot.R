@@ -1,3 +1,5 @@
+skip_figure_tests_on_cran()
+
 test_that("location_autoplot represents values attached to destinations", {
   skip_if_not_installed("ggplot2")
   config <- create_locations(20, 20, seed = 124, symmetric = TRUE)
