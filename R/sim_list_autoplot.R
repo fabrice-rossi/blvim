@@ -965,7 +965,7 @@ sim_list_autoplot <- function(sim_list,
 #' column is active among those in which the destination of the row is
 #' active (`"conditional"`, given in percent in each cell). This share is not
 #' symmetric and shows the nesting of the centres (a small centre active
-#' only with a larger one). Its colour is its gap with the share of all the
+#' only with a larger one). Its colour compares it with the share of all the
 #' models in which the destination of the column is active, from red (never
 #' active when the destination of the row is) to blue (always active when
 #' the destination of the row is), through light grey ("as usual", the
