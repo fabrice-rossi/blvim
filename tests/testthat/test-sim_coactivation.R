@@ -126,7 +126,9 @@ test_that("autoplot.sim_list draws the co-activation heatmap", {
     sprintf("%.0f%%", 100 * expected$share[plot$data$row_idx[!off_diagonal]])
   )
   ## order of the hierarchical clustering of the correlations
-  clusters <- stats::hclust(stats::as.dist(1 - expected$values), "average")
+  clusters <- stats::hclust(
+    stats::as.dist(round(1 - expected$values, 12)), "average"
+  )
   expect_equal(levels(plot$data$column), as.character(kept[clusters$order]))
   expect_equal(levels(plot$data$row), rev(levels(plot$data$column)))
   ## the destinations that are not shown are named in the caption

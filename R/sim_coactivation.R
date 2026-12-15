@@ -234,8 +234,12 @@ coactivation_sim_data <- function(sim_list, measure, min_variation,
 #' The kept destinations are ordered by an average linkage hierarchical
 #' clustering of their dissimilarities `1 - correlation`, computed on the
 #' whole collection, so that the groups of destinations active together are
-#' contiguous. The destinations that are only kept in some groups of
-#' [grid_var_autoplot()] follow, in their order.
+#' contiguous. The dissimilarities are rounded to 12 decimals: destinations
+#' active in exactly the same models, frequent in a grid, have a zero
+#' dissimilarity up to rounding errors, which would otherwise decide their
+#' order and make it depend on the platform; their exact ties are broken in
+#' the same way everywhere. The destinations that are only kept in some
+#' groups of [grid_var_autoplot()] follow, in their order.
 #'
 #' @param sim_list the whole collection of spatial interaction models
 #' @param shown the indexes of the represented destinations
@@ -250,7 +254,7 @@ coactivation_order <- function(sim_list, shown, min_variation) {
     correlation <- coactivation_values(active[, kept, drop = FALSE],
       "correlation"
     )
-    clusters <- stats::hclust(stats::as.dist(1 - correlation),
+    clusters <- stats::hclust(stats::as.dist(round(1 - correlation, 12)),
       method = "average"
     )
     kept <- kept[clusters$order]
