@@ -212,5 +212,7 @@ ggplot2::fortify(flows, flows = "main", with_positions = TRUE)
 }
 \seealso{
 \code{\link[=autoplot.sim]{autoplot.sim()}}, \code{\link[=flows_df]{flows_df()}}, \code{\link[=fortify.sim_list]{fortify.sim_list()}},
-\code{\link[=nd_graph]{nd_graph()}}, \code{\link[=main_flows]{main_flows()}}, \code{\link[=location_variables]{location_variables()}}
+\code{\link[=nd_graph]{nd_graph()}}, \code{\link[=main_flows]{main_flows()}}, \code{\link[=location_variables]{location_variables()}}, and
+\code{vignette("graphics")} for an overview of the graphical
+representations of the package and of the data behind them
 }

@@ -97,7 +97,9 @@
 #' @returns a ggplot object
 #' @seealso [autoplot.sim()] for the incoming flows and the attractivenesses,
 #'   [location_variables()], [destination_flow()], [attractiveness()],
-#'   [production()]
+#'   [production()], and
+#'   `vignette("graphics")` for an overview of the graphical
+#'   representations of the package
 #' @export
 #' @examplesIf rlang::is_installed(c("ggplot2", "sf"))
 #' cities <- french_cities[1:10, ]

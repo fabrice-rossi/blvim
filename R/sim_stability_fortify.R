@@ -168,7 +168,9 @@ fortify_stability_internal <- function(object, type, which, with_names,
 #'
 #' @exportS3Method ggplot2::fortify
 #' @seealso [sim_stability()], [autoplot.sim_stability()],
-#'   [fortify.sim_sensitivity()]
+#'   [fortify.sim_sensitivity()], and
+#'   `vignette("graphics")` for an overview of the graphical
+#'   representations of the package and of the data behind them
 #' @returns a data frame, see details
 #' @examplesIf requireNamespace("ggplot2", quietly = TRUE)
 #' positions <- as.matrix(french_cities[1:15, c("th_longitude", "th_latitude")])
@@ -354,7 +356,9 @@ fortify_sensitivity_internal <- function(object, parameters, with_names,
 #'
 #' @exportS3Method ggplot2::fortify
 #' @seealso [sim_sensitivity()], [autoplot.sim_sensitivity()],
-#'   [fortify.sim_stability()]
+#'   [fortify.sim_stability()], and
+#'   `vignette("graphics")` for an overview of the graphical
+#'   representations of the package and of the data behind them
 #' @returns a data frame, see details
 #' @examplesIf requireNamespace("ggplot2", quietly = TRUE)
 #' positions <- as.matrix(french_cities[1:15, c("th_longitude", "th_latitude")])

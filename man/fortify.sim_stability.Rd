@@ -99,5 +99,7 @@ ggplot2::fortify(stability, type = "eigenvector", with_positions = TRUE)
 }
 \seealso{
 \code{\link[=sim_stability]{sim_stability()}}, \code{\link[=autoplot.sim_stability]{autoplot.sim_stability()}},
-\code{\link[=fortify.sim_sensitivity]{fortify.sim_sensitivity()}}
+\code{\link[=fortify.sim_sensitivity]{fortify.sim_sensitivity()}}, and
+\code{vignette("graphics")} for an overview of the graphical
+representations of the package and of the data behind them
 }

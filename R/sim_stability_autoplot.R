@@ -149,7 +149,9 @@ discrete_scale_with_colours <- function(aesthetic, colours = NULL) {
 #'   for a misspelled argument name)
 #' @returns a ggplot object
 #' @seealso [sim_stability()], [fortify.sim_stability()],
-#'   [autoplot.sim_sensitivity()], [autoplot.sim()]
+#'   [autoplot.sim_sensitivity()], [autoplot.sim()], and
+#'   `vignette("graphics")` for an overview of the graphical
+#'   representations of the package
 #' @exportS3Method ggplot2::autoplot
 #' @examplesIf rlang::is_installed(c("ggplot2", "sf"))
 #' positions <- as.matrix(french_cities[1:15, c("th_longitude", "th_latitude")])
@@ -336,7 +338,9 @@ autoplot.sim_stability <- function(object,
 #'   for a misspelled argument name)
 #' @returns a ggplot object
 #' @seealso [sim_sensitivity()], [fortify.sim_sensitivity()],
-#'   [autoplot.sim_stability()], [autoplot.sim()]
+#'   [autoplot.sim_stability()], [autoplot.sim()], and
+#'   `vignette("graphics")` for an overview of the graphical
+#'   representations of the package
 #' @exportS3Method ggplot2::autoplot
 #' @examplesIf rlang::is_installed(c("ggplot2", "sf"))
 #' positions <- as.matrix(french_cities[1:15, c("th_longitude", "th_latitude")])

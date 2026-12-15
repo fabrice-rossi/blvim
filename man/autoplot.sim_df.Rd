@@ -67,5 +67,7 @@ ggplot2::autoplot(all_flows_df, `Nystuen & Dacey`)
 \dontshow{\}) # examplesIf}
 }
 \seealso{
-\code{\link[=sim_df]{sim_df()}}, \code{\link[=diversity]{diversity()}}, \code{\link[=grid_autoplot]{grid_autoplot()}}, \code{\link[=grid_var_autoplot]{grid_var_autoplot()}}
+\code{\link[=sim_df]{sim_df()}}, \code{\link[=diversity]{diversity()}}, \code{\link[=grid_autoplot]{grid_autoplot()}},
+\code{\link[=grid_var_autoplot]{grid_var_autoplot()}}, and \code{vignette("graphics")} for an overview of
+the graphical representations of the package
 }

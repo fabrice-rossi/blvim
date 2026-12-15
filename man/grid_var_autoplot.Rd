@@ -355,5 +355,7 @@ grid_var_autoplot(all_flows_df, alpha,
 }
 \seealso{
 \code{\link[=autoplot.sim_list]{autoplot.sim_list()}}, \code{\link[=grid_autoplot]{grid_autoplot()}}, \code{\link[=autoplot.sim_df]{autoplot.sim_df()}},
-\code{\link[=sim_df]{sim_df()}}
+\code{\link[=sim_df]{sim_df()}}, and
+\code{vignette("graphics")} for an overview of the graphical
+representations of the package
 }

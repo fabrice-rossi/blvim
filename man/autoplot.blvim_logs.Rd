@@ -48,5 +48,7 @@ ggplot2::autoplot(sim_logs(model), "scatter")
 \dontshow{\}) # examplesIf}
 }
 \seealso{
-\code{\link[=sim_logs]{sim_logs()}}, \code{\link[=summary.blvim_logs]{summary.blvim_logs()}}
+\code{\link[=sim_logs]{sim_logs()}}, \code{\link[=summary.blvim_logs]{summary.blvim_logs()}}, and
+\code{vignette("graphics")} for an overview of the graphical
+representations of the package
 }

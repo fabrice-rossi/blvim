@@ -356,7 +356,9 @@ print.summary_blvim_history <- function(x, ...) {
 #' @param ... not used, must be empty (an error is raised otherwise, e.g.
 #'   for a misspelled argument name)
 #' @returns a ggplot object
-#' @seealso [sim_history()], [summary.blvim_history()]
+#' @seealso [sim_history()], [summary.blvim_history()], and
+#'   `vignette("graphics")` for an overview of the graphical
+#'   representations of the package
 #' @exportS3Method ggplot2::autoplot
 #' @examplesIf requireNamespace("ggplot2", quietly = TRUE)
 #' distances <- french_cities_distances[1:15, 1:15] / 1000

@@ -145,5 +145,7 @@ main[main$flow > 0, ]
 }
 \seealso{
 \code{\link[=autoplot.sim_list]{autoplot.sim_list()}}, \code{\link[=quantile.sim_list]{quantile.sim_list()}}, \code{\link[=fortify.sim]{fortify.sim()}},
-\code{\link[=nd_graph]{nd_graph()}}, \code{\link[=main_flows]{main_flows()}}
+\code{\link[=nd_graph]{nd_graph()}}, \code{\link[=main_flows]{main_flows()}}, and
+\code{vignette("graphics")} for an overview of the graphical
+representations of the package and of the data behind them
 }

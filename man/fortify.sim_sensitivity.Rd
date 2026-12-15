@@ -88,5 +88,7 @@ ggplot2::fortify(sensitivity, parameter = "beta", with_positions = TRUE)
 }
 \seealso{
 \code{\link[=sim_sensitivity]{sim_sensitivity()}}, \code{\link[=autoplot.sim_sensitivity]{autoplot.sim_sensitivity()}},
-\code{\link[=fortify.sim_stability]{fortify.sim_stability()}}
+\code{\link[=fortify.sim_stability]{fortify.sim_stability()}}, and
+\code{vignette("graphics")} for an overview of the graphical
+representations of the package and of the data behind them
 }

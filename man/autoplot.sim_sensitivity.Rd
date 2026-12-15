@@ -149,5 +149,7 @@ ggplot2::autoplot(elasticities, with_positions = TRUE, with_names = TRUE) +
 }
 \seealso{
 \code{\link[=sim_sensitivity]{sim_sensitivity()}}, \code{\link[=fortify.sim_sensitivity]{fortify.sim_sensitivity()}},
-\code{\link[=autoplot.sim_stability]{autoplot.sim_stability()}}, \code{\link[=autoplot.sim]{autoplot.sim()}}
+\code{\link[=autoplot.sim_stability]{autoplot.sim_stability()}}, \code{\link[=autoplot.sim]{autoplot.sim()}}, and
+\code{vignette("graphics")} for an overview of the graphical
+representations of the package
 }

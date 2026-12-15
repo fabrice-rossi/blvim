@@ -66,5 +66,7 @@ ggplot2::autoplot(sim_history(model), c("gap", "potential"))
 \dontshow{\}) # examplesIf}
 }
 \seealso{
-\code{\link[=sim_history]{sim_history()}}, \code{\link[=summary.blvim_history]{summary.blvim_history()}}
+\code{\link[=sim_history]{sim_history()}}, \code{\link[=summary.blvim_history]{summary.blvim_history()}}, and
+\code{vignette("graphics")} for an overview of the graphical
+representations of the package
 }

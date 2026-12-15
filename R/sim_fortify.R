@@ -519,7 +519,9 @@ fortify_sim_internal <- function(model,
 #'
 #' @exportS3Method ggplot2::fortify
 #' @seealso [autoplot.sim()], [flows_df()], [fortify.sim_list()],
-#'   [nd_graph()], [main_flows()], [location_variables()]
+#'   [nd_graph()], [main_flows()], [location_variables()], and
+#'   `vignette("graphics")` for an overview of the graphical
+#'   representations of the package and of the data behind them
 #' @returns a data frame, see details
 #' @examplesIf requireNamespace("ggplot2", quietly = TRUE)
 #' positions <- matrix(rnorm(10 * 2), ncol = 2)

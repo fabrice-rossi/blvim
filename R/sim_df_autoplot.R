@@ -22,7 +22,9 @@
 #'   horizontal axis
 #' @param ... not used, must be empty (an error is raised otherwise, e.g.
 #'   for a misspelled argument name)
-#' @seealso [sim_df()], [diversity()], [grid_autoplot()], [grid_var_autoplot()]
+#' @seealso [sim_df()], [diversity()], [grid_autoplot()],
+#'   [grid_var_autoplot()], and `vignette("graphics")` for an overview of
+#'   the graphical representations of the package
 #' @returns a ggplot object
 #' @exportS3Method ggplot2::autoplot
 #' @examplesIf requireNamespace("ggplot2", quietly = TRUE)

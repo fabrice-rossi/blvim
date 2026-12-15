@@ -212,5 +212,7 @@ location_autoplot(long_range, region,
 \seealso{
 \code{\link[=autoplot.sim]{autoplot.sim()}} for the incoming flows and the attractivenesses,
 \code{\link[=location_variables]{location_variables()}}, \code{\link[=destination_flow]{destination_flow()}}, \code{\link[=attractiveness]{attractiveness()}},
-\code{\link[=production]{production()}}
+\code{\link[=production]{production()}}, and
+\code{vignette("graphics")} for an overview of the graphical
+representations of the package
 }

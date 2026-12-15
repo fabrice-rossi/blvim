@@ -74,7 +74,9 @@
 #'
 #' @returns a ggplot object
 #' @seealso [autoplot.sim_list()], [grid_autoplot()], [autoplot.sim_df()],
-#'   [sim_df()]
+#'   [sim_df()], and
+#'   `vignette("graphics")` for an overview of the graphical
+#'   representations of the package
 #' @export
 #'
 #' @examplesIf rlang::is_installed(c("ggplot2", "sf"))

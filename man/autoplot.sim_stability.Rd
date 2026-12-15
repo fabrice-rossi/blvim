@@ -168,5 +168,7 @@ ggplot2::autoplot(stability, "eigenvector",
 }
 \seealso{
 \code{\link[=sim_stability]{sim_stability()}}, \code{\link[=fortify.sim_stability]{fortify.sim_stability()}},
-\code{\link[=autoplot.sim_sensitivity]{autoplot.sim_sensitivity()}}, \code{\link[=autoplot.sim]{autoplot.sim()}}
+\code{\link[=autoplot.sim_sensitivity]{autoplot.sim_sensitivity()}}, \code{\link[=autoplot.sim]{autoplot.sim()}}, and
+\code{vignette("graphics")} for an overview of the graphical
+representations of the package
 }

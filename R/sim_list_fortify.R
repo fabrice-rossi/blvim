@@ -90,7 +90,9 @@
 #' @exportS3Method ggplot2::fortify
 #' @returns a data frame, see details
 #' @seealso [autoplot.sim_list()], [quantile.sim_list()], [fortify.sim()],
-#'   [nd_graph()], [main_flows()]
+#'   [nd_graph()], [main_flows()], and
+#'   `vignette("graphics")` for an overview of the graphical
+#'   representations of the package and of the data behind them
 #' @examplesIf requireNamespace("ggplot2", quietly = TRUE)
 #' positions <- matrix(rnorm(10 * 2), ncol = 2)
 #' distances <- as.matrix(dist(positions))
