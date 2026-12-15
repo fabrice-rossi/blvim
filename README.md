@@ -24,7 +24,27 @@ BLV model, complete with a collection of tools designed to explore the
 results through statistical summaries and graphical representations. The
 secondary goal is to facilitate the systematic assessment of how model
 parameters impact the results, again using summaries and graphical
-representations (see `vignette("grid")` for details on this aspect).
+representations (see `vignette("grid")` for details on this aspect). Its
+main features are:
+
+- fast algorithms for the equilibria of the model, which maximise the
+  potential introduced by [Osawa, Akamatsu and
+  Kogure](https://doi.org/10.48550/arXiv.2011.06778): a projected
+  gradient ascent, a sequential quadratic programming method and a
+  Newton method, depending on the return to scale, as well as the
+  historical update rules of the model;
+- tools for the search of the global maximum of the potential, which has
+  in general several local maxima: multiple starting points, a local
+  search, a greedy search over grids of parameters, and diagnostics of
+  the runs and of the iterations;
+- collections of models over grids of parameters, with their data
+  frames, variability plots, co-activation of the destinations,
+  clustering and representative models;
+- stability and sensitivity analyses of the equilibria;
+- graphical representations (flow matrices, maps of the flows over a
+  background, nodal and main flows, maps of any value of the locations)
+  and summaries that use the names, positions and variables of the
+  locations.
 
 The examples below introduce the main functions. `vignette("tutorial")`
 walks through a complete analysis on real data (see also [Where to go
@@ -368,12 +388,13 @@ autoplot(b_blv_model,
 - `vignette("tutorial")` walks through a complete analysis of the retail
   centres of Île-de-France, from the preparation of the data to the
   interpretation of the equilibria.
-- `vignette("graphics")` presents the graphical representations of the
-  models (flow matrices, maps of the flows, attractivenesses, nodal
-  structures) and their options.
+- `vignette("graphics")` presents the graphical representations of a
+  model (flow matrices, maps of the flows, destinations, nodal and main
+  flows), of the diagnostics of the algorithms, of the stability
+  analysis and of the collections of models, with their options.
 - `vignette("grid")` explores the parameter space systematically, with
-  collections of models computed by `grid_blvim()`, variability plots
-  and clustering.
+  collections of models computed by `grid_blvim()`, variability plots,
+  co-activation of the destinations and clustering.
 - `vignette("theory")`, `vignette("potential")` and
   `vignette("stability")` present the model, its potential and the
   algorithms of `blvim()`, and the stability of the equilibria.
