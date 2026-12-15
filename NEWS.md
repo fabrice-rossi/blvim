@@ -784,6 +784,12 @@ The variability plots of the collections of models (`autoplot()` for a
   numeric names. The location positions must be numeric matrices. The error
   messages of the names and positions checks name the faulty argument (they
   referred to a non-existent `values` argument).
+
+### Other changes
+
+* a printed model gives its parameters `alpha` and `beta` with four
+  significant digits (e.g. `1.546` instead of `1.54583333333333` for a value
+  of a grid).
 * improved test compatibility between different platforms.
 
 # blvim 0.1.1

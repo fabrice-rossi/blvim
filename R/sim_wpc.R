@@ -93,8 +93,8 @@ sim_cli_rep.sim_wpc <- function(sim, ...) {
     NextMethod(),
     cli::cli_ul(c(
       "Model: Wilson's production constrained",
-      "Parameters: return to scale (alpha) = {.val {sim$alpha}} and
-inverse cost scale (beta) = {.val {sim$beta}}"
+      "Parameters: return to scale (alpha) = {.val {signif(sim$alpha, 4)}} and
+inverse cost scale (beta) = {.val {signif(sim$beta, 4)}}"
     ))
   )
 }

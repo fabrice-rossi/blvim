@@ -4,6 +4,14 @@ test_that("sim objects print as expected", {
   expect_snapshot(model)
 })
 
+test_that("the parameters of a printed model have four significant digits", {
+  config <- create_locations(40, 50, seed = 0)
+  model <- static_blvim(config$costs, config$X, 4 / 3, 1 / 300, config$Z)
+  output <- paste(cli::cli_fmt(print(model)), collapse = " ")
+  expect_match(output, "(alpha) = 1.333 and", fixed = TRUE)
+  expect_match(output, "(beta) = 0.003333", fixed = TRUE)
+})
+
 test_that("static sim objects are not produced by iterations", {
   config <- create_locations(40, 50, seed = 0)
   model <- static_blvim(config$costs, config$X, 1.5, 1, config$Z)
