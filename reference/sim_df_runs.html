@@ -17,7 +17,7 @@ sim_df()."><meta property="og:image" content="https://fabrice-rossi.github.io/bl
 
     <a class="navbar-brand me-2" href="../index.html">blvim</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -73,8 +73,8 @@ sim_df()."><meta property="og:image" content="https://fabrice-rossi.github.io/bl
 <span>  configuration_tolerance <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  active_tolerance <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  top <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  potential_gap <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  gap_type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"production"</span>, <span class="st">"relative"</span><span class="op">)</span>,</span>
+<span>  max_loss <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  loss_type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"production"</span>, <span class="st">"relative"</span><span class="op">)</span>,</span>
 <span>  sim_column <span class="op">=</span> <span class="st">"sim"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -114,17 +114,17 @@ to keep (the number of best distinct final configurations when <code>unique</cod
 is <code>TRUE</code>), see the Selection of the best runs section.</p></dd>
 
 
-<dt id="arg-potential-gap">potential_gap<a class="anchor" aria-label="anchor" href="#arg-potential-gap"></a></dt>
+<dt id="arg-max-loss">max_loss<a class="anchor" aria-label="anchor" href="#arg-max-loss"></a></dt>
 <dd><p><code>NULL</code> (default) or a non-negative number: the largest
-gap between the potential of a kept run and the best potential, per unit
-of production by default (see <code>gap_type</code> and the Selection of the best
+loss of potential of a kept run relative to the best one, per unit of
+production by default (see <code>loss_type</code> and the Selection of the best
 runs section).</p></dd>
 
 
-<dt id="arg-gap-type">gap_type<a class="anchor" aria-label="anchor" href="#arg-gap-type"></a></dt>
-<dd><p>the measure of the gap used by <code>potential_gap</code>:
-<code>"production"</code> (default), the gap per unit of production, or
-<code>"relative"</code>, the gap relative to the best potential (see the Selection
+<dt id="arg-loss-type">loss_type<a class="anchor" aria-label="anchor" href="#arg-loss-type"></a></dt>
+<dd><p>the measure of the loss used by <code>max_loss</code>:
+<code>"production"</code> (default), the loss per unit of production, or
+<code>"relative"</code>, the loss relative to the best potential (see the Selection
 of the best runs section).</p></dd>
 
 
@@ -136,7 +136,7 @@ of the best runs section).</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A <code>sim_df</code> with one row per run (or per final configuration when
 <code>unique</code> is <code>TRUE</code>), restricted to the best ones when <code>top</code> or
-<code>potential_gap</code> is given. In addition to the standard columns of
+<code>max_loss</code> is given. In addition to the standard columns of
 <code><a href="sim_df.html">sim_df()</a></code>, it contains the following columns, inserted before the
 <code>sim_list</code> column:</p><ul><li><p><code>run</code>: index of the run (with <code>unique = TRUE</code>, the best run of the
 configuration);</p></li>
@@ -159,14 +159,14 @@ and in the order of the final configurations when <code>unique</code> is <code>T
 <code>active_tolerance</code>.</p>
 <p>Distinct but similar local maxima generally have different active
 destinations, so that no tolerance can group them. <code>top</code> and
-<code>potential_gap</code> keep instead the best runs (or final configurations), by
+<code>max_loss</code> keep instead the best runs (or final configurations), by
 decreasing potential, as explained in the Selection of the best runs
-section of <code><a href="sim_runs.html">sim_runs()</a></code>: <code>potential_gap</code> keeps the runs whose potential
-\(P\) satisfies \((P^* - P) / \sum_i X_i \leq\) <code>potential_gap</code>, where
+section of <code><a href="sim_runs.html">sim_runs()</a></code>: <code>max_loss</code> keeps the runs whose potential
+\(P\) satisfies \((P^* - P) / \sum_i X_i \leq\) <code>max_loss</code>, where
 \(P^*\) is the best potential and \(\sum_i X_i\) the total production
-(the gap per unit of production, as in <code><a href="sim_configurations.html">sim_configurations()</a></code>), or
-\((P^* - P) / |P^*| \leq\) <code>potential_gap</code> with <code>gap_type = "relative"</code>
-(the absolute gap \(P^* - P\) is used when \(P^* = 0\)), then <code>top</code>
+(the loss per unit of production, as in <code><a href="sim_configurations.html">sim_configurations()</a></code>), or
+\((P^* - P) / |P^*| \leq\) <code>max_loss</code> with <code>loss_type = "relative"</code>
+(the absolute loss \(P^* - P\) is used when \(P^* = 0\)), then <code>top</code>
 keeps the <code>top</code> first ones. The columns are the same, in particular
 <code>n_runs</code> still counts all the runs of each configuration.</p>
 <p>As the complete models are needed, multiple runs must be retained with
@@ -241,7 +241,7 @@ keeps the <code>top</code> first ones. The columns are the same, in particular
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5 c(0.9908....</span>
 <span class="r-in"><span><span class="co"># the final configurations within 0.2 per unit of production of the best</span></span></span>
 <span class="r-in"><span><span class="co"># one</span></span></span>
-<span class="r-in"><span><span class="fu">sim_df_runs</span><span class="op">(</span><span class="va">model</span>, unique <span class="op">=</span> <span class="cn">TRUE</span>, potential_gap <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">sim_df_runs</span><span class="op">(</span><span class="va">model</span>, unique <span class="op">=</span> <span class="cn">TRUE</span>, max_loss <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   alpha beta diversity mean_cost  potential iterations converged run</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1   1.5 0.02  9.999985  3.623323  -9.882603          7      TRUE   1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2   1.5 0.02  8.827635 27.672912 -11.436721         20      TRUE   8</span>

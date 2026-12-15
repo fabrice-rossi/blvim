@@ -834,7 +834,7 @@ summary(sim_logs(model))
 #> 16 distinct configurations. The best one (potential -13.42567, 13 active
 #> destinations) was reached by 3 of 20 runs.
 #> The second best potential is -13.42744 (difference 0.001761).
-#>  configuration potential gap_to_best n_active runs share converged
+#>  configuration potential        loss n_active runs share converged
 #>              1  -13.4257 0.000000000       13    3  0.15         3
 #>              2  -13.4274 0.000117425       13    1  0.05         1
 #>              3  -13.4328 0.000476909       13    2  0.10         2
@@ -847,8 +847,8 @@ In this example, the 20 starting points lead to 16 distinct final
 configurations, several of them with a potential very close to the best
 one.
 [`sim_configurations()`](https://fabrice-rossi.github.io/blvim/reference/sim_configurations.md)
-compares each of them with the best one: the gap of its potential per
-unit of production (which does not depend on the scale of the
+compares each of them with the best one: the potential it loses per unit
+of production (`loss`, which does not depend on the scale of the
 productions), the share of the attractiveness at other destinations
 (`moved`) and the destinations it loses and gains.
 
@@ -856,7 +856,7 @@ productions), the share of the attractiveness at other destinations
 
 destination_names(model) <- french_cities$name[1:15]
 head(sim_configurations(model))
-#>   configuration potential  gap_to_best n_active runs     moved
+#>   configuration potential         loss n_active runs     moved
 #> 1             1 -13.42567 0.0000000000       13    3 0.0000000
 #> 2             2 -13.42744 0.0001174248       13    1 0.1488958
 #> 3             3 -13.43283 0.0004769091       13    2 0.1334492
@@ -873,10 +873,10 @@ head(sim_configurations(model))
 ```
 
 The three best competitors are almost as good as the selected
-configuration (a gap of the order of \\10^{-4}\\ per unit of production,
-against more than \\10^{-2}\\ for the next ones), although they move
-between 13% and 28% of the attractiveness: they exchange Marseille for
-Toulon, Saint-Étienne for Lyon, or both.
+configuration (a loss of the order of \\10^{-4}\\ per unit of
+production, against more than \\10^{-2}\\ for the next ones), although
+they move between 13% and 28% of the attractiveness: they exchange
+Marseille for Toulon, Saint-Étienne for Lyon, or both.
 
 We can extract the corresponding models to display them all at once. As
 the flows are concentrated on a few destinations, the widths of the
@@ -939,19 +939,20 @@ Maxima this close cannot be grouped with a larger
 only when they have the same active destinations (see
 [`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md)),
 and the configurations of this example all differ by their active
-destinations. The `top` and `potential_gap` arguments of
+destinations. The `top` and `max_loss` arguments of
 [`sim_runs()`](https://fabrice-rossi.github.io/blvim/reference/sim_runs.md)
 and
 [`sim_df_runs()`](https://fabrice-rossi.github.io/blvim/reference/sim_df_runs.md)
 select instead the best runs, or the best configurations with
-`unique = TRUE`, by their potential. Here, four configurations have a
-potential within 0.1% of the best one (`potential_gap` is a relative
-gap, see
+`unique = TRUE`, by their potential. Here, four configurations lose less
+than \\10^{-3}\\ per unit of production relative to the best one (with
+`loss_type = "relative"`, `max_loss` is instead a loss relative to the
+best potential, see
 [`?sim_runs`](https://fabrice-rossi.github.io/blvim/reference/sim_runs.md)).
 
 ``` r
 
-near_optimal <- sim_df_runs(model, unique = TRUE, potential_gap = 1e-3)
+near_optimal <- sim_df_runs(model, unique = TRUE, max_loss = 1e-3)
 near_optimal[c("potential", "configuration", "n_runs", "n_active")]
 #>   potential configuration n_runs n_active
 #> 1 -13.42567             1      3       13
@@ -1009,6 +1010,51 @@ local_logs[
 #> 14 -13.42567 activate           11       13
 ```
 
+The local search is tuned by
+[`blvim_greedy_control()`](https://fabrice-rossi.github.io/blvim/reference/blvim_greedy_control.md),
+given in the `greedy_control` argument. By default, it accepts the first
+move that increases the potential. With `improvement = "best"`, it tries
+all the moves of a round and accepts the best one, at the price of more
+ascents. Two kinds of restarts can follow the local search, to escape
+the maximum it reaches: `random_restarts` ascents from random faces of
+the simplex with about as many active destinations as this maximum, and
+`perturbation_restarts` ascents from the maximum after removing a few of
+its active destinations and adding a few inactive ones at random (at
+most `perturbation_size` of each). They are recorded in the logs with
+the moves `"random"` and `"perturbation"` (the `destinations` column of
+a perturbation lists the removed destinations with a minus sign and the
+added ones with a plus sign).
+
+``` r
+
+set.seed(2)
+restarted_model <- blvim(distances, production, 1.5, 1 / 50,
+  attractiveness(sim_runs(model)[[worst]]),
+  bipartite = FALSE, search = "local",
+  greedy_control = blvim_greedy_control(
+    improvement = "best", random_restarts = 10, perturbation_restarts = 10
+  )
+)
+restarted_logs <- sim_logs(restarted_model)
+table(restarted_logs$move, restarted_logs$accepted)
+#>               
+#>                FALSE TRUE
+#>   activate        11    3
+#>   kill            46    0
+#>   perturbation    10    0
+#>   random          10    0
+#>   start            1    0
+#>   swap            20    0
+```
+
+The best improvement accepts the same three reactivations as the first
+improvement, but tries all the moves of each round. None of the restarts
+improves the maximum, as expected since the search already reached the
+best configuration of the 20 random runs. The restarts are meant for
+larger models, where a maximum that no single move improves can remain
+far from the global one (see
+[`?blvim_greedy_control`](https://fabrice-rossi.github.io/blvim/reference/blvim_greedy_control.md)).
+
 ### Unique Maximum for \\\alpha\<1\\
 
 For \\\alpha\<1\\,
@@ -1041,7 +1087,7 @@ vertex_model <- blvim(distances, production, 0.99, 1 / 500,
   bipartite = FALSE
 )
 max(abs(attractiveness(vertex_model) / attractiveness(newton_model) - 1))
-#> [1] 1.166807e-09
+#> [1] 1.166718e-09
 ```
 
 Multiple starting points are therefore useless:

@@ -53,8 +53,8 @@ elements:
 
 - `configurations`: a data frame with one row per final configuration,
   by decreasing potential, with columns `configuration`, `potential`
-  (best potential of its runs), `gap_to_best` (gap of this potential to
-  the best one per unit of production, see
+  (best potential of its runs), `loss` (potential lost relative to the
+  best one per unit of production, see
   [`sim_configurations()`](https://fabrice-rossi.github.io/blvim/reference/sim_configurations.md),
   when the logs give the total production, as those of
   [`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md)
@@ -105,7 +105,7 @@ summary(sim_logs(model))
 #> 16 distinct configurations. The best one (potential -13.42567, 13 active
 #> destinations) was reached by 3 of 20 runs.
 #> The second best potential is -13.42744 (difference 0.001761).
-#>  configuration potential gap_to_best n_active runs share converged
+#>  configuration potential        loss n_active runs share converged
 #>              1  -13.4257 0.000000000       13    3  0.15         3
 #>              2  -13.4274 0.000117425       13    1  0.05         1
 #>              3  -13.4328 0.000476909       13    2  0.10         2

@@ -13,8 +13,8 @@ sim_runs(
   configuration_tolerance = NULL,
   active_tolerance = NULL,
   top = NULL,
-  potential_gap = NULL,
-  gap_type = c("production", "relative")
+  max_loss = NULL,
+  loss_type = c("production", "relative")
 )
 ```
 
@@ -54,19 +54,18 @@ sim_runs(
   keep (the number of best distinct final configurations when `unique`
   is `TRUE`), see the Selection of the best runs section.
 
-- potential_gap:
+- max_loss:
 
-  `NULL` (default) or a non-negative number: the largest gap between the
-  potential of a kept run and the best potential, per unit of production
-  by default (see `gap_type` and the Selection of the best runs
-  section).
+  `NULL` (default) or a non-negative number: the largest loss of
+  potential of a kept run relative to the best one, per unit of
+  production by default (see `loss_type` and the Selection of the best
+  runs section).
 
-- gap_type:
+- loss_type:
 
-  the measure of the gap used by `potential_gap`: `"production"`
-  (default), the gap per unit of production, or `"relative"`, the gap
-  relative to the best potential (see the Selection of the best runs
-  section).
+  the measure of the loss used by `max_loss`: `"production"` (default),
+  the loss per unit of production, or `"relative"`, the loss relative to
+  the best potential (see the Selection of the best runs section).
 
 ## Value
 
@@ -81,8 +80,7 @@ returned in the order of the runs given by
 [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
 without local or greedy search) when `unique` is `FALSE`, and in the
 order of the final configurations when `unique` is `TRUE`. When `top` or
-`potential_gap` is given, the models are returned by decreasing
-potential.
+`max_loss` is given, the models are returned by decreasing potential.
 
 When multiple runs were performed with `keep_runs = FALSE`, only the
 model associated with the largest final potential was retained: the
@@ -127,18 +125,18 @@ reach the same final configuration only when they have the same active
 destinations (see
 [`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md)),
 no value of `configuration_tolerance` can group such maxima. `top` and
-`potential_gap` select instead the runs (or the final configurations
-when `unique` is `TRUE`) by their potential, which
+`max_loss` select instead the runs (or the final configurations when
+`unique` is `TRUE`) by their potential, which
 [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
 maximises.
 
-When `top` or `potential_gap` is given, the runs are sorted by
-decreasing potential, the runs with the same potential being kept in
-their original order. Let \\P^\*\\ be the largest potential of the runs.
-By default (`gap_type = "production"`), `potential_gap` keeps the runs
-whose potential \\P\\ satisfies \$\$\frac{P^\* - P}{\sum_i X_i} \leq
-\textrm{potential\\gap},\$\$ where \\\sum_i X_i\\ is the total
-production of the model: the gap per unit of production, as in
+When `top` or `max_loss` is given, the runs are sorted by decreasing
+potential, the runs with the same potential being kept in their original
+order. Let \\P^\*\\ be the largest potential of the runs. By default
+(`loss_type = "production"`), `max_loss` keeps the runs whose potential
+\\P\\ satisfies \$\$\frac{P^\* - P}{\sum_i X_i} \leq
+\textrm{max\\loss},\$\$ where \\\sum_i X_i\\ is the total production of
+the model: the loss per unit of production, as in
 [`sim_configurations()`](https://fabrice-rossi.github.io/blvim/reference/sim_configurations.md).
 It does not depend on the scale of the productions nor on a shift of the
 costs, which both change the potentials of all the runs by the same
@@ -147,23 +145,23 @@ difference between the mean accessibilities of the origins in the two
 configurations (see
 [`sim_configurations()`](https://fabrice-rossi.github.io/blvim/reference/sim_configurations.md)
 for details). For instance, with travel times in minutes, `alpha = 1.5`
-and `beta = 0.25`, `potential_gap = 0.1` keeps the runs whose mean
+and `beta = 0.25`, `max_loss = 0.1` keeps the runs whose mean
 accessibility is within 0.6 minutes of the best one.
 
-With `gap_type = "relative"`, `potential_gap` keeps instead the runs
-whose potential satisfies \$\$\frac{P^\* - P}{\|P^\*\|} \leq
-\textrm{potential\\gap},\$\$ a relative gap that does not depend on the
-sign of the potential (which is often negative). When \\P^\* = 0\\, the
-absolute gap \\P^\* - P\\ is used instead. For instance,
-`potential_gap = 1e-3` keeps the runs whose potential is within 0.1% of
-the best one. As the potential itself depends on the scale of the
-productions and on a shift of the costs, so does the relative gap.
+With `loss_type = "relative"`, `max_loss` keeps instead the runs whose
+potential satisfies \$\$\frac{P^\* - P}{\|P^\*\|} \leq
+\textrm{max\\loss},\$\$ a relative loss that does not depend on the sign
+of the potential (which is often negative). When \\P^\* = 0\\, the
+absolute loss \\P^\* - P\\ is used instead. For instance,
+`max_loss = 1e-3` keeps the runs whose potential is within 0.1% of the
+best one. As the potential itself depends on the scale of the
+productions and on a shift of the costs, so does the relative loss.
 
-As all the runs of a model share its parameters and its data, both gaps
-are proportional to \\P^\* - P\\: they order the runs in the same way
-and differ only by the meaning of `potential_gap`. In both cases,
-`potential_gap = 0` keeps the runs that reach exactly the best
-potential. `top` then keeps (at most) the `top` first runs.
+As all the runs of a model share its parameters and its data, both
+losses are proportional to \\P^\* - P\\: they order the runs in the same
+way and differ only by the meaning of `max_loss`. In both cases,
+`max_loss = 0` keeps the runs that reach exactly the best potential.
+`top` then keeps (at most) the `top` first runs.
 
 ## See also
 
@@ -229,12 +227,12 @@ grid_sim_potential(distinct)
 # production of the best one
 grid_sim_potential(sim_runs(many, top = 3))
 #> [1] -9.882603 -9.882603 -9.882603
-grid_sim_potential(sim_runs(many, unique = TRUE, potential_gap = 0.2))
+grid_sim_potential(sim_runs(many, unique = TRUE, max_loss = 0.2))
 #> [1]  -9.882603 -11.436721 -11.446650
 # the configurations within 20% of the best potential
 grid_sim_potential(sim_runs(many,
-  unique = TRUE, potential_gap = 0.2,
-  gap_type = "relative"
+  unique = TRUE, max_loss = 0.2,
+  loss_type = "relative"
 ))
 #> [1]  -9.882603 -11.436721 -11.446650
 ```

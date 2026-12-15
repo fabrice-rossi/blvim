@@ -230,6 +230,43 @@ first model of the list in the figure above. Conversely, the four
 locations around the centre receive flows in a minority of the models
 only, as their median flow is zero.
 
+### Co-activation of the destinations
+
+The variability plots show which destinations receive flows over the
+collection, not whether they receive them in the same models. The
+co-activation heatmap (`flows = "coactivation"`, see
+[`grid_sim_coactivation()`](https://fabrice-rossi.github.io/blvim/reference/grid_sim_coactivation.md)
+and
+[`vignette("graphics")`](https://fabrice-rossi.github.io/blvim/articles/graphics.md))
+shows the correlations of the activity of the destinations over the
+models: blue cells for destinations active in the same models, red cells
+for destinations active in alternation, with the share of the models in
+which each destination is active on the diagonal. It only shows the
+destinations active in at least 5% of the models and inactive in at
+least 5% of them (`coactivation_min_variation`), as the measures of the
+other ones would rest on too few models: here, the centre and the four
+locations around it. The caption names the other ones, with their share
+of activity.
+
+``` r
+
+autoplot(models, "coactivation", with_names = TRUE)
+```
+
+![Heatmap of the correlations of the activity of 5 locations over the
+models, with their shares of activity on the diagonal: 90% for the
+centre M and 11% for G, I, Q and S. M is dark red against the four other
+locations (-0.95), which are dark blue between themselves (1). The
+caption names the other locations, active in less than 5% of the models,
+such as the corners A (3.4%) and E
+(2.9%).](grid_files/figure-html/regular_grid_coactivation-1.png)
+
+The centre and the four locations around it alternate: G, I, Q and S are
+always active together, and almost every model has either M or these
+four locations as active destinations, very seldom both (correlation
+-0.95). The other locations are active in a few models only: about 3% of
+them for the corners, less than 2% for the others.
+
 ### Statistics-oriented display
 
 In addition to the variability of the flows, we can display a numerical
@@ -263,10 +300,68 @@ knitr::kable(head(models_df))
 |---------:|-----:|----------:|----------:|----------:|-----------:|:----------|:-----------|
 | 1.050000 |    2 | 24.885892 | 0.5201414 | -12.63575 |         26 | TRUE      | c(0.6908…. |
 | 1.079167 |    2 | 24.858255 | 0.5210869 | -12.96648 |         28 | TRUE      | c(0.6895…. |
-| 1.108333 |    2 | 24.813232 | 0.5224677 | -13.27887 |         51 | TRUE      | c(0.6882…. |
+| 1.108333 |    2 | 24.813232 | 0.5224677 | -13.27887 |         50 | TRUE      | c(0.6882…. |
 | 1.137500 |    2 | 11.557781 | 0.7221542 | -13.43261 |         44 | TRUE      | c(0.7992…. |
 | 1.166667 |    2 |  9.809959 | 0.7713779 | -13.16479 |         51 | TRUE      | c(0.7520…. |
 | 1.195833 |    2 |  6.063860 | 0.9316181 | -12.81355 |         32 | TRUE      | c(0.6580…. |
+
+[`summary()`](https://rdrr.io/r/base/summary.html) describes the columns
+of the data frame other than the models, here the parameters and the
+indicators, then the collection of models itself: its median, the model
+whose flows are the closest to those of the other models (see
+[`median.sim_list()`](https://fabrice-rossi.github.io/blvim/reference/median.sim_list.md)),
+the mean distance of the models to it (the distortion) and the number of
+distinct sets of terminals (see
+[`terminals()`](https://fabrice-rossi.github.io/blvim/reference/terminals.md)).
+
+``` r
+
+summary(models_df)
+#> 
+#> ── Summary of a SIM data frame of 625 models ───────────────────────────────────
+#> 
+#> ── Columns other than sim ──
+#> 
+#>      alpha            beta          diversity        mean_cost     
+#>  Min.   :1.050   Min.   :0.5714   Min.   : 1.000   Min.   :0.5201  
+#>  1st Qu.:1.225   1st Qu.:0.6957   1st Qu.: 1.000   1st Qu.:1.8744  
+#>  Median :1.400   Median :0.8889   Median : 1.000   Median :1.8744  
+#>  Mean   :1.400   Mean   :1.0142   Mean   : 1.597   Mean   :1.7892  
+#>  3rd Qu.:1.575   3rd Qu.:1.2308   3rd Qu.: 1.000   3rd Qu.:1.8744  
+#>  Max.   :1.750   Max.   :2.0000   Max.   :24.886   Max.   :1.8744  
+#>    potential        iterations      converged     
+#>  Min.   :-13.43   Min.   :  1.000   Mode:logical  
+#>  1st Qu.: 12.68   1st Qu.:  1.000   TRUE:625      
+#>  Median : 25.08   Median :  1.000                 
+#>  Mean   : 21.27   Mean   :  4.214                 
+#>  3rd Qu.: 31.94   3rd Qu.:  1.000                 
+#>  Max.   : 40.17   Max.   :257.000                 
+#> 
+#> ── Summary of a collection of 625 spatial interaction models ──
+#> 
+#> All models have 25 origin locations and 25 destination locations.
+#> 
+#> ── Median representation ──
+#> 
+#> ── Median spatial interaction model 
+#> Spatial interaction model with 25 origin locations and 25 destination locations
+#> • Model: Wilson's production constrained
+#> • Parameters: return to scale (alpha) = 1.546 and inverse cost scale (beta) = 2
+#> ℹ The BLV model converged after 1 iterations.
+#> 
+#> ── Homogeneity 
+#> distortion: 0.681
+#> within variance: 240439.732
+#> 
+#> ── Terminals ──
+#> 
+#> The list has 9 different terminal configurations
+```
+
+The diversity is 1 for most of the models (89%): the flows go to a
+single destination. The median model is one of them, with all the flows
+going to the centre M, and the 625 models have only 9 distinct sets of
+terminals.
 
 The
 [`sim_df()`](https://fabrice-rossi.github.io/blvim/reference/sim_df.md)
@@ -442,7 +537,7 @@ location positions, provided we focus on the destination flows.
 
 grid_var_autoplot(models_df, cluster,
   flows = "destination",
-  with_positions = TRUE, disk_size = 4
+  with_positions = TRUE, disk_size = 6
 ) +
   coord_fixed()
 ```
@@ -806,6 +901,62 @@ other cities with a non-zero median incoming flow, as they keep their
 own production in many models. The country borders are drawn in light
 grey under the
 map.](grid_files/figure-html/euro_cities_dest_var_geo-1.png)
+
+### Co-activation
+
+The co-activation of the cities tells whether the cities that receive
+flows in some models are active in the same models. Their correlations
+(see
+[`grid_sim_coactivation()`](https://fabrice-rossi.github.io/blvim/reference/grid_sim_coactivation.md))
+are all positive or close to zero: no two cities alternate in this
+collection. The activity of the cities is mostly driven by the cost
+scale: when it decreases, more and more cities are active, in an almost
+fixed order. The conditional measure of the co-activation heatmap
+(`coactivation_measure = "conditional"`, see
+[`vignette("graphics")`](https://fabrice-rossi.github.io/blvim/articles/graphics.md))
+shows this nesting: each cell gives, in percent, the share of the models
+in which the city of the column is active among those in which the city
+of the row is active. Its colour compares this share with the share of
+activity of the city of the column over all the models (on its diagonal
+cell): blue when the city of the row makes it more frequent, red when it
+makes it rarer.
+
+``` r
+
+autoplot(euro_models, "coactivation",
+  with_names = TRUE, coactivation_measure = "conditional"
+)
+```
+
+![Heatmap of the conditional activity of 20 cities, in percent, with
+their shares of activity on the diagonal, from 6% (Calais and Cologne)
+to 71% (Athens). Most cells are dark blue (100). The rows of the cities
+with the smallest shares (Calais, Cologne, Paris, Geneva, Marseille and
+Milan) are mostly 100, and the columns of Athens, Gibraltar and
+Stockholm almost entirely; the rows of these three cities are light
+(between 9 and 74) except between themselves. Hook of Holland stands
+out: its row is light (20 to 69) except for Athens, Gibraltar and
+Stockholm, and its column is light (30 to 37) for Brussels, Copenhagen,
+Barcelona, Munich, Hamburg and Cherbourg. The caption names Lyon, active
+in all the
+models.](grid_files/figure-html/euro_cities_coactivation-1.png)
+
+Lyon, active in all the models, is not shown. Athens, Stockholm and
+Gibraltar are active in almost all the models in which another city than
+Lyon is active: their columns are almost full of 100. At the other end,
+Calais and Cologne are active only in the models where all the cities
+are (for the smallest cost scales), and the rows of Paris, Geneva,
+Marseille and Milan are 100 except for the cities active in even fewer
+models (and Hook of Holland). Hook of Holland is the exception. It is
+active, with Lyon, in configurations with a few active cities, where it
+receives the flows of the northern cities. When the cost scale
+decreases, it gives way to closer cities, such as Brussels, Hamburg and
+Copenhagen, and it is active again only in the most local
+configurations, where all the cities are. Its activity is therefore
+almost independent of theirs: their cells are close to the share of
+activity of their column (for instance 30% for Hook of Holland among the
+models in which Brussels is active, against 32% over all the models)
+instead of the 100 of the nested cities.
 
 ### Clustering
 

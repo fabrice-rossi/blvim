@@ -25,7 +25,7 @@ lead over the other final configurations reached by its runs."><meta property="o
 
     <a class="navbar-brand me-2" href="../index.html">blvim</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -142,7 +142,7 @@ point;</p></li>
 <li><p><code>competitor</code>: <code>NULL</code> when all the runs reach the same final
 configuration (or for a single starting point), otherwise a one-row
 data frame describing the second best configuration, with the columns
-<code>gap_to_best</code>, <code>n_active</code>, <code>runs</code> and <code>moved</code> of
+<code>loss</code>, <code>n_active</code>, <code>runs</code> and <code>moved</code> of
 <code><a href="sim_configurations.html">sim_configurations()</a></code>.</p></li>
 </ul></div>
     <div class="section level2">
@@ -155,9 +155,9 @@ non-bipartite models only.</p>
 <p>For a model computed by <code><a href="blvim.html">blvim()</a></code> from several starting points or with a
 local search, the summary compares the selected configuration, the best
 one, with the second best final configuration of the runs (see
-<code><a href="sim_configurations.html">sim_configurations()</a></code>): the gap of the potentials per unit of production
-and the share of the attractiveness at other destinations. A small gap
-means that the selected model has a close competitor.</p>
+<code><a href="sim_configurations.html">sim_configurations()</a></code>): the potential lost by the second one per unit of
+production and the share of the attractiveness at other destinations. A
+small loss means that the selected model has a close competitor.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

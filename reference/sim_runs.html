@@ -15,7 +15,7 @@ algorithm runs performed by blvim()."><meta property="og:image" content="https:/
 
     <a class="navbar-brand me-2" href="../index.html">blvim</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,8 +70,8 @@ algorithm runs performed by <code><a href="blvim.html">blvim()</a></code>.</p>
 <span>  configuration_tolerance <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  active_tolerance <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  top <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  potential_gap <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  gap_type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"production"</span>, <span class="st">"relative"</span><span class="op">)</span></span>
+<span>  max_loss <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  loss_type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"production"</span>, <span class="st">"relative"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -110,17 +110,17 @@ to keep (the number of best distinct final configurations when <code>unique</cod
 is <code>TRUE</code>), see the Selection of the best runs section.</p></dd>
 
 
-<dt id="arg-potential-gap">potential_gap<a class="anchor" aria-label="anchor" href="#arg-potential-gap"></a></dt>
+<dt id="arg-max-loss">max_loss<a class="anchor" aria-label="anchor" href="#arg-max-loss"></a></dt>
 <dd><p><code>NULL</code> (default) or a non-negative number: the largest
-gap between the potential of a kept run and the best potential, per unit
-of production by default (see <code>gap_type</code> and the Selection of the best
+loss of potential of a kept run relative to the best one, per unit of
+production by default (see <code>loss_type</code> and the Selection of the best
 runs section).</p></dd>
 
 
-<dt id="arg-gap-type">gap_type<a class="anchor" aria-label="anchor" href="#arg-gap-type"></a></dt>
-<dd><p>the measure of the gap used by <code>potential_gap</code>:
-<code>"production"</code> (default), the gap per unit of production, or
-<code>"relative"</code>, the gap relative to the best potential (see the Selection
+<dt id="arg-loss-type">loss_type<a class="anchor" aria-label="anchor" href="#arg-loss-type"></a></dt>
+<dd><p>the measure of the loss used by <code>max_loss</code>:
+<code>"production"</code> (default), the loss per unit of production, or
+<code>"relative"</code>, the loss relative to the best potential (see the Selection
 of the best runs section).</p></dd>
 
 </dl></div>
@@ -133,7 +133,7 @@ multiple runs retained with <code>keep_runs = TRUE</code>, the models are return
 the order of the runs given by <code><a href="sim_logs.html">sim_logs()</a></code> (the order of the starting
 points supplied to <code><a href="blvim.html">blvim()</a></code> without local or greedy search) when <code>unique</code>
 is <code>FALSE</code>, and in the order of the final configurations when <code>unique</code> is
-<code>TRUE</code>. When <code>top</code> or <code>potential_gap</code> is given, the models are returned
+<code>TRUE</code>. When <code>top</code> or <code>max_loss</code> is given, the models are returned
 by decreasing potential.</p>
 <p>When multiple runs were performed with <code>keep_runs = FALSE</code>, only the
 model associated with the largest final potential was retained: the
@@ -165,37 +165,37 @@ runs.</p>
 differ only by the activity of a few small destinations. As two runs reach
 the same final configuration only when they have the same active
 destinations (see <code><a href="sim_logs.html">sim_logs()</a></code>), no value of <code>configuration_tolerance</code> can
-group such maxima. <code>top</code> and <code>potential_gap</code> select instead the runs (or
+group such maxima. <code>top</code> and <code>max_loss</code> select instead the runs (or
 the final configurations when <code>unique</code> is <code>TRUE</code>) by their potential, which
 <code><a href="blvim.html">blvim()</a></code> maximises.</p>
-<p>When <code>top</code> or <code>potential_gap</code> is given, the runs are sorted by decreasing
+<p>When <code>top</code> or <code>max_loss</code> is given, the runs are sorted by decreasing
 potential, the runs with the same potential being kept in their original
 order. Let \(P^*\) be the largest potential of the runs. By default
-(<code>gap_type = "production"</code>), <code>potential_gap</code> keeps the runs whose
+(<code>loss_type = "production"</code>), <code>max_loss</code> keeps the runs whose
 potential \(P\) satisfies
-$$\frac{P^* - P}{\sum_i X_i} \leq \textrm{potential\_gap},$$
-where \(\sum_i X_i\) is the total production of the model: the gap per
+$$\frac{P^* - P}{\sum_i X_i} \leq \textrm{max\_loss},$$
+where \(\sum_i X_i\) is the total production of the model: the loss per
 unit of production, as in <code><a href="sim_configurations.html">sim_configurations()</a></code>. It does not depend on
 the scale of the productions nor on a shift of the costs, which both
 change the potentials of all the runs by the same amount. Multiplied by
 \(\alpha/\beta\), it is in units of cost: the difference between the
 mean accessibilities of the origins in the two configurations (see
 <code><a href="sim_configurations.html">sim_configurations()</a></code> for details). For instance, with travel times in
-minutes, <code>alpha = 1.5</code> and <code>beta = 0.25</code>, <code>potential_gap = 0.1</code> keeps the
+minutes, <code>alpha = 1.5</code> and <code>beta = 0.25</code>, <code>max_loss = 0.1</code> keeps the
 runs whose mean accessibility is within 0.6 minutes of the best one.</p>
-<p>With <code>gap_type = "relative"</code>, <code>potential_gap</code> keeps instead the runs whose
+<p>With <code>loss_type = "relative"</code>, <code>max_loss</code> keeps instead the runs whose
 potential satisfies
-$$\frac{P^* - P}{|P^*|} \leq \textrm{potential\_gap},$$
-a relative gap that does not depend on the sign of the potential (which is
-often negative). When \(P^* = 0\), the absolute gap \(P^* - P\) is
-used instead. For instance, <code>potential_gap = 1e-3</code> keeps the runs whose
+$$\frac{P^* - P}{|P^*|} \leq \textrm{max\_loss},$$
+a relative loss that does not depend on the sign of the potential (which
+is often negative). When \(P^* = 0\), the absolute loss \(P^* - P\) is
+used instead. For instance, <code>max_loss = 1e-3</code> keeps the runs whose
 potential is within 0.1% of the best one. As the potential itself depends
 on the scale of the productions and on a shift of the costs, so does the
-relative gap.</p>
-<p>As all the runs of a model share its parameters and its data, both gaps
+relative loss.</p>
+<p>As all the runs of a model share its parameters and its data, both losses
 are proportional to \(P^* - P\): they order the runs in the same way
-and differ only by the meaning of <code>potential_gap</code>. In both cases,
-<code>potential_gap = 0</code> keeps the runs that reach exactly the best potential.
+and differ only by the meaning of <code>max_loss</code>. In both cases,
+<code>max_loss = 0</code> keeps the runs that reach exactly the best potential.
 <code>top</code> then keeps (at most) the <code>top</code> first runs.</p>
     </div>
     <div class="section level2">
@@ -258,12 +258,12 @@ one, and <code><a href="sim_list.html">sim_list()</a></code> for collections of 
 <span class="r-in"><span><span class="co"># production of the best one</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="grid_sim_potential.html">grid_sim_potential</a></span><span class="op">(</span><span class="fu">sim_runs</span><span class="op">(</span><span class="va">many</span>, top <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] -9.882603 -9.882603 -9.882603</span>
-<span class="r-in"><span><span class="fu"><a href="grid_sim_potential.html">grid_sim_potential</a></span><span class="op">(</span><span class="fu">sim_runs</span><span class="op">(</span><span class="va">many</span>, unique <span class="op">=</span> <span class="cn">TRUE</span>, potential_gap <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="grid_sim_potential.html">grid_sim_potential</a></span><span class="op">(</span><span class="fu">sim_runs</span><span class="op">(</span><span class="va">many</span>, unique <span class="op">=</span> <span class="cn">TRUE</span>, max_loss <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1]  -9.882603 -11.436721 -11.446650</span>
 <span class="r-in"><span><span class="co"># the configurations within 20% of the best potential</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="grid_sim_potential.html">grid_sim_potential</a></span><span class="op">(</span><span class="fu">sim_runs</span><span class="op">(</span><span class="va">many</span>,</span></span>
-<span class="r-in"><span>  unique <span class="op">=</span> <span class="cn">TRUE</span>, potential_gap <span class="op">=</span> <span class="fl">0.2</span>,</span></span>
-<span class="r-in"><span>  gap_type <span class="op">=</span> <span class="st">"relative"</span></span></span>
+<span class="r-in"><span>  unique <span class="op">=</span> <span class="cn">TRUE</span>, max_loss <span class="op">=</span> <span class="fl">0.2</span>,</span></span>
+<span class="r-in"><span>  loss_type <span class="op">=</span> <span class="st">"relative"</span></span></span>
 <span class="r-in"><span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1]  -9.882603 -11.436721 -11.446650</span>
 <span class="r-in"><span></span></span>

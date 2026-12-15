@@ -30,7 +30,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">blvim</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -285,9 +285,41 @@ only some cities receive a significant incoming flow.</p>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span>, xlim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">longitude</span>, ylim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">latitude</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Log population"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="french-cities_files/figure-html/french_cities_log_pop_dest_vars_geo-1.png" class="r-plt" alt="A geographic plot of France where flow statistics for the 20 destination cities are represented by nested disks. The cities receiving flows are spread over the set of destination cities: several cities around Paris, Saint-Quentin in the north, Saint-Herblain and Cholet in the west, Vaulx-en-Velin (the largest light blue disk) in the east, and Bayonne, Albi, Arles (the second largest disk) and Cagnes-sur-Mer in the south. Only Vaulx-en-Velin, Arles and Saint-Herblain have a black median outline, the other cities are light blue disks only (zero median flow). The country borders are drawn in light grey under the map." width="672"></p>
+<p>The co-activation heatmap (see <code><a href="../reference/grid_sim_coactivation.html">grid_sim_coactivation()</a></code>
+and <code><a href="../articles/graphics.html">vignette("graphics")</a></code>) shows how these local selections
+depend on each other. With the conditional measure, each cell gives, in
+percent, the share of the models in which the city of the column is
+active among those in which the city of the row is active. Its colour
+compares this share with the share of activity of the city of the column
+over all the models (on its diagonal cell): blue when the city of the
+row makes it more frequent, red when it makes it rarer, down to the
+darkest red for cities never active together.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">fr_models</span>, <span class="st">"coactivation"</span>,</span>
+<span>  with_names <span class="op">=</span> <span class="cn">TRUE</span>, coactivation_measure <span class="op">=</span> <span class="st">"conditional"</span></span>
+<span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Log population"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="french-cities_files/figure-html/french_cities_log_pop_coactivation-1.png" class="r-plt" alt="Heatmap of the conditional activity of 13 destination cities, in percent, with their shares of activity on the diagonal, from 6% (Cholet and Gennevilliers) to 88% (Arles). The cells between Massy, Fontenay-sous-Bois, Sevran, Saint-Ouen-sur-Seine and Gennevilliers are dark red (0). The row of Massy is red except for Arles (97), including Vaulx-en-Velin (14) and Saint-Herblain (6). The rows of Bayonne, Saint-Quentin, Cholet and Gennevilliers are dark blue (100) for Arles, Vaulx-en-Velin, Saint-Herblain, Cagnes-sur-Mer and Albi, and dark red for Massy and Fontenay-sous-Bois. The rows of Arles and Vaulx-en-Velin are light, except for Massy in the row of Vaulx-en-Velin (5). The caption names the cities active in less than 5% of the models: six of them are never active, and Sartrouville is active in 4% of them." width="672"></p>
+<p>The cities around Paris compete for the flow of Paris: Massy,
+Fontenay-sous-Bois, Sevran, Saint-Ouen-sur-Seine and Gennevilliers are
+never active together. The correlations of their activity (the default
+measure of the heatmap) are only between -0.08 and -0.37, as each of
+these cities is active in a minority of the models: the conditional
+measure shows their exclusion much more clearly. Massy also competes
+with Vaulx-en-Velin and Saint-Herblain: when Massy is active,
+Vaulx-en-Velin is active in 14% of the models only (against 79% over all
+of them) and Saint-Herblain in 6% (against 66%). For the largest cost
+scales, the models either share the flows between Arles and Massy or
+send them all to Vaulx-en-Velin (clusters 11 and 13 below). Conversely,
+when Bayonne, Saint-Quentin, Cholet or Gennevilliers are active, Arles,
+Vaulx-en-Velin, Saint-Herblain, Cagnes-sur-Mer and Albi are active too,
+and Massy and Fontenay-sous-Bois are not: these cities are active only
+in the configurations with the most active cities, for the smallest cost
+scales, where Saint-Ouen-sur-Seine, Gennevilliers or, more rarely,
+Sevran receives the flow of Paris.</p>
 <p>We then use the population size directly (with the same greedy
 search, also precomputed and rebuilt from its maxima).</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span></span>
 <span><span class="va">fr_models_direct</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/grid_blvim.html">grid_blvim</a></span><span class="op">(</span><span class="va">frcosts</span>,</span>
 <span>  <span class="va">fr_prod</span>,</span>
@@ -298,7 +330,7 @@ search, also precomputed and rebuilt from its maxima).</p>
 <span>  origin_data <span class="op">=</span> <span class="va">origin_data</span>,</span>
 <span>  destination_data <span class="op">=</span> <span class="va">destination_data</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fr_models_direct</span> <span class="op">&lt;-</span> <span class="fu">rebuild_models</span><span class="op">(</span><span class="va">fr_prod</span>, <span class="va">maxima</span><span class="op">$</span><span class="va">grids</span><span class="op">$</span><span class="va">population</span><span class="op">)</span></span>
 <span><span class="va">fr_models_direct_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_df.html">sim_df</a></span><span class="op">(</span><span class="va">fr_models_direct</span><span class="op">)</span></span></code></pre></div>
 <p>We observe a trend of smaller diversities with a maximum of 6.97. The
@@ -306,7 +338,7 @@ dominance of Paris as a producer tends to limit the emergence of
 multiple receivers and to concentrate the flows on a smaller number of
 cities. However, the flows are never concentrated on a single city: the
 minimal diversity is 1.92.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">fr_models_direct_df</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Population"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_viridis.html" class="external-link">scale_fill_viridis_c</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
@@ -319,24 +351,24 @@ attractive, to the benefit of Saint-Ouen-sur-Seine and Arles. Overall,
 fewer cities receive flows. This is revealed in the graphical
 representation thanks to the origin-based normalisation of the flows,
 the default of the variability plot.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">fr_models_direct</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>axis.text.x <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>angle <span class="op">=</span> <span class="fl">90</span>, vjust <span class="op">=</span> <span class="fl">0.5</span>, hjust <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Population"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="french-cities_files/figure-html/french_cities_pop_flow_vars_norm-1.png" class="r-plt" alt="A variability plot matrix for flows from large cities (y-axis) to small cities (x-axis). Compared to the log population representation, it shows more empty columns, i.e. flows concentrated on fewer destinations: apart from Saint-Ouen-sur-Seine, the cities around Paris receive no flow. The full column of squares associated with Vaulx-en-Velin has been replaced by a column with large squares for the eastern cities only (Lyon, Villeurbanne, Saint-Étienne, Dijon, Grenoble and Strasbourg). On the contrary, Saint-Ouen-sur-Seine shows a full column of squares, as it receives flows from almost all the large cities, with large black median outlines for the northern and western ones and full dark blue squares (flow received in all the models) from Paris and Le Havre. Arles keeps its full column, with full dark blue squares from Marseille, Montpellier and Nîmes, and Saint-Herblain receives the flows of Nantes, Rennes and Angers." width="672"></p>
 <p>This can also be seen on the destination flow variability plots,
 especially by comparing both graphical representations.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">fr_models</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>, flows <span class="op">=</span> <span class="st">"destination"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Log population"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="french-cities_files/figure-html/french_cities_log_pop_bar_dest-1.png" class="r-plt" alt="A bar chart displaying flow statistics for the 20 small French cities. Vaulx-en-Velin dominates with a very long bar, up to the total production (about 250), and a median of about 67. Arles (median about 63, up to about 128) and Massy (zero median, up to about 126) follow. Only 3 cities out of 20 have a non-zero median incoming flow (Vaulx-en-Velin, Arles and Saint-Herblain). 7 cities have no visible bar: Vannes, La Roche-sur-Yon, Chelles, Corbeil-Essonnes, Épinay-sur-Seine, Sartrouville and Bondy." width="700"></p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">fr_models_direct</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>, flows <span class="op">=</span> <span class="st">"destination"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Population"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="french-cities_files/figure-html/french_cities_pop_bar_dest-1.png" class="r-plt" alt="A bar chart displaying flow statistics for the 20 small French cities. Saint-Ouen-sur-Seine has the largest median incoming flow (about 3.4 million, with a bar from about 2.3 to 4.4 million), followed by Arles (median about 2.7 million, from about 1.4 to 3.4 million): they are the only cities that receive some flow in all the models. Only 4 cities have a non-zero median incoming flow: Saint-Ouen-sur-Seine, Arles, Vaulx-en-Velin and Saint-Herblain. 12 cities, including Massy, have no visible bar." width="700"></p>
 <p>Finally, the geographical representation shows the concentration of
 the flows on fewer cities.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span><span class="st">"ggrepel.max.overlaps"</span> <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">fr_models_direct</span>,</span>
 <span>  flows <span class="op">=</span> <span class="st">"destination"</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -350,7 +382,7 @@ population, emphasises Paris’ dominance and its preferred destination,
 Saint-Ouen-sur-Seine, more strongly. This representation shows similar
 patterns for Marseille with Arles and to a lesser extent for Lyon with
 Vaulx-en-Velin, Toulouse with Albi and Nantes with Saint-Herblain.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">fr_models_direct</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>, normalisation <span class="op">=</span> <span class="st">"full"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>axis.text.x <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>angle <span class="op">=</span> <span class="fl">90</span>, vjust <span class="op">=</span> <span class="fl">0.5</span>, hjust <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Population global normalisation"</span><span class="op">)</span></span></code></pre></div>
@@ -364,26 +396,26 @@ detail, we can cluster the results. As shown by the dendrograms and the
 cluster maps, the results are significantly influenced by the production
 constraints. As in <code><a href="../articles/grid.html">vignette("grid")</a></code>, we use 16 clusters in
 a quite arbitrary way.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fr_models_dist</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_distance.html">sim_distance</a></span><span class="op">(</span><span class="va">fr_models</span>, <span class="st">"destination"</span><span class="op">)</span></span>
 <span><span class="va">fr_models_hc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/hclust.html" class="external-link">hclust</a></span><span class="op">(</span><span class="va">fr_models_dist</span>, method <span class="op">=</span> <span class="st">"ward.D2"</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fr_models_hc</span>, hang <span class="op">=</span> <span class="op">-</span><span class="fl">1</span>, labels <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <p><img src="french-cities_files/figure-html/french_cities_log_pop_dendro-1.png" class="r-plt" alt="A Cluster Dendrogram for French city models using the ward.D2 method. The first split, at a height of about 3100, isolates on the left a group of models in which Massy and Arles receive most of the flows, itself divided at about 650. The other models split at about 2600: a group of identical models (all the flows go to Vaulx-en-Velin) is separated from the rest, which splits at about 1350 and 750, and then into many smaller groups." width="700"></p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fr_models_df</span><span class="op">$</span><span class="va">cluster</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">as.factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/cutree.html" class="external-link">cutree</a></span><span class="op">(</span><span class="va">fr_models_hc</span>, k <span class="op">=</span> <span class="fl">16</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">fr_models_df</span>, <span class="va">cluster</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guides.html" class="external-link">guides</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guide_legend.html" class="external-link">guide_legend</a></span><span class="op">(</span>nrow <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Log population"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="french-cities_files/figure-html/french_cities_log_pop_cluster-1.png" class="r-plt" alt="A heatmap showing the distribution of 16 clusters across a parameter space defined by alpha (y-axis) and 1/beta (x-axis) for French city models. The clusters are organised in diagonal bands, from cluster 1 (1/beta below about 20) on the left to cluster 13 (all the flows to Vaulx-en-Velin) in the upper right corner, with large bands for clusters 4 (1/beta between about 25 and 55), 10 and 11. Clusters 5, 6 and 8 occupy the upper middle part and clusters 7 and 9 the lower one. Clusters 12, 14 and 15 form bands at the bottom right (alpha below about 1.4), and cluster 16 is a single model." width="768" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fr_models_direct_dist</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_distance.html">sim_distance</a></span><span class="op">(</span><span class="va">fr_models_direct</span>, <span class="st">"destination"</span><span class="op">)</span></span>
 <span><span class="va">fr_models_direct_hc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/hclust.html" class="external-link">hclust</a></span><span class="op">(</span><span class="va">fr_models_direct_dist</span>, method <span class="op">=</span> <span class="st">"ward.D2"</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fr_models_direct_hc</span>, hang <span class="op">=</span> <span class="op">-</span><span class="fl">1</span>, labels <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <p><img src="french-cities_files/figure-html/french_cities_pop_dendro-1.png" class="r-plt" alt="A Cluster Dendrogram for French city models using the ward.D2 method. The first split, at a height of about 52 million, separates two large groups. The left one, in which Saint-Ouen-sur-Seine and Arles receive most of the flows, splits at about 17 million. The right one splits at about 46 million into a small group of models in which Massy replaces Saint-Ouen-sur-Seine and a large group with more active cities, further divided at about 11 and 6 million." width="700"></p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fr_models_direct_df</span><span class="op">$</span><span class="va">cluster</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">as.factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/cutree.html" class="external-link">cutree</a></span><span class="op">(</span><span class="va">fr_models_direct_hc</span>, k <span class="op">=</span> <span class="fl">16</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">fr_models_direct_df</span>, <span class="va">cluster</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span> <span class="op">+</span></span>
@@ -407,7 +439,7 @@ with a large cost scale share the flows between Saint-Ouen-sur-Seine and
 Arles (clusters 9, 13, 14 and 15, which differ by the shares of the two
 cities), and there is no single site configuration: Massy replaces
 Saint-Ouen-sur-Seine in cluster 16 only.</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/grid_var_autoplot.html">grid_var_autoplot</a></span><span class="op">(</span><span class="va">fr_models_df</span>, <span class="va">cluster</span>,</span>
 <span>  flows <span class="op">=</span> <span class="st">"destination"</span>,</span>
 <span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, background <span class="op">=</span> <span class="va">country_borders</span></span>
@@ -416,7 +448,7 @@ Saint-Ouen-sur-Seine in cluster 16 only.</p>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>axis.text <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span>, axis.ticks <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Log population"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="french-cities_files/figure-html/french_cities_log_pop_cluster_var_geo-1.png" class="r-plt" alt="A 4x4 panel showing destination flow disks for each of the 16 clusters of small French cities. All the disks are dark blue and fill their black median outline, without light blue ring, showing a very strong homogeneity of the clusters. The flow distributions vary from 10 active cities in cluster 1 to a single destination, Vaulx-en-Velin, in cluster 13. Clusters 8, 10, 12 and 15 share the same pattern of four active cities (one city around Paris, Saint-Herblain, Vaulx-en-Velin and Arles), cluster 11 shows two cities (one around Paris and Arles), cluster 14 three cities (one around Paris, Vaulx-en-Velin and Arles) and cluster 16 two cities (Saint-Herblain and a large disk for Vaulx-en-Velin). The reduction in the number of active cities consists first in reducing local redundancy (two close cities are replaced by a single one) and then reducing the flow to cities on the border of the map. The country borders are drawn in light grey under the map." width="816" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/grid_var_autoplot.html">grid_var_autoplot</a></span><span class="op">(</span><span class="va">fr_models_direct_df</span>, <span class="va">cluster</span>,</span>
 <span>  flows <span class="op">=</span> <span class="st">"destination"</span>,</span>
 <span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, background <span class="op">=</span> <span class="va">country_borders</span></span>

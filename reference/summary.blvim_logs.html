@@ -17,7 +17,7 @@ the runs."><meta property="og:image" content="https://fabrice-rossi.github.io/bl
 
     <a class="navbar-brand me-2" href="../index.html">blvim</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -104,8 +104,8 @@ algorithms that do not report it);</p></li>
 not reported);</p></li>
 <li><p><code>configurations</code>: a data frame with one row per final configuration,
 by decreasing potential, with columns <code>configuration</code>, <code>potential</code> (best
-potential of its runs), <code>gap_to_best</code> (gap of this potential to the
-best one per unit of production, see <code><a href="sim_configurations.html">sim_configurations()</a></code>, when the
+potential of its runs), <code>loss</code> (potential lost relative to the best
+one per unit of production, see <code><a href="sim_configurations.html">sim_configurations()</a></code>, when the
 logs give the total production, as those of <code><a href="sim_logs.html">sim_logs()</a></code> do),
 <code>n_active</code>, <code>runs</code> (number of runs reaching it), <code>share</code> (proportion of
 the runs) and <code>converged</code> (number of converged runs reaching it);</p></li>
@@ -148,7 +148,7 @@ missed and more starting points are advisable.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">16</span> distinct configurations. The best one (potential <span style="color: #0000BB;">-13.42567</span>, <span style="color: #0000BB;">13</span> active</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> destinations) was reached by <span style="color: #0000BB;">3</span> of <span style="color: #0000BB;">20</span> runs.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> The second best potential is <span style="color: #0000BB;">-13.42744</span> (difference <span style="color: #0000BB;">0.001761</span>).</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  configuration potential gap_to_best n_active runs share converged</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  configuration potential        loss n_active runs share converged</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>              1  -13.4257 0.000000000       13    3  0.15         3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>              2  -13.4274 0.000117425       13    1  0.05         1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>              3  -13.4328 0.000476909       13    2  0.10         2</span>

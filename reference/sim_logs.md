@@ -90,7 +90,7 @@ three additional columns describe the moves of the search:
 The data frame has a `production` attribute, the total production of the
 model \\\sum_iX_i\\, with which
 [`summary.blvim_logs()`](https://fabrice-rossi.github.io/blvim/reference/summary.blvim_logs.md)
-gives the gaps of the potentials per unit of production (see
+gives the losses of potential per unit of production (see
 [`sim_configurations()`](https://fabrice-rossi.github.io/blvim/reference/sim_configurations.md)).
 
 ## Details

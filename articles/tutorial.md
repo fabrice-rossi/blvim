@@ -267,11 +267,11 @@ summary(sim_logs(random_model))
 #> 4 distinct configurations. The best one (potential 26228.87, 17 active
 #> destinations) was reached by 1 of 50 runs.
 #> The second best potential is 26159.44 (difference 69.43).
-#>  configuration potential gap_to_best n_active runs share converged
-#>              1   26228.9   0.0000000       17    1  0.02         1
-#>              2   26159.4   0.0130964       15    1  0.02         1
-#>              3   23202.9   0.5708082        2    1  0.02         1
-#>              4   22939.2   0.6205654        1   47  0.94        47
+#>  configuration potential      loss n_active runs share converged
+#>              1   26228.9 0.0000000       17    1  0.02         1
+#>              2   26159.4 0.0130964       15    1  0.02         1
+#>              3   23202.9 0.5708082        2    1  0.02         1
+#>              4   22939.2 0.6205654        1   47  0.94        47
 #> ! The best configuration was reached by a single run: more starting
 #> points might find a better one.
 ```
@@ -300,12 +300,53 @@ obtained from the productions of the cities (26644.5). A good starting
 point based on the data can therefore be more useful than many random
 ones.
 
-Both can be combined with a custom generator, a function of the
-`context` of the model (see
-[`blvim_initialise()`](https://fabrice-rossi.github.io/blvim/reference/blvim_initialise.md)).
-The following one adds the productions of the cities to the points
-sampled by the default generator (the centre of the simplex and `n - 1`
-random points).
+The default generator,
+[`blvim_simplex_initialise()`](https://fabrice-rossi.github.io/blvim/reference/blvim_simplex_initialise.md),
+draws the centre of the simplex and random points, about half of them on
+faces of the simplex (`face_fraction`), where some cities start with a
+zero attractiveness.
+[`initial_attractiveness()`](https://fabrice-rossi.github.io/blvim/reference/initial_attractiveness.md)
+gives the starting point of the selected run: here, a point on a face,
+where one city starts at zero.
+
+``` r
+
+start <- initial_attractiveness(random_model)
+names(start)[start == 0]
+#> [1] "Sarcelles"
+```
+
+A custom generator, a function of the `context` of the model (see
+[`blvim_initialise()`](https://fabrice-rossi.github.io/blvim/reference/blvim_initialise.md)),
+can sample the starting points differently. For instance, the
+`support_size` argument of
+[`sample_weighted_simplex()`](https://fabrice-rossi.github.io/blvim/reference/sample_weighted_simplex.md),
+the sampler of the default generator, prescribes the number of positive
+attractivenesses of each point, here 20 of the 45 cities, on faces of
+the simplex drawn at random.
+
+``` r
+
+on_faces <- function(context, n, size) {
+  sample_weighted_simplex(context$kappa, context$X_tot, n,
+    support_size = size
+  )$Z
+}
+set.seed(10)
+face_model <- blvim(times, trips, 1.2, 1 / 4,
+  Z = blvim_initialise(on_faces, n = 50, size = 20),
+  bipartite = FALSE,
+  origin_data = locations, destination_data = locations
+)
+sim_potential(face_model)
+#> [1] 25839.79
+```
+
+These starting points do not do better here than those of the default
+generator. A custom generator can also combine random points with a good
+starting point based on the data. The following one adds the productions
+of the cities to the points sampled by the default generator (the centre
+of the simplex and `n - 1` random points).
 
 ``` r
 
@@ -347,10 +388,10 @@ configurations[c("configuration", "potential", "n_active", "n_runs")]
 ```
 
 [`sim_configurations()`](https://fabrice-rossi.github.io/blvim/reference/sim_configurations.md)
-compares these configurations with the selected one. It gives the gap of
-their potential per unit of production, here per trip, which multiplied
-by \\\alpha/\beta\\ is a difference between the mean accessibilities of
-the cities, in minutes (see
+compares these configurations with the selected one. It gives the
+potential they lose per unit of production (`loss`), here per trip,
+which multiplied by \\\alpha/\beta\\ is a difference between the mean
+accessibilities of the cities, in minutes (see
 [`sim_configurations()`](https://fabrice-rossi.github.io/blvim/reference/sim_configurations.md)),
 the share of the visits that go to other destinations (`moved`), and the
 cities that they deactivate (`lost`) and activate (`gained`).
@@ -358,7 +399,7 @@ cities that they deactivate (`lost`) and activate (`gained`).
 ``` r
 
 competitors <- sim_configurations(model)
-in_minutes <- competitors$gap_to_best * return_to_scale(model) /
+in_minutes <- competitors$loss * return_to_scale(model) /
   inverse_cost(model)
 cbind(competitors[c("configuration", "n_active", "moved")], in_minutes)
 #>   configuration n_active     moved in_minutes
@@ -583,6 +624,45 @@ mean_cost(model)
 The concentration of the retail activity in a few centres makes the
 trips longer than in the static model with uniform attractivenesses (3.5
 minutes).
+
+[`summary()`](https://rdrr.io/r/base/summary.html) gathers these
+characteristics of an equilibrium in a single overview: size of the
+model, total flow, mean cost of the trips, diversity, terminals,
+convergence, active destinations, potential, lead of the selected
+configuration over the second best one of the runs (see
+[`sim_configurations()`](https://fabrice-rossi.github.io/blvim/reference/sim_configurations.md))
+and main destinations.
+
+``` r
+
+summary(model)
+#> 
+#> ── Summary of a spatial interaction model ──
+#> 
+#> • 45 origin locations and 45 destination locations (non-bipartite model).
+#> • Return to scale (alpha): 1.2, inverse cost scale (beta): 0.25.
+#> • Total flow: 5301.
+#> • Mean cost of the trips: 4.425.
+#> • Diversity of the destination flows: 8.057 (effective number of destinations).
+#> • Terminals: 24 (Nystuen and Dacey), 24 (Rihll and Wilson).
+#> 
+#> ── Equilibrium 
+#> • The "gradient" algorithm converged after 197 iterations.
+#> • Active destinations: 24 out of 45.
+#> • Potential: 26644.48.
+#> • Best of 50 runs, with 5 distinct final configurations. The second best is
+#> 0.0915 below the selected one in potential per unit of production, with 15
+#> active destinations and 12.2% of the attractiveness at other destinations (see
+#> `sim_configurations()`).
+#> 
+#> ── Main destinations 
+#>           destination   flow  share attractiveness
+#>                 Paris 2509.0 0.4730         2509.0
+#>                Drancy  624.9 0.1180          624.9
+#>    Asnières-sur-Seine  599.5 0.1130          599.5
+#>           Saint-Denis  149.3 0.0282          149.3
+#>  Boulogne-Billancourt  138.6 0.0261          138.6
+```
 
 ## Changing the parameters
 

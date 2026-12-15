@@ -18,8 +18,8 @@ sim_df_runs(
   configuration_tolerance = NULL,
   active_tolerance = NULL,
   top = NULL,
-  potential_gap = NULL,
-  gap_type = c("production", "relative"),
+  max_loss = NULL,
+  loss_type = c("production", "relative"),
   sim_column = "sim"
 )
 ```
@@ -60,19 +60,18 @@ sim_df_runs(
   keep (the number of best distinct final configurations when `unique`
   is `TRUE`), see the Selection of the best runs section.
 
-- potential_gap:
+- max_loss:
 
-  `NULL` (default) or a non-negative number: the largest gap between the
-  potential of a kept run and the best potential, per unit of production
-  by default (see `gap_type` and the Selection of the best runs
-  section).
+  `NULL` (default) or a non-negative number: the largest loss of
+  potential of a kept run relative to the best one, per unit of
+  production by default (see `loss_type` and the Selection of the best
+  runs section).
 
-- gap_type:
+- loss_type:
 
-  the measure of the gap used by `potential_gap`: `"production"`
-  (default), the gap per unit of production, or `"relative"`, the gap
-  relative to the best potential (see the Selection of the best runs
-  section).
+  the measure of the loss used by `max_loss`: `"production"` (default),
+  the loss per unit of production, or `"relative"`, the loss relative to
+  the best potential (see the Selection of the best runs section).
 
 - sim_column:
 
@@ -82,7 +81,7 @@ sim_df_runs(
 
 A `sim_df` with one row per run (or per final configuration when
 `unique` is `TRUE`), restricted to the best ones when `top` or
-`potential_gap` is given. In addition to the standard columns of
+`max_loss` is given. In addition to the standard columns of
 [`sim_df()`](https://fabrice-rossi.github.io/blvim/reference/sim_df.md),
 it contains the following columns, inserted before the `sim_list`
 column:
@@ -118,18 +117,17 @@ The final configurations are identified as explained in
 with the tolerances `configuration_tolerance` and `active_tolerance`.
 
 Distinct but similar local maxima generally have different active
-destinations, so that no tolerance can group them. `top` and
-`potential_gap` keep instead the best runs (or final configurations), by
-decreasing potential, as explained in the Selection of the best runs
-section of
+destinations, so that no tolerance can group them. `top` and `max_loss`
+keep instead the best runs (or final configurations), by decreasing
+potential, as explained in the Selection of the best runs section of
 [`sim_runs()`](https://fabrice-rossi.github.io/blvim/reference/sim_runs.md):
-`potential_gap` keeps the runs whose potential \\P\\ satisfies \\(P^\* -
-P) / \sum_i X_i \leq\\ `potential_gap`, where \\P^\*\\ is the best
-potential and \\\sum_i X_i\\ the total production (the gap per unit of
-production, as in
+`max_loss` keeps the runs whose potential \\P\\ satisfies \\(P^\* - P) /
+\sum_i X_i \leq\\ `max_loss`, where \\P^\*\\ is the best potential and
+\\\sum_i X_i\\ the total production (the loss per unit of production, as
+in
 [`sim_configurations()`](https://fabrice-rossi.github.io/blvim/reference/sim_configurations.md)),
-or \\(P^\* - P) / \|P^\*\| \leq\\ `potential_gap` with
-`gap_type = "relative"` (the absolute gap \\P^\* - P\\ is used when
+or \\(P^\* - P) / \|P^\*\| \leq\\ `max_loss` with
+`loss_type = "relative"` (the absolute loss \\P^\* - P\\ is used when
 \\P^\* = 0\\), then `top` keeps the `top` first ones. The columns are
 the same, in particular `n_runs` still counts all the runs of each
 configuration.
@@ -210,7 +208,7 @@ sim_df_runs(model, unique = TRUE)
 #> 5 c(0.9908....
 # the final configurations within 0.2 per unit of production of the best
 # one
-sim_df_runs(model, unique = TRUE, potential_gap = 0.2)
+sim_df_runs(model, unique = TRUE, max_loss = 0.2)
 #>   alpha beta diversity mean_cost  potential iterations converged run
 #> 1   1.5 0.02  9.999985  3.623323  -9.882603          7      TRUE   1
 #> 2   1.5 0.02  8.827635 27.672912 -11.436721         20      TRUE   8

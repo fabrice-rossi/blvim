@@ -19,7 +19,7 @@ and the selected model is only as trustworthy as its lead over them.
 ``` r
 sim_configurations(
   sim,
-  max_gap = NULL,
+  max_loss = NULL,
   top = NULL,
   configuration_tolerance = NULL,
   active_tolerance = NULL
@@ -34,11 +34,11 @@ sim_configurations(
   [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md),
   an object of class `sim_blvim`
 
-- max_gap:
+- max_loss:
 
-  `NULL` (default) or a non-negative number: the largest gap to the best
-  configuration (per unit of production, see details) of the
-  configurations returned
+  `NULL` (default) or a non-negative number: the largest loss (potential
+  lost relative to the best configuration, per unit of production, see
+  details) of the configurations returned
 
 - top:
 
@@ -72,7 +72,7 @@ and the columns:
 
 - `potential`: the potential of its best run;
 
-- `gap_to_best`: the gap of its potential to the best one, per unit of
+- `loss`: the potential it loses relative to the best one, per unit of
   production (see details);
 
 - `n_active`: its number of active destinations;
@@ -95,20 +95,20 @@ or their indexes when the model has no destination names.
 
 ## Details
 
-The gap of a configuration to the best one is the difference of their
-potentials (see
+The loss of a configuration is the potential (see
 [`sim_potential()`](https://fabrice-rossi.github.io/blvim/reference/sim_potential.md))
-per unit of production, \\(P^\*-P)/\sum_iX_i\\, where \\P^\*\\ is the
-potential of the selected model. It does not depend on the scale of the
-productions, nor on a shift of the costs. As
-\\\sum_j\kappa_jZ_j=\sum_iX_i\\ at every equilibrium, it is the
-difference between the means of \\\frac{1}{\alpha}\log S_i\\ over the
-origins, weighted by the productions, where
-\\S_i=\sum_jZ_j^\alpha\exp(-\beta c\_{ij})\\. Multiplied by
-\\\alpha/\beta\\, it is therefore in units of cost: the difference
-between the mean accessibilities \\\frac{1}{\beta}\log S_i\\ of the
-origins (the expected maximum utility of a trip in a logit model of the
-choice of the destination, in units of cost) in the two configurations.
+that it loses relative to the best one, per unit of production,
+\\(P^\*-P)/\sum_iX_i\\, where \\P^\*\\ is the potential of the selected
+model. It does not depend on the scale of the productions, nor on a
+shift of the costs. As \\\sum_j\kappa_jZ_j=\sum_iX_i\\ at every
+equilibrium, it is the difference between the means of
+\\\frac{1}{\alpha}\log S_i\\ over the origins, weighted by the
+productions, where \\S_i=\sum_jZ_j^\alpha\exp(-\beta c\_{ij})\\.
+Multiplied by \\\alpha/\beta\\, it is therefore in units of cost: the
+difference between the mean accessibilities \\\frac{1}{\beta}\log S_i\\
+of the origins (the expected maximum utility of a trip in a logit model
+of the choice of the destination, in units of cost) in the two
+configurations.
 
 The attractiveness moved by a configuration is half the sum of the
 absolute differences between its rescaled attractivenesses
@@ -134,7 +134,7 @@ model <- blvim(distances, production, 1.5, 1 / 50, blvim_initialise(n = 20),
   destination_data = list(names = french_cities$name[1:15])
 )
 sim_configurations(model)
-#>    configuration potential  gap_to_best n_active runs      moved
+#>    configuration potential         loss n_active runs      moved
 #> 1              1 -13.42567 0.0000000000       13    3 0.00000000
 #> 2              2 -13.42744 0.0001174248       13    1 0.14889575
 #> 3              3 -13.43283 0.0004769091       13    2 0.13344925
@@ -169,8 +169,8 @@ sim_configurations(model)
 #> 15          Bordeaux, Saint-Étienne         Lyon
 #> 16          Paris, Toulouse, Rennes             
 ## the competitors within 0.01 per unit of production
-sim_configurations(model, max_gap = 0.01)
-#>   configuration potential  gap_to_best n_active runs     moved
+sim_configurations(model, max_loss = 0.01)
+#>   configuration potential         loss n_active runs     moved
 #> 1             1 -13.42567 0.0000000000       13    3 0.0000000
 #> 2             2 -13.42744 0.0001174248       13    1 0.1488958
 #> 3             3 -13.43283 0.0004769091       13    2 0.1334492

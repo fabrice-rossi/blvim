@@ -284,6 +284,59 @@ outline, the other cities are light blue disks only (zero median flow).
 The country borders are drawn in light grey under the
 map.](french-cities_files/figure-html/french_cities_log_pop_dest_vars_geo-1.png)
 
+The co-activation heatmap (see
+[`grid_sim_coactivation()`](https://fabrice-rossi.github.io/blvim/reference/grid_sim_coactivation.md)
+and
+[`vignette("graphics")`](https://fabrice-rossi.github.io/blvim/articles/graphics.md))
+shows how these local selections depend on each other. With the
+conditional measure, each cell gives, in percent, the share of the
+models in which the city of the column is active among those in which
+the city of the row is active. Its colour compares this share with the
+share of activity of the city of the column over all the models (on its
+diagonal cell): blue when the city of the row makes it more frequent,
+red when it makes it rarer, down to the darkest red for cities never
+active together.
+
+``` r
+
+autoplot(fr_models, "coactivation",
+  with_names = TRUE, coactivation_measure = "conditional"
+) +
+  labs(title = "Log population")
+```
+
+![Heatmap of the conditional activity of 13 destination cities, in
+percent, with their shares of activity on the diagonal, from 6% (Cholet
+and Gennevilliers) to 88% (Arles). The cells between Massy,
+Fontenay-sous-Bois, Sevran, Saint-Ouen-sur-Seine and Gennevilliers are
+dark red (0). The row of Massy is red except for Arles (97), including
+Vaulx-en-Velin (14) and Saint-Herblain (6). The rows of Bayonne,
+Saint-Quentin, Cholet and Gennevilliers are dark blue (100) for Arles,
+Vaulx-en-Velin, Saint-Herblain, Cagnes-sur-Mer and Albi, and dark red
+for Massy and Fontenay-sous-Bois. The rows of Arles and Vaulx-en-Velin
+are light, except for Massy in the row of Vaulx-en-Velin (5). The
+caption names the cities active in less than 5% of the models: six of
+them are never active, and Sartrouville is active in 4% of
+them.](french-cities_files/figure-html/french_cities_log_pop_coactivation-1.png)
+
+The cities around Paris compete for the flow of Paris: Massy,
+Fontenay-sous-Bois, Sevran, Saint-Ouen-sur-Seine and Gennevilliers are
+never active together. The correlations of their activity (the default
+measure of the heatmap) are only between -0.08 and -0.37, as each of
+these cities is active in a minority of the models: the conditional
+measure shows their exclusion much more clearly. Massy also competes
+with Vaulx-en-Velin and Saint-Herblain: when Massy is active,
+Vaulx-en-Velin is active in 14% of the models only (against 79% over all
+of them) and Saint-Herblain in 6% (against 66%). For the largest cost
+scales, the models either share the flows between Arles and Massy or
+send them all to Vaulx-en-Velin (clusters 11 and 13 below). Conversely,
+when Bayonne, Saint-Quentin, Cholet or Gennevilliers are active, Arles,
+Vaulx-en-Velin, Saint-Herblain, Cagnes-sur-Mer and Albi are active too,
+and Massy and Fontenay-sous-Bois are not: these cities are active only
+in the configurations with the most active cities, for the smallest cost
+scales, where Saint-Ouen-sur-Seine, Gennevilliers or, more rarely,
+Sevran receives the flow of Paris.
+
 We then use the population size directly (with the same greedy search,
 also precomputed and rebuilt from its maxima).
 

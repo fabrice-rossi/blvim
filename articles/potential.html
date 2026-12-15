@@ -30,7 +30,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">blvim</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -880,7 +880,7 @@ largest potential. <code><a href="../reference/sim_logs.html">sim_logs()</a></co
 <span><span class="co">#&gt; <span style="color: #0000BB;">16</span> distinct configurations. The best one (potential <span style="color: #0000BB;">-13.42567</span>, <span style="color: #0000BB;">13</span> active</span></span>
 <span><span class="co">#&gt; destinations) was reached by <span style="color: #0000BB;">3</span> of <span style="color: #0000BB;">20</span> runs.</span></span>
 <span><span class="co">#&gt; The second best potential is <span style="color: #0000BB;">-13.42744</span> (difference <span style="color: #0000BB;">0.001761</span>).</span></span>
-<span><span class="co">#&gt;  configuration potential gap_to_best n_active runs share converged</span></span>
+<span><span class="co">#&gt;  configuration potential        loss n_active runs share converged</span></span>
 <span><span class="co">#&gt;              1  -13.4257 0.000000000       13    3  0.15         3</span></span>
 <span><span class="co">#&gt;              2  -13.4274 0.000117425       13    1  0.05         1</span></span>
 <span><span class="co">#&gt;              3  -13.4328 0.000476909       13    2  0.10         2</span></span>
@@ -890,14 +890,14 @@ largest potential. <code><a href="../reference/sim_logs.html">sim_logs()</a></co
 <p>In this example, the 20 starting points lead to 16 distinct final
 configurations, several of them with a potential very close to the best
 one. <code><a href="../reference/sim_configurations.html">sim_configurations()</a></code> compares each of them with the
-best one: the gap of its potential per unit of production (which does
-not depend on the scale of the productions), the share of the
-attractiveness at other destinations (<code>moved</code>) and the
-destinations it loses and gains.</p>
+best one: the potential it loses per unit of production
+(<code>loss</code>, which does not depend on the scale of the
+productions), the share of the attractiveness at other destinations
+(<code>moved</code>) and the destinations it loses and gains.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/destination_names.html">destination_names</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">french_cities</span><span class="op">$</span><span class="va">name</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">15</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="../reference/sim_configurations.html">sim_configurations</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   configuration potential  gap_to_best n_active runs     moved</span></span>
+<span><span class="co">#&gt;   configuration potential         loss n_active runs     moved</span></span>
 <span><span class="co">#&gt; 1             1 -13.42567 0.0000000000       13    3 0.0000000</span></span>
 <span><span class="co">#&gt; 2             2 -13.42744 0.0001174248       13    1 0.1488958</span></span>
 <span><span class="co">#&gt; 3             3 -13.43283 0.0004769091       13    2 0.1334492</span></span>
@@ -912,7 +912,7 @@ destinations it loses and gains.</p>
 <span><span class="co">#&gt; 5            Rennes, Saint-Étienne         Lyon</span></span>
 <span><span class="co">#&gt; 6 Marseille, Rennes, Saint-Étienne Lyon, Toulon</span></span></code></pre></div>
 <p>The three best competitors are almost as good as the selected
-configuration (a gap of the order of <span class="math inline">\(10^{-4}\)</span> per unit of production, against
+configuration (a loss of the order of <span class="math inline">\(10^{-4}\)</span> per unit of production, against
 more than <span class="math inline">\(10^{-2}\)</span> for the next
 ones), although they move between 13% and 28% of the attractiveness:
 they exchange Marseille for Toulon, Saint-Étienne for Lyon, or both.</p>
@@ -963,14 +963,15 @@ Marseille to Toulon (second best configuration).</p>
 configuration only when they have the same active destinations (see
 <code><a href="../reference/sim_logs.html">sim_logs()</a></code>), and the configurations of this example all
 differ by their active destinations. The <code>top</code> and
-<code>potential_gap</code> arguments of <code><a href="../reference/sim_runs.html">sim_runs()</a></code> and
+<code>max_loss</code> arguments of <code><a href="../reference/sim_runs.html">sim_runs()</a></code> and
 <code><a href="../reference/sim_df_runs.html">sim_df_runs()</a></code> select instead the best runs, or the best
 configurations with <code>unique = TRUE</code>, by their potential.
-Here, four configurations have a potential within 0.1% of the best one
-(<code>potential_gap</code> is a relative gap, see
-<code><a href="../reference/sim_runs.html">?sim_runs</a></code>).</p>
+Here, four configurations lose less than <span class="math inline">\(10^{-3}\)</span> per unit of production relative
+to the best one (with <code>loss_type = "relative"</code>,
+<code>max_loss</code> is instead a loss relative to the best potential,
+see <code><a href="../reference/sim_runs.html">?sim_runs</a></code>).</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">near_optimal</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_df_runs.html">sim_df_runs</a></span><span class="op">(</span><span class="va">model</span>, unique <span class="op">=</span> <span class="cn">TRUE</span>, potential_gap <span class="op">=</span> <span class="fl">1e-3</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">near_optimal</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_df_runs.html">sim_df_runs</a></span><span class="op">(</span><span class="va">model</span>, unique <span class="op">=</span> <span class="cn">TRUE</span>, max_loss <span class="op">=</span> <span class="fl">1e-3</span><span class="op">)</span></span>
 <span><span class="va">near_optimal</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"potential"</span>, <span class="st">"configuration"</span>, <span class="st">"n_runs"</span>, <span class="st">"n_active"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;   potential configuration n_runs n_active</span></span>
 <span><span class="co">#&gt; 1 -13.42567             1      3       13</span></span>
@@ -1019,6 +1020,47 @@ moves at random, hence the seed.</p>
 <span><span class="co">#&gt; 12 -14.10531 activate            4       11</span></span>
 <span><span class="co">#&gt; 13 -13.61116 activate            1       12</span></span>
 <span><span class="co">#&gt; 14 -13.42567 activate           11       13</span></span></code></pre></div>
+<p>The local search is tuned by <code><a href="../reference/blvim_greedy_control.html">blvim_greedy_control()</a></code>,
+given in the <code>greedy_control</code> argument. By default, it
+accepts the first move that increases the potential. With
+<code>improvement = "best"</code>, it tries all the moves of a round and
+accepts the best one, at the price of more ascents. Two kinds of
+restarts can follow the local search, to escape the maximum it reaches:
+<code>random_restarts</code> ascents from random faces of the simplex
+with about as many active destinations as this maximum, and
+<code>perturbation_restarts</code> ascents from the maximum after
+removing a few of its active destinations and adding a few inactive ones
+at random (at most <code>perturbation_size</code> of each). They are
+recorded in the logs with the moves <code>"random"</code> and
+<code>"perturbation"</code> (the <code>destinations</code> column of a
+perturbation lists the removed destinations with a minus sign and the
+added ones with a plus sign).</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">restarted_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blvim.html">blvim</a></span><span class="op">(</span><span class="va">distances</span>, <span class="va">production</span>, <span class="fl">1.5</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">50</span>,</span>
+<span>  <span class="fu"><a href="../reference/attractiveness.html">attractiveness</a></span><span class="op">(</span><span class="fu"><a href="../reference/sim_runs.html">sim_runs</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span><span class="op">[[</span><span class="va">worst</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>  bipartite <span class="op">=</span> <span class="cn">FALSE</span>, search <span class="op">=</span> <span class="st">"local"</span>,</span>
+<span>  greedy_control <span class="op">=</span> <span class="fu"><a href="../reference/blvim_greedy_control.html">blvim_greedy_control</a></span><span class="op">(</span></span>
+<span>    improvement <span class="op">=</span> <span class="st">"best"</span>, random_restarts <span class="op">=</span> <span class="fl">10</span>, perturbation_restarts <span class="op">=</span> <span class="fl">10</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">restarted_logs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_logs.html">sim_logs</a></span><span class="op">(</span><span class="va">restarted_model</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">restarted_logs</span><span class="op">$</span><span class="va">move</span>, <span class="va">restarted_logs</span><span class="op">$</span><span class="va">accepted</span><span class="op">)</span></span>
+<span><span class="co">#&gt;               </span></span>
+<span><span class="co">#&gt;                FALSE TRUE</span></span>
+<span><span class="co">#&gt;   activate        11    3</span></span>
+<span><span class="co">#&gt;   kill            46    0</span></span>
+<span><span class="co">#&gt;   perturbation    10    0</span></span>
+<span><span class="co">#&gt;   random          10    0</span></span>
+<span><span class="co">#&gt;   start            1    0</span></span>
+<span><span class="co">#&gt;   swap            20    0</span></span></code></pre></div>
+<p>The best improvement accepts the same three reactivations as the
+first improvement, but tries all the moves of each round. None of the
+restarts improves the maximum, as expected since the search already
+reached the best configuration of the 20 random runs. The restarts are
+meant for larger models, where a maximum that no single move improves
+can remain far from the global one (see
+<code><a href="../reference/blvim_greedy_control.html">?blvim_greedy_control</a></code>).</p>
 </div>
 <div class="section level3">
 <h3 id="unique-maximum-for-alpha1">Unique Maximum for <span class="math inline">\(\alpha&lt;1\)</span><a class="anchor" aria-label="anchor" href="#unique-maximum-for-alpha1"></a>
@@ -1028,7 +1070,7 @@ moves at random, hence the seed.</p>
 maximum of the potential in a few iterations, whatever the starting
 point. We use here <span class="math inline">\(\alpha=0.99\)</span> and
 a longer range of interaction.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">newton_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blvim.html">blvim</a></span><span class="op">(</span><span class="va">distances</span>, <span class="va">production</span>, <span class="fl">0.99</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">500</span>, <span class="va">attractiveness</span>,</span>
 <span>  bipartite <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
@@ -1041,17 +1083,17 @@ a longer range of interaction.</p>
 <p>Starting for instance from a vertex of the simplex, where the first
 city attracts all the production, gives the same equilibrium (up to the
 precision of the algorithm).</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">vertex_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blvim.html">blvim</a></span><span class="op">(</span><span class="va">distances</span>, <span class="va">production</span>, <span class="fl">0.99</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">500</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">15</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">14</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  bipartite <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="../reference/attractiveness.html">attractiveness</a></span><span class="op">(</span><span class="va">vertex_model</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="../reference/attractiveness.html">attractiveness</a></span><span class="op">(</span><span class="va">newton_model</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 1.166807e-09</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 1.166718e-09</span></span></code></pre></div>
 <p>Multiple starting points are therefore useless: <code><a href="../reference/blvim.html">blvim()</a></code>
 uses only the first one and says so in a message (the same holds for
 <span class="math inline">\(\alpha=1\)</span>).</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">newton_runs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blvim.html">blvim</a></span><span class="op">(</span><span class="va">distances</span>, <span class="va">production</span>, <span class="fl">0.99</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">500</span>,</span>
 <span>  <span class="fu"><a href="../reference/blvim_initialise.html">blvim_initialise</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">20</span><span class="op">)</span>,</span>
@@ -1066,7 +1108,7 @@ uses only the first one and says so in a message (the same holds for
 small: the destinations below the activity threshold of <span class="math inline">\(10^{-5}\)</span> in rescaled attractiveness are
 not active according to <code><a href="../reference/sim_active.html">sim_active()</a></code>, which is also the
 definition used by <code><a href="../reference/sim_logs.html">sim_logs()</a></code>.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="../reference/attractiveness.html">attractiveness</a></span><span class="op">(</span><span class="va">newton_model</span><span class="op">)</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    67482    59350    06088    76351    35238    33063    44109    51454 </span></span>
 <span><span class="co">#&gt; 2.28e-14 6.74e-10 4.49e-08 4.19e-06 1.63e-04 1.36e-03 1.40e-03 2.48e-03 </span></span>
@@ -1087,7 +1129,7 @@ unit conversion factors), needs many more. The difference grows with the
 number of destinations: on the 259 sites of
 <code>khabur_mba_costs</code>, the gradient ascent needs thousands of
 iterations.</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sqp_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blvim.html">blvim</a></span><span class="op">(</span><span class="va">distances</span>, <span class="va">production</span>, <span class="fl">1</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">150</span>, <span class="va">attractiveness</span>,</span>
 <span>  bipartite <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>

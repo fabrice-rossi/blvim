@@ -13,7 +13,26 @@ secondary goal is to facilitate the systematic assessment of how model
 parameters impact the results, again using summaries and graphical
 representations (see
 [`vignette("grid")`](https://fabrice-rossi.github.io/blvim/articles/grid.md)
-for details on this aspect).
+for details on this aspect). Its main features are:
+
+- fast algorithms for the equilibria of the model, which maximise the
+  potential introduced by [Osawa, Akamatsu and
+  Kogure](https://doi.org/10.48550/arXiv.2011.06778): a projected
+  gradient ascent, a sequential quadratic programming method and a
+  Newton method, depending on the return to scale, as well as the
+  historical update rules of the model;
+- tools for the search of the global maximum of the potential, which has
+  in general several local maxima: multiple starting points, a local
+  search, a greedy search over grids of parameters, and diagnostics of
+  the runs and of the iterations;
+- collections of models over grids of parameters, with their data
+  frames, variability plots, co-activation of the destinations,
+  clustering and representative models;
+- stability and sensitivity analyses of the equilibria;
+- graphical representations (flow matrices, maps of the flows over a
+  background, nodal and main flows, maps of any value of the locations)
+  and summaries that use the names, positions and variables of the
+  locations.
 
 The examples below introduce the main functions.
 [`vignette("tutorial")`](https://fabrice-rossi.github.io/blvim/articles/tutorial.md)
@@ -255,7 +274,10 @@ a_blv_model
 #> • Model: Wilson's production constrained
 #> • Parameters: return to scale (alpha) = 1.1 and inverse cost scale (beta) =
 #> 2e-06
-#> ℹ The BLV model converged after 2 iterations.
+#> ℹ The BLV model converged after 444 iterations.
+#> ℹ For alpha > 1, the potential can have several local maxima: the model is the
+#> one reached from its starting point. Several starting points or
+#> `search = "local"` can find better ones (see `blvim()`).
 ```
 
 Note that we start with some initial values of the attractiveness, but
@@ -272,10 +294,11 @@ barplot(a_final_Z)
 ```
 
 ![A bar plot representation of the attractivenesses of the destination
-locations. Only one bar is visible: Vaulx-en-Velin dominates the
-destination locations.](reference/figures/README-a_blv_Z-1.png) In this
-particular example, one destination location acts as a global attractor
-of all the flows. This pattern is also visible in the final flow matrix.
+locations. Only two bars are visible: Vaulx-en-Velin (about 21) and
+Massy (about 9).](reference/figures/README-a_blv_Z-1.png) In this
+particular example, two destination locations, Vaulx-en-Velin and Massy,
+attract all the flows. This pattern is also visible in the final flow
+matrix.
 
 ``` r
 
@@ -283,9 +306,10 @@ autoplot(a_blv_model) +
   scale_fill_gradient(low = "white", high = "black")
 ```
 
-![A matrix representation of the flows. The matrix has only one black
-column, showing that all the flow goes to
-Vaulx-en-Velin.](reference/figures/README-a_blv_flow-1.png)
+![A matrix representation of the flows. The matrix has only two
+non-empty columns, a dark one for Vaulx-en-Velin and a lighter one for
+Massy: all the flow goes to these two
+destinations.](reference/figures/README-a_blv_flow-1.png)
 
 The
 [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
@@ -298,8 +322,34 @@ autoplot(a_blv_model, "attractiveness", with_names = TRUE)
 ```
 
 ![A bar plot representation of the attractivenesses of the destination
-locations. Only one bar is visible: Vaulx-en-Velin dominates the
-destination locations.](reference/figures/README-a_blv_Z_ggplot2-1.png)
+locations. Only two bars are visible: Vaulx-en-Velin (about 21) and
+Massy (about 9).](reference/figures/README-a_blv_Z_ggplot2-1.png)
+
+For \\\alpha\>1\\, the equilibria are local maxima of the potential,
+which has in general several of them, and the equilibrium reached by
+[`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
+depends on its starting point, as the printed model says. Several
+starting points (see
+[`blvim_initialise()`](https://fabrice-rossi.github.io/blvim/reference/blvim_initialise.md))
+or a local search (`search = "local"`), which removes, adds and moves
+active destinations as long as the potential increases, can find a
+better one. Here, the local search finds an equilibrium with a larger
+potential, in which Vaulx-en-Velin alone attracts all the flows.
+
+``` r
+
+## the local search can draw some of its moves at random
+set.seed(0)
+a_local_model <- blvim(cost_matrix, X,
+  alpha = 1.1, beta = 1 / 500000, Z,
+  search = "local"
+)
+c(sim_potential(a_blv_model), sim_potential(a_local_model))
+#> [1] 48.52222 48.86706
+attractiveness(a_local_model)[sim_active(a_local_model)]
+#> Vaulx-en-Velin 
+#>             30
+```
 
 Naturally, the results are strongly influenced by the parameters, as
 shown in this second example.
@@ -312,7 +362,10 @@ b_blv_model
 #> • Model: Wilson's production constrained
 #> • Parameters: return to scale (alpha) = 1.1 and inverse cost scale (beta) =
 #> 2e-05
-#> ℹ The BLV model converged after 42 iterations.
+#> ℹ The BLV model converged after 62 iterations.
+#> ℹ For alpha > 1, the potential can have several local maxima: the model is the
+#> one reached from its starting point. Several starting points or
+#> `search = "local"` can find better ones (see `blvim()`).
 ```
 
 ``` r
@@ -321,14 +374,13 @@ autoplot(b_blv_model, "attractiveness", with_names = TRUE)
 ```
 
 ![A bar plot representation of the attractivenesses of the destination
-locations. Eight out of the twenty destination locations remain
-attractive. Vaulx-en-Velin is still the most attractive location, but
-Cholet and Arles are quite attractive also. They are closely followed by
-Saint-Ouen-sur-Seine and Saint-Quentin. Then the graph shows a set of
-three remaining attractive destinations but with small values (about
-1.3, compared to more than 3.5 for the other locations). The cities are
-Albi, Cagnes-sur-Mer and
-Vannes.](reference/figures/README-b_blv_Z-1.png)
+locations. Nine out of the twenty destination locations remain
+attractive. Vaulx-en-Velin is still the most attractive location (about
+7.5), followed by Cholet (about 5.5), Arles, Saint-Ouen-sur-Seine and
+Saint-Quentin (between 3.7 and 4.7). Then the graph shows four remaining
+attractive destinations with small values: Vannes, Cagnes-sur-Mer and
+Albi (between 1.1 and 1.4), and Bayonne (about
+0.6).](reference/figures/README-b_blv_Z-1.png)
 
 ``` r
 
@@ -339,8 +391,11 @@ autoplot(b_blv_model, with_names = TRUE) +
 ![A matrix representation of the flows. The figure shows essentially the
 same things as the previous bar plot. In most of the cases, the flow
 outgoing from an origin location goes to a unique destination location.
-The main exception is the pair Saint-Ouen-sur-Seine and Saint-Quentin
-who share incoming flows.](reference/figures/README-b_blv_flow-1.png)
+The main exceptions are the northern and eastern cities, whose flows are
+shared between Saint-Ouen-sur-Seine and Saint-Quentin (and
+Vaulx-en-Velin for Strasbourg), and Bordeaux, whose flow is shared
+between Cholet, Bayonne and
+Albi.](reference/figures/README-b_blv_flow-1.png)
 
 `blvim` offers a collection of graphical representations that can
 leverage the data associated with the origin and destination locations.
@@ -376,10 +431,10 @@ autoplot(b_blv_model,
   show_destination = TRUE,
   show_production = TRUE,
   cut_off = 0,
+  location_colours = c(origin = "blueviolet", destination = "darkorange"),
   background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude) +
-  scale_fill_discrete(type = c("darkorange", "blueviolet"))
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude)
 ```
 
 ![A geographical representation of the flows with dots showing the
@@ -401,14 +456,15 @@ parameter.](reference/figures/README-b_blv_france-1.png)
   Île-de-France, from the preparation of the data to the interpretation
   of the equilibria.
 - [`vignette("graphics")`](https://fabrice-rossi.github.io/blvim/articles/graphics.md)
-  presents the graphical representations of the models (flow matrices,
-  maps of the flows, attractivenesses, nodal structures) and their
-  options.
+  presents the graphical representations of a model (flow matrices, maps
+  of the flows, destinations, nodal and main flows), of the diagnostics
+  of the algorithms, of the stability analysis and of the collections of
+  models, with their options.
 - [`vignette("grid")`](https://fabrice-rossi.github.io/blvim/articles/grid.md)
   explores the parameter space systematically, with collections of
   models computed by
   [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md),
-  variability plots and clustering.
+  variability plots, co-activation of the destinations and clustering.
 - [`vignette("theory")`](https://fabrice-rossi.github.io/blvim/articles/theory.md),
   [`vignette("potential")`](https://fabrice-rossi.github.io/blvim/articles/potential.md)
   and

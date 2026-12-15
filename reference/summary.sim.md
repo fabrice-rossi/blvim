@@ -106,7 +106,7 @@ it has also the elements:
 - `competitor`: `NULL` when all the runs reach the same final
   configuration (or for a single starting point), otherwise a one-row
   data frame describing the second best configuration, with the columns
-  `gap_to_best`, `n_active`, `runs` and `moved` of
+  `loss`, `n_active`, `runs` and `moved` of
   [`sim_configurations()`](https://fabrice-rossi.github.io/blvim/reference/sim_configurations.md).
 
 ## Details
@@ -125,9 +125,9 @@ from several starting points or with a local search, the summary
 compares the selected configuration, the best one, with the second best
 final configuration of the runs (see
 [`sim_configurations()`](https://fabrice-rossi.github.io/blvim/reference/sim_configurations.md)):
-the gap of the potentials per unit of production and the share of the
-attractiveness at other destinations. A small gap means that the
-selected model has a close competitor.
+the potential lost by the second one per unit of production and the
+share of the attractiveness at other destinations. A small loss means
+that the selected model has a close competitor.
 
 ## See also
 

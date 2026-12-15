@@ -690,6 +690,39 @@ positive. A few small disks appear elsewhere, mainly in the north for
 beta. The country borders are drawn in light grey under the
 maps.](stability_files/figure-html/unnamed-chunk-13-1.png)
 
+[`summary()`](https://rdrr.io/r/base/summary.html) gives the same
+picture in numbers: the destinations with the largest derivatives in
+absolute value for each parameter, and the correlation of the
+derivatives with respect to the two parameters over the destinations
+with non-zero derivatives (the active ones), strongly negative here.
+
+``` r
+
+summary(sensitivity)
+#> 
+#> ── Sensitivity of the equilibrium to its parameters ──
+#> 
+#> • Derivatives of the attractivenesses with respect to alpha and beta.
+#> • Destinations with a nonzero value: 13 out of 15.
+#> • Correlation between alpha and beta: -0.984.
+#> 
+#> ── Most sensitive destinations to alpha 
+#>    destination     alpha
+#>      Marseille  0.277800
+#>    Montpellier -0.167100
+#>           Nice -0.119600
+#>  Saint-Étienne  0.005907
+#>       Toulouse  0.003530
+#> 
+#> ── Most sensitive destinations to beta 
+#>    destination     beta
+#>      Marseille -29.2500
+#>    Montpellier  21.2500
+#>           Nice   7.5840
+#>          Paris  -1.5150
+#>  Saint-Étienne   0.7458
+```
+
 We check the derivatives with respect to \\\beta\\ with centred finite
 differences, starting the gradient ascent from the equilibrium for
 slightly perturbed values of \\\beta\\.
@@ -707,21 +740,21 @@ finite_difference <- (perturbed_equilibrium(1 / 50 + h) -
   perturbed_equilibrium(1 / 50 - h)) / (2 * h)
 round(cbind(sensitivity, finite_difference), 3)
 #>                alpha    beta finite_difference
-#> Paris          0.001  -1.515            -1.515
-#> Marseille      0.278 -29.253           -29.252
+#> Paris          0.001  -1.515            -1.516
+#> Marseille      0.278 -29.253           -29.250
 #> Lyon           0.000   0.000             0.000
-#> Toulouse       0.004  -0.333            -0.334
+#> Toulouse       0.004  -0.333            -0.332
 #> Nice          -0.120   7.584             7.583
-#> Nantes         0.002  -0.178            -0.178
-#> Montpellier   -0.167  21.251            21.250
-#> Strasbourg     0.000   0.026             0.027
-#> Bordeaux       0.000   0.078             0.077
+#> Nantes         0.002  -0.178            -0.179
+#> Montpellier   -0.167  21.251            21.251
+#> Strasbourg     0.000   0.026             0.026
+#> Bordeaux       0.000   0.078             0.078
 #> Lille          0.000   0.543             0.543
-#> Rennes        -0.002   0.025             0.025
+#> Rennes        -0.002   0.025             0.024
 #> Toulon         0.000   0.000             0.000
-#> Reims         -0.001   0.367             0.367
+#> Reims         -0.001   0.367             0.366
 #> Saint-Étienne  0.006   0.746             0.745
-#> Le Havre       0.000   0.661             0.661
+#> Le Havre       0.000   0.661             0.660
 ```
 
 ### Elasticities and Other Parameters
@@ -793,7 +826,7 @@ with disks on a common scale. On the right, Montpellier has the largest
 positive disk and Marseille a large negative one, Nice a positive one.
 On the left, the disks are smaller: Montpellier is positive, Marseille
 and Nice negative. The country borders are drawn in light grey under the
-maps.](stability_files/figure-html/unnamed-chunk-16-1.png)
+maps.](stability_files/figure-html/unnamed-chunk-17-1.png)
 
 The area of the disks is now proportional to the elasticities
 themselves, on the same scale in both panels. At fixed \\\beta/\alpha\\,
@@ -848,7 +881,7 @@ form a diagonal band, from the long cost scales with alpha equal to 1.1
 to a cost scale of about 100 with alpha equal to 1.7. The cells on the
 left, with a cost scale of 25, and those of the upper right part are
 darker, and the two cells at the top right corner are the
-darkest.](stability_files/figure-html/unnamed-chunk-18-1.png)
+darkest.](stability_files/figure-html/unnamed-chunk-19-1.png)
 
 All the equilibria are stable (negative margins), but they are close to
 losing their stability (light cells, margins close to zero) in a

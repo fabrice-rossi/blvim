@@ -109,12 +109,12 @@ summary(sim_logs(model))
 #> 5 distinct configurations. The best one (potential -8.43168, 8 active
 #> destinations) was reached by 5 of 10 runs.
 #> The second best potential is -8.561907 (difference 0.1302).
-#>  configuration potential gap_to_best n_active runs share converged
-#>              1  -8.43168   0.0000000        8    5   0.5         5
-#>              2  -8.56191   0.0130227        8    2   0.2         2
-#>              3  -8.59612   0.0164435        6    1   0.1         1
-#>              4  -8.60727   0.0175590        7    1   0.1         1
-#>              5  -9.13332   0.0701640        7    1   0.1         1
+#>  configuration potential      loss n_active runs share converged
+#>              1  -8.43168 0.0000000        8    5   0.5         5
+#>              2  -8.56191 0.0130227        8    2   0.2         2
+#>              3  -8.59612 0.0164435        6    1   0.1         1
+#>              4  -8.60727 0.0175590        7    1   0.1         1
+#>              5  -9.13332 0.0701640        7    1   0.1         1
 
 # Emphasise proper faces of the simplex
 boundary_initialise <- blvim_initialise(
