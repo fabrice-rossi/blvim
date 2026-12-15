@@ -234,9 +234,43 @@ one obtained from the productions of the cities
 (`r format(round(sim_potential(model), 1), nsmall = 1)`). A good starting
 point based on the data can therefore be more useful than many random ones.
 
-Both can be combined with a custom generator, a function of the `context` of
-the model (see `blvim_initialise()`). The following one adds the productions
-of the cities to the points sampled by the default generator (the centre of the
+The default generator, `blvim_simplex_initialise()`, draws the centre of the
+simplex and random points, about half of them on faces of the simplex
+(`face_fraction`), where some cities start with a zero attractiveness.
+`initial_attractiveness()` gives the starting point of the selected run:
+here, a point on a face, where one city starts at zero.
+
+```{r}
+start <- initial_attractiveness(random_model)
+names(start)[start == 0]
+```
+
+A custom generator, a function of the `context` of the model (see
+`blvim_initialise()`), can sample the starting points differently. For
+instance, the `support_size` argument of `sample_weighted_simplex()`, the
+sampler of the default generator, prescribes the number of positive
+attractivenesses of each point, here 20 of the `r nrow(cities)` cities, on
+faces of the simplex drawn at random.
+
+```{r}
+on_faces <- function(context, n, size) {
+  sample_weighted_simplex(context$kappa, context$X_tot, n,
+    support_size = size
+  )$Z
+}
+set.seed(10)
+face_model <- blvim(times, trips, 1.2, 1 / 4,
+  Z = blvim_initialise(on_faces, n = 50, size = 20),
+  bipartite = FALSE,
+  origin_data = locations, destination_data = locations
+)
+sim_potential(face_model)
+```
+
+These starting points do not do better here than those of the default
+generator. A custom generator can also combine random points with a good
+starting point based on the data. The following one adds the productions of
+the cities to the points sampled by the default generator (the centre of the
 simplex and `n - 1` random points).
 
 ```{r}
