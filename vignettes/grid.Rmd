@@ -392,7 +392,7 @@ positions, provided we focus on the destination flows.
 #|   shows a single large disk at the centre.
 grid_var_autoplot(models_df, cluster,
   flows = "destination",
-  with_positions = TRUE, disk_size = 4
+  with_positions = TRUE, disk_size = 6
 ) +
   coord_fixed()
 ```
