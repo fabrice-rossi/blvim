@@ -188,14 +188,14 @@ flows <- blvim(distances, production, 1.5, 1 / 100, attractiveness,
   bipartite = FALSE
 )
 diversity(flows)
-#> [1] 1.993986
+#> [1] 4.789945
 sim_converged(flows)
 #> [1] TRUE
 ## should be identical because of convergence
 diversity(flows, activity = "attractiveness")
-#> [1] 1.993986
+#> [1] 4.789946
 diversity(flows, "renyi", 2)
-#> [1] 1.988037
+#> [1] 4.078307
 diversity(flows, "RW")
-#> [1] 2
+#> [1] 6
 ```

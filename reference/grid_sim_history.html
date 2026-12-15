@@ -29,13 +29,15 @@ Models without history do not contribute any row."><meta property="og:image" con
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/tutorial.html">Get started</a></li>
+<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
+    <li><a class="dropdown-item" href="../articles/khabur.html">Case study: settlements of the Khabur Triangle</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
@@ -118,24 +120,24 @@ and <code><a href="grid_blvim.html">grid_blvim()</a></code></p></div>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">histories</span> <span class="op">&lt;-</span> <span class="fu">grid_sim_history</span><span class="op">(</span><span class="va">all_flows</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">histories</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   sim iteration      gap potential step step_norm line_search_reductions</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1   1         0 30.68417  596.8773  0.5 0.9590074                      0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2   1         1  0.00000  641.8845  0.0 0.0000000                      0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3   2         0 34.13546  560.7920  0.5 0.9590074                      0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4   2         1  0.00000  662.1504  0.0 0.0000000                      0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5   3         0 39.88070  516.7670  0.5 0.9590074                      0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6   3         1  0.00000  686.9198  0.0 0.0000000                      0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   sim iteration       gap potential step  step_norm line_search_reductions</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   1         0 30.684175  596.8773  0.5 0.16924187                      0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   1         1 29.748846  611.6990  0.5 0.15709755                      0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3   1         2 21.829674  625.0963  0.5 0.08321840                      0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4   1         3 16.726610  630.0290  0.5 0.08100335                      0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5   1         4 14.153680  632.8153  0.5 0.09536985                      0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6   1         5  9.828578  637.5573  0.5 0.05917593                      0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   n_active     min_U</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1       15 0.0562997</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2        1 0.0000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3       15 0.0562997</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4        1 0.0000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5       15 0.0562997</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6        1 0.0000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2       14 0.0000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3       10 0.0000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4        6 0.0000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5        6 0.0000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6        5 0.0000000</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">histories</span><span class="op">$</span><span class="va">sim</span><span class="op">)</span> <span class="co">## number of iterations per model</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   1   2   3   4   5   6   7   8   9  10  11  12 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   2   2   2   9   2   2  19  12   2 111  37  17 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  69  17  10  24  19  29  47  24  17 111  32  44 </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -16,7 +16,8 @@ for collections of spatial interaction models in a `sim_df` object.
 grid_var_autoplot(
   sim_df,
   key,
-  flows = c("full", "destination", "attractiveness", "activity", "nodal", "main"),
+  flows = c("full", "destination", "attractiveness", "activity", "nodal", "main",
+    "presence", "coactivation"),
   with_names = FALSE,
   with_positions = FALSE,
   cut_off = 100 * .Machine$double.eps^0.5,
@@ -24,7 +25,7 @@ grid_var_autoplot(
   with_labels = FALSE,
   qmin = 0.05,
   qmax = 0.95,
-  normalisation = c("origin", "full", "none"),
+  normalisation = c("origin", "none", "full"),
   fw_params = NULL,
   ...,
   flow_transform = "identity",
@@ -37,6 +38,10 @@ grid_var_autoplot(
   name_avoid_flows = getOption("blvim.name_avoid_flows", 0.25),
   name_locations = c("values", "all"),
   main_tolerance = 0.1,
+  presence_threshold = 0.05,
+  coactivation_measure = c("correlation", "conditional"),
+  coactivation_min_variation = 0.05,
+  coactivation_values = NULL,
   background = NULL
 )
 ```
@@ -56,7 +61,8 @@ grid_var_autoplot(
 - flows:
 
   `"full"` (default), `"destination"`, `"attractiveness"`, `"activity"`,
-  `"nodal"` (non bipartite models only) or `"main"`, see details.
+  `"nodal"` (non bipartite models only), `"main"`, `"presence"` or
+  `"coactivation"`, see details.
 
 - with_names:
 
@@ -76,12 +82,15 @@ grid_var_autoplot(
   destination flow or attractiveness maps, the disks are removed when
   the corresponding upper quantile is below the cut-off, and in the
   activity map when the share of the models in which the destination is
-  active is below it. In the representations of the nodal and main
-  flows, the pairs of locations are removed when their share is below
-  the cut-off. The cut-off is absolute, in the unit of the represented
-  values. The default value, `100 * sqrt(.Machine$double.eps)` (about
-  1.5e-6), only removes the numerical zeros: all the flows that are
-  nodal (or main) in at least one model are represented.
+  active is below it. In the representations of the nodal, main and
+  present flows, the pairs of locations are removed when their share is
+  below the cut-off. The cut-off is absolute, in the unit of the
+  represented values. The default value,
+  `100 * sqrt(.Machine$double.eps)` (about 1.5e-6), only removes the
+  numerical zeros: all the flows that are nodal (or main) in at least
+  one model are represented. The bar plots and the crossbars of the
+  destinations (without positions) and the co-activation heatmap do not
+  use the cut-off: a warning is issued when it is given for them.
 
 - adjust_limits:
 
@@ -109,7 +118,12 @@ grid_var_autoplot(
   when `flows="full"`, the flows can be normalised to sum to one for
   each origin location (`normalisation="origin"`, the default value),
   normalised to sum to one globally (`normalisation="full"`) or reported
-  without normalisation (`normalisation="none"`).
+  without normalisation (`normalisation="none"`). The default shows the
+  variability of the flows of each origin whatever its production:
+  without it, the origins with large productions set the scale of the
+  figure and can hide the variability of the other ones.
+  [`fortify.sim_list()`](https://fabrice-rossi.github.io/blvim/reference/fortify.sim_list.md)
+  returns the flows without normalisation by default.
 
 - fw_params:
 
@@ -120,8 +134,13 @@ grid_var_autoplot(
 - ...:
 
   additional (named) parameters of the layer of the arrows, for
-  `flows = "full"`, `"nodal"` or `"main"` with positions, see
-  [`autoplot.sim_list()`](https://fabrice-rossi.github.io/blvim/reference/autoplot.sim_list.md)
+  `flows = "full"`, `"nodal"`, `"main"` or `"presence"` with positions,
+  see
+  [`autoplot.sim_list()`](https://fabrice-rossi.github.io/blvim/reference/autoplot.sim_list.md).
+  Any other name is an error (in particular the parameters of
+  [`grid_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_autoplot.md)
+  that this function does not have, such as `show_destination` or
+  `flow_colour`).
 
 - flow_transform:
 
@@ -132,17 +151,19 @@ grid_var_autoplot(
 - flow_linewidth:
 
   range of the widths of the lines that represent the individual flows
-  (`flows = "full"`, `"nodal"` or `"main"` with positions), see
+  (`flows = "full"`, `"nodal"`, `"main"` or `"presence"` with
+  positions), see
   [`autoplot.sim()`](https://fabrice-rossi.github.io/blvim/reference/autoplot.sim.md):
   two non negative values, `NULL` (default) for `c(0, 1.5)` for
-  `"full"`, and for `c(0.25, 1.5)` for `"nodal"` and `"main"` (whose
-  widths go from a share of 0 to a share of 1)
+  `"full"`, and for `c(0.25, 1.5)` for `"nodal"`, `"main"` and
+  `"presence"` (whose widths go from a share of 0 to a share of 1)
 
 - flow_alpha:
 
   transparency of the lines that represent the individual flows
-  (`flows = "full"`, `"nodal"` or `"main"` with positions), a value
-  between 0 (transparent) and 1 (opaque, the default)
+  (`flows = "full"`, `"nodal"`, `"main"` or `"presence"` with
+  positions), a value between 0 (transparent) and 1 (opaque, the
+  default)
 
 - disk_alpha:
 
@@ -179,18 +200,18 @@ grid_var_autoplot(
 - name_avoid_flows:
 
   the arrows avoided by the names on the flow maps with names
-  (`flows = "full"`, `"nodal"` or `"main"` with `with_positions = TRUE`
-  and `with_names = TRUE`): a single number between 0 and 1, the names
-  avoid the drawn arrows of the medians whose median is at least this
-  fraction of the largest drawn median (of the shares whose share is at
-  least this fraction of the largest drawn share for `"nodal"` and
-  `"main"`; 0 for all the drawn arrows). `NULL` or `NA` disables this
-  repulsion. The default value is given by the package option
-  `blvim.name_avoid_flows`, 0.25 when it is not set: use
-  `options(blvim.name_avoid_flows = NA)` to disable the repulsion
-  globally. The width of the zones avoided along the arrows is set by
-  the option `blvim.name_avoid_size` (the `point.size` of ggrepel, 1 by
-  default, see
+  (`flows = "full"`, `"nodal"`, `"main"` or `"presence"` with
+  `with_positions = TRUE` and `with_names = TRUE`): a single number
+  between 0 and 1, the names avoid the drawn arrows of the medians whose
+  median is at least this fraction of the largest drawn median (of the
+  shares whose share is at least this fraction of the largest drawn
+  share for `"nodal"`, `"main"` and `"presence"`; 0 for all the drawn
+  arrows). `NULL` or `NA` disables this repulsion. The default value is
+  given by the package option `blvim.name_avoid_flows`, 0.25 when it is
+  not set: use `options(blvim.name_avoid_flows = NA)` to disable the
+  repulsion globally. The width of the zones avoided along the arrows is
+  set by the option `blvim.name_avoid_size` (the `point.size` of
+  ggrepel, 1 by default, see
   [blvim-package](https://fabrice-rossi.github.io/blvim/reference/blvim-package.md)).
   This argument has no effect without the ggrepel package, as the names
   are then placed next to the locations without repulsion.
@@ -210,6 +231,37 @@ grid_var_autoplot(
   flow, see
   [`main_flows()`](https://fabrice-rossi.github.io/blvim/reference/main_flows.md).
   A warning is issued when it is given for another representation.
+
+- presence_threshold:
+
+  the threshold of the present flows (`flows = "presence"`), a single
+  number in \\(0, 1\]\\ (0.05 by default): a flow is present in a model
+  when it carries at least this share of the trips of its origin. A
+  warning is issued when it is given for another representation.
+
+- coactivation_measure:
+
+  the measure of the co-activation of the destinations
+  (`flows = "coactivation"`), `"correlation"` (default) or
+  `"conditional"`, see details and
+  [`grid_sim_coactivation()`](https://fabrice-rossi.github.io/blvim/reference/grid_sim_coactivation.md).
+  A warning is issued when it is given for another representation.
+
+- coactivation_min_variation:
+
+  the smallest share of the models in which a destination represented in
+  the co-activation heatmap (`flows = "coactivation"`) is active, and in
+  which it is inactive, a single number in \\\[0, 0.5\]\\ (0.05 by
+  default), see details. A warning is issued when it is given for
+  another representation.
+
+- coactivation_values:
+
+  whether to write the values in the cells of the co-activation heatmap
+  (`flows = "coactivation"`): `NULL` (default) writes them when at most
+  20 destinations are represented, `TRUE` or `FALSE` always or never,
+  see details. A warning is issued when it is given for another
+  representation.
 
 - background:
 
@@ -267,15 +319,29 @@ can be set using the `fw_params` parameter (in a list).
 The representations and their parameters are those of
 [`autoplot.sim_list()`](https://fabrice-rossi.github.io/blvim/reference/autoplot.sim_list.md):
 in particular, `flows = "activity"` shows the share of the models of
-each group in which each destination is active, `flows = "nodal"` and
-`flows = "main"` the share of the models of each group in which each
-flow is a nodal flow (see
+each group in which each destination is active, `flows = "nodal"`,
+`flows = "main"` and `flows = "presence"` the share of the models of
+each group in which each flow is a nodal flow (see
 [`nd_graph()`](https://fabrice-rossi.github.io/blvim/reference/nd_graph.md),
-non bipartite models only) or a main flow (see
-[`main_flows()`](https://fabrice-rossi.github.io/blvim/reference/main_flows.md)),
-and the flows can be drawn as arrows on a map (`flows = "full"`,
-`"nodal"` or `"main"` with `with_positions = TRUE`). As there, the flows
-are normalised by origin by default (`normalisation = "origin"`).
+non bipartite models only), a main flow (see
+[`main_flows()`](https://fabrice-rossi.github.io/blvim/reference/main_flows.md))
+or a present flow (a flow that carries at least `presence_threshold` of
+the trips of its origin), and the flows can be drawn as arrows on a map
+(`flows = "full"`, `"nodal"`, `"main"` or `"presence"` with
+`with_positions = TRUE`). As there, the flows are normalised by origin
+by default (`normalisation = "origin"`).
+
+With `flows = "coactivation"`, each panel is the co-activation heatmap
+of a group of models (see
+[`grid_sim_coactivation()`](https://fabrice-rossi.github.io/blvim/reference/grid_sim_coactivation.md)).
+All the panels show the same destinations, in the same order: the
+destinations kept in at least one group (see
+`coactivation_min_variation`), ordered by a hierarchical clustering of
+their correlations over all the models. In a group where a destination
+is not kept (its activity does not vary enough), its cells are grey
+without value, and the diagonal gives its share of activity in the
+group. The caption names the destinations that are not represented in
+any panel.
 
 On the maps of neighbouring panels, the labels of the longitudes can
 overlap, and `ggplot2::guide_axis(check.overlap = TRUE)` has no effect
@@ -289,6 +355,42 @@ reports it), whose limits are then adjusted to the drawn elements, as
 with `adjust_limits = TRUE`. Alternatively,
 `ggplot2::theme(axis.text = ggplot2::element_blank(), axis.ticks = ggplot2::element_blank())`
 removes the graduations of the axes.
+
+## Arrows of the flow maps
+
+On the flow maps (`flows = "full"`, `"nodal"` or `"main"` with
+`with_positions = TRUE`), the segments are drawn by a layer similar to
+[`ggplot2::geom_segment()`](https://ggplot2.tidyverse.org/reference/geom_segment.html),
+to which the additional parameters in `...` are passed (they must be
+named): `arrow` (see
+[`ggplot2::arrow()`](https://rdrr.io/r/grid/arrow.html), `NULL` to
+remove the arrowheads), `arrow.fill`, `lineend` and `linejoin`, and the
+`separation`, `gap` and `exclusion_radius` described below. The segments
+are opaque by default: `flow_alpha` sets their transparency (e.g. to
+keep the names readable where they overlap the arrows).
+
+The length of the arrowheads given by `arrow` (1.5 mm by default) is the
+one of the thinnest lines: the arrowheads grow with the width of the
+lines (by this width), but take at most half of the visible length of
+the segments. When the flows in both directions between two locations
+are drawn (in non bipartite models), the two segments are drawn side by
+side, separated by `separation` mm (0.5 by default, `NULL` to draw them
+on top of each other).
+
+When disks are used, the segments stop at `gap` mm (0.75 by default)
+from their border, so that the arrowheads remain visible. With or
+without disks, the segments are kept at `exclusion_radius` mm (1.5 by
+default, 0 to draw the segments up to the locations) from the locations,
+so that the arrowheads that converge on a location without disk do not
+overlap: the segments stop at the furthest of this distance and of `gap`
+mm from the disk. The radius can also be a grid unit, such as
+`unit(0.03, "snpc")` for 3 % of the smaller side of the panel. When the
+arrowheads are relative to the panels (e.g.
+`arrow = arrow(length = unit(0.015, "npc"))`), they are small on the
+many panels of
+[`grid_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_autoplot.md),
+and a smaller radius (e.g. 1 mm) avoids large empty zones around the
+locations that receive many flows.
 
 ## See also
 
@@ -350,4 +452,9 @@ grid_var_autoplot(all_flows_df, alpha,
   with_positions = TRUE
 ) +
   ggplot2::coord_sf(crs = "epsg:4326")
+
+## co-activation of the destinations, by value of alpha
+grid_var_autoplot(all_flows_df, alpha,
+  flows = "coactivation", with_names = TRUE
+)
 ```

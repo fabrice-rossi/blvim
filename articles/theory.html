@@ -39,6 +39,7 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
+<li class="nav-item"><a class="nav-link" href="../articles/tutorial.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
@@ -47,6 +48,7 @@
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
+    <li><a class="dropdown-item" href="../articles/khabur.html">Case study: settlements of the Khabur Triangle</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul>
@@ -163,9 +165,10 @@ can increase in a super-linear way (<span class="math inline">\(\alpha&gt;1\)</s
 (<span class="math inline">\(\alpha&lt;1\)</span>);</li>
 <li>
 <span class="math inline">\(\beta\)</span> acts as the <em>inverse
-of the scale of the costs</em> <span class="math inline">\(c_{ij}\)</span>. If those costs are distances, for
-instance, <span class="math inline">\(\frac{1}{\beta}\)</span> can be
-seen as a cut-off distance.</li>
+of the scale of the costs</em> <span class="math inline">\(c_{ij}\)</span>: <span class="math inline">\(\frac{1}{\beta}\)</span> is the <em>cost
+scale</em>, the increase of the cost that divides the term <span class="math inline">\(\exp(-\beta c_{ij})\)</span> by <span class="math inline">\(e\)</span>. If those costs are distances, for
+instance, <span class="math inline">\(\frac{1}{\beta}\)</span> is a
+distance scale (sometimes called a cut-off distance).</li>
 </ul>
 <p>As with other spatial interaction models, maximum entropy models are
 constrained. In <code>blvim</code>, we focus on production-constrained

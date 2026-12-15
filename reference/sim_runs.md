@@ -13,7 +13,8 @@ sim_runs(
   configuration_tolerance = NULL,
   active_tolerance = NULL,
   top = NULL,
-  potential_gap = NULL
+  potential_gap = NULL,
+  gap_type = c("production", "relative")
 )
 ```
 
@@ -55,9 +56,17 @@ sim_runs(
 
 - potential_gap:
 
-  `NULL` (default) or a non-negative number: the largest relative gap
-  between the potential of a kept run and the best potential, see the
-  Selection of the best runs section.
+  `NULL` (default) or a non-negative number: the largest gap between the
+  potential of a kept run and the best potential, per unit of production
+  by default (see `gap_type` and the Selection of the best runs
+  section).
+
+- gap_type:
+
+  the measure of the gap used by `potential_gap`: `"production"`
+  (default), the gap per unit of production, or `"relative"`, the gap
+  relative to the best potential (see the Selection of the best runs
+  section).
 
 ## Value
 
@@ -66,11 +75,14 @@ produced by the algorithm runs.
 
 For a single run, a one-element `sim_list` containing `sim` is returned.
 For multiple runs retained with `keep_runs = TRUE`, the models are
-returned in the same order as the starting points supplied to
+returned in the order of the runs given by
+[`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md)
+(the order of the starting points supplied to
 [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
-when `unique` is `FALSE`, and in the order of the final configurations
-when `unique` is `TRUE`. When `top` or `potential_gap` is given, the
-models are returned by decreasing potential.
+without local or greedy search) when `unique` is `FALSE`, and in the
+order of the final configurations when `unique` is `TRUE`. When `top` or
+`potential_gap` is given, the models are returned by decreasing
+potential.
 
 When multiple runs were performed with `keep_runs = FALSE`, only the
 model associated with the largest final potential was retained: the
@@ -123,21 +135,44 @@ maximises.
 When `top` or `potential_gap` is given, the runs are sorted by
 decreasing potential, the runs with the same potential being kept in
 their original order. Let \\P^\*\\ be the largest potential of the runs.
-`potential_gap` keeps the runs whose potential \\P\\ satisfies
-\$\$\frac{P^\* - P}{\|P^\*\|} \leq \textrm{potential\\gap},\$\$ a
-relative gap that does not depend on the sign of the potential (which is
-often negative). When \\P^\* = 0\\, the absolute gap \\P^\* - P\\ is
-used instead. `top` then keeps (at most) the `top` first runs. For
-instance, `potential_gap = 1e-3` keeps the runs whose potential is
-within 0.1% of the best one and `potential_gap = 0` the runs that reach
-exactly the best potential.
+By default (`gap_type = "production"`), `potential_gap` keeps the runs
+whose potential \\P\\ satisfies \$\$\frac{P^\* - P}{\sum_i X_i} \leq
+\textrm{potential\\gap},\$\$ where \\\sum_i X_i\\ is the total
+production of the model: the gap per unit of production, as in
+[`sim_configurations()`](https://fabrice-rossi.github.io/blvim/reference/sim_configurations.md).
+It does not depend on the scale of the productions nor on a shift of the
+costs, which both change the potentials of all the runs by the same
+amount. Multiplied by \\\alpha/\beta\\, it is in units of cost: the
+difference between the mean accessibilities of the origins in the two
+configurations (see
+[`sim_configurations()`](https://fabrice-rossi.github.io/blvim/reference/sim_configurations.md)
+for details). For instance, with travel times in minutes, `alpha = 1.5`
+and `beta = 0.25`, `potential_gap = 0.1` keeps the runs whose mean
+accessibility is within 0.6 minutes of the best one.
+
+With `gap_type = "relative"`, `potential_gap` keeps instead the runs
+whose potential satisfies \$\$\frac{P^\* - P}{\|P^\*\|} \leq
+\textrm{potential\\gap},\$\$ a relative gap that does not depend on the
+sign of the potential (which is often negative). When \\P^\* = 0\\, the
+absolute gap \\P^\* - P\\ is used instead. For instance,
+`potential_gap = 1e-3` keeps the runs whose potential is within 0.1% of
+the best one. As the potential itself depends on the scale of the
+productions and on a shift of the costs, so does the relative gap.
+
+As all the runs of a model share its parameters and its data, both gaps
+are proportional to \\P^\* - P\\: they order the runs in the same way
+and differ only by the meaning of `potential_gap`. In both cases,
+`potential_gap = 0` keeps the runs that reach exactly the best
+potential. `top` then keeps (at most) the `top` first runs.
 
 ## See also
 
 [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
 for computing equilibrium spatial interaction models,
 [`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md)
-for summaries of the individual runs, and
+for summaries of the individual runs,
+[`sim_configurations()`](https://fabrice-rossi.github.io/blvim/reference/sim_configurations.md)
+to compare the final configurations with the best one, and
 [`sim_list()`](https://fabrice-rossi.github.io/blvim/reference/sim_list.md)
 for collections of spatial interaction models.
 
@@ -190,9 +225,16 @@ length(distinct)
 grid_sim_potential(distinct)
 #> [1]  -9.882603 -11.436721 -11.446650 -12.269134 -13.780108
 
-# The three best runs, and the configurations within 20% of the best one
+# The three best runs, and the configurations within 0.2 per unit of
+# production of the best one
 grid_sim_potential(sim_runs(many, top = 3))
 #> [1] -9.882603 -9.882603 -9.882603
 grid_sim_potential(sim_runs(many, unique = TRUE, potential_gap = 0.2))
+#> [1]  -9.882603 -11.436721 -11.446650
+# the configurations within 20% of the best potential
+grid_sim_potential(sim_runs(many,
+  unique = TRUE, potential_gap = 0.2,
+  gap_type = "relative"
+))
 #> [1]  -9.882603 -11.436721 -11.446650
 ```

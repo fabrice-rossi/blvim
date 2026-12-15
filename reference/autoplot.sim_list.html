@@ -25,13 +25,15 @@ object)."><meta property="og:image" content="https://fabrice-rossi.github.io/blv
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/tutorial.html">Get started</a></li>
+<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
+    <li><a class="dropdown-item" href="../articles/khabur.html">Case study: settlements of the Khabur Triangle</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
@@ -68,7 +70,8 @@ object).</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="co"># S3 method for class 'sim_list'</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span></span>
 <span>  <span class="va">object</span>,</span>
-<span>  flows <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"full"</span>, <span class="st">"destination"</span>, <span class="st">"attractiveness"</span>, <span class="st">"activity"</span>, <span class="st">"nodal"</span>, <span class="st">"main"</span><span class="op">)</span>,</span>
+<span>  flows <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"full"</span>, <span class="st">"destination"</span>, <span class="st">"attractiveness"</span>, <span class="st">"activity"</span>, <span class="st">"nodal"</span>, <span class="st">"main"</span>,</span>
+<span>    <span class="st">"presence"</span>, <span class="st">"coactivation"</span><span class="op">)</span>,</span>
 <span>  with_names <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  with_positions <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  cut_off <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="va">.Machine</span><span class="op">$</span><span class="va">double.eps</span><span class="op">^</span><span class="fl">0.5</span>,</span>
@@ -88,6 +91,10 @@ object).</p>
 <span>  name_avoid_flows <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"blvim.name_avoid_flows"</span>, <span class="fl">0.25</span><span class="op">)</span>,</span>
 <span>  name_locations <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"values"</span>, <span class="st">"all"</span><span class="op">)</span>,</span>
 <span>  main_tolerance <span class="op">=</span> <span class="fl">0.1</span>,</span>
+<span>  presence_threshold <span class="op">=</span> <span class="fl">0.05</span>,</span>
+<span>  coactivation_measure <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"correlation"</span>, <span class="st">"conditional"</span><span class="op">)</span>,</span>
+<span>  coactivation_min_variation <span class="op">=</span> <span class="fl">0.05</span>,</span>
+<span>  coactivation_values <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  background <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -102,8 +109,8 @@ object).</p>
 
 <dt id="arg-flows">flows<a class="anchor" aria-label="anchor" href="#arg-flows"></a></dt>
 <dd><p><code>"full"</code> (default), <code>"destination"</code>, <code>"attractiveness"</code>,
-<code>"activity"</code>, <code>"nodal"</code> (non bipartite models only) or <code>"main"</code>, see
-details.</p></dd>
+<code>"activity"</code>, <code>"nodal"</code> (non bipartite models only), <code>"main"</code>,
+<code>"presence"</code> or <code>"coactivation"</code>, see details.</p></dd>
 
 
 <dt id="arg-with-names">with_names<a class="anchor" aria-label="anchor" href="#arg-with-names"></a></dt>
@@ -123,12 +130,15 @@ upper quantile is below the cut-off (after normalisation). In the
 destination flow or attractiveness maps, the disks are removed when the
 corresponding upper quantile is below the cut-off, and in the activity
 map when the share of the models in which the destination is active is
-below it. In the representations of the nodal and main flows, the pairs
-of locations are removed when their share is below the cut-off. The
+below it. In the representations of the nodal, main and present flows,
+the pairs of locations are removed when their share is below the
+cut-off. The
 cut-off is absolute, in the unit of the represented values. The default
 value, <code>100 * sqrt(.Machine$double.eps)</code> (about 1.5e-6), only removes the
 numerical zeros: all the flows that are nodal (or main) in at least one
-model are represented.</p></dd>
+model are represented. The bar plots and the crossbars of the
+destinations (without positions) and the co-activation heatmap do not
+use the cut-off: a warning is issued when it is given for them.</p></dd>
 
 
 <dt id="arg-adjust-limits">adjust_limits<a class="anchor" aria-label="anchor" href="#arg-adjust-limits"></a></dt>
@@ -165,7 +175,11 @@ of the figure and can hide the variability of the other ones.
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>additional (named) parameters of the layer of the arrows, for
-<code>flows = "full"</code>, <code>"nodal"</code> or <code>"main"</code> with positions, see details</p></dd>
+<code>flows = "full"</code>, <code>"nodal"</code>, <code>"main"</code> or <code>"presence"</code> with positions, see
+details and <code><a href="autoplot.sim.html">autoplot.sim()</a></code>. Any other name is an error (in particular the
+parameters of <code><a href="autoplot.sim.html">autoplot.sim()</a></code> that this function does not have, such as
+<code>show_destination</code> or <code>flow_colour</code>), and a warning is issued when they are
+given for another representation.</p></dd>
 
 
 <dt id="arg-flow-transform">flow_transform<a class="anchor" aria-label="anchor" href="#arg-flow-transform"></a></dt>
@@ -176,17 +190,17 @@ positions), see <code><a href="autoplot.sim.html">autoplot.sim()</a></code></p><
 
 <dt id="arg-flow-linewidth">flow_linewidth<a class="anchor" aria-label="anchor" href="#arg-flow-linewidth"></a></dt>
 <dd><p>range of the widths of the lines that represent the
-individual flows (<code>flows = "full"</code>, <code>"nodal"</code> or <code>"main"</code> with
-positions), see <code><a href="autoplot.sim.html">autoplot.sim()</a></code>: two non negative values, <code>NULL</code>
+individual flows (<code>flows = "full"</code>, <code>"nodal"</code>, <code>"main"</code> or <code>"presence"</code>
+with positions), see <code><a href="autoplot.sim.html">autoplot.sim()</a></code>: two non negative values, <code>NULL</code>
 (default) for <code>c(0, 1.5)</code> for <code>"full"</code>, and for <code>c(0.25, 1.5)</code> for
-<code>"nodal"</code> and <code>"main"</code> (whose widths go from a share of 0 to a share
-of 1)</p></dd>
+<code>"nodal"</code>, <code>"main"</code> and <code>"presence"</code> (whose widths go from a share of 0
+to a share of 1)</p></dd>
 
 
 <dt id="arg-flow-alpha">flow_alpha<a class="anchor" aria-label="anchor" href="#arg-flow-alpha"></a></dt>
 <dd><p>transparency of the lines that represent the individual
-flows (<code>flows = "full"</code>, <code>"nodal"</code> or <code>"main"</code> with positions), a value
-between 0 (transparent) and 1 (opaque, the default)</p></dd>
+flows (<code>flows = "full"</code>, <code>"nodal"</code>, <code>"main"</code> or <code>"presence"</code> with
+positions), a value between 0 (transparent) and 1 (opaque, the default)</p></dd>
 
 
 <dt id="arg-disk-alpha">disk_alpha<a class="anchor" aria-label="anchor" href="#arg-disk-alpha"></a></dt>
@@ -222,21 +236,20 @@ colour of the arrows: it replaces the deprecated <code>colour</code> parameter i
 
 
 <dt id="arg-name-avoid-flows">name_avoid_flows<a class="anchor" aria-label="anchor" href="#arg-name-avoid-flows"></a></dt>
-<dd><p>the arrows avoided by the names on the flow maps
-with names (<code>flows = "full"</code>, <code>"nodal"</code> or <code>"main"</code> with
-<code>with_positions = TRUE</code> and <code>with_names = TRUE</code>): a single number between
-0 and 1, the names avoid the drawn arrows of the medians whose median is
-at least this fraction of the largest drawn median (of the shares whose
-share is at least this fraction of the largest drawn share for <code>"nodal"</code>
-and <code>"main"</code>; 0 for all the drawn arrows). <code>NULL</code> or <code>NA</code>
-disables this repulsion. The default value is given by the package
-option <code>blvim.name_avoid_flows</code>, 0.25 when it is not set: use
-<code>options(blvim.name_avoid_flows = NA)</code> to disable the repulsion
-globally. The width of the zones avoided along the arrows is set by the
-option <code>blvim.name_avoid_size</code> (the <code>point.size</code> of ggrepel, 1 by
-default, see <a href="blvim-package.html">blvim-package</a>). This argument has no effect without the
-ggrepel package, as the names are then placed next to the locations
-without repulsion.</p></dd>
+<dd><p>the arrows avoided by the names on the flow maps with
+names (<code>flows = "full"</code>, <code>"nodal"</code>, <code>"main"</code> or <code>"presence"</code> with
+<code>with_positions = TRUE</code> and <code>with_names = TRUE</code>): a single number between 0
+and 1, the names avoid the drawn arrows of the medians whose median is at
+least this fraction of the largest drawn median (of the shares whose share
+is at least this fraction of the largest drawn share for <code>"nodal"</code>,
+<code>"main"</code> and <code>"presence"</code>; 0 for all the drawn arrows). <code>NULL</code> or <code>NA</code>
+disables this repulsion. The default value is given by the package option
+<code>blvim.name_avoid_flows</code>, 0.25 when it is not set: use
+<code>options(blvim.name_avoid_flows = NA)</code> to disable the repulsion globally.
+The width of the zones avoided along the arrows is set by the option
+<code>blvim.name_avoid_size</code> (the <code>point.size</code> of ggrepel, 1 by default, see
+<a href="blvim-package.html">blvim-package</a>). This argument has no effect without the ggrepel package,
+as the names are then placed next to the locations without repulsion.</p></dd>
 
 
 <dt id="arg-name-locations">name_locations<a class="anchor" aria-label="anchor" href="#arg-name-locations"></a></dt>
@@ -253,6 +266,37 @@ each location being named once (in each panel of
 main flows of an origin are its flows that are at least
 <code>1 - main_tolerance</code> times its largest flow, see <code><a href="main_flows.html">main_flows()</a></code>. A
 warning is issued when it is given for another representation.</p></dd>
+
+
+<dt id="arg-presence-threshold">presence_threshold<a class="anchor" aria-label="anchor" href="#arg-presence-threshold"></a></dt>
+<dd><p>the threshold of the present flows
+(<code>flows = "presence"</code>), a single number in \((0, 1]\) (0.05 by
+default): a flow is present in a model when it carries at least this
+share of the trips of its origin. A warning is issued when it is given
+for another representation.</p></dd>
+
+
+<dt id="arg-coactivation-measure">coactivation_measure<a class="anchor" aria-label="anchor" href="#arg-coactivation-measure"></a></dt>
+<dd><p>the measure of the co-activation of the
+destinations (<code>flows = "coactivation"</code>), <code>"correlation"</code> (default) or
+<code>"conditional"</code>, see details and <code><a href="grid_sim_coactivation.html">grid_sim_coactivation()</a></code>. A warning is
+issued when it is given for another representation.</p></dd>
+
+
+<dt id="arg-coactivation-min-variation">coactivation_min_variation<a class="anchor" aria-label="anchor" href="#arg-coactivation-min-variation"></a></dt>
+<dd><p>the smallest share of the models in which
+a destination represented in the co-activation heatmap
+(<code>flows = "coactivation"</code>) is active, and in which it is inactive, a
+single number in \([0, 0.5]\) (0.05 by default), see details. A
+warning is issued when it is given for another representation.</p></dd>
+
+
+<dt id="arg-coactivation-values">coactivation_values<a class="anchor" aria-label="anchor" href="#arg-coactivation-values"></a></dt>
+<dd><p>whether to write the values in the cells of the
+co-activation heatmap (<code>flows = "coactivation"</code>): <code>NULL</code> (default) writes
+them when at most 20 destinations are represented, <code>TRUE</code> or <code>FALSE</code>
+always or never, see details. A warning is issued when it is given for
+another representation.</p></dd>
 
 
 <dt id="arg-background">background<a class="anchor" aria-label="anchor" href="#arg-background"></a></dt>
@@ -279,14 +323,13 @@ the extent of the background; otherwise, they include the background
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The graphical representation depends on the values of <code>flows</code> and
-<code>with_positions</code>. Except for <code>flows = "activity"</code>, <code>"nodal"</code> and <code>"main"</code>,
-it is based on the data frame representation produced by
-<code><a href="fortify.sim_list.html">fortify.sim_list()</a></code>: the variations of
-the flows are represented via quantiles of their distribution over the
-collection of models (computed with <code><a href="quantile.sim_list.html">quantile.sim_list()</a></code>). For instance,
-when <code>flows</code> is <code>"destination"</code>, the function computes the quantiles of the
-incoming flows observed in the collection at each destination. We consider
-three quantiles:</p><ul><li><p>a lower quantile <code>qmin</code> defaulting to 0.05;</p></li>
+<code>with_positions</code>. Except for <code>flows = "activity"</code>, <code>"coactivation"</code>,
+<code>"nodal"</code>, <code>"main"</code> and <code>"presence"</code>, it is based on the data frame
+representation produced by <code><a href="fortify.sim_list.html">fortify.sim_list()</a></code>: the variations of the flows
+are represented via quantiles of their distribution over the collection of
+models (computed with <code><a href="quantile.sim_list.html">quantile.sim_list()</a></code>). For instance, when <code>flows</code> is
+<code>"destination"</code>, the function computes the quantiles of the incoming flows
+observed in the collection at each destination. We consider three quantiles:</p><ul><li><p>a lower quantile <code>qmin</code> defaulting to 0.05;</p></li>
 <li><p>the median;</p></li>
 <li><p>an upper quantile <code>qmax</code> defaulting to 0.95.</p></li>
 </ul><p>The nested squares and disks described below use the same encoding of the
@@ -303,8 +346,8 @@ ggplot2 reports it).</p>
 <p>If <code>with_positions</code> is <code>FALSE</code> (default value), the graphical representations
 are "abstract". Depending on <code>flows</code> we have the following representations:</p><ul><li><p><code>"full"</code>: the function displays the quantiles over the collection of
 models of the flows using nested squares (<code><a href="flows.html">flows()</a></code>). The graph is organised
-as a matrix with origin locations on rows and destination locations on columns.
-At each row and column intersection, three nested squares represent
+as a matrix with origin locations on rows and destination locations on
+columns. At each row and column intersection, three nested squares represent
 respectively the lower quantile, the median and the upper quantile of the
 distribution of the flows between the corresponding origin and destination
 locations over the collection of models, as described above. The quantiles
@@ -327,12 +370,12 @@ factors are equal to one (the default, see <code><a href="sim_conversion.html">s
 by these factors otherwise.</p></li>
 <li><p><code>"activity"</code>: the function displays with a bar plot the share of the
 models of the collection in which each destination is active (see
-<code><a href="sim_active.html">sim_active()</a></code>, the share is computed with <code><a href="grid_sim_active.html">grid_sim_active()</a></code>), from 0 to</p></li>
-</ul><ol><li><p>The activity of the destinations is only defined for models computed
+<code><a href="sim_active.html">sim_active()</a></code>, the share is computed with <code><a href="grid_sim_active.html">grid_sim_active()</a></code>), from 0 to 1.
+The activity of the destinations is only defined for models computed
 by <code><a href="blvim.html">blvim()</a></code>. In the collections of models of the
 Boltzmann-Lotka-Volterra model, the main variation of the destinations is
 often whether they are active: this representation shows it directly.</p></li>
-</ol><ul><li><p><code>"nodal"</code>: for each pair of an origin and a destination, the function
+<li><p><code>"nodal"</code>: for each pair of an origin and a destination, the function
 computes the share of the models of the collection in which the flow from
 the origin to the destination is a nodal flow (see <code><a href="nd_graph.html">nd_graph()</a></code> and the
 <code>"nodal"</code> representation of <code><a href="autoplot.sim.html">autoplot.sim()</a></code>), and displays these shares as
@@ -349,9 +392,50 @@ models in which the flow is a main flow of its origin, i.e. is at least
 all the collections, bipartite or not. In non bipartite collections, the
 diagonal cells show the share of the models in which a location is a main
 destination of itself.</p></li>
-</ul><p>The quantiles are not used by <code>"activity"</code>, <code>"nodal"</code> and <code>"main"</code>: a
-warning is issued when <code>qmin</code> or <code>qmax</code> is given for them, as for
-<code>normalisation</code> with any representation but <code>"full"</code>.</p>
+<li><p><code>"presence"</code>: the same representation for the present flows: the share
+of the models in which the flow carries at least <code>presence_threshold</code> of
+the trips of its origin (5% by default). This shows which flows are
+certain in the collection and which ones appear only in some models,
+whatever their size: a flow present in all the models has the darkest
+colour, even when it is small. The present flows are defined for all the
+collections, bipartite or not.</p></li>
+<li><p><code>"coactivation"</code>: the function displays as a heatmap how the activity of
+the destinations varies jointly (see <code><a href="grid_sim_coactivation.html">grid_sim_coactivation()</a></code>): whether
+two destinations tend to be active in the same models (blue cells) or in
+alternation (red cells). This reveals competitions between centres that
+the <code>"activity"</code> representation cannot show, for instance a central
+destination active alone in some models while a pair of other destinations
+is active in the other ones: the three destinations can have similar
+shares of activity while the pair is not made of two independent centres.
+The measure is set by <code>coactivation_measure</code>: the correlation of the
+activity indicators (<code>"correlation"</code>, the default), whose value is given
+in each cell, or the share of the models in which the destination of the
+column is active among those in which the destination of the row is
+active (<code>"conditional"</code>, given in percent in each cell). This share is not
+symmetric and shows the nesting of the centres (a small centre active
+only with a larger one). Its colour is its gap with the share of all the
+models in which the destination of the column is active, from red (never
+active when the destination of the row is) to blue (always active when
+the destination of the row is), through light grey ("as usual", the
+activity of the row destination does not change the share). The diagonal
+gives the share of the models in which each destination is active. Only
+the destinations whose activity varies are represented: those active in
+at least <code>coactivation_min_variation</code> of the models and inactive in at
+least <code>coactivation_min_variation</code> of them (5% by default), as the
+measures of the other ones are based on too few models. The caption names
+the destinations that are not represented, with their share of activity.
+The destinations are ordered by a hierarchical clustering of their
+correlations (average linkage on 1 - correlation), so that the groups of
+destinations active together are contiguous. The activity of the
+destinations is only defined for models computed by <code><a href="blvim.html">blvim()</a></code>. The values
+are written in the cells when at most 20 destinations are represented, and
+left out beyond (<code>coactivation_values</code>): the heatmap is then read by its
+colours. Without names (<code>with_names = FALSE</code>) and without values, the axes
+are not labelled, as the indexes of many destinations cannot be read.</p></li>
+</ul><p>The quantiles are not used by <code>"activity"</code>, <code>"coactivation"</code>, <code>"nodal"</code>,
+<code>"main"</code> and <code>"presence"</code>: a warning is issued when <code>qmin</code> or <code>qmax</code> is
+given for them, as for <code>normalisation</code> with any representation but
+<code>"full"</code>.</p>
 <p>When the <code>with_names</code> parameter is <code>TRUE</code>, the location names
 (<code><a href="location_names.html">location_names()</a></code>) are used to label the axes of the graphical
 representation. If names are not specified, they are replaced by indexes.
@@ -365,19 +449,20 @@ setting).</p>
 representations. Note that if no positions are known for the locations,
 using <code>with_positions = TRUE</code> is an error. Depending on <code>flows</code> we have the
 following representations:</p><ul><li><p><code>"full"</code>: the individual flows are drawn as arrows from the origin
-locations to the destination locations, as in <code><a href="autoplot.sim.html">autoplot.sim()</a></code>. The width
-of each arrow is proportional to the median of the flow (from 0 to 1.5 by
-default, see <code>flow_linewidth</code>), and the arrow is drawn over a light blue
-line whose width is proportional to the upper quantile of the flow: this
-line shows how large the flow can be in the collection. Only the flows
-whose upper quantile is above <code>cut_off</code> are drawn (without their arrow when
-their median is below <code>cut_off</code>). The arrows are drawn by the layer used by
+locations to the destination locations, as in <code><a href="autoplot.sim.html">autoplot.sim()</a></code>. The width of
+each arrow is proportional to the median of the flow (from 0 to 1.5 by
+default, see <code>flow_linewidth</code>), and the arrow is drawn over a light blue line
+whose width is proportional to the upper quantile of the flow: this line
+shows how large the flow can be in the collection. Only the flows whose upper
+quantile is above <code>cut_off</code> are drawn (without their arrow when their median
+is below <code>cut_off</code>). The arrows are drawn by the layer used by
 <code><a href="autoplot.sim.html">autoplot.sim()</a></code>, with the same parameters: <code>flow_transform</code>,
-<code>flow_linewidth</code> and <code>flow_alpha</code>, and the parameters in <code>...</code> (they must
-be named), such as <code>arrow</code>, <code>separation</code>, <code>gap</code> or <code>exclusion_radius</code>.
-The light lines and the arrows have the colours of the upper quantile and
-of the median given by <code>quantile_colours</code>. The flows can be normalised as
-in the matrix representation (<code>normalisation</code>).</p></li>
+<code>flow_linewidth</code> and <code>flow_alpha</code>, and the parameters in <code>...</code> (they must be
+named), such as <code>arrow</code>, <code>separation</code>, <code>gap</code> or <code>exclusion_radius</code> (see the
+section "Arrows of the flow maps"). The light lines and the arrows have the
+colours of the upper quantile and of the median given by <code>quantile_colours</code>.
+The flows can be normalised as in the matrix representation
+(<code>normalisation</code>).</p></li>
 <li><p><code>"destination"</code> and <code>"attractiveness"</code>: each destination location is
 represented by three nested disks centred on its position, representing
 respectively the lower quantile, the median and the upper quantile of the
@@ -391,19 +476,20 @@ is active. The scale goes from 0 to 1, so that a destination
 active in all the models has the largest disk, and the maps of different
 collections can be compared. Only the destinations whose share is above
 <code>cut_off</code> are drawn.</p></li>
-<li><p><code>"nodal"</code> and <code>"main"</code>: each pair of locations whose share (see above)
-is at least <code>cut_off</code> is drawn as an arrow from the origin to the
+<li><p><code>"nodal"</code>, <code>"main"</code> and <code>"presence"</code>: each pair of locations whose share
+(see above) is at least <code>cut_off</code> is drawn as an arrow from the origin to the
 destination, as in <code><a href="autoplot.sim.html">autoplot.sim()</a></code>, whose width gives the share on a fixed
 scale from 0 to 1 (from 0.25 to 1.5 by default, see <code>flow_linewidth</code>), so
 that the maps of different collections can be compared; the legend of the
 widths is titled "share". The arrows have the ink of the theme (black with
-the default theme), the transparency <code>flow_alpha</code> and the parameters in
-<code>...</code> (<code>flow_transform</code> is not used, as the scale of the shares is fixed).
-As the zero-length segments of the other flow maps, the main flows of the
-locations to themselves are not drawn. With the default <code>cut_off</code>, every
-flow that is nodal (or main) in at least one model is drawn: a larger
-<code>cut_off</code>, e.g. 0.5, keeps only the flows that are nodal (or main) in a
-given share of the models.</p></li>
+the default theme), the transparency <code>flow_alpha</code> and the parameters in <code>...</code>
+(<code>flow_transform</code> is not used, as the scale of the shares is fixed). As the
+zero-length segments of the other flow maps, the main flows of the locations
+to themselves are not drawn. With the default <code>cut_off</code>, every flow that is
+nodal (or main, or present) in at least one model is drawn: a larger
+<code>cut_off</code>, e.g. 0.5, keeps only the flows that are nodal (or main, or
+present) in a given share of the models.</p></li>
+<li><p><code>"coactivation"</code> has no map: <code>with_positions = TRUE</code> is an error.</p></li>
 </ul><p>The size of the largest disk is given by <code>disk_size</code> (6 by default), and
 their transparency by <code>disk_alpha</code> (1, opaque disks, by default): use these
 parameters rather than adding a size scale, which would replace the area
@@ -411,19 +497,55 @@ scale built by the function (<code><a href="https://ggplot2.tidyverse.org/refere
 it).</p>
 <p>When both <code>with_positions</code> and <code>with_names</code> are <code>TRUE</code>, the names of the
 destinations are added to the graphical representation (the destinations of
-the drawn flows for <code>flows = "full"</code>, <code>"nodal"</code> and <code>"main"</code>). If
+the drawn flows for <code>flows = "full"</code>, <code>"nodal"</code>, <code>"main"</code> and
+<code>"presence"</code>). If
 <code>with_labels</code> is <code>TRUE</code> the names are represented as labels instead of plain
 text (see <code><a href="https://ggplot2.tidyverse.org/reference/geom_text.html" class="external-link">ggplot2::geom_label()</a></code>). If the <code>ggrepel</code> package is installed,
 its functions are used instead of <code>ggplot2</code> native functions, and the names
 are kept away from the disks, whatever their size. On the flow maps, they are
 also kept away from the largest arrows of the medians (see
-<code>name_avoid_flows</code>), or of the shares for <code>"nodal"</code> and <code>"main"</code>, and
+<code>name_avoid_flows</code>), or of the shares for <code>"nodal"</code>, <code>"main"</code> and
+<code>"presence"</code>, and
 <code>name_locations = "all"</code> also names the origins of the drawn flows.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="arrows-of-the-flow-maps">Arrows of the flow maps<a class="anchor" aria-label="anchor" href="#arrows-of-the-flow-maps"></a></h2>
+
+
+<p>On the flow maps (<code>flows = "full"</code>, <code>"nodal"</code> or <code>"main"</code> with
+<code>with_positions = TRUE</code>), the segments are drawn by a layer similar to
+<code><a href="https://ggplot2.tidyverse.org/reference/geom_segment.html" class="external-link">ggplot2::geom_segment()</a></code>, to which the additional parameters in <code>...</code> are
+passed (they must be named): <code>arrow</code> (see <code><a href="https://rdrr.io/r/grid/arrow.html" class="external-link">ggplot2::arrow()</a></code>, <code>NULL</code> to
+remove the arrowheads), <code>arrow.fill</code>, <code>lineend</code> and <code>linejoin</code>, and the
+<code>separation</code>, <code>gap</code> and <code>exclusion_radius</code> described below. The segments
+are opaque by default: <code>flow_alpha</code> sets their transparency (e.g. to keep
+the names readable where they overlap the arrows).</p>
+<p>The length of the arrowheads given by <code>arrow</code> (1.5 mm by default) is the
+one of the thinnest lines: the arrowheads grow with the width of the lines
+(by this width), but take at most half of the visible length of the
+segments. When the flows in both directions between two locations are
+drawn (in non bipartite models), the two segments are drawn side by side,
+separated by <code>separation</code> mm (0.5 by default, <code>NULL</code> to draw them on top of
+each other).</p>
+<p>When disks are used, the segments stop at <code>gap</code> mm (0.75 by default) from
+their border, so that the arrowheads remain visible. With or without
+disks, the segments are kept at <code>exclusion_radius</code> mm (1.5 by default, 0 to
+draw the segments up to the locations) from the locations, so that the
+arrowheads that converge on a location without disk do not overlap: the
+segments stop at the furthest of this distance and of <code>gap</code> mm from the
+disk. The radius can also be a grid unit, such as <code>unit(0.03, "snpc")</code>
+for 3 % of the smaller side of the panel. When the arrowheads are relative
+to the panels (e.g. <code>arrow = arrow(length = unit(0.015, "npc"))</code>), they
+are small on the many panels of <code><a href="grid_autoplot.html">grid_autoplot()</a></code>, and a smaller radius
+(e.g. 1 mm) avoids large empty zones around the locations that receive
+many flows.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="fortify.sim_list.html">fortify.sim_list()</a></code>, <code><a href="quantile.sim_list.html">quantile.sim_list()</a></code>, <code><a href="grid_sim_active.html">grid_sim_active()</a></code>,
-<code><a href="nd_graph.html">nd_graph()</a></code>, <code><a href="main_flows.html">main_flows()</a></code>, <code><a href="autoplot.sim.html">autoplot.sim()</a></code>, <code><a href="grid_var_autoplot.html">grid_var_autoplot()</a></code></p></div>
+<code><a href="grid_sim_coactivation.html">grid_sim_coactivation()</a></code>, <code><a href="nd_graph.html">nd_graph()</a></code>, <code><a href="main_flows.html">main_flows()</a></code>, <code><a href="autoplot.sim.html">autoplot.sim()</a></code>,
+<code><a href="grid_var_autoplot.html">grid_var_autoplot()</a></code>, and <code><a href="../articles/graphics.html">vignette("graphics")</a></code> and <code><a href="../articles/grid.html">vignette("grid")</a></code>
+for presentations of the graphical representations.</p></div>
     </div>
 
     <div class="section level2">
@@ -519,6 +641,22 @@ also kept away from the largest arrows of the medians (see
 <span class="r-in"><span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="autoplot.sim_list-13.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="co">## share of the models in which each flow carries at least 10% of the</span></span></span>
+<span class="r-in"><span><span class="co">## trips of its origin</span></span></span>
+<span class="r-in"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">all_flows</span>,</span></span>
+<span class="r-in"><span>  flows <span class="op">=</span> <span class="st">"presence"</span>, with_positions <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
+<span class="r-in"><span>  presence_threshold <span class="op">=</span> <span class="fl">0.1</span></span></span>
+<span class="r-in"><span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="autoplot.sim_list-14.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="co">## destinations active together (blue) or in alternation (red)</span></span></span>
+<span class="r-in"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">all_flows</span>, flows <span class="op">=</span> <span class="st">"coactivation"</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="autoplot.sim_list-15.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">all_flows</span>,</span></span>
+<span class="r-in"><span>  flows <span class="op">=</span> <span class="st">"coactivation"</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
+<span class="r-in"><span>  coactivation_measure <span class="op">=</span> <span class="st">"conditional"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="autoplot.sim_list-16.png" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -3,14 +3,15 @@
 This function returns a list of parameters used to tune the projected
 gradient ascent of
 [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md),
-used by the `"automatic"` algorithm for \\\alpha\geq 1\\ and by the
+used by the `"automatic"` algorithm for \\\alpha \> 1\\ and by the
 `"gradient_z"` algorithm. Most of these parameters control the line
 search algorithm, which is a standard backtracking method with the
 Armijo stopping criterion. The `preconditioner` parameter changes the
 geometry used for the gradient steps. The other algorithms of
 [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md),
-including the Newton method used by `"automatic"` for \\\alpha\<1\\, use
-only the `history` parameter.
+including the methods used by `"automatic"` for \\\alpha\leq 1\\
+(sequential quadratic programming for \\\alpha=1\\, Newton method for
+\\\alpha\<1\\), use only the `history` parameter.
 
 ## Usage
 
@@ -30,23 +31,27 @@ blvim_gradient_control(
 
 - rho_init:
 
-  Initial value of the gradient step in the line search. The step is
-  applied to the rescaled attractivenesses \\U_j\\, which sum to one,
-  and has the same meaning for the gradient ascent of `"automatic"` and
-  for `"gradient_z"`; see
+  Initial value of the gradient step in the line search, a positive
+  number. The step is applied to the rescaled attractivenesses \\U_j\\,
+  which sum to one, along the gradient of the potential per unit of
+  production, so that it does not depend on the scale of the
+  productions. It has the same meaning for the gradient ascent of
+  `"automatic"` and for `"gradient_z"`; see
   [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md).
 
 - shrink:
 
-  Shrink factor for the gradient step in the line search.
+  Shrink factor for the gradient step in the line search, a number in
+  \\(0, 1)\\.
 
 - sufficient_increase:
 
-  Relative sufficient increase in the line search.
+  Relative sufficient increase in the line search, a number in \\(0,
+  1)\\.
 
 - ls_iter_max:
 
-  Maximum number of iterations of the line search.
+  Maximum number of iterations of the line search, a positive integer.
 
 - preconditioner:
 
@@ -87,8 +92,7 @@ blvim_gradient_control(
   point: with \\\alpha\>1\\, a long first step can set small
   attractivenesses to zero, from where they cannot grow again. With
   `NULL`, the first trial step is given by `rho_init` only, whose effect
-  depends on the scale of the gradient, proportional to the total
-  production.
+  depends on the size of the gradient.
 
 ## Value
 

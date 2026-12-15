@@ -1,9 +1,9 @@
 # Create a complete ggplot for the sensitivity of an equilibrium
 
-This function graphically represents the derivatives of the
-attractivenesses at equilibrium with respect to the parameters
-\\\alpha\\ and \\\beta\\, as computed by
-[`sim_sensitivity()`](https://fabrice-rossi.github.io/blvim/reference/sim_sensitivity.md),
+This function graphically represents the derivatives (or the
+elasticities) of the attractivenesses at equilibrium with respect to the
+parameters \\\alpha\\ and \\\beta\\ (or the cost parameter chosen in
+[`sim_sensitivity()`](https://fabrice-rossi.github.io/blvim/reference/sim_sensitivity.md)),
 with one panel per parameter selected by `parameter` (both by default).
 It is based on the data frame representation produced by
 [`fortify.sim_sensitivity()`](https://fabrice-rossi.github.io/blvim/reference/fortify.sim_sensitivity.md).
@@ -14,7 +14,7 @@ It is based on the data frame representation produced by
 # S3 method for class 'sim_sensitivity'
 autoplot(
   object,
-  parameter = c("alpha", "beta"),
+  parameter = NULL,
   with_names = FALSE,
   with_positions = FALSE,
   cut_off = 0.01,
@@ -39,7 +39,10 @@ autoplot(
 - parameter:
 
   the parameters with respect to which the derivatives are displayed:
-  `"alpha"`, `"beta"` or both (default)
+  `"alpha"`, the cost parameter of `object` (`"beta"`, `"cost_scale"` or
+  `"beta/alpha"`, see
+  [`sim_sensitivity()`](https://fabrice-rossi.github.io/blvim/reference/sim_sensitivity.md))
+  or both (`NULL`, the default)
 
 - with_names:
 
@@ -136,15 +139,23 @@ The function draws a disk at the position of each destination (see
 [`destination_positions()`](https://fabrice-rossi.github.io/blvim/reference/destination_positions.md)),
 whose colour is the sign of the derivative: positive derivatives
 correspond to destinations whose attractiveness increases with the
-parameter. The area of the disks is proportional to the absolute value
-of the derivative relative to the largest absolute value for the same
-parameter, in order to compare the two panels. Only destinations whose
-relative derivative is above `cut_off` are included. When `with_names`
-is `TRUE`, the names of those destinations are added as in
+parameter. As the derivatives with respect to the two parameters have
+different units, the area of the disks is proportional to the absolute
+value of the derivative divided by the largest absolute value for the
+same parameter (the size legend, from 0 to 1): the largest disk of each
+panel is the destination most affected by its parameter, and the panels
+compare the destinations, not the parameters. The elasticities
+(`elasticity = TRUE` in
+[`sim_sensitivity()`](https://fabrice-rossi.github.io/blvim/reference/sim_sensitivity.md))
+have no unit: the area of the disks is proportional to their absolute
+value, on the same scale in both panels, which compares the parameters
+too. Only destinations whose absolute value is above `cut_off` times the
+largest one of the panel are included. When `with_names` is `TRUE`, the
+names of those destinations are added as in
 [`autoplot.sim()`](https://fabrice-rossi.github.io/blvim/reference/autoplot.sim.md).
-The largest relative derivative (1) gives a disk of size `disk_size`,
-and `disk_alpha` sets the transparency of the disks. `sign_colours` sets
-the colours of the two signs.
+The largest value gives a disk of size `disk_size`, and `disk_alpha`
+sets the transparency of the disks. `sign_colours` sets the colours of
+the two signs.
 
 ## See also
 
@@ -176,5 +187,13 @@ ggplot2::autoplot(sensitivity, with_positions = TRUE, with_names = TRUE) +
 ggplot2::autoplot(sensitivity, "beta",
   with_positions = TRUE, with_names = TRUE
 ) +
+  ggplot2::coord_sf(crs = "epsg:4326")
+
+## elasticities, on a common scale
+elasticities <- sim_sensitivity(model,
+  cost_parameter = "beta/alpha",
+  elasticity = TRUE
+)
+ggplot2::autoplot(elasticities, with_positions = TRUE, with_names = TRUE) +
   ggplot2::coord_sf(crs = "epsg:4326")
 ```

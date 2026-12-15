@@ -19,9 +19,10 @@ location_variables(sim) <- value
 
 - sim:
 
-  a spatial interaction model object (an object of class `sim`) or a
+  a spatial interaction model object (an object of class `sim`), a
   collection of spatial interaction models (an object of class
-  `sim_list`)
+  `sim_list`) or a data frame of spatial interaction models (an object
+  of class `sim_df`)
 
 - value:
 
@@ -32,8 +33,8 @@ location_variables(sim) <- value
 for `location_variables`, a list with two components: `origin` for the
 variables of the origin locations and `destination` for the variables of
 the destination locations (each `NULL` when the locations have no
-variables). For `location_variables<-()`, the modified `sim` object or
-`sim_list` object.
+variables). For `location_variables<-()`, the modified `sim`, `sim_list`
+or `sim_df` object.
 
 ## Variables
 

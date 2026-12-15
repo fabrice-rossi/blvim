@@ -2,7 +2,7 @@
 
 Functions to get or set the variables of the origin locations in a
 spatial interaction model (or in a collection of spatial interaction
-models).
+models, possibly in a data frame).
 
 ## Usage
 
@@ -16,9 +16,10 @@ origin_variables(sim) <- value
 
 - sim:
 
-  a spatial interaction model object (an object of class `sim`) or a
+  a spatial interaction model object (an object of class `sim`), a
   collection of spatial interaction models (an object of class
-  `sim_list`)
+  `sim_list`) or a data frame of spatial interaction models (an object
+  of class `sim_df`)
 
 - value:
 
@@ -27,8 +28,8 @@ origin_variables(sim) <- value
 ## Value
 
 for `origin_variables`, `NULL` or the data frame of the variables of the
-origin locations. For `origin_variables<-`, the modified `sim` object or
-`sim_list` object.
+origin locations. For `origin_variables<-`, the modified `sim`,
+`sim_list` or `sim_df` object.
 
 ## Variables
 

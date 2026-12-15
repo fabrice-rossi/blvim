@@ -96,30 +96,33 @@ model <- blvim(distances, production, 1.3, 1 / 250, attractiveness,
 destination_names(model) <- french_cities$name[1:10]
 nd_graph(model)
 #>            from to      flow
-#> Marseille     2  7 0.9488847
-#> Lyon          3  7 0.7594050
-#> Toulouse      4  7 0.9046314
-#> Nice          5  7 0.9488847
-#> Nantes        6  1 0.7793685
-#> Strasbourg    8  1 0.6655172
-#> Bordeaux      9  7 0.7106028
-#> Lille        10  1 0.9291841
+#> Marseille     2  7 0.9488843
+#> Lyon          3  7 0.7594035
+#> Toulouse      4  7 0.9046306
+#> Nice          5  7 0.9488843
+#> Nantes        6  1 0.7793700
+#> Strasbourg    8  1 0.6655191
+#> Bordeaux      9  7 0.7106011
+#> Lille        10  1 0.9291847
 dist_times <- french_cities_times[1:15, 1:15]
 tmodel <- blvim(dist_times, rep(1, 15), 1.3, 1 / 5000, rep(1, 15),
   bipartite = FALSE
 )
 destination_names(tmodel) <- french_cities$name[1:15]
 terminals(tmodel, definition = "RW")
-#>      Paris  Marseille       Lyon   Toulouse Strasbourg   Bordeaux     Rennes 
-#>          1          2          3          4          8          9         11 
+#>     Paris Marseille      Lyon    Rennes 
+#>         1         2         3        11 
 nd_graph(tmodel, "RW")
 #>               from to      flow
-#> Nice             5  2 0.9620981
-#> Nantes           6 11 0.5920195
-#> Montpellier      7  2 0.8707219
-#> Lille           10  1 0.9551243
-#> Toulon          12  2 0.9727575
-#> Reims           13  1 0.9308484
-#> Saint-Étienne   14  3 0.5062468
-#> Le Havre        15  1 0.8529086
+#> Toulouse         4  2 0.8201167
+#> Nice             5  2 0.9686219
+#> Nantes           6 11 0.5929410
+#> Montpellier      7  2 0.9165345
+#> Strasbourg       8  1 0.7853671
+#> Bordeaux         9  1 0.4401984
+#> Lille           10  1 0.9728608
+#> Toulon          12  2 0.9774895
+#> Reims           13  1 0.9612588
+#> Saint-Étienne   14  3 0.5075526
+#> Le Havre        15  1 0.8821922
 ```

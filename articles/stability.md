@@ -46,14 +46,12 @@ destination.
 
 ## Hessian of the Potential Function
 
-Recall the softmax share \\P\_{ij} = Z_j^\alpha w\_{ij}/S_i\\ with \\S_i
-= \sum_k Z_k^\alpha w\_{ik}\\, and record its derivative with respect to
-\\Z_k\\: \\ \frac{\partial P\_{ij}}{\partial Z_k} =
-\frac{\alpha}{Z_k}\\P\_{ik}\bigl(\delta\_{jk} - P\_{ij}\bigr), \\ where
-\\\delta\_{jk}\\ is the Kronecker symbol.
+The derivative of the shares \\P\_{ij}\\ (see the
+[notations](#notations)) with respect to \\Z_k\\ is \\ \frac{\partial
+P\_{ij}}{\partial Z_k} = \frac{\alpha}{Z_k}\\P\_{ik}\bigl(\delta\_{jk} -
+P\_{ij}\bigr), \\ where \\\delta\_{jk}\\ is the Kronecker symbol.
 
-Recall that \\\partial f/\partial Z_j = G_j/Z_j\\, where \\G_j = D_j -
-\kappa_j Z_j\\ is the disequilibrium gap. Differentiating once more with
+Differentiating \\\partial f/\partial Z_j = G_j/Z_j\\ once more with
 respect to \\Z_k\\ yields the full Hessian \\H = \bigl(\partial^2
 f/\partial Z_j\\\partial Z_k\bigr)\\ at any interior point \\\mathbf{Z}
 \gg 0\\:
@@ -412,6 +410,8 @@ bounded.
 library(blvim)
 ## we use ggplot2 for graphical representations
 library(ggplot2)
+## the minimal theme of ggplot2 for all the figures
+theme_set(theme_minimal())
 ```
 
 We use the example of
@@ -436,6 +436,33 @@ colnames(positions) <- c("longitude", "latitude")
 destination_positions(model) <- positions
 ```
 
+As in
+[`vignette("graphics")`](https://fabrice-rossi.github.io/blvim/articles/graphics.md),
+the maps are drawn over the country borders of [Natural
+Earth](https://www.naturalearthdata.com/) (public domain data), given by
+the rnaturalearth and rnaturalearthdata packages when they are installed
+(`background` argument), and show the whole of mainland France, without
+Corsica where the data have no city (limits of
+[`coord_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html)).
+
+``` r
+
+has_borders <- requireNamespace("rnaturalearth", quietly = TRUE) &&
+  requireNamespace("rnaturalearthdata", quietly = TRUE)
+country_borders <- if (has_borders) {
+  geom_sf(
+    data = rnaturalearth::ne_countries(
+      scale = "medium", continent = "Europe", returnclass = "sf"
+    ),
+    fill = "grey95", colour = "grey70", linewidth = 0.2,
+    inherit.aes = FALSE
+  )
+}
+## the limits of the maps (in degrees): mainland France, with the margins
+## added by coord_sf(), leaving out Corsica, where the data have no city
+france <- list(longitude = c(-5.2, 7.8), latitude = c(42.3, 51.1))
+```
+
 ### The Equilibrium
 
 Before analysing its stability, we represent the equilibrium on a map:
@@ -446,16 +473,18 @@ and the width of each segment to the flow between two cities.
 
 autoplot(model,
   flows = "full", with_positions = TRUE,
-  show_attractiveness = TRUE, with_names = TRUE
+  show_attractiveness = TRUE, with_names = TRUE,
+  background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326")
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude)
 ```
 
 ![Map of the equilibrium. Marseille and Saint-Étienne have the largest
 disks and receive thick segments from the positions of Toulon and Lyon,
 which have no disk. Thin segments join Nantes and Rennes, Paris and its
 neighbours, and Marseille and its neighbours; the other links are barely
-visible.](stability_files/figure-html/unnamed-chunk-3-1.png)
+visible. The country borders are drawn in light grey under the
+map.](stability_files/figure-html/unnamed-chunk-4-1.png)
 
 Marseille and Saint-Étienne are the most attractive cities: they receive
 almost all the customers of Toulon and Lyon, the two thick segments that
@@ -533,7 +562,7 @@ autoplot(stability)
 ![Rates of the linear dynamics in decreasing order. The twelve
 eigenvalues range from about -0.43 to -1 and the two transverse rates
 are equal to -1, all well below the dashed zero
-line.](stability_files/figure-html/unnamed-chunk-6-1.png)
+line.](stability_files/figure-html/unnamed-chunk-7-1.png)
 
 Most eigenvalues are close to \\-1\\, the value they would all have if
 the flows did not react to the attractivenesses: the corresponding
@@ -554,7 +583,7 @@ jacobian <- sim_residual_jacobian(model, active_only = TRUE) /
   sim_conversion(model)[active]
 eigen(jacobian, only.values = TRUE)$values
 #>  [1] -1.0000000 -0.9991713 -0.9966107 -0.9890369 -0.9864179 -0.9767000
-#>  [7] -0.9399668 -0.9202801 -0.8480084 -0.7984520 -0.6395746 -0.6300408
+#>  [7] -0.9399667 -0.9202801 -0.8480085 -0.7984520 -0.6395746 -0.6300409
 #> [13] -0.4346903
 ```
 
@@ -581,14 +610,17 @@ meaningful.
 
 ``` r
 
-autoplot(stability, "eigenvector", with_positions = TRUE, with_names = TRUE) +
-  coord_sf(crs = "epsg:4326")
+autoplot(stability, "eigenvector",
+  with_positions = TRUE, with_names = TRUE, background = country_borders
+) +
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude)
 ```
 
 ![Map of the slowest direction. Two disks of similar sizes and opposite
 signs, on Nantes and Rennes in western France, dominate the figure; Le
 Havre has a tiny disk of the same sign as Nantes and the other cities
-are not shown.](stability_files/figure-html/unnamed-chunk-9-1.png)
+are not shown. The country borders are drawn in light grey under the
+map.](stability_files/figure-html/unnamed-chunk-10-1.png)
 
 The slowest direction opposes Nantes and Rennes, the two most
 interdependent cities of the flow map, and not the most attractive ones.
@@ -615,7 +647,7 @@ autoplot(stability, "eigenvector", which = 3, with_names = TRUE)
 with vertical names. Marseille has a large positive component,
 Montpellier and Nice negative ones, Toulouse a small positive one; the
 other cities have negligible
-components.](stability_files/figure-html/unnamed-chunk-10-1.png)
+components.](stability_files/figure-html/unnamed-chunk-11-1.png)
 
 ### Computing the Sensitivity
 
@@ -644,8 +676,10 @@ much less affected.
 
 ``` r
 
-autoplot(sensitivity, with_positions = TRUE, with_names = TRUE) +
-  coord_sf(crs = "epsg:4326")
+autoplot(sensitivity,
+  with_positions = TRUE, with_names = TRUE, background = country_borders
+) +
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude)
 ```
 
 ![Two maps of the derivatives of the attractivenesses, for alpha on the
@@ -653,7 +687,8 @@ left and beta on the right. For alpha, Marseille has a large positive
 disk while Montpellier and Nice have large negative ones. For beta, the
 signs are reversed: Marseille is negative, Montpellier and Nice are
 positive. A few small disks appear elsewhere, mainly in the north for
-beta.](stability_files/figure-html/unnamed-chunk-12-1.png)
+beta. The country borders are drawn in light grey under the
+maps.](stability_files/figure-html/unnamed-chunk-13-1.png)
 
 We check the derivatives with respect to \\\beta\\ with centred finite
 differences, starting the gradient ascent from the equilibrium for
@@ -673,21 +708,104 @@ finite_difference <- (perturbed_equilibrium(1 / 50 + h) -
 round(cbind(sensitivity, finite_difference), 3)
 #>                alpha    beta finite_difference
 #> Paris          0.001  -1.515            -1.516
-#> Marseille      0.278 -29.253           -29.251
+#> Marseille      0.278 -29.253           -29.250
 #> Lyon           0.000   0.000             0.000
-#> Toulouse       0.004  -0.333            -0.333
+#> Toulouse       0.004  -0.333            -0.332
 #> Nice          -0.120   7.584             7.583
 #> Nantes         0.002  -0.178            -0.179
-#> Montpellier   -0.167  21.251            21.250
+#> Montpellier   -0.167  21.251            21.251
 #> Strasbourg     0.000   0.026             0.026
 #> Bordeaux       0.000   0.078             0.078
 #> Lille          0.000   0.543             0.543
-#> Rennes        -0.002   0.025             0.025
+#> Rennes        -0.002   0.025             0.024
 #> Toulon         0.000   0.000             0.000
-#> Reims         -0.001   0.367             0.367
+#> Reims         -0.001   0.367             0.366
 #> Saint-Étienne  0.006   0.746             0.745
-#> Le Havre       0.000   0.661             0.661
+#> Le Havre       0.000   0.661             0.660
 ```
+
+### Elasticities and Other Parameters
+
+The derivatives with respect to \\\alpha\\ and \\\beta\\ have different
+units, which is why the maps above compare the destinations within each
+parameter, not the parameters. With `elasticity = TRUE`,
+[`sim_sensitivity()`](https://fabrice-rossi.github.io/blvim/reference/sim_sensitivity.md)
+computes instead the elasticities
+\\(dZ^\*\_j/d\theta)(\theta/Z^\*\_j)\\, the relative change of the
+attractiveness per relative change of the parameter: a value of \\0.2\\
+means that an increase of the parameter by 1% increases the
+attractiveness by about 0.2%. They have no unit and are defined for the
+active destinations only (those of the inactive destinations are zero).
+
+``` r
+
+elasticities <- sim_sensitivity(model, elasticity = TRUE)
+active <- sim_active(model)
+round(elasticities[active, ], 3)
+#>                alpha   beta
+#> Paris          0.002 -0.030
+#> Marseille      0.199 -0.280
+#> Toulouse       0.005 -0.007
+#> Nice          -0.177  0.150
+#> Nantes         0.003 -0.004
+#> Montpellier   -0.278  0.470
+#> Strasbourg     0.000  0.001
+#> Bordeaux       0.000  0.002
+#> Lille          0.000  0.011
+#> Rennes        -0.003  0.000
+#> Reims         -0.002  0.007
+#> Saint-Étienne  0.004  0.007
+#> Le Havre       0.000  0.013
+cor(elasticities[active, "alpha"], elasticities[active, "beta"])
+#> [1] -0.9718832
+```
+
+The elasticities with respect to \\\alpha\\ and \\\beta\\ are almost
+opposite. This is not a coincidence: the probability of a trip from
+\\i\\ to \\j\\ is proportional to \\(Z_j\exp(-\gamma c\_{ij}))^\alpha\\,
+with \\\gamma=\beta/\alpha\\. The parameter \\\gamma\\ sets the weights
+\\Z_j\exp(-\gamma c\_{ij})\\ of the destinations and \\\alpha\\ how
+strongly the trips concentrate on the destinations of largest weight. An
+increase of \\\alpha\\ at fixed \\\beta\\ therefore also decreases
+\\\gamma\\, i.e. makes the costs matter less, which is what a decrease
+of \\\beta\\ does. With `cost_parameter = "beta/alpha"`, the derivatives
+are taken in the parameters \\\alpha\\ and \\\gamma\\: the one with
+respect to \\\alpha\\ at fixed \\\gamma\\ isolates the effect of the
+concentration of the trips. Its elasticity is the sum of the
+elasticities with respect to \\\alpha\\ and \\\beta\\ above, the effect
+of increasing both parameters by the same percentage.
+
+``` r
+
+by_ratio <- sim_sensitivity(model,
+  cost_parameter = "beta/alpha",
+  elasticity = TRUE
+)
+autoplot(by_ratio,
+  with_positions = TRUE, with_names = TRUE, background = country_borders
+) +
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude)
+```
+
+![Two maps of the elasticities of the attractivenesses, for alpha at
+fixed beta over alpha on the left and for beta over alpha on the right,
+with disks on a common scale. On the right, Montpellier has the largest
+positive disk and Marseille a large negative one, Nice a positive one.
+On the left, the disks are smaller: Montpellier is positive, Marseille
+and Nice negative. The country borders are drawn in light grey under the
+maps.](stability_files/figure-html/unnamed-chunk-16-1.png)
+
+The area of the disks is now proportional to the elasticities
+themselves, on the same scale in both panels. At fixed \\\beta/\alpha\\,
+a stronger return to scale moves the attractivenesses about 2.6 times
+less than the same relative change of \\\beta/\alpha\\ (in the sum of
+the absolute elasticities), and in a different way: it favours
+Montpellier at the expense of Marseille, whereas at fixed \\\beta\\ it
+seemed to favour Marseille. In this example, the map of the derivatives
+with respect to \\\alpha\\ mostly mirrors the one of \\\beta\\. Finally,
+`cost_parameter = "cost_scale"` gives the derivatives with respect to
+the cost scale \\1/\beta\\ (here in units of attractiveness per km),
+often easier to interpret than \\\beta\\ itself.
 
 ### The Stability Margin over a Parameter Grid
 
@@ -730,7 +848,7 @@ form a diagonal band, from the long cost scales with alpha equal to 1.1
 to a cost scale of about 100 with alpha equal to 1.7. The cells on the
 left, with a cost scale of 25, and those of the upper right part are
 darker, and the two cells at the top right corner are the
-darkest.](stability_files/figure-html/unnamed-chunk-15-1.png)
+darkest.](stability_files/figure-html/unnamed-chunk-18-1.png)
 
 All the equilibria are stable (negative margins), but they are close to
 losing their stability (light cells, margins close to zero) in a

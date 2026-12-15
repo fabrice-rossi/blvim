@@ -101,11 +101,11 @@ summary(sim_history(model))
 #> 
 #> ── Iteration history of a blvim run ──
 #> 
-#> • 37 iterations, potential from -13.88252 to -13.42567.
-#> • Final duality gap: 1.425e-05.
-#> • Convergence rate of the duality gap: 0.5295 per iteration.
-#> • Line search: 15 step reductions, smallest accepted step 0.005049.
+#> • 40 iterations, potential from -13.88252 to -13.42567.
+#> • Final duality gap: 1.377e-06.
+#> • Convergence rate of the duality gap: 0.4739 per iteration.
+#> • Line search: 12 step reductions, smallest accepted step 0.07276.
 #> • Active destinations: from 15 to 13, 2 face changes, the last one at iteration
-#> 26.
+#> 25.
 #> • The final configuration is on a face of the simplex.
 ```

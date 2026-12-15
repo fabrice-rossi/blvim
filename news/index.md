@@ -14,14 +14,15 @@
   and
   [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md)
   is now `"automatic"`: a projected gradient ascent on the potential for
-  `alpha >= 1` and a Newton method for `alpha < 1` (see below). It is
-  much faster than the historical Boltzmann–Lotka–Volterra updates,
-  which remain available with `algorithm = "linear"` (the previous
-  default) and `algorithm = "quadratic"`. These now warn when `alpha` is
-  so close to 1 (from below, or from both sides for `"linear"`) that
-  they may not converge within `iter_max` iterations. As the potential
-  has in general several local maxima for `alpha > 1`, the new default
-  can reach a different equilibrium from the same starting point.
+  `alpha > 1`, a sequential quadratic programming method for `alpha = 1`
+  and a Newton method for `alpha < 1` (see below). It is much faster
+  than the historical Boltzmann–Lotka–Volterra updates, which remain
+  available with `algorithm = "linear"` (the previous default) and
+  `algorithm = "quadratic"`. These now warn when `alpha` is so close to
+  1 (from below, or from both sides for `"linear"`) that they may not
+  converge within `iter_max` iterations. As the potential has in general
+  several local maxima for `alpha > 1`, the new default can reach a
+  different equilibrium from the same starting point.
 - the convergence of the `"linear"` and `"quadratic"` algorithms is now
   assessed with the duality gap used by the gradient algorithms,
   evaluated at each iteration on the normalised attractivenesses (and,
@@ -29,15 +30,17 @@
   `sum(kappa * Z) = sum(X)`). The previous test, based on the norm of
   the update, depended on the scale of the attractivenesses and on
   `epsilon`, and could be fooled by slow phases of the iterations.
-  `precision` now has the same meaning for all algorithms. The returned
-  flows and attractivenesses now correspond to the same iterate. The
-  iterations stop early, with the status `"slow convergence"`, when the
-  estimated convergence rate shows that the precision cannot be reached
-  within `iter_max` iterations. For `alpha < 1`, a destination with a
-  zero attractiveness keeps it with both update rules, while the
-  equilibrium has positive attractivenesses only: started on a face of
-  the simplex, the algorithms now stop immediately with the status
-  `"stuck on a face"`. The `conv_check` argument of
+  `precision` now has the same meaning for all algorithms, and the test
+  is relative: it does not depend on the scale of the productions. The
+  returned flows and attractivenesses now correspond to the same
+  iterate. The iterations stop early, with the status
+  `"slow convergence"`, when the estimated convergence rate shows that
+  the precision cannot be reached within `iter_max` iterations. For
+  `alpha < 1`, a destination with a zero attractiveness keeps it with
+  both update rules, while the equilibrium has positive attractivenesses
+  only: started on a face of the simplex, the algorithms now stop
+  immediately with the status `"stuck on a face"`. The `conv_check`
+  argument of
   [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
   and
   [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md)
@@ -134,14 +137,25 @@ Akamatsu, and Kogure in a recent paper
   [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md)
   now support new algorithms to find an equilibrium. The new default,
   `"automatic"`, uses a projected gradient ascent on the potential for
-  `alpha >= 1`, in the geometry of rescaled attractivenesses that sum to
-  one. For `alpha < 1`, where the potential is strictly concave, it uses
-  a Newton method in the logarithms of the attractivenesses, which
-  reaches the unique equilibrium in a few iterations, even when some
-  attractivenesses are astronomically small (the projected gradient
-  ascent cannot be used in this case). `"gradient_z"` is a projected
-  gradient ascent in the geometry of the attractivenesses (for
-  `alpha >= 1` only).
+  `alpha > 1`, in the geometry of rescaled attractivenesses that sum to
+  one. For `alpha = 1`, where the potential is concave and its
+  maximisation is the estimation of the proportions of a mixture, it
+  uses a sequential quadratic programming method (Kim et al.,
+  2020. with an active set method for the subproblems, which reaches the
+        maximum in a few iterations where the gradient ascent and the
+        Boltzmann–Lotka–Volterra updates are very slow; its duality gap
+        certifies the global maximum, and a single starting point is
+        used. For `alpha < 1`, where the potential is strictly concave,
+        it uses a Newton method in the logarithms of the
+        attractivenesses, which reaches the unique equilibrium in a few
+        iterations, even when some attractivenesses are astronomically
+        small (the projected gradient ascent cannot be used in this
+        case). `"gradient_z"` is a projected gradient ascent in the
+        geometry of the attractivenesses (for `alpha >= 1` only). The
+        gradient ascents follow the gradient of the potential per unit
+        of production, so that the path of the ascent, and the local
+        maximum it reaches for `alpha > 1`, do not depend on the scale
+        of the productions.
 - [`sim_diagnostic()`](https://fabrice-rossi.github.io/blvim/reference/sim_diagnostic.md)
   gives details about the behaviour of the iterative algorithms for
   [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
@@ -182,10 +196,10 @@ Akamatsu, and Kogure in a recent paper
   automatically balanced vector of values is used when the initial
   attractivenesses are not provided. When multiple initial
   configurations are provided, the functions select the best solution,
-  that is the one with the largest potential. For `alpha < 1`, where the
-  equilibrium does not depend on the starting point, the default
-  algorithm uses only the first one and says so in a message (a single
-  message for the whole grid in
+  that is the one with the largest potential. For `alpha <= 1`, where
+  the maximum of the potential does not depend on the starting point,
+  the default algorithm uses only the first one and says so in a message
+  (a single message for the whole grid in
   [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md),
   which also gives the warning about the slow algorithms once).
   Summaries of the individual runs are available with
@@ -267,7 +281,11 @@ Akamatsu, and Kogure in a recent paper
   [`sim_df_runs()`](https://fabrice-rossi.github.io/blvim/reference/sim_df_runs.md)
   also select the best runs (or configurations) by their potential:
   `top` keeps the `top` best ones and `potential_gap` those whose
-  potential is within this relative gap of the best one.
+  potential is within this gap of the best one, per unit of production
+  (which does not depend on the scale of the productions nor on a shift
+  of the costs, see
+  [`sim_configurations()`](https://fabrice-rossi.github.io/blvim/reference/sim_configurations.md)),
+  or relative to the best potential with `gap_type = "relative"`.
   [`summary()`](https://rdrr.io/r/base/summary.html) methods for the
   results of
   [`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md)
@@ -286,13 +304,16 @@ Akamatsu, and Kogure in a recent paper
   potential increases, accepting the first improving move or, with
   `improvement = "best"`, the best move of each round. Optional random
   restarts (`random_restarts`), from random faces of the simplex with
-  about as many active destinations as the best maximum, follow the
-  local search. A reactivated destination starts by default as the
-  smallest active one (`activation_weight = "min"`), and the ascent that
-  follows a reactivation starts with a short step
-  (`activation_first_step`), so that the destination is not projected
-  back to zero by a long first step. Each model is then restarted from
-  the maxima of its neighbours on the grid. On the grids of
+  about as many active destinations as the best maximum, and optional
+  restarts around the best maximum (`perturbation_restarts`), which
+  remove a few of its active destinations and add a few inactive ones at
+  random (`perturbation_size`), follow the local search. A reactivated
+  destination starts by default as the smallest active one
+  (`activation_weight = "min"`), and the ascent that follows a
+  reactivation starts with a short step (`activation_first_step`), so
+  that the destination is not projected back to zero by a long first
+  step. Each model is then restarted from the maxima of its neighbours
+  on the grid. On the grids of
   [`vignette("grid")`](https://fabrice-rossi.github.io/blvim/articles/grid.md),
   it finds better maxima than 100 random starts in less than half the
   time. Its options are set with the new function
@@ -306,11 +327,19 @@ Akamatsu, and Kogure in a recent paper
   search of
   [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md)
   (kills, reactivations and swaps of destinations, optional random
-  restarts), with the options given by the new `greedy_control` argument
-  (see
+  restarts and restarts around the maximum), with the options given by
+  the new `greedy_control` argument (see
   [`blvim_greedy_control()`](https://fabrice-rossi.github.io/blvim/reference/blvim_greedy_control.md)).
   Its ascents are recorded as runs in the logs of the model (see
   [`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md)).
+- a printed model computed by
+  [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
+  says how it was selected (best of how many runs, from starting points
+  or of a local search, how many distinct final configurations, how many
+  runs reached the selected one) and what kind of maximum of the
+  potential it is: the global maximum for `alpha <= 1`, a local maximum,
+  not necessarily the global one, for `alpha > 1`, with a pointer to
+  several starting points and to `search = "local"`.
 - [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
   and
   [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md)
@@ -357,7 +386,66 @@ Akamatsu, and Kogure in a recent paper
   [`sim_sensitivity()`](https://fabrice-rossi.github.io/blvim/reference/sim_sensitivity.md)
   computes the derivatives of the attractivenesses at equilibrium with
   respect to `alpha` and `beta`
-  ([\#29](https://github.com/fabrice-rossi/blvim/issues/29)).
+  ([\#29](https://github.com/fabrice-rossi/blvim/issues/29)). With
+  `elasticity = TRUE`, it gives instead their elasticities (relative
+  change of the attractiveness per relative change of the parameter),
+  which do not depend on the units and compare the parameters and the
+  destinations. With `cost_parameter = "cost_scale"`, the second
+  parameter is the cost scale `1 / beta`; with
+  `cost_parameter = "beta/alpha"`, the parameters are `alpha` and
+  `beta / alpha`, the derivative with respect to `alpha` being taken at
+  fixed `beta / alpha`: the trips depend on the weights
+  `Z_j exp(-(beta / alpha) c_ij)` of the destinations, and `alpha` alone
+  sets how strongly they concentrate on the largest ones, while a change
+  of `alpha` at fixed `beta` also changes these weights.
+- [`sim_configurations()`](https://fabrice-rossi.github.io/blvim/reference/sim_configurations.md)
+  lists the distinct final configurations of the runs of a model
+  (starting points, local or greedy search) by decreasing potential and
+  compares each one with the best one: gap of its potential per unit of
+  production (which does not depend on the scale of the productions nor
+  on a shift of the costs), share of the attractiveness at other
+  destinations, destinations lost and gained. It measures the lead of
+  the selected model over its competitors. The summary of
+  [`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md)
+  gives the same gaps in its table of configurations.
+- [`summary()`](https://rdrr.io/r/base/summary.html) methods for spatial
+  interaction models, SIM data frames and sensitivity analyses. The
+  summary of a model gives its size, total flow, mean cost of the trips,
+  diversity of the destination flows (an effective number of
+  destinations), terminals and main destinations, and, for a model of
+  [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md),
+  its convergence, active destinations, potential and the lead of the
+  selected configuration over the second best one of the runs (see
+  [`sim_configurations()`](https://fabrice-rossi.github.io/blvim/reference/sim_configurations.md)).
+  The summary of a SIM data frame summarises its columns other than the
+  models, then the collection of models as
+  [`summary.sim_list()`](https://fabrice-rossi.github.io/blvim/reference/summary.sim_list.md)
+  does ([`summary()`](https://rdrr.io/r/base/summary.html) used to
+  summarise the models as a column of the data frame, which garbled the
+  output). The summary of
+  [`sim_sensitivity()`](https://fabrice-rossi.github.io/blvim/reference/sim_sensitivity.md)
+  gives the most sensitive destinations to each parameter and the
+  correlation between the two parameters.
+  [`summary()`](https://rdrr.io/r/base/summary.html) returns the objects
+  of
+  [`sim_stability()`](https://fabrice-rossi.github.io/blvim/reference/sim_stability.md)
+  and
+  [`sim_diagnostic()`](https://fabrice-rossi.github.io/blvim/reference/sim_diagnostic.md)
+  themselves, whose printed form is already a summary.
+- [`mean_cost()`](https://fabrice-rossi.github.io/blvim/reference/mean_cost.md)
+  computes the mean cost of the trips of a model (for instance their
+  mean duration with travel times as costs),
+  [`grid_mean_cost()`](https://fabrice-rossi.github.io/blvim/reference/grid_mean_cost.md)
+  the mean costs of a collection of models, and the data frames produced
+  by
+  [`sim_df()`](https://fabrice-rossi.github.io/blvim/reference/sim_df.md)
+  include them in a new `mean_cost` column (after `diversity`).
+- [`calibrate_beta()`](https://fabrice-rossi.github.io/blvim/reference/calibrate_beta.md)
+  gives the values of `beta` at which the trips of the static model with
+  equal attractivenesses reach a target mean cost or a target share of
+  local trips (the trips to the cheapest destination of their origin),
+  to choose a range of meaningful values of `beta` for a data set before
+  computing the equilibria.
 
 #### Location data
 
@@ -379,6 +467,24 @@ Akamatsu, and Kogure in a recent paper
   sensitivity) include them as columns prefixed by `origin_` and
   `destination_` with the new `with_variables = TRUE` parameter, for
   instance to add custom layers to the plots.
+- the location data accessors
+  ([`origin_names()`](https://fabrice-rossi.github.io/blvim/reference/origin_names.md),
+  [`destination_names()`](https://fabrice-rossi.github.io/blvim/reference/destination_names.md),
+  [`location_names()`](https://fabrice-rossi.github.io/blvim/reference/location_names.md),
+  the corresponding `*_positions()` and `*_variables()` functions and
+  their replacement versions) support `sim_df` objects: they read and
+  modify the location data of the `sim_list` column, without recomputing
+  the other columns.
+- [`location_data()`](https://fabrice-rossi.github.io/blvim/reference/location_data.md)
+  builds the location data given to
+  [`static_blvim()`](https://fabrice-rossi.github.io/blvim/reference/static_blvim.md),
+  [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
+  and
+  [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md)
+  (`origin_data` and `destination_data`) from the columns of a data
+  frame, chosen with the tidy selection of the tidyverse (names,
+  positions and variables), or from an `sf` object of points, whose
+  coordinates give the positions.
 
 #### Graphical representations
 
@@ -420,9 +526,9 @@ Akamatsu, and Kogure in a recent paper
   side, and the arrowheads grow with the width of the lines. The new
   parameters `gap` and `separation` (in `...`) set the space left around
   the disks and between the two directions, and `exclusion_radius` (1.5
-  mm by default) keeps the segments away from the locations, with or
-  without disks, so that the arrowheads that converge on a location do
-  not overlap.
+  mm by default, or a grid unit relative to the panel) keeps the
+  segments away from the locations, with or without disks, so that the
+  arrowheads that converge on a location do not overlap.
 - the new `flow_transform` parameter of
   [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
   and
@@ -543,7 +649,29 @@ Akamatsu, and Kogure in a recent paper
     or, with `with_positions = TRUE`, arrows whose width gives the share
     on a fixed scale from 0 to 1.
     [`fortify()`](https://ggplot2.tidyverse.org/reference/fortify.html)
-    for a `sim_list` extracts the nodal and main flows of each model.
+    for a `sim_list` extracts the nodal and main flows of each model;
+  - the new `flows = "presence"` shows in the same way the share of the
+    models in which each flow is present, i.e. carries at least
+    `presence_threshold` of the trips of its origin (5% by default):
+    which flows are certain in the collection and which ones appear only
+    in some models, whatever their size.
+    [`fortify()`](https://ggplot2.tidyverse.org/reference/fortify.html)
+    for a `sim_list` extracts the present flows of each model;
+  - the new `flows = "coactivation"` shows with a heatmap how the
+    activity of the destinations varies jointly: destinations active
+    together or in alternation, which reveals competitions between
+    centres that the shares of activity cannot show. The measure is the
+    correlation of the activity of the destinations or, with
+    `coactivation_measure = "conditional"`, the share of the models in
+    which a destination is active among those in which another one is
+    active, which shows the nesting of the centres. Only the
+    destinations whose activity varies in at least
+    `coactivation_min_variation` of the models are shown. The values are
+    written in the cells for up to 20 destinations
+    (`coactivation_values`), the heatmap being read by its colours
+    beyond. The new function
+    [`grid_sim_coactivation()`](https://fabrice-rossi.github.io/blvim/reference/grid_sim_coactivation.md)
+    computes these measures.
 - [`location_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/location_autoplot.md)
   represents any value attached to the destinations or to the origins of
   a model (`locations`), with a bar plot or a map, for instance the
@@ -567,7 +695,11 @@ Akamatsu, and Kogure in a recent paper
   [`sim_sensitivity()`](https://fabrice-rossi.github.io/blvim/reference/sim_sensitivity.md)
   (now objects of class `sim_sensitivity`) show the derivatives of the
   attractivenesses with respect to `alpha` and `beta` in two panels (or
-  one, selected with `parameter`), with bar plots or maps.
+  one, selected with `parameter`), with bar plots or maps. On the maps,
+  the area of a disk is the absolute value of the derivative divided by
+  the largest one of its panel (the derivatives have different units),
+  or the absolute value of the elasticity, on the same scale in both
+  panels.
 - [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
   methods for the results of
   [`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md)
@@ -630,6 +762,13 @@ Akamatsu, and Kogure in a recent paper
   in all the panels; the limits of the map remain those of the locations
   (unless `adjust_limits = TRUE`), the background being clipped instead
   of removed.
+- new data sets on the archaeological sites of the Khabur Triangle
+  during the Middle Bronze Age and the Iron Age, from Davies et
+  al. (2014, <https://doi.org/10.1016/j.jas.2013.12.014>): the sites
+  with their estimated sizes (`khabur_mba_sites`, `khabur_ia_sites`),
+  the travel costs between them (`khabur_mba_costs`, `khabur_ia_costs`)
+  and the waterways of the region (`khabur_rivers`), distributed under
+  CC-BY by the authors of the paper.
 
 ### Documentation
 
@@ -638,7 +777,12 @@ Akamatsu, and Kogure in a recent paper
   walks through a complete analysis of the retail centres of
   Île-de-France: choice of the cost scale, starting points (including a
   custom generator), checks of convergence, interpretation of an
-  equilibrium, effect of the parameters and conversion factors.
+  equilibrium, effect of the parameters and conversion factors. Its maps
+  are drawn over the borders of the departments of Île-de-France,
+  installed with the package
+  (`system.file("extdata", "idf_departments.rds", package = "blvim")`,
+  an sf object simplified from ADMIN EXPRESS, IGN, Etalab Open Licence
+  2.0).
 - the theoretical vignette has been split.
   [`vignette("theory")`](https://fabrice-rossi.github.io/blvim/articles/theory.md)
   now focuses on the Harris and Wilson model, while the new
@@ -671,6 +815,12 @@ Akamatsu, and Kogure in a recent paper
   [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md)
   in parallel with a future plan, with a progress bar and reproducible
   results.
+- the “Get started” entry of the package website leads to
+  [`vignette("tutorial")`](https://fabrice-rossi.github.io/blvim/articles/tutorial.md),
+  and its reference index gathers the functions of the stability and
+  sensitivity analyses in a new section. The README ends with a guide to
+  the vignettes, and `?blvim-package` gives an overview of the main
+  functions.
 - the documentation has been proofread, with more cross-references
   between related functions and corrections of several inaccuracies.
 
@@ -694,12 +844,44 @@ Akamatsu, and Kogure in a recent paper
   `exp(-beta * c_ij)` of an origin underflowed to zero
   ([\#36](https://github.com/fabrice-rossi/blvim/issues/36)).
 
+- [`static_blvim()`](https://fabrice-rossi.github.io/blvim/reference/static_blvim.md)
+  returned non-finite flows when all the terms `exp(-beta * c_ij)` of an
+  origin underflowed to zero (e.g. costs above 800 with `beta = 1`): the
+  terms of each origin are now scaled by their maximum, as in
+  [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md).
+
 - [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md),
   [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md)
   and
   [`static_blvim()`](https://fabrice-rossi.github.io/blvim/reference/static_blvim.md)
   reject costs with missing values or `-Inf`, as well as origins whose
   costs are all infinite. Infinite costs remain allowed.
+
+- [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md),
+  [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md)
+  and
+  [`static_blvim()`](https://fabrice-rossi.github.io/blvim/reference/static_blvim.md)
+  validate all their inputs before any calculation. The attractivenesses
+  (or starting points) `Z` must be finite and non-negative, and not all
+  zero: a missing value gave an error of the C++ code and a negative
+  value missing flows. In
+  [`static_blvim()`](https://fabrice-rossi.github.io/blvim/reference/static_blvim.md),
+  each origin must reach a destination with a positive attractiveness,
+  as its flows are not defined otherwise. The productions `X` must be
+  positive, as documented, `iter_max` must be a positive integer and
+  `precision` and `epsilon` positive numbers. The location data
+  (`origin_data` and `destination_data`) are also checked first: invalid
+  data failed only once all the models were computed.
+
+- for a non-bipartite model,
+  [`static_blvim()`](https://fabrice-rossi.github.io/blvim/reference/static_blvim.md),
+  [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
+  and
+  [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md)
+  use the location data given in only one of `origin_data` and
+  `destination_data` for both sides, as documented, also when the cost
+  matrix has row and column names: these names completed the other side,
+  so that the two sides differed and the call failed.
 
 - the quantiles of the flows of a collection
   ([`quantile()`](https://rdrr.io/r/stats/quantile.html) for a
@@ -804,6 +986,40 @@ Akamatsu, and Kogure in a recent paper
   [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
   does for a `sim_list`.
 
+- [`grid_var_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_var_autoplot.md)
+  failed with “invalid ‘times’ argument” when `key` was a factor with an
+  unused level. The unused levels are now ignored.
+
+- the logical parameters of the plots (`with_names`, `with_positions`,
+  `show_destination`, etc.) of
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html),
+  [`grid_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_autoplot.md)
+  and
+  [`grid_var_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_var_autoplot.md)
+  must be `TRUE` or `FALSE`, and `cut_off` a single non negative number:
+  `NA` or several values gave a base R error or were partly ignored.
+
+- the additional parameters (`...`) of
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  (for a model or a collection),
+  [`grid_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_autoplot.md)
+  and
+  [`grid_var_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_var_autoplot.md)
+  must be parameters of the layer of the arrows of the flow maps
+  (`arrow`, `separation`, etc.): any other name, for instance a misspelt
+  parameter or a parameter of the plot of a single model given for a
+  collection (such as `show_destination` or `flow_colour`), is an error
+  instead of being silently ignored, and a warning is issued when they
+  are given for a figure that is not a flow map.
+
+- [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  for a collection and
+  [`grid_var_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_var_autoplot.md)
+  warn when `cut_off` is given for the bar plots or the crossbars of the
+  destinations (without positions), which do not use it, as
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  does for a single model.
+
 - Armadillo no longer parallelises the element-wise operations of the
   C++ code with OpenMP. It brought no gain for the sizes of the models,
   and its threads competed with those of a multi-threaded BLAS: with
@@ -824,6 +1040,51 @@ Akamatsu, and Kogure in a recent paper
   the other builds when the suggested package RhpcBLASctl is installed;
   otherwise, a message of class `blvim_thread_control` explains how to
   set them.
+
+- the replacement operators `[<-` and `[[<-` of a `sim_df` follow the
+  documented rules. `df[, "extra"] <- value` (no row index, a column
+  other than the `sim_list` column) was silently ignored,
+  `df[] <- value` failed, a partial replacement of the `sim_list` column
+  (`df[1:2, "sim"] <- models`) failed instead of updating the core
+  columns, and `df[1, "alpha"] <- value` modified a core column instead
+  of being rejected. `df[[k]] <- value` failed when `k` was a new column
+  number.
+
+- a `sim_list` can no longer mix bipartite and non-bipartite models
+  ([`sim_list()`](https://fabrice-rossi.github.io/blvim/reference/sim_list.md),
+  [`c()`](https://rdrr.io/r/base/c.html), `[<-` and `[[<-` reject them).
+  The setters of the location data of a mixed collection broke the
+  identical origin and destination data of its non-bipartite models.
+
+- [`c()`](https://rdrr.io/r/base/c.html), `[<-` and `[[<-` for a
+  `sim_list` check the compatibility of the models once per collection
+  instead of once per model, and no longer copy all the models:
+  combining two collections of 100 models with 300 locations takes less
+  than a millisecond instead of about 100 ms.
+
+- empty `sim_list` objects (such as `models[integer()]`) can be printed,
+  their location data can be set, and
+  [`grid_attractiveness()`](https://fabrice-rossi.github.io/blvim/reference/grid_attractiveness.md),
+  [`grid_destination_flow()`](https://fabrice-rossi.github.io/blvim/reference/grid_destination_flow.md)
+  and
+  [`grid_is_terminal()`](https://fabrice-rossi.github.io/blvim/reference/grid_is_terminal.md)
+  return matrices with no row and one column per destination, the other
+  `grid_*()` functions empty vectors and
+  [`sim_df()`](https://fabrice-rossi.github.io/blvim/reference/sim_df.md)
+  an empty data frame.
+  [`median()`](https://rdrr.io/r/stats/median.html),
+  [`quantile()`](https://rdrr.io/r/stats/quantile.html) and
+  [`summary()`](https://rdrr.io/r/base/summary.html) report clearly that
+  they need at least one model.
+  [`sim_distance()`](https://fabrice-rossi.github.io/blvim/reference/sim_distance.md)
+  failed for collections of less than two models.
+
+- `location_names<-()` converts the names to character vectors, as
+  `origin_names<-()` and `destination_names<-()` do, instead of
+  rejecting numeric names. The location positions must be numeric
+  matrices. The error messages of the names and positions checks name
+  the faulty argument (they referred to a non-existent `values`
+  argument).
 
 ## blvim 0.1.1
 

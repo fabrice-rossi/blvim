@@ -29,13 +29,15 @@ sim_df object."><meta property="og:image" content="https://fabrice-rossi.github.
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/tutorial.html">Get started</a></li>
+<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
+    <li><a class="dropdown-item" href="../articles/khabur.html">Case study: settlements of the Khabur Triangle</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
@@ -188,7 +190,8 @@ non-<code>NULL</code>)</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>additional (named) parameters passed to <code><a href="autoplot.sim.html">autoplot.sim()</a></code></p></dd>
+<dd><p>additional (named) parameters of the layer of the arrows of the
+flow maps, see <code><a href="autoplot.sim.html">autoplot.sim()</a></code></p></dd>
 
 
 <dt id="arg-flow-transform">flow_transform<a class="anchor" aria-label="anchor" href="#arg-flow-transform"></a></dt>
@@ -382,9 +385,71 @@ drawn elements, as with <code>adjust_limits = TRUE</code>. Alternatively,
 axes.</p>
     </div>
     <div class="section level2">
+    <h2 id="arrows-of-the-flow-maps">Arrows of the flow maps<a class="anchor" aria-label="anchor" href="#arrows-of-the-flow-maps"></a></h2>
+
+
+<p>On the flow maps (<code>flows = "full"</code>, <code>"nodal"</code> or <code>"main"</code> with
+<code>with_positions = TRUE</code>), the segments are drawn by a layer similar to
+<code><a href="https://ggplot2.tidyverse.org/reference/geom_segment.html" class="external-link">ggplot2::geom_segment()</a></code>, to which the additional parameters in <code>...</code> are
+passed (they must be named): <code>arrow</code> (see <code><a href="https://rdrr.io/r/grid/arrow.html" class="external-link">ggplot2::arrow()</a></code>, <code>NULL</code> to
+remove the arrowheads), <code>arrow.fill</code>, <code>lineend</code> and <code>linejoin</code>, and the
+<code>separation</code>, <code>gap</code> and <code>exclusion_radius</code> described below. The segments
+are opaque by default: <code>flow_alpha</code> sets their transparency (e.g. to keep
+the names readable where they overlap the arrows).</p>
+<p>The length of the arrowheads given by <code>arrow</code> (1.5 mm by default) is the
+one of the thinnest lines: the arrowheads grow with the width of the lines
+(by this width), but take at most half of the visible length of the
+segments. When the flows in both directions between two locations are
+drawn (in non bipartite models), the two segments are drawn side by side,
+separated by <code>separation</code> mm (0.5 by default, <code>NULL</code> to draw them on top of
+each other).</p>
+<p>When disks are used, the segments stop at <code>gap</code> mm (0.75 by default) from
+their border, so that the arrowheads remain visible. With or without
+disks, the segments are kept at <code>exclusion_radius</code> mm (1.5 by default, 0 to
+draw the segments up to the locations) from the locations, so that the
+arrowheads that converge on a location without disk do not overlap: the
+segments stop at the furthest of this distance and of <code>gap</code> mm from the
+disk. The radius can also be a grid unit, such as <code>unit(0.03, "snpc")</code>
+for 3 % of the smaller side of the panel. When the arrowheads are relative
+to the panels (e.g. <code>arrow = arrow(length = unit(0.015, "npc"))</code>), they
+are small on the many panels of <code>grid_autoplot()</code>, and a smaller radius
+(e.g. 1 mm) avoids large empty zones around the locations that receive
+many flows.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="names">Names<a class="anchor" aria-label="anchor" href="#names"></a></h2>
+
+
+<p>When the <code>with_names</code> parameter is <code>TRUE</code>, the location names
+(<code><a href="location_names.html">location_names()</a></code>) are used to label the axes of the graphical
+representation. If names are not specified, they are replaced by indexes.
+In the matrix representations of the flows and in the bar plots, the
+destinations are shown from left to right in their order, and their names
+are displayed vertically when they would overlap otherwise (adding a
+complete theme such as <code><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">ggplot2::theme_light()</a></code> cancels this setting).</p>
+<p>For the position-based representations and when <code>with_names</code> is <code>TRUE</code>, the
+names of the destinations are added to the graphical representation. If
+<code>with_labels</code> is <code>TRUE</code> the names are represented as labels instead of plain
+text (see <code><a href="https://ggplot2.tidyverse.org/reference/geom_text.html" class="external-link">ggplot2::geom_label()</a></code>). If the <code>ggrepel</code> package is installed,
+its functions are used instead of <code>ggplot2</code> native functions, and the names
+are kept away from the disks, whatever their size. When disks are
+used to show aggregated flows, the names match the chosen locations: for
+destination flow and attractiveness, destination locations are named, while
+for production, origin locations are named (they can be both named when the
+model is bipartite). On the flow maps (<code>"full"</code>, <code>"nodal"</code> and <code>"main"</code>),
+the named
+locations are those whose represented value is above <code>cut_off</code> (the disks,
+or the destinations whose destination flow is above <code>cut_off</code> without
+disks): <code>name_locations = "all"</code> also names the locations at an end of a
+drawn arrow. With ggrepel, the names of the flow maps are also kept away
+from the largest arrows, those whose flow is at least the fraction
+<code>name_avoid_flows</code> of the largest drawn flow (0.25 by default).</p>
+    </div>
+    <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="autoplot.sim.html">autoplot.sim()</a></code>, <code><a href="autoplot.sim_df.html">autoplot.sim_df()</a></code>, <code><a href="grid_var_autoplot.html">grid_var_autoplot()</a></code>,
-<code><a href="sim_df.html">sim_df()</a></code></p></div>
+<code><a href="sim_df.html">sim_df()</a></code>, and <code><a href="../articles/graphics.html">vignette("graphics")</a></code> for a presentation of the
+graphical representations.</p></div>
     </div>
 
     <div class="section level2">
@@ -409,30 +474,16 @@ axes.</p>
 <span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">all_flows_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="sim_df.html">sim_df</a></span><span class="op">(</span><span class="va">all_flows</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="co">## default display: flows as matrices</span></span></span>
-<span class="r-in"><span><span class="fu">grid_autoplot</span><span class="op">(</span><span class="va">all_flows_df</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="grid_autoplot-1.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="co">## custom wrapping variable</span></span></span>
+<span class="r-in"><span><span class="co">## default display (flows as matrices) with a custom wrapping variable</span></span></span>
 <span class="r-in"><span><span class="fu">grid_autoplot</span><span class="op">(</span><span class="va">all_flows_df</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">alpha</span>, <span class="st">"~"</span>, <span class="va">beta</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="grid_autoplot-2.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="co">## bar plots</span></span></span>
-<span class="r-in"><span><span class="fu">grid_autoplot</span><span class="op">(</span><span class="va">all_flows_df</span>, flows <span class="op">=</span> <span class="st">"attractiveness"</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="grid_autoplot-3.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="grid_autoplot-1.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="co">## with positions</span></span></span>
 <span class="r-in"><span><span class="fu">grid_autoplot</span><span class="op">(</span><span class="va">all_flows_df</span>,</span></span>
 <span class="r-in"><span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, show_destination <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
 <span class="r-in"><span>  flow_linewidth <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>, disk_size <span class="op">=</span> <span class="fl">2</span></span></span>
 <span class="r-in"><span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="grid_autoplot-4.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="co">## main flows (the destinations that receive at least 90% of the largest</span></span></span>
-<span class="r-in"><span><span class="co">## flow of each city)</span></span></span>
-<span class="r-in"><span><span class="fu">grid_autoplot</span><span class="op">(</span><span class="va">all_flows_df</span>,</span></span>
-<span class="r-in"><span>  flows <span class="op">=</span> <span class="st">"main"</span>, with_positions <span class="op">=</span> <span class="cn">TRUE</span>, show_destination <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
-<span class="r-in"><span>  disk_size <span class="op">=</span> <span class="fl">2</span></span></span>
-<span class="r-in"><span><span class="op">)</span> <span class="op">+</span></span></span>
-<span class="r-in"><span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="grid_autoplot-5.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="grid_autoplot-2.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="co">## catchment areas: nodal flows coloured by their destination, disks by</span></span></span>
 <span class="r-in"><span><span class="co">## the region of the destinations (a variable of the locations)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="destination_variables.html">destination_variables</a></span><span class="op">(</span><span class="va">all_flows_df</span><span class="op">$</span><span class="va">sim</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
@@ -444,7 +495,20 @@ axes.</p>
 <span class="r-in"><span>  disk_size <span class="op">=</span> <span class="fl">2</span></span></span>
 <span class="r-in"><span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="grid_autoplot-6.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="grid_autoplot-3.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="co"># \donttest{</span></span></span>
+<span class="r-in"><span><span class="co">## bar plots</span></span></span>
+<span class="r-in"><span><span class="fu">grid_autoplot</span><span class="op">(</span><span class="va">all_flows_df</span>, flows <span class="op">=</span> <span class="st">"attractiveness"</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="grid_autoplot-4.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="co">## main flows (the destinations that receive at least 90% of the largest</span></span></span>
+<span class="r-in"><span><span class="co">## flow of each city)</span></span></span>
+<span class="r-in"><span><span class="fu">grid_autoplot</span><span class="op">(</span><span class="va">all_flows_df</span>,</span></span>
+<span class="r-in"><span>  flows <span class="op">=</span> <span class="st">"main"</span>, with_positions <span class="op">=</span> <span class="cn">TRUE</span>, show_destination <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
+<span class="r-in"><span>  disk_size <span class="op">=</span> <span class="fl">2</span></span></span>
+<span class="r-in"><span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="grid_autoplot-5.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -25,13 +25,15 @@ sim_df()."><meta property="og:image" content="https://fabrice-rossi.github.io/bl
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/tutorial.html">Get started</a></li>
+<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
+    <li><a class="dropdown-item" href="../articles/khabur.html">Case study: settlements of the Khabur Triangle</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
@@ -72,6 +74,7 @@ sim_df()."><meta property="og:image" content="https://fabrice-rossi.github.io/bl
 <span>  active_tolerance <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  top <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  potential_gap <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  gap_type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"production"</span>, <span class="st">"relative"</span><span class="op">)</span>,</span>
 <span>  sim_column <span class="op">=</span> <span class="st">"sim"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -113,8 +116,16 @@ is <code>TRUE</code>), see the Selection of the best runs section.</p></dd>
 
 <dt id="arg-potential-gap">potential_gap<a class="anchor" aria-label="anchor" href="#arg-potential-gap"></a></dt>
 <dd><p><code>NULL</code> (default) or a non-negative number: the largest
-relative gap between the potential of a kept run and the best potential,
-see the Selection of the best runs section.</p></dd>
+gap between the potential of a kept run and the best potential, per unit
+of production by default (see <code>gap_type</code> and the Selection of the best
+runs section).</p></dd>
+
+
+<dt id="arg-gap-type">gap_type<a class="anchor" aria-label="anchor" href="#arg-gap-type"></a></dt>
+<dd><p>the measure of the gap used by <code>potential_gap</code>:
+<code>"production"</code> (default), the gap per unit of production, or
+<code>"relative"</code>, the gap relative to the best potential (see the Selection
+of the best runs section).</p></dd>
 
 
 <dt id="arg-sim-column">sim_column<a class="anchor" aria-label="anchor" href="#arg-sim-column"></a></dt>
@@ -151,11 +162,13 @@ destinations, so that no tolerance can group them. <code>top</code> and
 <code>potential_gap</code> keep instead the best runs (or final configurations), by
 decreasing potential, as explained in the Selection of the best runs
 section of <code><a href="sim_runs.html">sim_runs()</a></code>: <code>potential_gap</code> keeps the runs whose potential
-\(P\) satisfies \((P^* - P) / |P^*| \leq\) <code>potential_gap</code>, where
-\(P^*\) is the best potential (the absolute gap \(P^* - P\) is used
-when \(P^* = 0\)), then <code>top</code> keeps the <code>top</code> first ones. The columns
-are the same, in particular <code>n_runs</code> still counts all the runs of each
-configuration.</p>
+\(P\) satisfies \((P^* - P) / \sum_i X_i \leq\) <code>potential_gap</code>, where
+\(P^*\) is the best potential and \(\sum_i X_i\) the total production
+(the gap per unit of production, as in <code><a href="sim_configurations.html">sim_configurations()</a></code>), or
+\((P^* - P) / |P^*| \leq\) <code>potential_gap</code> with <code>gap_type = "relative"</code>
+(the absolute gap \(P^* - P\) is used when \(P^* = 0\)), then <code>top</code>
+keeps the <code>top</code> first ones. The columns are the same, in particular
+<code>n_runs</code> still counts all the runs of each configuration.</p>
 <p>As the complete models are needed, multiple runs must be retained with
 <code>keep_runs = TRUE</code> in <code><a href="blvim.html">blvim()</a></code>.</p>
     </div>
@@ -174,61 +187,87 @@ configuration.</p>
 <span class="r-in"><span>  bipartite <span class="op">=</span> <span class="cn">FALSE</span>, keep_runs <span class="op">=</span> <span class="cn">TRUE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">sim_df_runs</span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    alpha beta diversity  potential iterations converged run configuration</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1    1.5 0.02  9.999985  -9.882603          7      TRUE   1             1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2    1.5 0.02  9.999985  -9.882603         15      TRUE   2             1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3    1.5 0.02  9.999985  -9.882603         16      TRUE   3             1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4    1.5 0.02  9.999985  -9.882603         18      TRUE   4             1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5    1.5 0.02  9.999985  -9.882603         13      TRUE   5             1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6    1.5 0.02  9.999985  -9.882603         13      TRUE   6             1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7    1.5 0.02  8.842168 -12.269134         20      TRUE   7             4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8    1.5 0.02  8.827634 -11.436721         20      TRUE   8             2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9    1.5 0.02  7.694467 -13.780108         15      TRUE   9             5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10   1.5 0.02  8.704955 -11.446650         16      TRUE  10             3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    n_active selected    status          gap evaluations          sim</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1        10    FALSE converged 9.944287e-06          13 c(0.9872....</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2        10    FALSE converged 3.014473e-06          24 c(0.9872....</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3        10    FALSE converged 1.064560e-05          24 c(0.9872....</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4        10    FALSE converged 1.806911e-06          28 c(0.9872....</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5        10    FALSE converged 1.064817e-05          21 c(0.9872....</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6        10     TRUE converged 3.279968e-06          21 c(0.9872....</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7         9    FALSE converged 8.965801e-06          29 c(0.9875....</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8         9    FALSE converged 5.228435e-06          30 c(0.9872....</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9         8    FALSE converged 8.785174e-06          23 c(0.9908....</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10        9    FALSE converged 6.007746e-06          25 c(0.9997....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    alpha beta diversity mean_cost  potential iterations converged run</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1    1.5 0.02  9.999985  3.623323  -9.882603          7      TRUE   1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2    1.5 0.02  9.999985  3.623323  -9.882603         16      TRUE   2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3    1.5 0.02  9.999985  3.623323  -9.882603         16      TRUE   3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4    1.5 0.02  9.999985  3.623323  -9.882603         19      TRUE   4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5    1.5 0.02  9.999985  3.623323  -9.882603         13      TRUE   5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6    1.5 0.02  9.999985  3.623323  -9.882603         13      TRUE   6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7    1.5 0.02  8.842167 34.795453 -12.269134         24      TRUE   7</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8    1.5 0.02  8.827635 27.672912 -11.436721         20      TRUE   8</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9    1.5 0.02  7.694467 55.731277 -13.780108         16      TRUE   9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10   1.5 0.02  8.704955 25.152634 -11.446650         17      TRUE  10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    configuration n_active selected    status          gap evaluations</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1              1       10     TRUE converged 1.243228e-06          10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2              1       10    FALSE converged 3.803132e-06          21</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3              1       10    FALSE converged 3.361535e-06          21</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4              1       10    FALSE converged 2.051349e-06          26</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5              1       10    FALSE converged 3.112291e-06          18</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6              1       10    FALSE converged 4.187454e-06          18</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7              4        9    FALSE converged 5.307103e-06          31</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8              2        9    FALSE converged 6.816560e-06          26</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9              5        8    FALSE converged 4.681621e-06          21</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10             3        9    FALSE converged 6.676906e-07          23</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             sim</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1  c(0.9872....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2  c(0.9872....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3  c(0.9872....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4  c(0.9872....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5  c(0.9872....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6  c(0.9872....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7  c(0.9875....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8  c(0.9872....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9  c(0.9908....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10 c(0.9997....</span>
 <span class="r-in"><span><span class="fu">sim_df_runs</span><span class="op">(</span><span class="va">model</span>, unique <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   alpha beta diversity  potential iterations converged run configuration n_runs</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1   1.5 0.02  9.999985  -9.882603         13      TRUE   6             1      6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2   1.5 0.02  8.827634 -11.436721         20      TRUE   8             2      1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3   1.5 0.02  8.704955 -11.446650         16      TRUE  10             3      1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4   1.5 0.02  8.842168 -12.269134         20      TRUE   7             4      1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5   1.5 0.02  7.694467 -13.780108         15      TRUE   9             5      1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   n_active selected    status          gap evaluations          sim</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1       10     TRUE converged 3.279968e-06          21 c(0.9872....</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2        9    FALSE converged 5.228435e-06          30 c(0.9872....</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3        9    FALSE converged 6.007746e-06          25 c(0.9997....</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4        9    FALSE converged 8.965801e-06          29 c(0.9875....</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5        8    FALSE converged 8.785174e-06          23 c(0.9908....</span>
-<span class="r-in"><span><span class="co"># the final configurations within 20% of the best one</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   alpha beta diversity mean_cost  potential iterations converged run</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   1.5 0.02  9.999985  3.623323  -9.882603          7      TRUE   1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   1.5 0.02  8.827635 27.672912 -11.436721         20      TRUE   8</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3   1.5 0.02  8.704955 25.152634 -11.446650         17      TRUE  10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4   1.5 0.02  8.842167 34.795453 -12.269134         24      TRUE   7</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5   1.5 0.02  7.694467 55.731277 -13.780108         16      TRUE   9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   configuration n_runs n_active selected    status          gap evaluations</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1             1      6       10     TRUE converged 1.243228e-06          10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2             2      1        9    FALSE converged 6.816560e-06          26</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3             3      1        9    FALSE converged 6.676906e-07          23</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4             4      1        9    FALSE converged 5.307103e-06          31</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5             5      1        8    FALSE converged 4.681621e-06          21</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            sim</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 c(0.9872....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 c(0.9872....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 c(0.9997....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 c(0.9875....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 c(0.9908....</span>
+<span class="r-in"><span><span class="co"># the final configurations within 0.2 per unit of production of the best</span></span></span>
+<span class="r-in"><span><span class="co"># one</span></span></span>
 <span class="r-in"><span><span class="fu">sim_df_runs</span><span class="op">(</span><span class="va">model</span>, unique <span class="op">=</span> <span class="cn">TRUE</span>, potential_gap <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   alpha beta diversity  potential iterations converged run configuration n_runs</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1   1.5 0.02  9.999985  -9.882603         13      TRUE   6             1      6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2   1.5 0.02  8.827634 -11.436721         20      TRUE   8             2      1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3   1.5 0.02  8.704955 -11.446650         16      TRUE  10             3      1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   n_active selected    status          gap evaluations          sim</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1       10     TRUE converged 3.279968e-06          21 c(0.9872....</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2        9    FALSE converged 5.228435e-06          30 c(0.9872....</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3        9    FALSE converged 6.007746e-06          25 c(0.9997....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   alpha beta diversity mean_cost  potential iterations converged run</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   1.5 0.02  9.999985  3.623323  -9.882603          7      TRUE   1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   1.5 0.02  8.827635 27.672912 -11.436721         20      TRUE   8</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3   1.5 0.02  8.704955 25.152634 -11.446650         17      TRUE  10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   configuration n_runs n_active selected    status          gap evaluations</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1             1      6       10     TRUE converged 1.243228e-06          10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2             2      1        9    FALSE converged 6.816560e-06          26</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3             3      1        9    FALSE converged 6.676906e-07          23</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            sim</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 c(0.9872....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 c(0.9872....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 c(0.9997....</span>
 <span class="r-in"><span><span class="co"># the three best runs</span></span></span>
 <span class="r-in"><span><span class="fu">sim_df_runs</span><span class="op">(</span><span class="va">model</span>, top <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   alpha beta diversity potential iterations converged run configuration</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1   1.5 0.02  9.999985 -9.882603         13      TRUE   6             1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2   1.5 0.02  9.999985 -9.882603         18      TRUE   4             1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3   1.5 0.02  9.999985 -9.882603         15      TRUE   2             1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   n_active selected    status          gap evaluations          sim</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1       10     TRUE converged 3.279968e-06          21 c(0.9872....</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2       10    FALSE converged 1.806911e-06          28 c(0.9872....</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3       10    FALSE converged 3.014473e-06          24 c(0.9872....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   alpha beta diversity mean_cost potential iterations converged run</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   1.5 0.02  9.999985  3.623323 -9.882603          7      TRUE   1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   1.5 0.02  9.999985  3.623323 -9.882603         13      TRUE   6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3   1.5 0.02  9.999985  3.623323 -9.882603         13      TRUE   5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   configuration n_active selected    status          gap evaluations</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1             1       10     TRUE converged 1.243228e-06          10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2             1       10    FALSE converged 4.187454e-06          18</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3             1       10    FALSE converged 3.112291e-06          18</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            sim</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 c(0.9872....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 c(0.9872....</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 c(0.9872....</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

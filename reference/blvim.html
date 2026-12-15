@@ -43,13 +43,15 @@ implemented by static_blvim()."><meta property="og:image" content="https://fabri
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/tutorial.html">Get started</a></li>
+<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
+    <li><a class="dropdown-item" href="../articles/khabur.html">Case study: settlements of the Khabur Triangle</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
@@ -120,21 +122,23 @@ implemented by <code><a href="static_blvim.html">static_blvim()</a></code>.</p>
 
 
 <dl><dt id="arg-costs">costs<a class="anchor" aria-label="anchor" href="#arg-costs"></a></dt>
-<dd><p>a cost matrix, without missing values. Infinite costs are
-allowed (an origin does not reach a destination) but each origin must
-reach at least one destination.</p></dd>
+<dd><p>A numeric cost matrix, with one row per origin and one column
+per destination, without missing values. Infinite costs are allowed (an
+origin does not reach a destination) but each origin must reach at least
+one destination.</p></dd>
 
 
 <dt id="arg-x">X<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>a vector of production constraints</p></dd>
+<dd><p>A numeric vector of positive production constraints, with one
+value per origin.</p></dd>
 
 
 <dt id="arg-alpha">alpha<a class="anchor" aria-label="anchor" href="#arg-alpha"></a></dt>
-<dd><p>the return to scale parameter</p></dd>
+<dd><p>A positive number, the return to scale parameter.</p></dd>
 
 
 <dt id="arg-beta">beta<a class="anchor" aria-label="anchor" href="#arg-beta"></a></dt>
-<dd><p>the inverse cost scale parameter</p></dd>
+<dd><p>A positive number, the inverse cost scale parameter.</p></dd>
 
 
 <dt id="arg-z">Z<a class="anchor" aria-label="anchor" href="#arg-z"></a></dt>
@@ -142,32 +146,40 @@ reach at least one destination.</p></dd>
 automatic single-point initialisation, a numeric vector with one value per
 destination, a numeric matrix with one starting point per row, or an
 object created by <code><a href="blvim_initialise.html">blvim_initialise()</a></code>. The number of columns of a matrix
-must equal <code>ncol(costs)</code>. For \(\alpha&lt;1\), the default algorithm uses
-only the first starting point (see the Default algorithm section).</p></dd>
+must equal <code>ncol(costs)</code>. The values must be finite and non-negative,
+and not all zero in a starting point. For \(\alpha&lt;1\), the default
+algorithm uses only the first starting point (see the Default algorithm
+section of <code>blvim()</code>).</p></dd>
 
 
 <dt id="arg-kappa">kappa<a class="anchor" aria-label="anchor" href="#arg-kappa"></a></dt>
 <dd><p>A strictly positive numeric vector of conversion factors
-between destination attractivenesses and incoming flows. A scalar is
-recycled to all destinations. The default <code>1</code> gives the standard balance
-equations without destination-specific conversion factors.</p></dd>
+between destination attractivenesses and incoming flows, with one value
+per destination, or a single value used for all destinations. The
+default <code>1</code> gives the standard balance equations without
+destination-specific conversion factors.</p></dd>
 
 
 <dt id="arg-bipartite">bipartite<a class="anchor" aria-label="anchor" href="#arg-bipartite"></a></dt>
-<dd><p>when <code>TRUE</code> (default value), the origin and destination
-locations are considered to be distinct. When <code>FALSE</code>, a single set of
-locations plays both roles. This only affects functions specific to this
-latter case, such as <code><a href="terminals.html">terminals()</a></code>.</p></dd>
+<dd><p>A logical scalar. When <code>TRUE</code> (default value), the origin
+and destination locations are considered to be distinct. When <code>FALSE</code>, a
+single set of locations plays both roles: the cost matrix must be square,
+the origin and destination location data are identical (when only one
+of <code>origin_data</code> and <code>destination_data</code> is given, it is used for both;
+when both are given, they must be identical) and the
+functions specific to this case, such as <code><a href="terminals.html">terminals()</a></code>, can be used. In
+<code>blvim()</code> and <code><a href="grid_blvim.html">grid_blvim()</a></code>, it also changes the default starting point
+(see the Initialisation and multiple runs section of <code>blvim()</code>).</p></dd>
 
 
 <dt id="arg-origin-data">origin_data<a class="anchor" aria-label="anchor" href="#arg-origin-data"></a></dt>
 <dd><p><code>NULL</code> or a list of additional data about the origin
-locations (see details)</p></dd>
+locations (see the Location data section).</p></dd>
 
 
 <dt id="arg-destination-data">destination_data<a class="anchor" aria-label="anchor" href="#arg-destination-data"></a></dt>
 <dd><p><code>NULL</code> or a list of additional data about the
-destination locations (see details)</p></dd>
+destination locations (see the Location data section).</p></dd>
 
 
 <dt id="arg-epsilon">epsilon<a class="anchor" aria-label="anchor" href="#arg-epsilon"></a></dt>
@@ -188,21 +200,22 @@ and this argument is ignored.</p></dd>
 
 <dt id="arg-precision">precision<a class="anchor" aria-label="anchor" href="#arg-precision"></a></dt>
 <dd><p>A positive numeric scalar giving the convergence
-tolerance, used by all the algorithms; see the Convergence section.</p></dd>
+tolerance, used by all the algorithms; see the Convergence section of
+<code>blvim()</code>.</p></dd>
 
 
 <dt id="arg-algorithm">algorithm<a class="anchor" aria-label="anchor" href="#arg-algorithm"></a></dt>
 <dd><p>A character string selecting the equilibrium algorithm. It
 must be one of <code>"automatic"</code> (default), <code>"gradient_z"</code> (for
-\(\alpha\geq 1\)), <code>"linear"</code>, or <code>"quadratic"</code>; see the sections
-below.</p></dd>
+\(\alpha\geq 1\)), <code>"linear"</code>, or <code>"quadratic"</code>; see the Default
+algorithm section of <code>blvim()</code> and the following ones.</p></dd>
 
 
 <dt id="arg-control">control<a class="anchor" aria-label="anchor" href="#arg-control"></a></dt>
 <dd><p>A list of parameters for the algorithms, normally produced
 by <code><a href="blvim_gradient_control.html">blvim_gradient_control()</a></code>. Only its <code>history</code> parameter is used by
-<code>"linear"</code>, <code>"quadratic"</code> and the Newton method of <code>"automatic"</code>
-(\(\alpha&lt;1\)).</p></dd>
+<code>"linear"</code>, <code>"quadratic"</code> and the methods of <code>"automatic"</code> for
+\(\alpha\leq 1\).</p></dd>
 
 
 <dt id="arg-keep-runs">keep_runs<a class="anchor" aria-label="anchor" href="#arg-keep-runs"></a></dt>
@@ -240,26 +253,11 @@ default of the functions that analyse it. Defaults to the value of the
     <p>An object inheriting from <code>sim</code> and <code>sim_blvim</code>. It contains the
 equilibrium flow matrix, final destination attractivenesses, initial
 attractivenesses of the selected run, and convergence information.</p>
-<p>When multiple starting points are used, the returned object represents the
-run with the largest final potential. Run summaries are available through
-<code><a href="sim_logs.html">sim_logs()</a></code> and contain:</p><ul><li><p><code>run</code>: index of the starting point;</p></li>
-<li><p><code>potential</code>: final potential;</p></li>
-<li><p><code>iterations</code>: number of reported iterations;</p></li>
-<li><p><code>converged</code>: whether the run converged (see the Convergence section);</p></li>
-<li><p><code>status</code>: stopping status of the algorithm;</p></li>
-<li><p><code>gap</code>: final duality gap;</p></li>
-<li><p><code>evaluations</code>: number of evaluations of the potential (gradient
-algorithms) or of the flows (Newton method, <code>"linear"</code> and
-<code>"quadratic"</code>);</p></li>
-<li><p><code>n_active</code>: number of active destinations of the final configuration;</p></li>
-<li><p><code>configuration</code>: identifier of the final configuration, shared by the
-runs that reach the same configuration and numbered by decreasing
-potential (see <code><a href="sim_logs.html">sim_logs()</a></code> for the tolerances used to compare the
-final configurations);</p></li>
-<li><p><code>selected</code>: whether the run is the returned one.</p></li>
-</ul><p>With <code>search = "local"</code>, the logs also contain the runs of the local
-search, with the additional columns <code>move</code>, <code>destinations</code> and
-<code>accepted</code> (see the Local search section).</p>
+<p>When multiple starting points are used (or with <code>search = "local"</code>), the
+returned object represents the run with the largest final potential.
+Summaries of all the runs (potential, convergence, number of active
+destinations, final configuration and, with <code>search = "local"</code>, the moves
+of the local search) are available through <code><a href="sim_logs.html">sim_logs()</a></code>.</p>
 <p>If <code>keep_runs = TRUE</code>, the complete fitted models are additionally
 available through <code><a href="sim_runs.html">sim_runs()</a></code>, in the same order as the runs.</p>
 <p>When the <code>history</code> parameter of <code><a href="blvim_gradient_control.html">blvim_gradient_control()</a></code> is <code>TRUE</code>, the
@@ -270,8 +268,9 @@ each model returned by <code><a href="sim_runs.html">sim_runs()</a></code>. It i
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Several iterative algorithms are available. The default, <code>"automatic"</code>,
-uses a projected gradient ascent of the potential for \(\alpha\geq 1\)
-and a Newton method for \(\alpha&lt;1\). The model can be run from a
+uses a projected gradient ascent of the potential for \(\alpha&gt;1\), a
+sequential quadratic programming method for \(\alpha=1\) and a Newton
+method for \(\alpha&lt;1\). The model can be run from a
 single initial attractiveness vector or from several starting points. In
 the latter case, the solution with the largest final potential is returned
 (see <code><a href="sim_potential.html">sim_potential()</a></code>).</p><div class="section">
@@ -327,48 +326,61 @@ reactivation improves the potential, swaps of an active and an inactive
 destination are tried. The search stops when no move improves the
 potential. Optionally (<code>random_restarts</code> option), it is followed by ascents
 from random starting points with about as many active destinations as the
-best maximum, each improvement being followed by a new local search.</p>
+best maximum, and (<code>perturbation_restarts</code> option) by ascents from the best
+maximum with a few active destinations removed and a few inactive ones
+added at random, each improvement being followed by a new local search.</p>
 <p>The options of the search are set by <code>greedy_control</code> (see
 <code><a href="blvim_greedy_control.html">blvim_greedy_control()</a></code>, which describes the moves and the order in which
 they are tried; its <code>neighbours</code> option is not used). The active and
 inactive destinations of the moves are defined by <code>active_tolerance</code>. When
 the possible moves of a kind are more numerous than the <code>max_trials</code>
-option, a part of them is drawn at random, as are the starting points of
-the random restarts: the result can then depend on the state of the random
-number generator. The local search is also used with a single starting
-point. For \(\alpha\leq 1\), the potential is concave and all its local
-maxima are global: the local search is skipped, with a message of class
-<code>blvim_local_search_skipped</code>, and <code>search = "local"</code> gives the same result
-as <code>search = "independent"</code>.</p>
+option, a part of them is drawn at random, as are the starting points of the
+random restarts and of the restarts around the maximum: the result can then
+depend on the state of the random number generator. The local search is also
+used with a single starting point. For \(\alpha\leq 1\), the potential is
+concave and all its local maxima are global: the local search is skipped,
+with a message of class <code>blvim_local_search_skipped</code>, and <code>search = "local"</code>
+gives the same result as <code>search = "independent"</code>.</p>
 <p>The ascents of the local search are recorded as runs of the model:
 <code><a href="sim_logs.html">sim_logs()</a></code> gives the runs of the starting points (in their order) followed
 by those of the local search, with the kind of <code>move</code> (<code>"start"</code>,
-<code>"kill"</code>, <code>"activate"</code>, <code>"swap"</code> or <code>"random"</code>), the <code>destinations</code>
-concerned (the number of active destinations of the starting point for
-<code>"random"</code>) and whether the move was <code>accepted</code>, and <code>keep_runs = TRUE</code>
-keeps the corresponding models.</p>
+<code>"kill"</code>, <code>"activate"</code>, <code>"swap"</code>, <code>"random"</code> or <code>"perturbation"</code>), the
+<code>destinations</code> concerned (the number of active destinations of the
+starting point for <code>"random"</code>, the removed and added destinations for
+<code>"perturbation"</code>) and whether the move was <code>accepted</code>, and
+<code>keep_runs = TRUE</code> keeps the corresponding models.</p>
 </div>
 
 <div class="section">
 <h3 id="default-algorithm">Default algorithm<a class="anchor" aria-label="anchor" href="#default-algorithm"></a></h3>
 
 
-<p>Computing an equilibrium is equivalent to finding a local maximum of the
-potential function; see <code><a href="sim_potential.html">sim_potential()</a></code>. The default <code>"automatic"</code>
-algorithm selects its method according to \(\alpha\):</p><ul><li><p>for \(\alpha\geq 1\), it maximises the potential with a projected
+<p>The equilibria are the critical points of the potential function on the
+simplex (see <code><a href="sim_potential.html">sim_potential()</a></code>), and the stable equilibria are its local
+maxima (see <code><a href="sim_stability.html">sim_stability()</a></code>): the algorithms search for a local maximum.
+The default <code>"automatic"</code> algorithm selects its method according to
+\(\alpha\):</p><ul><li><p>for \(\alpha&gt;1\), it maximises the potential with a projected
 gradient ascent, reported as <code>"gradient"</code> by <code><a href="sim_diagnostic.html">sim_diagnostic()</a></code> (see
 below);</p></li>
+<li><p>for \(\alpha=1\), the potential is concave: all its local maxima are
+global, and the maximum is unique unless the columns of the matrix of
+the \(\exp(-\beta c_{ij})\) are linearly dependent (for instance when
+two destinations have the same costs). Some attractivenesses are often
+zero at the maximum. The algorithm maximises the potential with a
+sequential quadratic programming method, reported as <code>"sqp"</code> by
+<code><a href="sim_diagnostic.html">sim_diagnostic()</a></code> (see below);</p></li>
 <li><p>for \(\alpha&lt;1\), the potential is strictly concave: it has a unique
 maximum, at which all the attractivenesses are positive (but some can be
 astronomically small). The algorithm solves the equilibrium equations
 with a Newton method, reported as <code>"newton"</code> by <code><a href="sim_diagnostic.html">sim_diagnostic()</a></code> (see
-below). As the solution does not depend on the starting point, only the
-first of multiple starting points is used, with a message of class
-<code>blvim_single_start</code>: <code><a href="sim_logs.html">sim_logs()</a></code> reports a single run. When <code>Z</code> is
-created by <code><a href="blvim_initialise.html">blvim_initialise()</a></code>, all its starting points are still
-generated, so that the random numbers drawn do not depend on
-\(\alpha\).</p></li>
-</ul><p>Both methods work with rescaled variables
+below).</p></li>
+</ul><p>For \(\alpha\leq 1\), as the maximum of the potential does not depend
+on the starting point, only the first of multiple starting points is used,
+with a message of class <code>blvim_single_start</code>: <code><a href="sim_logs.html">sim_logs()</a></code> reports a single
+run. When <code>Z</code> is created by <code><a href="blvim_initialise.html">blvim_initialise()</a></code>, all its starting points
+are still generated, so that the random numbers drawn do not depend on
+\(\alpha\).</p>
+<p>These methods work with rescaled variables
 \(U_j = \kappa_j Z_j / \sum_{i=1}^{n} X_i\) satisfying</p>
 <p>$$
   \sum_{j=1}^{p} U_j = 1.
@@ -384,7 +396,7 @@ simplex).</p>
 <h3 id="gradient-algorithms">Gradient algorithms<a class="anchor" aria-label="anchor" href="#gradient-algorithms"></a></h3>
 
 
-<p>The projected gradient ascent of <code>"automatic"</code> (for \(\alpha\geq 1\))
+<p>The projected gradient ascent of <code>"automatic"</code> (for \(\alpha&gt;1\))
 and the <code>"gradient_z"</code> algorithm differ only by the geometry used for the
 gradient steps. The former uses the Euclidean geometry of the \(U_j\).
 The <code>"gradient_z"</code> algorithm uses the Euclidean geometry of the
@@ -412,6 +424,41 @@ search and an Armijo sufficient-increase condition. They stop at convergence
 (status <code>"stalled"</code>) or when the line search fails. The <code>epsilon</code> argument
 is not used. Line-search and other internal parameters can be modified
 through <code>control</code>; see <code><a href="blvim_gradient_control.html">blvim_gradient_control()</a></code>.</p>
+</div>
+
+<div class="section">
+<h3 id="sequential-quadratic-programming-method">Sequential quadratic programming method<a class="anchor" aria-label="anchor" href="#sequential-quadratic-programming-method"></a></h3>
+
+
+<p>For \(\alpha=1\), the potential is, up to a constant,</p>
+<p>$$
+  \sum_{i=1}^{n} X_i \log \sum_{j=1}^{p} W_{ij} U_j - \sum_{i=1}^{n} X_i
+  \sum_{j=1}^{p} U_j,
+  \qquad
+  W_{ij} = \frac{\exp(-\beta c_{ij})}{\kappa_j},
+$$</p>
+<p>a concave function whose maximum over the \(U_j\geq 0\) is on the
+simplex: maximising it is the estimation of the proportions of a mixture
+with known components, for which the <code>"linear"</code> update with
+\(\epsilon=1\) is the EM algorithm. The convergence of the latter, as of
+the gradient ascent, is slow when some attractivenesses vanish at the
+maximum and when the maximum is ill-conditioned (destinations whose rows of
+\(W\) are nearly proportional, or inactive destinations close to their
+activation). The <code>"automatic"</code> algorithm uses instead a sequential
+quadratic programming method, as in Kim et al. (2020): each iteration
+maximises the quadratic approximation of the potential subject to
+\(U_j\geq 0\) with an active set method, then performs a backtracking
+line search towards the solution and rescales the \(U_j\) onto the
+simplex. When the line search fails, the algorithm takes instead the
+fixed-point step \(U_j \leftarrow D_j / \sum_i X_i\). The method
+converges in a few iterations, each one costing \(O(np^2 + p^3)\)
+operations. Unlike the gradient ascent and the BLV algorithms, it can
+activate a destination whose starting attractiveness is zero. A destination
+that no origin can reach (infinite costs) receives no flow: its
+attractiveness is zero at the maximum. The iterations stop at convergence,
+after <code>iter_max</code> iterations or when the steps become negligible (status
+<code>"stalled"</code>). The <code>epsilon</code> argument and the line-search parameters of
+<code><a href="blvim_gradient_control.html">blvim_gradient_control()</a></code> are not used.</p>
 </div>
 
 <div class="section">
@@ -485,28 +532,22 @@ to a bifurcation. They are kept for historical reasons: the <code>"automatic"</c
 algorithm is much faster and more reliable.</p>
 <p>For \(\alpha&lt;1\), near the equilibrium, the <code>"linear"</code> update multiplies
 the distance to the equilibrium by about \(1+\epsilon m\) at each
-iteration, where \(m\) is the stability margin of the equilibrium (see
-<code><a href="sim_stability.html">sim_stability()</a></code>). As \(m\leq\alpha-1\), this factor is at most
-\(1-\epsilon(1-\alpha)\), and the algorithm needs up to about
+iteration, where \(m\leq\alpha-1\) is the stability margin of the
+equilibrium (see <code><a href="sim_stability.html">sim_stability()</a></code>): it needs up to about
 \(\log\delta/\log(1-\epsilon(1-\alpha))\) iterations (where
 \(\delta\) is <code>precision</code>), more than 100,000 for \(\alpha=0.99\)
-with the default values of <code>epsilon</code> and <code>precision</code>. This upper estimate
-is close to the actual number of iterations when \(m\) is close to
-\(\alpha-1\), which is the case when the range of interaction is long
-compared to the distances between the destinations, or when some
-destinations are close to each other. With a short range of interaction,
-the convergence can be much faster. The <code>"quadratic"</code> update multiplies the
-corrections by the attractivenesses: its speed depends on their scale, and
-it is much slower when some of them are small, as is common for
-\(\alpha\) close to one. For \(\alpha=1\), the convergence of both
-algorithms can be arbitrarily slow. The <code>"linear"</code> algorithm is also slow
-for \(\alpha\) slightly above one, where the destinations that vanish at
-the equilibrium first decay very slowly: the same formula with
-\(|1-\alpha|\) then gives a rough estimate of the number of iterations
-(a heuristic, not a bound). When \(|1-\alpha|&lt;0.1\), <code>blvim()</code> warns if
-the estimated number of iterations is larger than <code>iter_max</code> (for
-\(\alpha\leq 1\) only with the <code>"quadratic"</code> update), and always for
-\(\alpha=1\).</p>
+with the default values of <code>epsilon</code> and <code>precision</code>, and fewer with a short
+range of interaction. The <code>"quadratic"</code> update is much slower when some
+attractivenesses are small, as is common for \(\alpha\) close to one.
+For \(\alpha=1\), the convergence of both algorithms can be arbitrarily
+slow, and the <code>"linear"</code> algorithm is also slow for \(\alpha\) slightly
+above one, where the destinations that vanish at the equilibrium first
+decay very slowly (the same estimate with \(|1-\alpha|\) is then a
+heuristic, not a bound; see <code><a href="../articles/potential.html">vignette("potential")</a></code> for the details). When
+\(|1-\alpha|&lt;0.1\), <code>blvim()</code> warns if the estimated number of
+iterations is larger than <code>iter_max</code>, and always for
+\(\alpha=1\): with the <code>"linear"</code> update for \(\alpha\) on both sides
+of one, with the <code>"quadratic"</code> update only for \(\alpha\leq 1\).</p>
 <p>For \(\alpha&lt;1\), a destination whose attractiveness is zero keeps a
 zero attractiveness with both update rules, while the equilibrium has
 positive attractivenesses only. Started on a face of the simplex, the
@@ -539,11 +580,24 @@ with vanishing destinations (for \(\alpha&lt;1\), \(g_j\) is infinite
 when \(U_j=0\), and so is \(\gamma\)). An algorithm has converged
 when</p>
 <p>$$
-  \gamma \leq \delta\,(1 + s),
+  \gamma \leq \delta\,s,
   \qquad
-  s = \max\left(1, \sum_i X_i, \max_j |g_j|\right),
+  s = \max\left(\sum_i X_i, \max_j |g_j|\right),
 $$</p>
-<p>where \(\delta\) is specified by <code>precision</code>. As the iterates of the
+<p>where \(\delta\) is specified by <code>precision</code>. As \(\gamma\) and
+\(s\) are proportional to \(\sum_i X_i\), the test does not depend
+on the scale of the productions: near an equilibrium, it requires the
+largest relative excess to be smaller than about \(\delta\). For \(\alpha=1\), as
+the potential is concave, \(\gamma\) bounds the distance between the
+potential of the result and the maximum potential: a converged result is a
+certified global maximum. The gap bounds the potential, not the
+attractivenesses: when the potential is almost flat between the maximum and
+a point where a destination that vanishes at the maximum keeps a small
+attractiveness, this point can reach the precision. The sequential
+quadratic programming method used by <code>"automatic"</code> for \(\alpha=1\)
+therefore also requires the solution of its next quadratic subproblem to
+keep the active destinations of the current point (see <code><a href="sim_active.html">sim_active()</a></code>),
+and takes its step otherwise. As the iterates of the
 <code>"quadratic"</code> algorithm do not satisfy the constraint
 \(\sum_j \kappa_j Z_j = \sum_i X_i\), this algorithm also requires its
 relative residual,
@@ -643,7 +697,11 @@ to follow the restrictions documented in <code><a href="origin_positions.html">o
 <li><p><code>variables</code> is used to specify location variables and its content has
 to follow the restrictions documented in <code><a href="origin_variables.html">origin_variables&lt;-()</a></code> and
 <code><a href="destination_variables.html">destination_variables&lt;-()</a></code></p></li>
-</ul></div>
+</ul><p>The location data are checked before any calculation. When <code>bipartite</code> is
+<code>FALSE</code>, a single set of locations plays both roles: the data given in one
+of <code>origin_data</code> and <code>destination_data</code> are used for both, the other being
+left to <code>NULL</code>.</p>
+</div>
 
     </div>
     <div class="section level2">
@@ -659,6 +717,10 @@ Journal of the Royal Society Interface, 5, 865-871.
 <p>Osawa, M., Akamatsu, T., &amp; Kogure, Y. (2025). "Most likely retail
 agglomeration patterns: Potential maximization and stochastic stability of
 spatial equilibria". <a href="https://arxiv.org/abs/2011.06778v2" class="external-link">https://arxiv.org/abs/2011.06778v2</a></p>
+<p>Kim, Y., Carbonetto, P., Stephens, M., &amp; Anitescu, M. (2020). "A Fast
+Algorithm for Maximum Likelihood Estimation of Mixture Proportions Using
+Sequential Quadratic Programming", Journal of Computational and Graphical
+Statistics, 29(2), 261-273. <a href="https://doi.org/10.1080/10618600.2019.1689985" class="external-link">doi:10.1080/10618600.2019.1689985</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -679,7 +741,7 @@ fitted models can be obtained with <code><a href="sim_logs.html">sim_logs()</a><
 <span class="r-in"><span><span class="co"># Rescale attractivenesses to total production</span></span></span>
 <span class="r-in"><span><span class="va">attractiveness</span> <span class="op">&lt;-</span> <span class="va">attractiveness</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">attractiveness</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">production</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Default algorithm: gradient ascent on the potential for alpha &gt;= 1</span></span></span>
+<span class="r-in"><span><span class="co"># Default algorithm: gradient ascent on the potential for alpha &gt; 1</span></span></span>
 <span class="r-in"><span><span class="va">gradient_flows</span> <span class="op">&lt;-</span> <span class="fu">blvim</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">distances</span>, <span class="va">production</span>, <span class="fl">1.5</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">250</span>, <span class="va">attractiveness</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
@@ -688,7 +750,21 @@ fitted models can be obtained with <code><a href="sim_logs.html">sim_logs()</a><
 <span class="r-out co"><span class="r-pr">#&gt;</span> • Model: Wilson's production constrained</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> • Parameters: return to scale (alpha) = <span style="color: #0000BB;">1.5</span> and inverse cost scale (beta) =</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">0.004</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ℹ The BLV model converged after <span style="color: #0000BB;">12</span> iterations.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ℹ The BLV model converged after <span style="color: #0000BB;">34</span> iterations.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ℹ For alpha &gt; 1, the potential can have several local maxima: the model is the</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> one reached from its starting point. Several starting points or</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> `search = "local"` can find better ones (see `blvim()`).</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># sequential quadratic programming for alpha = 1</span></span></span>
+<span class="r-in"><span><span class="va">sqp_flows</span> <span class="op">&lt;-</span> <span class="fu">blvim</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">distances</span>, <span class="va">production</span>, <span class="fl">1</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">250</span>, <span class="va">attractiveness</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="sim_diagnostic.html">sim_diagnostic</a></span><span class="op">(</span><span class="va">sqp_flows</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> BLV model obtained with the "sqp" algorithm.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ℹ The algorithm converged after <span style="color: #0000BB;">5</span> iterations:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> • Number of potential evaluations: <span style="color: #0000BB;">5</span>.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> • Duality gap: <span style="color: #0000BB;">4.961827e-10</span>.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> • Return status: "converged".</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># and Newton method for alpha &lt; 1</span></span></span>
 <span class="r-in"><span><span class="va">newton_flows</span> <span class="op">&lt;-</span> <span class="fu">blvim</span><span class="op">(</span></span></span>
@@ -698,7 +774,7 @@ fitted models can be obtained with <code><a href="sim_logs.html">sim_logs()</a><
 <span class="r-out co"><span class="r-pr">#&gt;</span> BLV model obtained with the "newton" algorithm.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ℹ The algorithm converged after <span style="color: #0000BB;">4</span> iterations:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> • Number of flow evaluations: <span style="color: #0000BB;">4</span>.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> • Duality gap: <span style="color: #0000BB;">4.815592e-12</span>.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> • Duality gap: <span style="color: #0000BB;">4.819478e-12</span>.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> • Return status: "converged".</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Gradient ascent using the geometry of the attractivenesses</span></span></span>
@@ -714,9 +790,9 @@ fitted models can be obtained with <code><a href="sim_logs.html">sim_logs()</a><
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="sim_diagnostic.html">sim_diagnostic</a></span><span class="op">(</span><span class="va">linear_flows</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> BLV model obtained with the "linear" algorithm.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ℹ The algorithm converged after <span style="color: #0000BB;">3396</span> iterations:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> • Number of flow evaluations: <span style="color: #0000BB;">3396</span>.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> • Duality gap: <span style="color: #0000BB;">1.099943e-05</span>.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ℹ The algorithm converged after <span style="color: #0000BB;">3428</span> iterations:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> • Number of flow evaluations: <span style="color: #0000BB;">3428</span>.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> • Duality gap: <span style="color: #0000BB;">9.980856e-06</span>.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> • Estimated convergence rate: <span style="color: #0000BB;">0.9969679</span>.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> • Return status: "converged".</span>
 <span class="r-in"><span></span></span>

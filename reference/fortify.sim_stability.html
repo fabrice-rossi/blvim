@@ -27,13 +27,15 @@ function to produce its graphical representations."><meta property="og:image" co
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/tutorial.html">Get started</a></li>
+<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
+    <li><a class="dropdown-item" href="../articles/khabur.html">Case study: settlements of the Khabur Triangle</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
@@ -179,13 +181,13 @@ as the last columns, prefixed by <code>destination_</code>, as in <code><a href=
 <span class="r-in"><span><span class="va">stability</span> <span class="op">&lt;-</span> <span class="fu"><a href="sim_stability.html">sim_stability</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/fortify.html" class="external-link">fortify</a></span><span class="op">(</span><span class="va">stability</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    rank       rate            kind</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1     1 -0.4346899      eigenvalue</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2     2 -0.6300408      eigenvalue</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3     3 -0.6395749      eigenvalue</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4     4 -0.7984522      eigenvalue</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5     5 -0.8480084      eigenvalue</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     1 -0.4346903      eigenvalue</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2     2 -0.6300409      eigenvalue</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3     3 -0.6395746      eigenvalue</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4     4 -0.7984520      eigenvalue</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5     5 -0.8480085      eigenvalue</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6     6 -0.9202801      eigenvalue</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7     7 -0.9399668      eigenvalue</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7     7 -0.9399667      eigenvalue</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 8     8 -0.9767000      eigenvalue</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 9     9 -0.9864179      eigenvalue</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 10   10 -0.9890369      eigenvalue</span>
@@ -195,26 +197,26 @@ as the last columns, prefixed by <code>destination_</code>, as in <code><a href=
 <span class="r-out co"><span class="r-pr">#&gt;</span> 14   14 -1.0000000 transverse rate</span>
 <span class="r-in"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/fortify.html" class="external-link">fortify</a></span><span class="op">(</span><span class="va">stability</span>, type <span class="op">=</span> <span class="st">"eigenvector"</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    destination_idx     component          name</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                1 -4.911542e-04         Paris</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                2 -1.725885e-06     Marseille</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                1 -4.911536e-04         Paris</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                2 -1.725908e-06     Marseille</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3                3  0.000000e+00          Lyon</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                4 -8.034759e-05      Toulouse</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5                5  2.935973e-07          Nice</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                4 -8.034789e-05      Toulouse</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5                5  2.936012e-07          Nice</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6                6 -7.024686e-01        Nantes</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7                7  3.985570e-06   Montpellier</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8                8 -4.332975e-07    Strasbourg</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9                9  2.818678e-03      Bordeaux</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7                7  3.985607e-06   Montpellier</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8                8 -4.332974e-07    Strasbourg</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9                9  2.818679e-03      Bordeaux</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 10              10  1.127957e-04         Lille</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 11              11  7.116138e-01        Rennes</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 12              12  0.000000e+00        Toulon</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 13              13  1.240605e-04         Reims</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 14              14  5.090274e-06 Saint-Étienne</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 15              15 -1.163650e-02      Le Havre</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13              13  1.240603e-04         Reims</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 14              14  5.090269e-06 Saint-Étienne</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 15              15 -1.163651e-02      Le Havre</span>
 <span class="r-in"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/fortify.html" class="external-link">fortify</a></span><span class="op">(</span><span class="va">stability</span>, type <span class="op">=</span> <span class="st">"eigenvector"</span>, with_positions <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   longitude latitude destination_idx  component</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1   -1.5543  47.2184               6 -0.7024686</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2   -1.6801  48.1116              11  0.7116138</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3    0.1078  49.4943              15 -0.0116365</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   longitude latitude destination_idx   component</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   -1.5543  47.2184               6 -0.70246858</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   -1.6801  48.1116              11  0.71161384</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3    0.1078  49.4943              15 -0.01163651</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

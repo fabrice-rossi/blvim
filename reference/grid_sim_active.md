@@ -72,5 +72,5 @@ dim(g_active)
 #> [1] 12 15
 ## number of active destinations of each model
 rowSums(g_active)
-#>  [1] 1 1 1 2 1 1 2 2 1 9 2 2
+#>  [1] 1 1 1 2 2 2 7 3 2 9 7 2
 ```

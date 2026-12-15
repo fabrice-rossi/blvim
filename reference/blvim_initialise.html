@@ -27,13 +27,15 @@ known."><meta property="og:image" content="https://fabrice-rossi.github.io/blvim
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/tutorial.html">Get started</a></li>
+<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
+    <li><a class="dropdown-item" href="../articles/khabur.html">Case study: settlements of the Khabur Triangle</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
@@ -77,8 +79,9 @@ known.</p>
 
 <dl><dt id="arg-generator">generator<a class="anchor" aria-label="anchor" href="#arg-generator"></a></dt>
 <dd><p>A function used to generate initial attractivenesses.
-Its first argument must be <code>context</code>. The default uses
-<code><a href="sample_weighted_simplex.html">sample_weighted_simplex()</a></code>.</p></dd>
+Its first argument must be <code>context</code>. The default,
+<code><a href="blvim_simplex_initialise.html">blvim_simplex_initialise()</a></code>, samples starting points on the weighted
+simplex with <code><a href="sample_weighted_simplex.html">sample_weighted_simplex()</a></code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -102,13 +105,14 @@ return either:</p><ul><li><p>a numeric vector representing one initial configura
 the grid when the generator is shared by the models computed by
 <code><a href="grid_blvim.html">grid_blvim()</a></code> with <code>shared_start = TRUE</code>);</p></li>
 <li><p><code>kappa</code>: the conversion factors expanded to one value per destination;</p></li>
-<li><p><code>C</code>: total production, equal to <code>sum(X)</code>;</p></li>
+<li><p><code>X_tot</code>: the total production, equal to <code>sum(X)</code> (denoted \(X_{\rm tot}\)
+in the vignettes);</p></li>
 <li><p><code>bipartite</code>: whether the model is bipartite;</p></li>
 <li><p><code>n_origins</code>: number of origins;</p></li>
 <li><p><code>n_destinations</code>: number of destinations.</p></li>
-</ul><p>Some of the parameters can easily be deduced from others (<code>C</code>, <code>n_origins</code>
-and <code>n_destinations</code>) but are included to simplify the design of
-initialisers.</p>
+</ul><p>Some of the parameters can easily be deduced from others (<code>X_tot</code>,
+<code>n_origins</code> and <code>n_destinations</code>) but are included to simplify the design
+of initialisers.</p>
 <p>Additional arguments supplied through <code>...</code> are stored in the specification
 and passed to <code>generator</code> when starting points are generated.</p>
     </div>
@@ -123,6 +127,32 @@ and <code><a href="sim_runs.html">sim_runs()</a></code> for the results of the m
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Ten starting points from the default simplex generator</span></span></span>
 <span class="r-in"><span><span class="va">initialise</span> <span class="op">&lt;-</span> <span class="fu">blvim_initialise</span><span class="op">(</span>n <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># The generator is evaluated by blvim() with the context of the model</span></span></span>
+<span class="r-in"><span><span class="va">distances</span> <span class="op">&lt;-</span> <span class="va">french_cities_distances</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">]</span> <span class="op">/</span> <span class="fl">1000</span></span></span>
+<span class="r-in"><span><span class="va">production</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">10</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="blvim.html">blvim</a></span><span class="op">(</span><span class="va">distances</span>, <span class="va">production</span>, <span class="fl">1.5</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">100</span>, Z <span class="op">=</span> <span class="va">initialise</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="fu"><a href="sim_logs.html">sim_logs</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">Summary of </span><span style="color: #0000BB; font-weight: bold;">10</span><span style="font-weight: bold;"> runs of blvim</span> ──</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> • <span style="color: #0000BB;">10</span> of <span style="color: #0000BB;">10</span> runs converged.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> • Status: converged (10).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> • Iterations: median <span style="color: #0000BB;">35.5</span>, range [<span style="color: #0000BB;">26</span>, <span style="color: #0000BB;">54</span>].</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> • Evaluations: median <span style="color: #0000BB;">45</span>, range [<span style="color: #0000BB;">33</span>, <span style="color: #0000BB;">68</span>].</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> • Largest duality gap of the converged runs: <span style="color: #0000BB;">9.641e-06</span>.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ── Final configurations </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">5</span> distinct configurations. The best one (potential <span style="color: #0000BB;">-8.43168</span>, <span style="color: #0000BB;">8</span> active</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> destinations) was reached by <span style="color: #0000BB;">5</span> of <span style="color: #0000BB;">10</span> runs.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> The second best potential is <span style="color: #0000BB;">-8.561907</span> (difference <span style="color: #0000BB;">0.1302</span>).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  configuration potential gap_to_best n_active runs share converged</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>              1  -8.43168   0.0000000        8    5   0.5         5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>              2  -8.56191   0.0130227        8    2   0.2         2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>              3  -8.59612   0.0164435        6    1   0.1         1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>              4  -8.60727   0.0175590        7    1   0.1         1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>              5  -9.13332   0.0701640        7    1   0.1         1</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Emphasise proper faces of the simplex</span></span></span>
 <span class="r-in"><span><span class="va">boundary_initialise</span> <span class="op">&lt;-</span> <span class="fu">blvim_initialise</span><span class="op">(</span></span></span>
@@ -141,7 +171,7 @@ and <code><a href="sim_runs.html">sim_runs()</a></code> for the results of the m
 <span class="r-in"><span>    nrow <span class="op">=</span> <span class="va">n</span>, byrow <span class="op">=</span> <span class="cn">TRUE</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="va">U</span> <span class="op">&lt;-</span> <span class="va">U</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">U</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/sweep.html" class="external-link">sweep</a></span><span class="op">(</span><span class="va">U</span> <span class="op">*</span> <span class="va">context</span><span class="op">$</span><span class="va">C</span>, <span class="fl">2</span>, <span class="va">context</span><span class="op">$</span><span class="va">kappa</span>, <span class="st">"/"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/sweep.html" class="external-link">sweep</a></span><span class="op">(</span><span class="va">U</span> <span class="op">*</span> <span class="va">context</span><span class="op">$</span><span class="va">X_tot</span>, <span class="fl">2</span>, <span class="va">context</span><span class="op">$</span><span class="va">kappa</span>, <span class="st">"/"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">initialise</span> <span class="op">&lt;-</span> <span class="fu">blvim_initialise</span><span class="op">(</span></span></span>
@@ -149,6 +179,7 @@ and <code><a href="sim_runs.html">sim_runs()</a></code> for the results of the m
 <span class="r-in"><span>  n <span class="op">=</span> <span class="fl">50</span>,</span></span>
 <span class="r-in"><span>  concentration <span class="op">=</span> <span class="fl">20</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="blvim.html">blvim</a></span><span class="op">(</span><span class="va">distances</span>, <span class="va">production</span>, <span class="fl">1.5</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">100</span>, Z <span class="op">=</span> <span class="va">initialise</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

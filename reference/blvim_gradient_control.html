@@ -7,19 +7,23 @@
   };
 </script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Control parameters for the blvim algorithms — blvim_gradient_control"><meta name="description" content="This function returns a list of parameters used to tune the projected
 gradient ascent of blvim(), used by the &quot;automatic&quot; algorithm for
-\(\alpha\geq 1\) and by the &quot;gradient_z&quot; algorithm. Most of these
+\(\alpha &amp;gt; 1\) and by the &quot;gradient_z&quot; algorithm. Most of these
 parameters control the line search algorithm, which is a standard
 backtracking method with the Armijo stopping criterion. The
 preconditioner parameter changes the geometry used for the gradient steps.
-The other algorithms of blvim(), including the Newton method used by
-&quot;automatic&quot; for \(\alpha&amp;lt;1\), use only the history parameter."><meta property="og:description" content="This function returns a list of parameters used to tune the projected
+The other algorithms of blvim(), including the methods used by
+&quot;automatic&quot; for \(\alpha\leq 1\) (sequential quadratic programming
+for \(\alpha=1\), Newton method for \(\alpha&amp;lt;1\)), use only the
+history parameter."><meta property="og:description" content="This function returns a list of parameters used to tune the projected
 gradient ascent of blvim(), used by the &quot;automatic&quot; algorithm for
-\(\alpha\geq 1\) and by the &quot;gradient_z&quot; algorithm. Most of these
+\(\alpha &amp;gt; 1\) and by the &quot;gradient_z&quot; algorithm. Most of these
 parameters control the line search algorithm, which is a standard
 backtracking method with the Armijo stopping criterion. The
 preconditioner parameter changes the geometry used for the gradient steps.
-The other algorithms of blvim(), including the Newton method used by
-&quot;automatic&quot; for \(\alpha&amp;lt;1\), use only the history parameter."><meta property="og:image" content="https://fabrice-rossi.github.io/blvim/logo.svg"></head><body>
+The other algorithms of blvim(), including the methods used by
+&quot;automatic&quot; for \(\alpha\leq 1\) (sequential quadratic programming
+for \(\alpha=1\), Newton method for \(\alpha&amp;lt;1\)), use only the
+history parameter."><meta property="og:image" content="https://fabrice-rossi.github.io/blvim/logo.svg"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -35,13 +39,15 @@ The other algorithms of blvim(), including the Newton method used by
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/tutorial.html">Get started</a></li>
+<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
+    <li><a class="dropdown-item" href="../articles/khabur.html">Case study: settlements of the Khabur Triangle</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
@@ -70,12 +76,14 @@ The other algorithms of blvim(), including the Newton method used by
     <div class="ref-description section level2">
     <p>This function returns a list of parameters used to tune the projected
 gradient ascent of <code><a href="blvim.html">blvim()</a></code>, used by the <code>"automatic"</code> algorithm for
-\(\alpha\geq 1\) and by the <code>"gradient_z"</code> algorithm. Most of these
+\(\alpha &gt; 1\) and by the <code>"gradient_z"</code> algorithm. Most of these
 parameters control the line search algorithm, which is a standard
 backtracking method with the Armijo stopping criterion. The
 <code>preconditioner</code> parameter changes the geometry used for the gradient steps.
-The other algorithms of <code><a href="blvim.html">blvim()</a></code>, including the Newton method used by
-<code>"automatic"</code> for \(\alpha&lt;1\), use only the <code>history</code> parameter.</p>
+The other algorithms of <code><a href="blvim.html">blvim()</a></code>, including the methods used by
+<code>"automatic"</code> for \(\alpha\leq 1\) (sequential quadratic programming
+for \(\alpha=1\), Newton method for \(\alpha&lt;1\)), use only the
+<code>history</code> parameter.</p>
     </div>
 
     <div class="section level2">
@@ -96,22 +104,27 @@ The other algorithms of <code><a href="blvim.html">blvim()</a></code>, including
 
 
 <dl><dt id="arg-rho-init">rho_init<a class="anchor" aria-label="anchor" href="#arg-rho-init"></a></dt>
-<dd><p>Initial value of the gradient step in the line search. The
-step is applied to the rescaled attractivenesses \(U_j\), which sum to
-one, and has the same meaning for the gradient ascent of <code>"automatic"</code>
-and for <code>"gradient_z"</code>; see <code><a href="blvim.html">blvim()</a></code>.</p></dd>
+<dd><p>Initial value of the gradient step in the line search, a
+positive number. The step is applied to the rescaled attractivenesses
+\(U_j\), which sum to one, along the gradient of the potential per
+unit of production, so that it does not depend on the scale of the
+productions. It has the same meaning for the gradient ascent of
+<code>"automatic"</code> and for <code>"gradient_z"</code>; see <code><a href="blvim.html">blvim()</a></code>.</p></dd>
 
 
 <dt id="arg-shrink">shrink<a class="anchor" aria-label="anchor" href="#arg-shrink"></a></dt>
-<dd><p>Shrink factor for the gradient step in the line search.</p></dd>
+<dd><p>Shrink factor for the gradient step in the line search, a
+number in \((0, 1)\).</p></dd>
 
 
 <dt id="arg-sufficient-increase">sufficient_increase<a class="anchor" aria-label="anchor" href="#arg-sufficient-increase"></a></dt>
-<dd><p>Relative sufficient increase in the line search.</p></dd>
+<dd><p>Relative sufficient increase in the line search,
+a number in \((0, 1)\).</p></dd>
 
 
 <dt id="arg-ls-iter-max">ls_iter_max<a class="anchor" aria-label="anchor" href="#arg-ls-iter-max"></a></dt>
-<dd><p>Maximum number of iterations of the line search.</p></dd>
+<dd><p>Maximum number of iterations of the line search, a
+positive integer.</p></dd>
 
 
 <dt id="arg-preconditioner">preconditioner<a class="anchor" aria-label="anchor" href="#arg-preconditioner"></a></dt>
@@ -150,8 +163,7 @@ the steps allowed by <code>rho_init</code>. A short first step keeps the ascent 
 to its starting point: with \(\alpha&gt;1\), a long first step can set
 small attractivenesses to zero, from where they cannot grow again. With
 <code>NULL</code>, the first trial step is given by <code>rho_init</code> only, whose effect
-depends on the scale of the gradient, proportional to the total
-production.</p></dd>
+depends on the size of the gradient.</p></dd>
 
 </dl></div>
     <div class="section level2">

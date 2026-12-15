@@ -5,6 +5,7 @@
 <url><loc>https://fabrice-rossi.github.io/blvim/articles/graphics.html</loc></url>
 <url><loc>https://fabrice-rossi.github.io/blvim/articles/grid.html</loc></url>
 <url><loc>https://fabrice-rossi.github.io/blvim/articles/index.html</loc></url>
+<url><loc>https://fabrice-rossi.github.io/blvim/articles/khabur.html</loc></url>
 <url><loc>https://fabrice-rossi.github.io/blvim/articles/potential.html</loc></url>
 <url><loc>https://fabrice-rossi.github.io/blvim/articles/stability.html</loc></url>
 <url><loc>https://fabrice-rossi.github.io/blvim/articles/theory.html</loc></url>
@@ -28,6 +29,7 @@
 <url><loc>https://fabrice-rossi.github.io/blvim/reference/blvim_initialise.html</loc></url>
 <url><loc>https://fabrice-rossi.github.io/blvim/reference/blvim_simplex_initialise.html</loc></url>
 <url><loc>https://fabrice-rossi.github.io/blvim/reference/c.sim_list.html</loc></url>
+<url><loc>https://fabrice-rossi.github.io/blvim/reference/calibrate_beta.html</loc></url>
 <url><loc>https://fabrice-rossi.github.io/blvim/reference/costs.html</loc></url>
 <url><loc>https://fabrice-rossi.github.io/blvim/reference/costs.sim_list.html</loc></url>
 <url><loc>https://fabrice-rossi.github.io/blvim/reference/destination_flow.html</loc></url>
@@ -51,7 +53,9 @@
 <url><loc>https://fabrice-rossi.github.io/blvim/reference/grid_destination_flow.html</loc></url>
 <url><loc>https://fabrice-rossi.github.io/blvim/reference/grid_diversity.html</loc></url>
 <url><loc>https://fabrice-rossi.github.io/blvim/reference/grid_is_terminal.html</loc></url>
+<url><loc>https://fabrice-rossi.github.io/blvim/reference/grid_mean_cost.html</loc></url>
 <url><loc>https://fabrice-rossi.github.io/blvim/reference/grid_sim_active.html</loc></url>
+<url><loc>https://fabrice-rossi.github.io/blvim/reference/grid_sim_coactivation.html</loc></url>
 <url><loc>https://fabrice-rossi.github.io/blvim/reference/grid_sim_converged.html</loc></url>
 <url><loc>https://fabrice-rossi.github.io/blvim/reference/grid_sim_history.html</loc></url>
 <url><loc>https://fabrice-rossi.github.io/blvim/reference/grid_sim_iterations.html</loc></url>
@@ -62,11 +66,16 @@
 <url><loc>https://fabrice-rossi.github.io/blvim/reference/initial_attractiveness.html</loc></url>
 <url><loc>https://fabrice-rossi.github.io/blvim/reference/inverse_cost.html</loc></url>
 <url><loc>https://fabrice-rossi.github.io/blvim/reference/is_terminal.html</loc></url>
+<url><loc>https://fabrice-rossi.github.io/blvim/reference/khabur_mba_costs.html</loc></url>
+<url><loc>https://fabrice-rossi.github.io/blvim/reference/khabur_mba_sites.html</loc></url>
+<url><loc>https://fabrice-rossi.github.io/blvim/reference/khabur_rivers.html</loc></url>
 <url><loc>https://fabrice-rossi.github.io/blvim/reference/location_autoplot.html</loc></url>
+<url><loc>https://fabrice-rossi.github.io/blvim/reference/location_data.html</loc></url>
 <url><loc>https://fabrice-rossi.github.io/blvim/reference/location_names.html</loc></url>
 <url><loc>https://fabrice-rossi.github.io/blvim/reference/location_positions.html</loc></url>
 <url><loc>https://fabrice-rossi.github.io/blvim/reference/location_variables.html</loc></url>
 <url><loc>https://fabrice-rossi.github.io/blvim/reference/main_flows.html</loc></url>
+<url><loc>https://fabrice-rossi.github.io/blvim/reference/mean_cost.html</loc></url>
 <url><loc>https://fabrice-rossi.github.io/blvim/reference/median.sim_list.html</loc></url>
 <url><loc>https://fabrice-rossi.github.io/blvim/reference/names-set-.sim_df.html</loc></url>
 <url><loc>https://fabrice-rossi.github.io/blvim/reference/nd_graph.html</loc></url>
@@ -79,6 +88,7 @@
 <url><loc>https://fabrice-rossi.github.io/blvim/reference/sample_weighted_simplex.html</loc></url>
 <url><loc>https://fabrice-rossi.github.io/blvim/reference/sim_active.html</loc></url>
 <url><loc>https://fabrice-rossi.github.io/blvim/reference/sim_column.html</loc></url>
+<url><loc>https://fabrice-rossi.github.io/blvim/reference/sim_configurations.html</loc></url>
 <url><loc>https://fabrice-rossi.github.io/blvim/reference/sim_converged.html</loc></url>
 <url><loc>https://fabrice-rossi.github.io/blvim/reference/sim_conversion.html</loc></url>
 <url><loc>https://fabrice-rossi.github.io/blvim/reference/sim_df.html</loc></url>
@@ -100,7 +110,10 @@
 <url><loc>https://fabrice-rossi.github.io/blvim/reference/static_blvim.html</loc></url>
 <url><loc>https://fabrice-rossi.github.io/blvim/reference/summary.blvim_history.html</loc></url>
 <url><loc>https://fabrice-rossi.github.io/blvim/reference/summary.blvim_logs.html</loc></url>
+<url><loc>https://fabrice-rossi.github.io/blvim/reference/summary.sim.html</loc></url>
+<url><loc>https://fabrice-rossi.github.io/blvim/reference/summary.sim_df.html</loc></url>
 <url><loc>https://fabrice-rossi.github.io/blvim/reference/summary.sim_list.html</loc></url>
+<url><loc>https://fabrice-rossi.github.io/blvim/reference/summary.sim_sensitivity.html</loc></url>
 <url><loc>https://fabrice-rossi.github.io/blvim/reference/terminals.html</loc></url>
 </urlset>
 

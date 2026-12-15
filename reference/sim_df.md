@@ -44,6 +44,9 @@ following columns:
   [`diversity()`](https://fabrice-rossi.github.io/blvim/reference/diversity.md)
   (Shannon's diversity)
 
+- `mean_cost`: mean cost of the trips of the model,
+  [`mean_cost()`](https://fabrice-rossi.github.io/blvim/reference/mean_cost.md)
+
 - `potential`: model potential
   [`sim_potential()`](https://fabrice-rossi.github.io/blvim/reference/sim_potential.md)
 
@@ -93,7 +96,7 @@ all_flows_df <- sim_df(all_flows)
 all_flows_df$converged
 #>  [1] TRUE TRUE TRUE TRUE TRUE TRUE TRUE TRUE TRUE TRUE TRUE TRUE TRUE TRUE TRUE
 ## change the name of the sim column
-names(all_flows_df)[7] <- "models"
+names(all_flows_df)[names(all_flows_df) == "sim"] <- "models"
 ## still a sim_df
 class(all_flows_df)
 #> [1] "sim_df"     "data.frame"

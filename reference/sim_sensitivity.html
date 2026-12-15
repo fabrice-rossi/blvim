@@ -29,13 +29,15 @@ equilibrium is not defined."><meta property="og:image" content="https://fabrice-
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/tutorial.html">Get started</a></li>
+<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
+    <li><a class="dropdown-item" href="../articles/khabur.html">Case study: settlements of the Khabur Triangle</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
@@ -77,7 +79,13 @@ equilibrium is not defined.</p>
 <span><span class="fu">sim_sensitivity</span><span class="op">(</span><span class="va">sim</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'sim_blvim'</span></span>
-<span><span class="fu">sim_sensitivity</span><span class="op">(</span><span class="va">sim</span>, active_tolerance <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="fu">sim_sensitivity</span><span class="op">(</span></span>
+<span>  <span class="va">sim</span>,</span>
+<span>  active_tolerance <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  cost_parameter <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"beta"</span>, <span class="st">"cost_scale"</span>, <span class="st">"beta/alpha"</span><span class="op">)</span>,</span>
+<span>  elasticity <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'sim_list'</span></span>
 <span><span class="fu">sim_sensitivity</span><span class="op">(</span><span class="va">sim</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
@@ -102,18 +110,32 @@ the rescaled attractivenesses above which a destination is considered
 active. <code>NULL</code> uses the tolerance of the model (see the Tolerance of the
 active destinations section of <code><a href="sim_active.html">sim_active()</a></code>)</p></dd>
 
+
+<dt id="arg-cost-parameter">cost_parameter<a class="anchor" aria-label="anchor" href="#arg-cost-parameter"></a></dt>
+<dd><p>the second parameter of the derivatives: <code>"beta"</code>
+(default), <code>"cost_scale"</code> (\(1/\beta\)) or <code>"beta/alpha"</code> (see the
+Other parameters and elasticities section)</p></dd>
+
+
+<dt id="arg-elasticity">elasticity<a class="anchor" aria-label="anchor" href="#arg-elasticity"></a></dt>
+<dd><p>if <code>TRUE</code>, the function returns the elasticities of the
+attractivenesses instead of their derivatives (see the Other parameters
+and elasticities section). Defaults to <code>FALSE</code></p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>an object of class <code>sim_sensitivity</code>: a \(p\times 2\) matrix,
 where \(p\) is the number of destinations, with columns <code>alpha</code> and
-<code>beta</code> containing the derivatives of the attractivenesses with respect to
-the corresponding parameter, or <code>NA</code> when the equilibrium is not defined.
-The positions and the variables of the destinations (see
+<code>beta</code> (or the column named by <code>cost_parameter</code>) containing the
+derivatives (or the elasticities) of the attractivenesses with respect
+to the corresponding parameter, or <code>NA</code> when the equilibrium is not
+defined. The positions and the variables of the destinations (see
 <code><a href="destination_positions.html">destination_positions()</a></code> and <code><a href="destination_variables.html">destination_variables()</a></code>) are kept in the
 <code>positions</code> and <code>variables</code> attributes for <code><a href="autoplot.sim_sensitivity.html">autoplot.sim_sensitivity()</a></code>
-and <code><a href="fortify.sim_sensitivity.html">fortify.sim_sensitivity()</a></code>. For a
-<code>sim_list</code>, a list of such objects, one per model.</p>
+and <code><a href="fortify.sim_sensitivity.html">fortify.sim_sensitivity()</a></code>, and the <code>elasticity</code> attribute says
+whether the values are elasticities. For a <code>sim_list</code>, a list of such
+objects, one per model.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -142,6 +164,44 @@ equilibrium only, i.e. for a converged model (see <code><a href="sim_converged.h
 <code><a href="../articles/stability.html">vignette("stability")</a></code> for details.</p>
     </div>
     <div class="section level2">
+    <h2 id="other-parameters-and-elasticities">Other parameters and elasticities<a class="anchor" aria-label="anchor" href="#other-parameters-and-elasticities"></a></h2>
+
+
+
+<p>The second parameter can be changed with <code>cost_parameter</code>:</p><ul><li><p><code>"beta"</code> (default): the derivatives with respect to \(\alpha\) (at fixed
+\(\beta\)) and to \(\beta\) (at fixed \(\alpha\));</p></li>
+<li><p><code>"cost_scale"</code>: the derivative with respect to the cost scale
+\(1/\beta\) (at fixed \(\alpha\)), in units of attractiveness per
+unit of cost, \(dZ^*_j/d(1/\beta)=-\beta^2dZ^*_j/d\beta\). The
+derivative with respect to \(\alpha\) does not change;</p></li>
+<li><p><code>"beta/alpha"</code>: the derivatives in the parameters \(\alpha\) and
+\(\gamma=\beta/\alpha\). As the probability of a trip from \(i\) to
+\(j\) is proportional to \((Z_j\exp(-\gamma c_{ij}))^\alpha\),
+\(\gamma\) sets the weights \(Z_j\exp(-\gamma c_{ij})\) of the
+destinations and \(\alpha\) how strongly the trips concentrate on the
+destinations of largest weight. A change of \(\alpha\) at fixed
+\(\beta\) changes both, which is why the derivatives with respect to
+\(\alpha\) and \(\beta\) are often strongly (negatively)
+correlated. Here, the derivative with respect to \(\alpha\) is taken
+at fixed \(\gamma\), \(dZ^*_j/d\alpha+\gamma dZ^*_j/d\beta\), and
+the derivative with respect to \(\gamma\) at fixed \(\alpha\),
+\(\alpha dZ^*_j/d\beta\).</p></li>
+</ul><p>With <code>elasticity = TRUE</code>, the function returns the elasticities
+\((dZ^*_j/d\theta)(\theta/Z^*_j)\) instead of the derivatives: the
+relative change of the attractiveness per relative change of the
+parameter (e.g. in percents per percent). They do not depend on the units
+of the costs and of the attractivenesses, and can be compared between the
+parameters and between the destinations. They are defined for the active
+destinations only: those of the inactive destinations are set to zero, as
+their attractiveness remains zero. The elasticities with respect to
+\(1/\beta\) are the opposite of those with respect to \(\beta\), and
+those with respect to \(\beta/\alpha\) are equal to them; with
+<code>cost_parameter = "beta/alpha"</code>, the elasticity with respect to
+\(\alpha\) is the sum of the elasticities with respect to \(\alpha\)
+and \(\beta\) of the default parameters: the relative change of the
+attractiveness when both parameters increase by the same percentage.</p>
+    </div>
+    <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="sim_stability.html">sim_stability()</a></code>, <code><a href="sim_residual_jacobian.html">sim_residual_jacobian()</a></code>, <code><a href="attractiveness.html">attractiveness()</a></code>
 and <code><a href="autoplot.sim_sensitivity.html">autoplot.sim_sensitivity()</a></code> for graphical representations</p></div>
@@ -157,21 +217,39 @@ and <code><a href="autoplot.sim_sensitivity.html">autoplot.sim_sensitivity()</a>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">sim_sensitivity</span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               alpha         beta</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 75056  1.349305e-03  -1.51548488</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 13055  2.777844e-01 -29.25271114</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 75056  1.349302e-03  -1.51548359</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13055  2.777854e-01 -29.25286915</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 69123  0.000000e+00   0.00000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 31555  3.530414e-03  -0.33332218</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 06088 -1.196484e-01   7.58368788</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 44109  1.903734e-03  -0.17844931</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 34172 -1.671359e-01  21.25073120</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 67482 -8.300914e-05   0.02645888</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 33063 -1.248406e-04   0.07793389</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 59350 -1.255935e-04   0.54316657</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 35238 -1.930443e-03   0.02484328</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 31555  3.530426e-03  -0.33332259</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 06088 -1.196487e-01   7.58374327</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 44109  1.903769e-03  -0.17845632</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 34172 -1.671366e-01  21.25082715</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 67482 -8.300993e-05   0.02645931</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 33063 -1.248521e-04   0.07793884</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 59350 -1.255942e-04   0.54316685</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 35238 -1.930470e-03   0.02484607</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 83137  0.000000e+00   0.00000000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 51454 -1.124958e-03   0.36669523</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 42218  5.906819e-03   0.74578917</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 76351 -3.015227e-04   0.66066140</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 51454 -1.124958e-03   0.36669479</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 42218  5.906807e-03   0.74579398</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 76351 -3.015216e-04   0.66066139</span>
+<span class="r-in"><span><span class="co">## in percents per percent, the return to scale at a fixed beta / alpha</span></span></span>
+<span class="r-in"><span><span class="fu">sim_sensitivity</span><span class="op">(</span><span class="va">model</span>, cost_parameter <span class="op">=</span> <span class="st">"beta/alpha"</span>, elasticity <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>               alpha    beta/alpha</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 75056 -0.0281555725 -0.0301702127</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13055 -0.0806065746 -0.2800789253</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 69123  0.0000000000  0.0000000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 31555 -0.0013700681 -0.0066628340</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 06088 -0.0274839421  0.1499603130</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 44109 -0.0007117515 -0.0035605158</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 34172  0.1929490198  0.4704594349</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 67482  0.0004046856  0.0005292049</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 33063  0.0013716219  0.0015589169</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 59350  0.0106898824  0.0108785373</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 35238 -0.0024036654  0.0004979327</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 83137  0.0000000000  0.0000000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 51454  0.0056560774  0.0073463888</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 42218  0.0119142506  0.0074743799</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 76351  0.0127823304  0.0132353707</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

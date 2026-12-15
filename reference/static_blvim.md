@@ -23,43 +23,57 @@ static_blvim(
 
 - costs:
 
-  a cost matrix, without missing values. Infinite costs are allowed (an
+  A numeric cost matrix, with one row per origin and one column per
+  destination, without missing values. Infinite costs are allowed (an
   origin does not reach a destination) but each origin must reach at
   least one destination.
 
 - X:
 
-  a vector of production constraints
+  A numeric vector of positive production constraints, with one value
+  per origin.
 
 - alpha:
 
-  the return to scale parameter
+  A positive number, the return to scale parameter.
 
 - beta:
 
-  the inverse cost scale parameter
+  A positive number, the inverse cost scale parameter.
 
 - Z:
 
-  a vector of destination attractivenesses
+  A numeric vector of non-negative destination attractivenesses, with
+  one value per destination. Each origin must reach (with a finite cost)
+  at least one destination with a positive attractiveness.
 
 - bipartite:
 
-  when `TRUE` (default value), the origin and destination locations are
-  considered to be distinct. When `FALSE`, a single set of locations
-  plays both roles. This only affects functions specific to this latter
-  case, such as
-  [`terminals()`](https://fabrice-rossi.github.io/blvim/reference/terminals.md).
+  A logical scalar. When `TRUE` (default value), the origin and
+  destination locations are considered to be distinct. When `FALSE`, a
+  single set of locations plays both roles: the cost matrix must be
+  square, the origin and destination location data are identical (when
+  only one of `origin_data` and `destination_data` is given, it is used
+  for both; when both are given, they must be identical) and the
+  functions specific to this case, such as
+  [`terminals()`](https://fabrice-rossi.github.io/blvim/reference/terminals.md),
+  can be used. In
+  [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
+  and
+  [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md),
+  it also changes the default starting point (see the Initialisation and
+  multiple runs section of
+  [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)).
 
 - origin_data:
 
   `NULL` or a list of additional data about the origin locations (see
-  details)
+  the Location data section).
 
 - destination_data:
 
   `NULL` or a list of additional data about the destination locations
-  (see details)
+  (see the Location data section).
 
 ## Value
 
@@ -76,8 +90,8 @@ The model computes flows using the following parameters:
   the cost of having a "unitary" flow from origin location \\i\\ to
   destination location \\j\\
 
-- `X` (\\X\\) is a vector of size \\n\\ containing non-negative
-  production constraints for the \\n\\ origin locations
+- `X` (\\X\\) is a vector of size \\n\\ containing positive production
+  constraints for the \\n\\ origin locations
 
 - `alpha` (\\\alpha\\) is a return to scale parameter that enhances (or
   reduces if smaller than 1) the attractivenesses of destination
@@ -86,7 +100,7 @@ The model computes flows using the following parameters:
 - `beta` (\\\beta\\) is the inverse of a cost scale parameter, i.e.,
   costs are multiplied by `beta` in the model
 
-- `Z` (\\Z\\) is a vector of size \\p\\ containing the positive
+- `Z` (\\Z\\) is a vector of size \\p\\ containing the non-negative
   attractivenesses of the \\p\\ destination locations
 
 According to Wilson's model, the flow from origin location \\i\\ to
@@ -159,6 +173,11 @@ interpreted except for the following ones:
   [`origin_variables<-()`](https://fabrice-rossi.github.io/blvim/reference/origin_variables.md)
   and
   [`destination_variables<-()`](https://fabrice-rossi.github.io/blvim/reference/destination_variables.md)
+
+The location data are checked before any calculation. When `bipartite`
+is `FALSE`, a single set of locations plays both roles: the data given
+in one of `origin_data` and `destination_data` are used for both, the
+other being left to `NULL`.
 
 ## References
 

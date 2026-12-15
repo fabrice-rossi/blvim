@@ -49,5 +49,5 @@ model <- blvim(distances, production, 1.5, 1 / 50, attractiveness,
   bipartite = FALSE
 )
 sim_stability_margin(model)
-#> [1] -0.4346899
+#> [1] -0.4346903
 ```

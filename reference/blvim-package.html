@@ -7,10 +7,10 @@
   };
 </script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="blvim: Boltzmann–Lotka–Volterra Interaction Model — blvim-package"><meta name="description" content="
 Estimates Boltzmann–Lotka–Volterra (BLV) interaction model efficiently. Enables programmatic and graphical exploration of the solution space of BLV models when parameters are varied. See Wilson, A. (2008) doi:10.1098/rsif.2007.1288
-. Equilibria are computed by a projected gradient ascent of the potential introduced by Osawa, Akamatsu and Kogure (2025) doi:10.48550/arXiv.2011.06778
+. Equilibria are computed by a projected gradient ascent (or a Newton method when the potential is concave) of the potential introduced by Osawa, Akamatsu and Kogure (2025) doi:10.48550/arXiv.2011.06778
 , with multiple starting points, convergence diagnostics and a stability analysis of the equilibria."><meta property="og:description" content="
 Estimates Boltzmann–Lotka–Volterra (BLV) interaction model efficiently. Enables programmatic and graphical exploration of the solution space of BLV models when parameters are varied. See Wilson, A. (2008) doi:10.1098/rsif.2007.1288
-. Equilibria are computed by a projected gradient ascent of the potential introduced by Osawa, Akamatsu and Kogure (2025) doi:10.48550/arXiv.2011.06778
+. Equilibria are computed by a projected gradient ascent (or a Newton method when the potential is concave) of the potential introduced by Osawa, Akamatsu and Kogure (2025) doi:10.48550/arXiv.2011.06778
 , with multiple starting points, convergence diagnostics and a stability analysis of the equilibria."><meta property="og:image" content="https://fabrice-rossi.github.io/blvim/logo.svg"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -27,13 +27,15 @@ Estimates Boltzmann–Lotka–Volterra (BLV) interaction model efficiently. Enab
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/tutorial.html">Get started</a></li>
+<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
+    <li><a class="dropdown-item" href="../articles/khabur.html">Case study: settlements of the Khabur Triangle</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
@@ -62,11 +64,45 @@ Estimates Boltzmann–Lotka–Volterra (BLV) interaction model efficiently. Enab
     <div class="ref-description section level2">
     <p></p>
 <p>Estimates Boltzmann–Lotka–Volterra (BLV) interaction model efficiently. Enables programmatic and graphical exploration of the solution space of BLV models when parameters are varied. See Wilson, A. (2008) <a href="https://doi.org/10.1098/rsif.2007.1288" class="external-link">doi:10.1098/rsif.2007.1288</a>
-. Equilibria are computed by a projected gradient ascent of the potential introduced by Osawa, Akamatsu and Kogure (2025) <a href="https://doi.org/10.48550/arXiv.2011.06778" class="external-link">doi:10.48550/arXiv.2011.06778</a>
+. Equilibria are computed by a projected gradient ascent (or a Newton method when the potential is concave) of the potential introduced by Osawa, Akamatsu and Kogure (2025) <a href="https://doi.org/10.48550/arXiv.2011.06778" class="external-link">doi:10.48550/arXiv.2011.06778</a>
 , with multiple starting points, convergence diagnostics and a stability analysis of the equilibria.</p>
     </div>
 
 
+    <div class="section level2">
+    <h2 id="main-functions">Main functions<a class="anchor" aria-label="anchor" href="#main-functions"></a></h2>
+
+
+<ul><li><p><code><a href="blvim.html">blvim()</a></code> computes an equilibrium of the Boltzmann-Lotka-Volterra model
+(a local maximum of its potential, possibly from several starting points
+generated by <code><a href="blvim_initialise.html">blvim_initialise()</a></code>), and <code><a href="static_blvim.html">static_blvim()</a></code> the flows of the
+production-constrained model for given attractivenesses.</p></li>
+<li><p><code><a href="grid_blvim.html">grid_blvim()</a></code> computes the equilibria for a grid of values of
+\(\alpha\) and \(\beta\), as a <code>sim_list</code> collection; <code><a href="sim_df.html">sim_df()</a></code>
+turns it into a data frame and the <code>grid_*()</code> functions (such as
+<code><a href="grid_attractiveness.html">grid_attractiveness()</a></code> or <code><a href="grid_diversity.html">grid_diversity()</a></code>) extract the
+characteristics of its models.</p></li>
+<li><p><code><a href="flows.html">flows()</a></code>, <code><a href="attractiveness.html">attractiveness()</a></code>, <code><a href="destination_flow.html">destination_flow()</a></code>, <code><a href="diversity.html">diversity()</a></code>,
+<code><a href="terminals.html">terminals()</a></code> and <code><a href="nd_graph.html">nd_graph()</a></code> describe a model; <code><a href="sim_converged.html">sim_converged()</a></code>,
+<code><a href="sim_diagnostic.html">sim_diagnostic()</a></code>, <code><a href="sim_logs.html">sim_logs()</a></code> and <code><a href="sim_history.html">sim_history()</a></code> describe its
+calculation; <code><a href="sim_stability.html">sim_stability()</a></code> and <code><a href="sim_sensitivity.html">sim_sensitivity()</a></code> analyse its
+stability and its sensitivity to the parameters.</p></li>
+<li><p>The <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> methods (<code><a href="autoplot.sim.html">autoplot.sim()</a></code>, <code><a href="autoplot.sim_list.html">autoplot.sim_list()</a></code>,
+<code><a href="autoplot.sim_df.html">autoplot.sim_df()</a></code>), <code><a href="grid_autoplot.html">grid_autoplot()</a></code>, <code><a href="grid_var_autoplot.html">grid_var_autoplot()</a></code> and
+<code><a href="location_autoplot.html">location_autoplot()</a></code> represent the models with <span class="pkg">ggplot2</span>.</p></li>
+</ul></div>
+    <div class="section level2">
+    <h2 id="vignettes">Vignettes<a class="anchor" aria-label="anchor" href="#vignettes"></a></h2>
+
+
+<ul><li><p><code><a href="../articles/tutorial.html">vignette("tutorial")</a></code>: a complete analysis, from the data to the
+interpretation of the equilibria;</p></li>
+<li><p><code><a href="../articles/graphics.html">vignette("graphics")</a></code>: the graphical representations of the models;</p></li>
+<li><p><code><a href="../articles/grid.html">vignette("grid")</a></code>: the systematic exploration of the parameter space;</p></li>
+<li><p><code><a href="../articles/theory.html">vignette("theory")</a></code>, <code><a href="../articles/potential.html">vignette("potential")</a></code> and
+<code><a href="../articles/stability.html">vignette("stability")</a></code>: the model, its potential and the algorithms,
+and the stability of its equilibria.</p></li>
+</ul></div>
     <div class="section level2">
     <h2 id="package-options">Package options<a class="anchor" aria-label="anchor" href="#package-options"></a></h2>
 

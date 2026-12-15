@@ -23,13 +23,15 @@ algorithm runs performed by blvim()."><meta property="og:image" content="https:/
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/tutorial.html">Get started</a></li>
+<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
+    <li><a class="dropdown-item" href="../articles/khabur.html">Case study: settlements of the Khabur Triangle</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
@@ -51,7 +53,7 @@ algorithm runs performed by blvim()."><meta property="og:image" content="https:/
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.svg" class="logo" alt=""><h1>Extract spatial interaction models produced by individual runs</h1>
-      <small class="dont-index">Source: <a href="https://github.com/fabrice-rossi/blvim/blob/main/R/dynamic.R" class="external-link"><code>R/dynamic.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/fabrice-rossi/blvim/blob/main/R/sim_runs.R" class="external-link"><code>R/sim_runs.R</code></a></small>
       <div class="d-none name"><code>sim_runs.Rd</code></div>
     </div>
 
@@ -68,7 +70,8 @@ algorithm runs performed by <code><a href="blvim.html">blvim()</a></code>.</p>
 <span>  configuration_tolerance <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  active_tolerance <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  top <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  potential_gap <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  potential_gap <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  gap_type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"production"</span>, <span class="st">"relative"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -109,8 +112,16 @@ is <code>TRUE</code>), see the Selection of the best runs section.</p></dd>
 
 <dt id="arg-potential-gap">potential_gap<a class="anchor" aria-label="anchor" href="#arg-potential-gap"></a></dt>
 <dd><p><code>NULL</code> (default) or a non-negative number: the largest
-relative gap between the potential of a kept run and the best potential,
-see the Selection of the best runs section.</p></dd>
+gap between the potential of a kept run and the best potential, per unit
+of production by default (see <code>gap_type</code> and the Selection of the best
+runs section).</p></dd>
+
+
+<dt id="arg-gap-type">gap_type<a class="anchor" aria-label="anchor" href="#arg-gap-type"></a></dt>
+<dd><p>the measure of the gap used by <code>potential_gap</code>:
+<code>"production"</code> (default), the gap per unit of production, or
+<code>"relative"</code>, the gap relative to the best potential (see the Selection
+of the best runs section).</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -119,7 +130,8 @@ see the Selection of the best runs section.</p></dd>
 produced by the algorithm runs.</p>
 <p>For a single run, a one-element <code>sim_list</code> containing <code>sim</code> is returned. For
 multiple runs retained with <code>keep_runs = TRUE</code>, the models are returned in
-the same order as the starting points supplied to <code><a href="blvim.html">blvim()</a></code> when <code>unique</code>
+the order of the runs given by <code><a href="sim_logs.html">sim_logs()</a></code> (the order of the starting
+points supplied to <code><a href="blvim.html">blvim()</a></code> without local or greedy search) when <code>unique</code>
 is <code>FALSE</code>, and in the order of the final configurations when <code>unique</code> is
 <code>TRUE</code>. When <code>top</code> or <code>potential_gap</code> is given, the models are returned
 by decreasing potential.</p>
@@ -158,21 +170,40 @@ the final configurations when <code>unique</code> is <code>TRUE</code>) by their
 <code><a href="blvim.html">blvim()</a></code> maximises.</p>
 <p>When <code>top</code> or <code>potential_gap</code> is given, the runs are sorted by decreasing
 potential, the runs with the same potential being kept in their original
-order. Let \(P^*\) be the largest potential of the runs. <code>potential_gap</code>
-keeps the runs whose potential \(P\) satisfies
+order. Let \(P^*\) be the largest potential of the runs. By default
+(<code>gap_type = "production"</code>), <code>potential_gap</code> keeps the runs whose
+potential \(P\) satisfies
+$$\frac{P^* - P}{\sum_i X_i} \leq \textrm{potential\_gap},$$
+where \(\sum_i X_i\) is the total production of the model: the gap per
+unit of production, as in <code><a href="sim_configurations.html">sim_configurations()</a></code>. It does not depend on
+the scale of the productions nor on a shift of the costs, which both
+change the potentials of all the runs by the same amount. Multiplied by
+\(\alpha/\beta\), it is in units of cost: the difference between the
+mean accessibilities of the origins in the two configurations (see
+<code><a href="sim_configurations.html">sim_configurations()</a></code> for details). For instance, with travel times in
+minutes, <code>alpha = 1.5</code> and <code>beta = 0.25</code>, <code>potential_gap = 0.1</code> keeps the
+runs whose mean accessibility is within 0.6 minutes of the best one.</p>
+<p>With <code>gap_type = "relative"</code>, <code>potential_gap</code> keeps instead the runs whose
+potential satisfies
 $$\frac{P^* - P}{|P^*|} \leq \textrm{potential\_gap},$$
 a relative gap that does not depend on the sign of the potential (which is
 often negative). When \(P^* = 0\), the absolute gap \(P^* - P\) is
-used instead. <code>top</code> then keeps (at most) the <code>top</code> first runs. For
-instance, <code>potential_gap = 1e-3</code> keeps the runs whose potential is within
-0.1% of the best one and <code>potential_gap = 0</code> the runs that reach exactly
-the best potential.</p>
+used instead. For instance, <code>potential_gap = 1e-3</code> keeps the runs whose
+potential is within 0.1% of the best one. As the potential itself depends
+on the scale of the productions and on a shift of the costs, so does the
+relative gap.</p>
+<p>As all the runs of a model share its parameters and its data, both gaps
+are proportional to \(P^* - P\): they order the runs in the same way
+and differ only by the meaning of <code>potential_gap</code>. In both cases,
+<code>potential_gap = 0</code> keeps the runs that reach exactly the best potential.
+<code>top</code> then keeps (at most) the <code>top</code> first runs.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="blvim.html">blvim()</a></code> for computing equilibrium spatial interaction models,
-<code><a href="sim_logs.html">sim_logs()</a></code> for summaries of the individual runs, and <code><a href="sim_list.html">sim_list()</a></code> for
-collections of spatial interaction models.</p></div>
+<code><a href="sim_logs.html">sim_logs()</a></code> for summaries of the individual runs,
+<code><a href="sim_configurations.html">sim_configurations()</a></code> to compare the final configurations with the best
+one, and <code><a href="sim_list.html">sim_list()</a></code> for collections of spatial interaction models.</p></div>
     </div>
 
     <div class="section level2">
@@ -223,10 +254,17 @@ collections of spatial interaction models.</p></div>
 <span class="r-in"><span><span class="fu"><a href="grid_sim_potential.html">grid_sim_potential</a></span><span class="op">(</span><span class="va">distinct</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1]  -9.882603 -11.436721 -11.446650 -12.269134 -13.780108</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># The three best runs, and the configurations within 20% of the best one</span></span></span>
+<span class="r-in"><span><span class="co"># The three best runs, and the configurations within 0.2 per unit of</span></span></span>
+<span class="r-in"><span><span class="co"># production of the best one</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="grid_sim_potential.html">grid_sim_potential</a></span><span class="op">(</span><span class="fu">sim_runs</span><span class="op">(</span><span class="va">many</span>, top <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] -9.882603 -9.882603 -9.882603</span>
 <span class="r-in"><span><span class="fu"><a href="grid_sim_potential.html">grid_sim_potential</a></span><span class="op">(</span><span class="fu">sim_runs</span><span class="op">(</span><span class="va">many</span>, unique <span class="op">=</span> <span class="cn">TRUE</span>, potential_gap <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1]  -9.882603 -11.436721 -11.446650</span>
+<span class="r-in"><span><span class="co"># the configurations within 20% of the best potential</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="grid_sim_potential.html">grid_sim_potential</a></span><span class="op">(</span><span class="fu">sim_runs</span><span class="op">(</span><span class="va">many</span>,</span></span>
+<span class="r-in"><span>  unique <span class="op">=</span> <span class="cn">TRUE</span>, potential_gap <span class="op">=</span> <span class="fl">0.2</span>,</span></span>
+<span class="r-in"><span>  gap_type <span class="op">=</span> <span class="st">"relative"</span></span></span>
+<span class="r-in"><span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1]  -9.882603 -11.436721 -11.446650</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

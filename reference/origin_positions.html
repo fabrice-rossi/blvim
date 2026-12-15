@@ -6,8 +6,10 @@
     }
   };
 </script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Positions of origin locations in a spatial interaction model — origin_positions"><meta name="description" content="Functions to get or set the positions of the origin locations in a spatial
-interaction model (or in a collection of spatial interaction models)."><meta property="og:description" content="Functions to get or set the positions of the origin locations in a spatial
-interaction model (or in a collection of spatial interaction models)."><meta property="og:image" content="https://fabrice-rossi.github.io/blvim/logo.svg"></head><body>
+interaction model (or in a collection of spatial interaction models, possibly
+in a data frame)."><meta property="og:description" content="Functions to get or set the positions of the origin locations in a spatial
+interaction model (or in a collection of spatial interaction models, possibly
+in a data frame)."><meta property="og:image" content="https://fabrice-rossi.github.io/blvim/logo.svg"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -23,13 +25,15 @@ interaction model (or in a collection of spatial interaction models)."><meta pro
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/tutorial.html">Get started</a></li>
+<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
+    <li><a class="dropdown-item" href="../articles/khabur.html">Case study: settlements of the Khabur Triangle</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
@@ -57,7 +61,8 @@ interaction model (or in a collection of spatial interaction models)."><meta pro
 
     <div class="ref-description section level2">
     <p>Functions to get or set the positions of the origin locations in a spatial
-interaction model (or in a collection of spatial interaction models).</p>
+interaction model (or in a collection of spatial interaction models, possibly
+in a data frame).</p>
     </div>
 
     <div class="section level2">
@@ -72,20 +77,22 @@ interaction model (or in a collection of spatial interaction models).</p>
 
 
 <dl><dt id="arg-sim">sim<a class="anchor" aria-label="anchor" href="#arg-sim"></a></dt>
-<dd><p>a spatial interaction model object (an object of class <code>sim</code>) or a
-collection of spatial interaction models (an object of class <code>sim_list</code>)</p></dd>
+<dd><p>a spatial interaction model object (an object of class <code>sim</code>), a
+collection of spatial interaction models (an object of class <code>sim_list</code>)
+or a data frame of spatial interaction models (an object of class
+<code>sim_df</code>)</p></dd>
 
 
 <dt id="arg-value">value<a class="anchor" aria-label="anchor" href="#arg-value"></a></dt>
-<dd><p>a matrix with as many rows as the number of origin locations
-and 2 or 3 columns, or <code>NULL</code></p></dd>
+<dd><p>a numeric matrix with as many rows as the number of origin
+locations and 2 or 3 columns, or <code>NULL</code></p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>for <code>origin_positions</code>, <code>NULL</code> or the coordinate matrix for the
-origin locations. For <code>origin_positions&lt;-</code>, the modified <code>sim</code> object or
-<code>sim_list</code> object.</p>
+origin locations. For <code>origin_positions&lt;-</code>, the modified <code>sim</code>, <code>sim_list</code>
+or <code>sim_df</code> object.</p>
     </div>
     <div class="section level2">
     <h2 id="positions">Positions<a class="anchor" aria-label="anchor" href="#positions"></a></h2>

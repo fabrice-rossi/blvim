@@ -5,15 +5,17 @@
       fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
     }
   };
-</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Create a complete ggplot for the sensitivity of an equilibrium — autoplot.sim_sensitivity"><meta name="description" content="This function graphically represents the derivatives of the
-attractivenesses at equilibrium with respect to the parameters \(\alpha\)
-and \(\beta\), as computed by sim_sensitivity(), with one panel per
-parameter selected by parameter (both by default). It is based on the data
-frame representation produced by fortify.sim_sensitivity()."><meta property="og:description" content="This function graphically represents the derivatives of the
-attractivenesses at equilibrium with respect to the parameters \(\alpha\)
-and \(\beta\), as computed by sim_sensitivity(), with one panel per
-parameter selected by parameter (both by default). It is based on the data
-frame representation produced by fortify.sim_sensitivity()."><meta property="og:image" content="https://fabrice-rossi.github.io/blvim/logo.svg"></head><body>
+</script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Create a complete ggplot for the sensitivity of an equilibrium — autoplot.sim_sensitivity"><meta name="description" content="This function graphically represents the derivatives (or the
+elasticities) of the attractivenesses at equilibrium with respect to the
+parameters \(\alpha\) and \(\beta\) (or the cost parameter chosen in
+sim_sensitivity()), with one panel per parameter selected by parameter
+(both by default). It is based on the data frame representation produced
+by fortify.sim_sensitivity()."><meta property="og:description" content="This function graphically represents the derivatives (or the
+elasticities) of the attractivenesses at equilibrium with respect to the
+parameters \(\alpha\) and \(\beta\) (or the cost parameter chosen in
+sim_sensitivity()), with one panel per parameter selected by parameter
+(both by default). It is based on the data frame representation produced
+by fortify.sim_sensitivity()."><meta property="og:image" content="https://fabrice-rossi.github.io/blvim/logo.svg"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -29,13 +31,15 @@ frame representation produced by fortify.sim_sensitivity()."><meta property="og:
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/tutorial.html">Get started</a></li>
+<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
+    <li><a class="dropdown-item" href="../articles/khabur.html">Case study: settlements of the Khabur Triangle</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
@@ -62,11 +66,12 @@ frame representation produced by fortify.sim_sensitivity()."><meta property="og:
     </div>
 
     <div class="ref-description section level2">
-    <p>This function graphically represents the derivatives of the
-attractivenesses at equilibrium with respect to the parameters \(\alpha\)
-and \(\beta\), as computed by <code><a href="sim_sensitivity.html">sim_sensitivity()</a></code>, with one panel per
-parameter selected by <code>parameter</code> (both by default). It is based on the data
-frame representation produced by <code><a href="fortify.sim_sensitivity.html">fortify.sim_sensitivity()</a></code>.</p>
+    <p>This function graphically represents the derivatives (or the
+elasticities) of the attractivenesses at equilibrium with respect to the
+parameters \(\alpha\) and \(\beta\) (or the cost parameter chosen in
+<code><a href="sim_sensitivity.html">sim_sensitivity()</a></code>), with one panel per parameter selected by <code>parameter</code>
+(both by default). It is based on the data frame representation produced
+by <code><a href="fortify.sim_sensitivity.html">fortify.sim_sensitivity()</a></code>.</p>
     </div>
 
     <div class="section level2">
@@ -74,7 +79,7 @@ frame representation produced by <code><a href="fortify.sim_sensitivity.html">fo
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="co"># S3 method for class 'sim_sensitivity'</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span></span>
 <span>  <span class="va">object</span>,</span>
-<span>  parameter <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"alpha"</span>, <span class="st">"beta"</span><span class="op">)</span>,</span>
+<span>  parameter <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  with_names <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  with_positions <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  cut_off <span class="op">=</span> <span class="fl">0.01</span>,</span>
@@ -99,7 +104,9 @@ object of class <code>sim_sensitivity</code> produced by <code><a href="sim_sens
 
 <dt id="arg-parameter">parameter<a class="anchor" aria-label="anchor" href="#arg-parameter"></a></dt>
 <dd><p>the parameters with respect to which the derivatives are
-displayed: <code>"alpha"</code>, <code>"beta"</code> or both (default)</p></dd>
+displayed: <code>"alpha"</code>, the cost parameter of <code>object</code> (<code>"beta"</code>,
+<code>"cost_scale"</code> or <code>"beta/alpha"</code>, see <code><a href="sim_sensitivity.html">sim_sensitivity()</a></code>) or both
+(<code>NULL</code>, the default)</p></dd>
 
 
 <dt id="arg-with-names">with_names<a class="anchor" aria-label="anchor" href="#arg-with-names"></a></dt>
@@ -189,14 +196,20 @@ horizontal axis, vertically when they would overlap otherwise.</p>
 function draws a disk at the position of each destination (see
 <code><a href="destination_positions.html">destination_positions()</a></code>), whose colour is the sign of the derivative:
 positive derivatives correspond to destinations whose attractiveness
-increases with the parameter. The area of the disks is proportional to the
-absolute value of the derivative relative to the largest absolute value for
-the same parameter, in order to compare the two panels. Only destinations
-whose relative derivative is above <code>cut_off</code> are included. When <code>with_names</code>
-is <code>TRUE</code>, the names of those destinations are added as in <code><a href="autoplot.sim.html">autoplot.sim()</a></code>.
-The largest relative derivative (1) gives a disk of size <code>disk_size</code>, and
-<code>disk_alpha</code> sets the transparency of the disks. <code>sign_colours</code> sets the
-colours of the two signs.</p>
+increases with the parameter. As the derivatives with respect to the two
+parameters have different units, the area of the disks is proportional to
+the absolute value of the derivative divided by the largest absolute value
+for the same parameter (the size legend, from 0 to 1): the largest disk of
+each panel is the destination most affected by its parameter, and the
+panels compare the destinations, not the parameters. The elasticities
+(<code>elasticity = TRUE</code> in <code><a href="sim_sensitivity.html">sim_sensitivity()</a></code>) have no unit: the area of the
+disks is proportional to their absolute value, on the same scale in both
+panels, which compares the parameters too. Only destinations whose
+absolute value is above <code>cut_off</code> times the largest one of the panel are
+included. When <code>with_names</code> is <code>TRUE</code>, the names of those destinations
+are added as in <code><a href="autoplot.sim.html">autoplot.sim()</a></code>. The largest value gives a disk of size
+<code>disk_size</code>, and <code>disk_alpha</code> sets the transparency of the disks.
+<code>sign_colours</code> sets the colours of the two signs.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -228,6 +241,14 @@ colours of the two signs.</p>
 <span class="r-in"><span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="autoplot.sim_sensitivity-3.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="co">## elasticities, on a common scale</span></span></span>
+<span class="r-in"><span><span class="va">elasticities</span> <span class="op">&lt;-</span> <span class="fu"><a href="sim_sensitivity.html">sim_sensitivity</a></span><span class="op">(</span><span class="va">model</span>,</span></span>
+<span class="r-in"><span>  cost_parameter <span class="op">=</span> <span class="st">"beta/alpha"</span>,</span></span>
+<span class="r-in"><span>  elasticity <span class="op">=</span> <span class="cn">TRUE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">elasticities</span>, with_positions <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="autoplot.sim_sensitivity-4.png" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

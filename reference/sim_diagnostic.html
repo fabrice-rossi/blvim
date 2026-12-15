@@ -29,13 +29,15 @@ calculation, the diagnostic object is essentially empty."><meta property="og:ima
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/tutorial.html">Get started</a></li>
+<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
+    <li><a class="dropdown-item" href="../articles/khabur.html">Case study: settlements of the Khabur Triangle</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
@@ -57,7 +59,7 @@ calculation, the diagnostic object is essentially empty."><meta property="og:ima
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.svg" class="logo" alt=""><h1>Return a full diagnostic of the algorithm used to build a spatial interaction model</h1>
-      <small class="dont-index">Source: <a href="https://github.com/fabrice-rossi/blvim/blob/main/R/sim.R" class="external-link"><code>R/sim.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/fabrice-rossi/blvim/blob/main/R/sim.R" class="external-link"><code>R/sim.R</code></a>, <a href="https://github.com/fabrice-rossi/blvim/blob/main/R/sim_diagnostic.R" class="external-link"><code>R/sim_diagnostic.R</code></a></small>
       <div class="d-none name"><code>sim_diagnostic.Rd</code></div>
     </div>
 
@@ -71,7 +73,10 @@ calculation, the diagnostic object is essentially empty.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sim_diagnostic</span><span class="op">(</span><span class="va">sim</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sim_diagnostic</span><span class="op">(</span><span class="va">sim</span>, <span class="va">...</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'sim_diagnostic'</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">object</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -85,10 +90,20 @@ calculation, the diagnostic object is essentially empty.</p>
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>additional parameters</p></dd>
 
+
+<dt id="arg-object">object<a class="anchor" aria-label="anchor" href="#arg-object"></a></dt>
+<dd><p>a diagnostic object, of class <code>sim_diagnostic</code>, produced by
+<code>sim_diagnostic()</code></p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>a diagnostic object whose class inherits from <code>sim_diagnostic</code></p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>The printed representation of the diagnostic object summarises it.
+<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> returns the object itself, so that it prints the same summary.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -107,9 +122,9 @@ calculation, the diagnostic object is essentially empty.</p>
 <span class="r-in"><span><span class="va">dyn_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="blvim.html">blvim</a></span><span class="op">(</span><span class="va">distances</span>, <span class="va">production</span>, <span class="fl">1.5</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">250</span>, <span class="va">attractiveness</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">sim_diagnostic</span><span class="op">(</span><span class="va">dyn_model</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> BLV model obtained with the "gradient" algorithm.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ℹ The algorithm converged after <span style="color: #0000BB;">2</span> iterations:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> • Number of potential evaluations: <span style="color: #0000BB;">2</span>.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> • Duality gap: <span style="color: #0000BB;">0</span>.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ℹ The algorithm converged after <span style="color: #0000BB;">33</span> iterations:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> • Number of potential evaluations: <span style="color: #0000BB;">33</span>.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> • Duality gap: <span style="color: #0000BB;">0.0001187352</span>.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> • Return status: "converged".</span>
 </code></pre></div>
     </div>

@@ -2,7 +2,7 @@
 
 Functions to get or set the variables of the destination locations in a
 spatial interaction model (or in a collection of spatial interaction
-models).
+models, possibly in a data frame).
 
 ## Usage
 
@@ -16,9 +16,10 @@ destination_variables(sim) <- value
 
 - sim:
 
-  a spatial interaction model object (an object of class `sim`) or a
+  a spatial interaction model object (an object of class `sim`), a
   collection of spatial interaction models (an object of class
-  `sim_list`)
+  `sim_list`) or a data frame of spatial interaction models (an object
+  of class `sim_df`)
 
 - value:
 
@@ -28,7 +29,7 @@ destination_variables(sim) <- value
 
 for `destination_variables`, `NULL` or the data frame of the variables
 of the destination locations. For `destination_variables<-`, the
-modified `sim` object or `sim_list` object.
+modified `sim`, `sim_list` or `sim_df` object.
 
 ## Variables
 

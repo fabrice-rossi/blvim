@@ -40,21 +40,23 @@ blvim(
 
 - costs:
 
-  a cost matrix, without missing values. Infinite costs are allowed (an
+  A numeric cost matrix, with one row per origin and one column per
+  destination, without missing values. Infinite costs are allowed (an
   origin does not reach a destination) but each origin must reach at
   least one destination.
 
 - X:
 
-  a vector of production constraints
+  A numeric vector of positive production constraints, with one value
+  per origin.
 
 - alpha:
 
-  the return to scale parameter
+  A positive number, the return to scale parameter.
 
 - beta:
 
-  the inverse cost scale parameter
+  A positive number, the inverse cost scale parameter.
 
 - Z:
 
@@ -63,34 +65,43 @@ blvim(
   destination, a numeric matrix with one starting point per row, or an
   object created by
   [`blvim_initialise()`](https://fabrice-rossi.github.io/blvim/reference/blvim_initialise.md).
-  The number of columns of a matrix must equal `ncol(costs)`. For
-  \\\alpha\<1\\, the default algorithm uses only the first starting
-  point (see the Default algorithm section).
+  The number of columns of a matrix must equal `ncol(costs)`. The values
+  must be finite and non-negative, and not all zero in a starting point.
+  For \\\alpha\<1\\, the default algorithm uses only the first starting
+  point (see the Default algorithm section of `blvim()`).
 
 - kappa:
 
   A strictly positive numeric vector of conversion factors between
-  destination attractivenesses and incoming flows. A scalar is recycled
-  to all destinations. The default `1` gives the standard balance
-  equations without destination-specific conversion factors.
+  destination attractivenesses and incoming flows, with one value per
+  destination, or a single value used for all destinations. The default
+  `1` gives the standard balance equations without destination-specific
+  conversion factors.
 
 - bipartite:
 
-  when `TRUE` (default value), the origin and destination locations are
-  considered to be distinct. When `FALSE`, a single set of locations
-  plays both roles. This only affects functions specific to this latter
-  case, such as
-  [`terminals()`](https://fabrice-rossi.github.io/blvim/reference/terminals.md).
+  A logical scalar. When `TRUE` (default value), the origin and
+  destination locations are considered to be distinct. When `FALSE`, a
+  single set of locations plays both roles: the cost matrix must be
+  square, the origin and destination location data are identical (when
+  only one of `origin_data` and `destination_data` is given, it is used
+  for both; when both are given, they must be identical) and the
+  functions specific to this case, such as
+  [`terminals()`](https://fabrice-rossi.github.io/blvim/reference/terminals.md),
+  can be used. In `blvim()` and
+  [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md),
+  it also changes the default starting point (see the Initialisation and
+  multiple runs section of `blvim()`).
 
 - origin_data:
 
   `NULL` or a list of additional data about the origin locations (see
-  details)
+  the Location data section).
 
 - destination_data:
 
   `NULL` or a list of additional data about the destination locations
-  (see details)
+  (see the Location data section).
 
 - epsilon:
 
@@ -111,20 +122,21 @@ blvim(
 - precision:
 
   A positive numeric scalar giving the convergence tolerance, used by
-  all the algorithms; see the Convergence section.
+  all the algorithms; see the Convergence section of `blvim()`.
 
 - algorithm:
 
   A character string selecting the equilibrium algorithm. It must be one
   of `"automatic"` (default), `"gradient_z"` (for \\\alpha\geq 1\\),
-  `"linear"`, or `"quadratic"`; see the sections below.
+  `"linear"`, or `"quadratic"`; see the Default algorithm section of
+  `blvim()` and the following ones.
 
 - control:
 
   A list of parameters for the algorithms, normally produced by
   [`blvim_gradient_control()`](https://fabrice-rossi.github.io/blvim/reference/blvim_gradient_control.md).
   Only its `history` parameter is used by `"linear"`, `"quadratic"` and
-  the Newton method of `"automatic"` (\\\alpha\<1\\).
+  the methods of `"automatic"` for \\\alpha\leq 1\\.
 
 - keep_runs:
 
@@ -165,41 +177,12 @@ An object inheriting from `sim` and `sim_blvim`. It contains the
 equilibrium flow matrix, final destination attractivenesses, initial
 attractivenesses of the selected run, and convergence information.
 
-When multiple starting points are used, the returned object represents
-the run with the largest final potential. Run summaries are available
-through
-[`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md)
-and contain:
-
-- `run`: index of the starting point;
-
-- `potential`: final potential;
-
-- `iterations`: number of reported iterations;
-
-- `converged`: whether the run converged (see the Convergence section);
-
-- `status`: stopping status of the algorithm;
-
-- `gap`: final duality gap;
-
-- `evaluations`: number of evaluations of the potential (gradient
-  algorithms) or of the flows (Newton method, `"linear"` and
-  `"quadratic"`);
-
-- `n_active`: number of active destinations of the final configuration;
-
-- `configuration`: identifier of the final configuration, shared by the
-  runs that reach the same configuration and numbered by decreasing
-  potential (see
-  [`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md)
-  for the tolerances used to compare the final configurations);
-
-- `selected`: whether the run is the returned one.
-
-With `search = "local"`, the logs also contain the runs of the local
-search, with the additional columns `move`, `destinations` and
-`accepted` (see the Local search section).
+When multiple starting points are used (or with `search = "local"`), the
+returned object represents the run with the largest final potential.
+Summaries of all the runs (potential, convergence, number of active
+destinations, final configuration and, with `search = "local"`, the
+moves of the local search) are available through
+[`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md).
 
 If `keep_runs = TRUE`, the complete fitted models are additionally
 available through
@@ -218,11 +201,11 @@ It is not kept for the other runs.
 ## Details
 
 Several iterative algorithms are available. The default, `"automatic"`,
-uses a projected gradient ascent of the potential for \\\alpha\geq 1\\
-and a Newton method for \\\alpha\<1\\. The model can be run from a
-single initial attractiveness vector or from several starting points. In
-the latter case, the solution with the largest final potential is
-returned (see
+uses a projected gradient ascent of the potential for \\\alpha\>1\\, a
+sequential quadratic programming method for \\\alpha=1\\ and a Newton
+method for \\\alpha\<1\\. The model can be run from a single initial
+attractiveness vector or from several starting points. In the latter
+case, the solution with the largest final potential is returned (see
 [`sim_potential()`](https://fabrice-rossi.github.io/blvim/reference/sim_potential.md)).
 
 ### Initialisation and multiple runs
@@ -291,8 +274,10 @@ When no kill or reactivation improves the potential, swaps of an active
 and an inactive destination are tried. The search stops when no move
 improves the potential. Optionally (`random_restarts` option), it is
 followed by ascents from random starting points with about as many
-active destinations as the best maximum, each improvement being followed
-by a new local search.
+active destinations as the best maximum, and (`perturbation_restarts`
+option) by ascents from the best maximum with a few active destinations
+removed and a few inactive ones added at random, each improvement being
+followed by a new local search.
 
 The options of the search are set by `greedy_control` (see
 [`blvim_greedy_control()`](https://fabrice-rossi.github.io/blvim/reference/blvim_greedy_control.md),
@@ -300,33 +285,45 @@ which describes the moves and the order in which they are tried; its
 `neighbours` option is not used). The active and inactive destinations
 of the moves are defined by `active_tolerance`. When the possible moves
 of a kind are more numerous than the `max_trials` option, a part of them
-is drawn at random, as are the starting points of the random restarts:
-the result can then depend on the state of the random number generator.
-The local search is also used with a single starting point. For
-\\\alpha\leq 1\\, the potential is concave and all its local maxima are
-global: the local search is skipped, with a message of class
-`blvim_local_search_skipped`, and `search = "local"` gives the same
-result as `search = "independent"`.
+is drawn at random, as are the starting points of the random restarts
+and of the restarts around the maximum: the result can then depend on
+the state of the random number generator. The local search is also used
+with a single starting point. For \\\alpha\leq 1\\, the potential is
+concave and all its local maxima are global: the local search is
+skipped, with a message of class `blvim_local_search_skipped`, and
+`search = "local"` gives the same result as `search = "independent"`.
 
 The ascents of the local search are recorded as runs of the model:
 [`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md)
 gives the runs of the starting points (in their order) followed by those
 of the local search, with the kind of `move` (`"start"`, `"kill"`,
-`"activate"`, `"swap"` or `"random"`), the `destinations` concerned (the
-number of active destinations of the starting point for `"random"`) and
-whether the move was `accepted`, and `keep_runs = TRUE` keeps the
-corresponding models.
+`"activate"`, `"swap"`, `"random"` or `"perturbation"`), the
+`destinations` concerned (the number of active destinations of the
+starting point for `"random"`, the removed and added destinations for
+`"perturbation"`) and whether the move was `accepted`, and
+`keep_runs = TRUE` keeps the corresponding models.
 
 ### Default algorithm
 
-Computing an equilibrium is equivalent to finding a local maximum of the
-potential function; see
-[`sim_potential()`](https://fabrice-rossi.github.io/blvim/reference/sim_potential.md).
-The default `"automatic"` algorithm selects its method according to
-\\\alpha\\:
+The equilibria are the critical points of the potential function on the
+simplex (see
+[`sim_potential()`](https://fabrice-rossi.github.io/blvim/reference/sim_potential.md)),
+and the stable equilibria are its local maxima (see
+[`sim_stability()`](https://fabrice-rossi.github.io/blvim/reference/sim_stability.md)):
+the algorithms search for a local maximum. The default `"automatic"`
+algorithm selects its method according to \\\alpha\\:
 
-- for \\\alpha\geq 1\\, it maximises the potential with a projected
+- for \\\alpha\>1\\, it maximises the potential with a projected
   gradient ascent, reported as `"gradient"` by
+  [`sim_diagnostic()`](https://fabrice-rossi.github.io/blvim/reference/sim_diagnostic.md)
+  (see below);
+
+- for \\\alpha=1\\, the potential is concave: all its local maxima are
+  global, and the maximum is unique unless the columns of the matrix of
+  the \\\exp(-\beta c\_{ij})\\ are linearly dependent (for instance when
+  two destinations have the same costs). Some attractivenesses are often
+  zero at the maximum. The algorithm maximises the potential with a
+  sequential quadratic programming method, reported as `"sqp"` by
   [`sim_diagnostic()`](https://fabrice-rossi.github.io/blvim/reference/sim_diagnostic.md)
   (see below);
 
@@ -335,16 +332,18 @@ The default `"automatic"` algorithm selects its method according to
   be astronomically small). The algorithm solves the equilibrium
   equations with a Newton method, reported as `"newton"` by
   [`sim_diagnostic()`](https://fabrice-rossi.github.io/blvim/reference/sim_diagnostic.md)
-  (see below). As the solution does not depend on the starting point,
-  only the first of multiple starting points is used, with a message of
-  class `blvim_single_start`:
-  [`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md)
-  reports a single run. When `Z` is created by
-  [`blvim_initialise()`](https://fabrice-rossi.github.io/blvim/reference/blvim_initialise.md),
-  all its starting points are still generated, so that the random
-  numbers drawn do not depend on \\\alpha\\.
+  (see below).
 
-Both methods work with rescaled variables \\U_j = \kappa_j Z_j /
+For \\\alpha\leq 1\\, as the maximum of the potential does not depend on
+the starting point, only the first of multiple starting points is used,
+with a message of class `blvim_single_start`:
+[`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md)
+reports a single run. When `Z` is created by
+[`blvim_initialise()`](https://fabrice-rossi.github.io/blvim/reference/blvim_initialise.md),
+all its starting points are still generated, so that the random numbers
+drawn do not depend on \\\alpha\\.
+
+These methods work with rescaled variables \\U_j = \kappa_j Z_j /
 \sum\_{i=1}^{n} X_i\\ satisfying
 
 \$\$ \sum\_{j=1}^{p} U_j = 1. \$\$
@@ -357,10 +356,10 @@ projected onto the simplex).
 
 ### Gradient algorithms
 
-The projected gradient ascent of `"automatic"` (for \\\alpha\geq 1\\)
-and the `"gradient_z"` algorithm differ only by the geometry used for
-the gradient steps. The former uses the Euclidean geometry of the
-\\U_j\\. The `"gradient_z"` algorithm uses the Euclidean geometry of the
+The projected gradient ascent of `"automatic"` (for \\\alpha\>1\\) and
+the `"gradient_z"` algorithm differ only by the geometry used for the
+gradient steps. The former uses the Euclidean geometry of the \\U_j\\.
+The `"gradient_z"` algorithm uses the Euclidean geometry of the
 attractivenesses \\Z_j\\, which amounts to preconditioning the gradient
 in \\U_j\\ by \\\kappa_j^2\\. The preconditioner is rescaled to a unit
 mean so that `rho_init` (see
@@ -390,6 +389,39 @@ become negligible (status `"stalled"`) or when the line search fails.
 The `epsilon` argument is not used. Line-search and other internal
 parameters can be modified through `control`; see
 [`blvim_gradient_control()`](https://fabrice-rossi.github.io/blvim/reference/blvim_gradient_control.md).
+
+### Sequential quadratic programming method
+
+For \\\alpha=1\\, the potential is, up to a constant,
+
+\$\$ \sum\_{i=1}^{n} X_i \log \sum\_{j=1}^{p} W\_{ij} U_j -
+\sum\_{i=1}^{n} X_i \sum\_{j=1}^{p} U_j, \qquad W\_{ij} =
+\frac{\exp(-\beta c\_{ij})}{\kappa_j}, \$\$
+
+a concave function whose maximum over the \\U_j\geq 0\\ is on the
+simplex: maximising it is the estimation of the proportions of a mixture
+with known components, for which the `"linear"` update with
+\\\epsilon=1\\ is the EM algorithm. The convergence of the latter, as of
+the gradient ascent, is slow when some attractivenesses vanish at the
+maximum and when the maximum is ill-conditioned (destinations whose rows
+of \\W\\ are nearly proportional, or inactive destinations close to
+their activation). The `"automatic"` algorithm uses instead a sequential
+quadratic programming method, as in Kim et al. (2020): each iteration
+maximises the quadratic approximation of the potential subject to
+\\U_j\geq 0\\ with an active set method, then performs a backtracking
+line search towards the solution and rescales the \\U_j\\ onto the
+simplex. When the line search fails, the algorithm takes instead the
+fixed-point step \\U_j \leftarrow D_j / \sum_i X_i\\. The method
+converges in a few iterations, each one costing \\O(np^2 + p^3)\\
+operations. Unlike the gradient ascent and the BLV algorithms, it can
+activate a destination whose starting attractiveness is zero. A
+destination that no origin can reach (infinite costs) receives no flow:
+its attractiveness is zero at the maximum. The iterations stop at
+convergence, after `iter_max` iterations or when the steps become
+negligible (status `"stalled"`). The `epsilon` argument and the
+line-search parameters of
+[`blvim_gradient_control()`](https://fabrice-rossi.github.io/blvim/reference/blvim_gradient_control.md)
+are not used.
 
 ### Newton method
 
@@ -451,30 +483,24 @@ are close to a bifurcation. They are kept for historical reasons: the
 
 For \\\alpha\<1\\, near the equilibrium, the `"linear"` update
 multiplies the distance to the equilibrium by about \\1+\epsilon m\\ at
-each iteration, where \\m\\ is the stability margin of the equilibrium
-(see
-[`sim_stability()`](https://fabrice-rossi.github.io/blvim/reference/sim_stability.md)).
-As \\m\leq\alpha-1\\, this factor is at most \\1-\epsilon(1-\alpha)\\,
-and the algorithm needs up to about
-\\\log\delta/\log(1-\epsilon(1-\alpha))\\ iterations (where \\\delta\\
-is `precision`), more than 100,000 for \\\alpha=0.99\\ with the default
-values of `epsilon` and `precision`. This upper estimate is close to the
-actual number of iterations when \\m\\ is close to \\\alpha-1\\, which
-is the case when the range of interaction is long compared to the
-distances between the destinations, or when some destinations are close
-to each other. With a short range of interaction, the convergence can be
-much faster. The `"quadratic"` update multiplies the corrections by the
-attractivenesses: its speed depends on their scale, and it is much
-slower when some of them are small, as is common for \\\alpha\\ close to
-one. For \\\alpha=1\\, the convergence of both algorithms can be
-arbitrarily slow. The `"linear"` algorithm is also slow for \\\alpha\\
-slightly above one, where the destinations that vanish at the
-equilibrium first decay very slowly: the same formula with
-\\\|1-\alpha\|\\ then gives a rough estimate of the number of iterations
-(a heuristic, not a bound). When \\\|1-\alpha\|\<0.1\\, `blvim()` warns
-if the estimated number of iterations is larger than `iter_max` (for
-\\\alpha\leq 1\\ only with the `"quadratic"` update), and always for
-\\\alpha=1\\.
+each iteration, where \\m\leq\alpha-1\\ is the stability margin of the
+equilibrium (see
+[`sim_stability()`](https://fabrice-rossi.github.io/blvim/reference/sim_stability.md)):
+it needs up to about \\\log\delta/\log(1-\epsilon(1-\alpha))\\
+iterations (where \\\delta\\ is `precision`), more than 100,000 for
+\\\alpha=0.99\\ with the default values of `epsilon` and `precision`,
+and fewer with a short range of interaction. The `"quadratic"` update is
+much slower when some attractivenesses are small, as is common for
+\\\alpha\\ close to one. For \\\alpha=1\\, the convergence of both
+algorithms can be arbitrarily slow, and the `"linear"` algorithm is also
+slow for \\\alpha\\ slightly above one, where the destinations that
+vanish at the equilibrium first decay very slowly (the same estimate
+with \\\|1-\alpha\|\\ is then a heuristic, not a bound; see
+[`vignette("potential")`](https://fabrice-rossi.github.io/blvim/articles/potential.md)
+for the details). When \\\|1-\alpha\|\<0.1\\, `blvim()` warns if the
+estimated number of iterations is larger than `iter_max`, and always for
+\\\alpha=1\\: with the `"linear"` update for \\\alpha\\ on both sides of
+one, with the `"quadratic"` update only for \\\alpha\leq 1\\.
 
 For \\\alpha\<1\\, a destination whose attractiveness is zero keeps a
 zero attractiveness with both update rules, while the equilibrium has
@@ -506,14 +532,28 @@ including those with vanishing destinations (for \\\alpha\<1\\, \\g_j\\
 is infinite when \\U_j=0\\, and so is \\\gamma\\). An algorithm has
 converged when
 
-\$\$ \gamma \leq \delta\\(1 + s), \qquad s = \max\left(1, \sum_i X_i,
-\max_j \|g_j\|\right), \$\$
+\$\$ \gamma \leq \delta\\s, \qquad s = \max\left(\sum_i X_i, \max_j
+\|g_j\|\right), \$\$
 
-where \\\delta\\ is specified by `precision`. As the iterates of the
-`"quadratic"` algorithm do not satisfy the constraint \\\sum_j \kappa_j
-Z_j = \sum_i X_i\\, this algorithm also requires its relative residual,
-\\\|\sum_j \kappa_j Z_j - \sum_i X_i\|/\sum_i X_i\\, to be smaller than
-\\\delta\\. See
+where \\\delta\\ is specified by `precision`. As \\\gamma\\ and \\s\\
+are proportional to \\\sum_i X_i\\, the test does not depend on the
+scale of the productions: near an equilibrium, it requires the largest
+relative excess to be smaller than about \\\delta\\. For \\\alpha=1\\,
+as the potential is concave, \\\gamma\\ bounds the distance between the
+potential of the result and the maximum potential: a converged result is
+a certified global maximum. The gap bounds the potential, not the
+attractivenesses: when the potential is almost flat between the maximum
+and a point where a destination that vanishes at the maximum keeps a
+small attractiveness, this point can reach the precision. The sequential
+quadratic programming method used by `"automatic"` for \\\alpha=1\\
+therefore also requires the solution of its next quadratic subproblem to
+keep the active destinations of the current point (see
+[`sim_active()`](https://fabrice-rossi.github.io/blvim/reference/sim_active.md)),
+and takes its step otherwise. As the iterates of the `"quadratic"`
+algorithm do not satisfy the constraint \\\sum_j \kappa_j Z_j = \sum_i
+X_i\\, this algorithm also requires its relative residual, \\\|\sum_j
+\kappa_j Z_j - \sum_i X_i\|/\sum_i X_i\\, to be smaller than \\\delta\\.
+See
 [`vignette("potential")`](https://fabrice-rossi.github.io/blvim/articles/potential.md)
 for details. The stopping status, the final gap and the number of
 evaluations are reported by
@@ -622,6 +662,11 @@ interpreted except for the following ones:
   and
   [`destination_variables<-()`](https://fabrice-rossi.github.io/blvim/reference/destination_variables.md)
 
+The location data are checked before any calculation. When `bipartite`
+is `FALSE`, a single set of locations plays both roles: the data given
+in one of `origin_data` and `destination_data` are used for both, the
+other being left to `NULL`.
+
 ## References
 
 Harris, B., & Wilson, A. G. (1978). "Equilibrium Values and Dynamics of
@@ -637,6 +682,12 @@ Journal of the Royal Society Interface, 5, 865-871.
 Osawa, M., Akamatsu, T., & Kogure, Y. (2025). "Most likely retail
 agglomeration patterns: Potential maximization and stochastic stability
 of spatial equilibria". <https://arxiv.org/abs/2011.06778v2>
+
+Kim, Y., Carbonetto, P., Stephens, M., & Anitescu, M. (2020). "A Fast
+Algorithm for Maximum Likelihood Estimation of Mixture Proportions Using
+Sequential Quadratic Programming", Journal of Computational and
+Graphical Statistics, 29(2), 261-273.
+[doi:10.1080/10618600.2019.1689985](https://doi.org/10.1080/10618600.2019.1689985)
 
 ## See also
 
@@ -665,7 +716,7 @@ attractiveness <- log(french_cities$area[1:10])
 # Rescale attractivenesses to total production
 attractiveness <- attractiveness / sum(attractiveness) * sum(production)
 
-# Default algorithm: gradient ascent on the potential for alpha >= 1
+# Default algorithm: gradient ascent on the potential for alpha > 1
 gradient_flows <- blvim(
   distances, production, 1.5, 1 / 250, attractiveness
 )
@@ -674,7 +725,21 @@ gradient_flows
 #> • Model: Wilson's production constrained
 #> • Parameters: return to scale (alpha) = 1.5 and inverse cost scale (beta) =
 #> 0.004
-#> ℹ The BLV model converged after 12 iterations.
+#> ℹ The BLV model converged after 34 iterations.
+#> ℹ For alpha > 1, the potential can have several local maxima: the model is the
+#> one reached from its starting point. Several starting points or
+#> `search = "local"` can find better ones (see `blvim()`).
+
+# sequential quadratic programming for alpha = 1
+sqp_flows <- blvim(
+  distances, production, 1, 1 / 250, attractiveness
+)
+sim_diagnostic(sqp_flows)
+#> BLV model obtained with the "sqp" algorithm.
+#> ℹ The algorithm converged after 5 iterations:
+#> • Number of potential evaluations: 5.
+#> • Duality gap: 4.961827e-10.
+#> • Return status: "converged".
 
 # and Newton method for alpha < 1
 newton_flows <- blvim(
@@ -684,7 +749,7 @@ sim_diagnostic(newton_flows)
 #> BLV model obtained with the "newton" algorithm.
 #> ℹ The algorithm converged after 4 iterations:
 #> • Number of flow evaluations: 4.
-#> • Duality gap: 4.815592e-12.
+#> • Duality gap: 4.819478e-12.
 #> • Return status: "converged".
 
 # Gradient ascent using the geometry of the attractivenesses
@@ -700,9 +765,9 @@ linear_flows <- blvim(
 )
 sim_diagnostic(linear_flows)
 #> BLV model obtained with the "linear" algorithm.
-#> ℹ The algorithm converged after 3396 iterations:
-#> • Number of flow evaluations: 3396.
-#> • Duality gap: 1.099943e-05.
+#> ℹ The algorithm converged after 3428 iterations:
+#> • Number of flow evaluations: 3428.
+#> • Duality gap: 9.980856e-06.
 #> • Estimated convergence rate: 0.9969679.
 #> • Return status: "converged".
 

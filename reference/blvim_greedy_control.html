@@ -31,13 +31,15 @@ neighbours."><meta property="og:image" content="https://fabrice-rossi.github.io/
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/tutorial.html">Get started</a></li>
+<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
+    <li><a class="dropdown-item" href="../articles/khabur.html">Case study: settlements of the Khabur Triangle</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
@@ -59,7 +61,7 @@ neighbours."><meta property="og:image" content="https://fabrice-rossi.github.io/
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.svg" class="logo" alt=""><h1>Options of the greedy search of <code>grid_blvim()</code></h1>
-      <small class="dont-index">Source: <a href="https://github.com/fabrice-rossi/blvim/blob/main/R/greedy_search.R" class="external-link"><code>R/greedy_search.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/fabrice-rossi/blvim/blob/main/R/greedy_control.R" class="external-link"><code>R/greedy_control.R</code></a></small>
       <div class="d-none name"><code>blvim_greedy_control.Rd</code></div>
     </div>
 
@@ -84,7 +86,9 @@ the Local search section of <code><a href="blvim.html">blvim()</a></code>), whic
 <span>  improvement <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"first"</span>, <span class="st">"best"</span><span class="op">)</span>,</span>
 <span>  random_restarts <span class="op">=</span> <span class="fl">0L</span>,</span>
 <span>  random_spread <span class="op">=</span> <span class="fl">2L</span>,</span>
-<span>  activation_first_step <span class="op">=</span> <span class="fl">0.01</span></span>
+<span>  activation_first_step <span class="op">=</span> <span class="fl">0.01</span>,</span>
+<span>  perturbation_restarts <span class="op">=</span> <span class="fl">0L</span>,</span>
+<span>  perturbation_size <span class="op">=</span> <span class="fl">2L</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -155,6 +159,18 @@ a reactivation, as the <code>first_step</code> parameter of
 <code><a href="blvim_gradient_control.html">blvim_gradient_control()</a></code>, which it replaces for these ascents (see
 details). <code>NULL</code> uses the <code>control</code> of <code><a href="grid_blvim.html">grid_blvim()</a></code> (or <code><a href="blvim.html">blvim()</a></code>)
 unchanged.</p></dd>
+
+
+<dt id="arg-perturbation-restarts">perturbation_restarts<a class="anchor" aria-label="anchor" href="#arg-perturbation-restarts"></a></dt>
+<dd><p>number of restarts around the current maximum
+after the local search and the random restarts of each model (see
+details); <code>0</code> (default) disables them</p></dd>
+
+
+<dt id="arg-perturbation-size">perturbation_size<a class="anchor" aria-label="anchor" href="#arg-perturbation-size"></a></dt>
+<dd><p>maximal number of destinations removed from (and
+of destinations added to) the active destinations of the current maximum
+by a restart around it (a positive integer, see details)</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -258,6 +274,23 @@ increases the potential is accepted and followed by a new local search. The
 random restarts escape from maxima that no single move can improve, at the
 cost of <code>random_restarts</code> ascents per model (plus the local searches of the
 accepted restarts). They are not used after the neighbour restarts.</p>
+<p>When <code>perturbation_restarts</code> is positive, the random restarts (if any) are
+followed by <code>perturbation_restarts</code> restarts around the current maximum,
+which explore the faces of the simplex close to its activation pattern
+rather than all of them: each one removes \(r\) active destinations and
+adds \(a\) inactive ones, drawn uniformly at random, where the pair
+\((r, a)\) is drawn uniformly among the pairs of integers between 0 and
+<code>perturbation_size</code> such that \(r + a \geq 2\) (the single changes are
+the moves of the local search), at least one destination remaining active.
+The ascent starts from the current maximum, with the removed destinations
+set to zero and the weight of a reactivation (see <code>activation_weight</code>) on
+each added destination, rescaled to the simplex; as after a reactivation,
+its first step is limited by <code>activation_first_step</code> when destinations are
+added. A restart that increases the potential is accepted and followed by a
+new local search. These restarts cost <code>perturbation_restarts</code> ascents per
+model (plus the local searches of the accepted restarts) and are not used
+after the neighbour restarts either. No restart is possible when no pair
+\((r, a)\) is (for instance with two destinations).</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -306,6 +339,12 @@ models in historical analysis: some possibilities and an example", Histoire
 <span class="r-out co"><span class="r-pr">#&gt;</span> $activation_first_step</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.01</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $perturbation_restarts</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $perturbation_size</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "blvim_greedy_control"</span>
 <span class="r-in"><span><span class="fu">blvim_greedy_control</span><span class="op">(</span>random_restarts <span class="op">=</span> <span class="fl">5</span>, random_spread <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
@@ -338,6 +377,51 @@ models in historical analysis: some possibilities and an example", Histoire
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $activation_first_step</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $perturbation_restarts</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $perturbation_size</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "blvim_greedy_control"</span>
+<span class="r-in"><span><span class="fu">blvim_greedy_control</span><span class="op">(</span>perturbation_restarts <span class="op">=</span> <span class="fl">5</span>, perturbation_size <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $max_trials</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> NULL</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $activation_weight</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "min"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $swaps</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $max_moves</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 100</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $neighbours</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $tolerance</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> NULL</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $improvement</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "first"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $random_restarts</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $random_spread</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $activation_first_step</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $perturbation_restarts</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $perturbation_size</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "blvim_greedy_control"</span>

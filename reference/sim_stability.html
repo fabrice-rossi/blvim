@@ -27,13 +27,15 @@ defined."><meta property="og:image" content="https://fabrice-rossi.github.io/blv
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/tutorial.html">Get started</a></li>
+<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
+    <li><a class="dropdown-item" href="../articles/khabur.html">Case study: settlements of the Khabur Triangle</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
@@ -77,7 +79,10 @@ defined.</p>
 <span><span class="fu">sim_stability</span><span class="op">(</span><span class="va">sim</span>, tolerance <span class="op">=</span> <span class="fl">1e-06</span>, active_tolerance <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'sim_list'</span></span>
-<span><span class="fu">sim_stability</span><span class="op">(</span><span class="va">sim</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">sim_stability</span><span class="op">(</span><span class="va">sim</span>, <span class="va">...</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'sim_stability'</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">object</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -103,6 +108,11 @@ considered as zero (default <code>1e-6</code>)</p></dd>
 the rescaled attractivenesses above which a destination is considered
 active. <code>NULL</code> uses the tolerance of the model (see the Tolerance of the
 active destinations section of <code><a href="sim_active.html">sim_active()</a></code>)</p></dd>
+
+
+<dt id="arg-object">object<a class="anchor" aria-label="anchor" href="#arg-object"></a></dt>
+<dd><p>an object of class <code>sim_stability</code> produced by
+<code>sim_stability()</code></p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -173,6 +183,10 @@ gives the direction in which the attractivenesses start to reorganise. See
 <code><a href="../articles/stability.html">vignette("stability")</a></code> for an interpretation of the eigenvectors.</p>
 <p>The analysis is meaningful at an equilibrium only, i.e. for a converged
 model (see <code><a href="sim_converged.html">sim_converged()</a></code>).</p>
+<p>The printed representation of the result is a summary of the analysis
+(status, number of active destinations, stability margin, slowest
+relaxation time and largest eigenvalues). <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> returns the result
+itself, so that it prints the same summary.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -200,15 +214,15 @@ model (see <code><a href="sim_converged.html">sim_converged()</a></code>).</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> • Slowest relaxation time: <span style="color: #0000BB;">2.3</span>.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> • Largest eigenvalues: -0.4347, -0.63, -0.6396, -0.7985, -0.848 (and 7 more).</span>
 <span class="r-in"><span><span class="va">stability</span><span class="op">$</span><span class="va">eigenvalues</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] -0.4346899 -0.6300408 -0.6395749 -0.7984522 -0.8480084 -0.9202801</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [7] -0.9399668 -0.9767000 -0.9864179 -0.9890369 -0.9966107 -0.9991713</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] -0.4346903 -0.6300409 -0.6395746 -0.7984520 -0.8480085 -0.9202801</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [7] -0.9399667 -0.9767000 -0.9864179 -0.9890369 -0.9966107 -0.9991713</span>
 <span class="r-in"><span><span class="va">stability</span><span class="op">$</span><span class="va">slowest_direction</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         75056         13055         69123         31555         06088 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -4.911542e-04 -1.725885e-06  0.000000e+00 -8.034759e-05  2.935973e-07 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -4.911536e-04 -1.725908e-06  0.000000e+00 -8.034789e-05  2.936012e-07 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         44109         34172         67482         33063         59350 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -7.024686e-01  3.985570e-06 -4.332975e-07  2.818678e-03  1.127957e-04 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -7.024686e-01  3.985607e-06 -4.332974e-07  2.818679e-03  1.127957e-04 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         35238         83137         51454         42218         76351 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  7.116138e-01  0.000000e+00  1.240605e-04  5.090274e-06 -1.163650e-02 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  7.116138e-01  0.000000e+00  1.240603e-04  5.090269e-06 -1.163651e-02 </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -25,13 +25,15 @@ proposed by A. Wilson."><meta property="og:image" content="https://fabrice-rossi
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/tutorial.html">Get started</a></li>
+<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
+    <li><a class="dropdown-item" href="../articles/khabur.html">Case study: settlements of the Khabur Triangle</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
@@ -82,42 +84,51 @@ proposed by A. Wilson.</p>
 
 
 <dl><dt id="arg-costs">costs<a class="anchor" aria-label="anchor" href="#arg-costs"></a></dt>
-<dd><p>a cost matrix, without missing values. Infinite costs are
-allowed (an origin does not reach a destination) but each origin must
-reach at least one destination.</p></dd>
+<dd><p>A numeric cost matrix, with one row per origin and one column
+per destination, without missing values. Infinite costs are allowed (an
+origin does not reach a destination) but each origin must reach at least
+one destination.</p></dd>
 
 
 <dt id="arg-x">X<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>a vector of production constraints</p></dd>
+<dd><p>A numeric vector of positive production constraints, with one
+value per origin.</p></dd>
 
 
 <dt id="arg-alpha">alpha<a class="anchor" aria-label="anchor" href="#arg-alpha"></a></dt>
-<dd><p>the return to scale parameter</p></dd>
+<dd><p>A positive number, the return to scale parameter.</p></dd>
 
 
 <dt id="arg-beta">beta<a class="anchor" aria-label="anchor" href="#arg-beta"></a></dt>
-<dd><p>the inverse cost scale parameter</p></dd>
+<dd><p>A positive number, the inverse cost scale parameter.</p></dd>
 
 
 <dt id="arg-z">Z<a class="anchor" aria-label="anchor" href="#arg-z"></a></dt>
-<dd><p>a vector of destination attractivenesses</p></dd>
+<dd><p>A numeric vector of non-negative destination attractivenesses,
+with one value per destination. Each origin must reach (with a finite
+cost) at least one destination with a positive attractiveness.</p></dd>
 
 
 <dt id="arg-bipartite">bipartite<a class="anchor" aria-label="anchor" href="#arg-bipartite"></a></dt>
-<dd><p>when <code>TRUE</code> (default value), the origin and destination
-locations are considered to be distinct. When <code>FALSE</code>, a single set of
-locations plays both roles. This only affects functions specific to this
-latter case, such as <code><a href="terminals.html">terminals()</a></code>.</p></dd>
+<dd><p>A logical scalar. When <code>TRUE</code> (default value), the origin
+and destination locations are considered to be distinct. When <code>FALSE</code>, a
+single set of locations plays both roles: the cost matrix must be square,
+the origin and destination location data are identical (when only one
+of <code>origin_data</code> and <code>destination_data</code> is given, it is used for both;
+when both are given, they must be identical) and the
+functions specific to this case, such as <code><a href="terminals.html">terminals()</a></code>, can be used. In
+<code><a href="blvim.html">blvim()</a></code> and <code><a href="grid_blvim.html">grid_blvim()</a></code>, it also changes the default starting point
+(see the Initialisation and multiple runs section of <code><a href="blvim.html">blvim()</a></code>).</p></dd>
 
 
 <dt id="arg-origin-data">origin_data<a class="anchor" aria-label="anchor" href="#arg-origin-data"></a></dt>
 <dd><p><code>NULL</code> or a list of additional data about the origin
-locations (see details)</p></dd>
+locations (see the Location data section).</p></dd>
 
 
 <dt id="arg-destination-data">destination_data<a class="anchor" aria-label="anchor" href="#arg-destination-data"></a></dt>
 <dd><p><code>NULL</code> or a list of additional data about the
-destination locations (see details)</p></dd>
+destination locations (see the Location data section).</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -132,14 +143,14 @@ above) and the attractivenesses of the destination locations.</p>
     <p>The model computes flows using the following parameters:</p><ul><li><p><code>costs</code> (\(c\)) is an \(n\times p\) matrix whose \((i,j)\) entry is
 the cost of having a "unitary" flow from origin location \(i\) to
 destination location \(j\)</p></li>
-<li><p><code>X</code> (\(X\)) is a vector of size \(n\) containing non-negative
+<li><p><code>X</code> (\(X\)) is a vector of size \(n\) containing positive
 production constraints for the \(n\) origin locations</p></li>
 <li><p><code>alpha</code> (\(\alpha\)) is a return to scale parameter that enhances (or
 reduces if smaller than 1) the attractivenesses of destination locations when
 they are larger than 1</p></li>
 <li><p><code>beta</code> (\(\beta\)) is the inverse of a cost scale parameter, i.e., costs
 are multiplied by <code>beta</code> in the model</p></li>
-<li><p><code>Z</code> (\(Z\)) is a vector of size \(p\) containing the positive
+<li><p><code>Z</code> (\(Z\)) is a vector of size \(p\) containing the non-negative
 attractivenesses of the \(p\) destination locations</p></li>
 </ul><p>According to Wilson's model, the flow from origin location \(i\) to
 destination location \(j\), \(Y_{ij}\), is given by</p>
@@ -199,7 +210,11 @@ to follow the restrictions documented in <code><a href="origin_positions.html">o
 <li><p><code>variables</code> is used to specify location variables and its content has
 to follow the restrictions documented in <code><a href="origin_variables.html">origin_variables&lt;-()</a></code> and
 <code><a href="destination_variables.html">destination_variables&lt;-()</a></code></p></li>
-</ul></div>
+</ul><p>The location data are checked before any calculation. When <code>bipartite</code> is
+<code>FALSE</code>, a single set of locations plays both roles: the data given in one
+of <code>origin_data</code> and <code>destination_data</code> are used for both, the other being
+left to <code>NULL</code>.</p>
+</div>
 
     </div>
     <div class="section level2">

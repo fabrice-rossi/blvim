@@ -12,6 +12,9 @@ object is essentially empty.
 
 ``` r
 sim_diagnostic(sim, ...)
+
+# S3 method for class 'sim_diagnostic'
+summary(object, ...)
 ```
 
 ## Arguments
@@ -24,9 +27,20 @@ sim_diagnostic(sim, ...)
 
   additional parameters
 
+- object:
+
+  a diagnostic object, of class `sim_diagnostic`, produced by
+  `sim_diagnostic()`
+
 ## Value
 
 a diagnostic object whose class inherits from `sim_diagnostic`
+
+## Details
+
+The printed representation of the diagnostic object summarises it.
+[`summary()`](https://rdrr.io/r/base/summary.html) returns the object
+itself, so that it prints the same summary.
 
 ## See also
 
@@ -48,8 +62,8 @@ sim_diagnostic(model)
 dyn_model <- blvim(distances, production, 1.5, 1 / 250, attractiveness)
 sim_diagnostic(dyn_model)
 #> BLV model obtained with the "gradient" algorithm.
-#> ℹ The algorithm converged after 2 iterations:
-#> • Number of potential evaluations: 2.
-#> • Duality gap: 0.
+#> ℹ The algorithm converged after 33 iterations:
+#> • Number of potential evaluations: 33.
+#> • Duality gap: 0.0001187352.
 #> • Return status: "converged".
 ```

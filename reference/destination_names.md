@@ -2,7 +2,7 @@
 
 Functions to get or set the names of the destination locations in a
 spatial interaction model (or in a collection of spatial interaction
-models).
+models, possibly in a data frame).
 
 ## Usage
 
@@ -16,9 +16,10 @@ destination_names(sim) <- value
 
 - sim:
 
-  a spatial interaction model object (an object of class `sim`) or a
+  a spatial interaction model object (an object of class `sim`), a
   collection of spatial interaction models (an object of class
-  `sim_list`)
+  `sim_list`) or a data frame of spatial interaction models (an object
+  of class `sim_df`)
 
 - value:
 

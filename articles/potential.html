@@ -39,6 +39,7 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
+<li class="nav-item"><a class="nav-link" href="../articles/tutorial.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
@@ -47,6 +48,7 @@
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
+    <li><a class="dropdown-item" href="../articles/khabur.html">Case study: settlements of the Khabur Triangle</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul>
@@ -91,8 +93,9 @@
 Wilson model introduced by Osawa, Akamatsu and Kogure (2025), and the
 algorithms of <code><a href="../reference/blvim.html">blvim()</a></code> that maximise it: the projected
 gradient ascent of the default <code>algorithm = "automatic"</code> for
-<span class="math inline">\(\alpha\geq1\)</span> and
-<code>algorithm = "gradient_z"</code>, and the Newton method used by
+<span class="math inline">\(\alpha&gt;1\)</span> and
+<code>algorithm = "gradient_z"</code>, the sequential quadratic
+programming method used by <code>"automatic"</code> for <span class="math inline">\(\alpha=1\)</span> and the Newton method used by
 <code>"automatic"</code> for <span class="math inline">\(\alpha&lt;1\)</span>. The potential also gives the
 convergence criterion of all the algorithms of <code><a href="../reference/blvim.html">blvim()</a></code>,
 including the Boltzmann–Lotka–Volterra ones. The model itself and the
@@ -128,6 +131,29 @@ X_{\rm tot}\)</span>, so every equilibrium satisfies the constraint
 <span class="math inline">\(\sum_j \kappa_j Z_j = X_{\rm tot}\)</span>:
 the attractivenesses, converted into incoming flows by the conversion
 factors, sum to the total production.</p>
+<p>We also use the following terms, shared with the documentation of the
+functions of the package.</p>
+<ul>
+<li>A destination is <strong>active</strong> when its attractiveness is
+positive (<span class="math inline">\(Z_j&gt;0\)</span>), and
+<strong>inactive</strong> (or vanished) when <span class="math inline">\(Z_j=0\)</span>. In the numerical results, the
+inactive destinations can have tiny positive attractivenesses:
+<code><a href="../reference/sim_active.html">sim_active()</a></code> identifies the active destinations with a
+small tolerance on their rescaled attractivenesses <span class="math inline">\(U_j\)</span> (defined <a href="#reduction-to-the-unit-simplex">below</a>).</li>
+<li>A <strong>run</strong> of <code><a href="../reference/blvim.html">blvim()</a></code> is one execution of
+an algorithm from a <strong>starting point</strong> (a vector of initial
+attractivenesses). Its final attractivenesses, characterised by their
+active destinations, form the <strong>configuration</strong> reached by
+the run: several runs can reach the same configuration (see
+<code><a href="../reference/sim_logs.html">sim_logs()</a></code>). With several starting points,
+<code><a href="../reference/blvim.html">blvim()</a></code> returns the <strong>selected run</strong>, the one
+with the largest potential.</li>
+<li>In a non-bipartite model, a <strong>terminal</strong> is a locally
+dominant location, which receives at least as much flow as the location
+to which it sends its largest flow, in the nodal structure of Nystuen
+and Dacey (see <code><a href="../reference/terminals.html">terminals()</a></code> for this definition and its
+variants).</li>
+</ul>
 </div>
 <div class="section level2">
 <h2 id="the-potential-function">The Potential Function<a class="anchor" aria-label="anchor" href="#the-potential-function"></a>
@@ -323,19 +349,22 @@ tot}\)</span>, with a large margin.</p>
 the simplex, and a projection back onto it. Starting from <span class="math inline">\(\mathbf{U}^0\in\Delta\)</span> (the projection of
 the initial attractivenesses), the iteration is</p>
 <p><span class="math display">\[
-\mathbf{U}^{t+1}=\Pi_\Delta\left(\mathbf{U}^t+\rho_t\left(\mathbf{g}(\mathbf{U}^t)-X_{\rm
-tot}\mathbf{1}\right)\right),
+\mathbf{U}^{t+1}=\Pi_\Delta\left(\mathbf{U}^t+\frac{\rho_t}{X_{\rm
+tot}}\left(\mathbf{g}(\mathbf{U}^t)-X_{\rm tot}\mathbf{1}\right)\right),
 \]</span> where <span class="math inline">\(\rho_t&gt;0\)</span> is a
 step size chosen by a line search and <span class="math inline">\(\Pi_\Delta\)</span> is the Euclidean projection
-onto <span class="math inline">\(\Delta\)</span>. The shift of the
-gradient by <span class="math inline">\(X_{\rm
+onto <span class="math inline">\(\Delta\)</span>. The ascent follows the
+gradient of the potential per unit of production, <span class="math inline">\(\Phi/X_{\rm tot}\)</span>: as the <span class="math inline">\(g_j\)</span> are proportional to <span class="math inline">\(X_{\rm tot}\)</span>, the path in <span class="math inline">\(\mathbf{U}\)</span>, and therefore the local
+maximum reached for <span class="math inline">\(\alpha&gt;1\)</span>,
+does not depend on the scale of the productions, which leaves the model
+unchanged. The shift of the gradient by <span class="math inline">\(X_{\rm
 tot}\mathbf{1}=(\mathbf{g}^T\mathbf{U}^t)\mathbf{1}\)</span> does not
 change the projected point, because <span class="math inline">\(\Pi_\Delta(\mathbf{y}+c\mathbf{1})=\Pi_\Delta(\mathbf{y})\)</span>
 for all <span class="math inline">\(c\)</span>, but it keeps the trial
-points close to the simplex. The shifted gradient <span class="math inline">\(g_j-X_{\rm tot}\)</span> is positive for
-destinations that receive more flow than their attractiveness supports
-(<span class="math inline">\(D_j&gt;\kappa_jZ_j\)</span>), and negative
-for the others.</p>
+points close to the simplex. The shifted gradient <span class="math inline">\(g_j/X_{\rm tot}-1=D_j/(\kappa_jZ_j)-1\)</span> is
+positive for destinations that receive more flow than their
+attractiveness supports (<span class="math inline">\(D_j&gt;\kappa_jZ_j\)</span>), and negative for the
+others.</p>
 <p>The projection is given by</p>
 <p><span class="math display">\[
 \Pi_\Delta(\mathbf{y})_j=\max(y_j-\tau,0),
@@ -366,9 +395,9 @@ iteration <span class="math inline">\(t+1\)</span> is <span class="math inline">
 <p>The parameters of the line search are set with
 <code><a href="../reference/blvim_gradient_control.html">blvim_gradient_control()</a></code>: <code>rho_init</code> is <span class="math inline">\(\rho_{\rm init}\)</span>, <code>shrink</code> is
 the shrink factor, <code>sufficient_increase</code> is <span class="math inline">\(c\)</span> and <code>ls_iter_max</code> is the
-maximal number of reductions. As the step applies to the <span class="math inline">\(U_j\)</span>, which sum to one,
-<code>rho_init</code> does not depend on the scale of the productions or
-of the attractivenesses.</p>
+maximal number of reductions. As the step applies to the <span class="math inline">\(U_j\)</span>, which sum to one, along the gradient
+per unit of production, <code>rho_init</code> does not depend on the
+scale of the productions or of the attractivenesses.</p>
 </div>
 <div class="section level3">
 <h3 id="stopping-criterion">Stopping Criterion<a class="anchor" aria-label="anchor" href="#stopping-criterion"></a>
@@ -389,10 +418,14 @@ gap has a direct interpretation:</p>
 destination over its attractiveness. Were <span class="math inline">\(\Phi\)</span> concave, <span class="math inline">\(\gamma\)</span> would bound the distance to the
 maximal potential (this is the Frank–Wolfe gap). The potential is not
 concave in general, and <span class="math inline">\(\gamma\)</span> is
-only a measure of stationarity.</p>
-<p>The ascent stops when <span class="math inline">\(\gamma\leq\delta\,(1+\max(1, X_{\rm
-tot},\max_j|g_j|))\)</span>, where <span class="math inline">\(\delta\)</span> is the <code>precision</code>
-argument of <code><a href="../reference/blvim.html">blvim()</a></code>. It also stops after
+only a measure of stationarity. It is concave for <span class="math inline">\(\alpha\leq1\)</span> (see below): for <span class="math inline">\(\alpha=1\)</span>, <span class="math inline">\(\gamma\)</span> is a certificate of global
+optimality.</p>
+<p>The ascent stops when <span class="math inline">\(\gamma\leq\delta\,\max(X_{\rm
+tot},\max_j|g_j|)\)</span>, where <span class="math inline">\(\delta\)</span> is the <code>precision</code>
+argument of <code><a href="../reference/blvim.html">blvim()</a></code>: the test is relative, as <span class="math inline">\(\gamma\)</span> and the right hand side are
+proportional to <span class="math inline">\(X_{\rm tot}\)</span>; near
+an equilibrium, the largest relative excess must be smaller than about
+<span class="math inline">\(\delta\)</span>. It also stops after
 <code>iter_max</code> iterations, when the steps become negligible
 (status <code>"stalled"</code>), and when the line search fails. The
 status and the final gap are reported by
@@ -443,7 +476,7 @@ associated norm is</p>
 \Pi^{\mathbf{d}}_\Delta(\mathbf{y})_j=\max(y_j-\tau d_j,0),
 \qquad\textstyle\sum_j\max(y_j-\tau d_j,0)=1.
 \]</span> The projected ascent with this metric uses the direction <span class="math inline">\(\mathbf{d}\odot(\mathbf{g}-X_{\rm
-tot}\mathbf{1})\)</span> and the projection <span class="math inline">\(\Pi^{\mathbf{d}}_\Delta\)</span>. The metric is
+tot}\mathbf{1})/X_{\rm tot}\)</span> and the projection <span class="math inline">\(\Pi^{\mathbf{d}}_\Delta\)</span>. The metric is
 rescaled so that the <span class="math inline">\(d_j\)</span> have a
 unit mean, which keeps the meaning of <code>rho_init</code>.</p>
 <p>The two gradient algorithms of <code><a href="../reference/blvim.html">blvim()</a></code> differ only by
@@ -551,15 +584,15 @@ U_j=\frac{e^{v_j}}{\sum_k e^{v_k}}.
 \]</span> All the computations are done in logarithms. The Jacobian
 matrix of <span class="math inline">\(\mathbf{F}\)</span> is</p>
 <p><span class="math display">\[
-J=(1-\alpha)I+\alpha M,
+J_F=(1-\alpha)I+\alpha Q,
 \qquad
-M_{jk}=\sum_{i=1}^n\frac{X_iP_{ij}}{D_j}P_{ik}.
-\]</span> <span class="math inline">\(M\)</span> is row stochastic and
+Q_{jk}=\sum_{i=1}^n\frac{X_iP_{ij}}{D_j}P_{ik}.
+\]</span> <span class="math inline">\(Q\)</span> is row stochastic and
 similar to the symmetric positive semidefinite matrix of entries <span class="math inline">\(\sum_iX_iP_{ij}P_{ik}/\sqrt{D_jD_k}\)</span>,
-whose eigenvalues are between 0 and 1. The eigenvalues of <span class="math inline">\(J\)</span> are therefore between <span class="math inline">\(1-\alpha\)</span> and 1: <span class="math inline">\(J\)</span> is invertible, and the Newton direction
-<span class="math inline">\(\mathbf{d}=-J^{-1}\mathbf{F}\)</span> is a
-descent direction for <span class="math inline">\(\|\mathbf{F}\|^2\)</span>. The step along <span class="math inline">\(\mathbf{d}\)</span> is chosen by backtracking,
-with a sufficient decrease condition on <span class="math inline">\(\|\mathbf{F}\|\)</span>. When the line search
+whose eigenvalues are between 0 and 1. The eigenvalues of <span class="math inline">\(J_F\)</span> are therefore between <span class="math inline">\(1-\alpha\)</span> and 1: <span class="math inline">\(J_F\)</span> is invertible, and the Newton
+direction <span class="math inline">\(\Delta\mathbf{v}=-J_F^{-1}\mathbf{F}\)</span> is a
+descent direction for <span class="math inline">\(\|\mathbf{F}\|^2\)</span>. The step along <span class="math inline">\(\Delta\mathbf{v}\)</span> is chosen by
+backtracking, with a sufficient decrease condition on <span class="math inline">\(\|\mathbf{F}\|\)</span>. When the line search
 fails, the algorithm takes the fixed-point step <span class="math inline">\(U_j\leftarrow D_j/X_{\rm tot}\)</span>, the linear
 update with <span class="math inline">\(\epsilon=1\)</span>. This step
 is a minorisation–maximisation step: by Jensen’s inequality, <span class="math inline">\(\log\sum_j(U_j/\kappa_j)^\alpha w_{ij}\geq
@@ -570,23 +603,23 @@ potential.</p>
 <p>The method stops with the duality gap criterion of the other
 algorithms, computed in logarithms. It converges in a few iterations,
 more when <span class="math inline">\(\alpha\)</span> is very close to
-one, for which <span class="math inline">\(J\)</span> is close to
-singular. For <span class="math inline">\(\alpha=1\)</span>, <span class="math inline">\(J=M\)</span> can indeed be singular: the potential
-is concave, but its maximum is not unique in general (for instance in
-bipartite models with more destinations than origins), and it can lie on
-a face of the simplex. The <code>"automatic"</code> algorithm therefore
-uses the projected gradient ascent for <span class="math inline">\(\alpha=1\)</span>.</p>
+one, for which <span class="math inline">\(J_F\)</span> is close to
+singular. For <span class="math inline">\(\alpha=1\)</span>, <span class="math inline">\(J_F=Q\)</span> can indeed be singular: the
+potential is concave, but its maximum is not unique in general (for
+instance in bipartite models with more destinations than origins), and
+it can lie on a face of the simplex. The <code>"automatic"</code>
+algorithm therefore uses another method for <span class="math inline">\(\alpha=1\)</span> (see the next section).</p>
 <p>The Boltzmann–Lotka–Volterra updates can be used for <span class="math inline">\(\alpha&lt;1\)</span>, unless <span class="math inline">\(\alpha\)</span> is close to one. Near the maximum,
 the linear update multiplies the error at each iteration by about <span class="math inline">\(1+\epsilon m\)</span>, where <span class="math inline">\(m\)</span> is the stability margin of the maximum
 (see <code><a href="../articles/stability.html">vignette("stability")</a></code>). At the maximum, the linearised
-dynamics is similar to <span class="math inline">\(-J\)</span>, so that,
-when all the destinations are active, <span class="math inline">\(m=\alpha-1-\alpha s\)</span>, where <span class="math inline">\(s\geq0\)</span> is the smallest eigenvalue of
-<span class="math inline">\(M\)</span>. The factor is therefore at most
+dynamics is similar to <span class="math inline">\(-J_F\)</span>, so
+that, when all the destinations are active, <span class="math inline">\(m=\alpha-1-\alpha s\)</span>, where <span class="math inline">\(s\geq0\)</span> is the smallest eigenvalue of
+<span class="math inline">\(Q\)</span>. The factor is therefore at most
 <span class="math inline">\(1-\epsilon(1-\alpha)\)</span>, and the
 linear update needs up to about <span class="math inline">\(\log\delta/\log(1-\epsilon(1-\alpha))\)</span>
 iterations, more than 100,000 for <span class="math inline">\(\alpha=0.99\)</span> with the default values of
 <span class="math inline">\(\epsilon\)</span> and <span class="math inline">\(\delta\)</span>. This upper estimate is close to
-the actual number of iterations when <span class="math inline">\(M\)</span> is close to singular: when the rows of
+the actual number of iterations when <span class="math inline">\(Q\)</span> is close to singular: when the rows of
 <span class="math inline">\(P\)</span> are similar, i.e. for a long
 range of interaction compared to the distances between the destinations,
 or when two of its columns are almost proportional, i.e. for two
@@ -601,10 +634,78 @@ where the destinations that vanish at the equilibrium first decay very
 slowly. For <span class="math inline">\(|1-\alpha|&lt;0.1\)</span>,
 <code><a href="../reference/blvim.html">blvim()</a></code> warns when the estimated number of iterations is
 larger than <code>iter_max</code> (with <span class="math inline">\(|1-\alpha|\)</span> instead of <span class="math inline">\(1-\alpha\)</span> for the linear update above one,
-a rough heuristic rather than a bound, and always for <span class="math inline">\(\alpha=1\)</span>). Moreover, a destination with a
-zero attractiveness keeps it: started on a face of the simplex, they
-cannot reach the maximum, and they stop with the status
-<code>"stuck on a face"</code>.</p>
+a rough heuristic rather than a bound, and always for <span class="math inline">\(\alpha=1\)</span>). Moreover, with both updates, a
+destination with a zero attractiveness keeps it: started on a face of
+the simplex, the updates cannot reach the maximum, and they stop with
+the status <code>"stuck on a face"</code>.</p>
+</div>
+<div class="section level2">
+<h2 id="sequential-quadratic-programming-for-alpha1">Sequential Quadratic Programming for <span class="math inline">\(\alpha=1\)</span><a class="anchor" aria-label="anchor" href="#sequential-quadratic-programming-for-alpha1"></a>
+</h2>
+<p>For <span class="math inline">\(\alpha=1\)</span>, with <span class="math inline">\(W_{ij}=w_{ij}/\kappa_j\)</span>, the potential
+becomes</p>
+<p><span class="math display">\[
+\Phi(\mathbf{U})=\sum_{i=1}^nX_i\log A_i(\mathbf{U}),
+\qquad
+A_i(\mathbf{U})=\sum_{j=1}^pW_{ij}U_j,
+\]</span> the log-likelihood of the proportions <span class="math inline">\(U_j\)</span> of a mixture with known components,
+the columns of <span class="math inline">\(W\)</span>, for weighted
+observations, the origins. This problem has a long history in
+statistics, as well as in information theory, where the maximisation of
+the potential in the flows is a rate–distortion problem. Its EM
+algorithm is the fixed-point step <span class="math inline">\(U_j\leftarrow D_j/X_{\rm tot}=U_jg_j/X_{\rm
+tot}\)</span>, i.e. the linear update with <span class="math inline">\(\epsilon=1\)</span>. The maximum is often on a
+face of the simplex, which makes the convergence of the EM algorithm
+sublinear, and it is often ill-conditioned: the columns of <span class="math inline">\(W\)</span> of nearby destinations are almost
+proportional, so that the Hessian matrix of <span class="math inline">\(\Phi\)</span>,</p>
+<p><span class="math display">\[
+-H=-\sum_{i=1}^n\frac{X_i}{A_i^2}W_{i\cdot}^TW_{i\cdot},
+\]</span> is close to singular, and some inactive destinations are close
+to their activation, with <span class="math inline">\(g_j\)</span>
+slightly below <span class="math inline">\(X_{\rm tot}\)</span>. Both
+features slow down the projected gradient ascent as well.</p>
+<p>The constraint <span class="math inline">\(\sum_jU_j=1\)</span> can
+be removed: the function <span class="math inline">\(\Phi(\mathbf{U})-X_{\rm tot}\sum_jU_j\)</span>,
+which is equal to <span class="math inline">\(\Phi\)</span> on the
+simplex, is concave on <span class="math inline">\(\{\mathbf{U}\geq0\}\)</span>, and its maximum
+along a ray <span class="math inline">\(\{c\mathbf{U}, c&gt;0\}\)</span>
+is at <span class="math inline">\(c=1/\sum_jU_j\)</span>, so that its
+maximum over <span class="math inline">\(\{\mathbf{U}\geq0\}\)</span> is
+on the simplex. The default <code>"automatic"</code> algorithm maximises
+it with a sequential quadratic programming method, as in Kim et
+al. (2020). At each iteration, it maximises the quadratic approximation
+of the function at the current point subject to <span class="math inline">\(\mathbf{U}\geq0\)</span>, a bound constrained
+quadratic problem solved with an active set method, which adds or
+removes one destination at a time from the set of zero coordinates. It
+then performs a backtracking line search on the segment between the
+current point and the solution of the quadratic problem, which lies in
+<span class="math inline">\(\{\mathbf{U}\geq0\}\)</span>, and rescales
+the new point onto the simplex, which can only increase the function.
+When the line search fails, the algorithm takes the fixed-point step
+instead. The quadratic subproblems use the second derivatives: unlike
+the gradient ascent, the method is not slowed down by the
+ill-conditioning of the maximum, and it identifies its active
+destinations in a few iterations, including those whose starting
+attractiveness is zero. Each iteration needs <span class="math inline">\(O(np^2+p^3)\)</span> operations, which is
+affordable up to a few thousand destinations.</p>
+<p>The algorithm stops with the duality gap criterion of the other
+algorithms. As the potential is concave, the gap bounds the distance to
+the maximum potential: the result is a certified global maximum. The gap
+bounds the potential, not the attractivenesses: when the potential is
+almost flat between the maximum and a point where a destination that
+vanishes at the maximum keeps a small attractiveness, this point can
+reach the precision. For instance, with the 121 cities of
+<code>french_cities_distances</code>, unit productions, <span class="math inline">\(\alpha=1\)</span> and a range of 780 km (<span class="math inline">\(\beta=1/780\)</span>), the point reached after 4
+iterations from equal attractivenesses keeps about 1% of the
+attractiveness on a second city, with a gap within the default
+precision, while the maximum has a single city. Close to the maximum,
+the quadratic subproblem identifies its active destinations: the
+algorithm stops only when the solution of the next subproblem keeps the
+active destinations of the current point (see
+<code><a href="../reference/sim_active.html">sim_active()</a></code>), and takes its step otherwise, which costs
+one more iteration here. As the maximum potential does not depend on the
+starting point, <code><a href="../reference/blvim.html">blvim()</a></code> uses a single starting point, as
+for <span class="math inline">\(\alpha&lt;1\)</span>.</p>
 </div>
 <div class="section level2">
 <h2 id="local-maxima-and-stability">Local Maxima and Stability<a class="anchor" aria-label="anchor" href="#local-maxima-and-stability"></a>
@@ -625,7 +726,9 @@ configurations of the dynamic model.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://fabrice-rossi.github.io/blvim/">blvim</a></span><span class="op">)</span></span>
 <span><span class="co">## we use ggplot2 for graphical representations</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span></code></pre></div>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
+<span><span class="co">## the minimal theme of ggplot2 for all the figures</span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/get_theme.html" class="external-link">theme_set</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>We use the first 15 French cities of the <code>french_cities</code>
 data set in a non-bipartite setting, with unit productions.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
@@ -650,38 +753,47 @@ starting point.</p>
 <span>    potential <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">models</span>, <span class="va">sim_potential</span><span class="op">)</span>,</span>
 <span>    iterations <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">models</span>, <span class="va">sim_iterations</span><span class="op">)</span>,</span>
 <span>    status <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">models</span>, <span class="kw">function</span><span class="op">(</span><span class="va">model</span><span class="op">)</span> <span class="fu"><a href="../reference/sim_diagnostic.html">sim_diagnostic</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span><span class="op">$</span><span class="va">cd</span><span class="op">$</span><span class="va">status</span><span class="op">)</span>,</span>
-<span>    active <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">models</span>, <span class="kw">function</span><span class="op">(</span><span class="va">model</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="../reference/attractiveness.html">attractiveness</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    active <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">models</span>, <span class="kw">function</span><span class="op">(</span><span class="va">model</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="../reference/sim_active.html">sim_active</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    diversity <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">models</span>, <span class="va">diversity</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="fu">compare_algorithms</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    algorithm potential iterations           status active diversity</span></span>
-<span><span class="co">#&gt; 1  automatic -13.42567         37        converged     13  12.41430</span></span>
-<span><span class="co">#&gt; 2 gradient_z -13.42567         37        converged     13  12.41430</span></span>
-<span><span class="co">#&gt; 3     linear -13.42568       7588        converged     15  12.41430</span></span>
+<span><span class="co">#&gt; 1  automatic -13.42567         40        converged     13  12.41430</span></span>
+<span><span class="co">#&gt; 2 gradient_z -13.42567         40        converged     13  12.41430</span></span>
+<span><span class="co">#&gt; 3     linear -13.42568       7595        converged     13  12.41430</span></span>
 <span><span class="co">#&gt; 4  quadratic -13.43387      33701 slow convergence     15  12.42027</span></span></code></pre></div>
-<p>As all the <span class="math inline">\(\kappa_j\)</span> are equal,
-the two gradient algorithms are identical. They converge in a few dozen
-iterations to a configuration where two destinations have vanished. The
-Boltzmann–Lotka–Volterra updates need many more iterations: the
+<p>The <code>active</code> column gives the number of active
+destinations, as identified by <code><a href="../reference/sim_active.html">sim_active()</a></code> (see the <a href="#notations">notations</a>): a destination is active when its
+rescaled attractiveness <span class="math inline">\(U_j\)</span> is
+larger than a small tolerance (<span class="math inline">\(10^{-5}\)</span> by default). As all the <span class="math inline">\(\kappa_j\)</span> are equal, the two gradient
+algorithms are identical. They converge in a few dozen iterations to a
+configuration where two destinations have vanished, with exact zeros.
+The Boltzmann–Lotka–Volterra updates need many more iterations: the
 attractivenesses of the vanishing destinations only tend to zero. The
-linear update reaches the same equilibrium, with two attractivenesses
-that are small but positive. The quadratic update is stopped for slow
-convergence, far from the requested precision.</p>
+linear update reaches the same equilibrium, with the same active
+destinations: its two vanishing attractivenesses are small but positive,
+far below the tolerance (counting the positive attractivenesses would
+give all the destinations). The quadratic update is stopped for slow
+convergence, far from the requested precision: its two vanishing
+destinations are still above the tolerance, and thus active.</p>
 <p>With conversion factors that vary between destinations, the geometry
 of the gradient steps matters.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">compare_algorithms</span><span class="op">(</span>kappa <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">2</span>, length.out <span class="op">=</span> <span class="fl">15</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    algorithm potential iterations           status active diversity</span></span>
-<span><span class="co">#&gt; 1  automatic -11.31982         25        converged      8  6.789843</span></span>
-<span><span class="co">#&gt; 2 gradient_z -15.64851         62        converged      6  5.277879</span></span>
-<span><span class="co">#&gt; 3     linear -11.31983       3735        converged     15  6.789844</span></span>
+<span><span class="co">#&gt; 1  automatic -12.63416         24        converged      7  6.196056</span></span>
+<span><span class="co">#&gt; 2 gradient_z -11.31982        126        converged      8  6.789843</span></span>
+<span><span class="co">#&gt; 3     linear -11.31983       3741        converged      8  6.789844</span></span>
 <span><span class="co">#&gt; 4  quadratic -11.36752      29401 slow convergence     15  6.810038</span></span></code></pre></div>
-<p>The <code>"automatic"</code> algorithm, whose metric does not depend
-on the <span class="math inline">\(\kappa_j\)</span>, converges much
-faster than the <code>"gradient_z"</code> algorithm in this example.
-This depends on the problem and should not be taken as a general
-rule.</p>
+<p>From the same starting point, the two gradient algorithms reach
+different local maxima: the metric changes the path of the ascent, and
+thus the maximum it reaches. The <code>"automatic"</code> algorithm,
+whose metric does not depend on the <span class="math inline">\(\kappa_j\)</span>, converges much faster than the
+<code>"gradient_z"</code> algorithm in this example, but to a lower
+maximum than the one reached by the <code>"gradient_z"</code> algorithm
+and by the linear update. This depends on the problem and should not be
+taken as a general rule.</p>
 </div>
 <div class="section level3">
 <h3 id="monitoring-the-ascent">Monitoring the Ascent<a class="anchor" aria-label="anchor" href="#monitoring-the-ascent"></a>
@@ -698,12 +810,12 @@ iterations, which can be retrieved with <code><a href="../reference/sim_history.
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── <span style="font-weight: bold;">Iteration history of a blvim run</span> ──</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; • <span style="color: #0000BB;">37</span> iterations, potential from <span style="color: #0000BB;">-13.88252</span> to <span style="color: #0000BB;">-13.42567</span>.</span></span>
-<span><span class="co">#&gt; • Final duality gap: <span style="color: #0000BB;">1.425e-05</span>.</span></span>
-<span><span class="co">#&gt; • Convergence rate of the duality gap: <span style="color: #0000BB;">0.5295</span> per iteration.</span></span>
-<span><span class="co">#&gt; • Line search: <span style="color: #0000BB;">15</span> step reductions, smallest accepted step <span style="color: #0000BB;">0.005049</span>.</span></span>
+<span><span class="co">#&gt; • <span style="color: #0000BB;">40</span> iterations, potential from <span style="color: #0000BB;">-13.88252</span> to <span style="color: #0000BB;">-13.42567</span>.</span></span>
+<span><span class="co">#&gt; • Final duality gap: <span style="color: #0000BB;">1.377e-06</span>.</span></span>
+<span><span class="co">#&gt; • Convergence rate of the duality gap: <span style="color: #0000BB;">0.4739</span> per iteration.</span></span>
+<span><span class="co">#&gt; • Line search: <span style="color: #0000BB;">12</span> step reductions, smallest accepted step <span style="color: #0000BB;">0.07276</span>.</span></span>
 <span><span class="co">#&gt; • Active destinations: from <span style="color: #0000BB;">15</span> to <span style="color: #0000BB;">13</span>, <span style="color: #0000BB;">2</span> face changes, the last one at iteration</span></span>
-<span><span class="co">#&gt; <span style="color: #0000BB;">26</span>.</span></span>
+<span><span class="co">#&gt; <span style="color: #0000BB;">25</span>.</span></span>
 <span><span class="co">#&gt; • The final configuration is on a face of the simplex.</span></span></code></pre></div>
 <p>The <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> method shows the evolution of the duality
 gap, of the distance to the final potential, of the step size and of the
@@ -724,12 +836,12 @@ gap.</p>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/sim_diagnostic.html">sim_diagnostic</a></span><span class="op">(</span><span class="va">linear_model</span><span class="op">)</span></span>
 <span><span class="co">#&gt; BLV model obtained with the "linear" algorithm.</span></span>
-<span><span class="co">#&gt; ℹ The algorithm converged after <span style="color: #0000BB;">7588</span> iterations:</span></span>
-<span><span class="co">#&gt; • Number of flow evaluations: <span style="color: #0000BB;">7588</span>.</span></span>
-<span><span class="co">#&gt; • Duality gap: <span style="color: #0000BB;">1.598234e-05</span>.</span></span>
-<span><span class="co">#&gt; • Estimated convergence rate: <span style="color: #0000BB;">0.9901946</span>.</span></span>
+<span><span class="co">#&gt; ℹ The algorithm converged after <span style="color: #0000BB;">7595</span> iterations:</span></span>
+<span><span class="co">#&gt; • Number of flow evaluations: <span style="color: #0000BB;">7595</span>.</span></span>
+<span><span class="co">#&gt; • Duality gap: <span style="color: #0000BB;">1.491646e-05</span>.</span></span>
+<span><span class="co">#&gt; • Estimated convergence rate: <span style="color: #0000BB;">0.9901937</span>.</span></span>
 <span><span class="co">#&gt; • Return status: "converged".</span></span>
-<span><span class="co">#&gt; • Iteration history (<span style="color: #0000BB;">7588</span> rows) available via `sim_history()`.</span></span></code></pre></div>
+<span><span class="co">#&gt; • Iteration history (<span style="color: #0000BB;">7595</span> rows) available via `sim_history()`.</span></span></code></pre></div>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="fu"><a href="../reference/sim_history.html">sim_history</a></span><span class="op">(</span><span class="va">linear_model</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"gap"</span>, <span class="st">"n_active"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="potential_files/figure-html/unnamed-chunk-8-1.png" class="r-plt" alt="Two panels showing, as functions of the iteration, the duality gap and the number of active destinations of the linear Boltzmann–Lotka–Volterra update. The gap first drops, then increases slowly for about 6000 iterations, and finally decreases geometrically by four orders of magnitude. The number of active destinations stays at 15 until about iteration 6400, then drops to 14 and to 13 around iteration 7100." width="672"></p>
@@ -760,43 +872,90 @@ largest potential. <code><a href="../reference/sim_logs.html">sim_logs()</a></co
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; • <span style="color: #0000BB;">20</span> of <span style="color: #0000BB;">20</span> runs converged.</span></span>
 <span><span class="co">#&gt; • Status: converged (20).</span></span>
-<span><span class="co">#&gt; • Iterations: median <span style="color: #0000BB;">22</span>, range [<span style="color: #0000BB;">16</span>, <span style="color: #0000BB;">68</span>].</span></span>
-<span><span class="co">#&gt; • Evaluations: median <span style="color: #0000BB;">34</span>, range [<span style="color: #0000BB;">25</span>, <span style="color: #0000BB;">91</span>].</span></span>
-<span><span class="co">#&gt; • Largest duality gap of the converged runs: <span style="color: #0000BB;">1.574e-05</span>.</span></span>
+<span><span class="co">#&gt; • Iterations: median <span style="color: #0000BB;">21</span>, range [<span style="color: #0000BB;">16</span>, <span style="color: #0000BB;">68</span>].</span></span>
+<span><span class="co">#&gt; • Evaluations: median <span style="color: #0000BB;">28</span>, range [<span style="color: #0000BB;">22</span>, <span style="color: #0000BB;">87</span>].</span></span>
+<span><span class="co">#&gt; • Largest duality gap of the converged runs: <span style="color: #0000BB;">1.304e-05</span>.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── Final configurations </span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">16</span> distinct configurations. The best one (potential <span style="color: #0000BB;">-13.42567</span>, <span style="color: #0000BB;">13</span> active</span></span>
 <span><span class="co">#&gt; destinations) was reached by <span style="color: #0000BB;">3</span> of <span style="color: #0000BB;">20</span> runs.</span></span>
 <span><span class="co">#&gt; The second best potential is <span style="color: #0000BB;">-13.42744</span> (difference <span style="color: #0000BB;">0.001761</span>).</span></span>
-<span><span class="co">#&gt;  configuration potential n_active runs share converged</span></span>
-<span><span class="co">#&gt;              1  -13.4257       13    3  0.15         3</span></span>
-<span><span class="co">#&gt;              2  -13.4274       13    1  0.05         1</span></span>
-<span><span class="co">#&gt;              3  -13.4328       13    2  0.10         2</span></span>
-<span><span class="co">#&gt;              4  -13.4334       13    1  0.05         1</span></span>
-<span><span class="co">#&gt;              5  -13.6183       12    1  0.05         1</span></span>
+<span><span class="co">#&gt;  configuration potential gap_to_best n_active runs share converged</span></span>
+<span><span class="co">#&gt;              1  -13.4257 0.000000000       13    3  0.15         3</span></span>
+<span><span class="co">#&gt;              2  -13.4274 0.000117425       13    1  0.05         1</span></span>
+<span><span class="co">#&gt;              3  -13.4328 0.000476909       13    2  0.10         2</span></span>
+<span><span class="co">#&gt;              4  -13.4334 0.000514774       13    1  0.05         1</span></span>
+<span><span class="co">#&gt;              5  -13.6183 0.012842869       12    1  0.05         1</span></span>
 <span><span class="co">#&gt; ... and <span style="color: #0000BB;">11</span> more.</span></span></code></pre></div>
 <p>In this example, the 20 starting points lead to 16 distinct final
 configurations, several of them with a potential very close to the best
-one.</p>
+one. <code><a href="../reference/sim_configurations.html">sim_configurations()</a></code> compares each of them with the
+best one: the gap of its potential per unit of production (which does
+not depend on the scale of the productions), the share of the
+attractiveness at other destinations (<code>moved</code>) and the
+destinations it loses and gains.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/destination_names.html">destination_names</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">french_cities</span><span class="op">$</span><span class="va">name</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">15</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="../reference/sim_configurations.html">sim_configurations</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   configuration potential  gap_to_best n_active runs     moved</span></span>
+<span><span class="co">#&gt; 1             1 -13.42567 0.0000000000       13    3 0.0000000</span></span>
+<span><span class="co">#&gt; 2             2 -13.42744 0.0001174248       13    1 0.1488958</span></span>
+<span><span class="co">#&gt; 3             3 -13.43283 0.0004769091       13    2 0.1334492</span></span>
+<span><span class="co">#&gt; 4             4 -13.43340 0.0005147737       13    1 0.2819480</span></span>
+<span><span class="co">#&gt; 5             5 -13.61832 0.0128428695       12    1 0.2001096</span></span>
+<span><span class="co">#&gt; 6             6 -13.61889 0.0128807348       12    1 0.3486066</span></span>
+<span><span class="co">#&gt;                               lost       gained</span></span>
+<span><span class="co">#&gt; 1                                              </span></span>
+<span><span class="co">#&gt; 2                        Marseille       Toulon</span></span>
+<span><span class="co">#&gt; 3                    Saint-Étienne         Lyon</span></span>
+<span><span class="co">#&gt; 4         Marseille, Saint-Étienne Lyon, Toulon</span></span>
+<span><span class="co">#&gt; 5            Rennes, Saint-Étienne         Lyon</span></span>
+<span><span class="co">#&gt; 6 Marseille, Rennes, Saint-Étienne Lyon, Toulon</span></span></code></pre></div>
+<p>The three best competitors are almost as good as the selected
+configuration (a gap of the order of <span class="math inline">\(10^{-4}\)</span> per unit of production, against
+more than <span class="math inline">\(10^{-2}\)</span> for the next
+ones), although they move between 13% and 28% of the attractiveness:
+they exchange Marseille for Toulon, Saint-Étienne for Lyon, or both.</p>
 <p>We can extract the corresponding models to display them all at once.
 As the flows are concentrated on a few destinations, the widths of the
 lines are made proportional to the square root of the flows
-(<code>flow_transform = "sqrt"</code>) to reveal the smaller ones.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+(<code>flow_transform = "sqrt"</code>) to reveal the smaller ones. As in
+<code><a href="../articles/graphics.html">vignette("graphics")</a></code>, the maps are drawn over the country
+borders of <a href="https://www.naturalearthdata.com/" class="external-link">Natural Earth</a>
+(public domain data), given by the rnaturalearth and rnaturalearthdata
+packages when they are installed (<code>background</code> argument), and
+show the whole of mainland France, without Corsica where the data have
+no city (limits of <code><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf()</a></code>).</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">has_borders</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"rnaturalearth"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">&amp;&amp;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"rnaturalearthdata"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">country_borders</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">has_borders</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span></span>
+<span>    data <span class="op">=</span> <span class="fu">rnaturalearth</span><span class="fu">::</span><span class="fu"><a href="https://docs.ropensci.org/rnaturalearth/reference/ne_countries.html" class="external-link">ne_countries</a></span><span class="op">(</span></span>
+<span>      scale <span class="op">=</span> <span class="st">"medium"</span>, continent <span class="op">=</span> <span class="st">"Europe"</span>, returnclass <span class="op">=</span> <span class="st">"sf"</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    fill <span class="op">=</span> <span class="st">"grey95"</span>, colour <span class="op">=</span> <span class="st">"grey70"</span>, linewidth <span class="op">=</span> <span class="fl">0.2</span>,</span>
+<span>    inherit.aes <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="co">## the limits of the maps (in degrees): mainland France, with the margins</span></span>
+<span><span class="co">## added by coord_sf(), leaving out Corsica, where the data have no city</span></span>
+<span><span class="va">france</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>longitude <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">5.2</span>, <span class="fl">7.8</span><span class="op">)</span>, latitude <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">42.3</span>, <span class="fl">51.1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">positions</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">french_cities</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">15</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"th_longitude"</span>, <span class="st">"th_latitude"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">positions</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"longitude"</span>, <span class="st">"latitude"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/destination_positions.html">destination_positions</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">positions</span></span>
 <span><span class="fu"><a href="../reference/grid_autoplot.html">grid_autoplot</a></span><span class="op">(</span><span class="fu"><a href="../reference/sim_df_runs.html">sim_df_runs</a></span><span class="op">(</span><span class="va">model</span>, unique <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">potential</span>, <span class="fl">4</span><span class="op">)</span>,</span>
-<span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, flow_transform <span class="op">=</span> <span class="st">"sqrt"</span></span>
+<span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, flow_transform <span class="op">=</span> <span class="st">"sqrt"</span>, background <span class="op">=</span> <span class="va">country_borders</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span>, xlim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">longitude</span>, ylim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">latitude</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>axis.text <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span>, axis.ticks <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="potential_files/figure-html/unnamed-chunk-10-1.png" class="r-plt" alt="A grid of maps of the 15 French cities, one panel per distinct final configuration labelled by its potential, showing the flows between the cities with line widths proportional to their square roots." width="672"></p>
+<p><img src="potential_files/figure-html/unnamed-chunk-12-1.png" class="r-plt" alt="A grid of maps of the 15 French cities, one panel per distinct final configuration labelled by its potential, showing the flows between the cities with line widths proportional to their square roots. The country borders are drawn in light grey under the maps." width="672"></p>
 <p>The figure shows small variations in flows between the different
 solutions. Those differences are not massive, but they show that
 different but close configurations can lead to quite different
 interpretations, for instance when the exchange flow between two
-location reverses. This manifests in the two best models where the flow
+locations reverses. This manifests in the two best models where the flow
 from Toulon to Marseille (best configuration) turns into a flow from
 Marseille to Toulon (second best configuration).</p>
 <p>Maxima this close cannot be grouped with a larger
@@ -810,7 +969,7 @@ configurations with <code>unique = TRUE</code>, by their potential.
 Here, four configurations have a potential within 0.1% of the best one
 (<code>potential_gap</code> is a relative gap, see
 <code><a href="../reference/sim_runs.html">?sim_runs</a></code>).</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">near_optimal</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_df_runs.html">sim_df_runs</a></span><span class="op">(</span><span class="va">model</span>, unique <span class="op">=</span> <span class="cn">TRUE</span>, potential_gap <span class="op">=</span> <span class="fl">1e-3</span><span class="op">)</span></span>
 <span><span class="va">near_optimal</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"potential"</span>, <span class="st">"configuration"</span>, <span class="st">"n_runs"</span>, <span class="st">"n_active"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;   potential configuration n_runs n_active</span></span>
@@ -840,10 +999,10 @@ active destination, reactivating an inactive one or swapping an active
 destination and an inactive one, and accepts the moves that increase the
 potential. Here, none of the moves tried from the best of the 20 runs
 improves it. Starting instead from the worst final configuration of the
-20 runs, the local search reaches the best configuration in two moves, a
-reactivation and a swap. The search can draw some candidate moves at
-random, hence the seed.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+20 runs, the local search reaches the best configuration in three moves,
+each reactivating a destination. The search can draw some candidate
+moves at random, hence the seed.</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">worst</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="fu"><a href="../reference/sim_logs.html">sim_logs</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span><span class="op">$</span><span class="va">potential</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">local_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blvim.html">blvim</a></span><span class="op">(</span><span class="va">distances</span>, <span class="va">production</span>, <span class="fl">1.5</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">50</span>,</span>
@@ -856,9 +1015,10 @@ random, hence the seed.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"potential"</span>, <span class="st">"move"</span>, <span class="st">"destinations"</span>, <span class="st">"n_active"</span><span class="op">)</span></span>
 <span><span class="op">]</span></span>
 <span><span class="co">#&gt;    potential     move destinations n_active</span></span>
-<span><span class="co">#&gt; 1  -15.29029    start         &lt;NA&gt;       12</span></span>
-<span><span class="co">#&gt; 14 -13.43283 activate            9       13</span></span>
-<span><span class="co">#&gt; 30 -13.42567     swap      3 -&gt; 14       13</span></span></code></pre></div>
+<span><span class="co">#&gt; 1  -15.67719    start         &lt;NA&gt;       10</span></span>
+<span><span class="co">#&gt; 12 -14.10531 activate            4       11</span></span>
+<span><span class="co">#&gt; 13 -13.61116 activate            1       12</span></span>
+<span><span class="co">#&gt; 14 -13.42567 activate           11       13</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="unique-maximum-for-alpha1">Unique Maximum for <span class="math inline">\(\alpha&lt;1\)</span><a class="anchor" aria-label="anchor" href="#unique-maximum-for-alpha1"></a>
@@ -868,7 +1028,7 @@ random, hence the seed.</p>
 maximum of the potential in a few iterations, whatever the starting
 point. We use here <span class="math inline">\(\alpha=0.99\)</span> and
 a longer range of interaction.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">newton_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blvim.html">blvim</a></span><span class="op">(</span><span class="va">distances</span>, <span class="va">production</span>, <span class="fl">0.99</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">500</span>, <span class="va">attractiveness</span>,</span>
 <span>  bipartite <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
@@ -881,22 +1041,24 @@ a longer range of interaction.</p>
 <p>Starting for instance from a vertex of the simplex, where the first
 city attracts all the production, gives the same equilibrium (up to the
 precision of the algorithm).</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">vertex_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blvim.html">blvim</a></span><span class="op">(</span><span class="va">distances</span>, <span class="va">production</span>, <span class="fl">0.99</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">500</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">15</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">14</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  bipartite <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="../reference/attractiveness.html">attractiveness</a></span><span class="op">(</span><span class="va">vertex_model</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="../reference/attractiveness.html">attractiveness</a></span><span class="op">(</span><span class="va">newton_model</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 1.166935e-09</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 1.166718e-09</span></span></code></pre></div>
 <p>Multiple starting points are therefore useless: <code><a href="../reference/blvim.html">blvim()</a></code>
-uses only the first one and says so in a message.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+uses only the first one and says so in a message (the same holds for
+<span class="math inline">\(\alpha=1\)</span>).</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">newton_runs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blvim.html">blvim</a></span><span class="op">(</span><span class="va">distances</span>, <span class="va">production</span>, <span class="fl">0.99</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">500</span>,</span>
 <span>  <span class="fu"><a href="../reference/blvim_initialise.html">blvim_initialise</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">20</span><span class="op">)</span>,</span>
 <span>  bipartite <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; For `alpha &lt; 1`, the equilibrium does not depend on the starting point.</span></span>
+<span><span class="co">#&gt; For `alpha &lt;= 1`, the maximum of the potential does not depend on the starting</span></span>
+<span><span class="co">#&gt; point.</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Only the first of the 20 starting points is used (for `alpha = 0.99`).</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="fu"><a href="../reference/sim_logs.html">sim_logs</a></span><span class="op">(</span><span class="va">newton_runs</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 1</span></span></code></pre></div>
@@ -904,7 +1066,7 @@ uses only the first one and says so in a message.</p>
 small: the destinations below the activity threshold of <span class="math inline">\(10^{-5}\)</span> in rescaled attractiveness are
 not active according to <code><a href="../reference/sim_active.html">sim_active()</a></code>, which is also the
 definition used by <code><a href="../reference/sim_logs.html">sim_logs()</a></code>.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="../reference/attractiveness.html">attractiveness</a></span><span class="op">(</span><span class="va">newton_model</span><span class="op">)</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    67482    59350    06088    76351    35238    33063    44109    51454 </span></span>
 <span><span class="co">#&gt; 2.28e-14 6.74e-10 4.49e-08 4.19e-06 1.63e-04 1.36e-03 1.40e-03 2.48e-03 </span></span>
@@ -912,6 +1074,35 @@ definition used by <code><a href="../reference/sim_logs.html">sim_logs()</a></co
 <span><span class="co">#&gt; 3.51e-03 5.26e-03 2.93e-01 9.80e-01 1.78e+00 5.29e+00 6.64e+00</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="../reference/sim_active.html">sim_active</a></span><span class="op">(</span><span class="va">newton_model</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 11</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="maximum-for-alpha1">Maximum for <span class="math inline">\(\alpha=1\)</span><a class="anchor" aria-label="anchor" href="#maximum-for-alpha1"></a>
+</h3>
+<p>For <span class="math inline">\(\alpha=1\)</span>,
+<code><a href="../reference/blvim.html">blvim()</a></code> uses the sequential quadratic programming method.
+It reaches the maximum in a few iterations, while the projected gradient
+ascent, used here through <code>"gradient_z"</code> (identical to the
+projected ascent in <span class="math inline">\(\mathbf{U}\)</span> with
+unit conversion factors), needs many more. The difference grows with the
+number of destinations: on the 259 sites of
+<code>khabur_mba_costs</code>, the gradient ascent needs thousands of
+iterations.</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">sqp_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blvim.html">blvim</a></span><span class="op">(</span><span class="va">distances</span>, <span class="va">production</span>, <span class="fl">1</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">150</span>, <span class="va">attractiveness</span>,</span>
+<span>  bipartite <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">gradient_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blvim.html">blvim</a></span><span class="op">(</span><span class="va">distances</span>, <span class="va">production</span>, <span class="fl">1</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">150</span>, <span class="va">attractiveness</span>,</span>
+<span>  bipartite <span class="op">=</span> <span class="cn">FALSE</span>, algorithm <span class="op">=</span> <span class="st">"gradient_z"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  algorithm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"automatic"</span>, <span class="st">"gradient_z"</span><span class="op">)</span>,</span>
+<span>  potential <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="../reference/sim_potential.html">sim_potential</a></span><span class="op">(</span><span class="va">sqp_model</span><span class="op">)</span>, <span class="fu"><a href="../reference/sim_potential.html">sim_potential</a></span><span class="op">(</span><span class="va">gradient_model</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  iterations <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="../reference/sim_iterations.html">sim_iterations</a></span><span class="op">(</span><span class="va">sqp_model</span><span class="op">)</span>, <span class="fu"><a href="../reference/sim_iterations.html">sim_iterations</a></span><span class="op">(</span><span class="va">gradient_model</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  active <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="../reference/sim_active.html">sim_active</a></span><span class="op">(</span><span class="va">sqp_model</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="../reference/sim_active.html">sim_active</a></span><span class="op">(</span><span class="va">gradient_model</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt;    algorithm potential iterations active</span></span>
+<span><span class="co">#&gt; 1  automatic -4.948724          5     14</span></span>
+<span><span class="co">#&gt; 2 gradient_z -4.948724        188     14</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">
@@ -925,6 +1116,10 @@ for linearly constrained problems”, Mathematical Programming, 39(1),
 93–116. <a href="https://doi.org/10.1007/BF02592073" class="external-link uri">https://doi.org/10.1007/BF02592073</a></p>
 <p>Condat, L. (2016). “Fast projection onto the simplex and the <span class="math inline">\(\ell_1\)</span> ball”, Mathematical Programming,
 158(1), 575–585. <a href="https://doi.org/10.1007/s10107-015-0946-6" class="external-link uri">https://doi.org/10.1007/s10107-015-0946-6</a></p>
+<p>Kim, Y., Carbonetto, P., Stephens, M., &amp; Anitescu, M. (2020). “A
+Fast Algorithm for Maximum Likelihood Estimation of Mixture Proportions
+Using Sequential Quadratic Programming”, Journal of Computational and
+Graphical Statistics, 29(2), 261–273. <a href="https://doi.org/10.1080/10618600.2019.1689985" class="external-link uri">https://doi.org/10.1080/10618600.2019.1689985</a></p>
 <p>Osawa, M., Akamatsu, T., &amp; Kogure, Y. (2025). “Most likely retail
 agglomeration patterns: Potential maximization and stochastic stability
 of spatial equilibria”. <a href="https://arxiv.org/abs/2011.06778v2" class="external-link uri">https://arxiv.org/abs/2011.06778v2</a></p>

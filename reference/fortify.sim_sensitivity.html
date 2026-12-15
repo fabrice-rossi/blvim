@@ -27,13 +27,15 @@ this function to produce its graphical representations."><meta property="og:imag
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/tutorial.html">Get started</a></li>
+<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
+    <li><a class="dropdown-item" href="../articles/khabur.html">Case study: settlements of the Khabur Triangle</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
@@ -72,7 +74,7 @@ this function to produce its graphical representations.</p>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/fortify.html" class="external-link">fortify</a></span><span class="op">(</span></span>
 <span>  <span class="va">model</span>,</span>
 <span>  <span class="va">data</span>,</span>
-<span>  parameter <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"alpha"</span>, <span class="st">"beta"</span><span class="op">)</span>,</span>
+<span>  parameter <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  with_names <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  with_positions <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  cut_off <span class="op">=</span> <span class="fl">0.01</span>,</span>
@@ -96,7 +98,9 @@ object of class <code>sim_sensitivity</code> produced by <code><a href="sim_sens
 
 <dt id="arg-parameter">parameter<a class="anchor" aria-label="anchor" href="#arg-parameter"></a></dt>
 <dd><p>the parameters with respect to which the derivatives are
-extracted: <code>"alpha"</code>, <code>"beta"</code> or both (default)</p></dd>
+extracted: <code>"alpha"</code>, the cost parameter of <code>model</code> (<code>"beta"</code>,
+<code>"cost_scale"</code> or <code>"beta/alpha"</code>, see <code><a href="sim_sensitivity.html">sim_sensitivity()</a></code>) or both
+(<code>NULL</code>, the default)</p></dd>
 
 
 <dt id="arg-with-names">with_names<a class="anchor" aria-label="anchor" href="#arg-with-names"></a></dt>
@@ -132,8 +136,10 @@ for a misspelled argument name)</p></dd>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The data frame is in a long format, with one row per destination and per
 parameter selected by <code>parameter</code> (both by default). The derivatives are in
-the <code>derivative</code> column, while the <code>parameter</code> column is a factor
-identifying the parameter (<code>"alpha"</code> or <code>"beta"</code>). The other columns are
+the <code>derivative</code> column (the <code>elasticity</code> column for the elasticities, see
+<code><a href="sim_sensitivity.html">sim_sensitivity()</a></code>), while the <code>parameter</code> column is a factor
+identifying the parameter (<code>"alpha"</code> or the cost parameter of the object,
+<code>"beta"</code> by default). The other columns are
 the ones of <code><a href="fortify.sim.html">fortify.sim()</a></code> with <code>flows = "attractiveness"</code>:
 <code>destination_idx</code> (the index of the destination) and optionally <code>name</code>,
 preceded by the coordinates of the destinations when <code>with_positions</code> is
@@ -165,62 +171,62 @@ of the derivatives with respect to this parameter.</p>
 <span class="r-in"><span><span class="va">sensitivity</span> <span class="op">&lt;-</span> <span class="fu"><a href="sim_sensitivity.html">sim_sensitivity</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/fortify.html" class="external-link">fortify</a></span><span class="op">(</span><span class="va">sensitivity</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    destination_idx    derivative          name parameter</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                1  1.349305e-03         Paris     alpha</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                2  2.777844e-01     Marseille     alpha</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                1  1.349302e-03         Paris     alpha</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                2  2.777854e-01     Marseille     alpha</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3                3  0.000000e+00          Lyon     alpha</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                4  3.530414e-03      Toulouse     alpha</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5                5 -1.196484e-01          Nice     alpha</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6                6  1.903734e-03        Nantes     alpha</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7                7 -1.671359e-01   Montpellier     alpha</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8                8 -8.300914e-05    Strasbourg     alpha</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9                9 -1.248406e-04      Bordeaux     alpha</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10              10 -1.255935e-04         Lille     alpha</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11              11 -1.930443e-03        Rennes     alpha</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                4  3.530426e-03      Toulouse     alpha</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5                5 -1.196487e-01          Nice     alpha</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6                6  1.903769e-03        Nantes     alpha</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7                7 -1.671366e-01   Montpellier     alpha</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8                8 -8.300993e-05    Strasbourg     alpha</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9                9 -1.248521e-04      Bordeaux     alpha</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10              10 -1.255942e-04         Lille     alpha</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11              11 -1.930470e-03        Rennes     alpha</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 12              12  0.000000e+00        Toulon     alpha</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 13              13 -1.124958e-03         Reims     alpha</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 14              14  5.906819e-03 Saint-Étienne     alpha</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 15              15 -3.015227e-04      Le Havre     alpha</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 16               1 -1.515485e+00         Paris      beta</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 17               2 -2.925271e+01     Marseille      beta</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 14              14  5.906807e-03 Saint-Étienne     alpha</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 15              15 -3.015216e-04      Le Havre     alpha</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 16               1 -1.515484e+00         Paris      beta</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17               2 -2.925287e+01     Marseille      beta</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 18               3  0.000000e+00          Lyon      beta</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 19               4 -3.333222e-01      Toulouse      beta</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 20               5  7.583688e+00          Nice      beta</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 21               6 -1.784493e-01        Nantes      beta</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 22               7  2.125073e+01   Montpellier      beta</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 23               8  2.645888e-02    Strasbourg      beta</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 24               9  7.793389e-02      Bordeaux      beta</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 25              10  5.431666e-01         Lille      beta</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 26              11  2.484328e-02        Rennes      beta</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 19               4 -3.333226e-01      Toulouse      beta</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 20               5  7.583743e+00          Nice      beta</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 21               6 -1.784563e-01        Nantes      beta</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 22               7  2.125083e+01   Montpellier      beta</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 23               8  2.645931e-02    Strasbourg      beta</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 24               9  7.793884e-02      Bordeaux      beta</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 25              10  5.431668e-01         Lille      beta</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 26              11  2.484607e-02        Rennes      beta</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 27              12  0.000000e+00        Toulon      beta</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 28              13  3.666952e-01         Reims      beta</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 29              14  7.457892e-01 Saint-Étienne      beta</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 28              13  3.666948e-01         Reims      beta</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 29              14  7.457940e-01 Saint-Étienne      beta</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 30              15  6.606614e-01      Le Havre      beta</span>
 <span class="r-in"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/fortify.html" class="external-link">fortify</a></span><span class="op">(</span><span class="va">sensitivity</span>, with_positions <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    longitude latitude destination_idx    derivative parameter</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1     5.3699  43.2966               2   0.277784372     alpha</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2     1.4442  43.6046               4   0.003530414     alpha</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3     7.2715  43.6960               5  -0.119648406     alpha</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4     3.8968  43.5985               7  -0.167135871     alpha</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5     4.3873  45.4402              14   0.005906819     alpha</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6     2.3525  48.8564               1  -1.515484880      beta</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7     5.3699  43.2966               2 -29.252711138      beta</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8     1.4442  43.6046               4  -0.333322176      beta</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9     7.2715  43.6960               5   7.583687881      beta</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10    3.8968  43.5985               7  21.250731197      beta</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11    3.0713  50.6305              10   0.543166566      beta</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 12    4.0315  49.2582              13   0.366695231      beta</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 13    4.3873  45.4402              14   0.745789168      beta</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 14    0.1078  49.4943              15   0.660661396      beta</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     5.3699  43.2966               2   0.277785441     alpha</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2     1.4442  43.6046               4   0.003530426     alpha</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3     7.2715  43.6960               5  -0.119648694     alpha</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4     3.8968  43.5985               7  -0.167136645     alpha</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5     4.3873  45.4402              14   0.005906807     alpha</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6     2.3525  48.8564               1  -1.515483588      beta</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7     5.3699  43.2966               2 -29.252869154      beta</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8     1.4442  43.6046               4  -0.333322587      beta</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9     7.2715  43.6960               5   7.583743270      beta</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10    3.8968  43.5985               7  21.250827152      beta</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11    3.0713  50.6305              10   0.543166845      beta</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12    4.0315  49.2582              13   0.366694795      beta</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13    4.3873  45.4402              14   0.745793982      beta</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 14    0.1078  49.4943              15   0.660661388      beta</span>
 <span class="r-in"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/fortify.html" class="external-link">fortify</a></span><span class="op">(</span><span class="va">sensitivity</span>, parameter <span class="op">=</span> <span class="st">"beta"</span>, with_positions <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   longitude latitude destination_idx  derivative parameter</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1    2.3525  48.8564               1  -1.5154849      beta</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2    5.3699  43.2966               2 -29.2527111      beta</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3    1.4442  43.6046               4  -0.3333222      beta</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4    7.2715  43.6960               5   7.5836879      beta</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5    3.8968  43.5985               7  21.2507312      beta</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6    3.0713  50.6305              10   0.5431666      beta</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7    4.0315  49.2582              13   0.3666952      beta</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8    4.3873  45.4402              14   0.7457892      beta</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1    2.3525  48.8564               1  -1.5154836      beta</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2    5.3699  43.2966               2 -29.2528692      beta</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3    1.4442  43.6046               4  -0.3333226      beta</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4    7.2715  43.6960               5   7.5837433      beta</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5    3.8968  43.5985               7  21.2508272      beta</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6    3.0713  50.6305              10   0.5431668      beta</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7    4.0315  49.2582              13   0.3666948      beta</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8    4.3873  45.4402              14   0.7457940      beta</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 9    0.1078  49.4943              15   0.6606614      beta</span>
 </code></pre></div>
     </div>

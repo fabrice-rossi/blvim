@@ -2,7 +2,8 @@
 
 The function reports the stability margin of each spatial interaction
 model of its `sim_list` parameter (see
-[`sim_stability_margin()`](https://fabrice-rossi.github.io/blvim/reference/sim_stability_margin.md)).
+[`sim_stability_margin()`](https://fabrice-rossi.github.io/blvim/reference/sim_stability_margin.md)):
+a negative value means that the equilibrium is stable.
 
 ## Usage
 
@@ -54,6 +55,6 @@ all_flows <- grid_blvim(
   bipartite = FALSE
 )
 grid_sim_stability_margin(all_flows)
-#>  [1] -1.0000000 -1.0000000 -1.0000000 -0.4847186 -0.4143686 -1.0000000
-#>  [7] -0.1193490 -0.1170749 -0.5591018 -0.1022269 -0.2546321 -0.1355644
+#>  [1] -0.1423904 -1.0000000 -1.0000000 -0.4847188 -0.4143689 -0.2896109
+#>  [7] -0.1193477 -0.1170754 -0.5591019 -0.1022273 -0.2546323 -0.1355631
 ```

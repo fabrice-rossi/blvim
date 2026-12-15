@@ -39,6 +39,7 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
+<li class="nav-item"><a class="nav-link" href="../articles/tutorial.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
@@ -47,6 +48,7 @@
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
+    <li><a class="dropdown-item" href="../articles/khabur.html">Case study: settlements of the Khabur Triangle</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul>
@@ -130,20 +132,14 @@ ones. For <span class="math inline">\(\alpha&gt;1\)</span>, <span class="math in
 <div class="section level2">
 <h2 id="hessian-of-the-potential-function">Hessian of the Potential Function<a class="anchor" aria-label="anchor" href="#hessian-of-the-potential-function"></a>
 </h2>
-<p>Recall the softmax share <span class="math inline">\(P_{ij} =
-Z_j^\alpha w_{ij}/S_i\)</span> with <span class="math inline">\(S_i =
-\sum_k Z_k^\alpha w_{ik}\)</span>, and record its derivative with
-respect to <span class="math inline">\(Z_k\)</span>: <span class="math display">\[
+<p>The derivative of the shares <span class="math inline">\(P_{ij}\)</span> (see the <a href="#notations">notations</a>) with respect to <span class="math inline">\(Z_k\)</span> is <span class="math display">\[
 \frac{\partial P_{ij}}{\partial Z_k}
   = \frac{\alpha}{Z_k}\,P_{ik}\bigl(\delta_{jk} - P_{ij}\bigr),
 \]</span> where <span class="math inline">\(\delta_{jk}\)</span> is the
 Kronecker symbol.</p>
-<p>Recall that <span class="math inline">\(\partial f/\partial Z_j =
-G_j/Z_j\)</span>, where <span class="math inline">\(G_j = D_j - \kappa_j
-Z_j\)</span> is the disequilibrium gap. Differentiating once more with
-respect to <span class="math inline">\(Z_k\)</span> yields the full
-Hessian <span class="math inline">\(H = \bigl(\partial^2 f/\partial
-Z_j\,\partial Z_k\bigr)\)</span> at any interior point <span class="math inline">\(\mathbf{Z} \gg 0\)</span>:</p>
+<p>Differentiating <span class="math inline">\(\partial f/\partial Z_j =
+G_j/Z_j\)</span> once more with respect to <span class="math inline">\(Z_k\)</span> yields the full Hessian <span class="math inline">\(H = \bigl(\partial^2 f/\partial Z_j\,\partial
+Z_k\bigr)\)</span> at any interior point <span class="math inline">\(\mathbf{Z} \gg 0\)</span>:</p>
 <p><span class="math display">\[
 H_{jk} =
 \begin{cases}
@@ -499,7 +495,9 @@ remains bounded.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://fabrice-rossi.github.io/blvim/">blvim</a></span><span class="op">)</span></span>
 <span><span class="co">## we use ggplot2 for graphical representations</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span></code></pre></div>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
+<span><span class="co">## the minimal theme of ggplot2 for all the figures</span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/get_theme.html" class="external-link">theme_set</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>We use the example of <code><a href="../articles/potential.html">vignette("potential")</a></code>: the first
 15 French cities of the <code>french_cities</code> data set, in a
 non-bipartite setting with unit productions, and the best of 20 runs of
@@ -516,19 +514,42 @@ positions of the cities are used by the graphical representations.</p>
 <span><span class="va">positions</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">french_cities</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">15</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"th_longitude"</span>, <span class="st">"th_latitude"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">positions</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"longitude"</span>, <span class="st">"latitude"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/destination_positions.html">destination_positions</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">positions</span></span></code></pre></div>
+<p>As in <code><a href="../articles/graphics.html">vignette("graphics")</a></code>, the maps are drawn over the
+country borders of <a href="https://www.naturalearthdata.com/" class="external-link">Natural
+Earth</a> (public domain data), given by the rnaturalearth and
+rnaturalearthdata packages when they are installed
+(<code>background</code> argument), and show the whole of mainland
+France, without Corsica where the data have no city (limits of
+<code><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf()</a></code>).</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">has_borders</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"rnaturalearth"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">&amp;&amp;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"rnaturalearthdata"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">country_borders</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">has_borders</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span></span>
+<span>    data <span class="op">=</span> <span class="fu">rnaturalearth</span><span class="fu">::</span><span class="fu"><a href="https://docs.ropensci.org/rnaturalearth/reference/ne_countries.html" class="external-link">ne_countries</a></span><span class="op">(</span></span>
+<span>      scale <span class="op">=</span> <span class="st">"medium"</span>, continent <span class="op">=</span> <span class="st">"Europe"</span>, returnclass <span class="op">=</span> <span class="st">"sf"</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    fill <span class="op">=</span> <span class="st">"grey95"</span>, colour <span class="op">=</span> <span class="st">"grey70"</span>, linewidth <span class="op">=</span> <span class="fl">0.2</span>,</span>
+<span>    inherit.aes <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="co">## the limits of the maps (in degrees): mainland France, with the margins</span></span>
+<span><span class="co">## added by coord_sf(), leaving out Corsica, where the data have no city</span></span>
+<span><span class="va">france</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>longitude <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">5.2</span>, <span class="fl">7.8</span><span class="op">)</span>, latitude <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">42.3</span>, <span class="fl">51.1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="the-equilibrium">The Equilibrium<a class="anchor" aria-label="anchor" href="#the-equilibrium"></a>
 </h3>
 <p>Before analysing its stability, we represent the equilibrium on a
 map: the area of each disk is proportional to the attractiveness of the
 city, and the width of each segment to the flow between two cities.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">model</span>,</span>
 <span>  flows <span class="op">=</span> <span class="st">"full"</span>, with_positions <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  show_attractiveness <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  show_attractiveness <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  background <span class="op">=</span> <span class="va">country_borders</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="stability_files/figure-html/unnamed-chunk-3-1.png" class="r-plt" alt="Map of the equilibrium. Marseille and Saint-Étienne have the largest disks and receive thick segments from the positions of Toulon and Lyon, which have no disk. Thin segments join Nantes and Rennes, Paris and its neighbours, and Marseille and its neighbours; the other links are barely visible." width="576"></p>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span>, xlim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">longitude</span>, ylim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">latitude</span><span class="op">)</span></span></code></pre></div>
+<p><img src="stability_files/figure-html/unnamed-chunk-4-1.png" class="r-plt" alt="Map of the equilibrium. Marseille and Saint-Étienne have the largest disks and receive thick segments from the positions of Toulon and Lyon, which have no disk. Thin segments join Nantes and Rennes, Paris and its neighbours, and Marseille and its neighbours; the other links are barely visible. The country borders are drawn in light grey under the map." width="576"></p>
 <p>Marseille and Saint-Étienne are the most attractive cities: they
 receive almost all the customers of Toulon and Lyon, the two thick
 segments that end without a disk, as these cities are inactive. Large
@@ -539,7 +560,7 @@ their choices. The customers that can switch are those who split between
 several cities. As the productions are equal to 1, the flows are the
 shares of the destinations for each origin; the shares larger than 2%
 between distinct cities are the following.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">shares</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/flows.html">flows</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="va">shares</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
 <span><span class="va">links</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="va">shares</span> <span class="op">&gt;</span> <span class="fl">0.02</span>, arr.ind <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -572,7 +593,7 @@ Marseille.</p>
 <p><code><a href="../reference/sim_stability.html">sim_stability()</a></code> analyses the stability of the
 equilibrium under the linear dynamics, on the model restricted to its
 active destinations.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">stability</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_stability.html">sim_stability</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span>
 <span><span class="va">stability</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -587,9 +608,9 @@ active destinations.</p>
 in decreasing order: the eigenvalues of the active destinations and the
 transverse rates of the inactive ones, here <span class="math inline">\(-1\)</span> as <span class="math inline">\(\alpha&gt;1\)</span>. They are all negative, and
 the stability margin is the leftmost one.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">stability</span><span class="op">)</span></span></code></pre></div>
-<p><img src="stability_files/figure-html/unnamed-chunk-6-1.png" class="r-plt" alt="Rates of the linear dynamics in decreasing order. The twelve eigenvalues range from about -0.43 to -1 and the two transverse rates are equal to -1, all well below the dashed zero line." width="576"></p>
+<p><img src="stability_files/figure-html/unnamed-chunk-7-1.png" class="r-plt" alt="Rates of the linear dynamics in decreasing order. The twelve eigenvalues range from about -0.43 to -1 and the two transverse rates are equal to -1, all well below the dashed zero line." width="576"></p>
 <p>Most eigenvalues are close to <span class="math inline">\(-1\)</span>, the value they would all have if the
 flows did not react to the attractivenesses: the corresponding
 directions oppose cities that share almost no customers. Three
@@ -598,18 +619,18 @@ eigenvalues are noticeably larger, about <span class="math inline">\(-0.43\)</sp
 obtained from the Jacobian of the residual map of the restricted model
 by dividing its rows by the conversion factors, except the eigenvalue
 <span class="math inline">\(-1\)</span> of the direction <span class="math inline">\(\mathbf{Z}^*\)</span>, along which <span class="math inline">\(\sum_j\kappa_jZ_j\)</span> relaxes towards <span class="math inline">\(X_{\rm tot}\)</span>.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">active</span> <span class="op">&lt;-</span> <span class="va">stability</span><span class="op">$</span><span class="va">active</span></span>
 <span><span class="va">jacobian</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_residual_jacobian.html">sim_residual_jacobian</a></span><span class="op">(</span><span class="va">model</span>, active_only <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">/</span></span>
 <span>  <span class="fu"><a href="../reference/sim_conversion.html">sim_conversion</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span><span class="op">[</span><span class="va">active</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/eigen.html" class="external-link">eigen</a></span><span class="op">(</span><span class="va">jacobian</span>, only.values <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">values</span></span>
 <span><span class="co">#&gt;  [1] -1.0000000 -0.9991713 -0.9966107 -0.9890369 -0.9864179 -0.9767000</span></span>
-<span><span class="co">#&gt;  [7] -0.9399668 -0.9202801 -0.8480084 -0.7984520 -0.6395746 -0.6300408</span></span>
+<span><span class="co">#&gt;  [7] -0.9399667 -0.9202801 -0.8480085 -0.7984520 -0.6395746 -0.6300409</span></span>
 <span><span class="co">#&gt; [13] -0.4346903</span></span></code></pre></div>
 <p>The slowest direction <span class="math inline">\(\mathbf{v}_1\)</span> is the eigenvector of the
 largest eigenvalue. As the conversion factors are equal to 1, its
 components sum to zero.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">stability</span><span class="op">$</span><span class="va">slowest_direction</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt;         Paris     Marseille          Lyon      Toulouse          Nice </span></span>
 <span><span class="co">#&gt;         0.000         0.000         0.000         0.000         0.000 </span></span>
@@ -621,10 +642,12 @@ components sum to zero.</p>
 of each disk is proportional to the absolute value of the component,
 while the colour gives its sign. Only the relative signs are
 meaningful.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">stability</span>, <span class="st">"eigenvector"</span>, with_positions <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="stability_files/figure-html/unnamed-chunk-9-1.png" class="r-plt" alt="Map of the slowest direction. Two disks of similar sizes and opposite signs, on Nantes and Rennes in western France, dominate the figure; Le Havre has a tiny disk of the same sign as Nantes and the other cities are not shown." width="576"></p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">stability</span>, <span class="st">"eigenvector"</span>,</span>
+<span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>, background <span class="op">=</span> <span class="va">country_borders</span></span>
+<span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span>, xlim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">longitude</span>, ylim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">latitude</span><span class="op">)</span></span></code></pre></div>
+<p><img src="stability_files/figure-html/unnamed-chunk-10-1.png" class="r-plt" alt="Map of the slowest direction. Two disks of similar sizes and opposite signs, on Nantes and Rennes in western France, dominate the figure; Le Havre has a tiny disk of the same sign as Nantes and the other cities are not shown. The country borders are drawn in light grey under the map." width="576"></p>
 <p>The slowest direction opposes Nantes and Rennes, the two most
 interdependent cities of the flow map, and not the most attractive ones.
 Whatever the perturbation of the equilibrium, the deviations along the
@@ -638,9 +661,9 @@ and Reims, and Marseille and its neighbours Montpellier and Nice. The
 <code>which</code> argument of <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> selects them.
 Without positions, an eigenvector is shown as a bar plot, here for the
 third one.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">stability</span>, <span class="st">"eigenvector"</span>, which <span class="op">=</span> <span class="fl">3</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<p><img src="stability_files/figure-html/unnamed-chunk-10-1.png" class="r-plt" alt="Bar plot of the components of the third eigenvector, one bar per city, with vertical names. Marseille has a large positive component, Montpellier and Nice negative ones, Toulouse a small positive one; the other cities have negligible components." width="576"></p>
+<p><img src="stability_files/figure-html/unnamed-chunk-11-1.png" class="r-plt" alt="Bar plot of the components of the third eigenvector, one bar per city, with vertical names. Marseille has a large positive component, Montpellier and Nice negative ones, Toulouse a small positive one; the other cities have negligible components." width="576"></p>
 </div>
 <div class="section level3">
 <h3 id="computing-the-sensitivity">Computing the Sensitivity<a class="anchor" aria-label="anchor" href="#computing-the-sensitivity"></a>
@@ -648,7 +671,7 @@ third one.</p>
 <p><code><a href="../reference/sim_sensitivity.html">sim_sensitivity()</a></code> computes the derivatives of the
 attractivenesses with respect to <span class="math inline">\(\alpha\)</span> and <span class="math inline">\(\beta\)</span>, using the formulas of the <a href="#sensitivity-to-the-parameters">sensitivity analysis</a>. Inactive
 destinations have zero derivatives.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sensitivity</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_sensitivity.html">sim_sensitivity</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span></code></pre></div>
 <p>The <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> method of the result shows the
 derivatives with one panel per parameter, here on a map. As the
@@ -661,14 +684,16 @@ Increasing <span class="math inline">\(\alpha\)</span> reinforces
 Marseille at the expense of its neighbours Montpellier and Nice, while
 increasing <span class="math inline">\(\beta\)</span> (shorter trips)
 has the opposite effect. The other cities are much less affected.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">sensitivity</span>, with_positions <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="stability_files/figure-html/unnamed-chunk-12-1.png" class="r-plt" alt="Two maps of the derivatives of the attractivenesses, for alpha on the left and beta on the right. For alpha, Marseille has a large positive disk while Montpellier and Nice have large negative ones. For beta, the signs are reversed: Marseille is negative, Montpellier and Nice are positive. A few small disks appear elsewhere, mainly in the north for beta." width="672"></p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">sensitivity</span>,</span>
+<span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>, background <span class="op">=</span> <span class="va">country_borders</span></span>
+<span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span>, xlim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">longitude</span>, ylim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">latitude</span><span class="op">)</span></span></code></pre></div>
+<p><img src="stability_files/figure-html/unnamed-chunk-13-1.png" class="r-plt" alt="Two maps of the derivatives of the attractivenesses, for alpha on the left and beta on the right. For alpha, Marseille has a large positive disk while Montpellier and Nice have large negative ones. For beta, the signs are reversed: Marseille is negative, Montpellier and Nice are positive. A few small disks appear elsewhere, mainly in the north for beta. The country borders are drawn in light grey under the maps." width="672"></p>
 <p>We check the derivatives with respect to <span class="math inline">\(\beta\)</span> with centred finite differences,
 starting the gradient ascent from the equilibrium for slightly perturbed
 values of <span class="math inline">\(\beta\)</span>.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">h</span> <span class="op">&lt;-</span> <span class="fl">1e-5</span></span>
 <span><span class="va">perturbed_equilibrium</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">beta</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="../reference/attractiveness.html">attractiveness</a></span><span class="op">(</span><span class="fu"><a href="../reference/blvim.html">blvim</a></span><span class="op">(</span><span class="va">distances</span>, <span class="va">production</span>, <span class="fl">1.5</span>, <span class="va">beta</span>,</span>
@@ -681,20 +706,90 @@ values of <span class="math inline">\(\beta\)</span>.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">sensitivity</span>, <span class="va">finite_difference</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                alpha    beta finite_difference</span></span>
 <span><span class="co">#&gt; Paris          0.001  -1.515            -1.516</span></span>
-<span><span class="co">#&gt; Marseille      0.278 -29.253           -29.251</span></span>
+<span><span class="co">#&gt; Marseille      0.278 -29.253           -29.250</span></span>
 <span><span class="co">#&gt; Lyon           0.000   0.000             0.000</span></span>
-<span><span class="co">#&gt; Toulouse       0.004  -0.333            -0.333</span></span>
+<span><span class="co">#&gt; Toulouse       0.004  -0.333            -0.332</span></span>
 <span><span class="co">#&gt; Nice          -0.120   7.584             7.583</span></span>
 <span><span class="co">#&gt; Nantes         0.002  -0.178            -0.179</span></span>
-<span><span class="co">#&gt; Montpellier   -0.167  21.251            21.250</span></span>
+<span><span class="co">#&gt; Montpellier   -0.167  21.251            21.251</span></span>
 <span><span class="co">#&gt; Strasbourg     0.000   0.026             0.026</span></span>
 <span><span class="co">#&gt; Bordeaux       0.000   0.078             0.078</span></span>
 <span><span class="co">#&gt; Lille          0.000   0.543             0.543</span></span>
-<span><span class="co">#&gt; Rennes        -0.002   0.025             0.025</span></span>
+<span><span class="co">#&gt; Rennes        -0.002   0.025             0.024</span></span>
 <span><span class="co">#&gt; Toulon         0.000   0.000             0.000</span></span>
-<span><span class="co">#&gt; Reims         -0.001   0.367             0.367</span></span>
+<span><span class="co">#&gt; Reims         -0.001   0.367             0.366</span></span>
 <span><span class="co">#&gt; Saint-Étienne  0.006   0.746             0.745</span></span>
-<span><span class="co">#&gt; Le Havre       0.000   0.661             0.661</span></span></code></pre></div>
+<span><span class="co">#&gt; Le Havre       0.000   0.661             0.660</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="elasticities-and-other-parameters">Elasticities and Other Parameters<a class="anchor" aria-label="anchor" href="#elasticities-and-other-parameters"></a>
+</h3>
+<p>The derivatives with respect to <span class="math inline">\(\alpha\)</span> and <span class="math inline">\(\beta\)</span> have different units, which is why
+the maps above compare the destinations within each parameter, not the
+parameters. With <code>elasticity = TRUE</code>,
+<code><a href="../reference/sim_sensitivity.html">sim_sensitivity()</a></code> computes instead the elasticities <span class="math inline">\((dZ^*_j/d\theta)(\theta/Z^*_j)\)</span>, the
+relative change of the attractiveness per relative change of the
+parameter: a value of <span class="math inline">\(0.2\)</span> means
+that an increase of the parameter by 1% increases the attractiveness by
+about 0.2%. They have no unit and are defined for the active
+destinations only (those of the inactive destinations are zero).</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">elasticities</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_sensitivity.html">sim_sensitivity</a></span><span class="op">(</span><span class="va">model</span>, elasticity <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">active</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_active.html">sim_active</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">elasticities</span><span class="op">[</span><span class="va">active</span>, <span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                alpha   beta</span></span>
+<span><span class="co">#&gt; Paris          0.002 -0.030</span></span>
+<span><span class="co">#&gt; Marseille      0.199 -0.280</span></span>
+<span><span class="co">#&gt; Toulouse       0.005 -0.007</span></span>
+<span><span class="co">#&gt; Nice          -0.177  0.150</span></span>
+<span><span class="co">#&gt; Nantes         0.003 -0.004</span></span>
+<span><span class="co">#&gt; Montpellier   -0.278  0.470</span></span>
+<span><span class="co">#&gt; Strasbourg     0.000  0.001</span></span>
+<span><span class="co">#&gt; Bordeaux       0.000  0.002</span></span>
+<span><span class="co">#&gt; Lille          0.000  0.011</span></span>
+<span><span class="co">#&gt; Rennes        -0.003  0.000</span></span>
+<span><span class="co">#&gt; Reims         -0.002  0.007</span></span>
+<span><span class="co">#&gt; Saint-Étienne  0.004  0.007</span></span>
+<span><span class="co">#&gt; Le Havre       0.000  0.013</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="va">elasticities</span><span class="op">[</span><span class="va">active</span>, <span class="st">"alpha"</span><span class="op">]</span>, <span class="va">elasticities</span><span class="op">[</span><span class="va">active</span>, <span class="st">"beta"</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] -0.9718832</span></span></code></pre></div>
+<p>The elasticities with respect to <span class="math inline">\(\alpha\)</span> and <span class="math inline">\(\beta\)</span> are almost opposite. This is not a
+coincidence: the probability of a trip from <span class="math inline">\(i\)</span> to <span class="math inline">\(j\)</span> is proportional to <span class="math inline">\((Z_j\exp(-\gamma c_{ij}))^\alpha\)</span>, with
+<span class="math inline">\(\gamma=\beta/\alpha\)</span>. The parameter
+<span class="math inline">\(\gamma\)</span> sets the weights <span class="math inline">\(Z_j\exp(-\gamma c_{ij})\)</span> of the
+destinations and <span class="math inline">\(\alpha\)</span> how
+strongly the trips concentrate on the destinations of largest weight. An
+increase of <span class="math inline">\(\alpha\)</span> at fixed <span class="math inline">\(\beta\)</span> therefore also decreases <span class="math inline">\(\gamma\)</span>, i.e. makes the costs matter less,
+which is what a decrease of <span class="math inline">\(\beta\)</span>
+does. With <code>cost_parameter = "beta/alpha"</code>, the derivatives
+are taken in the parameters <span class="math inline">\(\alpha\)</span>
+and <span class="math inline">\(\gamma\)</span>: the one with respect to
+<span class="math inline">\(\alpha\)</span> at fixed <span class="math inline">\(\gamma\)</span> isolates the effect of the
+concentration of the trips. Its elasticity is the sum of the
+elasticities with respect to <span class="math inline">\(\alpha\)</span>
+and <span class="math inline">\(\beta\)</span> above, the effect of
+increasing both parameters by the same percentage.</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">by_ratio</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_sensitivity.html">sim_sensitivity</a></span><span class="op">(</span><span class="va">model</span>,</span>
+<span>  cost_parameter <span class="op">=</span> <span class="st">"beta/alpha"</span>,</span>
+<span>  elasticity <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">by_ratio</span>,</span>
+<span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>, background <span class="op">=</span> <span class="va">country_borders</span></span>
+<span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span>, xlim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">longitude</span>, ylim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">latitude</span><span class="op">)</span></span></code></pre></div>
+<p><img src="stability_files/figure-html/unnamed-chunk-16-1.png" class="r-plt" alt="Two maps of the elasticities of the attractivenesses, for alpha at fixed beta over alpha on the left and for beta over alpha on the right, with disks on a common scale. On the right, Montpellier has the largest positive disk and Marseille a large negative one, Nice a positive one. On the left, the disks are smaller: Montpellier is positive, Marseille and Nice negative. The country borders are drawn in light grey under the maps." width="672"></p>
+<p>The area of the disks is now proportional to the elasticities
+themselves, on the same scale in both panels. At fixed <span class="math inline">\(\beta/\alpha\)</span>, a stronger return to scale
+moves the attractivenesses about 2.6 times less than the same relative
+change of <span class="math inline">\(\beta/\alpha\)</span> (in the sum
+of the absolute elasticities), and in a different way: it favours
+Montpellier at the expense of Marseille, whereas at fixed <span class="math inline">\(\beta\)</span> it seemed to favour Marseille. In
+this example, the map of the derivatives with respect to <span class="math inline">\(\alpha\)</span> mostly mirrors the one of <span class="math inline">\(\beta\)</span>. Finally,
+<code>cost_parameter = "cost_scale"</code> gives the derivatives with
+respect to the cost scale <span class="math inline">\(1/\beta\)</span>
+(here in units of attractiveness per km), often easier to interpret than
+<span class="math inline">\(\beta\)</span> itself.</p>
 </div>
 <div class="section level3">
 <h3 id="the-stability-margin-over-a-parameter-grid">The Stability Margin over a Parameter Grid<a class="anchor" aria-label="anchor" href="#the-stability-margin-over-a-parameter-grid"></a>
@@ -710,7 +805,7 @@ around the running example, with <span class="math inline">\(\alpha\)</span> fro
 model being the best of 20 runs of <code><a href="../reference/blvim.html">blvim()</a></code> from random
 starting points. The title of the legend, the expression by default, is
 changed with <code>labs(fill = )</code>.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">models</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/grid_blvim.html">grid_blvim</a></span><span class="op">(</span><span class="va">distances</span>, <span class="va">production</span>,</span>
 <span>  alphas <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">1.1</span>, <span class="fl">1.8</span>, length.out <span class="op">=</span> <span class="fl">8</span><span class="op">)</span>,</span>
@@ -718,10 +813,10 @@ changed with <code>labs(fill = )</code>.</p>
 <span>  Z <span class="op">=</span> <span class="fu"><a href="../reference/blvim_initialise.html">blvim_initialise</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">20</span><span class="op">)</span>, bipartite <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">models_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_df.html">sim_df</a></span><span class="op">(</span><span class="va">models</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">models_df</span>, <span class="fu"><a href="../reference/grid_sim_stability_margin.html">grid_sim_stability_margin</a></span><span class="op">(</span><span class="va">sim</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"margin"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="stability_files/figure-html/unnamed-chunk-15-1.png" class="r-plt" alt="Heatmap of the stability margin of the 64 models, with 1/beta from 25 to 200 on the horizontal axis and alpha from 1.1 to 1.8 on the vertical axis, from dark blue (-1) to light blue (close to 0). The light cells form a diagonal band, from the long cost scales with alpha equal to 1.1 to a cost scale of about 100 with alpha equal to 1.7. The cells on the left, with a cost scale of 25, and those of the upper right part are darker, and the two cells at the top right corner are the darkest." width="576"></p>
+<p><img src="stability_files/figure-html/unnamed-chunk-18-1.png" class="r-plt" alt="Heatmap of the stability margin of the 64 models, with 1/beta from 25 to 200 on the horizontal axis and alpha from 1.1 to 1.8 on the vertical axis, from dark blue (-1) to light blue (close to 0). The light cells form a diagonal band, from the long cost scales with alpha equal to 1.1 to a cost scale of about 100 with alpha equal to 1.7. The cells on the left, with a cost scale of 25, and those of the upper right part are darker, and the two cells at the top right corner are the darkest." width="576"></p>
 <p>All the equilibria are stable (negative margins), but they are close
 to losing their stability (light cells, margins close to zero) in a
 diagonal band, between the configurations with many active destinations

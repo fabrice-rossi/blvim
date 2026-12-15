@@ -29,13 +29,15 @@ models."><meta property="og:image" content="https://fabrice-rossi.github.io/blvi
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/tutorial.html">Get started</a></li>
+<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
+    <li><a class="dropdown-item" href="../articles/khabur.html">Case study: settlements of the Khabur Triangle</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
@@ -138,11 +140,11 @@ start with <code>"grid_"</code>).</p>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">diversities</span> <span class="op">&lt;-</span> <span class="fu">grid_diversity</span><span class="op">(</span><span class="va">all_flows</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">diversities</span> <span class="co">## should be a length 12 vector</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 1.000000 1.000000 1.000000 1.976166 1.000000 1.000000 3.534663 1.985608</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [9] 1.000000 6.907065 5.460122 1.990213</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 1.000000 1.000000 1.000000 1.976166 1.968975 1.945846 5.028013 1.985608</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [9] 1.981745 6.907065 5.460124 2.518098</span>
 <span class="r-in"><span><span class="fu">grid_diversity</span><span class="op">(</span><span class="va">all_flows</span>, <span class="st">"renyi"</span>, <span class="fl">3</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 1.000000 1.000000 1.000000 1.931990 1.000000 1.000000 3.053520 1.958124</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [9] 1.000000 4.905166 4.077707 1.971246</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 1.000000 1.000000 1.000000 1.931989 1.912746 1.854405 3.636520 1.958125</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [9] 1.947308 4.905166 4.077709 2.278129</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

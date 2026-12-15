@@ -39,6 +39,7 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
+<li class="nav-item"><a class="nav-link" href="../articles/tutorial.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
@@ -47,6 +48,7 @@
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
+    <li><a class="dropdown-item" href="../articles/khabur.html">Case study: settlements of the Khabur Triangle</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul>
@@ -173,8 +175,8 @@ flows, main flows</td>
 </td>
 <td align="left"><code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code></td>
 <td align="left">variability of the flows, destination flows or
-attractivenesses, activity of the destinations, shares of the nodal and
-main flows</td>
+attractivenesses, activity and co-activation of the destinations, shares
+of the nodal, main and present flows</td>
 </tr>
 <tr class="even">
 <td align="left"><code>sim_df</code></td>
@@ -301,6 +303,23 @@ disks</td>
 </td>
 </tr>
 <tr class="odd">
+<td align="left"><code>presence_threshold</code></td>
+<td align="left">threshold of the present flows</td>
+<td align="left">
+<code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> for <code>sim_list</code>,
+<code><a href="../reference/grid_var_autoplot.html">grid_var_autoplot()</a></code>
+</td>
+</tr>
+<tr class="even">
+<td align="left">
+<code>coactivation_measure</code>,
+<code>coactivation_min_variation</code>
+</td>
+<td align="left">measure of the co-activation and destinations
+represented</td>
+<td align="left">same</td>
+</tr>
+<tr class="odd">
 <td align="left">
 <code>qmin</code>, <code>qmax</code>,
 <code>normalisation</code>
@@ -339,7 +358,9 @@ with a default value of 0.01.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://fabrice-rossi.github.io/blvim/">blvim</a></span><span class="op">)</span></span>
 <span><span class="co">## we use ggplot2 for graphical representations</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span></code></pre></div>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
+<span><span class="co">## the minimal theme of ggplot2 for all the figures</span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/get_theme.html" class="external-link">theme_set</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>We use the first 15 French cities of the <code>french_cities</code>
 data set, as in <code><a href="../articles/stability.html">vignette("stability")</a></code>, in a non-bipartite
 setting with unit productions, with <span class="math inline">\(\alpha=1.25\)</span> and a cost scale <span class="math inline">\(1/\beta\)</span> of 125 km, and the best of 20
@@ -426,10 +447,33 @@ to the flow. The positions of the French cities are longitudes and
 latitudes: <code><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf()</a></code> gives the map a correct aspect ratio
 (it needs the sf package). The axes are named after the columns of the
 positions, here <code>longitude</code> and <code>latitude</code>.</p>
+<p>The maps are drawn over the country borders of <a href="https://www.naturalearthdata.com/" class="external-link">Natural Earth</a> (public
+domain data), given by the rnaturalearth and rnaturalearthdata packages
+when they are installed, with the <code>background</code> argument: this
+layer is drawn below the flows and the disks, without changing the
+limits of the map, those of the locations. The <code>xlim</code> and
+<code>ylim</code> arguments of <code><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf()</a></code> extend them to
+the whole of mainland France (without Corsica, where the data have no
+city), on all the maps, including those of several panels.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">model</span>, with_positions <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="graphics_files/figure-html/full_map-1.png" class="r-plt" alt="Map of the flows as arrows, with longitude and latitude axes. Thick arrows converge on Paris from the north and the west, on Marseille from the west and the east, and on Nantes from the north. Many thinner arrows join the other cities." width="576"></p>
+<code class="sourceCode R"><span><span class="va">has_borders</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"rnaturalearth"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">&amp;&amp;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"rnaturalearthdata"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">country_borders</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">has_borders</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span></span>
+<span>    data <span class="op">=</span> <span class="fu">rnaturalearth</span><span class="fu">::</span><span class="fu"><a href="https://docs.ropensci.org/rnaturalearth/reference/ne_countries.html" class="external-link">ne_countries</a></span><span class="op">(</span></span>
+<span>      scale <span class="op">=</span> <span class="st">"medium"</span>, continent <span class="op">=</span> <span class="st">"Europe"</span>, returnclass <span class="op">=</span> <span class="st">"sf"</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    fill <span class="op">=</span> <span class="st">"grey95"</span>, colour <span class="op">=</span> <span class="st">"grey70"</span>, linewidth <span class="op">=</span> <span class="fl">0.2</span>,</span>
+<span>    inherit.aes <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="co">## the limits of the maps (in degrees): mainland France, with the margins</span></span>
+<span><span class="co">## added by coord_sf(), leaving out Corsica, where the data have no city</span></span>
+<span><span class="va">france</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>longitude <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">5.2</span>, <span class="fl">7.8</span><span class="op">)</span>, latitude <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">42.3</span>, <span class="fl">51.1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">model</span>, with_positions <span class="op">=</span> <span class="cn">TRUE</span>, background <span class="op">=</span> <span class="va">country_borders</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span>, xlim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">longitude</span>, ylim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">latitude</span><span class="op">)</span></span></code></pre></div>
+<p><img src="graphics_files/figure-html/full_map-1.png" class="r-plt" alt="Map of the flows as arrows, with longitude and latitude axes. Thick arrows converge on Paris from the north and the west, on Marseille from the west and the east, and on Nantes from the north. Many thinner arrows join the other cities. The country borders are drawn in light grey under the map." width="576"></p>
 <p>The map can show the attractivenesses
 (<code>show_attractiveness = TRUE</code>) or the destination flows
 (<code>show_destination = TRUE</code>) as disks centred on the
@@ -440,30 +484,34 @@ proportional to the values, the largest one having the size
 disks, so that their heads remain visible. With
 <code>with_names = TRUE</code>, the names of the destinations are added
 (of the origins when only the productions are shown), limited, as the
-disks, to the values above the cut-off (see below): here, only the
-active cities are named.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+disks, to the values above the cut-off (see the <a href="#overview">overview</a>; its default value only removes the
+numerical zeros): here, only the active cities are named.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">model</span>,</span>
-<span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, show_attractiveness <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, show_attractiveness <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  background <span class="op">=</span> <span class="va">country_borders</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="graphics_files/figure-html/full_map_disks-1.png" class="r-plt" alt="The same map with a disk on each active city, whose size gives its attractiveness, and the names of these cities. Paris and Marseille have the largest disks, Nantes and Lyon medium ones, Bordeaux, Strasbourg and Toulouse small ones. The arrows stop before the disks." width="576"></p>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span>, xlim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">longitude</span>, ylim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">latitude</span><span class="op">)</span></span></code></pre></div>
+<p><img src="graphics_files/figure-html/full_map_disks-1.png" class="r-plt" alt="The same map with a disk on each active city, whose size gives its attractiveness, and the names of these cities. Paris and Marseille have the largest disks, Nantes and Lyon medium ones, Bordeaux, Strasbourg and Toulouse small ones. The arrows stop before the disks. The country borders are drawn in light grey under the map." width="576"></p>
 <p>The destination flows and the attractivenesses alone are shown as
 disks whose area is proportional to the value: a zero value gives no
 disk.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">model</span>, <span class="st">"destination"</span>, with_positions <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="graphics_files/figure-html/destination_map-1.png" class="r-plt" alt="Map of the destination flows, with black disks on the seven active cities and their names. Paris and Marseille have the largest disks, Nantes and Lyon medium ones, Bordeaux, Strasbourg and Toulouse small ones." width="576"></p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">model</span>, <span class="st">"destination"</span>,</span>
+<span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>, background <span class="op">=</span> <span class="va">country_borders</span></span>
+<span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span>, xlim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">longitude</span>, ylim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">latitude</span><span class="op">)</span></span></code></pre></div>
+<p><img src="graphics_files/figure-html/destination_map-1.png" class="r-plt" alt="Map of the destination flows, with black disks on the seven active cities and their names. Paris and Marseille have the largest disks, Nantes and Lyon medium ones, Bordeaux, Strasbourg and Toulouse small ones. The country borders are drawn in light grey under the map." width="576"></p>
 <p>The nodal flows link each location that is not a terminal to the
 location to which it sends its largest flow. Here, the terminals are the
 active destinations, and the map shows their catchment areas.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">model</span>, <span class="st">"nodal"</span>,</span>
-<span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, show_destination <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, show_destination <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  background <span class="op">=</span> <span class="va">country_borders</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="graphics_files/figure-html/nodal_map-1.png" class="r-plt" alt="Map of the nodal flows, with the destination flows as disks. Three thick arrows converge on Paris, from Le Havre, Lille and Reims, and three on Marseille, from Montpellier, Nice and the nearby Toulon. A thin arrow joins Rennes to Nantes and a short one Saint-Étienne to Lyon. Bordeaux, Toulouse and Strasbourg receive no nodal flow." width="576"></p>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span>, xlim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">longitude</span>, ylim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">latitude</span><span class="op">)</span></span></code></pre></div>
+<p><img src="graphics_files/figure-html/nodal_map-1.png" class="r-plt" alt="Map of the nodal flows, with the destination flows as disks. Three thick arrows converge on Paris, from Le Havre, Lille and Reims, and three on Marseille, from Montpellier, Nice and the nearby Toulon. A thin arrow joins Rennes to Nantes and a short one Saint-Étienne to Lyon. Bordeaux, Toulouse and Strasbourg receive no nodal flow. The country borders are drawn in light grey under the map." width="576"></p>
 <p>If the ggrepel package is installed, the names of the flow maps are
 kept away from the largest arrows: those whose flow is at least the
 fraction <code>name_avoid_flows</code> of the largest drawn flow (0.25
@@ -477,13 +525,14 @@ and some arrows start from unnamed cities. With
 <code>name_locations = "all"</code>, every location at an end of a drawn
 arrow is also named, here the cities that send their nodal flows to the
 active ones.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">model</span>, <span class="st">"nodal"</span>,</span>
 <span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, show_attractiveness <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  name_locations <span class="op">=</span> <span class="st">"all"</span></span>
+<span>  name_locations <span class="op">=</span> <span class="st">"all"</span>,</span>
+<span>  background <span class="op">=</span> <span class="va">country_borders</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="graphics_files/figure-html/nodal_map_all_names-1.png" class="r-plt" alt="The map of the nodal flows with the attractivenesses as disks and the names of the 15 cities, each next to its city and off the arrows. Lille, Le Havre and Reims are named at the start of the three thick arrows that converge on Paris, Montpellier and Nice at the start of those that converge on Marseille, and Toulon just below Marseille. Rennes is named above the thin arrow to Nantes and Saint-Étienne below the short arrow to Lyon. Bordeaux, Toulouse and Strasbourg have a disk but no arrow." width="576"></p>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span>, xlim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">longitude</span>, ylim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">latitude</span><span class="op">)</span></span></code></pre></div>
+<p><img src="graphics_files/figure-html/nodal_map_all_names-1.png" class="r-plt" alt="The map of the nodal flows with the attractivenesses as disks and the names of the 15 cities, each next to its city and off the arrows. Lille, Le Havre and Reims are named at the start of the three thick arrows that converge on Paris, Montpellier and Nice at the start of those that converge on Marseille, and Toulon just below Marseille. Rennes is named above the thin arrow to Nantes and Saint-Étienne below the short arrow to Lyon. Bordeaux, Toulouse and Strasbourg have a disk but no arrow. The country borders are drawn in light grey under the map." width="576"></p>
 <p>The terminals can also be shown on a map of all the flows, by
 colouring the disks with <code>disk_colour_by</code> (see <a href="#colours-mapped-to-values">Colours Mapped to Values</a> below) and
 the logical vector given by <code><a href="../reference/is_terminal.html">is_terminal()</a></code>
@@ -494,14 +543,15 @@ destinations, all terminals here: the disks of the productions
 them all. The vector is taken from the calling environment, as the
 locations have no variable of this name (<code>.env$terminal</code>
 designates it otherwise).</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">terminal</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/is_terminal.html">is_terminal</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">model</span>,</span>
 <span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, show_production <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  disk_colour_by <span class="op">=</span> <span class="va">terminal</span>, disk_size <span class="op">=</span> <span class="fl">4</span></span>
+<span>  disk_colour_by <span class="op">=</span> <span class="va">terminal</span>, disk_size <span class="op">=</span> <span class="fl">4</span>,</span>
+<span>  background <span class="op">=</span> <span class="va">country_borders</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="graphics_files/figure-html/full_map_terminals-1.png" class="r-plt" alt="Map of all the flows with a disk of the same size on each of the 15 cities, coloured by whether the city is a terminal (legend terminal, FALSE in red and TRUE in blue), and their names. The seven terminals, Paris, Marseille, Lyon, Toulouse, Nantes, Strasbourg and Bordeaux, are blue. The eight other cities are red: Lille, Le Havre and Reims, with thick arrows to Paris, Nice and Montpellier, with thick arrows to Marseille, Toulon, next to Marseille, Rennes, with an arrow to Nantes, and Saint-Étienne, next to Lyon." width="576"></p>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span>, xlim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">longitude</span>, ylim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">latitude</span><span class="op">)</span></span></code></pre></div>
+<p><img src="graphics_files/figure-html/full_map_terminals-1.png" class="r-plt" alt="Map of all the flows with a disk of the same size on each of the 15 cities, coloured by whether the city is a terminal (legend terminal, FALSE in red and TRUE in blue), and their names. The seven terminals, Paris, Marseille, Lyon, Toulouse, Nantes, Strasbourg and Bordeaux, are blue. The eight other cities are red: Lille, Le Havre and Reims, with thick arrows to Paris, Nice and Montpellier, with thick arrows to Marseille, Toulon, next to Marseille, Rennes, with an arrow to Nantes, and Saint-Étienne, next to Lyon. The country borders are drawn in light grey under the map." width="576"></p>
 <p>The map of the main flows links each origin to its main destinations,
 also in bipartite models. As the zero-length segments of the flow maps,
 the main flow of a location to itself is not drawn: a city whose main
@@ -510,26 +560,28 @@ destination is itself has no outgoing arrow. With the default tolerance
 active cities are their own main destinations: they keep most of their
 trips and have no arrow. The eight arrows are those of the cities that
 mainly go elsewhere, here the nodal flows.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">model</span>, <span class="st">"main"</span>,</span>
 <span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, show_destination <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  name_locations <span class="op">=</span> <span class="st">"all"</span></span>
+<span>  name_locations <span class="op">=</span> <span class="st">"all"</span>,</span>
+<span>  background <span class="op">=</span> <span class="va">country_borders</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="graphics_files/figure-html/main_map_default-1.png" class="r-plt" alt="Map of the main flows with the default tolerance, with the destination flows as disks on the seven active cities and the names of the 15 cities. Thick arrows converge on Paris from Lille, Le Havre and Reims, and on Marseille from Montpellier and Nice (the arrow from the nearby Toulon is hidden by the disk of Marseille); thin arrows join Rennes to Nantes and Saint-Étienne to Lyon. Paris, Marseille, Lyon, Toulouse, Nantes, Strasbourg and Bordeaux, their own main destinations, have no outgoing arrow." width="576"></p>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span>, xlim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">longitude</span>, ylim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">latitude</span><span class="op">)</span></span></code></pre></div>
+<p><img src="graphics_files/figure-html/main_map_default-1.png" class="r-plt" alt="Map of the main flows with the default tolerance, with the destination flows as disks on the seven active cities and the names of the 15 cities. Thick arrows converge on Paris from Lille, Le Havre and Reims, and on Marseille from Montpellier and Nice (the arrow from the nearby Toulon is hidden by the disk of Marseille); thin arrows join Rennes to Nantes and Saint-Étienne to Lyon. Paris, Marseille, Lyon, Toulouse, Nantes, Strasbourg and Bordeaux, their own main destinations, have no outgoing arrow. The country borders are drawn in light grey under the map." width="576"></p>
 <p>A larger tolerance reveals the secondary destinations that receive
 almost as much as the main one. With <code>main_tolerance = 0.7</code>,
 the destinations that receive at least 30% of the largest flow of an
 origin are also drawn: Rennes and Saint-Étienne send their trips to two
 cities, and Toulouse, its own main destination, now has an arrow to its
 second destination.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">model</span>, <span class="st">"main"</span>,</span>
 <span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, show_destination <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  name_locations <span class="op">=</span> <span class="st">"all"</span>, main_tolerance <span class="op">=</span> <span class="fl">0.7</span></span>
+<span>  name_locations <span class="op">=</span> <span class="st">"all"</span>, main_tolerance <span class="op">=</span> <span class="fl">0.7</span>,</span>
+<span>  background <span class="op">=</span> <span class="va">country_borders</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="graphics_files/figure-html/main_map-1.png" class="r-plt" alt="Map of the main flows with a tolerance of 0.7, with the destination flows as disks and the names of the 15 cities. As on the map of the nodal flows, thick arrows converge on Paris from Lille, Le Havre and Reims, and on Marseille from Montpellier, Nice and the nearby Toulon, an arrow joins Rennes to Nantes and a short one Saint-Étienne to Lyon. Thinner arrows show secondary destinations: from Rennes to Paris, from Saint-Étienne to Marseille and from Toulouse to Marseille. Bordeaux, Strasbourg and the other active cities have no outgoing arrow." width="576"></p>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span>, xlim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">longitude</span>, ylim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">latitude</span><span class="op">)</span></span></code></pre></div>
+<p><img src="graphics_files/figure-html/main_map-1.png" class="r-plt" alt="Map of the main flows with a tolerance of 0.7, with the destination flows as disks and the names of the 15 cities. As on the map of the nodal flows, thick arrows converge on Paris from Lille, Le Havre and Reims, and on Marseille from Montpellier, Nice and the nearby Toulon, an arrow joins Rennes to Nantes and a short one Saint-Étienne to Lyon. Thinner arrows show secondary destinations: from Rennes to Paris, from Saint-Étienne to Marseille and from Toulouse to Marseille. Bordeaux, Strasbourg and the other active cities have no outgoing arrow. The country borders are drawn in light grey under the map." width="576"></p>
 </div>
 <div class="section level3">
 <h3 id="selecting-and-scaling-the-flows">Selecting and Scaling the Flows<a class="anchor" aria-label="anchor" href="#selecting-and-scaling-the-flows"></a>
@@ -542,34 +594,38 @@ change the scale of the individual flows (<code>"full"</code>,
 <code>"sqrt"</code>, which reveals the smaller flows, and
 <code>flow_linewidth</code> sets the widths of the thinnest and of the
 thickest lines on the maps (from 0 to 1.5 by default).</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">model</span>,</span>
 <span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, show_attractiveness <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  flow_transform <span class="op">=</span> <span class="st">"sqrt"</span>, flow_linewidth <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span>  flow_transform <span class="op">=</span> <span class="st">"sqrt"</span>, flow_linewidth <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>  background <span class="op">=</span> <span class="va">country_borders</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="graphics_files/figure-html/full_map_sqrt-1.png" class="r-plt" alt="The flow map with a square root scale and wider lines: arrows join almost all the pairs of cities, the thickest ones still converging on Paris, Marseille and Nantes." width="576"></p>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span>, xlim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">longitude</span>, ylim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">latitude</span><span class="op">)</span></span></code></pre></div>
+<p><img src="graphics_files/figure-html/full_map_sqrt-1.png" class="r-plt" alt="The flow map with a square root scale and wider lines: arrows join almost all the pairs of cities, the thickest ones still converging on Paris, Marseille and Nantes. The country borders are drawn in light grey under the map." width="576"></p>
 <p><code>flow_transform</code> applies also to the colours of the flow
 matrix.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">model</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>, flow_transform <span class="op">=</span> <span class="st">"sqrt"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="graphics_files/figure-html/full_matrix_sqrt-1.png" class="r-plt" alt="The flow matrix with a square root colour scale: the small flows to the active cities appear as dark blue cells in their columns, while the columns of the eight inactive cities remain uniformly dark." width="576"></p>
 <p>On the maps, <code>cut_off</code> removes the arrows whose flow is
 below its value (and the disks of the destinations whose value is below
 it).</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">model</span>,</span>
-<span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, show_attractiveness <span class="op">=</span> <span class="cn">TRUE</span>, cut_off <span class="op">=</span> <span class="fl">0.05</span></span>
+<span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, show_attractiveness <span class="op">=</span> <span class="cn">TRUE</span>, cut_off <span class="op">=</span> <span class="fl">0.05</span>,</span>
+<span>  background <span class="op">=</span> <span class="va">country_borders</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="graphics_files/figure-html/full_map_cut_off-1.png" class="r-plt" alt="The flow map with the attractivenesses, restricted to the flows above 0.05: about twenty arrows remain, the thick ones to Paris, Marseille and Nantes and a few thinner ones, for instance between Bordeaux and Toulouse. The limits of the map are unchanged." width="576"></p>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span>, xlim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">longitude</span>, ylim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">latitude</span><span class="op">)</span></span></code></pre></div>
+<p><img src="graphics_files/figure-html/full_map_cut_off-1.png" class="r-plt" alt="The flow map with the attractivenesses, restricted to the flows above 0.05: about twenty arrows remain, the thick ones to Paris, Marseille and Nantes and a few thinner ones, for instance between Bordeaux and Toulouse. The limits of the map are unchanged. The country borders are drawn in light grey under the map." width="576"></p>
 <p>The limits of the map are those of all the locations, whatever the
 cut-off, so that maps with different cut-off values can be compared.
 Above, the cut-off removes arrows but no location. With a larger
 cut-off, here on the destination flows, the remaining disks can occupy a
 small part of the map: only four cities receive more than 1.5, and the
-map keeps the empty space of the northern and eastern cities.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+map keeps the empty space of the northern and eastern cities (this map
+and the next one, which illustrate the limits, are drawn with the limits
+of the locations and without the borders).</p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">model</span>, <span class="st">"destination"</span>,</span>
 <span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>, cut_off <span class="op">=</span> <span class="fl">1.5</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
@@ -578,7 +634,7 @@ map keeps the empty space of the northern and eastern cities.</p>
 <p>With <code>adjust_limits = TRUE</code>, the limits are adjusted by
 ggplot2 to the represented elements (and to their names): the map zooms
 on the four cities.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">model</span>, <span class="st">"destination"</span>,</span>
 <span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>, cut_off <span class="op">=</span> <span class="fl">1.5</span>,</span>
 <span>  adjust_limits <span class="op">=</span> <span class="cn">TRUE</span></span>
@@ -608,7 +664,12 @@ and the border of the disks (0.75 by default);</li>
 <li>
 <code>exclusion_radius</code> is the smallest distance in mm between
 the end of the arrows and the locations (1.5 by default), so that the
-arrowheads that converge on a location without disk do not overlap.</li>
+arrowheads that converge on a location without disk do not overlap. It
+can also be a grid unit relative to the panel, such as
+<code>unit(0.03, "snpc")</code> (3 % of its smaller side). With
+arrowheads relative to the panels, small on the many panels of
+<code><a href="../reference/grid_autoplot.html">grid_autoplot()</a></code>, a smaller radius (e.g. 1 mm) avoids large
+empty zones around the locations that receive many flows.</li>
 </ul>
 <p>The arrows have the default colour of the theme, black with the
 default theme: the <code>flow_colour</code> argument changes it (see
@@ -620,15 +681,16 @@ readable where they cross them.</p>
 <p>For instance, the following map shows only the flows above 0.02, with
 a larger separation of the two-way flows, longer and narrower
 arrowheads, a larger exclusion radius and a semi-transparent colour.</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">model</span>,</span>
 <span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, show_attractiveness <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  cut_off <span class="op">=</span> <span class="fl">0.02</span>, arrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grid/arrow.html" class="external-link">arrow</a></span><span class="op">(</span>length <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grid/unit.html" class="external-link">unit</a></span><span class="op">(</span><span class="fl">2</span>, <span class="st">"mm"</span><span class="op">)</span>, angle <span class="op">=</span> <span class="fl">20</span><span class="op">)</span>,</span>
 <span>  separation <span class="op">=</span> <span class="fl">1</span>, exclusion_radius <span class="op">=</span> <span class="fl">3</span>, flow_colour <span class="op">=</span> <span class="st">"darkblue"</span>,</span>
-<span>  flow_alpha <span class="op">=</span> <span class="fl">0.6</span></span>
+<span>  flow_alpha <span class="op">=</span> <span class="fl">0.6</span>,</span>
+<span>  background <span class="op">=</span> <span class="va">country_borders</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="graphics_files/figure-html/full_map_arrows-1.png" class="r-plt" alt="Flow map restricted to the flows above 0.02, with semi-transparent dark blue arrows with long and narrow heads, which stop further away from the cities. The two-way flows, for instance between Bordeaux and Toulouse or between Lyon and Marseille, are drawn as two parallel arrows." width="576"></p>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span>, xlim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">longitude</span>, ylim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">latitude</span><span class="op">)</span></span></code></pre></div>
+<p><img src="graphics_files/figure-html/full_map_arrows-1.png" class="r-plt" alt="Flow map restricted to the flows above 0.02, with semi-transparent dark blue arrows with long and narrow heads, which stop further away from the cities. The two-way flows, for instance between Bordeaux and Toulouse or between Lyon and Marseille, are drawn as two parallel arrows. The country borders are drawn in light grey under the map." width="576"></p>
 </div>
 <div class="section level3">
 <h3 id="names-and-labels">Names and Labels<a class="anchor" aria-label="anchor" href="#names-and-labels"></a>
@@ -638,12 +700,13 @@ arrowheads, a larger exclusion radius and a semi-transparent colour.</p>
 its layers are used instead of the ones of ggplot2: the names do not
 overlap and are kept away from the disks and from the largest arrows
 (see <code>name_avoid_flows</code> above).</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">model</span>, <span class="st">"attractiveness"</span>,</span>
-<span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>, with_labels <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>, with_labels <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  background <span class="op">=</span> <span class="va">country_borders</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="graphics_files/figure-html/destination_map_labels-1.png" class="r-plt" alt="Map of the attractivenesses with the names of the seven active cities in framed labels, placed next to the disks without covering them." width="576"></p>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span>, xlim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">longitude</span>, ylim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">latitude</span><span class="op">)</span></span></code></pre></div>
+<p><img src="graphics_files/figure-html/destination_map_labels-1.png" class="r-plt" alt="Map of the attractivenesses with the names of the seven active cities in framed labels, placed next to the disks without covering them. The country borders are drawn in light grey under the map." width="576"></p>
 </div>
 <div class="section level3">
 <h3 id="any-value-of-the-locations">Any Value of the Locations<a class="anchor" aria-label="anchor" href="#any-value-of-the-locations"></a>
@@ -657,24 +720,27 @@ negative, the area of the disks is proportional to their absolute value
 and their colour gives their sign. For instance, the balance of each
 city, the flow it receives minus its production, shows which cities
 attract visitors from the others.</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">balance</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/destination_flow.html">destination_flow</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="../reference/production.html">production</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/location_autoplot.html">location_autoplot</a></span><span class="op">(</span><span class="va">model</span>, <span class="va">balance</span>, with_positions <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="graphics_files/figure-html/location_autoplot-1.png" class="r-plt" alt="Map of the balance of the cities, the area of each disk giving its absolute value and its colour its sign. Paris and Marseille have large positive disks, Nantes and Lyon small positive ones. The eight inactive cities have medium negative disks (a balance of -1), and Bordeaux, Strasbourg and Toulouse tiny negative ones." width="576"></p>
+<span><span class="fu"><a href="../reference/location_autoplot.html">location_autoplot</a></span><span class="op">(</span><span class="va">model</span>, <span class="va">balance</span>,</span>
+<span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>, background <span class="op">=</span> <span class="va">country_borders</span></span>
+<span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span>, xlim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">longitude</span>, ylim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">latitude</span><span class="op">)</span></span></code></pre></div>
+<p><img src="graphics_files/figure-html/location_autoplot-1.png" class="r-plt" alt="Map of the balance of the cities, the area of each disk giving its absolute value and its colour its sign. Paris and Marseille have large positive disks, Nantes and Lyon small positive ones. The eight inactive cities have medium negative disks (a balance of -1), and Bordeaux, Strasbourg and Toulouse tiny negative ones. The country borders are drawn in light grey under the map." width="576"></p>
 <p>The values can also be categorical (a factor, a character or a
 logical vector): the disks have then the same size and their colour
 gives the value, while the bar plot is replaced by a dot plot. For
 instance, colouring each city by the destination to which it sends its
 largest flow shows the catchment areas of the destinations.</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">main_destination</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/destination_names.html">destination_names</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="fu"><a href="../reference/flows.html">flows</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span>, <span class="fl">1</span>, <span class="va">which.max</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="fu"><a href="../reference/location_autoplot.html">location_autoplot</a></span><span class="op">(</span><span class="va">model</span>, <span class="va">main_destination</span>, <span class="st">"origin"</span>,</span>
-<span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  background <span class="op">=</span> <span class="va">country_borders</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span>, xlim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">longitude</span>, ylim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">latitude</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"main destination"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="graphics_files/figure-html/location_autoplot_categorical-1.png" class="r-plt" alt="Map of the cities coloured by their main destination, the destination to which they send their largest flow. Lille, Le Havre, Reims and Paris go mainly to Paris, Rennes and Nantes to Nantes, Lyon and Saint-Étienne to Lyon, Montpellier, Marseille, Nice and Toulon to Marseille, while Bordeaux, Toulouse and Strasbourg are their own main destinations." width="576"></p>
+<p><img src="graphics_files/figure-html/location_autoplot_categorical-1.png" class="r-plt" alt="Map of the cities coloured by their main destination, the destination to which they send their largest flow. Lille, Le Havre, Reims and Paris go mainly to Paris, Rennes and Nantes to Nantes, Lyon and Saint-Étienne to Lyon, Montpellier, Marseille, Nice and Toulon to Marseille, while Bordeaux, Toulouse and Strasbourg are their own main destinations. The country borders are drawn in light grey under the map." width="576"></p>
 <p>This map complements the map of the main flows
 (<code>flows = "main"</code> with <code>main_tolerance = 0</code>, see
 above), which draws the arrows from each city to its main destination
@@ -707,14 +773,14 @@ configuration, and its width to the number of runs that reach it. The
 colour gives the status of the runs. Here, the 20 runs reach 19 distinct
 maxima of the potential: the best of the 20 runs may not be the global
 maximum.</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">logs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_logs.html">sim_logs</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">logs</span><span class="op">)</span></span></code></pre></div>
-<p><img src="graphics_files/figure-html/logs_staircase-1.png" class="r-plt" alt="Staircase of the final potentials of the 20 runs, all converged, from about -6.45 for the best run down to about -8.7 for the worst one. Almost all the steps have a width of one run." width="576"></p>
+<p><img src="graphics_files/figure-html/logs_staircase-1.png" class="r-plt" alt="Staircase of the final potentials of the 20 runs, all converged, from about -6.45 for the best run down to about -8.2 for the worst one. Almost all the steps have a width of one run." width="576"></p>
 <p>With <code>type = "scatter"</code>, the final potential of each run
 is shown as a function of its cost, the number of evaluations of the
 potential.</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">logs</span>, type <span class="op">=</span> <span class="st">"scatter"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="graphics_files/figure-html/logs_scatter-1.png" class="r-plt" alt="Final potential of the 20 runs against their number of evaluations, between about 20 and 110, without clear relation between the two." width="576"></p>
 </div>
@@ -730,10 +796,10 @@ result shows the selected quantities as functions of the iteration
 number, on a logarithmic scale: by default, the duality gap, the
 distance to the final potential, the accepted step and the number of
 active destinations.</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">history</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_history.html">sim_history</a></span><span class="op">(</span><span class="fu"><a href="../reference/sim_runs.html">sim_runs</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">history</span>, what <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"gap"</span>, <span class="st">"n_active"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="graphics_files/figure-html/history-1.png" class="r-plt" alt="Two panels of lines against the iteration number, one line per run, on a logarithmic scale. Left: the duality gap decreases from about 40 to below 1e-4 in 10 to 85 iterations. Right: the number of active destinations drops by steps from 15 to its final value, between 4 and 8, in the first 40 iterations." width="672"></p>
+<p><img src="graphics_files/figure-html/history-1.png" class="r-plt" alt="Two panels of lines against the iteration number, one line per run, on a logarithmic scale. Left: the duality gap decreases from about 40 to below 2e-5 in 15 to 85 iterations. Right: the number of active destinations drops by steps from 15 to its final value, between 5 and 8, in the first 20 iterations." width="672"></p>
 </div>
 </div>
 <div class="section level2">
@@ -747,21 +813,26 @@ slowest direction of return to the equilibrium. As the sign of an
 eigenvector is arbitrary, the colour gives the relative signs of its
 components. See <code><a href="../articles/stability.html">vignette("stability")</a></code> for their
 interpretation.</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">stability</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_stability.html">sim_stability</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">stability</span><span class="op">)</span></span></code></pre></div>
 <p><img src="graphics_files/figure-html/stability_spectrum-1.png" class="r-plt" alt="Rates of the linear dynamics in decreasing order: six eigenvalues from about -0.22 to -0.87 and eight transverse rates equal to -1, all below the dashed zero line." width="576"></p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">stability</span>, <span class="st">"eigenvector"</span>, with_positions <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="graphics_files/figure-html/stability_eigenvector-1.png" class="r-plt" alt="Map of the slowest direction: disks of positive sign on Toulouse (the largest), Nantes and Lyon, of negative sign on Bordeaux (large), Marseille and Paris (small). Strasbourg is not shown." width="576"></p>
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">stability</span>, <span class="st">"eigenvector"</span>,</span>
+<span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>, background <span class="op">=</span> <span class="va">country_borders</span></span>
+<span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span>, xlim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">longitude</span>, ylim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">latitude</span><span class="op">)</span></span></code></pre></div>
+<p><img src="graphics_files/figure-html/stability_eigenvector-1.png" class="r-plt" alt="Map of the slowest direction: disks of positive sign on Toulouse (the largest), Nantes and Lyon, of negative sign on Bordeaux (large), Marseille and Paris (small). Strasbourg is not shown. The country borders are drawn in light grey under the map." width="576"></p>
 <p><code><a href="../reference/sim_sensitivity.html">sim_sensitivity()</a></code> computes the derivatives of the
 attractivenesses with respect to <span class="math inline">\(\alpha\)</span> and <span class="math inline">\(\beta\)</span>. Its <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> method
 shows them in two panels, as bar plots one above the other or, with
 <code>with_positions = TRUE</code>, as maps side by side. Each panel has
 its own scale, as the two derivatives can have very different orders of
-magnitude.</p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+magnitude. The elasticities given by <code><a href="../reference/sim_sensitivity.html">sim_sensitivity()</a></code> with
+<code>elasticity = TRUE</code> have no unit: on the maps, they are shown
+on the same scale in both panels (see
+<code><a href="../articles/stability.html">vignette("stability")</a></code>).</p>
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sensitivity</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_sensitivity.html">sim_sensitivity</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">sensitivity</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p><img src="graphics_files/figure-html/sensitivity-1.png" class="r-plt" alt="Two bar plots of the derivatives of the attractivenesses, one bar per city, for alpha at the top and beta at the bottom. For alpha, Paris and Marseille have positive derivatives, about 2 and 2.6, while Lyon, Toulouse, Nantes and Strasbourg have negative ones. The signs are reversed for beta, with values of a few hundreds. The inactive cities have zero derivatives." width="672"></p>
@@ -773,7 +844,7 @@ magnitude.</p>
 \beta)\)</span>, with the greedy search of the global maximum of the
 potential (see <code><a href="../reference/grid_blvim.html">grid_blvim()</a></code>), and put them in a data frame
 with <code><a href="../reference/sim_df.html">sim_df()</a></code>.</p>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">models</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/grid_blvim.html">grid_blvim</a></span><span class="op">(</span><span class="va">distances</span>, <span class="va">production</span>,</span>
 <span>  alphas <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">1.05</span>, <span class="fl">1.5</span>, length.out <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>,</span>
 <span>  betas <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">25</span>, <span class="fl">250</span>, length.out <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>,</span>
@@ -787,14 +858,14 @@ with <code><a href="../reference/sim_df.html">sim_df()</a></code>.</p>
 <p>The <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> method of a <code>sim_df</code> shows one
 value per model, by default its diversity (see
 <code><a href="../reference/diversity.html">diversity()</a></code>), as a function of the cost scale <span class="math inline">\(1/\beta\)</span> and of <span class="math inline">\(\alpha\)</span>.</p>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">models_df</span><span class="op">)</span></span></code></pre></div>
 <p><img src="graphics_files/figure-html/sim_df-1.png" class="r-plt" alt="Heatmap of the diversity of the 100 models, with 1/beta from 25 to 250 on the horizontal axis and alpha from 1.05 to 1.5 on the vertical axis. The diversity is 15 (light blue) for the smallest cost scales and decreases towards 1 or 2 (dark) when 1/beta and alpha increase." width="576"></p>
 <p>The value is an expression evaluated in the data frame, for instance
 a column added to it, here the number of active destinations of each
 model (see <code><a href="../reference/sim_active.html">sim_active()</a></code>). The legend is named after the
 expression, and <code>labs(fill = )</code> changes its title.</p>
-<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">models_df</span><span class="op">$</span><span class="va">active</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="fu"><a href="../reference/grid_sim_active.html">grid_sim_active</a></span><span class="op">(</span><span class="va">models_df</span><span class="op">$</span><span class="va">sim</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">models_df</span>, <span class="va">active</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"active\ndestinations"</span><span class="op">)</span></span></code></pre></div>
@@ -820,80 +891,156 @@ stays visible when the productions are very different.
 <code>normalisation = "none"</code> shows the flows themselves, rescaled
 by their largest quantile, and <code>normalisation = "full"</code> the
 flows divided by the total production.</p>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">intermediate</span> <span class="op">&lt;-</span> <span class="va">models</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">models_df</span><span class="op">$</span><span class="va">beta</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">75</span>, <span class="fl">100</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">intermediate</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p><img src="graphics_files/figure-html/sim_list_full-1.png" class="r-plt" alt="Matrix of nested squares, origins in rows and destinations in columns, for the 20 models with 1/beta equal to 75 or 100 km. On the diagonal, Paris, Marseille, Lyon, Toulouse, Strasbourg, Bordeaux and Rennes have large dark blue squares: they keep most of their trips in all the models. Nice, Nantes, Lille, Reims and Le Havre have light blue squares with a large black outline (they keep their trips in most models), and Montpellier, Toulon and Saint-Étienne only light squares. Toulon sends almost all its trips to Marseille in most models (a large dark square), Montpellier most of them and Nice about half; Saint-Étienne sends most of its trips to Lyon. Lille, Reims and Le Havre have small dark squares inside large light ones in the Paris column: they send a small part of their trips to Paris, and almost all of them in a few models. Nantes always sends a part of its trips to Rennes, and Rennes to Nantes in most models." width="576"></p>
 <p>The destination flows and the attractivenesses are shown as
 crossbars: each box spans the destination from its lower quantile to its
 upper quantile, and its middle bar is the median.</p>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">intermediate</span>, <span class="st">"destination"</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p><img src="graphics_files/figure-html/sim_list_destination_bars-1.png" class="r-plt" alt="Crossbars of the destination flows of the same models, one per city, with vertical names. Marseille receives from 2.1 to 4.4 (median 3.7) and Paris from 1 to 4.4 (median 1.3). Lyon, Nantes, Rennes and Saint-Étienne range from 0 to about 2, with medians of about 1.9, 1, 1 and 0. Toulouse, Strasbourg and Bordeaux receive about 1 in all the models, Nice, Lille, Reims and Le Havre between 0 and 1, Montpellier between 0 and 0.8 (median 0), and Toulon almost nothing." width="576"></p>
 <p>On maps, they are shown with nested disks, with the same encoding as
 the nested squares. The names avoid the largest disks, as on the maps of
 a model.</p>
-<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">intermediate</span>, <span class="st">"destination"</span>,</span>
-<span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  background <span class="op">=</span> <span class="va">country_borders</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="graphics_files/figure-html/sim_list_destination_map-1.png" class="r-plt" alt="Map of the quantiles of the destination flows of the same models, as nested disks on each city, with the names of the cities. Marseille and Paris have the largest disks, with a dark core, as Toulouse, Bordeaux and Strasbourg. Lyon, Nantes, Rennes, Nice, Lille, Reims and Le Havre have light disks with a black outline but no dark core, Saint-Étienne and Montpellier only a light disk, and Toulon a tiny light disk." width="576"></p>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span>, xlim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">longitude</span>, ylim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">latitude</span><span class="op">)</span></span></code></pre></div>
+<p><img src="graphics_files/figure-html/sim_list_destination_map-1.png" class="r-plt" alt="Map of the quantiles of the destination flows of the same models, as nested disks on each city, with the names of the cities. Marseille and Paris have the largest disks, with a dark core, as Toulouse, Bordeaux and Strasbourg. Lyon, Nantes, Rennes, Nice, Lille, Reims and Le Havre have light disks with a black outline but no dark core, Saint-Étienne and Montpellier only a light disk, and Toulon a tiny light disk. The country borders are drawn in light grey under the map." width="576"></p>
 <p>The map of the flows draws the median flows as black arrows, over
 light blue lines whose widths give the upper quantiles: the light lines
 without black arrow correspond to flows that exist in some models only.
-The arrows have the arguments of the maps of a model
-(<code>cut_off</code>, <code>flow_transform</code>,
-<code>flow_linewidth</code>, <code>flow_alpha</code> and the parameters
-of the arrows in <code>...</code>).</p>
-<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+The lower quantile is not drawn on the map (it is on the matrix): a flow
+present in all the models is best seen with the shares of the present
+flows (<code>flows = "presence"</code>, see below). The arrows have the
+arguments of the maps of a model (<code>cut_off</code>,
+<code>flow_transform</code>, <code>flow_linewidth</code>,
+<code>flow_alpha</code> and the parameters of the arrows in
+<code>...</code>).</p>
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">intermediate</span>,</span>
-<span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>, cut_off <span class="op">=</span> <span class="fl">0.02</span></span>
+<span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>, cut_off <span class="op">=</span> <span class="fl">0.02</span>,</span>
+<span>  background <span class="op">=</span> <span class="va">country_borders</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="graphics_files/figure-html/sim_list_flow_map-1.png" class="r-plt" alt="Map of the flows of the same models above 0.02: black arrows for the median flows over light blue lines for their 95% quantiles. Thick arrows converge on Marseille from Toulon, Nice and Montpellier, and on Lyon from Saint-Étienne. Thinner arrows join Lille, Reims and Le Havre to Paris over wide light lines, and Nantes and Rennes in both directions. Light lines without black arrow, for instance from Lyon to Saint-Étienne, show flows that exist in some models only." width="576"></p>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span>, xlim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">longitude</span>, ylim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">latitude</span><span class="op">)</span></span></code></pre></div>
+<p><img src="graphics_files/figure-html/sim_list_flow_map-1.png" class="r-plt" alt="Map of the flows of the same models above 0.02: black arrows for the median flows over light blue lines for their 95% quantiles. Thick arrows converge on Marseille from Toulon, Nice and Montpellier, and on Lyon from Saint-Étienne. Thinner arrows join Lille, Reims and Le Havre to Paris over wide light lines, and Nantes and Rennes in both directions. Light lines without black arrow, for instance from Lyon to Saint-Étienne, show flows that exist in some models only. The country borders are drawn in light grey under the map." width="576"></p>
+<p>The two directions of a pair of cities often appear together, side by
+side. Between two cities active in the same models, the flows go both
+ways in each model, as every city produces trips. Between two cities
+active in alternation, such as Nantes and Rennes here, the direction
+changes with the models: Nantes sends a large part of its trips to
+Rennes in the models where Nantes is not a centre, and Rennes to Nantes
+in those where Rennes is not one. The co-activation of the destinations,
+below, shows which ones alternate.</p>
 <p>In the collections of models of the Boltzmann-Lotka-Volterra model,
 the main variation of the destinations is often whether they are active
 at all. <code>flows = "activity"</code> shows the share of the models in
 which each destination is active (see <code><a href="../reference/sim_active.html">sim_active()</a></code>), with a
 bar plot or, here, a map, whose largest disk corresponds to a
 destination active in all the models.</p>
-<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">intermediate</span>, <span class="st">"activity"</span>, with_positions <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="graphics_files/figure-html/sim_list_activity_map-1.png" class="r-plt" alt="Map of the share of the 20 models in which each city is active, as black disks. Paris, Marseille, Toulouse, Strasbourg and Bordeaux, active in all the models, have the largest disks, followed by Rennes (0.9) and Lyon (0.8). Lille, Nantes, Reims, Le Havre and Nice are active in about half of the models, Montpellier and Saint-Étienne in about a third, and Toulon in one model." width="576"></p>
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">intermediate</span>, <span class="st">"activity"</span>,</span>
+<span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>, background <span class="op">=</span> <span class="va">country_borders</span></span>
+<span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span>, xlim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">longitude</span>, ylim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">latitude</span><span class="op">)</span></span></code></pre></div>
+<p><img src="graphics_files/figure-html/sim_list_activity_map-1.png" class="r-plt" alt="Map of the share of the 20 models in which each city is active, as black disks. Paris, Marseille, Toulouse, Strasbourg and Bordeaux, active in all the models, have the largest disks, followed by Rennes (0.9) and Lyon (0.8). Lille, Nantes, Reims, Le Havre and Nice are active in about half of the models, Montpellier and Saint-Étienne in about a third, and Toulon in one model. The country borders are drawn in light grey under the map." width="576"></p>
 </div>
 <div class="section level3">
-<h3 id="nodal-and-main-flows-of-a-collection">Nodal and Main Flows of a Collection<a class="anchor" aria-label="anchor" href="#nodal-and-main-flows-of-a-collection"></a>
+<h3 id="co-activation-of-the-destinations">Co-activation of the Destinations<a class="anchor" aria-label="anchor" href="#co-activation-of-the-destinations"></a>
 </h3>
-<p><code>flows = "nodal"</code> (non-bipartite models only) and
-<code>flows = "main"</code> show, for each pair of locations, the share
-of the models of the collection in which the flow is a nodal flow or a
-main flow (with the tolerance <code>main_tolerance</code>). Without
-positions, the shares are shown as a matrix, with the origins in rows
-and the destinations in columns, the pairs that are never nodal or main
-being empty. On a map, each pair is drawn as an arrow whose width gives
-the share, on a fixed scale from 0 to 1 (legend “share”), so that the
-maps of different collections can be compared. As for the other
-representations of the collections, <code>cut_off</code> removes the
-pairs whose share is below it: by default, every flow that is nodal (or
-main) in at least one model is drawn. The quantiles and the
-normalisation are not used.</p>
-<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<p>The share of activity of each destination does not say whether the
+destinations are active in the same models: a central city active alone
+in some models and a pair of cities active together in the other ones
+can have similar shares, while the pair is not made of two independent
+centres. <code>flows = "coactivation"</code> shows how the activity of
+the destinations varies jointly (see
+<code><a href="../reference/grid_sim_coactivation.html">grid_sim_coactivation()</a></code>), with a heatmap of the
+correlations of their activity: blue cells for destinations active in
+the same models, red cells for destinations active in alternation, which
+reveals the competitions between centres. The diagonal gives the share
+of the models in which each destination is active. Only the destinations
+whose activity varies are shown, those active in at least 5% of the
+models and inactive in at least 5% of them
+(<code>coactivation_min_variation</code>): the caption names the other
+ones. The destinations are ordered so that the groups of destinations
+active together are contiguous.</p>
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">intermediate</span>, <span class="st">"coactivation"</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p><img src="graphics_files/figure-html/sim_list_coactivation-1.png" class="r-plt" alt="Heatmap of the correlations of the activity of 10 cities over the 20 models, with their shares of activity on the diagonal. Most cells are blue: Lille, Nice, Reims and Le Havre are active together (correlations from 0.73 to 1), with Nantes and Montpellier. Three cells are red: Lyon and Saint-Étienne (-0.68), Rennes and Saint-Étienne (-0.45), Nantes and Rennes (-0.30). The caption names the cities active in all the models: Paris, Marseille, Toulouse, Strasbourg and Bordeaux." width="576"></p>
+<p>The blue block comes from the parameters: when the cost scale and the
+returns to scale allow many centres, all the small ones are active
+together. The red cells are the competitions: Saint-Étienne is a centre
+in the models where Lyon is not, and Nantes and Rennes tend to
+alternate. <code>coactivation_measure = "conditional"</code> gives, in
+percent, the share of the models in which the destination of the column
+is active among those in which the destination of the row is active.
+This measure is not symmetric and shows the nesting of the centres: a
+100 means that the destination of the column is always active when the
+destination of the row is. The colour compares this share with the share
+of activity of the destination of the column over all the models, on its
+diagonal cell: red when the destination of the row makes it rarer (never
+active together for the darkest red), blue when it makes it more
+frequent.</p>
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">intermediate</span>, <span class="st">"coactivation"</span>,</span>
+<span>  with_names <span class="op">=</span> <span class="cn">TRUE</span>, coactivation_measure <span class="op">=</span> <span class="st">"conditional"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p><img src="graphics_files/figure-html/sim_list_conditional_activity-1.png" class="r-plt" alt="Heatmap of the conditional activity of the same 10 cities, in percent. The rows of Toulon and Montpellier are dark blue, mostly 100: when these small centres are active, the others are too. The row of Saint-Étienne is light red at Lyon (43% against 80% over all the models), and the row of Lyon light red at Saint-Étienne (19% against 35%)." width="624"></p>
+</div>
+<div class="section level3">
+<h3 id="nodal-main-and-present-flows-of-a-collection">Nodal, Main and Present Flows of a Collection<a class="anchor" aria-label="anchor" href="#nodal-main-and-present-flows-of-a-collection"></a>
+</h3>
+<p><code>flows = "nodal"</code> (non-bipartite models only),
+<code>flows = "main"</code> and <code>flows = "presence"</code> show,
+for each pair of locations, the share of the models of the collection in
+which the flow is a nodal flow, a main flow (with the tolerance
+<code>main_tolerance</code>) or a present flow, i.e. a flow that carries
+at least <code>presence_threshold</code> of the trips of its origin (5%
+by default). Without positions, the shares are shown as a matrix, with
+the origins in rows and the destinations in columns, the pairs that are
+never nodal (or main, or present) being empty. On a map, each pair is
+drawn as an arrow whose width gives the share, on a fixed scale from 0
+to 1 (legend “share”), so that the maps of different collections can be
+compared. As for the other representations of the collections,
+<code>cut_off</code> removes the pairs whose share is below it: by
+default, every flow that is nodal (or main, or present) in at least one
+model is drawn. The quantiles and the normalisation are not used.</p>
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">intermediate</span>, <span class="st">"nodal"</span>,</span>
-<span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>, name_locations <span class="op">=</span> <span class="st">"all"</span></span>
+<span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>, name_locations <span class="op">=</span> <span class="st">"all"</span>,</span>
+<span>  background <span class="op">=</span> <span class="va">country_borders</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="graphics_files/figure-html/sim_list_nodal_map-1.png" class="r-plt" alt="Map of the share of the 20 models in which each flow is a nodal flow, as arrows whose width gives the share, with the names of their ends. Thick arrows join Toulon to Marseille (0.9) and Saint-Étienne to Lyon (0.8), medium ones Montpellier (0.65) and Nice (0.5) to Marseille, and thin ones Lille, Reims and Le Havre to Paris and Nantes to Rennes (0.25 to 0.3). The other cities send no nodal flow in any model." width="576"></p>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span>, xlim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">longitude</span>, ylim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">latitude</span><span class="op">)</span></span></code></pre></div>
+<p><img src="graphics_files/figure-html/sim_list_nodal_map-1.png" class="r-plt" alt="Map of the share of the 20 models in which each flow is a nodal flow, as arrows whose width gives the share, with the names of their ends. Thick arrows join Toulon to Marseille (0.9) and Saint-Étienne to Lyon (0.8), medium ones Montpellier (0.65) and Nice (0.5) to Marseille, and thin ones Lille, Reims and Le Havre to Paris and Nantes to Rennes (0.25 to 0.3). The other cities send no nodal flow in any model. The country borders are drawn in light grey under the map." width="576"></p>
 <p>The matrix of the main flows also shows the flows of the cities to
 themselves, on its diagonal: the share of the models in which a city is
 its own main destination. Each row adds up to at least one, as each city
 has at least one main destination in each model, and to more when a city
 splits its trips almost evenly between several destinations (here Nice,
 in one model).</p>
-<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">intermediate</span>, <span class="st">"main"</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p><img src="graphics_files/figure-html/sim_list_main_matrix-1.png" class="r-plt" alt="Matrix of the share of the 20 models in which each flow is a main flow, origins in rows and destinations in columns, from light blue (small shares) to dark blue (all the models), the other cells being empty. The diagonal cells of Paris, Marseille, Lyon, Toulouse, Strasbourg, Bordeaux and Rennes are dark: these cities are always their own main destination. The diagonal cells of Lille, Nantes, Reims and Le Havre are medium dark (about 0.7), those of Nice and Montpellier medium, and those of Saint-Étienne and Toulon light. Off the diagonal, the cells of the nodal flows: Toulon and Saint-Étienne to Marseille and Lyon (dark), Montpellier and Nice to Marseille (medium), Lille, Reims and Le Havre to Paris and Nantes to Rennes (light)." width="576"></p>
+<p>The present flows show which flows are certain in the collection,
+whatever their size, and which ones appear in some models only: a thick
+arrow is a flow present in all the models, even when it is small. Here,
+with a threshold of 10% of the trips of the origins, the flows of Reims
+to Paris and of Montpellier, Toulon and Nice to Marseille are present in
+all the models or almost, those of Lille and Le Havre to Paris in 60% of
+them, while the flows between Nantes and Rennes, and between Lyon and
+Saint-Étienne, go in one direction or the other depending on the
+models.</p>
+<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">intermediate</span>, <span class="st">"presence"</span>,</span>
+<span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>, presence_threshold <span class="op">=</span> <span class="fl">0.1</span>,</span>
+<span>  background <span class="op">=</span> <span class="va">country_borders</span></span>
+<span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span>, xlim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">longitude</span>, ylim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">latitude</span><span class="op">)</span></span></code></pre></div>
+<p><img src="graphics_files/figure-html/sim_list_presence_map-1.png" class="r-plt" alt="Map of the share of the 20 models in which each flow carries at least 10% of the trips of its origin, as arrows whose width gives the share, with the names of the cities. The thickest arrows (all the models) go from Reims to Paris and from Montpellier and Toulon to Marseille, and from Nice to Marseille (0.95). Nantes sends to Rennes in 90% of the models and Rennes to Nantes in 55%, Saint-Étienne to Lyon in 80% and Lyon to Saint-Étienne in 35%. Lille and Le Havre send to Paris in 60% of the models. Thin arrows join Saint-Étienne, Lyon and Toulouse to Marseille, Le Havre to Rennes and Nantes to Paris. The country borders are drawn in light grey under the map." width="576"></p>
 </div>
 <div class="section level3">
 <h3 id="one-panel-per-model">One Panel per Model<a class="anchor" aria-label="anchor" href="#one-panel-per-model"></a>
@@ -906,17 +1053,18 @@ panels, and <code>fw_params</code> gives the parameters of
 <code><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html" class="external-link">ggplot2::facet_wrap()</a></code>. As this representation is meant for
 a few models, it is limited to 25 models by default
 (<code>max_sims</code>).</p>
-<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">selected</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">models_df</span><span class="op">$</span><span class="va">alpha</span>, <span class="fl">2</span><span class="op">)</span> <span class="op">==</span> <span class="fl">1.25</span> <span class="op">&amp;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">models_df</span><span class="op">$</span><span class="va">beta</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">100</span>, <span class="fl">150</span>, <span class="fl">200</span><span class="op">)</span></span>
 <span><span class="va">some_models</span> <span class="op">&lt;-</span> <span class="va">models_df</span><span class="op">[</span><span class="va">selected</span>, <span class="op">]</span></span>
 <span><span class="fu"><a href="../reference/grid_autoplot.html">grid_autoplot</a></span><span class="op">(</span><span class="va">some_models</span>, <span class="fl">1</span> <span class="op">/</span> <span class="va">beta</span>,</span>
 <span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, show_attractiveness <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  flow_transform <span class="op">=</span> <span class="st">"sqrt"</span>, fw_params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>labeller <span class="op">=</span> <span class="st">"label_both"</span><span class="op">)</span></span>
+<span>  flow_transform <span class="op">=</span> <span class="st">"sqrt"</span>, fw_params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>labeller <span class="op">=</span> <span class="st">"label_both"</span><span class="op">)</span>,</span>
+<span>  background <span class="op">=</span> <span class="va">country_borders</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span>, xlim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">longitude</span>, ylim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">latitude</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>axis.text <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span>, axis.ticks <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="graphics_files/figure-html/grid_autoplot-1.png" class="r-plt" alt="Four maps of the flows with attractiveness disks, for alpha equal to 1.25 and 1/beta equal to 50, 100, 150 and 200 km. At 50 km, almost all cities have disks and short arrows join neighbours. When 1/beta increases, the disks concentrate on fewer cities, until only Paris and Marseille remain at 200 km, receiving thick arrows from all the other cities." width="672"></p>
+<p><img src="graphics_files/figure-html/grid_autoplot-1.png" class="r-plt" alt="Four maps of the flows with attractiveness disks, for alpha equal to 1.25 and 1/beta equal to 50, 100, 150 and 200 km. At 50 km, almost all cities have disks and short arrows join neighbours. When 1/beta increases, the disks concentrate on fewer cities, until only Paris and Marseille remain at 200 km, receiving thick arrows from all the other cities. The country borders are drawn in light grey under the maps." width="672"></p>
 <p>On the maps of neighbouring panels, the labels of the longitudes can
 overlap (e.g. “8°E” and “2°W” side by side), and
 <code>guide_axis(check.overlap = TRUE)</code> has no effect with
@@ -927,7 +1075,8 @@ Fewer breaks also avoid the overlap, with
 <code>scale_x_continuous(n.breaks = 3)</code>, which works with
 <code><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf()</a></code>. This scale replaces the one that holds the
 limits of the maps (ggplot2 reports it), whose limits are then adjusted
-to the drawn elements, as with <code>adjust_limits = TRUE</code>.</p>
+to the drawn elements, as with <code>adjust_limits = TRUE</code>, unless
+<code><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf()</a></code> sets them, as on these maps.</p>
 </div>
 <div class="section level3">
 <h3 id="one-panel-per-group-of-models">One Panel per Group of Models<a class="anchor" aria-label="anchor" href="#one-panel-per-group-of-models"></a>
@@ -938,16 +1087,17 @@ shows the variability of each group in its own panel, with the
 representations of <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> for a collection. Here, we
 group the models by ranges of the cost scale, and show the share of the
 models of each group in which each destination is active.</p>
-<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">models_df</span><span class="op">$</span><span class="va">scale</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">models_df</span><span class="op">$</span><span class="va">beta</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">100</span>, <span class="fl">175</span>, <span class="fl">250</span><span class="op">)</span>,</span>
 <span>  labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"short"</span>, <span class="st">"medium"</span>, <span class="st">"long"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/grid_var_autoplot.html">grid_var_autoplot</a></span><span class="op">(</span><span class="va">models_df</span>, <span class="va">scale</span>,</span>
-<span>  flows <span class="op">=</span> <span class="st">"activity"</span>, with_positions <span class="op">=</span> <span class="cn">TRUE</span>, disk_size <span class="op">=</span> <span class="fl">4</span></span>
+<span>  flows <span class="op">=</span> <span class="st">"activity"</span>, with_positions <span class="op">=</span> <span class="cn">TRUE</span>, disk_size <span class="op">=</span> <span class="fl">4</span>,</span>
+<span>  background <span class="op">=</span> <span class="va">country_borders</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span>, xlim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">longitude</span>, ylim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">latitude</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>axis.text <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span>, axis.ticks <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="graphics_files/figure-html/grid_var_autoplot-1.png" class="r-plt" alt="Three maps of the share of the models in which each city is active, for the short, medium and long cost scales. Short: disks on all the cities, the largest on Paris, Marseille, Toulouse, Strasbourg, Bordeaux and Rennes. Medium: large disks on Paris and Marseille, medium ones on Bordeaux, Strasbourg, Lyon, Toulouse and Rennes, a small one on Nantes, tiny or no disks on the other cities. Long: large disks on Paris and Marseille and a tiny one on Lyon." width="672"></p>
+<p><img src="graphics_files/figure-html/grid_var_autoplot-1.png" class="r-plt" alt="Three maps of the share of the models in which each city is active, for the short, medium and long cost scales. Short: disks on all the cities, the largest on Paris, Marseille, Toulouse, Strasbourg, Bordeaux and Rennes. Medium: large disks on Paris and Marseille, medium ones on Bordeaux, Strasbourg, Lyon, Toulouse and Rennes, a small one on Nantes, tiny or no disks on the other cities. Long: large disks on Paris and Marseille and a tiny one on Lyon. The country borders are drawn in light grey under the maps." width="672"></p>
 </div>
 </div>
 <div class="section level2">
@@ -960,29 +1110,29 @@ can be used to build other figures. The destinations are identified by
 their index, <code>destination_idx</code>, the values being in a column
 named after the quantity (here <code>destination</code>, the incoming
 flows).</p>
-<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/fortify.html" class="external-link">fortify</a></span><span class="op">(</span><span class="va">model</span>, flows <span class="op">=</span> <span class="st">"destination"</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   destination_idx destination      name</span></span>
-<span><span class="co">#&gt; 1               1   4.6154279     Paris</span></span>
-<span><span class="co">#&gt; 2               2   4.4869449 Marseille</span></span>
-<span><span class="co">#&gt; 3               3   1.6355412      Lyon</span></span>
-<span><span class="co">#&gt; 4               4   0.8044386  Toulouse</span></span>
+<span><span class="co">#&gt; 1               1   4.6154270     Paris</span></span>
+<span><span class="co">#&gt; 2               2   4.4869451 Marseille</span></span>
+<span><span class="co">#&gt; 3               3   1.6355414      Lyon</span></span>
+<span><span class="co">#&gt; 4               4   0.8044383  Toulouse</span></span>
 <span><span class="co">#&gt; 5               5   0.0000000      Nice</span></span>
-<span><span class="co">#&gt; 6               6   1.7158262    Nantes</span></span></code></pre></div>
+<span><span class="co">#&gt; 6               6   1.7158267    Nantes</span></span></code></pre></div>
 <p>With <code>with_positions = TRUE</code>, the data frames contain the
 positions of the locations (in their first columns), and only the values
 above the cut-off. The individual flows are identified by the indexes of
 their origin and destination, and by their names with
 <code>with_names = TRUE</code>.</p>
-<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/fortify.html" class="external-link">fortify</a></span><span class="op">(</span><span class="va">model</span>, flows <span class="op">=</span> <span class="st">"full"</span>, with_positions <span class="op">=</span> <span class="cn">TRUE</span>, cut_off <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   longitude latitude   xend    yend origin_idx destination_idx       flow</span></span>
-<span><span class="co">#&gt; 1    2.3525  48.8564 2.3525 48.8564          1               1 0.97445702</span></span>
-<span><span class="co">#&gt; 2    4.8350  45.7676 2.3525 48.8564          3               1 0.06347196</span></span>
-<span><span class="co">#&gt; 3    1.4442  43.6046 2.3525 48.8564          4               1 0.02455324</span></span>
-<span><span class="co">#&gt; 4   -1.5543  47.2184 2.3525 48.8564          6               1 0.13385371</span></span>
-<span><span class="co">#&gt; 5    7.7520  48.5733 2.3525 48.8564          8               1 0.12944490</span></span>
-<span><span class="co">#&gt; 6   -0.5794  44.8379 2.3525 48.8564          9               1 0.05351616</span></span></code></pre></div>
+<span><span class="co">#&gt; 1    2.3525  48.8564 2.3525 48.8564          1               1 0.97445700</span></span>
+<span><span class="co">#&gt; 2    4.8350  45.7676 2.3525 48.8564          3               1 0.06347193</span></span>
+<span><span class="co">#&gt; 3    1.4442  43.6046 2.3525 48.8564          4               1 0.02455326</span></span>
+<span><span class="co">#&gt; 4   -1.5543  47.2184 2.3525 48.8564          6               1 0.13385365</span></span>
+<span><span class="co">#&gt; 5    7.7520  48.5733 2.3525 48.8564          8               1 0.12944441</span></span>
+<span><span class="co">#&gt; 6   -0.5794  44.8379 2.3525 48.8564          9               1 0.05351622</span></span></code></pre></div>
 <p><code><a href="../reference/flows_df.html">flows_df()</a></code> gives more control on the extraction of the
 flows, <code><a href="../reference/nd_graph.html">nd_graph()</a></code> gives the graph of the nodal flows and
 <code><a href="../reference/main_flows.html">main_flows()</a></code> the main flows.</p>
@@ -994,14 +1144,15 @@ flows, <code><a href="../reference/nd_graph.html">nd_graph()</a></code> gives th
 and scales can be added as usual, as in the previous figures. For
 instance, the following map uses larger disks, a title and another
 theme.</p>
-<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">model</span>, <span class="st">"attractiveness"</span>,</span>
-<span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>, disk_size <span class="op">=</span> <span class="fl">10</span></span>
+<span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>, disk_size <span class="op">=</span> <span class="fl">10</span>,</span>
+<span>  background <span class="op">=</span> <span class="va">country_borders</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span>, xlim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">longitude</span>, ylim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">latitude</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Attractiveness"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_light</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="graphics_files/figure-html/custom-1.png" class="r-plt" alt="Map of the attractivenesses on a light theme, with the title Attractiveness: large black disks on Paris and Marseille, medium ones on Nantes and Lyon, small ones on Bordeaux, Strasbourg and Toulouse." width="576"></p>
+<p><img src="graphics_files/figure-html/custom-1.png" class="r-plt" alt="Map of the attractivenesses on a light theme, with the title Attractiveness: large black disks on Paris and Marseille, medium ones on Nantes and Lyon, small ones on Bordeaux, Strasbourg and Toulouse. The country borders are drawn in light grey under the map." width="576"></p>
 <p>Most figures use the default scales of ggplot2. A few scales are set
 by the functions themselves: ggplot2 reports that they are replaced when
 another scale is added for the same aesthetic, and their settings are
@@ -1113,23 +1264,25 @@ attractivenesses. The colours can also show values of the locations or
 of the flows, see the next section.</p>
 <p>The following map uses grey arrows to bring out the dark red disks of
 the attractivenesses.</p>
-<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb48"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">model</span>,</span>
 <span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, show_attractiveness <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  flow_colour <span class="op">=</span> <span class="st">"grey50"</span>, disk_colour <span class="op">=</span> <span class="st">"darkred"</span></span>
+<span>  flow_colour <span class="op">=</span> <span class="st">"grey50"</span>, disk_colour <span class="op">=</span> <span class="st">"darkred"</span>,</span>
+<span>  background <span class="op">=</span> <span class="va">country_borders</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="graphics_files/figure-html/colours-1.png" class="r-plt" alt="Flow map with grey arrows and dark red disks proportional to the attractivenesses, the largest on Paris and Marseille." width="576"></p>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span>, xlim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">longitude</span>, ylim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">latitude</span><span class="op">)</span></span></code></pre></div>
+<p><img src="graphics_files/figure-html/colours-1.png" class="r-plt" alt="Flow map with grey arrows and dark red disks proportional to the attractivenesses, the largest on Paris and Marseille. The country borders are drawn in light grey under the map." width="576"></p>
 <p>The named vectors need all their names: here, the slowest direction
 of the stability analysis with positive components in dark red and
 negative ones in blue.</p>
-<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb49"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="fu"><a href="../reference/sim_stability.html">sim_stability</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span>, <span class="st">"eigenvector"</span>,</span>
 <span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  sign_colours <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"+"</span> <span class="op">=</span> <span class="st">"darkred"</span>, <span class="st">"-"</span> <span class="op">=</span> <span class="st">"steelblue"</span><span class="op">)</span></span>
+<span>  sign_colours <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"+"</span> <span class="op">=</span> <span class="st">"darkred"</span>, <span class="st">"-"</span> <span class="op">=</span> <span class="st">"steelblue"</span><span class="op">)</span>,</span>
+<span>  background <span class="op">=</span> <span class="va">country_borders</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="graphics_files/figure-html/colours_signs-1.png" class="r-plt" alt="Map of the slowest direction of the stability analysis, with dark red disks for the positive components and blue disks for the negative ones." width="576"></p>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span>, xlim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">longitude</span>, ylim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">latitude</span><span class="op">)</span></span></code></pre></div>
+<p><img src="graphics_files/figure-html/colours_signs-1.png" class="r-plt" alt="Map of the slowest direction of the stability analysis, with dark red disks for the positive components and blue disks for the negative ones. The country borders are drawn in light grey under the map." width="576"></p>
 <p>The disks of the maps are drawn with the shape 21 of
 <code><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point()</a></code>, and their colour is their fill. The colours
 of the categorical values of <code><a href="../reference/location_autoplot.html">location_autoplot()</a></code>, which
@@ -1188,7 +1341,7 @@ codes of <code>french_cities</code> turned into a factor of names) and
 their population. In a non-bipartite model, the origins and the
 destinations are the same locations, and
 <code>destination_variables&lt;-</code> sets the variables of both.</p>
-<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">region_names</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"11"</span> <span class="op">=</span> <span class="st">"Île-de-France"</span>, <span class="st">"28"</span> <span class="op">=</span> <span class="st">"Normandie"</span>, <span class="st">"32"</span> <span class="op">=</span> <span class="st">"Hauts-de-France"</span>,</span>
 <span>  <span class="st">"44"</span> <span class="op">=</span> <span class="st">"Grand Est"</span>, <span class="st">"52"</span> <span class="op">=</span> <span class="st">"Pays de la Loire"</span>, <span class="st">"53"</span> <span class="op">=</span> <span class="st">"Bretagne"</span>,</span>
@@ -1204,7 +1357,7 @@ the data frame of the individual flows given by <code><a href="https://ggplot2.t
 with <code>with_variables = TRUE</code> (and
 <code>with_positions = TRUE</code>, <code>with_names = TRUE</code>, as
 <code>flow_colour_by</code> sees them all).</p>
-<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb51"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/fortify.html" class="external-link">fortify</a></span><span class="op">(</span><span class="va">model</span>,</span>
 <span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>, with_variables <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
@@ -1216,13 +1369,14 @@ with <code>with_variables = TRUE</code> (and
 <p>The disks are coloured by the region of the cities with
 <code>disk_colour_by = region</code>, here on the map of the nodal
 flows.</p>
-<div class="sourceCode" id="cb48"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb52"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">model</span>, <span class="st">"nodal"</span>,</span>
 <span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, show_destination <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  disk_colour_by <span class="op">=</span> <span class="va">region</span></span>
+<span>  disk_colour_by <span class="op">=</span> <span class="va">region</span>,</span>
+<span>  background <span class="op">=</span> <span class="va">country_borders</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="graphics_files/figure-html/colour_by_disks-1.png" class="r-plt" alt="Map of the nodal flows with the destination flows as disks, coloured by the region of the seven active cities, with a legend of the seven regions. The black arrows converge on Paris (from Lille, Reims and Le Havre), Marseille (from Nice, Montpellier and Toulon) and Nantes (from Rennes); the short arrow from Saint-Étienne to Lyon is hidden by the disk of Lyon." width="672"></p>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span>, xlim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">longitude</span>, ylim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">latitude</span><span class="op">)</span></span></code></pre></div>
+<p><img src="graphics_files/figure-html/colour_by_disks-1.png" class="r-plt" alt="Map of the nodal flows with the destination flows as disks, coloured by the region of the seven active cities, with a legend of the seven regions. The black arrows converge on Paris (from Lille, Reims and Le Havre), Marseille (from Nice, Montpellier and Toulon) and Nantes (from Rennes); the short arrow from Saint-Étienne to Lyon is hidden by the disk of Lyon. The country borders are drawn in light grey under the map." width="672"></p>
 <p>The arrows are coloured by the region of the destination of the flows
 with <code>flow_colour_by = destination_region</code>: on the nodal
 flows, this shows the regions whose cities attract the visitors of the
@@ -1231,15 +1385,16 @@ others. The disks and the arrows use different scales of ggplot2
 values: a single scale for both aesthetics gives the same colour to a
 region on the disks and on the arrows, and a common title merges the two
 legends.</p>
-<div class="sourceCode" id="cb49"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb53"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">model</span>, <span class="st">"nodal"</span>,</span>
 <span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, show_destination <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  disk_colour_by <span class="op">=</span> <span class="va">region</span>, flow_colour_by <span class="op">=</span> <span class="va">destination_region</span></span>
+<span>  disk_colour_by <span class="op">=</span> <span class="va">region</span>, flow_colour_by <span class="op">=</span> <span class="va">destination_region</span>,</span>
+<span>  background <span class="op">=</span> <span class="va">country_borders</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_colour_discrete.html" class="external-link">scale_colour_discrete</a></span><span class="op">(</span>aesthetics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"colour"</span>, <span class="st">"fill"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span>, xlim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">longitude</span>, ylim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">latitude</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"region"</span>, fill <span class="op">=</span> <span class="st">"region"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="graphics_files/figure-html/colour_by_arrows-1.png" class="r-plt" alt="The same map with the arrows coloured by the region of their destination, with the colours of the disks: the arrows that converge on Paris have the colour of Île-de-France, those on Marseille the colour of Provence-Alpes-Côte d'Azur and the arrow from Rennes to Nantes the colour of Pays de la Loire. A single legend shows the colours of the regions." width="672"></p>
+<p><img src="graphics_files/figure-html/colour_by_arrows-1.png" class="r-plt" alt="The same map with the arrows coloured by the region of their destination, with the colours of the disks: the arrows that converge on Paris have the colour of Île-de-France, those on Marseille the colour of Provence-Alpes-Côte d'Azur and the arrow from Rennes to Nantes the colour of Pays de la Loire. A single legend shows the colours of the regions. The country borders are drawn in light grey under the map." width="672"></p>
 <p>Both arguments accept any expression of their names, evaluated with
 data masking as in dplyr. Here, the flows within a region are separated
 from the flows between regions, with chosen colours and labels. The
@@ -1249,18 +1404,19 @@ the catchment area of each terminal. Numeric values, such as
 <code>disk_colour_by = population / 1000</code>, get a continuous scale,
 e.g. <code><a href="https://ggplot2.tidyverse.org/reference/scale_viridis.html" class="external-link">scale_fill_viridis_c()</a></code>, but categorical values with a
 few levels are easier to read, especially on thin arrows.</p>
-<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb54"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">model</span>,</span>
 <span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, cut_off <span class="op">=</span> <span class="fl">0.02</span>,</span>
-<span>  flow_colour_by <span class="op">=</span> <span class="va">origin_region</span> <span class="op">==</span> <span class="va">destination_region</span></span>
+<span>  flow_colour_by <span class="op">=</span> <span class="va">origin_region</span> <span class="op">==</span> <span class="va">destination_region</span>,</span>
+<span>  background <span class="op">=</span> <span class="va">country_borders</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_colour_manual</a></span><span class="op">(</span></span>
 <span>    values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"TRUE"</span> <span class="op">=</span> <span class="st">"darkred"</span>, <span class="st">"FALSE"</span> <span class="op">=</span> <span class="st">"grey60"</span><span class="op">)</span>,</span>
 <span>    labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"TRUE"</span> <span class="op">=</span> <span class="st">"within a region"</span>, <span class="st">"FALSE"</span> <span class="op">=</span> <span class="st">"between regions"</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span>, xlim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">longitude</span>, ylim <span class="op">=</span> <span class="va">france</span><span class="op">$</span><span class="va">latitude</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"flows"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="graphics_files/figure-html/colour_by_expression-1.png" class="r-plt" alt="Flow map of the flows above 0.02, the arrows within a region in dark red and the arrows between regions in grey. Thick dark red arrows join Nice and Toulon to Marseille and Saint-Étienne to Lyon, and thin ones Montpellier to Toulouse and Reims to Strasbourg, while most arrows, such as those to Paris, are grey." width="672"></p>
+<p><img src="graphics_files/figure-html/colour_by_expression-1.png" class="r-plt" alt="Flow map of the flows above 0.02, the arrows within a region in dark red and the arrows between regions in grey. Thick dark red arrows join Nice and Toulon to Marseille and Saint-Étienne to Lyon, and thin ones Montpellier to Toulouse and Reims to Strasbourg, while most arrows, such as those to Paris, are grey. The country borders are drawn in light grey under the map." width="672"></p>
 <p>An unknown name gives an error that lists the available names. A
 mapping cannot be combined with the fixed colour of the same elements
 (<code>disk_colour</code> or <code>flow_colour</code>), nor

@@ -2,7 +2,7 @@
 
 Functions to get or set the positions of the destination locations in a
 spatial interaction model (or in a collection of spatial interaction
-models).
+models, possibly in a data frame).
 
 ## Usage
 
@@ -16,20 +16,21 @@ destination_positions(sim) <- value
 
 - sim:
 
-  a spatial interaction model object (an object of class `sim`) or a
+  a spatial interaction model object (an object of class `sim`), a
   collection of spatial interaction models (an object of class
-  `sim_list`)
+  `sim_list`) or a data frame of spatial interaction models (an object
+  of class `sim_df`)
 
 - value:
 
-  a matrix with as many rows as the number of destination locations and
-  2 or 3 columns, or `NULL`
+  a numeric matrix with as many rows as the number of destination
+  locations and 2 or 3 columns, or `NULL`
 
 ## Value
 
 for `destination_positions`, `NULL` or the coordinate matrix for the
-destination locations. For `destination_positions<-`, the modified `sim`
-object or `sim_list` object.
+destination locations. For `destination_positions<-`, the modified
+`sim`, `sim_list` or `sim_df` object.
 
 ## Positions
 

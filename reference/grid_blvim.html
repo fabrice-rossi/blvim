@@ -6,16 +6,22 @@
     }
   };
 </script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Compute a collection of Boltzmann-Lotka-Volterra model solutions — grid_blvim"><meta name="description" content="This function computes a collection of flows between origin locations and
-destination locations using blvim() on a grid of parameters. The flows use
-the same costs, the same production constraints and the same initial
-attractivenesses. One model is computed for each combination of an alpha
-value from alphas and a beta value from betas. The function returns an
-object of class sim_list which contains the resulting models."><meta property="og:description" content="This function computes a collection of flows between origin locations and
-destination locations using blvim() on a grid of parameters. The flows use
-the same costs, the same production constraints and the same initial
-attractivenesses. One model is computed for each combination of an alpha
-value from alphas and a beta value from betas. The function returns an
-object of class sim_list which contains the resulting models."><meta property="og:image" content="https://fabrice-rossi.github.io/blvim/logo.svg"></head><body>
+destination locations using blvim() on a grid of parameters. The models
+share the costs, the production constraints, the conversion factors and the
+specification of the starting points Z (see the Initial attractivenesses
+section). One model is computed for each combination of an alpha value from
+alphas and a beta value from betas. The function returns an object of
+class sim_list which contains the resulting models, in the order of the
+rows of expand.grid(alpha = alphas, beta = betas) (the values of alphas
+vary fastest)."><meta property="og:description" content="This function computes a collection of flows between origin locations and
+destination locations using blvim() on a grid of parameters. The models
+share the costs, the production constraints, the conversion factors and the
+specification of the starting points Z (see the Initial attractivenesses
+section). One model is computed for each combination of an alpha value from
+alphas and a beta value from betas. The function returns an object of
+class sim_list which contains the resulting models, in the order of the
+rows of expand.grid(alpha = alphas, beta = betas) (the values of alphas
+vary fastest)."><meta property="og:image" content="https://fabrice-rossi.github.io/blvim/logo.svg"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -31,13 +37,15 @@ object of class sim_list which contains the resulting models."><meta property="o
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/tutorial.html">Get started</a></li>
+<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
+    <li><a class="dropdown-item" href="../articles/khabur.html">Case study: settlements of the Khabur Triangle</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
@@ -65,11 +73,14 @@ object of class sim_list which contains the resulting models."><meta property="o
 
     <div class="ref-description section level2">
     <p>This function computes a collection of flows between origin locations and
-destination locations using <code><a href="blvim.html">blvim()</a></code> on a grid of parameters. The flows use
-the same costs, the same production constraints and the same initial
-attractivenesses. One model is computed for each combination of an alpha
-value from <code>alphas</code> and a beta value from <code>betas</code>. The function returns an
-object of class <code>sim_list</code> which contains the resulting models.</p>
+destination locations using <code><a href="blvim.html">blvim()</a></code> on a grid of parameters. The models
+share the costs, the production constraints, the conversion factors and the
+specification of the starting points <code>Z</code> (see the Initial attractivenesses
+section). One model is computed for each combination of an alpha value from
+<code>alphas</code> and a beta value from <code>betas</code>. The function returns an object of
+class <code>sim_list</code> which contains the resulting models, in the order of the
+rows of <code>expand.grid(alpha = alphas, beta = betas)</code> (the values of <code>alphas</code>
+vary fastest).</p>
     </div>
 
     <div class="section level2">
@@ -104,21 +115,23 @@ object of class <code>sim_list</code> which contains the resulting models.</p>
 
 
 <dl><dt id="arg-costs">costs<a class="anchor" aria-label="anchor" href="#arg-costs"></a></dt>
-<dd><p>a cost matrix, without missing values. Infinite costs are
-allowed (an origin does not reach a destination) but each origin must
-reach at least one destination.</p></dd>
+<dd><p>A numeric cost matrix, with one row per origin and one column
+per destination, without missing values. Infinite costs are allowed (an
+origin does not reach a destination) but each origin must reach at least
+one destination.</p></dd>
 
 
 <dt id="arg-x">X<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>a vector of production constraints</p></dd>
+<dd><p>A numeric vector of positive production constraints, with one
+value per origin.</p></dd>
 
 
 <dt id="arg-alphas">alphas<a class="anchor" aria-label="anchor" href="#arg-alphas"></a></dt>
-<dd><p>a vector of return to scale parameters</p></dd>
+<dd><p>A numeric vector of return to scale parameters.</p></dd>
 
 
 <dt id="arg-betas">betas<a class="anchor" aria-label="anchor" href="#arg-betas"></a></dt>
-<dd><p>a vector of inverse cost scale parameters</p></dd>
+<dd><p>A numeric vector of inverse cost scale parameters.</p></dd>
 
 
 <dt id="arg-z">Z<a class="anchor" aria-label="anchor" href="#arg-z"></a></dt>
@@ -126,32 +139,40 @@ reach at least one destination.</p></dd>
 automatic single-point initialisation, a numeric vector with one value per
 destination, a numeric matrix with one starting point per row, or an
 object created by <code><a href="blvim_initialise.html">blvim_initialise()</a></code>. The number of columns of a matrix
-must equal <code>ncol(costs)</code>. For \(\alpha&lt;1\), the default algorithm uses
-only the first starting point (see the Default algorithm section).</p></dd>
+must equal <code>ncol(costs)</code>. The values must be finite and non-negative,
+and not all zero in a starting point. For \(\alpha&lt;1\), the default
+algorithm uses only the first starting point (see the Default algorithm
+section of <code><a href="blvim.html">blvim()</a></code>).</p></dd>
 
 
 <dt id="arg-kappa">kappa<a class="anchor" aria-label="anchor" href="#arg-kappa"></a></dt>
 <dd><p>A strictly positive numeric vector of conversion factors
-between destination attractivenesses and incoming flows. A scalar is
-recycled to all destinations. The default <code>1</code> gives the standard balance
-equations without destination-specific conversion factors.</p></dd>
+between destination attractivenesses and incoming flows, with one value
+per destination, or a single value used for all destinations. The
+default <code>1</code> gives the standard balance equations without
+destination-specific conversion factors.</p></dd>
 
 
 <dt id="arg-bipartite">bipartite<a class="anchor" aria-label="anchor" href="#arg-bipartite"></a></dt>
-<dd><p>when <code>TRUE</code> (default value), the origin and destination
-locations are considered to be distinct. When <code>FALSE</code>, a single set of
-locations plays both roles. This only affects functions specific to this
-latter case, such as <code><a href="terminals.html">terminals()</a></code>.</p></dd>
+<dd><p>A logical scalar. When <code>TRUE</code> (default value), the origin
+and destination locations are considered to be distinct. When <code>FALSE</code>, a
+single set of locations plays both roles: the cost matrix must be square,
+the origin and destination location data are identical (when only one
+of <code>origin_data</code> and <code>destination_data</code> is given, it is used for both;
+when both are given, they must be identical) and the
+functions specific to this case, such as <code><a href="terminals.html">terminals()</a></code>, can be used. In
+<code><a href="blvim.html">blvim()</a></code> and <code>grid_blvim()</code>, it also changes the default starting point
+(see the Initialisation and multiple runs section of <code><a href="blvim.html">blvim()</a></code>).</p></dd>
 
 
 <dt id="arg-origin-data">origin_data<a class="anchor" aria-label="anchor" href="#arg-origin-data"></a></dt>
 <dd><p><code>NULL</code> or a list of additional data about the origin
-locations (see details)</p></dd>
+locations (see the Location data section).</p></dd>
 
 
 <dt id="arg-destination-data">destination_data<a class="anchor" aria-label="anchor" href="#arg-destination-data"></a></dt>
 <dd><p><code>NULL</code> or a list of additional data about the
-destination locations (see details)</p></dd>
+destination locations (see the Location data section).</p></dd>
 
 
 <dt id="arg-epsilon">epsilon<a class="anchor" aria-label="anchor" href="#arg-epsilon"></a></dt>
@@ -172,54 +193,57 @@ and this argument is ignored.</p></dd>
 
 <dt id="arg-precision">precision<a class="anchor" aria-label="anchor" href="#arg-precision"></a></dt>
 <dd><p>A positive numeric scalar giving the convergence
-tolerance, used by all the algorithms; see the Convergence section.</p></dd>
+tolerance, used by all the algorithms; see the Convergence section of
+<code><a href="blvim.html">blvim()</a></code>.</p></dd>
 
 
 <dt id="arg-algorithm">algorithm<a class="anchor" aria-label="anchor" href="#arg-algorithm"></a></dt>
 <dd><p>A character string selecting the equilibrium algorithm. It
 must be one of <code>"automatic"</code> (default), <code>"gradient_z"</code> (for
-\(\alpha\geq 1\)), <code>"linear"</code>, or <code>"quadratic"</code>; see the sections
-below.</p></dd>
+\(\alpha\geq 1\)), <code>"linear"</code>, or <code>"quadratic"</code>; see the Default
+algorithm section of <code><a href="blvim.html">blvim()</a></code> and the following ones.</p></dd>
 
 
 <dt id="arg-control">control<a class="anchor" aria-label="anchor" href="#arg-control"></a></dt>
 <dd><p>A list of parameters for the algorithms, normally produced
 by <code><a href="blvim_gradient_control.html">blvim_gradient_control()</a></code>. Only its <code>history</code> parameter is used by
-<code>"linear"</code>, <code>"quadratic"</code> and the Newton method of <code>"automatic"</code>
-(\(\alpha&lt;1\)).</p></dd>
+<code>"linear"</code>, <code>"quadratic"</code> and the methods of <code>"automatic"</code> for
+\(\alpha\leq 1\).</p></dd>
 
 
 <dt id="arg-shared-start">shared_start<a class="anchor" aria-label="anchor" href="#arg-shared-start"></a></dt>
-<dd><p>if <code>TRUE</code> and <code>Z</code> is a generator, the generator is
-evaluated once and the same starting points are used for all the models
-(defaults to <code>FALSE</code>, see the Initial attractivenesses section)</p></dd>
+<dd><p>A logical scalar. If <code>TRUE</code> and <code>Z</code> is a generator,
+the generator is evaluated once and the same starting points are used
+for all the models (defaults to <code>FALSE</code>, see the Initial
+attractivenesses section).</p></dd>
 
 
 <dt id="arg-keep-runs">keep_runs<a class="anchor" aria-label="anchor" href="#arg-keep-runs"></a></dt>
-<dd><p>if <code>TRUE</code> and multiple starting points are used, the
-complete fitted models of all the runs are kept in each model of the grid
-(see <code><a href="blvim.html">blvim()</a></code> and <code><a href="sim_runs.html">sim_runs()</a></code>, defaults to <code>FALSE</code>)</p></dd>
+<dd><p>A logical scalar. If <code>TRUE</code> and multiple starting points
+are used, the complete fitted models of all the runs are kept in each
+model of the grid (see <code><a href="blvim.html">blvim()</a></code> and <code><a href="sim_runs.html">sim_runs()</a></code>, defaults to <code>FALSE</code>).</p></dd>
 
 
 <dt id="arg-progress">progress<a class="anchor" aria-label="anchor" href="#arg-progress"></a></dt>
-<dd><p>if <code>TRUE</code>, a progress bar is shown during the calculation
-(defaults to <code>FALSE</code>). With <code>search = "greedy"</code>, the calculation of the
-models is the first of two phases: the progress bar of the neighbour
-restarts (see the Greedy search section) follows, started again at each
-pass, as their number is not known in advance. For a parallel
-calculation, see the section "Parallel computation"</p></dd>
+<dd><p>A logical scalar. If <code>TRUE</code>, a progress bar is shown during
+the calculation (defaults to <code>FALSE</code>). With <code>search = "greedy"</code>, the
+calculation of the models is the first of two phases: the progress bar of
+the neighbour restarts (see the Greedy search section) follows, started
+again at each pass, as their number is not known in advance. For a
+parallel calculation, see the section "Parallel computation".</p></dd>
 
 
 <dt id="arg-search">search<a class="anchor" aria-label="anchor" href="#arg-search"></a></dt>
-<dd><p><code>"independent"</code> (default) to compute each model from the
-starting points given by <code>Z</code>, or <code>"greedy"</code> to follow the values of
-<code>beta</code> in decreasing order for each <code>alpha</code>, with warm starts and a local
-search over the active destinations (see the Greedy search section)</p></dd>
+<dd><p>A character string: <code>"independent"</code> (default) to compute
+each model from the starting points given by <code>Z</code>, or <code>"greedy"</code> to follow
+the values of <code>beta</code> in decreasing order for each <code>alpha</code>, with warm
+starts and a local search over the active destinations (see the Greedy
+search section).</p></dd>
 
 
 <dt id="arg-greedy-control">greedy_control<a class="anchor" aria-label="anchor" href="#arg-greedy-control"></a></dt>
-<dd><p>the options of the greedy search, see
-<code><a href="blvim_greedy_control.html">blvim_greedy_control()</a></code> (only used with <code>search = "greedy"</code>)</p></dd>
+<dd><p>The options of the greedy search, created by
+<code><a href="blvim_greedy_control.html">blvim_greedy_control()</a></code> (only used with <code>search = "greedy"</code>).</p></dd>
 
 
 <dt id="arg-active-tolerance">active_tolerance<a class="anchor" aria-label="anchor" href="#arg-active-tolerance"></a></dt>
@@ -235,7 +259,10 @@ default of the functions that analyse it. Defaults to the value of the
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>an object of class <code>sim_list</code> containing one spatial interaction
-model per pair of parameters</p>
+model per pair of parameters, in the order of the rows of
+<code>expand.grid(alpha = alphas, beta = betas)</code>: the first model uses
+<code>alphas[1]</code> and <code>betas[1]</code>, the second one <code>alphas[2]</code> and <code>betas[1]</code>,
+and so on.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -255,10 +282,14 @@ reached from different starting points. With <code>shared_start = TRUE</code>, t
 generator is evaluated only once and the resulting starting points are used
 for all the models. In this case, the <code>alpha</code> and <code>beta</code> components of the
 context given to the generator contain all the values of <code>alphas</code> and
-<code>betas</code> rather than a single pair of parameters.</p>
-<p>For \(\alpha &lt; 1\), the default algorithm uses only the first of
-several starting points, as the equilibrium does not depend on the starting
-point (see <code><a href="blvim.html">blvim()</a></code>). Rather than one message per model, <code>grid_blvim()</code>
+<code>betas</code> rather than a single pair of parameters. With <code>search = "greedy"</code>,
+the starting points are only used for the largest value of <code>beta</code> (see the
+Greedy search section): a generator is evaluated once for each value of
+<code>alpha</code> (unless <code>shared_start = TRUE</code>), with the largest value of <code>betas</code>
+in its context.</p>
+<p>For \(\alpha \leq 1\), the default algorithm uses only the first of
+several starting points, as the maximum of the potential does not depend on
+the starting point (see <code><a href="blvim.html">blvim()</a></code>). Rather than one message per model, <code>grid_blvim()</code>
 gives a single message (of class <code>blvim_single_start</code>) for the whole grid,
 after the calculation. Similarly, the warning about the slow convergence of
 the <code>"linear"</code> and <code>"quadratic"</code> algorithms for \(\alpha\) close to 1
@@ -278,8 +309,8 @@ the previous value of <code>beta</code>:</p><ul><li><p>for the largest <code>bet
 from the large <code>beta</code> configuration, in which each origin sends its
 production to its cheapest destination (split equally between its
 cheapest destinations in case of ties), and from the starting points
-given by <code>Z</code> (for \(\alpha &lt; 1\), with the default algorithm, a single
-ascent starts from the first starting point);</p></li>
+given by <code>Z</code> (for \(\alpha \leq 1\), with the default algorithm, a
+single ascent starts from the first starting point);</p></li>
 <li><p>for each smaller <code>beta</code>, the ascent starts from the attractivenesses of
 the model of the previous <code>beta</code> (warm start);</p></li>
 <li><p>from the best maximum, a local search tries to kill an active
@@ -294,16 +325,23 @@ preferably moved to a nearby one. The search stops when no move improves
 the potential;</p></li>
 <li><p>optionally (<code>random_restarts</code> option of <code><a href="blvim_greedy_control.html">blvim_greedy_control()</a></code>), the
 local search is followed by ascents from random starting points with
-about as many active destinations as the best maximum, each improvement
-being followed by a new local search;</p></li>
+about as many active destinations as the best maximum, and
+(<code>perturbation_restarts</code> option) by ascents from the best maximum with a
+few active destinations removed and a few inactive ones added at random,
+each improvement being followed by a new local search;</p></li>
 <li><p>once all the values of <code>alpha</code> are done, each model is restarted from the
 maxima of its neighbours on the grid (previous and next values of <code>alpha</code>
 and of <code>beta</code>), with a local search after each improvement, until no
 restart improves a model.</p></li>
 </ul><p>This search finds better maxima than many random starts, at a lower cost:
-on the grids of <code><a href="../articles/grid.html">vignette("grid")</a></code>, it uses fewer than 50 ascents per
-model and misses the best known maximum for less than 1 % of the models,
-against 12 % to 16 % with 100 random starts.</p>
+in our runs on the grids of 900 models of the European cities of
+<code><a href="../articles/grid.html">vignette("grid")</a></code> and of the French cities article of the package
+website, 100 random starting points per model gave a lower potential than
+the greedy search for 12 % to 16 % of the models, and took about twice as
+long on the European cities. The greedy search is not guaranteed to find
+the global maximum
+either: the random starting points found a slightly better maximum for
+about 1 % of the models.</p>
 <p>The moves and their number are set by <code>greedy_control</code> (see
 <code><a href="blvim_greedy_control.html">blvim_greedy_control()</a></code>, which also describes the order in which they are
 tried, based on the derivatives of the potential for the reactivations):
@@ -321,8 +359,10 @@ lists the values of <code>alpha</code> for which the local search is skipped. Ea
 ascent is recorded as a run of the model: <code><a href="sim_logs.html">sim_logs()</a></code> gives them in order,
 with the kind of <code>move</code>
 (<code>"large beta"</code>, <code>"start"</code>, <code>"warm start"</code>, <code>"kill"</code>, <code>"activate"</code>,
-<code>"swap"</code>, <code>"random"</code> or <code>"neighbour"</code>), the <code>destinations</code> concerned (the
-number of active destinations of the starting point for <code>"random"</code>) and
+<code>"swap"</code>, <code>"random"</code>, <code>"perturbation"</code> or <code>"neighbour"</code>), the
+<code>destinations</code> concerned (the number of active destinations of the
+starting point for <code>"random"</code>, the removed and added destinations for
+<code>"perturbation"</code>) and
 whether the move was <code>accepted</code>, and <code>keep_runs = TRUE</code> keeps the
 corresponding models.</p>
 </div>
@@ -428,14 +468,21 @@ to follow the restrictions documented in <code><a href="origin_positions.html">o
 <li><p><code>variables</code> is used to specify location variables and its content has
 to follow the restrictions documented in <code><a href="origin_variables.html">origin_variables&lt;-()</a></code> and
 <code><a href="destination_variables.html">destination_variables&lt;-()</a></code></p></li>
-</ul></div>
+</ul><p>The location data are checked before any calculation. When <code>bipartite</code> is
+<code>FALSE</code>, a single set of locations plays both roles: the data given in one
+of <code>origin_data</code> and <code>destination_data</code> are used for both, the other being
+left to <code>NULL</code>.</p>
+</div>
 
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="blvim.html">blvim()</a></code> for the underlying model, <code><a href="sim_df.html">sim_df()</a></code> to turn the result
-into a data frame, and <code><a href="grid_attractiveness.html">grid_attractiveness()</a></code>, <code><a href="grid_sim_converged.html">grid_sim_converged()</a></code> or
-<code><a href="grid_diversity.html">grid_diversity()</a></code> for extracting information from the collection.</p></div>
+    <div class="dont-index"><p><code><a href="blvim.html">blvim()</a></code> for the underlying model, <code><a href="blvim_greedy_control.html">blvim_greedy_control()</a></code> for
+the options of the greedy search, <code><a href="sim_df.html">sim_df()</a></code> to turn the result into a
+data frame, <code><a href="grid_attractiveness.html">grid_attractiveness()</a></code>, <code><a href="grid_sim_converged.html">grid_sim_converged()</a></code> or
+<code><a href="grid_diversity.html">grid_diversity()</a></code> for extracting information from the collection,
+<code><a href="grid_autoplot.html">grid_autoplot()</a></code> to represent its models, and <code><a href="../articles/grid.html">vignette("grid")</a></code> for a
+systematic exploration of the parameter space.</p></div>
     </div>
 
     <div class="section level2">
@@ -459,7 +506,10 @@ into a data frame, and <code><a href="grid_attractiveness.html">grid_attractiven
 <span class="r-out co"><span class="r-pr">#&gt;</span> • Model: Wilson's production constrained</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> • Parameters: return to scale (alpha) = <span style="color: #0000BB;">1.5</span> and inverse cost scale (beta) =</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">0.002</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ℹ The BLV model converged after <span style="color: #0000BB;">4</span> iterations.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ℹ The BLV model converged after <span style="color: #0000BB;">34</span> iterations.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ℹ For alpha &gt; 1, the potential can have several local maxima: the model is the</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> one reached from its starting point. Several starting points or</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> `search = "local"` can find better ones (see `blvim()`).</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Same random starting points for all the models</span></span></span>
 <span class="r-in"><span><span class="va">shared_flows</span> <span class="op">&lt;-</span> <span class="fu">grid_blvim</span><span class="op">(</span></span></span>
@@ -467,6 +517,18 @@ into a data frame, and <code><a href="grid_attractiveness.html">grid_attractiven
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">4</span><span class="op">)</span> <span class="op">/</span> <span class="fl">500</span>, <span class="fu"><a href="blvim_initialise.html">blvim_initialise</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  shared_start <span class="op">=</span> <span class="cn">TRUE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Greedy search: warm starts along beta and local search (some candidate</span></span></span>
+<span class="r-in"><span><span class="co"># moves can be drawn at random)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">greedy_flows</span> <span class="op">&lt;-</span> <span class="fu">grid_blvim</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">distances</span>, <span class="va">production</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.25</span>, <span class="fl">1.5</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">4</span><span class="op">)</span> <span class="op">/</span> <span class="fl">500</span>,</span></span>
+<span class="r-in"><span>  bipartite <span class="op">=</span> <span class="cn">FALSE</span>, search <span class="op">=</span> <span class="st">"greedy"</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="grid_sim_potential.html">grid_sim_potential</a></span><span class="op">(</span><span class="va">greedy_flows</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1]  5.8079652  7.0109461 -0.7324890  0.9960413 -5.1826177 -3.5132466 -7.6118575</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [8] -6.6670064</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -21,13 +21,15 @@
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/tutorial.html">Get started</a></li>
+<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
+    <li><a class="dropdown-item" href="../articles/khabur.html">Case study: settlements of the Khabur Triangle</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
@@ -98,6 +100,13 @@
 
         <dt>
 
+          <code><a href="blvim_simplex_initialise.html">blvim_simplex_initialise()</a></code>
+
+        </dt>
+        <dd>Generate initial attractivenesses from the weighted simplex</dd>
+
+        <dt>
+
           <code><a href="costs.html">costs()</a></code>
 
         </dt>
@@ -109,6 +118,13 @@
 
         </dt>
         <dd>Extract the inverse cost scale parameter used to compute a model</dd>
+
+        <dt>
+
+          <code><a href="calibrate_beta.html">calibrate_beta()</a></code>
+
+        </dt>
+        <dd>Calibrate the inverse cost scale of a spatial interaction model</dd>
 
         <dt>
 
@@ -133,10 +149,10 @@
 
         <dt>
 
-          <code><a href="location_autoplot.html">location_autoplot()</a></code>
+          <code><a href="location_data.html">location_data()</a></code>
 
         </dt>
-        <dd>Create a complete ggplot of values attached to the locations</dd>
+        <dd>Build the location data of a spatial interaction model</dd>
 
         <dt>
 
@@ -158,13 +174,6 @@
 
         </dt>
         <dd>Variables of origin and destination locations in a spatial interaction model</dd>
-
-        <dt>
-
-          <code><a href="destination_flow.html">destination_flow()</a></code>
-
-        </dt>
-        <dd>Compute the incoming flow at each destination location</dd>
 
         <dt>
 
@@ -247,6 +256,13 @@
 
         <dt>
 
+          <code><a href="mean_cost.html">mean_cost()</a></code>
+
+        </dt>
+        <dd>Compute the mean cost of the trips of a spatial interaction model</dd>
+
+        <dt>
+
           <code><a href="flows.html">flows()</a></code>
 
         </dt>
@@ -282,12 +298,21 @@
 
         <dt>
 
-          <code><a href="sim_residual_jacobian.html">sim_residual_jacobian()</a></code>
+          <code><a href="summary.sim.html">summary(<i>&lt;sim&gt;</i>)</a></code> <code><a href="summary.sim.html">summary(<i>&lt;sim_wpc&gt;</i>)</a></code> <code><a href="summary.sim.html">summary(<i>&lt;sim_blvim&gt;</i>)</a></code> <code><a href="summary.sim.html">print(<i>&lt;summary_sim&gt;</i>)</a></code>
 
         </dt>
-        <dd>Compute the Jacobian of the residual map G</dd>
+        <dd>Summary of a spatial interaction model</dd>
+      </dl></div><div class="section level2">
+      <h2 id="stability-and-sensitivity-of-equilibria">Stability and sensitivity of equilibria<a class="anchor" aria-label="anchor" href="#stability-and-sensitivity-of-equilibria"></a></h2>
 
-        <dt>
+      <div class="section-desc"><p>Functions for analysing the active destinations, the stability and the sensitivity to the parameters of the equilibria computed by <code><a href="../reference/blvim.html">blvim()</a></code>.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
 
           <code><a href="sim_active.html">sim_active()</a></code>
 
@@ -296,7 +321,21 @@
 
         <dt>
 
-          <code><a href="sim_stability.html">sim_stability()</a></code>
+          <code><a href="grid_sim_active.html">grid_sim_active()</a></code>
+
+        </dt>
+        <dd>Identify the active destinations of a collection of spatial interaction models</dd>
+
+        <dt>
+
+          <code><a href="grid_sim_coactivation.html">grid_sim_coactivation()</a></code>
+
+        </dt>
+        <dd>Co-activation of the destinations of a collection of spatial interaction models</dd>
+
+        <dt>
+
+          <code><a href="sim_stability.html">sim_stability()</a></code> <code><a href="sim_stability.html">summary(<i>&lt;sim_stability&gt;</i>)</a></code>
 
         </dt>
         <dd>Stability of an equilibrium of the Harris and Wilson model</dd>
@@ -310,10 +349,31 @@
 
         <dt>
 
+          <code><a href="grid_sim_stability_margin.html">grid_sim_stability_margin()</a></code>
+
+        </dt>
+        <dd>Compute the stability margins of a collection of spatial interaction models</dd>
+
+        <dt>
+
           <code><a href="sim_sensitivity.html">sim_sensitivity()</a></code>
 
         </dt>
         <dd>Sensitivity of an equilibrium of the Harris and Wilson model to its parameters</dd>
+
+        <dt>
+
+          <code><a href="summary.sim_sensitivity.html">summary(<i>&lt;sim_sensitivity&gt;</i>)</a></code> <code><a href="summary.sim_sensitivity.html">print(<i>&lt;summary_sim_sensitivity&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Summary of the sensitivity of an equilibrium to its parameters</dd>
+
+        <dt>
+
+          <code><a href="sim_residual_jacobian.html">sim_residual_jacobian()</a></code>
+
+        </dt>
+        <dd>Compute the Jacobian of the residual map G</dd>
       </dl></div><div class="section level2">
       <h2 id="monitoring-the-construction-of-spatial-interaction-models">Monitoring the construction of spatial interaction models<a class="anchor" aria-label="anchor" href="#monitoring-the-construction-of-spatial-interaction-models"></a></h2>
 
@@ -333,7 +393,7 @@
 
         <dt>
 
-          <code><a href="sim_diagnostic.html">sim_diagnostic()</a></code>
+          <code><a href="sim_diagnostic.html">sim_diagnostic()</a></code> <code><a href="sim_diagnostic.html">summary(<i>&lt;sim_diagnostic&gt;</i>)</a></code>
 
         </dt>
         <dd>Return a full diagnostic of the algorithm used to build a spatial interaction model</dd>
@@ -372,6 +432,13 @@
 
         </dt>
         <dd>Summary of the runs of a multiple start blvim</dd>
+
+        <dt>
+
+          <code><a href="sim_configurations.html">sim_configurations()</a></code>
+
+        </dt>
+        <dd>Compare the final configurations of the runs of a model with the selected one</dd>
 
         <dt>
 
@@ -442,13 +509,6 @@
 
         <dt>
 
-          <code><a href="grid_autoplot.html">grid_autoplot()</a></code>
-
-        </dt>
-        <dd>Create a complete ggplot for spatial interaction models in a data frame</dd>
-
-        <dt>
-
           <code><a href="grid_blvim.html">grid_blvim()</a></code>
 
         </dt>
@@ -477,10 +537,10 @@
 
         <dt>
 
-          <code><a href="grid_sim_active.html">grid_sim_active()</a></code>
+          <code><a href="grid_mean_cost.html">grid_mean_cost()</a></code>
 
         </dt>
-        <dd>Identify the active destinations of a collection of spatial interaction models</dd>
+        <dd>Compute the mean costs of the trips of a collection of spatial interaction models</dd>
 
         <dt>
 
@@ -512,20 +572,6 @@
 
         <dt>
 
-          <code><a href="grid_sim_stability_margin.html">grid_sim_stability_margin()</a></code>
-
-        </dt>
-        <dd>Compute the stability margins of a collection of spatial interaction models</dd>
-
-        <dt>
-
-          <code><a href="grid_var_autoplot.html">grid_var_autoplot()</a></code>
-
-        </dt>
-        <dd>Create a complete variability plot for spatial interaction models in a data frame</dd>
-
-        <dt>
-
           <code><a href="median.sim_list.html">median(<i>&lt;sim_list&gt;</i>)</a></code>
 
         </dt>
@@ -551,6 +597,13 @@
 
         </dt>
         <dd>Extract or replace parts of a SIM data frame</dd>
+
+        <dt>
+
+          <code><a href="summary.sim_df.html">summary(<i>&lt;sim_df&gt;</i>)</a></code> <code><a href="summary.sim_df.html">print(<i>&lt;summary_sim_df&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Summary of a SIM data frame</dd>
 
         <dt>
 
@@ -723,13 +776,6 @@
 
         </dt>
         <dd>Sample points from a weighted simplex</dd>
-
-        <dt>
-
-          <code><a href="blvim_simplex_initialise.html">blvim_simplex_initialise()</a></code>
-
-        </dt>
-        <dd>Generate initial attractivenesses from the weighted simplex</dd>
       </dl></div><div class="section level2">
       <h2 id="package-options">Package options<a class="anchor" aria-label="anchor" href="#package-options"></a></h2>
 
@@ -783,6 +829,27 @@
 
         </dt>
         <dd>French regions</dd>
+
+        <dt>
+
+          <code><a href="khabur_mba_costs.html">khabur_mba_costs</a></code> <code><a href="khabur_mba_costs.html">khabur_ia_costs</a></code>
+
+        </dt>
+        <dd>Travel costs between the sites of the Khabur Triangle</dd>
+
+        <dt>
+
+          <code><a href="khabur_mba_sites.html">khabur_mba_sites</a></code> <code><a href="khabur_mba_sites.html">khabur_ia_sites</a></code>
+
+        </dt>
+        <dd>Sites of the Khabur Triangle</dd>
+
+        <dt>
+
+          <code><a href="khabur_rivers.html">khabur_rivers</a></code>
+
+        </dt>
+        <dd>Waterways of the Khabur Triangle</dd>
       </dl></div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>

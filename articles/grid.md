@@ -5,6 +5,8 @@
 library(blvim)
 ## we use ggplot2 for graphical representations
 library(ggplot2)
+## the minimal theme of ggplot2 for all the figures
+theme_set(theme_minimal())
 ```
 
 One of the main objectives of the `blvim` package is to ease the
@@ -62,20 +64,34 @@ the convergence of the historical Boltzmann–Lotka–Volterra algorithms of
 but not of its default algorithm). For \\\beta\\, we aim to cover local
 models (with a large \\\beta\\) and long-range ones (with a small
 \\\beta\\). Here, distances between positions range from 1 to
-approximately 7, so a typical range for \\\frac{1}{\beta}\\ could be
-\\\[0.5, 4\]\\. However, in this simple example, all models send their
-flows to the central location as soon as \\\frac{1}{\beta}\\ is slightly
-larger than 1, so we restrict \\\frac{1}{\beta}\\ to \\\[0.5, 1.75\]\\
-and \\\alpha\\ to \\\[1.05, 1.75\]\\.
+\\\sqrt{32}\approx 5.7\\, so a typical range for \\\frac{1}{\beta}\\
+could be \\\[0.5, 4\]\\. However, in this simple example, all models
+send their flows to the central location as soon as \\\frac{1}{\beta}\\
+is slightly larger than 1, so we restrict \\\frac{1}{\beta}\\ to
+\\\[0.5, 1.75\]\\ and \\\alpha\\ to \\\[1.05, 1.75\]\\.
 
 The collection of models is computed by
 [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md)
-as follows. Each model is computed independently (the default
-`search = "independent"`) from a single starting point, the uniform
-attractivenesses `location_att`. This is enough for this small and
-symmetric example, but in general the potential has several local
-maxima, which a single starting point can miss: the greedy search used
-for the European cities below (`search = "greedy"`) is then recommended.
+as follows. As the potential of the model can have several local maxima
+(see the Multiple Local Maxima section of
+[`vignette("potential")`](https://fabrice-rossi.github.io/blvim/articles/potential.md)),
+we use the greedy search of
+[`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md)
+(`search = "greedy"`, see the Greedy search section of its
+documentation) rather than independent fits of the models (the default
+`search = "independent"`). For each value of \\\alpha\\, the models are
+computed in decreasing order of \\\beta\\, each one starting from the
+maximum found for the previous value of \\\beta\\ (the first one from
+the uniform attractivenesses `location_att`, among other starting
+points), and a local search tries to remove, add or move active
+destinations as long as the potential increases. Finally, each model is
+restarted from the maxima of its neighbours in the grid. The search can
+use random choices when the number of possible moves is large, hence the
+seed. Even in this small and symmetric example, independent fits from
+`location_att` would miss the maximum found by the greedy search for
+about one model in four, mostly reaching a configuration with four hubs
+instead of the one where all the flows go to the central location.
+
 The location data could be given as parameters of the call
 (`origin_data` and `destination_data`, as in
 [`vignette("tutorial")`](https://fabrice-rossi.github.io/blvim/articles/tutorial.md));
@@ -86,13 +102,15 @@ for all the models at once, as we do here.
 
 ``` r
 
+set.seed(0)
 models <- grid_blvim(costs,
   location_prod,
   alphas = seq(1.05, 1.75, length.out = 25),
   betas = 1 / seq(0.5, 1.75, length.out = 25),
   location_att,
   bipartite = FALSE,
-  iter_max = 5000
+  iter_max = 5000,
+  search = "greedy"
 )
 ```
 
@@ -161,8 +179,7 @@ flows as shown below.
 
 ``` r
 
-autoplot(models, with_names = TRUE) +
-  theme_light()
+autoplot(models, with_names = TRUE)
 ```
 
 ![Variability plot of the flows, with origins A to Y on the y-axis and
@@ -242,14 +259,14 @@ of the models.
 knitr::kable(head(models_df))
 ```
 
-|    alpha | beta | diversity | potential | iterations | converged | sim        |
-|---------:|-----:|----------:|----------:|-----------:|:----------|:-----------|
-| 1.050000 |    2 |  24.88589 | -12.63575 |         27 | TRUE      | c(0.6908…. |
-| 1.079167 |    2 |  24.85825 | -12.96648 |         31 | TRUE      | c(0.6895…. |
-| 1.108333 |    2 |  24.81323 | -13.27887 |         47 | TRUE      | c(0.6882…. |
-| 1.137500 |    2 |  24.72713 | -13.57363 |        151 | TRUE      | c(0.6873…. |
-| 1.166667 |    2 |  23.24811 | -13.78705 |        265 | TRUE      | c(0.6809…. |
-| 1.195833 |    2 |  14.51609 | -13.37524 |         88 | TRUE      | c(0.5875…. |
+|    alpha | beta | diversity | mean_cost | potential | iterations | converged | sim        |
+|---------:|-----:|----------:|----------:|----------:|-----------:|:----------|:-----------|
+| 1.050000 |    2 | 24.885892 | 0.5201414 | -12.63575 |         26 | TRUE      | c(0.6908…. |
+| 1.079167 |    2 | 24.858255 | 0.5210869 | -12.96648 |         28 | TRUE      | c(0.6895…. |
+| 1.108333 |    2 | 24.813232 | 0.5224677 | -13.27887 |         50 | TRUE      | c(0.6882…. |
+| 1.137500 |    2 | 11.557781 | 0.7221542 | -13.43261 |         44 | TRUE      | c(0.7992…. |
+| 1.166667 |    2 |  9.809959 | 0.7713779 | -13.16479 |         51 | TRUE      | c(0.7520…. |
+| 1.195833 |    2 |  6.063860 | 0.9316181 | -12.81355 |         32 | TRUE      | c(0.6580…. |
 
 The
 [`sim_df()`](https://fabrice-rossi.github.io/blvim/reference/sim_df.md)
@@ -265,10 +282,11 @@ autoplot(models_df) +
 
 ![Heatmap of the diversity of the models, with α (1.05 to 1.75) on the
 y-axis and 1/β (0.5 to 1.75) on the x-axis. High diversity (yellow, up
-to 25) is restricted to the bottom-left corner (α below 1.2 and 1/β
-below 0.6). A band on the left (1/β below 0.65 at large α, up to 0.9
-when α is close to 1.05) has a diversity of about 4. The rest of the
-parameter space, i.e. most of it, is uniformly dark purple (diversity
+to 25) is restricted to the bottom-left corner (α below about 1.15 and
+1/β below 0.65). A band on the left (only the smallest 1/β for α between
+1.4 and 1.5, up to 1/β = 1 when α is close to 1.05) has a diversity of
+about 4. The rest of the parameter space, i.e. most of it, including all
+the models with α above 1.5, is uniformly dark purple (diversity
 1).](grid_files/figure-html/regular_grid_df_default-1.png)
 
 The figure shows, for each combination of parameters \\\alpha\\ and
@@ -341,9 +359,9 @@ plot(models_hc, hang = -1, labels = FALSE)
 ```
 
 ![Dendrogram of the Ward hierarchical clustering of the models. Two
-branches join at a height of about 370. The left one is a very large
+branches join at a height of about 300. The left one is a very large
 group of models at near-zero distance from each other; the small right
-one splits again at heights of about 85 and
+one splits again at heights of about 40 and
 below.](grid_files/figure-html/regular_grid_hc_dendrogram-1.png)
 
 Since we use clustering primarily to explore the result set, we can set
@@ -373,10 +391,10 @@ autoplot(models_df, cluster)
 ```
 
 ![Heatmap of the 9 clusters on the parameter space (α on the y-axis, 1/β
-on the x-axis). Cluster 8 (purple) covers most of the space, i.e. all
-but the left part. Cluster 5 (teal) is a vertical band on the left,
-separated from cluster 8 by a pink staircase of cluster 9 at low α. The
-other clusters occupy a few small blocks in the bottom-left
+on the x-axis). Cluster 7 (blue) covers almost all the space. Cluster 6
+(cyan) is a band on the left, reduced to the smallest 1/β for α between
+1.4 and 1.5 and widening down to 1/β = 1 at α = 1.05, absent above α =
+1.5. The other clusters occupy a few small blocks in the bottom-left
 corner.](grid_files/figure-html/regular_grid_df_clusters-1.png)
 
 ### Showing cluster variability
@@ -399,24 +417,23 @@ Using the clustering obtained above, we simply execute:
 grid_var_autoplot(models_df, cluster)
 ```
 
-![A 3x3 grid of 9 flow variability plots, one per cluster. Clusters 1,
-2, 3 and 6 have a dominant diagonal (self-interaction); clusters 4, 5
-and 7 send most flows to four hubs (G, I, Q and S); cluster 8 sends
-everything to the centre M; cluster 9 sends flows to four other hubs (H,
-L, N and
-R).](grid_files/figure-html/regular_grid_cluster_flow_var-1.png)
+![A 3x3 grid of 9 flow variability plots, one per cluster. Clusters 1, 8
+and 9 have a dominant diagonal (self-interaction); clusters 4, 5 and 6
+send most flows to four hubs (G, I, Q and S), as do clusters 2 and 3,
+with some local flows on the border; cluster 7 sends everything to the
+centre M.](grid_files/figure-html/regular_grid_cluster_flow_var-1.png)
 
 This gives a flow variation panel for each of the 9 clusters. The
 representation outlines a collection of very distinct model classes:
 
-- a model of central dominance (cluster 8)
+- a model of central dominance (cluster 7)
 - models with a dominant diagonal (mostly self-interaction, in clusters
-  1, 2, 3 and 6)
-- models with four hubs at G, I, Q and S (clusters 4, 5 and 7)
-- models with four hubs at H, L, N and R (cluster 9)
+  1, 8 and 9)
+- models with four hubs at G, I, Q and S (clusters 4, 5 and 6), together
+  with local centres on the border in clusters 2 and 3
 
-The similarity between some of the panels (e.g. clusters 1, 2 and 6)
-shows that some of the clusters could be merged.
+The similarity between some of the panels (e.g. clusters 1 and 8, or 5
+and 6) shows that some of the clusters could be merged.
 
 We can gain further insight into the different behaviours using the
 location positions, provided we focus on the destination flows.
@@ -432,12 +449,13 @@ grid_var_autoplot(models_df, cluster,
 
 ![A 3x3 grid of 9 position-based variability plots of the destination
 flows. All the disks are dark blue with a black outline and almost no
-light blue ring. Clusters 1, 2 and 6 show small disks at almost all
-positions, cluster 3 at about two thirds of them; clusters 4, 5 and 7
-show large disks at (2,2), (2,4), (4,2) and (4,4), with small ones on
-the border for 4 and 7; cluster 8 shows a single large disk at the
-centre; cluster 9 shows four disks at (2,3), (3,2), (3,4) and
-(4,3).](grid_files/figure-html/regular_grid_cluster_flow_var_position-1.png)
+light blue ring. Clusters 1 and 8 show small disks at almost all
+positions, cluster 9 at about two thirds of them; clusters 2 to 6 show
+large disks at (2,2), (2,4), (4,2) and (4,4), with small ones at the
+corners and the middles of the edges for clusters 2 and 3 (and at the
+centre for cluster 2), at the four corners for cluster 4 and at two of
+them for cluster 5; cluster 7 shows a single large disk at the
+centre.](grid_files/figure-html/regular_grid_cluster_flow_var_position-1.png)
 
 The fact that the three nested disks almost coincide at each position
 (the dark blue disk fills the median outline and hides the light blue
@@ -446,9 +464,10 @@ the previous visualisation, but less clearly). Indeed, this means that
 the destination flows are almost constant in each cluster of models.
 Moreover, this representation, while blind to the actual pairwise flows,
 shows the structure of the clusters. In particular, it emphasises subtle
-differences between clusters 4, 5 and 7 (some border locations receive
-flows in clusters 4 and 7 but not in cluster 5) and between clusters 1,
-2 and 6 (the central location receives flows only in cluster 1).
+differences between clusters 4, 5 and 6 (the four corners receive flows
+in cluster 4, two of them in cluster 5 and none in cluster 6), and
+between clusters 1 and 8, as well as clusters 2 and 3 (the central
+location receives flows only in clusters 1 and 2).
 
 ### Finding representative models
 
@@ -499,20 +518,24 @@ grid_autoplot(models_centre_df) +
 ```
 
 ![A 3x3 grid of 9 flow matrices, one per cluster medoid, in greyscale.
-Medoids 1, 2, 3 and 6 show a strong diagonal (self-interaction); medoids
-4, 5 and 7 show vertical dark bands at the hubs G, I, Q and S; medoid 8
-has a single black column at the centre M; medoid 9 has four bands at H,
-L, N and
-R.](grid_files/figure-html/regular_grid_model_centres_flows-1.png)
+Medoids 1, 8 and 9 show a strong diagonal (self-interaction); medoids 2
+to 6 show vertical dark bands at the hubs G, I, Q and S, with some
+diagonal squares for medoids 2 and 3; medoid 7 has a single black column
+at the centre
+M.](grid_files/figure-html/regular_grid_model_centres_flows-1.png)
 
 The function supports all the individual representations, for instance
-flows with positions.
+flows with positions. On these small panels, the arrowheads are given
+relative to the panels (in `npc` units), and the arrows stop at 1 mm
+from the locations (`exclusion_radius`, 1.5 mm by default), so that the
+locations that receive many flows are not surrounded by a large empty
+zone.
 
 ``` r
 
 grid_autoplot(models_centre_df,
   flows = "full", with_positions = TRUE,
-  arrow = arrow(length = unit(0.015, "npc")),
+  arrow = arrow(length = unit(0.015, "npc")), exclusion_radius = 1,
   flow_linewidth = c(0, 0.5)
 ) +
   coord_fixed()
@@ -520,9 +543,9 @@ grid_autoplot(models_centre_df,
 
 ![A 3x3 grid of 9 dot and arrow representations of the flows of the
 cluster medoids, consistent with the previous figure: local flows for
-medoids 1, 2, 3 and 6, four hubs for medoids 4, 5, 7 and 9, all flows to
-the centre for medoid
-8.](grid_files/figure-html/regular_grid_model_centres_flows_positions-1.png)
+medoids 1, 8 and 9, four hubs for medoids 2 to 6 (with local flows on
+the border for 2 and 3), all flows to the centre for medoid
+7.](grid_files/figure-html/regular_grid_model_centres_flows_positions-1.png)
 
 Destination flows with positions are also supported.
 
@@ -534,9 +557,10 @@ grid_autoplot(models_centre_df, flows = "destination", with_positions = TRUE) +
 
 ![A 3x3 grid of 9 dot representations of the destination flows of the
 cluster medoids, consistent with the previous figures: a dot at almost
-every position for medoids 1, 2 and 6, four large dots for medoids 4, 5,
-7 and 9, a single dot at the centre for medoid
-8.](grid_files/figure-html/regular_grid_model_centres_dest_positions-1.png)
+every position for medoids 1 and 8 and at about two thirds of them for
+medoid 9, four large dots for medoids 2 to 6 (with small ones on the
+border for 2 to 5), a single dot at the centre for medoid
+7.](grid_files/figure-html/regular_grid_model_centres_dest_positions-1.png)
 
 In this example, the structure of the result collection is quite simple
 and was already captured to a large extent by the variability plots. In
@@ -628,20 +652,9 @@ map.](grid_files/figure-html/european_city_map-1.png)
 ### Models
 
 We fit a collection of SIMs with a wide range of values for both
-parameters. As the potential of the model can have several local maxima
-(see the Multiple Local Maxima section of
-[`vignette("potential")`](https://fabrice-rossi.github.io/blvim/articles/potential.md)),
-we use the greedy search of
+parameters, with the greedy search of
 [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md)
-(`search = "greedy"`, see the Greedy search section of its
-documentation) rather than independent fits of the models. For each
-value of \\\alpha\\, the models are computed in decreasing order of
-\\\beta\\, each one starting from the maximum found for the previous
-value of \\\beta\\, and a local search tries to remove, add or move
-active destinations as long as the potential increases. Finally, each
-model is restarted from the maxima of its neighbours in the grid. The
-search can use random choices when the number of possible moves is
-large, hence the seed.
+as for the regular grid.
 
 ``` r
 
@@ -665,7 +678,7 @@ euro_models_df <- sim_df(euro_models)
 All the models converged, and the selected runs (the runs that give the
 maxima retained for the models, see
 [`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md))
-need at most 233 iterations, as most of them start from the maximum of a
+need at most 237 iterations, as most of them start from the maximum of a
 neighbouring model. Convergence is almost immediate for large values of
 the cost scale (on the right of the figure), where all the flows go to a
 single city, and slowest in the transition region between configurations
@@ -683,12 +696,12 @@ relative to two model parameters: alpha (return to scale) on the y-axis
 (ranging from 50 to 750). Iteration numbers are represented by a colour
 gradient, where dark purple indicates fast convergence (a few
 iterations) and bright yellow indicates slow convergence (up to about
-230 iterations). The upper right triangle (large cost scale, especially
+240 iterations). The upper right triangle (large cost scale, especially
 for large return to scale) is uniformly dark: convergence takes a few
 iterations. Slower convergence (100 to 200 iterations) occurs in a
 diagonal band going from a cost scale of about 230 for the largest
 return to scale to about 750 for the smallest one. The slowest model
-(about 230 iterations) lies in this band, at a cost scale of about 510
+(about 240 iterations) lies in this band, at a cost scale of about 510
 and a return to scale of about
 1.15.](grid_files/figure-html/euro_cities_iterations-1.png)
 
@@ -850,8 +863,8 @@ The greedy search matters here. In our runs, when we fitted each model
 independently from 100 random starting points generated by
 [`blvim_initialise()`](https://fabrice-rossi.github.io/blvim/reference/blvim_initialise.md)
 (shared by all the parameter pairs with `shared_start = TRUE`), about
-one model in eight reached a strictly lower potential than the maximum
-found by the greedy search, which took about half the time. In most
+one model in ten reached a strictly lower potential than the maximum
+found by the greedy search, which took less than half the time. In most
 cases, the better configuration lets one more isolated city keep its own
 production, Athens or Stockholm, in addition to the flows sent to Lyon:
 those maxima are rarely reached from random starting points, even with
@@ -861,7 +874,7 @@ in which Copenhagen appears as a secondary destination: it disappears
 with the greedy search, as a configuration in which Stockholm keeps its
 own production instead has a higher potential. The greedy search is not
 guaranteed to find the global maximum either (the random starting points
-found a slightly better maximum, by less than 1 %, for about 1 % of the
+found a slightly better maximum, by less than 1 %, for about 2 % of the
 models), so the boundaries between the regions of the parameter space
 and the small clusters must still be interpreted with care: they may be
 artefacts of the optimisation rather than properties of the model.
@@ -888,7 +901,7 @@ Cluster 1 shows small, uniform disks across all 21 city locations, while
 in clusters 2-4 larger disks start to appear at Lyon and Brussels and
 some central cities disappear. Clusters 5-10, 13 and 16 combine a large
 disk at Lyon with a second hub in the north (Hook of Holland, or
-Brussels in cluster 7), together with small disks at peripheral cities,
+Brussels in cluster 5), together with small disks at peripheral cities,
 fewer and fewer from cluster 5 to cluster 16, such as Stockholm, Athens
 and Gibraltar. In clusters 11, 12, 14 and 15, a single large disk at
 Lyon dominates the map, with only small disks at Stockholm, Athens and
@@ -906,8 +919,8 @@ and at the flow level (below):
   cities such as Paris and Geneva, then Marseille and Milan, stop
   receiving flows.
 - Clusters 5 to 8 are intermediate situations where Lyon shares the
-  incoming flows with a northern hub, Hook of Holland (5, 6 and 8) or
-  Brussels (7), while peripheral cities, e.g., Athens, Lisbon, Madrid,
+  incoming flows with a northern hub, Hook of Holland (6, 7 and 8) or
+  Brussels (5), while peripheral cities, e.g., Athens, Lisbon, Madrid,
   Rome, Stockholm and Vienna, keep their own production.
 - Clusters 9, 10, 13 and 16 are situations where both Lyon and Hook of
   Holland share incoming flows, with Lyon receiving the larger part.
@@ -930,7 +943,7 @@ cluster of European city models. Cluster 1 shows a pure diagonal,
 representing internal city flows. Clusters 2-4 keep strong activity
 along the diagonal, with emerging vertical lines at Brussels and Lyon.
 Clusters 5-10, 13 and 16 show two vertical hub lines at Lyon and at Hook
-of Holland (or Brussels in cluster 7), with fewer and fewer diagonal
+of Holland (or Brussels in cluster 5), with fewer and fewer diagonal
 squares. Clusters 11, 12, 14 and 15 exhibit high central dominance with
 a single thick vertical line at the Lyon
 destination.](grid_files/figure-html/euro_cities_cluster_var_flow-1.png)
@@ -987,7 +1000,8 @@ map.](grid_files/figure-html/euro_cities_cluster_medoid_inflow_pos-1.png)
 
 grid_autoplot(euro_models_centre_df,
   with_positions = TRUE, arrow = arrow(length = unit(0.015, "npc")),
-  flow_linewidth = c(0, 0.75), background = country_borders
+  exclusion_radius = 1, flow_linewidth = c(0, 0.75),
+  background = country_borders
 ) +
   coord_sf(crs = "epsg:4326") +
   theme(axis.text = element_blank(), axis.ticks = element_blank())
@@ -1042,7 +1056,7 @@ autoplot(euro_models_centre[[5]],
 
 ![A high-intensity spatial network plot. Thick black lines dominate the
 centre of the map, forming two stars of high-volume flows: one towards
-Hook of Holland, from Copenhagen, Hamburg, Brussels, Cologne, Calais and
+Brussels, from Calais, Cherbourg, Cologne, Hamburg, Hook of Holland and
 Paris, and one towards Lyon, from Geneva, Milan and Marseille.
 Peripheral nodes such as Lisbon, Madrid, Gibraltar, Rome and Vienna are
 connected by only very thin, faint lines, as they keep most of their own
@@ -1152,3 +1166,7 @@ A second case study, with bipartite flows from the largest French cities
 to the smallest ones and the effect of the production constraints, is
 available on the [package
 website](https://fabrice-rossi.github.io/blvim/articles/french-cities.html).
+A third one, on the archaeological sites of the [Khabur
+Triangle](https://fabrice-rossi.github.io/blvim/articles/khabur.html),
+explores models of hundreds of locations, with the greedy search
+computed in parallel.

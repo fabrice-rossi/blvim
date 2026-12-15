@@ -1,7 +1,8 @@
 # Names of origin locations in a spatial interaction model
 
 Functions to get or set the names of the origin locations in a spatial
-interaction model (or in a collection of spatial interaction models).
+interaction model (or in a collection of spatial interaction models,
+possibly in a data frame).
 
 ## Usage
 
@@ -15,9 +16,10 @@ origin_names(sim) <- value
 
 - sim:
 
-  a spatial interaction model object (an object of class `sim`) or a
+  a spatial interaction model object (an object of class `sim`), a
   collection of spatial interaction models (an object of class
-  `sim_list`)
+  `sim_list`) or a data frame of spatial interaction models (an object
+  of class `sim_df`)
 
 - value:
 
@@ -28,8 +30,8 @@ origin_names(sim) <- value
 ## Value
 
 for `origin_names`, `NULL` or a character vector with one name per
-origin location in the model. For `origin_names<-`, the modified `sim`
-object or `sim_list` object.
+origin location in the model. For `origin_names<-`, the modified `sim`,
+`sim_list` or `sim_df` object.
 
 ## See also
 

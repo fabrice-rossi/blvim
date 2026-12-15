@@ -49,9 +49,9 @@ The list returned by the function contains the following elements:
 
 - `nb_sims`: the size of the collection
 
-In addition, if the collection contains non-bipartite models, the result
-has another element, `nb_configurations`, which gives the number of
-distinct terminal sets in the collection, where the terminals are
+In addition, if the models of the collection are not bipartite, the
+result has another element, `nb_configurations`, which gives the number
+of distinct terminal sets in the collection, where the terminals are
 computed by
 [`terminals()`](https://fabrice-rossi.github.io/blvim/reference/terminals.md),
 using the `"RW"` definition.
@@ -89,13 +89,13 @@ summary(all_flows)
 #> Spatial interaction model with 15 origin locations and 15 destination locations
 #> • Model: Wilson's production constrained
 #> • Parameters: return to scale (alpha) = 1.1 and inverse cost scale (beta) = 1
-#> ℹ The BLV model converged after 4 iterations.
+#> ℹ The BLV model converged after 34 iterations.
 #> 
 #> ── Homogeneity 
-#> distortion: 1.533
-#> within variance: 78.551
+#> distortion: 1.232
+#> within variance: 63.547
 #> 
 #> ── Terminals ──
 #> 
-#> The list has 4 different terminal configurations
+#> The list has 6 different terminal configurations
 ```

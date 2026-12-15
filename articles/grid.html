@@ -39,6 +39,7 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
+<li class="nav-item"><a class="nav-link" href="../articles/tutorial.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
@@ -47,6 +48,7 @@
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
+    <li><a class="dropdown-item" href="../articles/khabur.html">Case study: settlements of the Khabur Triangle</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul>
@@ -90,7 +92,9 @@
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://fabrice-rossi.github.io/blvim/">blvim</a></span><span class="op">)</span></span>
 <span><span class="co">## we use ggplot2 for graphical representations</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span></code></pre></div>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
+<span><span class="co">## the minimal theme of ggplot2 for all the figures</span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/get_theme.html" class="external-link">theme_set</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>One of the main objectives of the <code>blvim</code> package is to
 ease the systematic exploration of the BLV model’s solution space when
 <span class="math inline">\(\alpha\)</span> and <span class="math inline">\(\beta\)</span> vary. This is supported by a
@@ -132,33 +136,46 @@ the convergence of the historical Boltzmann–Lotka–Volterra algorithms of
 <code><a href="../reference/blvim.html">blvim()</a></code>, but not of its default algorithm). For <span class="math inline">\(\beta\)</span>, we aim to cover local models (with
 a large <span class="math inline">\(\beta\)</span>) and long-range ones
 (with a small <span class="math inline">\(\beta\)</span>). Here,
-distances between positions range from 1 to approximately 7, so a
-typical range for <span class="math inline">\(\frac{1}{\beta}\)</span>
-could be <span class="math inline">\([0.5, 4]\)</span>. However, in this
-simple example, all models send their flows to the central location as
-soon as <span class="math inline">\(\frac{1}{\beta}\)</span> is slightly
-larger than 1, so we restrict <span class="math inline">\(\frac{1}{\beta}\)</span> to <span class="math inline">\([0.5, 1.75]\)</span> and <span class="math inline">\(\alpha\)</span> to <span class="math inline">\([1.05, 1.75]\)</span>.</p>
+distances between positions range from 1 to <span class="math inline">\(\sqrt{32}\approx 5.7\)</span>, so a typical range
+for <span class="math inline">\(\frac{1}{\beta}\)</span> could be <span class="math inline">\([0.5, 4]\)</span>. However, in this simple
+example, all models send their flows to the central location as soon as
+<span class="math inline">\(\frac{1}{\beta}\)</span> is slightly larger
+than 1, so we restrict <span class="math inline">\(\frac{1}{\beta}\)</span> to <span class="math inline">\([0.5, 1.75]\)</span> and <span class="math inline">\(\alpha\)</span> to <span class="math inline">\([1.05, 1.75]\)</span>.</p>
 <p>The collection of models is computed by <code><a href="../reference/grid_blvim.html">grid_blvim()</a></code> as
-follows. Each model is computed independently (the default
-<code>search = "independent"</code>) from a single starting point, the
-uniform attractivenesses <code>location_att</code>. This is enough for
-this small and symmetric example, but in general the potential has
-several local maxima, which a single starting point can miss: the greedy
-search used for the European cities below
-(<code>search = "greedy"</code>) is then recommended. The location data
-could be given as parameters of the call (<code>origin_data</code> and
-<code>destination_data</code>, as in <code><a href="../articles/tutorial.html">vignette("tutorial")</a></code>);
-for a collection of models, they can also be set afterwards on the
-resulting <code><a href="../reference/sim_list.html">sim_list()</a></code>, for all the models at once, as we do
-here.</p>
+follows. As the potential of the model can have several local maxima
+(see the Multiple Local Maxima section of
+<code><a href="../articles/potential.html">vignette("potential")</a></code>), we use the greedy search of
+<code><a href="../reference/grid_blvim.html">grid_blvim()</a></code> (<code>search = "greedy"</code>, see the
+Greedy search section of its documentation) rather than independent fits
+of the models (the default <code>search = "independent"</code>). For
+each value of <span class="math inline">\(\alpha\)</span>, the models
+are computed in decreasing order of <span class="math inline">\(\beta\)</span>, each one starting from the maximum
+found for the previous value of <span class="math inline">\(\beta\)</span> (the first one from the uniform
+attractivenesses <code>location_att</code>, among other starting
+points), and a local search tries to remove, add or move active
+destinations as long as the potential increases. Finally, each model is
+restarted from the maxima of its neighbours in the grid. The search can
+use random choices when the number of possible moves is large, hence the
+seed. Even in this small and symmetric example, independent fits from
+<code>location_att</code> would miss the maximum found by the greedy
+search for about one model in four, mostly reaching a configuration with
+four hubs instead of the one where all the flows go to the central
+location.</p>
+<p>The location data could be given as parameters of the call
+(<code>origin_data</code> and <code>destination_data</code>, as in
+<code><a href="../articles/tutorial.html">vignette("tutorial")</a></code>); for a collection of models, they can
+also be set afterwards on the resulting <code><a href="../reference/sim_list.html">sim_list()</a></code>, for all
+the models at once, as we do here.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">models</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/grid_blvim.html">grid_blvim</a></span><span class="op">(</span><span class="va">costs</span>,</span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span></span>
+<span><span class="va">models</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/grid_blvim.html">grid_blvim</a></span><span class="op">(</span><span class="va">costs</span>,</span>
 <span>  <span class="va">location_prod</span>,</span>
 <span>  alphas <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">1.05</span>, <span class="fl">1.75</span>, length.out <span class="op">=</span> <span class="fl">25</span><span class="op">)</span>,</span>
 <span>  betas <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1.75</span>, length.out <span class="op">=</span> <span class="fl">25</span><span class="op">)</span>,</span>
 <span>  <span class="va">location_att</span>,</span>
 <span>  bipartite <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  iter_max <span class="op">=</span> <span class="fl">5000</span></span>
+<span>  iter_max <span class="op">=</span> <span class="fl">5000</span>,</span>
+<span>  search <span class="op">=</span> <span class="st">"greedy"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p>We now specify the location data.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
@@ -203,8 +220,7 @@ plot. The aim is to display statistics of the flows over the collection
 of spatial interaction models in the list. The default representation
 focuses on individual flows as shown below.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">models</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_light</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">models</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p><img src="grid_files/figure-html/regular_grid_variability_flows-1.png" class="r-plt" alt="Variability plot of the flows, with origins A to Y on the y-axis and destinations on the x-axis. Column M (the centre) contains, for every origin, a large light blue square with a black outline of almost the same size and no dark blue square: most models send all flows to M. Columns G, I, Q and S contain smaller light blue squares of varying sizes without outline, while all other columns are empty: those locations receive almost no flow." width="576"></p>
 <p>Each flow is represented by up to three nested squares whose areas
 are proportional to statistics of the flow over the collection: a light
@@ -253,20 +269,22 @@ parameters used to build the model (<span class="math inline">\(\alpha\)</span> 
 the models.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">models_df</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
+<table style="width:100%;" class="table">
 <colgroup>
-<col width="13%">
-<col width="7%">
+<col width="11%">
+<col width="6%">
+<col width="12%">
+<col width="12%">
+<col width="12%">
 <col width="14%">
-<col width="14%">
+<col width="12%">
 <col width="16%">
-<col width="14%">
-<col width="19%">
 </colgroup>
 <thead><tr class="header">
 <th align="right">alpha</th>
 <th align="right">beta</th>
 <th align="right">diversity</th>
+<th align="right">mean_cost</th>
 <th align="right">potential</th>
 <th align="right">iterations</th>
 <th align="left">converged</th>
@@ -276,56 +294,62 @@ the models.</p>
 <tr class="odd">
 <td align="right">1.050000</td>
 <td align="right">2</td>
-<td align="right">24.88589</td>
+<td align="right">24.885892</td>
+<td align="right">0.5201414</td>
 <td align="right">-12.63575</td>
-<td align="right">27</td>
+<td align="right">26</td>
 <td align="left">TRUE</td>
 <td align="left">c(0.6908….</td>
 </tr>
 <tr class="even">
 <td align="right">1.079167</td>
 <td align="right">2</td>
-<td align="right">24.85825</td>
+<td align="right">24.858255</td>
+<td align="right">0.5210869</td>
 <td align="right">-12.96648</td>
-<td align="right">31</td>
+<td align="right">28</td>
 <td align="left">TRUE</td>
 <td align="left">c(0.6895….</td>
 </tr>
 <tr class="odd">
 <td align="right">1.108333</td>
 <td align="right">2</td>
-<td align="right">24.81323</td>
+<td align="right">24.813232</td>
+<td align="right">0.5224677</td>
 <td align="right">-13.27887</td>
-<td align="right">47</td>
+<td align="right">50</td>
 <td align="left">TRUE</td>
 <td align="left">c(0.6882….</td>
 </tr>
 <tr class="even">
 <td align="right">1.137500</td>
 <td align="right">2</td>
-<td align="right">24.72713</td>
-<td align="right">-13.57363</td>
-<td align="right">151</td>
+<td align="right">11.557781</td>
+<td align="right">0.7221542</td>
+<td align="right">-13.43261</td>
+<td align="right">44</td>
 <td align="left">TRUE</td>
-<td align="left">c(0.6873….</td>
+<td align="left">c(0.7992….</td>
 </tr>
 <tr class="odd">
 <td align="right">1.166667</td>
 <td align="right">2</td>
-<td align="right">23.24811</td>
-<td align="right">-13.78705</td>
-<td align="right">265</td>
+<td align="right">9.809959</td>
+<td align="right">0.7713779</td>
+<td align="right">-13.16479</td>
+<td align="right">51</td>
 <td align="left">TRUE</td>
-<td align="left">c(0.6809….</td>
+<td align="left">c(0.7520….</td>
 </tr>
 <tr class="even">
 <td align="right">1.195833</td>
 <td align="right">2</td>
-<td align="right">14.51609</td>
-<td align="right">-13.37524</td>
-<td align="right">88</td>
+<td align="right">6.063860</td>
+<td align="right">0.9316181</td>
+<td align="right">-12.81355</td>
+<td align="right">32</td>
 <td align="left">TRUE</td>
-<td align="left">c(0.5875….</td>
+<td align="left">c(0.6580….</td>
 </tr>
 </tbody>
 </table>
@@ -335,7 +359,7 @@ diversities of the models.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">models_df</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_viridis.html" class="external-link">scale_fill_viridis_c</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="grid_files/figure-html/regular_grid_df_default-1.png" class="r-plt" alt="Heatmap of the diversity of the models, with α (1.05 to 1.75) on the y-axis and 1/β (0.5 to 1.75) on the x-axis. High diversity (yellow, up to 25) is restricted to the bottom-left corner (α below 1.2 and 1/β below 0.6). A band on the left (1/β below 0.65 at large α, up to 0.9 when α is close to 1.05) has a diversity of about 4. The rest of the parameter space, i.e. most of it, is uniformly dark purple (diversity 1)." width="576" style="display: block; margin: auto;"></p>
+<p><img src="grid_files/figure-html/regular_grid_df_default-1.png" class="r-plt" alt="Heatmap of the diversity of the models, with α (1.05 to 1.75) on the y-axis and 1/β (0.5 to 1.75) on the x-axis. High diversity (yellow, up to 25) is restricted to the bottom-left corner (α below about 1.15 and 1/β below 0.65). A band on the left (only the smallest 1/β for α between 1.4 and 1.5, up to 1/β = 1 when α is close to 1.05) has a diversity of about 4. The rest of the parameter space, i.e. most of it, including all the models with α above 1.5, is uniformly dark purple (diversity 1)." width="576" style="display: block; margin: auto;"></p>
 <p>The figure shows, for each combination of parameters <span class="math inline">\(\alpha\)</span> and <span class="math inline">\(\beta\)</span>, a coloured rectangle that
 represents the chosen numerical value for the corresponding model. One
 can display any column of the <code>sim_df</code> object, for instance
@@ -379,7 +403,7 @@ flow sent to the central location. This is partly visible in the
 dendrogram of the clustering, with the large cluster on the left.</p>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">models_hc</span>, hang <span class="op">=</span> <span class="op">-</span><span class="fl">1</span>, labels <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
-<p><img src="grid_files/figure-html/regular_grid_hc_dendrogram-1.png" class="r-plt" alt="Dendrogram of the Ward hierarchical clustering of the models. Two branches join at a height of about 370. The left one is a very large group of models at near-zero distance from each other; the small right one splits again at heights of about 85 and below." width="700"></p>
+<p><img src="grid_files/figure-html/regular_grid_hc_dendrogram-1.png" class="r-plt" alt="Dendrogram of the Ward hierarchical clustering of the models. Two branches join at a height of about 300. The left one is a very large group of models at near-zero distance from each other; the small right one splits again at heights of about 40 and below." width="700"></p>
 <p>Since we use clustering primarily to explore the result set, we can
 set the number of clusters to an arbitrary value: we are not looking for
 a clustering structure but rather we want to summarise the model set. A
@@ -395,7 +419,7 @@ membership, as follows for instance:</p>
 visualisation.</p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">models_df</span>, <span class="va">cluster</span><span class="op">)</span></span></code></pre></div>
-<p><img src="grid_files/figure-html/regular_grid_df_clusters-1.png" class="r-plt" alt="Heatmap of the 9 clusters on the parameter space (α on the y-axis, 1/β on the x-axis). Cluster 8 (purple) covers most of the space, i.e. all but the left part. Cluster 5 (teal) is a vertical band on the left, separated from cluster 8 by a pink staircase of cluster 9 at low α. The other clusters occupy a few small blocks in the bottom-left corner." width="576" style="display: block; margin: auto;"></p>
+<p><img src="grid_files/figure-html/regular_grid_df_clusters-1.png" class="r-plt" alt="Heatmap of the 9 clusters on the parameter space (α on the y-axis, 1/β on the x-axis). Cluster 7 (blue) covers almost all the space. Cluster 6 (cyan) is a band on the left, reduced to the smallest 1/β for α between 1.4 and 1.5 and widening down to 1/β = 1 at α = 1.05, absent above α = 1.5. The other clusters occupy a few small blocks in the bottom-left corner." width="576" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="showing-cluster-variability">Showing cluster variability<a class="anchor" aria-label="anchor" href="#showing-cluster-variability"></a>
@@ -410,18 +434,18 @@ each of the groups identified by a partitioning variable in a
 <p>Using the clustering obtained above, we simply execute:</p>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/grid_var_autoplot.html">grid_var_autoplot</a></span><span class="op">(</span><span class="va">models_df</span>, <span class="va">cluster</span><span class="op">)</span></span></code></pre></div>
-<p><img src="grid_files/figure-html/regular_grid_cluster_flow_var-1.png" class="r-plt" alt="A 3x3 grid of 9 flow variability plots, one per cluster. Clusters 1, 2, 3 and 6 have a dominant diagonal (self-interaction); clusters 4, 5 and 7 send most flows to four hubs (G, I, Q and S); cluster 8 sends everything to the centre M; cluster 9 sends flows to four other hubs (H, L, N and R)." width="768" style="display: block; margin: auto;"></p>
+<p><img src="grid_files/figure-html/regular_grid_cluster_flow_var-1.png" class="r-plt" alt="A 3x3 grid of 9 flow variability plots, one per cluster. Clusters 1, 8 and 9 have a dominant diagonal (self-interaction); clusters 4, 5 and 6 send most flows to four hubs (G, I, Q and S), as do clusters 2 and 3, with some local flows on the border; cluster 7 sends everything to the centre M." width="768" style="display: block; margin: auto;"></p>
 <p>This gives a flow variation panel for each of the 9 clusters. The
 representation outlines a collection of very distinct model classes:</p>
 <ul>
-<li>a model of central dominance (cluster 8)</li>
+<li>a model of central dominance (cluster 7)</li>
 <li>models with a dominant diagonal (mostly self-interaction, in
-clusters 1, 2, 3 and 6)</li>
-<li>models with four hubs at G, I, Q and S (clusters 4, 5 and 7)</li>
-<li>models with four hubs at H, L, N and R (cluster 9)</li>
+clusters 1, 8 and 9)</li>
+<li>models with four hubs at G, I, Q and S (clusters 4, 5 and 6),
+together with local centres on the border in clusters 2 and 3</li>
 </ul>
-<p>The similarity between some of the panels (e.g. clusters 1, 2 and 6)
-shows that some of the clusters could be merged.</p>
+<p>The similarity between some of the panels (e.g. clusters 1 and 8, or
+5 and 6) shows that some of the clusters could be merged.</p>
 <p>We can gain further insight into the different behaviours using the
 location positions, provided we focus on the destination flows.</p>
 <div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
@@ -430,7 +454,7 @@ location positions, provided we focus on the destination flows.</p>
 <span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, disk_size <span class="op">=</span> <span class="fl">4</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_fixed</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="grid_files/figure-html/regular_grid_cluster_flow_var_position-1.png" class="r-plt" alt="A 3x3 grid of 9 position-based variability plots of the destination flows. All the disks are dark blue with a black outline and almost no light blue ring. Clusters 1, 2 and 6 show small disks at almost all positions, cluster 3 at about two thirds of them; clusters 4, 5 and 7 show large disks at (2,2), (2,4), (4,2) and (4,4), with small ones on the border for 4 and 7; cluster 8 shows a single large disk at the centre; cluster 9 shows four disks at (2,3), (3,2), (3,4) and (4,3)." width="816" style="display: block; margin: auto;"></p>
+<p><img src="grid_files/figure-html/regular_grid_cluster_flow_var_position-1.png" class="r-plt" alt="A 3x3 grid of 9 position-based variability plots of the destination flows. All the disks are dark blue with a black outline and almost no light blue ring. Clusters 1 and 8 show small disks at almost all positions, cluster 9 at about two thirds of them; clusters 2 to 6 show large disks at (2,2), (2,4), (4,2) and (4,4), with small ones at the corners and the middles of the edges for clusters 2 and 3 (and at the centre for cluster 2), at the four corners for cluster 4 and at two of them for cluster 5; cluster 7 shows a single large disk at the centre." width="816" style="display: block; margin: auto;"></p>
 <p>The fact that the three nested disks almost coincide at each position
 (the dark blue disk fills the median outline and hides the light blue
 one) illustrates the quality of the clusters (this was also the case in
@@ -438,9 +462,10 @@ the previous visualisation, but less clearly). Indeed, this means that
 the destination flows are almost constant in each cluster of models.
 Moreover, this representation, while blind to the actual pairwise flows,
 shows the structure of the clusters. In particular, it emphasises subtle
-differences between clusters 4, 5 and 7 (some border locations receive
-flows in clusters 4 and 7 but not in cluster 5) and between clusters 1,
-2 and 6 (the central location receives flows only in cluster 1).</p>
+differences between clusters 4, 5 and 6 (the four corners receive flows
+in cluster 4, two of them in cluster 5 and none in cluster 6), and
+between clusters 1 and 8, as well as clusters 2 and 3 (the central
+location receives flows only in clusters 1 and 2).</p>
 </div>
 <div class="section level3">
 <h3 id="finding-representative-models">Finding representative models<a class="anchor" aria-label="anchor" href="#finding-representative-models"></a>
@@ -474,22 +499,26 @@ as follows.</p>
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/grid_autoplot.html">grid_autoplot</a></span><span class="op">(</span><span class="va">models_centre_df</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_gradient.html" class="external-link">scale_fill_gradient</a></span><span class="op">(</span>low <span class="op">=</span> <span class="st">"white"</span>, high <span class="op">=</span> <span class="st">"black"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_fixed</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="grid_files/figure-html/regular_grid_model_centres_flows-1.png" class="r-plt" alt="A 3x3 grid of 9 flow matrices, one per cluster medoid, in greyscale. Medoids 1, 2, 3 and 6 show a strong diagonal (self-interaction); medoids 4, 5 and 7 show vertical dark bands at the hubs G, I, Q and S; medoid 8 has a single black column at the centre M; medoid 9 has four bands at H, L, N and R." width="816" style="display: block; margin: auto;"></p>
+<p><img src="grid_files/figure-html/regular_grid_model_centres_flows-1.png" class="r-plt" alt="A 3x3 grid of 9 flow matrices, one per cluster medoid, in greyscale. Medoids 1, 8 and 9 show a strong diagonal (self-interaction); medoids 2 to 6 show vertical dark bands at the hubs G, I, Q and S, with some diagonal squares for medoids 2 and 3; medoid 7 has a single black column at the centre M." width="816" style="display: block; margin: auto;"></p>
 <p>The function supports all the individual representations, for
-instance flows with positions.</p>
+instance flows with positions. On these small panels, the arrowheads are
+given relative to the panels (in <code>npc</code> units), and the arrows
+stop at 1 mm from the locations (<code>exclusion_radius</code>, 1.5 mm
+by default), so that the locations that receive many flows are not
+surrounded by a large empty zone.</p>
 <div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/grid_autoplot.html">grid_autoplot</a></span><span class="op">(</span><span class="va">models_centre_df</span>,</span>
 <span>  flows <span class="op">=</span> <span class="st">"full"</span>, with_positions <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  arrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grid/arrow.html" class="external-link">arrow</a></span><span class="op">(</span>length <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grid/unit.html" class="external-link">unit</a></span><span class="op">(</span><span class="fl">0.015</span>, <span class="st">"npc"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  arrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grid/arrow.html" class="external-link">arrow</a></span><span class="op">(</span>length <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grid/unit.html" class="external-link">unit</a></span><span class="op">(</span><span class="fl">0.015</span>, <span class="st">"npc"</span><span class="op">)</span><span class="op">)</span>, exclusion_radius <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  flow_linewidth <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.5</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_fixed</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="grid_files/figure-html/regular_grid_model_centres_flows_positions-1.png" class="r-plt" alt="A 3x3 grid of 9 dot and arrow representations of the flows of the cluster medoids, consistent with the previous figure: local flows for medoids 1, 2, 3 and 6, four hubs for medoids 4, 5, 7 and 9, all flows to the centre for medoid 8." width="816" style="display: block; margin: auto;"></p>
+<p><img src="grid_files/figure-html/regular_grid_model_centres_flows_positions-1.png" class="r-plt" alt="A 3x3 grid of 9 dot and arrow representations of the flows of the cluster medoids, consistent with the previous figure: local flows for medoids 1, 8 and 9, four hubs for medoids 2 to 6 (with local flows on the border for 2 and 3), all flows to the centre for medoid 7." width="816" style="display: block; margin: auto;"></p>
 <p>Destination flows with positions are also supported.</p>
 <div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/grid_autoplot.html">grid_autoplot</a></span><span class="op">(</span><span class="va">models_centre_df</span>, flows <span class="op">=</span> <span class="st">"destination"</span>, with_positions <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_fixed</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="grid_files/figure-html/regular_grid_model_centres_dest_positions-1.png" class="r-plt" alt="A 3x3 grid of 9 dot representations of the destination flows of the cluster medoids, consistent with the previous figures: a dot at almost every position for medoids 1, 2 and 6, four large dots for medoids 4, 5, 7 and 9, a single dot at the centre for medoid 8." width="816" style="display: block; margin: auto;"></p>
+<p><img src="grid_files/figure-html/regular_grid_model_centres_dest_positions-1.png" class="r-plt" alt="A 3x3 grid of 9 dot representations of the destination flows of the cluster medoids, consistent with the previous figures: a dot at almost every position for medoids 1 and 8 and at about two thirds of them for medoid 9, four large dots for medoids 2 to 6 (with small ones on the border for 2 to 5), a single dot at the centre for medoid 7." width="816" style="display: block; margin: auto;"></p>
 <p>In this example, the structure of the result collection is quite
 simple and was already captured to a large extent by the variability
 plots. In more complex situations, the series of graphics are
@@ -564,18 +593,8 @@ ordinary ggplot, as in the next figure, where the limits of
 <h3 id="models">Models<a class="anchor" aria-label="anchor" href="#models"></a>
 </h3>
 <p>We fit a collection of SIMs with a wide range of values for both
-parameters. As the potential of the model can have several local maxima
-(see the Multiple Local Maxima section of
-<code><a href="../articles/potential.html">vignette("potential")</a></code>), we use the greedy search of
-<code><a href="../reference/grid_blvim.html">grid_blvim()</a></code> (<code>search = "greedy"</code>, see the
-Greedy search section of its documentation) rather than independent fits
-of the models. For each value of <span class="math inline">\(\alpha\)</span>, the models are computed in
-decreasing order of <span class="math inline">\(\beta\)</span>, each one
-starting from the maximum found for the previous value of <span class="math inline">\(\beta\)</span>, and a local search tries to
-remove, add or move active destinations as long as the potential
-increases. Finally, each model is restarted from the maxima of its
-neighbours in the grid. The search can use random choices when the
-number of possible moves is large, hence the seed.</p>
+parameters, with the greedy search of <code><a href="../reference/grid_blvim.html">grid_blvim()</a></code> as for
+the regular grid.</p>
 <div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span></span>
 <span><span class="va">euro_models</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/grid_blvim.html">grid_blvim</a></span><span class="op">(</span><span class="va">eurodist_mat</span>,</span>
@@ -591,7 +610,7 @@ number of possible moves is large, hence the seed.</p>
 <span><span class="va">euro_models_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_df.html">sim_df</a></span><span class="op">(</span><span class="va">euro_models</span><span class="op">)</span></span></code></pre></div>
 <p>All the models converged, and the selected runs (the runs that give
 the maxima retained for the models, see <code><a href="../reference/sim_logs.html">sim_logs()</a></code>) need at
-most 233 iterations, as most of them start from the maximum of a
+most 237 iterations, as most of them start from the maximum of a
 neighbouring model. Convergence is almost immediate for large values of
 the cost scale (on the right of the figure), where all the flows go to a
 single city, and slowest in the transition region between configurations
@@ -599,7 +618,7 @@ with several active cities and the concentrated ones.</p>
 <div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">euro_models_df</span>, <span class="va">iterations</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_viridis.html" class="external-link">scale_fill_viridis_c</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="grid_files/figure-html/euro_cities_iterations-1.png" class="r-plt" alt="A heatmap plot showing the iteration numbers of the selected runs relative to two model parameters: alpha (return to scale) on the y-axis (ranging from 1.05 to 1.75) and one over beta (cost scale) on the x-axis (ranging from 50 to 750). Iteration numbers are represented by a colour gradient, where dark purple indicates fast convergence (a few iterations) and bright yellow indicates slow convergence (up to about 230 iterations). The upper right triangle (large cost scale, especially for large return to scale) is uniformly dark: convergence takes a few iterations. Slower convergence (100 to 200 iterations) occurs in a diagonal band going from a cost scale of about 230 for the largest return to scale to about 750 for the smallest one. The slowest model (about 230 iterations) lies in this band, at a cost scale of about 510 and a return to scale of about 1.15." width="576" style="display: block; margin: auto;"></p>
+<p><img src="grid_files/figure-html/euro_cities_iterations-1.png" class="r-plt" alt="A heatmap plot showing the iteration numbers of the selected runs relative to two model parameters: alpha (return to scale) on the y-axis (ranging from 1.05 to 1.75) and one over beta (cost scale) on the x-axis (ranging from 50 to 750). Iteration numbers are represented by a colour gradient, where dark purple indicates fast convergence (a few iterations) and bright yellow indicates slow convergence (up to about 240 iterations). The upper right triangle (large cost scale, especially for large return to scale) is uniformly dark: convergence takes a few iterations. Slower convergence (100 to 200 iterations) occurs in a diagonal band going from a cost scale of about 230 for the largest return to scale to about 750 for the smallest one. The slowest model (about 240 iterations) lies in this band, at a cost scale of about 510 and a return to scale of about 1.15." width="576" style="display: block; margin: auto;"></p>
 <p>The full range of diversity possible with 21 cities is covered in the
 parameter space, which indicates that extending the parameter range is
 unlikely to uncover SIMs that differ significantly from those obtained
@@ -664,21 +683,21 @@ space rather than to identify distinct clusters.</p>
 <p>The greedy search matters here. In our runs, when we fitted each
 model independently from 100 random starting points generated by
 <code><a href="../reference/blvim_initialise.html">blvim_initialise()</a></code> (shared by all the parameter pairs with
-<code>shared_start = TRUE</code>), about one model in eight reached a
+<code>shared_start = TRUE</code>), about one model in ten reached a
 strictly lower potential than the maximum found by the greedy search,
-which took about half the time. In most cases, the better configuration
-lets one more isolated city keep its own production, Athens or
-Stockholm, in addition to the flows sent to Lyon: those maxima are
-rarely reached from random starting points, even with 100 of them, and
-increasing their number is not an efficient remedy. With random starting
-points, the clustering also showed a small cluster in which Copenhagen
-appears as a secondary destination: it disappears with the greedy
-search, as a configuration in which Stockholm keeps its own production
-instead has a higher potential. The greedy search is not guaranteed to
-find the global maximum either (the random starting points found a
-slightly better maximum, by less than 1 %, for about 1 % of the models),
-so the boundaries between the regions of the parameter space and the
-small clusters must still be interpreted with care: they may be
+which took less than half the time. In most cases, the better
+configuration lets one more isolated city keep its own production,
+Athens or Stockholm, in addition to the flows sent to Lyon: those maxima
+are rarely reached from random starting points, even with 100 of them,
+and increasing their number is not an efficient remedy. With random
+starting points, the clustering also showed a small cluster in which
+Copenhagen appears as a secondary destination: it disappears with the
+greedy search, as a configuration in which Stockholm keeps its own
+production instead has a higher potential. The greedy search is not
+guaranteed to find the global maximum either (the random starting points
+found a slightly better maximum, by less than 1 %, for about 2 % of the
+models), so the boundaries between the regions of the parameter space
+and the small clusters must still be interpreted with care: they may be
 artefacts of the optimisation rather than properties of the model.</p>
 <p>The variability plot shows mostly dark blue disks filling their
 median outline, with no light blue ring. This means that the clusters
@@ -691,7 +710,7 @@ median flows will give a good idea of typical behaviours.</p>
 <span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>axis.text <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span>, axis.ticks <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="grid_files/figure-html/euro_cities_cluster_var_geo-1.png" class="r-plt" alt="A 4x4 panel showing destination flow disks for each of the 16 clusters on a map of Europe. Almost all disks are dark blue with a black median outline; only clusters 8 and 9 show one or two small light blue disks. Cluster 1 shows small, uniform disks across all 21 city locations, while in clusters 2-4 larger disks start to appear at Lyon and Brussels and some central cities disappear. Clusters 5-10, 13 and 16 combine a large disk at Lyon with a second hub in the north (Hook of Holland, or Brussels in cluster 7), together with small disks at peripheral cities, fewer and fewer from cluster 5 to cluster 16, such as Stockholm, Athens and Gibraltar. In clusters 11, 12, 14 and 15, a single large disk at Lyon dominates the map, with only small disks at Stockholm, Athens and Gibraltar (11), at Athens and Stockholm (12), at Athens (14) or none (15). The country borders are drawn in light grey under the map." width="816" style="display: block; margin: auto;"></p>
+<p><img src="grid_files/figure-html/euro_cities_cluster_var_geo-1.png" class="r-plt" alt="A 4x4 panel showing destination flow disks for each of the 16 clusters on a map of Europe. Almost all disks are dark blue with a black median outline; only clusters 8 and 9 show one or two small light blue disks. Cluster 1 shows small, uniform disks across all 21 city locations, while in clusters 2-4 larger disks start to appear at Lyon and Brussels and some central cities disappear. Clusters 5-10, 13 and 16 combine a large disk at Lyon with a second hub in the north (Hook of Holland, or Brussels in cluster 5), together with small disks at peripheral cities, fewer and fewer from cluster 5 to cluster 16, such as Stockholm, Athens and Gibraltar. In clusters 11, 12, 14 and 15, a single large disk at Lyon dominates the map, with only small disks at Stockholm, Athens and Gibraltar (11), at Athens and Stockholm (12), at Athens (14) or none (15). The country borders are drawn in light grey under the map." width="816" style="display: block; margin: auto;"></p>
 <p>Those behaviours are visible both at the destination flow level
 (above) and at the flow level (below):</p>
 <ul>
@@ -702,8 +721,8 @@ progressive shift towards sending flow to Brussels and Lyon. Central
 cities such as Paris and Geneva, then Marseille and Milan, stop
 receiving flows.</li>
 <li>Clusters 5 to 8 are intermediate situations where Lyon shares the
-incoming flows with a northern hub, Hook of Holland (5, 6 and 8) or
-Brussels (7), while peripheral cities, e.g., Athens, Lisbon, Madrid,
+incoming flows with a northern hub, Hook of Holland (6, 7 and 8) or
+Brussels (5), while peripheral cities, e.g., Athens, Lisbon, Madrid,
 Rome, Stockholm and Vienna, keep their own production.</li>
 <li>Clusters 9, 10, 13 and 16 are situations where both Lyon and Hook of
 Holland share incoming flows, with Lyon receiving the larger part. Fewer
@@ -721,7 +740,7 @@ Lyon receives all the flows.</li>
 </ul>
 <div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/grid_var_autoplot.html">grid_var_autoplot</a></span><span class="op">(</span><span class="va">euro_models_df</span>, <span class="va">cluster</span><span class="op">)</span></span></code></pre></div>
-<p><img src="grid_files/figure-html/euro_cities_cluster_var_flow-1.png" class="r-plt" alt="A 4x4 panel of 16 matrix plots showing flow variability for each cluster of European city models. Cluster 1 shows a pure diagonal, representing internal city flows. Clusters 2-4 keep strong activity along the diagonal, with emerging vertical lines at Brussels and Lyon. Clusters 5-10, 13 and 16 show two vertical hub lines at Lyon and at Hook of Holland (or Brussels in cluster 7), with fewer and fewer diagonal squares. Clusters 11, 12, 14 and 15 exhibit high central dominance with a single thick vertical line at the Lyon destination." width="816" style="display: block; margin: auto;"></p>
+<p><img src="grid_files/figure-html/euro_cities_cluster_var_flow-1.png" class="r-plt" alt="A 4x4 panel of 16 matrix plots showing flow variability for each cluster of European city models. Cluster 1 shows a pure diagonal, representing internal city flows. Clusters 2-4 keep strong activity along the diagonal, with emerging vertical lines at Brussels and Lyon. Clusters 5-10, 13 and 16 show two vertical hub lines at Lyon and at Hook of Holland (or Brussels in cluster 5), with fewer and fewer diagonal squares. Clusters 11, 12, 14 and 15 exhibit high central dominance with a single thick vertical line at the Lyon destination." width="816" style="display: block; margin: auto;"></p>
 </div>
 <div class="section level3">
 <h3 id="medoids">Medoids<a class="anchor" aria-label="anchor" href="#medoids"></a>
@@ -750,7 +769,8 @@ Lyon receives all the flows.</li>
 <div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/grid_autoplot.html">grid_autoplot</a></span><span class="op">(</span><span class="va">euro_models_centre_df</span>,</span>
 <span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, arrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grid/arrow.html" class="external-link">arrow</a></span><span class="op">(</span>length <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grid/unit.html" class="external-link">unit</a></span><span class="op">(</span><span class="fl">0.015</span>, <span class="st">"npc"</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  flow_linewidth <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.75</span><span class="op">)</span>, background <span class="op">=</span> <span class="va">country_borders</span></span>
+<span>  exclusion_radius <span class="op">=</span> <span class="fl">1</span>, flow_linewidth <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.75</span><span class="op">)</span>,</span>
+<span>  background <span class="op">=</span> <span class="va">country_borders</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>axis.text <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span>, axis.ticks <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -771,7 +791,7 @@ instance cluster 1:</p>
 <span>  arrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grid/arrow.html" class="external-link">arrow</a></span><span class="op">(</span>length <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grid/unit.html" class="external-link">unit</a></span><span class="op">(</span><span class="fl">0.015</span>, <span class="st">"npc"</span><span class="op">)</span><span class="op">)</span>, background <span class="op">=</span> <span class="va">country_borders</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="grid_files/figure-html/euro_cities_cluster_five_medoid-1.png" class="r-plt" alt="A high-intensity spatial network plot. Thick black lines dominate the centre of the map, forming two stars of high-volume flows: one towards Hook of Holland, from Copenhagen, Hamburg, Brussels, Cologne, Calais and Paris, and one towards Lyon, from Geneva, Milan and Marseille. Peripheral nodes such as Lisbon, Madrid, Gibraltar, Rome and Vienna are connected by only very thin, faint lines, as they keep most of their own production. This illustrates a typical case of north and south exchanges. The country borders are drawn in light grey under the map." width="700"></p>
+<p><img src="grid_files/figure-html/euro_cities_cluster_five_medoid-1.png" class="r-plt" alt="A high-intensity spatial network plot. Thick black lines dominate the centre of the map, forming two stars of high-volume flows: one towards Brussels, from Calais, Cherbourg, Cologne, Hamburg, Hook of Holland and Paris, and one towards Lyon, from Geneva, Milan and Marseille. Peripheral nodes such as Lisbon, Madrid, Gibraltar, Rome and Vienna are connected by only very thin, faint lines, as they keep most of their own production. This illustrates a typical case of north and south exchanges. The country borders are drawn in light grey under the map." width="700"></p>
 <p>Finally, one can randomly select a subset of the models in a cluster
 and use <code><a href="../reference/grid_autoplot.html">grid_autoplot()</a></code> to display these models all at
 once. This offers a way to visually assess the variability within that
@@ -855,7 +875,9 @@ the package options in <code>?blvim-package</code>).</li>
 <p>A second case study, with bipartite flows from the largest French
 cities to the smallest ones and the effect of the production
 constraints, is available on the <a href="https://fabrice-rossi.github.io/blvim/articles/french-cities.html">package
-website</a>.</p>
+website</a>. A third one, on the archaeological sites of the <a href="https://fabrice-rossi.github.io/blvim/articles/khabur.html">Khabur
+Triangle</a>, explores models of hundreds of locations, with the greedy
+search computed in parallel.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

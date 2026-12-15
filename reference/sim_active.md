@@ -68,7 +68,8 @@ This is the definition used by
 and
 [`sim_residual_jacobian()`](https://fabrice-rossi.github.io/blvim/reference/sim_residual_jacobian.md)
 with `active_only = TRUE`, which work on the model restricted to its
-active destinations. For \\\alpha\geq 1\\, the gradient algorithms of
+active destinations. For \\\alpha\geq 1\\, the gradient and sequential
+quadratic programming algorithms of
 [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
 produce exact zeros for the inactive destinations, while the
 Boltzmann-Lotka-Volterra algorithms make them only tend to zero. For

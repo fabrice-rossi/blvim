@@ -23,11 +23,17 @@ parameters.
 - [`blvim_initialise()`](https://fabrice-rossi.github.io/blvim/reference/blvim_initialise.md)
   : Specify how initial attractivenesses are generated
 
+- [`blvim_simplex_initialise()`](https://fabrice-rossi.github.io/blvim/reference/blvim_simplex_initialise.md)
+  : Generate initial attractivenesses from the weighted simplex
+
 - [`costs()`](https://fabrice-rossi.github.io/blvim/reference/costs.md)
   : Extract the cost matrix used to compute a model
 
 - [`inverse_cost()`](https://fabrice-rossi.github.io/blvim/reference/inverse_cost.md)
   : Extract the inverse cost scale parameter used to compute a model
+
+- [`calibrate_beta()`](https://fabrice-rossi.github.io/blvim/reference/calibrate_beta.md)
+  : Calibrate the inverse cost scale of a spatial interaction model
 
 - [`return_to_scale()`](https://fabrice-rossi.github.io/blvim/reference/return_to_scale.md)
   : Extract the return to scale parameter used to compute a model
@@ -39,8 +45,8 @@ parameters.
 - [`sim_is_bipartite()`](https://fabrice-rossi.github.io/blvim/reference/sim_is_bipartite.md)
   : Report whether a spatial interaction model is bipartite
 
-- [`location_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/location_autoplot.md)
-  : Create a complete ggplot of values attached to the locations
+- [`location_data()`](https://fabrice-rossi.github.io/blvim/reference/location_data.md)
+  : Build the location data of a spatial interaction model
 
 - [`location_names()`](https://fabrice-rossi.github.io/blvim/reference/location_names.md)
   [`` `location_names<-`() ``](https://fabrice-rossi.github.io/blvim/reference/location_names.md)
@@ -56,9 +62,6 @@ parameters.
   [`` `location_variables<-`() ``](https://fabrice-rossi.github.io/blvim/reference/location_variables.md)
   : Variables of origin and destination locations in a spatial
   interaction model
-
-- [`destination_flow()`](https://fabrice-rossi.github.io/blvim/reference/destination_flow.md)
-  : Compute the incoming flow at each destination location
 
 - [`destination_names()`](https://fabrice-rossi.github.io/blvim/reference/destination_names.md)
   [`` `destination_names<-`() ``](https://fabrice-rossi.github.io/blvim/reference/destination_names.md)
@@ -98,6 +101,8 @@ Functions for getting properties of spatial interaction models.
 - [`diversity()`](https://fabrice-rossi.github.io/blvim/reference/diversity.md)
   : Compute the diversity of the destination locations in a spatial
   interaction model
+- [`mean_cost()`](https://fabrice-rossi.github.io/blvim/reference/mean_cost.md)
+  : Compute the mean cost of the trips of a spatial interaction model
 - [`flows()`](https://fabrice-rossi.github.io/blvim/reference/flows.md)
   : Extract the flow matrix from a spatial interaction model object
 - [`flows_df()`](https://fabrice-rossi.github.io/blvim/reference/flows_df.md)
@@ -110,17 +115,42 @@ Functions for getting properties of spatial interaction models.
   object
 - [`sim_potential()`](https://fabrice-rossi.github.io/blvim/reference/sim_potential.md)
   : Compute the potential of a spatial interaction model
-- [`sim_residual_jacobian()`](https://fabrice-rossi.github.io/blvim/reference/sim_residual_jacobian.md)
-  : Compute the Jacobian of the residual map G
+- [`summary(`*`<sim>`*`)`](https://fabrice-rossi.github.io/blvim/reference/summary.sim.md)
+  [`summary(`*`<sim_wpc>`*`)`](https://fabrice-rossi.github.io/blvim/reference/summary.sim.md)
+  [`summary(`*`<sim_blvim>`*`)`](https://fabrice-rossi.github.io/blvim/reference/summary.sim.md)
+  [`print(`*`<summary_sim>`*`)`](https://fabrice-rossi.github.io/blvim/reference/summary.sim.md)
+  : Summary of a spatial interaction model
+
+## Stability and sensitivity of equilibria
+
+Functions for analysing the active destinations, the stability and the
+sensitivity to the parameters of the equilibria computed by
+[`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md).
+
 - [`sim_active()`](https://fabrice-rossi.github.io/blvim/reference/sim_active.md)
   : Identify the active destinations of a spatial interaction model
+- [`grid_sim_active()`](https://fabrice-rossi.github.io/blvim/reference/grid_sim_active.md)
+  : Identify the active destinations of a collection of spatial
+  interaction models
+- [`grid_sim_coactivation()`](https://fabrice-rossi.github.io/blvim/reference/grid_sim_coactivation.md)
+  : Co-activation of the destinations of a collection of spatial
+  interaction models
 - [`sim_stability()`](https://fabrice-rossi.github.io/blvim/reference/sim_stability.md)
+  [`summary(`*`<sim_stability>`*`)`](https://fabrice-rossi.github.io/blvim/reference/sim_stability.md)
   : Stability of an equilibrium of the Harris and Wilson model
 - [`sim_stability_margin()`](https://fabrice-rossi.github.io/blvim/reference/sim_stability_margin.md)
   : Stability margin of an equilibrium of the Harris and Wilson model
+- [`grid_sim_stability_margin()`](https://fabrice-rossi.github.io/blvim/reference/grid_sim_stability_margin.md)
+  : Compute the stability margins of a collection of spatial interaction
+  models
 - [`sim_sensitivity()`](https://fabrice-rossi.github.io/blvim/reference/sim_sensitivity.md)
   : Sensitivity of an equilibrium of the Harris and Wilson model to its
   parameters
+- [`summary(`*`<sim_sensitivity>`*`)`](https://fabrice-rossi.github.io/blvim/reference/summary.sim_sensitivity.md)
+  [`print(`*`<summary_sim_sensitivity>`*`)`](https://fabrice-rossi.github.io/blvim/reference/summary.sim_sensitivity.md)
+  : Summary of the sensitivity of an equilibrium to its parameters
+- [`sim_residual_jacobian()`](https://fabrice-rossi.github.io/blvim/reference/sim_residual_jacobian.md)
+  : Compute the Jacobian of the residual map G
 
 ## Monitoring the construction of spatial interaction models
 
@@ -131,6 +161,7 @@ models.
   : Report whether the construction of a spatial interaction model
   converged
 - [`sim_diagnostic()`](https://fabrice-rossi.github.io/blvim/reference/sim_diagnostic.md)
+  [`summary(`*`<sim_diagnostic>`*`)`](https://fabrice-rossi.github.io/blvim/reference/sim_diagnostic.md)
   : Return a full diagnostic of the algorithm used to build a spatial
   interaction model
 - [`sim_history()`](https://fabrice-rossi.github.io/blvim/reference/sim_history.md)
@@ -147,6 +178,9 @@ models.
 - [`summary(`*`<blvim_logs>`*`)`](https://fabrice-rossi.github.io/blvim/reference/summary.blvim_logs.md)
   [`print(`*`<summary_blvim_logs>`*`)`](https://fabrice-rossi.github.io/blvim/reference/summary.blvim_logs.md)
   : Summary of the runs of a multiple start blvim
+- [`sim_configurations()`](https://fabrice-rossi.github.io/blvim/reference/sim_configurations.md)
+  : Compare the final configurations of the runs of a model with the
+  selected one
 - [`sim_runs()`](https://fabrice-rossi.github.io/blvim/reference/sim_runs.md)
   : Extract spatial interaction models produced by individual runs
 - [`sim_df_runs()`](https://fabrice-rossi.github.io/blvim/reference/sim_df_runs.md)
@@ -174,9 +208,6 @@ grid of parameters.
 - [`grid_attractiveness()`](https://fabrice-rossi.github.io/blvim/reference/grid_attractiveness.md)
   : Extract all the attractivenesses from a collection of spatial
   interaction models
-- [`grid_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_autoplot.md)
-  : Create a complete ggplot for spatial interaction models in a data
-  frame
 - [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md)
   : Compute a collection of Boltzmann-Lotka-Volterra model solutions
 - [`grid_destination_flow()`](https://fabrice-rossi.github.io/blvim/reference/grid_destination_flow.md)
@@ -187,8 +218,8 @@ grid of parameters.
 - [`grid_is_terminal()`](https://fabrice-rossi.github.io/blvim/reference/grid_is_terminal.md)
   : Extract all terminal statuses from a collection of spatial
   interaction models
-- [`grid_sim_active()`](https://fabrice-rossi.github.io/blvim/reference/grid_sim_active.md)
-  : Identify the active destinations of a collection of spatial
+- [`grid_mean_cost()`](https://fabrice-rossi.github.io/blvim/reference/grid_mean_cost.md)
+  : Compute the mean costs of the trips of a collection of spatial
   interaction models
 - [`grid_sim_converged()`](https://fabrice-rossi.github.io/blvim/reference/grid_sim_converged.md)
   : Report the convergence statuses of a collection of spatial
@@ -201,12 +232,6 @@ grid of parameters.
   spatial interaction models
 - [`grid_sim_potential()`](https://fabrice-rossi.github.io/blvim/reference/grid_sim_potential.md)
   : Compute the potentials of a collection of spatial interaction models
-- [`grid_sim_stability_margin()`](https://fabrice-rossi.github.io/blvim/reference/grid_sim_stability_margin.md)
-  : Compute the stability margins of a collection of spatial interaction
-  models
-- [`grid_var_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_var_autoplot.md)
-  : Create a complete variability plot for spatial interaction models in
-  a data frame
 - [`median(`*`<sim_list>`*`)`](https://fabrice-rossi.github.io/blvim/reference/median.sim_list.md)
   : Compute the "median" of a collection of spatial interaction models
 - [`quantile(`*`<sim_list>`*`)`](https://fabrice-rossi.github.io/blvim/reference/quantile.sim_list.md)
@@ -220,6 +245,9 @@ grid of parameters.
   [`` `[`( ``*`<sim_df>`*`)`](https://fabrice-rossi.github.io/blvim/reference/sim_df_extract.md)
   [`` `[<-`( ``*`<sim_df>`*`)`](https://fabrice-rossi.github.io/blvim/reference/sim_df_extract.md)
   : Extract or replace parts of a SIM data frame
+- [`summary(`*`<sim_df>`*`)`](https://fabrice-rossi.github.io/blvim/reference/summary.sim_df.md)
+  [`print(`*`<summary_sim_df>`*`)`](https://fabrice-rossi.github.io/blvim/reference/summary.sim_df.md)
+  : Summary of a SIM data frame
 - [`` `names<-`( ``*`<sim_df>`*`)`](https://fabrice-rossi.github.io/blvim/reference/names-set-.sim_df.md)
   : Set the column names of a SIM data frame
 - [`sim_column()`](https://fabrice-rossi.github.io/blvim/reference/sim_column.md)
@@ -280,8 +308,6 @@ models.
 
 - [`sample_weighted_simplex()`](https://fabrice-rossi.github.io/blvim/reference/sample_weighted_simplex.md)
   : Sample points from a weighted simplex
-- [`blvim_simplex_initialise()`](https://fabrice-rossi.github.io/blvim/reference/blvim_simplex_initialise.md)
-  : Generate initial attractivenesses from the weighted simplex
 
 ## Package options
 
@@ -299,3 +325,11 @@ models.
   : French departments
 - [`french_regions`](https://fabrice-rossi.github.io/blvim/reference/french_regions.md)
   : French regions
+- [`khabur_mba_costs`](https://fabrice-rossi.github.io/blvim/reference/khabur_mba_costs.md)
+  [`khabur_ia_costs`](https://fabrice-rossi.github.io/blvim/reference/khabur_mba_costs.md)
+  : Travel costs between the sites of the Khabur Triangle
+- [`khabur_mba_sites`](https://fabrice-rossi.github.io/blvim/reference/khabur_mba_sites.md)
+  [`khabur_ia_sites`](https://fabrice-rossi.github.io/blvim/reference/khabur_mba_sites.md)
+  : Sites of the Khabur Triangle
+- [`khabur_rivers`](https://fabrice-rossi.github.io/blvim/reference/khabur_rivers.md)
+  : Waterways of the Khabur Triangle

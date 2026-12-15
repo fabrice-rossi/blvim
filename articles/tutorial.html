@@ -39,14 +39,16 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
+<li class="active nav-item"><a class="nav-link" href="../articles/tutorial.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
-<li class="active nav-item dropdown">
+<li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
+    <li><a class="dropdown-item" href="../articles/khabur.html">Case study: settlements of the Khabur Triangle</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul>
@@ -90,7 +92,9 @@
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://fabrice-rossi.github.io/blvim/">blvim</a></span><span class="op">)</span></span>
 <span><span class="co">## we use ggplot2 for graphical representations</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span></code></pre></div>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
+<span><span class="co">## the minimal theme of ggplot2 for all the figures</span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/get_theme.html" class="external-link">theme_set</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>This tutorial walks through a complete analysis with
 <code>blvim</code>, from the preparation of the data to the
 interpretation of an equilibrium of the Boltzmann–Lotka–Volterra (BLV)
@@ -161,14 +165,17 @@ can be given at creation with the <code>origin_data</code> and
 <code>destination_positions&lt;-()</code> and the other replacement
 functions, on a model or on a whole collection of models (see
 <code><a href="../articles/grid.html">vignette("grid")</a></code>). For a non-bipartite model, both
-arguments must be identical. The positions are the longitudes and
+arguments must be identical. <code><a href="../reference/location_data.html">location_data()</a></code> builds them
+from the columns of a data frame with one row per location (or from an
+<code>sf</code> object of points). The positions are the longitudes and
 latitudes of the town halls, whose columns are renamed
-<code>longitude</code> and <code>latitude</code>: the axis titles of the
-maps come from these names.</p>
+<code>longitude</code> and <code>latitude</code> in the selection: the
+axis titles of the maps come from these names.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">positions</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">cities</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"th_longitude"</span>, <span class="st">"th_latitude"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">positions</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"longitude"</span>, <span class="st">"latitude"</span><span class="op">)</span></span>
-<span><span class="va">locations</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>names <span class="op">=</span> <span class="va">cities</span><span class="op">$</span><span class="va">name</span>, positions <span class="op">=</span> <span class="va">positions</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">locations</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/location_data.html">location_data</a></span><span class="op">(</span><span class="va">cities</span>,</span>
+<span>  names <span class="op">=</span> <span class="va">name</span>,</span>
+<span>  positions <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>longitude <span class="op">=</span> <span class="va">th_longitude</span>, latitude <span class="op">=</span> <span class="va">th_latitude</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="the-cost-scale">The cost scale<a class="anchor" aria-label="anchor" href="#the-cost-scale"></a>
@@ -179,15 +186,12 @@ a cost scale, here a duration in minutes. A change of the unit of the
 costs must therefore be compensated by a change of <span class="math inline">\(\beta\)</span>, and a range of <span class="math inline">\(\beta\)</span> that works for one data set has no
 reason to work for another. A simple way to calibrate it is to compute
 the mean travel time of the static model with uniform attractivenesses,
-<code><a href="../reference/static_blvim.html">static_blvim()</a></code>, for several cost scales. With
-<code><a href="../reference/flows.html">flows()</a></code> and <code><a href="../reference/costs.html">costs()</a></code>, this is a one-liner.</p>
+<code><a href="../reference/static_blvim.html">static_blvim()</a></code>, for several cost scales, with
+<code><a href="../reference/mean_cost.html">mean_cost()</a></code>, the mean cost of the trips of a model.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">mean_time</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">model</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="../reference/flows.html">flows</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="../reference/costs.html">costs</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="../reference/flows.html">flows</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
-<span><span class="va">scales</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">4</span>, <span class="fl">5</span>, <span class="fl">6</span>, <span class="fl">8</span>, <span class="fl">10</span>, <span class="fl">15</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">scales</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">4</span>, <span class="fl">5</span>, <span class="fl">6</span>, <span class="fl">8</span>, <span class="fl">10</span>, <span class="fl">15</span><span class="op">)</span></span>
 <span><span class="va">static_times</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">scales</span>, <span class="kw">function</span><span class="op">(</span><span class="va">scale</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu">mean_time</span><span class="op">(</span><span class="fu"><a href="../reference/static_blvim.html">static_blvim</a></span><span class="op">(</span><span class="va">times</span>, <span class="va">trips</span>, <span class="fl">1.2</span>, <span class="fl">1</span> <span class="op">/</span> <span class="va">scale</span>,</span>
+<span>  <span class="fu"><a href="../reference/mean_cost.html">mean_cost</a></span><span class="op">(</span><span class="fu"><a href="../reference/static_blvim.html">static_blvim</a></span><span class="op">(</span><span class="va">times</span>, <span class="va">trips</span>, <span class="fl">1.2</span>, <span class="fl">1</span> <span class="op">/</span> <span class="va">scale</span>,</span>
 <span>    Z <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">cities</span><span class="op">)</span><span class="op">)</span>, bipartite <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span>  <span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span></code></pre></div>
@@ -207,6 +211,33 @@ their own city. With a scale of 15 minutes, the mean trip lasts 20
 minutes, getting closer to the median travel time between two cities of
 the region (28 minutes, dashed line): the cost matters less and less.
 The interesting cost scales are in between.</p>
+<p><code><a href="../reference/calibrate_beta.html">calibrate_beta()</a></code> inverts these relations: it gives the
+values of <span class="math inline">\(\beta\)</span> at which the static
+model with uniform attractivenesses reaches a target mean cost, or a
+target share of <em>local trips</em>, the trips that stay in their city
+(more generally, the trips to the cheapest destination of their
+origin).</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">local_shares</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.95</span>, <span class="fl">0.75</span>, <span class="fl">0.5</span>, <span class="fl">0.25</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  local_share <span class="op">=</span> <span class="va">local_shares</span>,</span>
+<span>  scale <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="../reference/calibrate_beta.html">calibrate_beta</a></span><span class="op">(</span><span class="va">times</span>, <span class="va">trips</span>, local_share <span class="op">=</span> <span class="va">local_shares</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt;   local_share    scale</span></span>
+<span><span class="co">#&gt; 1        0.95 2.062491</span></span>
+<span><span class="co">#&gt; 2        0.75 3.819760</span></span>
+<span><span class="co">#&gt; 3        0.50 5.590266</span></span>
+<span><span class="co">#&gt; 4        0.25 8.692214</span></span>
+<span><span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="../reference/calibrate_beta.html">calibrate_beta</a></span><span class="op">(</span><span class="va">times</span>, <span class="va">trips</span>, mean_cost <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 6.435929</span></span></code></pre></div>
+<p>Below a scale of about two minutes, almost all the trips stay in
+their city and the model has nearly no exchange to work with. Between 3
+and 6 minutes, from 86% to 45% of the trips stay local while the others
+reach the neighbouring cities: this is the range used below. A mean trip
+of 10 minutes, a plausible duration for a shopping trip, corresponds to
+a scale of about 6 minutes, but keep in mind that the equilibria of the
+model make the trips longer than with uniform attractivenesses, as we
+will see.</p>
 </div>
 <div class="section level2">
 <h2 id="a-first-equilibrium">A first equilibrium<a class="anchor" aria-label="anchor" href="#a-first-equilibrium"></a>
@@ -218,7 +249,7 @@ factor, equal to one by default (see below). <code><a href="../reference/blvim.h
 computes such an equilibrium. We use <span class="math inline">\(\alpha
 = 1.2\)</span>, a moderate return to scale, and a cost scale of 4
 minutes.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blvim.html">blvim</a></span><span class="op">(</span><span class="va">times</span>, <span class="va">trips</span>, <span class="fl">1.2</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">4</span>,</span>
 <span>  bipartite <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  origin_data <span class="op">=</span> <span class="va">locations</span>, destination_data <span class="op">=</span> <span class="va">locations</span></span>
@@ -228,20 +259,23 @@ minutes.</p>
 <span><span class="co">#&gt; • Model: Wilson's production constrained</span></span>
 <span><span class="co">#&gt; • Parameters: return to scale (alpha) = <span style="color: #0000BB;">1.2</span> and inverse cost scale (beta) =</span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">0.25</span></span></span>
-<span><span class="co">#&gt; ℹ The BLV model converged after <span style="color: #0000BB;">195</span> iterations.</span></span></code></pre></div>
+<span><span class="co">#&gt; ℹ The BLV model converged after <span style="color: #0000BB;">197</span> iterations.</span></span>
+<span><span class="co">#&gt; ℹ For alpha &gt; 1, the potential can have several local maxima: the model is the</span></span>
+<span><span class="co">#&gt; one reached from its starting point. Several starting points or</span></span>
+<span><span class="co">#&gt; `search = "local"` can find better ones (see `blvim()`).</span></span></code></pre></div>
 <p>Without initial attractivenesses, <code><a href="../reference/blvim.html">blvim()</a></code> starts from
 the productions of the cities (<span class="math inline">\(Z_j =
 X_j\)</span> in the non-bipartite case): each city starts with as many
 visits as its residents make trips, a natural guess. Before looking at
 the result, we check that the algorithm converged.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sim_converged.html">sim_converged</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] TRUE</span></span>
 <span><span class="fu"><a href="../reference/sim_diagnostic.html">sim_diagnostic</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span>
 <span><span class="co">#&gt; BLV model obtained with the "gradient" algorithm.</span></span>
-<span><span class="co">#&gt; ℹ The algorithm converged after <span style="color: #0000BB;">195</span> iterations:</span></span>
-<span><span class="co">#&gt; • Number of potential evaluations: <span style="color: #0000BB;">260</span>.</span></span>
-<span><span class="co">#&gt; • Duality gap: <span style="color: #0000BB;">0.004535561</span>.</span></span>
+<span><span class="co">#&gt; ℹ The algorithm converged after <span style="color: #0000BB;">197</span> iterations:</span></span>
+<span><span class="co">#&gt; • Number of potential evaluations: <span style="color: #0000BB;">249</span>.</span></span>
+<span><span class="co">#&gt; • Duality gap: <span style="color: #0000BB;">0.004745284</span>.</span></span>
 <span><span class="co">#&gt; • Return status: "converged".</span></span></code></pre></div>
 <p>The duality gap measures how far the attractivenesses are from an
 equilibrium (see <code><a href="../articles/potential.html">vignette("potential")</a></code>).</p>
@@ -249,13 +283,14 @@ equilibrium (see <code><a href="../articles/potential.html">vignette("potential"
 <div class="section level2">
 <h2 id="several-starting-points">Several starting points<a class="anchor" aria-label="anchor" href="#several-starting-points"></a>
 </h2>
-<p>The equilibria of the BLV model are the local maxima of a potential
-function, and there are in general many of them: the result depends on
-the starting point of the algorithm. <code><a href="../reference/blvim_initialise.html">blvim_initialise()</a></code>
+<p>The stable equilibria of the BLV model are the local maxima of a
+potential function (its other equilibria are unstable critical points),
+and there are in general many of them: the result depends on the
+starting point of the algorithm. <code><a href="../reference/blvim_initialise.html">blvim_initialise()</a></code>
 generates several starting points, <code><a href="../reference/blvim.html">blvim()</a></code> runs the
 algorithm from each of them and keeps the result with the largest
 potential. Here, we use 50 points sampled by the default generator.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span></span>
 <span><span class="va">random_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blvim.html">blvim</a></span><span class="op">(</span><span class="va">times</span>, <span class="va">trips</span>, <span class="fl">1.2</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">4</span>,</span>
 <span>  Z <span class="op">=</span> <span class="fu"><a href="../reference/blvim_initialise.html">blvim_initialise</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">50</span><span class="op">)</span>,</span>
@@ -268,31 +303,31 @@ potential. Here, we use 50 points sampled by the default generator.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; • <span style="color: #0000BB;">50</span> of <span style="color: #0000BB;">50</span> runs converged.</span></span>
 <span><span class="co">#&gt; • Status: converged (50).</span></span>
-<span><span class="co">#&gt; • Iterations: median <span style="color: #0000BB;">2</span>, range [<span style="color: #0000BB;">2</span>, <span style="color: #0000BB;">241</span>].</span></span>
-<span><span class="co">#&gt; • Evaluations: median <span style="color: #0000BB;">2</span>, range [<span style="color: #0000BB;">2</span>, <span style="color: #0000BB;">318</span>].</span></span>
-<span><span class="co">#&gt; • Largest duality gap of the converged runs: <span style="color: #0000BB;">0.005283</span>.</span></span>
+<span><span class="co">#&gt; • Iterations: median <span style="color: #0000BB;">2</span>, range [<span style="color: #0000BB;">2</span>, <span style="color: #0000BB;">252</span>].</span></span>
+<span><span class="co">#&gt; • Evaluations: median <span style="color: #0000BB;">2</span>, range [<span style="color: #0000BB;">2</span>, <span style="color: #0000BB;">317</span>].</span></span>
+<span><span class="co">#&gt; • Largest duality gap of the converged runs: <span style="color: #0000BB;">0.005168</span>.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── Final configurations </span></span>
-<span><span class="co">#&gt; <span style="color: #0000BB;">4</span> distinct configurations. The best one (potential <span style="color: #0000BB;">26387.05</span>, <span style="color: #0000BB;">20</span> active</span></span>
+<span><span class="co">#&gt; <span style="color: #0000BB;">4</span> distinct configurations. The best one (potential <span style="color: #0000BB;">26228.87</span>, <span style="color: #0000BB;">17</span> active</span></span>
 <span><span class="co">#&gt; destinations) was reached by <span style="color: #0000BB;">1</span> of <span style="color: #0000BB;">50</span> runs.</span></span>
-<span><span class="co">#&gt; The second best potential is <span style="color: #0000BB;">26036.58</span> (difference <span style="color: #0000BB;">350.5</span>).</span></span>
-<span><span class="co">#&gt;  configuration potential n_active runs share converged</span></span>
-<span><span class="co">#&gt;              1   26387.0       20    1  0.02         1</span></span>
-<span><span class="co">#&gt;              2   26036.6       12    1  0.02         1</span></span>
-<span><span class="co">#&gt;              3   25695.2       10    1  0.02         1</span></span>
-<span><span class="co">#&gt;              4   22939.2        1   47  0.94        47</span></span>
+<span><span class="co">#&gt; The second best potential is <span style="color: #0000BB;">26159.44</span> (difference <span style="color: #0000BB;">69.43</span>).</span></span>
+<span><span class="co">#&gt;  configuration potential gap_to_best n_active runs share converged</span></span>
+<span><span class="co">#&gt;              1   26228.9   0.0000000       17    1  0.02         1</span></span>
+<span><span class="co">#&gt;              2   26159.4   0.0130964       15    1  0.02         1</span></span>
+<span><span class="co">#&gt;              3   23202.9   0.5708082        2    1  0.02         1</span></span>
+<span><span class="co">#&gt;              4   22939.2   0.6205654        1   47  0.94        47</span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> The best configuration was reached by a single run: more starting</span></span>
 <span><span class="co">#&gt; points might find a better one.</span></span></code></pre></div>
 <p>The <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> method of the logs shows the final
 potentials of the runs in decreasing order: each plateau is a final
 configuration, and its width is the number of runs that reach it.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="fu"><a href="../reference/sim_logs.html">sim_logs</a></span><span class="op">(</span><span class="va">random_model</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="tutorial_files/figure-html/random_runs-1.png" class="r-plt" alt="Staircase plot of the final potentials of the 50 runs, by decreasing value. The first three runs reach three distinct configurations with potentials between about 25700 and 26400, and all the other runs reach the same configuration, with a potential of about 22900." width="576"></p>
+<p><img src="tutorial_files/figure-html/random_runs-1.png" class="r-plt" alt="Staircase plot of the final potentials of the 50 runs, by decreasing value. The first three runs reach three distinct configurations, two with potentials of about 26200 and one with a potential of about 23200, and all the other runs reach the same configuration, with a potential of about 22900." width="576"></p>
 <p>Most of the random starting points end in the configuration where
 Paris attracts all the trips of the region (a single active
-destination). The best random run reaches a potential of 26387.0, lower
-than the one obtained from the productions of the cities (26619.2). A
+destination). The best random run reaches a potential of 26228.9, lower
+than the one obtained from the productions of the cities (26644.5). A
 good starting point based on the data can therefore be more useful than
 many random ones.</p>
 <p>Both can be combined with a custom generator, a function of the
@@ -300,7 +335,7 @@ many random ones.</p>
 The following one adds the productions of the cities to the points
 sampled by the default generator (the centre of the simplex and
 <code>n - 1</code> random points).</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">with_production</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">context</span>, <span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">random</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blvim_simplex_initialise.html">blvim_simplex_initialise</a></span><span class="op">(</span><span class="va">context</span>, <span class="va">...</span><span class="op">)</span><span class="op">$</span><span class="va">Z</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">context</span><span class="op">$</span><span class="va">X</span> <span class="op">/</span> <span class="va">context</span><span class="op">$</span><span class="va">kappa</span>, <span class="va">random</span><span class="op">)</span></span>
@@ -313,7 +348,7 @@ sampled by the default generator (the centre of the simplex and
 <span><span class="op">)</span></span>
 <span><span class="va">logs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_logs.html">sim_logs</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span>
 <span><span class="va">logs</span><span class="op">$</span><span class="va">configuration</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">]</span></span>
-<span><span class="co">#&gt;  [1] 1 5 5 5 5 5 5 5 5 3</span></span>
+<span><span class="co">#&gt;  [1] 1 5 5 5 5 5 5 5 5 4</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="va">logs</span><span class="op">$</span><span class="va">selected</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 1</span></span></code></pre></div>
 <p>The first run, started from the productions, is selected. With
@@ -321,77 +356,115 @@ sampled by the default generator (the centre of the simplex and
 the best model of each distinct final configuration is available with
 <code><a href="../reference/sim_runs.html">sim_runs()</a></code> (and <code><a href="../reference/sim_df_runs.html">sim_df_runs()</a></code>), which shows
 the variety of the solutions.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">configurations</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_df_runs.html">sim_df_runs</a></span><span class="op">(</span><span class="va">model</span>, unique <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">configurations</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"configuration"</span>, <span class="st">"potential"</span>, <span class="st">"n_active"</span>, <span class="st">"n_runs"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;   configuration potential n_active n_runs</span></span>
-<span><span class="co">#&gt; 1             1  26619.19       21      1</span></span>
-<span><span class="co">#&gt; 2             2  26036.58       12      1</span></span>
-<span><span class="co">#&gt; 3             3  25695.16       10      1</span></span>
-<span><span class="co">#&gt; 4             4  24933.97        5      1</span></span>
+<span><span class="co">#&gt; 1             1  26644.48       24      1</span></span>
+<span><span class="co">#&gt; 2             2  26159.44       15      1</span></span>
+<span><span class="co">#&gt; 3             3  25257.30        8      1</span></span>
+<span><span class="co">#&gt; 4             4  23202.94        2      1</span></span>
 <span><span class="co">#&gt; 5             5  22939.17        1     46</span></span></code></pre></div>
+<p><code><a href="../reference/sim_configurations.html">sim_configurations()</a></code> compares these configurations with
+the selected one. It gives the gap of their potential per unit of
+production, here per trip, which multiplied by <span class="math inline">\(\alpha/\beta\)</span> is a difference between the
+mean accessibilities of the cities, in minutes (see
+<code><a href="../reference/sim_configurations.html">sim_configurations()</a></code>), the share of the visits that go to
+other destinations (<code>moved</code>), and the cities that they
+deactivate (<code>lost</code>) and activate (<code>gained</code>).</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">competitors</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_configurations.html">sim_configurations</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span>
+<span><span class="va">in_minutes</span> <span class="op">&lt;-</span> <span class="va">competitors</span><span class="op">$</span><span class="va">gap_to_best</span> <span class="op">*</span> <span class="fu"><a href="../reference/return_to_scale.html">return_to_scale</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span> <span class="op">/</span></span>
+<span>  <span class="fu"><a href="../reference/inverse_cost.html">inverse_cost</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">competitors</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"configuration"</span>, <span class="st">"n_active"</span>, <span class="st">"moved"</span><span class="op">)</span><span class="op">]</span>, <span class="va">in_minutes</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   configuration n_active     moved in_minutes</span></span>
+<span><span class="co">#&gt; 1             1       24 0.0000000   0.000000</span></span>
+<span><span class="co">#&gt; 2             2       15 0.1222549   0.439190</span></span>
+<span><span class="co">#&gt; 3             3        8 0.3115301   1.256045</span></span>
+<span><span class="co">#&gt; 4             4        2 0.5138457   3.116207</span></span>
+<span><span class="co">#&gt; 5             5        1 0.5266728   3.355042</span></span></code></pre></div>
+<p>The best competitor of the selected configuration is 0.44 minutes of
+mean accessibility below it. It moves 12% of the visits: 10 of the 24
+active cities lose their centre and Sartrouville gains one.</p>
 </div>
 <div class="section level2">
 <h2 id="reading-the-equilibrium">Reading the equilibrium<a class="anchor" aria-label="anchor" href="#reading-the-equilibrium"></a>
 </h2>
 <p>The attractivenesses at equilibrium show which cities host retail
-centres.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+centres. <code><a href="../reference/sim_active.html">sim_active()</a></code> identifies the <em>active</em>
+destinations, whose attractiveness is not negligible (see
+<code><a href="../reference/sim_active.html">sim_active()</a></code> for the precise definition: the other
+attractivenesses are zero or vanishingly small).</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">Z</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/attractiveness.html">attractiveness</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span>
-<span><span class="va">active</span> <span class="op">&lt;-</span> <span class="va">Z</span> <span class="op">&gt;</span> <span class="fl">1e-6</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">Z</span><span class="op">)</span></span>
+<span><span class="va">active</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_active.html">sim_active</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="va">Z</span><span class="op">[</span><span class="va">active</span><span class="op">]</span>, decreasing <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                 Paris                Drancy    Asnières-sur-Seine </span></span>
-<span><span class="co">#&gt;                  2533                   656                   595 </span></span>
-<span><span class="co">#&gt;  Boulogne-Billancourt           Saint-Denis       Vitry-sur-Seine </span></span>
-<span><span class="co">#&gt;                   161                   154                   139 </span></span>
-<span><span class="co">#&gt;              Nanterre                Antony            Versailles </span></span>
-<span><span class="co">#&gt;                   119                   108                    85 </span></span>
-<span><span class="co">#&gt;            Argenteuil               Créteil             Montreuil </span></span>
-<span><span class="co">#&gt;                    79                    78                    78 </span></span>
-<span><span class="co">#&gt;    Évry-Courcouronnes                 Cergy   Champigny-sur-Marne </span></span>
-<span><span class="co">#&gt;                    72                    68                    61 </span></span>
+<span><span class="co">#&gt;                  2509                   625                   600 </span></span>
+<span><span class="co">#&gt;           Saint-Denis  Boulogne-Billancourt       Vitry-sur-Seine </span></span>
+<span><span class="co">#&gt;                   149                   139                   135 </span></span>
+<span><span class="co">#&gt;              Nanterre            Versailles             Montreuil </span></span>
+<span><span class="co">#&gt;                   118                    83                    81 </span></span>
+<span><span class="co">#&gt;               Créteil            Argenteuil    Évry-Courcouronnes </span></span>
+<span><span class="co">#&gt;                    79                    79                    72 </span></span>
+<span><span class="co">#&gt;                Antony                 Cergy   Champigny-sur-Marne </span></span>
+<span><span class="co">#&gt;                    68                    68                    62 </span></span>
 <span><span class="co">#&gt; Saint-Maur-des-Fossés        Noisy-le-Grand                 Meaux </span></span>
-<span><span class="co">#&gt;                    61                    59                    56 </span></span>
-<span><span class="co">#&gt;      Corbeil-Essonnes               Chelles       Rueil-Malmaison </span></span>
-<span><span class="co">#&gt;                    48                    47                    45</span></span></code></pre></div>
-<p>Only 21 of the 45 cities keep a positive attractiveness. As the
-conversion factors are all equal to one (see below), the attractiveness
-of a city equals its incoming flow at equilibrium: Paris attracts 48% of
-the trips of the region, more than its share of the residents of the
-region (40%). The other centres are spread across the suburbs. The map
-below shows the flows between the cities (lines, flows smaller than 1
-are not shown) and the incoming flows of the destinations (discs), with
-the names of the active destinations.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<span><span class="co">#&gt;                    61                    60                    56 </span></span>
+<span><span class="co">#&gt;               Clamart      Corbeil-Essonnes               Chelles </span></span>
+<span><span class="co">#&gt;                    49                    48                    47 </span></span>
+<span><span class="co">#&gt;       Rueil-Malmaison                 Massy             Sarcelles </span></span>
+<span><span class="co">#&gt;                    46                    39                    28</span></span></code></pre></div>
+<p>Only 24 of the 45 cities are active. As the conversion factors are
+all equal to one (see below), the attractiveness of a city equals its
+incoming flow at equilibrium: Paris attracts 47% of the trips of the
+region, more than its share of the residents of the region (40%). The
+other centres are spread across the suburbs. The map below shows the
+flows between the cities (lines, flows smaller than 1 are not shown) and
+the incoming flows of the destinations (discs), with the names of the
+active destinations.</p>
+<p>The maps are drawn over the borders of the departments of
+Île-de-France, installed with the package (simplified from ADMIN EXPRESS
+COG CARTO, IGN, downloaded in December 2026, under the <a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/" class="external-link">Etalab
+Open Licence 2.0</a>). The <code>background</code> argument draws them
+below the flows and the discs, without changing the limits of the maps,
+those of the cities.</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">departments</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"idf_departments.rds"</span>, package <span class="op">=</span> <span class="st">"blvim"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">department_borders</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="va">departments</span>, fill <span class="op">=</span> <span class="cn">NA</span>, colour <span class="op">=</span> <span class="st">"grey60"</span>, linewidth <span class="op">=</span> <span class="fl">0.3</span>,</span>
+<span>  inherit.aes <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">model</span>,</span>
 <span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, show_destination <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  cut_off <span class="op">=</span> <span class="fl">1</span></span>
+<span>  cut_off <span class="op">=</span> <span class="fl">1</span>, background <span class="op">=</span> <span class="va">department_borders</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="tutorial_files/figure-html/idf_map-1.png" class="r-plt" alt="A map of the cities of Île-de-France, with discs proportional to the incoming flows of the active destinations, labelled by their names, and lines showing the flows between the cities. Paris, in the centre, has by far the largest disc. Drancy and Asnières-sur-Seine, north-east and north-west of Paris, have the next largest discs and receive the largest flows from their neighbours. Smaller centres are spread around Paris, up to Cergy, Meaux and Évry-Courcouronnes on the outskirts of the region." width="672"></p>
+<p><img src="tutorial_files/figure-html/idf_map-1.png" class="r-plt" alt="A map of the cities of Île-de-France, with discs proportional to the incoming flows of the active destinations, labelled by their names, and lines showing the flows between the cities. Paris, in the centre, has by far the largest disc. Drancy and Asnières-sur-Seine, north-east and north-west of Paris, have the next largest discs and receive the largest flows from their neighbours. Smaller centres are spread around Paris, up to Cergy, Meaux and Évry-Courcouronnes on the outskirts of the region. The department borders are drawn in light grey under the map." width="672"></p>
 <p>Paris receives visitors from most cities: 39 of the 44 other cities
 send it more than 1% of their trips. But where do the residents of each
 city shop <em>mainly</em>? Central place theory answers with the nodal
 structure of Nystuen and Dacey. <code><a href="../reference/terminals.html">terminals()</a></code> finds the
 dominant cities, i.e. the cities that receive more than the city to
 which they send their largest flow. In this model, they are exactly the
-cities with a positive attractiveness.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+active cities.</p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setequal</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="fu"><a href="../reference/terminals.html">terminals</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="va">active</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
 <p><code><a href="../reference/nd_graph.html">nd_graph()</a></code> gives the nodal flows, i.e. the largest flow
 of each other city. Here, each of them goes directly to a retail centre,
 so they define the catchment areas of the centres.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">nodal</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nd_graph.html">nd_graph</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">nodal</span><span class="op">$</span><span class="va">to</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="../reference/terminals.html">terminals</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] TRUE</span></span>
 <span><span class="va">catchments</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/split.html" class="external-link">split</a></span><span class="op">(</span><span class="va">cities</span><span class="op">$</span><span class="va">name</span><span class="op">[</span><span class="va">nodal</span><span class="op">$</span><span class="va">from</span><span class="op">]</span>, <span class="va">cities</span><span class="op">$</span><span class="va">name</span><span class="op">[</span><span class="va">nodal</span><span class="op">$</span><span class="va">to</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/lengths.html" class="external-link">lengths</a></span><span class="op">(</span><span class="va">catchments</span><span class="op">)</span></span>
-<span><span class="co">#&gt;               Antony   Asnières-sur-Seine Boulogne-Billancourt </span></span>
-<span><span class="co">#&gt;                    1                    9                    1 </span></span>
-<span><span class="co">#&gt;               Drancy                Paris </span></span>
-<span><span class="co">#&gt;                    9                    4</span></span></code></pre></div>
+<span><span class="co">#&gt; Asnières-sur-Seine             Drancy              Paris </span></span>
+<span><span class="co">#&gt;                  9                  8                  4</span></span></code></pre></div>
 <p><code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> represents the nodal flows with
 <code>flows = "nodal"</code>. Combined with the attractivenesses, this
 gives a map of the catchment areas, which stand out when the arrows are
@@ -400,17 +473,17 @@ colours the arrows by a value of the flows, evaluated in the columns of
 the individual flows (those of
 <code>fortify(model, with_positions = TRUE, with_names = TRUE)</code>),
 here the name of their destination, <code>destination_name</code>.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">model</span>, <span class="st">"nodal"</span>,</span>
 <span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, show_attractiveness <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  flow_colour_by <span class="op">=</span> <span class="va">destination_name</span></span>
+<span>  flow_colour_by <span class="op">=</span> <span class="va">destination_name</span>, background <span class="op">=</span> <span class="va">department_borders</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"centre"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="tutorial_files/figure-html/idf_nodal-1.png" class="r-plt" alt="A map of the retail centres of Île-de-France, shown as discs whose size grows with their attractiveness and labelled by their names, with lines linking each other city to the centre where its residents mainly shop, the line width growing with the flow and its colour giving the centre, with a legend of the five centres. Drancy and Asnières-sur-Seine, north-east and north-west of Paris, are linked to about ten cities each, Paris to a few of its neighbours, Boulogne-Billancourt and Antony to one city each, and the other centres to no other city." width="672"></p>
+<p><img src="tutorial_files/figure-html/idf_nodal-1.png" class="r-plt" alt="A map of the retail centres of Île-de-France, shown as discs whose size grows with their attractiveness and labelled by their names, with lines linking each other city to the centre where its residents mainly shop, the line width growing with the flow and its colour giving the centre, with a legend of the three centres. Drancy and Asnières-sur-Seine, north-east and north-west of Paris, are linked to about ten cities each, Paris to four of its neighbours, and the other centres to no other city. The department borders are drawn in light grey under the map." width="672"></p>
 <p>Paris is the main destination of only a few of its neighbours: the
 residents of most cities shop mainly in a closer suburban centre, and
-partly in Paris. The other 16 centres are the main destination of no
+partly in Paris. The other 21 centres are the main destination of no
 other city: more than half of their incoming flow comes from their own
 residents.</p>
 <p>Do the catchment areas follow the administrative borders? The cities
@@ -424,13 +497,14 @@ variables of the locations, and the arrows by whether they stay in the
 department of their origin, with an expression of the prefixed variables
 of their two ends,
 <code>origin_department == destination_department</code>.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/destination_variables.html">destination_variables</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>department <span class="op">=</span> <span class="va">cities</span><span class="op">$</span><span class="va">department</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">model</span>, <span class="st">"nodal"</span>,</span>
 <span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, show_attractiveness <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  disk_colour_by <span class="op">=</span> <span class="va">department</span>,</span>
-<span>  flow_colour_by <span class="op">=</span> <span class="va">origin_department</span> <span class="op">==</span> <span class="va">destination_department</span></span>
+<span>  flow_colour_by <span class="op">=</span> <span class="va">origin_department</span> <span class="op">==</span> <span class="va">destination_department</span>,</span>
+<span>  background <span class="op">=</span> <span class="va">department_borders</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_colour_manual</a></span><span class="op">(</span></span>
 <span>    values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"TRUE"</span> <span class="op">=</span> <span class="st">"grey50"</span>, <span class="st">"FALSE"</span> <span class="op">=</span> <span class="st">"darkred"</span><span class="op">)</span>,</span>
@@ -438,8 +512,8 @@ of their two ends,
 <span>  <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"nodal flow"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="tutorial_files/figure-html/idf_departments-1.png" class="r-plt" alt="The map of the nodal flows with the disks of the attractivenesses coloured by department, and the arrows in grey when they stay in the department of their origin and in dark red when they cross a border. The arrows to Drancy and Asnières-sur-Seine are mostly grey, but those from Sarcelles and Fontenay-sous-Bois to Drancy, from Épinay-sur-Seine, Saint-Ouen-sur-Seine and Sartrouville to Asnières-sur-Seine, from Massy to Antony and all the arrows to Paris are dark red." width="672"></p>
-<p>10 of the 24 nodal flows cross a department border: the catchment
+<p><img src="tutorial_files/figure-html/idf_departments-1.png" class="r-plt" alt="The map of the nodal flows with the disks of the attractivenesses coloured by department, and the arrows in grey when they stay in the department of their origin and in dark red when they cross a border. The arrows to Drancy and Asnières-sur-Seine are mostly grey, but the one from Fontenay-sous-Bois to Drancy, those from Épinay-sur-Seine, Saint-Ouen-sur-Seine and Sartrouville to Asnières-sur-Seine and all the arrows to Paris are dark red. The department borders are drawn in light grey under the map." width="672"></p>
+<p>8 of the 21 nodal flows cross a department border: the catchment
 areas of the two large suburban centres extend over the neighbouring
 departments, and Paris, a department on its own, draws its nodal flows
 only from the other departments.</p>
@@ -449,11 +523,11 @@ exponential of the entropy of the incoming flows, which ranges from 1
 when a single destination attracts everything to the number of
 destinations when the flows are evenly spread), and the mean travel
 time.</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/diversity.html">diversity</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 7.529913</span></span>
-<span><span class="fu">mean_time</span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 4.731604</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 8.057376</span></span>
+<span><span class="fu"><a href="../reference/mean_cost.html">mean_cost</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 4.424641</span></span></code></pre></div>
 <p>The concentration of the retail activity in a few centres makes the
 trips longer than in the static model with uniform attractivenesses (3.5
 minutes).</p>
@@ -465,9 +539,10 @@ minutes).</p>
 combinations of a set of values of <span class="math inline">\(\alpha\)</span> and <span class="math inline">\(\beta\)</span>. With
 <code>shared_start = TRUE</code>, the starting points are generated once
 and shared by all the models. <code><a href="../reference/sim_df.html">sim_df()</a></code> turns the result
-into a data frame with one row per model, to which we add our own
-statistics.</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+into a data frame with one row per model, with columns that summarise
+the models (among which <code>diversity</code> and
+<code>mean_cost</code>), to which we add our own statistics.</p>
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span></span>
 <span><span class="va">models</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/grid_blvim.html">grid_blvim</a></span><span class="op">(</span><span class="va">times</span>, <span class="va">trips</span>,</span>
 <span>  alphas <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.1</span>, <span class="fl">1.2</span>, <span class="fl">1.3</span><span class="op">)</span>, betas <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">4</span>, <span class="fl">5</span>, <span class="fl">6</span><span class="op">)</span>,</span>
@@ -477,49 +552,131 @@ statistics.</p>
 <span><span class="op">)</span></span>
 <span><span class="va">models_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_df.html">sim_df</a></span><span class="op">(</span><span class="va">models</span><span class="op">)</span></span>
 <span><span class="va">models_df</span><span class="op">$</span><span class="va">scale</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="va">models_df</span><span class="op">$</span><span class="va">beta</span></span>
-<span><span class="va">models_df</span><span class="op">$</span><span class="va">active</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">models</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="../reference/attractiveness.html">attractiveness</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">1e-6</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="../reference/attractiveness.html">attractiveness</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="op">}</span><span class="op">)</span></span>
+<span><span class="va">models_df</span><span class="op">$</span><span class="va">active</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="fu"><a href="../reference/grid_sim_active.html">grid_sim_active</a></span><span class="op">(</span><span class="va">models</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">models_df</span><span class="op">$</span><span class="va">paris_share</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">models</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="../reference/attractiveness.html">attractiveness</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="../reference/attractiveness.html">attractiveness</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
-<span><span class="va">models_df</span><span class="op">$</span><span class="va">mean_time</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">models</span>, <span class="va">mean_time</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">models_df</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  <span class="st">"alpha"</span>, <span class="st">"scale"</span>, <span class="st">"active"</span>, <span class="st">"diversity"</span>, <span class="st">"paris_share"</span>, <span class="st">"mean_time"</span></span>
+<span>  <span class="st">"alpha"</span>, <span class="st">"scale"</span>, <span class="st">"active"</span>, <span class="st">"diversity"</span>, <span class="st">"paris_share"</span>, <span class="st">"mean_cost"</span></span>
 <span><span class="op">)</span><span class="op">]</span>, digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="co">#&gt;    alpha scale active diversity paris_share mean_time</span></span>
-<span><span class="co">#&gt; 1    1.1     3     37      14.6        0.42       1.6</span></span>
-<span><span class="co">#&gt; 2    1.2     3     28      11.7        0.42       2.2</span></span>
-<span><span class="co">#&gt; 3    1.3     3     28      11.3        0.43       2.3</span></span>
-<span><span class="co">#&gt; 4    1.1     4     30      10.7        0.45       3.5</span></span>
-<span><span class="co">#&gt; 5    1.2     4     21       7.5        0.48       4.7</span></span>
-<span><span class="co">#&gt; 6    1.3     4      7       3.3        0.59       8.1</span></span>
-<span><span class="co">#&gt; 7    1.1     5     14       5.0        0.54       7.1</span></span>
-<span><span class="co">#&gt; 8    1.2     5      3       2.4        0.65      10.7</span></span>
-<span><span class="co">#&gt; 9    1.3     5      1       1.0        1.00      15.6</span></span>
+<span><span class="co">#&gt;    alpha scale active diversity paris_share mean_cost</span></span>
+<span><span class="co">#&gt; 1    1.1     3     38      14.9        0.41       1.6</span></span>
+<span><span class="co">#&gt; 2    1.2     3     34      13.0        0.42       1.8</span></span>
+<span><span class="co">#&gt; 3    1.3     3     31      11.9        0.43       2.1</span></span>
+<span><span class="co">#&gt; 4    1.1     4     27      10.2        0.45       3.7</span></span>
+<span><span class="co">#&gt; 5    1.2     4     24       8.1        0.47       4.4</span></span>
+<span><span class="co">#&gt; 6    1.3     4      9       3.8        0.57       7.4</span></span>
+<span><span class="co">#&gt; 7    1.1     5     12       4.3        0.57       7.6</span></span>
+<span><span class="co">#&gt; 8    1.2     5      5       2.8        0.62       9.6</span></span>
+<span><span class="co">#&gt; 9    1.3     5      3       2.4        0.67      10.8</span></span>
 <span><span class="co">#&gt; 10   1.1     6      3       2.4        0.66      11.2</span></span>
-<span><span class="co">#&gt; 11   1.2     6      1       1.0        1.00      15.6</span></span>
-<span><span class="co">#&gt; 12   1.3     6      1       1.0        1.00      15.6</span></span></code></pre></div>
+<span><span class="co">#&gt; 11   1.2     6      3       2.3        0.69      11.4</span></span>
+<span><span class="co">#&gt; 12   1.3     6      3       2.1        0.74      11.8</span></span></code></pre></div>
 <p><code><a href="../reference/grid_autoplot.html">grid_autoplot()</a></code> shows the models side by side, one panel
 per row of the data frame, here with the incoming flows of the
 destinations on the map.</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/grid_autoplot.html">grid_autoplot</a></span><span class="op">(</span><span class="va">models_df</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"alpha = "</span>, <span class="va">alpha</span>, <span class="st">", scale = "</span>, <span class="va">scale</span><span class="op">)</span>,</span>
-<span>  flows <span class="op">=</span> <span class="st">"destination"</span>, with_positions <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  flows <span class="op">=</span> <span class="st">"destination"</span>, with_positions <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  background <span class="op">=</span> <span class="va">department_borders</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>axis.text <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span>, axis.ticks <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="tutorial_files/figure-html/idf_grid-1.png" class="r-plt" alt="Twelve small maps of Île-de-France, one per pair of parameters, with alpha equal to 1.1, 1.2 and 1.3 in rows and the cost scale equal to 3, 4, 5 and 6 minutes in columns. Each map shows the incoming flows of the destinations as discs. With a cost scale of 3 minutes, many small centres surround a large disc for Paris. The number of centres decreases to the right and to the bottom, and the last maps show a single disc, Paris, from a cost scale of 5 minutes with alpha equal to 1.3 and of 6 minutes with alpha equal to 1.2." width="720"></p>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span></span>
+<span>    axis.text <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span>, axis.ticks <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>    panel.grid <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+<p><img src="tutorial_files/figure-html/idf_grid-1.png" class="r-plt" alt="Twelve small maps of Île-de-France, one per pair of parameters, with alpha equal to 1.1, 1.2 and 1.3 in rows and the cost scale equal to 3, 4, 5 and 6 minutes in columns. Each map shows the incoming flows of the destinations as discs. With a cost scale of 3 minutes, many small centres surround a large disc for Paris. The number of centres decreases to the right and to the bottom, and the last maps show only three discs, Paris, Drancy and Asnières-sur-Seine, from a cost scale of 5 minutes with alpha equal to 1.3 and of 6 minutes with any alpha. The department borders are drawn in light grey under the maps." width="720"></p>
 <p>Larger values of <span class="math inline">\(\alpha\)</span> and of
 the cost scale <span class="math inline">\(1/\beta\)</span> concentrate
 the retail activity: fewer centres, a larger share for Paris and longer
-trips. Above a cost scale of about 5 minutes, the retail structure
-collapses into a single centre, Paris, all the sooner as <span class="math inline">\(\alpha\)</span> is large. Small changes of the
-parameters can therefore lead to completely different equilibria;
-<code><a href="../articles/grid.html">vignette("grid")</a></code> shows how to explore these changes on
-larger grids, and <code><a href="../articles/stability.html">vignette("stability")</a></code> how to measure the
-stability of an equilibrium and its sensitivity to the parameters.</p>
+trips. From a cost scale of about 5 minutes, the retail structure
+reduces to three centres, Paris, Drancy and Asnières-sur-Seine, all the
+sooner as <span class="math inline">\(\alpha\)</span> is large. Small
+changes of the parameters can therefore lead to completely different
+equilibria; <code><a href="../articles/grid.html">vignette("grid")</a></code> shows how to explore these
+changes on larger grids, and <code><a href="../articles/stability.html">vignette("stability")</a></code> how to
+measure the stability of an equilibrium and its sensitivity to the
+parameters.</p>
+</div>
+<div class="section level2">
+<h2 id="trips-inside-the-cities">Trips inside the cities<a class="anchor" aria-label="anchor" href="#trips-inside-the-cities"></a>
+</h2>
+<p>So far, the trips that stay in their city are free: the diagonal of
+<code>times</code> is zero. This favours the local trips, all the more
+as the cost scale is small, while a trip inside a large city can take
+longer than a trip to a small neighbouring one. A simple estimate of the
+travel time inside a city treats it as a disc of the same area: the mean
+distance between two random points of a disc of radius <span class="math inline">\(R\)</span> is <span class="math inline">\(128R/(45\pi)\)</span>, about <span class="math inline">\(0.9R\)</span>, which we convert into minutes at an
+average speed of 30 km/h.</p>
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">radius</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">cities</span><span class="op">$</span><span class="va">area</span> <span class="op">/</span> <span class="va">pi</span><span class="op">)</span></span>
+<span><span class="va">inside</span> <span class="op">&lt;-</span> <span class="fl">128</span> <span class="op">*</span> <span class="va">radius</span> <span class="op">/</span> <span class="op">(</span><span class="fl">45</span> <span class="op">*</span> <span class="va">pi</span><span class="op">)</span> <span class="op">/</span> <span class="fl">30</span> <span class="op">*</span> <span class="fl">60</span></span>
+<span><span class="va">times_inside</span> <span class="op">&lt;-</span> <span class="va">times</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="va">times_inside</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">inside</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">inside</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. </span></span>
+<span><span class="co">#&gt;   1.588   2.388   2.973   3.186   3.572  10.487</span></span></code></pre></div>
+<p>These times range from 1.6 to 10.5 minutes (Paris), always below the
+time to the nearest other city: the cheapest destination of the
+residents is still their own city. The calibration of the cost scale
+changes nonetheless, as staying is no longer free.</p>
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">inside_calibration</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="../reference/calibrate_beta.html">calibrate_beta</a></span><span class="op">(</span><span class="va">times_inside</span>, <span class="va">trips</span>,</span>
+<span>  local_share <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.75</span>, <span class="fl">0.5</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">inside_calibration</span></span>
+<span><span class="co">#&gt; [1] 2.093249 3.314654</span></span></code></pre></div>
+<p>The same shares of local trips now need much smaller cost scales (2.1
+and 3.3 minutes instead of 3.8 and 5.6). We compare the equilibrium of
+the previous sections (zero diagonal, scale of 4 minutes) to two
+equilibria with the times inside the cities: at the same scale, and at
+the scale that gives the same share of local trips in the static model
+with uniform attractivenesses.</p>
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">local_share</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">model</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu"><a href="../reference/flows.html">flows</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">trips</span><span class="op">)</span></span>
+<span><span class="va">inside_scales</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  <span class="fl">4</span>,</span>
+<span>  <span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="../reference/calibrate_beta.html">calibrate_beta</a></span><span class="op">(</span><span class="va">times_inside</span>, <span class="va">trips</span>,</span>
+<span>    local_share <span class="op">=</span> <span class="fu">local_share</span><span class="op">(</span><span class="fu"><a href="../reference/static_blvim.html">static_blvim</a></span><span class="op">(</span><span class="va">times</span>, <span class="va">trips</span>, <span class="fl">1.2</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">4</span>,</span>
+<span>      Z <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">cities</span><span class="op">)</span><span class="op">)</span>, bipartite <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>    <span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">inside_models</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">inside_scales</span>, <span class="kw">function</span><span class="op">(</span><span class="va">scale</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="../reference/blvim.html">blvim</a></span><span class="op">(</span><span class="va">times_inside</span>, <span class="va">trips</span>, <span class="fl">1.2</span>, <span class="fl">1</span> <span class="op">/</span> <span class="va">scale</span>,</span>
+<span>    Z <span class="op">=</span> <span class="fu"><a href="../reference/blvim_initialise.html">blvim_initialise</a></span><span class="op">(</span><span class="va">with_production</span>, n <span class="op">=</span> <span class="fl">49</span><span class="op">)</span>,</span>
+<span>    bipartite <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>    origin_data <span class="op">=</span> <span class="va">locations</span>, destination_data <span class="op">=</span> <span class="va">locations</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
+<span><span class="va">compared</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span>, <span class="va">inside_models</span><span class="op">)</span></span>
+<span><span class="va">comparison</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  diagonal <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"zero"</span>, <span class="st">"inside"</span>, <span class="st">"inside"</span><span class="op">)</span>,</span>
+<span>  scale <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="va">inside_scales</span><span class="op">)</span>,</span>
+<span>  active <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">compared</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="../reference/sim_active.html">sim_active</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  paris_share <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">compared</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="fu"><a href="../reference/attractiveness.html">attractiveness</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="../reference/attractiveness.html">attractiveness</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">}</span><span class="op">)</span>,</span>
+<span>  local_share <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">compared</span>, <span class="va">local_share</span><span class="op">)</span>,</span>
+<span>  mean_cost <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">compared</span>, <span class="va">mean_cost</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">comparison</span>, digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   diagonal scale active paris_share local_share mean_cost</span></span>
+<span><span class="co">#&gt; 1     zero   4.0     24        0.47        0.65       4.4</span></span>
+<span><span class="co">#&gt; 2   inside   4.0      7        0.50        0.46      12.2</span></span>
+<span><span class="co">#&gt; 3   inside   2.2     32        0.40        0.77       7.2</span></span></code></pre></div>
+<p>At the same cost scale, the times inside the cities reduce the share
+of the local trips and concentrate the retail activity: the number of
+active centres drops from 24 to 7, and the mean trip is more than twice
+as long. At the scale that keeps the same share of local trips with
+uniform attractivenesses, the effect is reversed: the costs between the
+cities matter more relative to staying, and the activity spreads over 32
+centres, with a smaller share for Paris (40% instead of 47%). The
+diagonal of the costs is thus a modelling choice in its own right, as
+important as the cost scale, and the calibration of the scale must be
+done with the costs actually used.</p>
 </div>
 <div class="section level2">
 <h2 id="conversion-factors">Conversion factors<a class="anchor" aria-label="anchor" href="#conversion-factors"></a>
@@ -527,14 +684,15 @@ stability of an equilibrium and its sensitivity to the parameters.</p>
 <p>So far, one unit of attractiveness was sustained by one visit in all
 the cities. In practice, the number of visits needed to sustain the same
 attractiveness varies between places: when the attractiveness is
-interpreted as a shopping floor space, for instance, a unit of floor
-space needs more visitors where it is more costly to run. The conversion
+interpreted as a shopping floor space, for instance, the large stores of
+a city centre can need more visitors per unit of floor space than the
+smaller shops of the suburbs to remain attractive. The conversion
 factors <span class="math inline">\(\kappa_j\)</span> of
 <code><a href="../reference/blvim.html">blvim()</a></code> model this: at equilibrium, the incoming flow of
 city <span class="math inline">\(j\)</span> is <span class="math inline">\(\kappa_j Z_j\)</span>. Let us assume that a unit
 of attractiveness needs twice as many visits in Paris as in the
 suburbs.</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">kappa</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">cities</span><span class="op">$</span><span class="va">name</span> <span class="op">==</span> <span class="st">"Paris"</span>, <span class="fl">2</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span></span>
 <span><span class="va">paris_kappa</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/blvim.html">blvim</a></span><span class="op">(</span><span class="va">times</span>, <span class="va">trips</span>, <span class="fl">1.2</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">5</span>,</span>
@@ -555,12 +713,12 @@ share of the trips of the region that go to Paris, and leaves room for
 more centres in the suburbs. We compare the incoming flows, as the
 attractivenesses of the two models are no longer in the same unit for
 Paris.</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">compare</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">model</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">flow</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/destination_flow.html">destination_flow</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    paris_share <span class="op">=</span> <span class="va">flow</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">flow</span><span class="op">)</span>,</span>
-<span>    active <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">flow</span> <span class="op">&gt;</span> <span class="fl">1e-6</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">flow</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    active <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="../reference/sim_active.html">sim_active</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    diversity <span class="op">=</span> <span class="fu"><a href="../reference/diversity.html">diversity</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span></span>
@@ -569,34 +727,39 @@ Paris.</p>
 <span>  paris_kappa <span class="op">=</span> <span class="fu">compare</span><span class="op">(</span><span class="va">paris_kappa</span><span class="op">)</span></span>
 <span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="co">#&gt;             paris_share active diversity</span></span>
-<span><span class="co">#&gt; same_kappa         0.65      3      2.44</span></span>
-<span><span class="co">#&gt; paris_kappa        0.46      9      4.66</span></span></code></pre></div>
+<span><span class="co">#&gt; same_kappa         0.62      5      2.81</span></span>
+<span><span class="co">#&gt; paris_kappa        0.45      9      4.64</span></span></code></pre></div>
 <p>The two models share their costs and locations, so they can be
 gathered in a <code><a href="../reference/sim_list.html">sim_list()</a></code> and compared on the same map with
 <code><a href="../reference/grid_autoplot.html">grid_autoplot()</a></code>.</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">kappa_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_df.html">sim_df</a></span><span class="op">(</span><span class="fu"><a href="../reference/sim_list.html">sim_list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">same_kappa</span>, <span class="va">paris_kappa</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">kappa_df</span><span class="op">$</span><span class="va">paris</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"same conversion factor"</span>, <span class="st">"conversion factor 2 for Paris"</span><span class="op">)</span>,</span>
 <span>  levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"same conversion factor"</span>, <span class="st">"conversion factor 2 for Paris"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/grid_autoplot.html">grid_autoplot</a></span><span class="op">(</span><span class="va">kappa_df</span>, <span class="va">paris</span>,</span>
-<span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, show_destination <span class="op">=</span> <span class="cn">TRUE</span>, cut_off <span class="op">=</span> <span class="fl">1</span></span>
+<span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, show_destination <span class="op">=</span> <span class="cn">TRUE</span>, cut_off <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  background <span class="op">=</span> <span class="va">department_borders</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>axis.text <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span>, axis.ticks <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="tutorial_files/figure-html/idf_kappa-1.png" class="r-plt" alt="Two maps of Île-de-France with the flows between the cities and the incoming flows of the destinations, for a cost scale of 5 minutes. On the left, with the same conversion factor everywhere, almost all the flows go to Paris and to two other centres north of Paris. On the right, with a conversion factor of 2 for Paris, Paris has a smaller disc and several suburban centres around it receive the flows of their neighbours." width="720"></p>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span></span>
+<span>    axis.text <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span>, axis.ticks <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>    panel.grid <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+<p><img src="tutorial_files/figure-html/idf_kappa-1.png" class="r-plt" alt="Two maps of Île-de-France with the flows between the cities and the incoming flows of the destinations, for a cost scale of 5 minutes. On the left, with the same conversion factor everywhere, almost all the flows go to Paris and to two other centres north of Paris, the small remainder to two centres on the outskirts of the region. On the right, with a conversion factor of 2 for Paris, Paris has a smaller disc and several suburban centres around it receive the flows of their neighbours. The department borders are drawn in light grey under the maps." width="720"></p>
 <p><code><a href="../reference/location_autoplot.html">location_autoplot()</a></code> maps any value attached to the
 destinations. The difference of the incoming flows of the two models
 shows in a single map the visitors that the suburban centres take from
 Paris: the total number of trips is the same in both models, so the
-gains balance the loss of Paris. The default title of the size legend is
-the expression of the value, too long here: <code><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs()</a></code> replaces
-it, and the legends go below the map.</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+gains balance the losses, mostly the loss of Paris. The default title of
+the size legend is the expression of the value, too long here:
+<code><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs()</a></code> replaces it, and the legends go below the map.</p>
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/location_autoplot.html">location_autoplot</a></span><span class="op">(</span><span class="va">paris_kappa</span>,</span>
 <span>  <span class="fu"><a href="../reference/destination_flow.html">destination_flow</a></span><span class="op">(</span><span class="va">paris_kappa</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="../reference/destination_flow.html">destination_flow</a></span><span class="op">(</span><span class="va">same_kappa</span><span class="op">)</span>,</span>
-<span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>, cut_off <span class="op">=</span> <span class="fl">1</span></span>
+<span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span>, cut_off <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  background <span class="op">=</span> <span class="va">department_borders</span></span>
 <span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span></span>
@@ -604,7 +767,7 @@ it, and the legends go below the map.</p>
 <span>    legend.position <span class="op">=</span> <span class="st">"bottom"</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>size <span class="op">=</span> <span class="st">"change in visits"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="tutorial_files/figure-html/idf_kappa_difference-1.png" class="r-plt" alt="Map of Île-de-France with one disc per destination whose incoming flow changes by more than 1 between the two models. Paris has the largest disc, coloured as a loss. Eight suburban centres around it, the largest being Vitry-sur-Seine and Boulogne-Billancourt, have smaller discs coloured as gains. The legends of the sign and of the size of the change in visits are below the map." width="576"></p>
+<p><img src="tutorial_files/figure-html/idf_kappa_difference-1.png" class="r-plt" alt="Map of Île-de-France with one disc per destination whose incoming flow changes by more than 1 between the two models. Paris has the largest disc, coloured as a loss, as are two small discs on the outskirts of the region, Cergy and Évry-Courcouronnes. Seven suburban centres around Paris, the largest being Vitry-sur-Seine, Drancy and Boulogne-Billancourt, have smaller discs coloured as gains. The legends of the sign and of the size of the change in visits are below the map. The department borders are drawn in light grey under the map." width="576"></p>
 <p>Note that the generator of starting points takes the conversion
 factors into account: the default generator samples attractivenesses
 that satisfy <span class="math inline">\(\sum_j \kappa_j Z_j = \sum_i
@@ -615,6 +778,10 @@ by the conversion factors.</p>
 <h2 id="where-to-go-next">Where to go next<a class="anchor" aria-label="anchor" href="#where-to-go-next"></a>
 </h2>
 <ul>
+<li>
+<code><a href="../articles/graphics.html">vignette("graphics")</a></code> presents all the graphical
+representations of the models used above (flow matrices, maps, nodal
+structures, colours and names) and their options.</li>
 <li>
 <code><a href="../articles/grid.html">vignette("grid")</a></code> explores the parameter space
 systematically, with summaries, clustering and graphical representations
@@ -629,6 +796,13 @@ equilibria and their sensitivity to <span class="math inline">\(\alpha\)</span> 
 <li>
 <code><a href="../articles/theory.html">vignette("theory")</a></code> presents the model of Harris and
 Wilson and its variants.</li>
+<li>The <a href="https://fabrice-rossi.github.io/blvim/articles/french-cities.html">case
+study of the French cities</a> on the package website applies the tools
+of <code><a href="../articles/grid.html">vignette("grid")</a></code> to a bipartite model.</li>
+<li>The <a href="https://fabrice-rossi.github.io/blvim/articles/khabur.html">case
+study of the Khabur Triangle</a> on the package website explores
+archaeological settlement data, with the greedy search and parallel
+computation on hundreds of sites.</li>
 </ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

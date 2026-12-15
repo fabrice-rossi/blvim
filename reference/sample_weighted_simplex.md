@@ -34,10 +34,12 @@ sample_weighted_simplex(
 
 - kappa:
 
-  A numeric vector of length at least two containing finite, strictly
-  positive weights. These weights define the simplex constraint \\\sum_j
-  \kappa_j Z_j=C\\. The length of `kappa` is the ambient dimension
-  \\d\\.
+  A non-empty numeric vector containing finite, strictly positive
+  weights. These weights define the simplex constraint \\\sum_j \kappa_j
+  Z_j=C\\. The length of `kappa` is the ambient dimension \\d\\. When
+  \\d=1\\, the simplex is the single point \\C/\kappa_1\\, without
+  proper faces: all the points are this interior point and
+  `face_fraction` and `points_per_face` are ignored.
 
 - C:
 

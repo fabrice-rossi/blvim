@@ -19,6 +19,9 @@ sim_stability(sim, tolerance = 1e-06, active_tolerance = NULL, ...)
 
 # S3 method for class 'sim_list'
 sim_stability(sim, ...)
+
+# S3 method for class 'sim_stability'
+summary(object, ...)
 ```
 
 ## Arguments
@@ -45,6 +48,10 @@ sim_stability(sim, ...)
   `NULL` uses the tolerance of the model (see the Tolerance of the
   active destinations section of
   [`sim_active()`](https://fabrice-rossi.github.io/blvim/reference/sim_active.md))
+
+- object:
+
+  an object of class `sim_stability` produced by `sim_stability()`
 
 ## Value
 
@@ -143,6 +150,12 @@ The analysis is meaningful at an equilibrium only, i.e. for a converged
 model (see
 [`sim_converged()`](https://fabrice-rossi.github.io/blvim/reference/sim_converged.md)).
 
+The printed representation of the result is a summary of the analysis
+(status, number of active destinations, stability margin, slowest
+relaxation time and largest eigenvalues).
+[`summary()`](https://rdrr.io/r/base/summary.html) returns the result
+itself, so that it prints the same summary.
+
 ## See also
 
 [`sim_stability_margin()`](https://fabrice-rossi.github.io/blvim/reference/sim_stability_margin.md),
@@ -173,13 +186,13 @@ stability
 #> • Slowest relaxation time: 2.3.
 #> • Largest eigenvalues: -0.4347, -0.63, -0.6396, -0.7985, -0.848 (and 7 more).
 stability$eigenvalues
-#>  [1] -0.4346899 -0.6300408 -0.6395749 -0.7984522 -0.8480084 -0.9202801
-#>  [7] -0.9399668 -0.9767000 -0.9864179 -0.9890369 -0.9966107 -0.9991713
+#>  [1] -0.4346903 -0.6300409 -0.6395746 -0.7984520 -0.8480085 -0.9202801
+#>  [7] -0.9399667 -0.9767000 -0.9864179 -0.9890369 -0.9966107 -0.9991713
 stability$slowest_direction
 #>         75056         13055         69123         31555         06088 
-#> -4.911542e-04 -1.725885e-06  0.000000e+00 -8.034759e-05  2.935973e-07 
+#> -4.911536e-04 -1.725908e-06  0.000000e+00 -8.034789e-05  2.936012e-07 
 #>         44109         34172         67482         33063         59350 
-#> -7.024686e-01  3.985570e-06 -4.332975e-07  2.818678e-03  1.127957e-04 
+#> -7.024686e-01  3.985607e-06 -4.332974e-07  2.818679e-03  1.127957e-04 
 #>         35238         83137         51454         42218         76351 
-#>  7.116138e-01  0.000000e+00  1.240605e-04  5.090274e-06 -1.163650e-02 
+#>  7.116138e-01  0.000000e+00  1.240603e-04  5.090269e-06 -1.163651e-02 
 ```

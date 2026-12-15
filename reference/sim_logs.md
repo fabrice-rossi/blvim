@@ -36,10 +36,10 @@ sim_logs(sim, configuration_tolerance = NULL, active_tolerance = NULL)
 
 ## Value
 
-A data frame of class `blvim_logs` with one row per starting point and
-the following columns:
+A data frame of class `blvim_logs` with one row per run (ascent) of the
+algorithm and the following columns:
 
-- `run`: index of the run, from 1 to the number of starting points;
+- `run`: index of the run, from 1 to the number of runs;
 
 - `potential`: final value of the potential;
 
@@ -52,9 +52,9 @@ the following columns:
 - `gap`: final duality gap (see the Convergence section of
   [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md));
 
-- `evaluations`: number of evaluations of the potential (gradient
-  algorithms) or of the flows (Newton method, `"linear"` and
-  `"quadratic"`);
+- `evaluations`: number of evaluations of the potential (gradient and
+  sequential quadratic programming algorithms) or of the flows (Newton
+  method, `"linear"` and `"quadratic"`);
 
 - `n_active`: number of active destinations of the final configuration;
 
@@ -63,11 +63,47 @@ the following columns:
 - `selected`: whether the run is the one returned by
   [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md).
 
+With `search = "local"` in
+[`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
+and for the models computed by the greedy search of
+[`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md),
+three additional columns describe the moves of the search:
+
+- `move`: the kind of move that gave the starting point of the run
+  (`"start"` for a starting point given by `Z`, `"large beta"`,
+  `"warm start"`, `"kill"`, `"activate"`, `"swap"`, `"random"`,
+  `"perturbation"` or `"neighbour"`, see the Local search section of
+  [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
+  and the Greedy search section of
+  [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md));
+
+- `destinations`: the destinations concerned by the move, as a character
+  string (for instance `"2 -> 12"` for a swap of the active destination
+  2 and the inactive destination 12, `"-3 -7 +12"` for a perturbation
+  that removes the active destinations 3 and 7 and adds the inactive
+  destination 12), the number of active destinations of the starting
+  point for `"random"`, `NA` for the other moves;
+
+- `accepted`: whether the move was accepted, i.e. whether the run
+  improved the potential of the search and became its current maximum.
+
+The data frame has a `production` attribute, the total production of the
+model \\\sum_iX_i\\, with which
+[`summary.blvim_logs()`](https://fabrice-rossi.github.io/blvim/reference/summary.blvim_logs.md)
+gives the gaps of the potentials per unit of production (see
+[`sim_configurations()`](https://fabrice-rossi.github.io/blvim/reference/sim_configurations.md)).
+
 ## Details
 
-The rows are in the same order as the starting points supplied to
+Without local or greedy search, the rows are in the same order as the
+starting points supplied to
 [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md).
-Run summaries are retained independently of the value of `keep_runs`.
+With `search = "local"`, they give the runs of the starting points, in
+their order, followed by those of the local search, in the order in
+which they were computed; for a model of the greedy search of
+[`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md),
+they give all its ascents, in the order in which they were computed. Run
+summaries are retained independently of the value of `keep_runs`.
 
 The final configuration of a run is described by its rescaled
 attractivenesses \\U_j = \kappa_j Z_j / \sum_k \kappa_k Z_k\\. A
@@ -120,7 +156,8 @@ when they are available.
 [`sim_runs()`](https://fabrice-rossi.github.io/blvim/reference/sim_runs.md),
 [`sim_diagnostic()`](https://fabrice-rossi.github.io/blvim/reference/sim_diagnostic.md),
 [`summary.blvim_logs()`](https://fabrice-rossi.github.io/blvim/reference/summary.blvim_logs.md),
-[`autoplot.blvim_logs()`](https://fabrice-rossi.github.io/blvim/reference/autoplot.blvim_logs.md)
+[`autoplot.blvim_logs()`](https://fabrice-rossi.github.io/blvim/reference/autoplot.blvim_logs.md),
+[`sim_configurations()`](https://fabrice-rossi.github.io/blvim/reference/sim_configurations.md)
 
 ## Examples
 
@@ -137,16 +174,16 @@ model <- blvim(distances, production, 1.5, 1 / 50, starts,
 logs <- sim_logs(model)
 head(logs)
 #>   run potential iterations converged    status          gap evaluations
-#> 1   1 -13.42567         37      TRUE converged 1.425190e-05          52
-#> 2   2 -13.61889         16      TRUE converged 1.558905e-05          26
-#> 3   3 -15.13754         30      TRUE converged 1.210767e-05          43
-#> 4   4 -13.42744         16      TRUE converged 3.265720e-06          25
-#> 5   5 -13.63243         20      TRUE converged 9.451578e-06          31
-#> 6   6 -13.43340         22      TRUE converged 1.257056e-05          34
+#> 1   1 -13.42567         40      TRUE converged 1.376905e-06          52
+#> 2   2 -13.61889         17      TRUE converged 8.254821e-06          23
+#> 3   3 -15.13754         31      TRUE converged 3.850705e-06          41
+#> 4   4 -13.42744         18      TRUE converged 5.945082e-06          24
+#> 5   5 -13.63243         16      TRUE converged 1.284085e-05          22
+#> 6   6 -13.43340         26      TRUE converged 5.025100e-06          35
 #>   n_active configuration selected
-#> 1       13             1    FALSE
+#> 1       13             1     TRUE
 #> 2       12             6    FALSE
-#> 3       12            15    FALSE
+#> 3       12            14    FALSE
 #> 4       13             2    FALSE
 #> 5       12             9    FALSE
 #> 6       13             4    FALSE
@@ -154,9 +191,9 @@ head(logs)
 # The run returned by blvim()
 logs[logs$selected, ]
 #>   run potential iterations converged    status          gap evaluations
-#> 9   9 -13.42567         17      TRUE converged 4.966742e-06          27
+#> 1   1 -13.42567         40      TRUE converged 1.376905e-06          52
 #>   n_active configuration selected
-#> 9       13             1     TRUE
+#> 1       13             1     TRUE
 
 # Number of runs reaching each final configuration
 table(logs$configuration)
@@ -169,8 +206,8 @@ single <- blvim(distances, production, 1.5, 1 / 50, rep(1, 15),
   bipartite = FALSE
 )
 sim_logs(single)
-#>   run potential iterations converged    status         gap evaluations n_active
-#> 1   1 -13.42567         37      TRUE converged 1.42519e-05          52       13
-#>   configuration selected
-#> 1             1     TRUE
+#>   run potential iterations converged    status          gap evaluations
+#> 1   1 -13.42567         40      TRUE converged 1.376905e-06          52
+#>   n_active configuration selected
+#> 1       13             1     TRUE
 ```

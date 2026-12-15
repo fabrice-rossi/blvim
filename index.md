@@ -17,7 +17,8 @@ for details on this aspect).
 
 The examples below introduce the main functions.
 [`vignette("tutorial")`](https://fabrice-rossi.github.io/blvim/articles/tutorial.md)
-walks through a complete analysis on real data.
+walks through a complete analysis on real data (see also [Where to go
+next](#where-to-go-next)).
 
 ## Installation
 
@@ -180,6 +181,8 @@ function, which can be used as follows:
 ``` r
 
 library(ggplot2)
+## the minimal theme of ggplot2 for all the figures
+theme_set(theme_minimal())
 autoplot(a_model, "full") +
   scale_fill_gradient(low = "white", high = "black") +
   coord_fixed()
@@ -187,7 +190,7 @@ autoplot(a_model, "full") +
 
 ![A matrix representation of the flows. The color scheme is more
 contrasted than in the previous figure, but does not show much more
-strucutre. The dominating flow is Nice to Cagnes-sur-Mer, but the figure
+structure. The dominating flow is Nice to Cagnes-sur-Mer, but the figure
 shows that there are additional important
 flows.](reference/figures/README-a_flow_ggplot2-1.png)
 
@@ -212,7 +215,7 @@ autoplot(b_model) +
 concentrated than with the previous choice of parameters. Many
 destination locations do not receive any flow. Most of the flow goes to
 Vaulx-en-Velin, Arles, Albi and
-Cagnes-sur-mer.](reference/figures/README-b_flow-1.png)
+Cagnes-sur-Mer.](reference/figures/README-b_flow-1.png)
 
 As the two figures above exemplify, different values of the parameters
 \\\alpha\\ and \\\beta\\ result in more or less concentrated flows.
@@ -237,7 +240,8 @@ The model is estimated using the
 function as follows. By default,
 [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
 computes the equilibrium by maximising a potential function, with a
-projected gradient ascent for \\\alpha\geq1\\ and a Newton method for
+projected gradient ascent for \\\alpha\>1\\, a sequential quadratic
+programming method for \\\alpha=1\\ and a Newton method for
 \\\alpha\<1\\ (see
 [`vignette("potential")`](https://fabrice-rossi.github.io/blvim/articles/potential.md)).
 The historical update rules of the BLV model are also available
@@ -344,7 +348,10 @@ For instance, we can display the full flows using geographical
 coordinates of the cities, over the country borders of [Natural
 Earth](https://www.naturalearthdata.com/) given by the rnaturalearth and
 rnaturalearthdata packages (when they are installed), drawn below the
-flows without changing the limits of the map.
+flows without changing the limits of the map, which the limits of
+[`coord_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html) extend
+to the whole of mainland France (without Corsica, where the data have no
+city).
 
 ``` r
 
@@ -361,6 +368,9 @@ country_borders <- if (has_borders) {
     inherit.aes = FALSE
   )
 }
+## the limits of the maps (in degrees): mainland France, with the margins
+## added by coord_sf(), leaving out Corsica, where the data have no city
+france <- list(longitude = c(-5.2, 7.8), latitude = c(42.3, 51.1))
 autoplot(b_blv_model,
   with_positions = TRUE,
   show_destination = TRUE,
@@ -368,7 +378,7 @@ autoplot(b_blv_model,
   cut_off = 0,
   background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326") +
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude) +
   scale_fill_discrete(type = c("darkorange", "blueviolet"))
 ```
 
@@ -383,3 +393,34 @@ destination. However, the figure also shows destination locations that
 do not receive any flow, emphasising the concentration effects
 associated with the return to scale
 parameter.](reference/figures/README-b_blv_france-1.png)
+
+## Where to go next
+
+- [`vignette("tutorial")`](https://fabrice-rossi.github.io/blvim/articles/tutorial.md)
+  walks through a complete analysis of the retail centres of
+  Île-de-France, from the preparation of the data to the interpretation
+  of the equilibria.
+- [`vignette("graphics")`](https://fabrice-rossi.github.io/blvim/articles/graphics.md)
+  presents the graphical representations of the models (flow matrices,
+  maps of the flows, attractivenesses, nodal structures) and their
+  options.
+- [`vignette("grid")`](https://fabrice-rossi.github.io/blvim/articles/grid.md)
+  explores the parameter space systematically, with collections of
+  models computed by
+  [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md),
+  variability plots and clustering.
+- [`vignette("theory")`](https://fabrice-rossi.github.io/blvim/articles/theory.md),
+  [`vignette("potential")`](https://fabrice-rossi.github.io/blvim/articles/potential.md)
+  and
+  [`vignette("stability")`](https://fabrice-rossi.github.io/blvim/articles/stability.md)
+  present the model, its potential and the algorithms of
+  [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md),
+  and the stability of the equilibria.
+- The [case study of the French
+  cities](https://fabrice-rossi.github.io/blvim/articles/french-cities.html)
+  on the package website applies the exploration tools to a bipartite
+  model.
+- The [case study of the Khabur
+  Triangle](https://fabrice-rossi.github.io/blvim/articles/khabur.html)
+  on the package website explores archaeological settlement data, with
+  the greedy search and parallel computation on hundreds of sites.

@@ -25,13 +25,15 @@ the runs."><meta property="og:image" content="https://fabrice-rossi.github.io/bl
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/tutorial.html">Get started</a></li>
+<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
+    <li><a class="dropdown-item" href="../articles/khabur.html">Case study: settlements of the Khabur Triangle</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
@@ -102,9 +104,11 @@ algorithms that do not report it);</p></li>
 not reported);</p></li>
 <li><p><code>configurations</code>: a data frame with one row per final configuration,
 by decreasing potential, with columns <code>configuration</code>, <code>potential</code> (best
-potential of its runs), <code>n_active</code>, <code>runs</code> (number of runs reaching
-it), <code>share</code> (proportion of the runs) and <code>converged</code> (number of
-converged runs reaching it);</p></li>
+potential of its runs), <code>gap_to_best</code> (gap of this potential to the
+best one per unit of production, see <code><a href="sim_configurations.html">sim_configurations()</a></code>, when the
+logs give the total production, as those of <code><a href="sim_logs.html">sim_logs()</a></code> do),
+<code>n_active</code>, <code>runs</code> (number of runs reaching it), <code>share</code> (proportion of
+the runs) and <code>converged</code> (number of converged runs reaching it);</p></li>
 <li><p><code>selected_converged</code>: whether the selected run converged.</p></li>
 </ul></div>
     <div class="section level2">
@@ -117,7 +121,8 @@ missed and more starting points are advisable.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="sim_logs.html">sim_logs()</a></code>, <code><a href="blvim.html">blvim()</a></code>, <code><a href="autoplot.blvim_logs.html">autoplot.blvim_logs()</a></code></p></div>
+    <div class="dont-index"><p><code><a href="sim_logs.html">sim_logs()</a></code>, <code><a href="blvim.html">blvim()</a></code>, <code><a href="autoplot.blvim_logs.html">autoplot.blvim_logs()</a></code>,
+<code><a href="sim_configurations.html">sim_configurations()</a></code> to compare the configurations with the best one</p></div>
     </div>
 
     <div class="section level2">
@@ -135,20 +140,20 @@ missed and more starting points are advisable.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> • <span style="color: #0000BB;">20</span> of <span style="color: #0000BB;">20</span> runs converged.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> • Status: converged (20).</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> • Iterations: median <span style="color: #0000BB;">22</span>, range [<span style="color: #0000BB;">16</span>, <span style="color: #0000BB;">68</span>].</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> • Evaluations: median <span style="color: #0000BB;">34</span>, range [<span style="color: #0000BB;">25</span>, <span style="color: #0000BB;">91</span>].</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> • Largest duality gap of the converged runs: <span style="color: #0000BB;">1.574e-05</span>.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> • Iterations: median <span style="color: #0000BB;">21</span>, range [<span style="color: #0000BB;">16</span>, <span style="color: #0000BB;">68</span>].</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> • Evaluations: median <span style="color: #0000BB;">28</span>, range [<span style="color: #0000BB;">22</span>, <span style="color: #0000BB;">87</span>].</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> • Largest duality gap of the converged runs: <span style="color: #0000BB;">1.304e-05</span>.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ── Final configurations </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">16</span> distinct configurations. The best one (potential <span style="color: #0000BB;">-13.42567</span>, <span style="color: #0000BB;">13</span> active</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> destinations) was reached by <span style="color: #0000BB;">3</span> of <span style="color: #0000BB;">20</span> runs.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> The second best potential is <span style="color: #0000BB;">-13.42744</span> (difference <span style="color: #0000BB;">0.001761</span>).</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  configuration potential n_active runs share converged</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>              1  -13.4257       13    3  0.15         3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>              2  -13.4274       13    1  0.05         1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>              3  -13.4328       13    2  0.10         2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>              4  -13.4334       13    1  0.05         1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>              5  -13.6183       12    1  0.05         1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  configuration potential gap_to_best n_active runs share converged</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>              1  -13.4257 0.000000000       13    3  0.15         3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>              2  -13.4274 0.000117425       13    1  0.05         1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>              3  -13.4328 0.000476909       13    2  0.10         2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>              4  -13.4334 0.000514774       13    1  0.05         1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>              5  -13.6183 0.012842869       12    1  0.05         1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ... and <span style="color: #0000BB;">11</span> more.</span>
 </code></pre></div>
     </div>

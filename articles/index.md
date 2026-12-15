@@ -10,6 +10,8 @@
   space](https://fabrice-rossi.github.io/blvim/articles/grid.md):
 - [Case study: bipartite flows between French
   cities](https://fabrice-rossi.github.io/blvim/articles/french-cities.md):
+- [Case study: settlements of the Khabur
+  Triangle](https://fabrice-rossi.github.io/blvim/articles/khabur.md):
 
 ### Mathematical foundations
 

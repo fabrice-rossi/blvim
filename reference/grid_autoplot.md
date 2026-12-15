@@ -125,7 +125,8 @@ grid_autoplot(
 
 - ...:
 
-  additional (named) parameters passed to
+  additional (named) parameters of the layer of the arrows of the flow
+  maps, see
   [`autoplot.sim()`](https://fabrice-rossi.github.io/blvim/reference/autoplot.sim.md)
 
 - flow_transform:
@@ -344,12 +345,82 @@ with `adjust_limits = TRUE`. Alternatively,
 `ggplot2::theme(axis.text = ggplot2::element_blank(), axis.ticks = ggplot2::element_blank())`
 removes the graduations of the axes.
 
+## Arrows of the flow maps
+
+On the flow maps (`flows = "full"`, `"nodal"` or `"main"` with
+`with_positions = TRUE`), the segments are drawn by a layer similar to
+[`ggplot2::geom_segment()`](https://ggplot2.tidyverse.org/reference/geom_segment.html),
+to which the additional parameters in `...` are passed (they must be
+named): `arrow` (see
+[`ggplot2::arrow()`](https://rdrr.io/r/grid/arrow.html), `NULL` to
+remove the arrowheads), `arrow.fill`, `lineend` and `linejoin`, and the
+`separation`, `gap` and `exclusion_radius` described below. The segments
+are opaque by default: `flow_alpha` sets their transparency (e.g. to
+keep the names readable where they overlap the arrows).
+
+The length of the arrowheads given by `arrow` (1.5 mm by default) is the
+one of the thinnest lines: the arrowheads grow with the width of the
+lines (by this width), but take at most half of the visible length of
+the segments. When the flows in both directions between two locations
+are drawn (in non bipartite models), the two segments are drawn side by
+side, separated by `separation` mm (0.5 by default, `NULL` to draw them
+on top of each other).
+
+When disks are used, the segments stop at `gap` mm (0.75 by default)
+from their border, so that the arrowheads remain visible. With or
+without disks, the segments are kept at `exclusion_radius` mm (1.5 by
+default, 0 to draw the segments up to the locations) from the locations,
+so that the arrowheads that converge on a location without disk do not
+overlap: the segments stop at the furthest of this distance and of `gap`
+mm from the disk. The radius can also be a grid unit, such as
+`unit(0.03, "snpc")` for 3 % of the smaller side of the panel. When the
+arrowheads are relative to the panels (e.g.
+`arrow = arrow(length = unit(0.015, "npc"))`), they are small on the
+many panels of `grid_autoplot()`, and a smaller radius (e.g. 1 mm)
+avoids large empty zones around the locations that receive many flows.
+
+## Names
+
+When the `with_names` parameter is `TRUE`, the location names
+([`location_names()`](https://fabrice-rossi.github.io/blvim/reference/location_names.md))
+are used to label the axes of the graphical representation. If names are
+not specified, they are replaced by indexes. In the matrix
+representations of the flows and in the bar plots, the destinations are
+shown from left to right in their order, and their names are displayed
+vertically when they would overlap otherwise (adding a complete theme
+such as
+[`ggplot2::theme_light()`](https://ggplot2.tidyverse.org/reference/ggtheme.html)
+cancels this setting).
+
+For the position-based representations and when `with_names` is `TRUE`,
+the names of the destinations are added to the graphical representation.
+If `with_labels` is `TRUE` the names are represented as labels instead
+of plain text (see
+[`ggplot2::geom_label()`](https://ggplot2.tidyverse.org/reference/geom_text.html)).
+If the `ggrepel` package is installed, its functions are used instead of
+`ggplot2` native functions, and the names are kept away from the disks,
+whatever their size. When disks are used to show aggregated flows, the
+names match the chosen locations: for destination flow and
+attractiveness, destination locations are named, while for production,
+origin locations are named (they can be both named when the model is
+bipartite). On the flow maps (`"full"`, `"nodal"` and `"main"`), the
+named locations are those whose represented value is above `cut_off`
+(the disks, or the destinations whose destination flow is above
+`cut_off` without disks): `name_locations = "all"` also names the
+locations at an end of a drawn arrow. With ggrepel, the names of the
+flow maps are also kept away from the largest arrows, those whose flow
+is at least the fraction `name_avoid_flows` of the largest drawn flow
+(0.25 by default).
+
 ## See also
 
 [`autoplot.sim()`](https://fabrice-rossi.github.io/blvim/reference/autoplot.sim.md),
 [`autoplot.sim_df()`](https://fabrice-rossi.github.io/blvim/reference/autoplot.sim_df.md),
 [`grid_var_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_var_autoplot.md),
-[`sim_df()`](https://fabrice-rossi.github.io/blvim/reference/sim_df.md)
+[`sim_df()`](https://fabrice-rossi.github.io/blvim/reference/sim_df.md),
+and
+[`vignette("graphics")`](https://fabrice-rossi.github.io/blvim/articles/graphics.md)
+for a presentation of the graphical representations.
 
 ## Examples
 
@@ -374,27 +445,13 @@ all_flows <- grid_blvim(distances, production, seq(1.05, 1.35, by = 0.1),
   )
 )
 all_flows_df <- sim_df(all_flows)
-## default display: flows as matrices
-grid_autoplot(all_flows_df)
-
-## custom wrapping variable
+## default display (flows as matrices) with a custom wrapping variable
 grid_autoplot(all_flows_df, paste(alpha, "~", beta))
-
-## bar plots
-grid_autoplot(all_flows_df, flows = "attractiveness")
 
 ## with positions
 grid_autoplot(all_flows_df,
   with_positions = TRUE, show_destination = TRUE,
   flow_linewidth = c(0, 1), disk_size = 2
-) +
-  ggplot2::coord_sf(crs = "epsg:4326")
-
-## main flows (the destinations that receive at least 90% of the largest
-## flow of each city)
-grid_autoplot(all_flows_df,
-  flows = "main", with_positions = TRUE, show_destination = TRUE,
-  disk_size = 2
 ) +
   ggplot2::coord_sf(crs = "epsg:4326")
 
@@ -409,4 +466,18 @@ grid_autoplot(all_flows_df,
   disk_size = 2
 ) +
   ggplot2::coord_sf(crs = "epsg:4326")
+
+# \donttest{
+## bar plots
+grid_autoplot(all_flows_df, flows = "attractiveness")
+
+## main flows (the destinations that receive at least 90% of the largest
+## flow of each city)
+grid_autoplot(all_flows_df,
+  flows = "main", with_positions = TRUE, show_destination = TRUE,
+  disk_size = 2
+) +
+  ggplot2::coord_sf(crs = "epsg:4326")
+
+# }
 ```

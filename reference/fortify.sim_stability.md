@@ -129,13 +129,13 @@ model <- blvim(distances, rep(1, 15), 1.5, 1 / 50, rep(1, 15),
 stability <- sim_stability(model)
 ggplot2::fortify(stability)
 #>    rank       rate            kind
-#> 1     1 -0.4346899      eigenvalue
-#> 2     2 -0.6300408      eigenvalue
-#> 3     3 -0.6395749      eigenvalue
-#> 4     4 -0.7984522      eigenvalue
-#> 5     5 -0.8480084      eigenvalue
+#> 1     1 -0.4346903      eigenvalue
+#> 2     2 -0.6300409      eigenvalue
+#> 3     3 -0.6395746      eigenvalue
+#> 4     4 -0.7984520      eigenvalue
+#> 5     5 -0.8480085      eigenvalue
 #> 6     6 -0.9202801      eigenvalue
-#> 7     7 -0.9399668      eigenvalue
+#> 7     7 -0.9399667      eigenvalue
 #> 8     8 -0.9767000      eigenvalue
 #> 9     9 -0.9864179      eigenvalue
 #> 10   10 -0.9890369      eigenvalue
@@ -145,24 +145,24 @@ ggplot2::fortify(stability)
 #> 14   14 -1.0000000 transverse rate
 ggplot2::fortify(stability, type = "eigenvector", with_names = TRUE)
 #>    destination_idx     component          name
-#> 1                1 -4.911542e-04         Paris
-#> 2                2 -1.725885e-06     Marseille
+#> 1                1 -4.911536e-04         Paris
+#> 2                2 -1.725908e-06     Marseille
 #> 3                3  0.000000e+00          Lyon
-#> 4                4 -8.034759e-05      Toulouse
-#> 5                5  2.935973e-07          Nice
+#> 4                4 -8.034789e-05      Toulouse
+#> 5                5  2.936012e-07          Nice
 #> 6                6 -7.024686e-01        Nantes
-#> 7                7  3.985570e-06   Montpellier
-#> 8                8 -4.332975e-07    Strasbourg
-#> 9                9  2.818678e-03      Bordeaux
+#> 7                7  3.985607e-06   Montpellier
+#> 8                8 -4.332974e-07    Strasbourg
+#> 9                9  2.818679e-03      Bordeaux
 #> 10              10  1.127957e-04         Lille
 #> 11              11  7.116138e-01        Rennes
 #> 12              12  0.000000e+00        Toulon
-#> 13              13  1.240605e-04         Reims
-#> 14              14  5.090274e-06 Saint-Étienne
-#> 15              15 -1.163650e-02      Le Havre
+#> 13              13  1.240603e-04         Reims
+#> 14              14  5.090269e-06 Saint-Étienne
+#> 15              15 -1.163651e-02      Le Havre
 ggplot2::fortify(stability, type = "eigenvector", with_positions = TRUE)
-#>   longitude latitude destination_idx  component
-#> 1   -1.5543  47.2184               6 -0.7024686
-#> 2   -1.6801  48.1116              11  0.7116138
-#> 3    0.1078  49.4943              15 -0.0116365
+#>   longitude latitude destination_idx   component
+#> 1   -1.5543  47.2184               6 -0.70246858
+#> 2   -1.6801  48.1116              11  0.71161384
+#> 3    0.1078  49.4943              15 -0.01163651
 ```

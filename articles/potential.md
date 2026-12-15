@@ -5,10 +5,11 @@ model introduced by Osawa, Akamatsu and Kogure (2025), and the
 algorithms of
 [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
 that maximise it: the projected gradient ascent of the default
-`algorithm = "automatic"` for \\\alpha\geq1\\ and
-`algorithm = "gradient_z"`, and the Newton method used by `"automatic"`
-for \\\alpha\<1\\. The potential also gives the convergence criterion of
-all the algorithms of
+`algorithm = "automatic"` for \\\alpha\>1\\ and
+`algorithm = "gradient_z"`, the sequential quadratic programming method
+used by `"automatic"` for \\\alpha=1\\ and the Newton method used by
+`"automatic"` for \\\alpha\<1\\. The potential also gives the
+convergence criterion of all the algorithms of
 [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md),
 including the Boltzmann–Lotka–Volterra ones. The model itself and the
 Boltzmann–Lotka–Volterra algorithms are presented in
@@ -36,6 +37,34 @@ We denote \\X\_{\rm tot}=\sum\_{i=1}^n X_i\\ the total production. As
 equilibrium satisfies the constraint \\\sum_j \kappa_j Z_j = X\_{\rm
 tot}\\: the attractivenesses, converted into incoming flows by the
 conversion factors, sum to the total production.
+
+We also use the following terms, shared with the documentation of the
+functions of the package.
+
+- A destination is **active** when its attractiveness is positive
+  (\\Z_j\>0\\), and **inactive** (or vanished) when \\Z_j=0\\. In the
+  numerical results, the inactive destinations can have tiny positive
+  attractivenesses:
+  [`sim_active()`](https://fabrice-rossi.github.io/blvim/reference/sim_active.md)
+  identifies the active destinations with a small tolerance on their
+  rescaled attractivenesses \\U_j\\ (defined
+  [below](#reduction-to-the-unit-simplex)).
+- A **run** of
+  [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
+  is one execution of an algorithm from a **starting point** (a vector
+  of initial attractivenesses). Its final attractivenesses,
+  characterised by their active destinations, form the **configuration**
+  reached by the run: several runs can reach the same configuration (see
+  [`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md)).
+  With several starting points,
+  [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
+  returns the **selected run**, the one with the largest potential.
+- In a non-bipartite model, a **terminal** is a locally dominant
+  location, which receives at least as much flow as the location to
+  which it sends its largest flow, in the nodal structure of Nystuen and
+  Dacey (see
+  [`terminals()`](https://fabrice-rossi.github.io/blvim/reference/terminals.md)
+  for this definition and its variants).
 
 ## The Potential Function
 
@@ -218,18 +247,23 @@ the simplex, and a projection back onto it. Starting from
 \\\mathbf{U}^0\in\Delta\\ (the projection of the initial
 attractivenesses), the iteration is
 
-\\
-\mathbf{U}^{t+1}=\Pi\_\Delta\left(\mathbf{U}^t+\rho_t\left(\mathbf{g}(\mathbf{U}^t)-X\_{\rm
+\\ \mathbf{U}^{t+1}=\Pi\_\Delta\left(\mathbf{U}^t+\frac{\rho_t}{X\_{\rm
+tot}}\left(\mathbf{g}(\mathbf{U}^t)-X\_{\rm
 tot}\mathbf{1}\right)\right), \\ where \\\rho_t\>0\\ is a step size
 chosen by a line search and \\\Pi\_\Delta\\ is the Euclidean projection
-onto \\\Delta\\. The shift of the gradient by \\X\_{\rm
+onto \\\Delta\\. The ascent follows the gradient of the potential per
+unit of production, \\\Phi/X\_{\rm tot}\\: as the \\g_j\\ are
+proportional to \\X\_{\rm tot}\\, the path in \\\mathbf{U}\\, and
+therefore the local maximum reached for \\\alpha\>1\\, does not depend
+on the scale of the productions, which leaves the model unchanged. The
+shift of the gradient by \\X\_{\rm
 tot}\mathbf{1}=(\mathbf{g}^T\mathbf{U}^t)\mathbf{1}\\ does not change
 the projected point, because
 \\\Pi\_\Delta(\mathbf{y}+c\mathbf{1})=\Pi\_\Delta(\mathbf{y})\\ for all
 \\c\\, but it keeps the trial points close to the simplex. The shifted
-gradient \\g_j-X\_{\rm tot}\\ is positive for destinations that receive
-more flow than their attractiveness supports (\\D_j\>\kappa_jZ_j\\), and
-negative for the others.
+gradient \\g_j/X\_{\rm tot}-1=D_j/(\kappa_jZ_j)-1\\ is positive for
+destinations that receive more flow than their attractiveness supports
+(\\D_j\>\kappa_jZ_j\\), and negative for the others.
 
 The projection is given by
 
@@ -261,8 +295,8 @@ The parameters of the line search are set with
 `rho_init` is \\\rho\_{\rm init}\\, `shrink` is the shrink factor,
 `sufficient_increase` is \\c\\ and `ls_iter_max` is the maximal number
 of reductions. As the step applies to the \\U_j\\, which sum to one,
-`rho_init` does not depend on the scale of the productions or of the
-attractivenesses.
+along the gradient per unit of production, `rho_init` does not depend on
+the scale of the productions or of the attractivenesses.
 
 ### Stopping Criterion
 
@@ -282,14 +316,19 @@ tot}}=\max_j\frac{D_j}{\kappa_jZ_j}-1 \\ is the largest relative excess
 of the flow received by a destination over its attractiveness. Were
 \\\Phi\\ concave, \\\gamma\\ would bound the distance to the maximal
 potential (this is the Frank–Wolfe gap). The potential is not concave in
-general, and \\\gamma\\ is only a measure of stationarity.
+general, and \\\gamma\\ is only a measure of stationarity. It is concave
+for \\\alpha\leq1\\ (see below): for \\\alpha=1\\, \\\gamma\\ is a
+certificate of global optimality.
 
-The ascent stops when \\\gamma\leq\delta\\(1+\max(1, X\_{\rm
-tot},\max_j\|g_j\|))\\, where \\\delta\\ is the `precision` argument of
-[`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md).
-It also stops after `iter_max` iterations, when the steps become
-negligible (status `"stalled"`), and when the line search fails. The
-status and the final gap are reported by
+The ascent stops when \\\gamma\leq\delta\\\max(X\_{\rm
+tot},\max_j\|g_j\|)\\, where \\\delta\\ is the `precision` argument of
+[`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md):
+the test is relative, as \\\gamma\\ and the right hand side are
+proportional to \\X\_{\rm tot}\\; near an equilibrium, the largest
+relative excess must be smaller than about \\\delta\\. It also stops
+after `iter_max` iterations, when the steps become negligible (status
+`"stalled"`), and when the line search fails. The status and the final
+gap are reported by
 [`sim_diagnostic()`](https://fabrice-rossi.github.io/blvim/reference/sim_diagnostic.md).
 
 The same criterion is used by the Boltzmann–Lotka–Volterra algorithms of
@@ -332,9 +371,9 @@ u_jv_j/d_j\\ is \\\mathbf{d}\odot\mathbf{g}\\, and the projection onto
 \\ \Pi^{\mathbf{d}}\_\Delta(\mathbf{y})\_j=\max(y_j-\tau d_j,0),
 \qquad\textstyle\sum_j\max(y_j-\tau d_j,0)=1. \\ The projected ascent
 with this metric uses the direction \\\mathbf{d}\odot(\mathbf{g}-X\_{\rm
-tot}\mathbf{1})\\ and the projection \\\Pi^{\mathbf{d}}\_\Delta\\. The
-metric is rescaled so that the \\d_j\\ have a unit mean, which keeps the
-meaning of `rho_init`.
+tot}\mathbf{1})/X\_{\rm tot}\\ and the projection
+\\\Pi^{\mathbf{d}}\_\Delta\\. The metric is rescaled so that the \\d_j\\
+have a unit mean, which keeps the meaning of `rho_init`.
 
 The two gradient algorithms of
 [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
@@ -441,14 +480,14 @@ Newton method on the equilibrium equations written with the logarithms
 U_j=\frac{e^{v_j}}{\sum_k e^{v_k}}. \\ All the computations are done in
 logarithms. The Jacobian matrix of \\\mathbf{F}\\ is
 
-\\ J=(1-\alpha)I+\alpha M, \qquad
-M\_{jk}=\sum\_{i=1}^n\frac{X_iP\_{ij}}{D_j}P\_{ik}. \\ \\M\\ is row
+\\ J_F=(1-\alpha)I+\alpha Q, \qquad
+Q\_{jk}=\sum\_{i=1}^n\frac{X_iP\_{ij}}{D_j}P\_{ik}. \\ \\Q\\ is row
 stochastic and similar to the symmetric positive semidefinite matrix of
 entries \\\sum_iX_iP\_{ij}P\_{ik}/\sqrt{D_jD_k}\\, whose eigenvalues are
-between 0 and 1. The eigenvalues of \\J\\ are therefore between
-\\1-\alpha\\ and 1: \\J\\ is invertible, and the Newton direction
-\\\mathbf{d}=-J^{-1}\mathbf{F}\\ is a descent direction for
-\\\\\mathbf{F}\\^2\\. The step along \\\mathbf{d}\\ is chosen by
+between 0 and 1. The eigenvalues of \\J_F\\ are therefore between
+\\1-\alpha\\ and 1: \\J_F\\ is invertible, and the Newton direction
+\\\Delta\mathbf{v}=-J_F^{-1}\mathbf{F}\\ is a descent direction for
+\\\\\mathbf{F}\\^2\\. The step along \\\Delta\mathbf{v}\\ is chosen by
 backtracking, with a sufficient decrease condition on
 \\\\\mathbf{F}\\\\. When the line search fails, the algorithm takes the
 fixed-point step \\U_j\leftarrow D_j/X\_{\rm tot}\\, the linear update
@@ -461,26 +500,26 @@ potential.
 
 The method stops with the duality gap criterion of the other algorithms,
 computed in logarithms. It converges in a few iterations, more when
-\\\alpha\\ is very close to one, for which \\J\\ is close to singular.
-For \\\alpha=1\\, \\J=M\\ can indeed be singular: the potential is
+\\\alpha\\ is very close to one, for which \\J_F\\ is close to singular.
+For \\\alpha=1\\, \\J_F=Q\\ can indeed be singular: the potential is
 concave, but its maximum is not unique in general (for instance in
 bipartite models with more destinations than origins), and it can lie on
-a face of the simplex. The `"automatic"` algorithm therefore uses the
-projected gradient ascent for \\\alpha=1\\.
+a face of the simplex. The `"automatic"` algorithm therefore uses
+another method for \\\alpha=1\\ (see the next section).
 
 The Boltzmann–Lotka–Volterra updates can be used for \\\alpha\<1\\,
 unless \\\alpha\\ is close to one. Near the maximum, the linear update
 multiplies the error at each iteration by about \\1+\epsilon m\\, where
 \\m\\ is the stability margin of the maximum (see
 [`vignette("stability")`](https://fabrice-rossi.github.io/blvim/articles/stability.md)).
-At the maximum, the linearised dynamics is similar to \\-J\\, so that,
+At the maximum, the linearised dynamics is similar to \\-J_F\\, so that,
 when all the destinations are active, \\m=\alpha-1-\alpha s\\, where
-\\s\geq0\\ is the smallest eigenvalue of \\M\\. The factor is therefore
+\\s\geq0\\ is the smallest eigenvalue of \\Q\\. The factor is therefore
 at most \\1-\epsilon(1-\alpha)\\, and the linear update needs up to
 about \\\log\delta/\log(1-\epsilon(1-\alpha))\\ iterations, more than
 100,000 for \\\alpha=0.99\\ with the default values of \\\epsilon\\ and
 \\\delta\\. This upper estimate is close to the actual number of
-iterations when \\M\\ is close to singular: when the rows of \\P\\ are
+iterations when \\Q\\ is close to singular: when the rows of \\P\\ are
 similar, i.e. for a long range of interaction compared to the distances
 between the destinations, or when two of its columns are almost
 proportional, i.e. for two destinations close to each other. With a
@@ -496,9 +535,77 @@ decay very slowly. For \\\|1-\alpha\|\<0.1\\,
 warns when the estimated number of iterations is larger than `iter_max`
 (with \\\|1-\alpha\|\\ instead of \\1-\alpha\\ for the linear update
 above one, a rough heuristic rather than a bound, and always for
-\\\alpha=1\\). Moreover, a destination with a zero attractiveness keeps
-it: started on a face of the simplex, they cannot reach the maximum, and
-they stop with the status `"stuck on a face"`.
+\\\alpha=1\\). Moreover, with both updates, a destination with a zero
+attractiveness keeps it: started on a face of the simplex, the updates
+cannot reach the maximum, and they stop with the status
+`"stuck on a face"`.
+
+## Sequential Quadratic Programming for \\\alpha=1\\
+
+For \\\alpha=1\\, with \\W\_{ij}=w\_{ij}/\kappa_j\\, the potential
+becomes
+
+\\ \Phi(\mathbf{U})=\sum\_{i=1}^nX_i\log A_i(\mathbf{U}), \qquad
+A_i(\mathbf{U})=\sum\_{j=1}^pW\_{ij}U_j, \\ the log-likelihood of the
+proportions \\U_j\\ of a mixture with known components, the columns of
+\\W\\, for weighted observations, the origins. This problem has a long
+history in statistics, as well as in information theory, where the
+maximisation of the potential in the flows is a rate–distortion problem.
+Its EM algorithm is the fixed-point step \\U_j\leftarrow D_j/X\_{\rm
+tot}=U_jg_j/X\_{\rm tot}\\, i.e. the linear update with \\\epsilon=1\\.
+The maximum is often on a face of the simplex, which makes the
+convergence of the EM algorithm sublinear, and it is often
+ill-conditioned: the columns of \\W\\ of nearby destinations are almost
+proportional, so that the Hessian matrix of \\\Phi\\,
+
+\\ -H=-\sum\_{i=1}^n\frac{X_i}{A_i^2}W\_{i\cdot}^TW\_{i\cdot}, \\ is
+close to singular, and some inactive destinations are close to their
+activation, with \\g_j\\ slightly below \\X\_{\rm tot}\\. Both features
+slow down the projected gradient ascent as well.
+
+The constraint \\\sum_jU_j=1\\ can be removed: the function
+\\\Phi(\mathbf{U})-X\_{\rm tot}\sum_jU_j\\, which is equal to \\\Phi\\
+on the simplex, is concave on \\\\\mathbf{U}\geq0\\\\, and its maximum
+along a ray \\\\c\mathbf{U}, c\>0\\\\ is at \\c=1/\sum_jU_j\\, so that
+its maximum over \\\\\mathbf{U}\geq0\\\\ is on the simplex. The default
+`"automatic"` algorithm maximises it with a sequential quadratic
+programming method, as in Kim et al. (2020). At each iteration, it
+maximises the quadratic approximation of the function at the current
+point subject to \\\mathbf{U}\geq0\\, a bound constrained quadratic
+problem solved with an active set method, which adds or removes one
+destination at a time from the set of zero coordinates. It then performs
+a backtracking line search on the segment between the current point and
+the solution of the quadratic problem, which lies in
+\\\\\mathbf{U}\geq0\\\\, and rescales the new point onto the simplex,
+which can only increase the function. When the line search fails, the
+algorithm takes the fixed-point step instead. The quadratic subproblems
+use the second derivatives: unlike the gradient ascent, the method is
+not slowed down by the ill-conditioning of the maximum, and it
+identifies its active destinations in a few iterations, including those
+whose starting attractiveness is zero. Each iteration needs
+\\O(np^2+p^3)\\ operations, which is affordable up to a few thousand
+destinations.
+
+The algorithm stops with the duality gap criterion of the other
+algorithms. As the potential is concave, the gap bounds the distance to
+the maximum potential: the result is a certified global maximum. The gap
+bounds the potential, not the attractivenesses: when the potential is
+almost flat between the maximum and a point where a destination that
+vanishes at the maximum keeps a small attractiveness, this point can
+reach the precision. For instance, with the 121 cities of
+`french_cities_distances`, unit productions, \\\alpha=1\\ and a range of
+780 km (\\\beta=1/780\\), the point reached after 4 iterations from
+equal attractivenesses keeps about 1% of the attractiveness on a second
+city, with a gap within the default precision, while the maximum has a
+single city. Close to the maximum, the quadratic subproblem identifies
+its active destinations: the algorithm stops only when the solution of
+the next subproblem keeps the active destinations of the current point
+(see
+[`sim_active()`](https://fabrice-rossi.github.io/blvim/reference/sim_active.md)),
+and takes its step otherwise, which costs one more iteration here. As
+the maximum potential does not depend on the starting point,
+[`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
+uses a single starting point, as for \\\alpha\<1\\.
 
 ## Local Maxima and Stability
 
@@ -523,6 +630,8 @@ configurations of the dynamic model.
 library(blvim)
 ## we use ggplot2 for graphical representations
 library(ggplot2)
+## the minimal theme of ggplot2 for all the figures
+theme_set(theme_minimal())
 ```
 
 We use the first 15 French cities of the `french_cities` data set in a
@@ -555,26 +664,35 @@ compare_algorithms <- function(kappa = 1) {
     potential = sapply(models, sim_potential),
     iterations = sapply(models, sim_iterations),
     status = sapply(models, function(model) sim_diagnostic(model)$cd$status),
-    active = sapply(models, function(model) sum(attractiveness(model) > 0)),
+    active = sapply(models, function(model) sum(sim_active(model))),
     diversity = sapply(models, diversity)
   )
 }
 compare_algorithms()
 #>    algorithm potential iterations           status active diversity
-#> 1  automatic -13.42567         37        converged     13  12.41430
-#> 2 gradient_z -13.42567         37        converged     13  12.41430
-#> 3     linear -13.42568       7588        converged     15  12.41430
+#> 1  automatic -13.42567         40        converged     13  12.41430
+#> 2 gradient_z -13.42567         40        converged     13  12.41430
+#> 3     linear -13.42568       7595        converged     13  12.41430
 #> 4  quadratic -13.43387      33701 slow convergence     15  12.42027
 ```
 
-As all the \\\kappa_j\\ are equal, the two gradient algorithms are
-identical. They converge in a few dozen iterations to a configuration
-where two destinations have vanished. The Boltzmann–Lotka–Volterra
-updates need many more iterations: the attractivenesses of the vanishing
-destinations only tend to zero. The linear update reaches the same
-equilibrium, with two attractivenesses that are small but positive. The
-quadratic update is stopped for slow convergence, far from the requested
-precision.
+The `active` column gives the number of active destinations, as
+identified by
+[`sim_active()`](https://fabrice-rossi.github.io/blvim/reference/sim_active.md)
+(see the [notations](#notations)): a destination is active when its
+rescaled attractiveness \\U_j\\ is larger than a small tolerance
+(\\10^{-5}\\ by default). As all the \\\kappa_j\\ are equal, the two
+gradient algorithms are identical. They converge in a few dozen
+iterations to a configuration where two destinations have vanished, with
+exact zeros. The Boltzmann–Lotka–Volterra updates need many more
+iterations: the attractivenesses of the vanishing destinations only tend
+to zero. The linear update reaches the same equilibrium, with the same
+active destinations: its two vanishing attractivenesses are small but
+positive, far below the tolerance (counting the positive
+attractivenesses would give all the destinations). The quadratic update
+is stopped for slow convergence, far from the requested precision: its
+two vanishing destinations are still above the tolerance, and thus
+active.
 
 With conversion factors that vary between destinations, the geometry of
 the gradient steps matters.
@@ -583,16 +701,20 @@ the gradient steps matters.
 
 compare_algorithms(kappa = seq(0.5, 2, length.out = 15))
 #>    algorithm potential iterations           status active diversity
-#> 1  automatic -11.31982         25        converged      8  6.789843
-#> 2 gradient_z -15.64851         62        converged      6  5.277879
-#> 3     linear -11.31983       3735        converged     15  6.789844
+#> 1  automatic -12.63416         24        converged      7  6.196056
+#> 2 gradient_z -11.31982        126        converged      8  6.789843
+#> 3     linear -11.31983       3741        converged      8  6.789844
 #> 4  quadratic -11.36752      29401 slow convergence     15  6.810038
 ```
 
-The `"automatic"` algorithm, whose metric does not depend on the
-\\\kappa_j\\, converges much faster than the `"gradient_z"` algorithm in
-this example. This depends on the problem and should not be taken as a
-general rule.
+From the same starting point, the two gradient algorithms reach
+different local maxima: the metric changes the path of the ascent, and
+thus the maximum it reaches. The `"automatic"` algorithm, whose metric
+does not depend on the \\\kappa_j\\, converges much faster than the
+`"gradient_z"` algorithm in this example, but to a lower maximum than
+the one reached by the `"gradient_z"` algorithm and by the linear
+update. This depends on the problem and should not be taken as a general
+rule.
 
 ### Monitoring the Ascent
 
@@ -611,12 +733,12 @@ summary(sim_history(model))
 #> 
 #> ── Iteration history of a blvim run ──
 #> 
-#> • 37 iterations, potential from -13.88252 to -13.42567.
-#> • Final duality gap: 1.425e-05.
-#> • Convergence rate of the duality gap: 0.5295 per iteration.
-#> • Line search: 15 step reductions, smallest accepted step 0.005049.
+#> • 40 iterations, potential from -13.88252 to -13.42567.
+#> • Final duality gap: 1.377e-06.
+#> • Convergence rate of the duality gap: 0.4739 per iteration.
+#> • Line search: 12 step reductions, smallest accepted step 0.07276.
 #> • Active destinations: from 15 to 13, 2 face changes, the last one at iteration
-#> 26.
+#> 25.
 #> • The final configuration is on a face of the simplex.
 ```
 
@@ -651,12 +773,12 @@ linear_model <- blvim(distances, production, 1.5, 1 / 50, attractiveness,
 )
 sim_diagnostic(linear_model)
 #> BLV model obtained with the "linear" algorithm.
-#> ℹ The algorithm converged after 7588 iterations:
-#> • Number of flow evaluations: 7588.
-#> • Duality gap: 1.598234e-05.
-#> • Estimated convergence rate: 0.9901946.
+#> ℹ The algorithm converged after 7595 iterations:
+#> • Number of flow evaluations: 7595.
+#> • Duality gap: 1.491646e-05.
+#> • Estimated convergence rate: 0.9901937.
 #> • Return status: "converged".
-#> • Iteration history (7588 rows) available via `sim_history()`.
+#> • Iteration history (7595 rows) available via `sim_history()`.
 ```
 
 ``` r
@@ -704,31 +826,87 @@ summary(sim_logs(model))
 #> 
 #> • 20 of 20 runs converged.
 #> • Status: converged (20).
-#> • Iterations: median 22, range [16, 68].
-#> • Evaluations: median 34, range [25, 91].
-#> • Largest duality gap of the converged runs: 1.574e-05.
+#> • Iterations: median 21, range [16, 68].
+#> • Evaluations: median 28, range [22, 87].
+#> • Largest duality gap of the converged runs: 1.304e-05.
 #> 
 #> ── Final configurations 
 #> 16 distinct configurations. The best one (potential -13.42567, 13 active
 #> destinations) was reached by 3 of 20 runs.
 #> The second best potential is -13.42744 (difference 0.001761).
-#>  configuration potential n_active runs share converged
-#>              1  -13.4257       13    3  0.15         3
-#>              2  -13.4274       13    1  0.05         1
-#>              3  -13.4328       13    2  0.10         2
-#>              4  -13.4334       13    1  0.05         1
-#>              5  -13.6183       12    1  0.05         1
+#>  configuration potential gap_to_best n_active runs share converged
+#>              1  -13.4257 0.000000000       13    3  0.15         3
+#>              2  -13.4274 0.000117425       13    1  0.05         1
+#>              3  -13.4328 0.000476909       13    2  0.10         2
+#>              4  -13.4334 0.000514774       13    1  0.05         1
+#>              5  -13.6183 0.012842869       12    1  0.05         1
 #> ... and 11 more.
 ```
 
 In this example, the 20 starting points lead to 16 distinct final
 configurations, several of them with a potential very close to the best
 one.
+[`sim_configurations()`](https://fabrice-rossi.github.io/blvim/reference/sim_configurations.md)
+compares each of them with the best one: the gap of its potential per
+unit of production (which does not depend on the scale of the
+productions), the share of the attractiveness at other destinations
+(`moved`) and the destinations it loses and gains.
+
+``` r
+
+destination_names(model) <- french_cities$name[1:15]
+head(sim_configurations(model))
+#>   configuration potential  gap_to_best n_active runs     moved
+#> 1             1 -13.42567 0.0000000000       13    3 0.0000000
+#> 2             2 -13.42744 0.0001174248       13    1 0.1488958
+#> 3             3 -13.43283 0.0004769091       13    2 0.1334492
+#> 4             4 -13.43340 0.0005147737       13    1 0.2819480
+#> 5             5 -13.61832 0.0128428695       12    1 0.2001096
+#> 6             6 -13.61889 0.0128807348       12    1 0.3486066
+#>                               lost       gained
+#> 1                                              
+#> 2                        Marseille       Toulon
+#> 3                    Saint-Étienne         Lyon
+#> 4         Marseille, Saint-Étienne Lyon, Toulon
+#> 5            Rennes, Saint-Étienne         Lyon
+#> 6 Marseille, Rennes, Saint-Étienne Lyon, Toulon
+```
+
+The three best competitors are almost as good as the selected
+configuration (a gap of the order of \\10^{-4}\\ per unit of production,
+against more than \\10^{-2}\\ for the next ones), although they move
+between 13% and 28% of the attractiveness: they exchange Marseille for
+Toulon, Saint-Étienne for Lyon, or both.
 
 We can extract the corresponding models to display them all at once. As
 the flows are concentrated on a few destinations, the widths of the
 lines are made proportional to the square root of the flows
-(`flow_transform = "sqrt"`) to reveal the smaller ones.
+(`flow_transform = "sqrt"`) to reveal the smaller ones. As in
+[`vignette("graphics")`](https://fabrice-rossi.github.io/blvim/articles/graphics.md),
+the maps are drawn over the country borders of [Natural
+Earth](https://www.naturalearthdata.com/) (public domain data), given by
+the rnaturalearth and rnaturalearthdata packages when they are installed
+(`background` argument), and show the whole of mainland France, without
+Corsica where the data have no city (limits of
+[`coord_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html)).
+
+``` r
+
+has_borders <- requireNamespace("rnaturalearth", quietly = TRUE) &&
+  requireNamespace("rnaturalearthdata", quietly = TRUE)
+country_borders <- if (has_borders) {
+  geom_sf(
+    data = rnaturalearth::ne_countries(
+      scale = "medium", continent = "Europe", returnclass = "sf"
+    ),
+    fill = "grey95", colour = "grey70", linewidth = 0.2,
+    inherit.aes = FALSE
+  )
+}
+## the limits of the maps (in degrees): mainland France, with the margins
+## added by coord_sf(), leaving out Corsica, where the data have no city
+france <- list(longitude = c(-5.2, 7.8), latitude = c(42.3, 51.1))
+```
 
 ``` r
 
@@ -736,22 +914,23 @@ positions <- as.matrix(french_cities[1:15, c("th_longitude", "th_latitude")])
 colnames(positions) <- c("longitude", "latitude")
 destination_positions(model) <- positions
 grid_autoplot(sim_df_runs(model, unique = TRUE), round(potential, 4),
-  with_positions = TRUE, flow_transform = "sqrt"
+  with_positions = TRUE, flow_transform = "sqrt", background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326") +
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude) +
   theme(axis.text = element_blank(), axis.ticks = element_blank())
 ```
 
 ![A grid of maps of the 15 French cities, one panel per distinct final
 configuration labelled by its potential, showing the flows between the
-cities with line widths proportional to their square
-roots.](potential_files/figure-html/unnamed-chunk-10-1.png)
+cities with line widths proportional to their square roots. The country
+borders are drawn in light grey under the
+maps.](potential_files/figure-html/unnamed-chunk-12-1.png)
 
 The figure shows small variations in flows between the different
 solutions. Those differences are not massive, but they show that
 different but close configurations can lead to quite different
 interpretations, for instance when the exchange flow between two
-location reverses. This manifests in the two best models where the flow
+locations reverses. This manifests in the two best models where the flow
 from Toulon to Marseille (best configuration) turns into a flow from
 Marseille to Toulon (second best configuration).
 
@@ -806,8 +985,9 @@ an inactive one or swapping an active destination and an inactive one,
 and accepts the moves that increase the potential. Here, none of the
 moves tried from the best of the 20 runs improves it. Starting instead
 from the worst final configuration of the 20 runs, the local search
-reaches the best configuration in two moves, a reactivation and a swap.
-The search can draw some candidate moves at random, hence the seed.
+reaches the best configuration in three moves, each reactivating a
+destination. The search can draw some candidate moves at random, hence
+the seed.
 
 ``` r
 
@@ -823,9 +1003,10 @@ local_logs[
   c("potential", "move", "destinations", "n_active")
 ]
 #>    potential     move destinations n_active
-#> 1  -15.29029    start         <NA>       12
-#> 14 -13.43283 activate            9       13
-#> 30 -13.42567     swap      3 -> 14       13
+#> 1  -15.67719    start         <NA>       10
+#> 12 -14.10531 activate            4       11
+#> 13 -13.61116 activate            1       12
+#> 14 -13.42567 activate           11       13
 ```
 
 ### Unique Maximum for \\\alpha\<1\\
@@ -860,12 +1041,13 @@ vertex_model <- blvim(distances, production, 0.99, 1 / 500,
   bipartite = FALSE
 )
 max(abs(attractiveness(vertex_model) / attractiveness(newton_model) - 1))
-#> [1] 1.166935e-09
+#> [1] 1.166718e-09
 ```
 
 Multiple starting points are therefore useless:
 [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
-uses only the first one and says so in a message.
+uses only the first one and says so in a message (the same holds for
+\\\alpha=1\\).
 
 ``` r
 
@@ -874,7 +1056,8 @@ newton_runs <- blvim(distances, production, 0.99, 1 / 500,
   blvim_initialise(n = 20),
   bipartite = FALSE
 )
-#> For `alpha < 1`, the equilibrium does not depend on the starting point.
+#> For `alpha <= 1`, the maximum of the potential does not depend on the starting
+#> point.
 #> ℹ Only the first of the 20 starting points is used (for `alpha = 0.99`).
 nrow(sim_logs(newton_runs))
 #> [1] 1
@@ -898,6 +1081,36 @@ sum(sim_active(newton_model))
 #> [1] 11
 ```
 
+### Maximum for \\\alpha=1\\
+
+For \\\alpha=1\\,
+[`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md)
+uses the sequential quadratic programming method. It reaches the maximum
+in a few iterations, while the projected gradient ascent, used here
+through `"gradient_z"` (identical to the projected ascent in
+\\\mathbf{U}\\ with unit conversion factors), needs many more. The
+difference grows with the number of destinations: on the 259 sites of
+`khabur_mba_costs`, the gradient ascent needs thousands of iterations.
+
+``` r
+
+sqp_model <- blvim(distances, production, 1, 1 / 150, attractiveness,
+  bipartite = FALSE
+)
+gradient_model <- blvim(distances, production, 1, 1 / 150, attractiveness,
+  bipartite = FALSE, algorithm = "gradient_z"
+)
+data.frame(
+  algorithm = c("automatic", "gradient_z"),
+  potential = c(sim_potential(sqp_model), sim_potential(gradient_model)),
+  iterations = c(sim_iterations(sqp_model), sim_iterations(gradient_model)),
+  active = c(sum(sim_active(sqp_model)), sum(sim_active(gradient_model)))
+)
+#>    algorithm potential iterations active
+#> 1  automatic -4.948724          5     14
+#> 2 gradient_z -4.948724        188     14
+```
+
 ## References
 
 Burke, J. V., & Moré, J. J. (1988). “On the Identification of Active
@@ -911,6 +1124,12 @@ linearly constrained problems”, Mathematical Programming, 39(1), 93–116.
 Condat, L. (2016). “Fast projection onto the simplex and the \\\ell_1\\
 ball”, Mathematical Programming, 158(1), 575–585.
 <https://doi.org/10.1007/s10107-015-0946-6>
+
+Kim, Y., Carbonetto, P., Stephens, M., & Anitescu, M. (2020). “A Fast
+Algorithm for Maximum Likelihood Estimation of Mixture Proportions Using
+Sequential Quadratic Programming”, Journal of Computational and
+Graphical Statistics, 29(2), 261–273.
+<https://doi.org/10.1080/10618600.2019.1689985>
 
 Osawa, M., Akamatsu, T., & Kogure, Y. (2025). “Most likely retail
 agglomeration patterns: Potential maximization and stochastic stability

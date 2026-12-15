@@ -19,20 +19,22 @@ location_names(sim) <- value
 
 - sim:
 
-  a spatial interaction model object (an object of class `sim`) or a
+  a spatial interaction model object (an object of class `sim`), a
   collection of spatial interaction models (an object of class
-  `sim_list`)
+  `sim_list`) or a data frame of spatial interaction models (an object
+  of class `sim_df`)
 
 - value:
 
-  a list with two components (see the returned value) or `NULL`
+  a list with two components (see the returned value) or `NULL` (vectors
+  of the appropriate length are converted to character vectors)
 
 ## Value
 
 for `location_names` `NULL` or a list with two components: `origin` for
 the origin location names and `destination` for the destination location
-names. For `location_names<-()` the modified `sim` object or `sim_list`
-object.
+names. For `location_names<-()` the modified `sim`, `sim_list` or
+`sim_df` object.
 
 ## See also
 

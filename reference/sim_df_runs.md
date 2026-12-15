@@ -19,6 +19,7 @@ sim_df_runs(
   active_tolerance = NULL,
   top = NULL,
   potential_gap = NULL,
+  gap_type = c("production", "relative"),
   sim_column = "sim"
 )
 ```
@@ -61,9 +62,17 @@ sim_df_runs(
 
 - potential_gap:
 
-  `NULL` (default) or a non-negative number: the largest relative gap
-  between the potential of a kept run and the best potential, see the
-  Selection of the best runs section.
+  `NULL` (default) or a non-negative number: the largest gap between the
+  potential of a kept run and the best potential, per unit of production
+  by default (see `gap_type` and the Selection of the best runs
+  section).
+
+- gap_type:
+
+  the measure of the gap used by `potential_gap`: `"production"`
+  (default), the gap per unit of production, or `"relative"`, the gap
+  relative to the best potential (see the Selection of the best runs
+  section).
 
 - sim_column:
 
@@ -115,10 +124,15 @@ decreasing potential, as explained in the Selection of the best runs
 section of
 [`sim_runs()`](https://fabrice-rossi.github.io/blvim/reference/sim_runs.md):
 `potential_gap` keeps the runs whose potential \\P\\ satisfies \\(P^\* -
-P) / \|P^\*\| \leq\\ `potential_gap`, where \\P^\*\\ is the best
-potential (the absolute gap \\P^\* - P\\ is used when \\P^\* = 0\\),
-then `top` keeps the `top` first ones. The columns are the same, in
-particular `n_runs` still counts all the runs of each configuration.
+P) / \sum_i X_i \leq\\ `potential_gap`, where \\P^\*\\ is the best
+potential and \\\sum_i X_i\\ the total production (the gap per unit of
+production, as in
+[`sim_configurations()`](https://fabrice-rossi.github.io/blvim/reference/sim_configurations.md)),
+or \\(P^\* - P) / \|P^\*\| \leq\\ `potential_gap` with
+`gap_type = "relative"` (the absolute gap \\P^\* - P\\ is used when
+\\P^\* = 0\\), then `top` keeps the `top` first ones. The columns are
+the same, in particular `n_runs` still counts all the runs of each
+configuration.
 
 As the complete models are needed, multiple runs must be retained with
 `keep_runs = TRUE` in
@@ -142,59 +156,85 @@ model <- blvim(distances, production, 1.5, 1 / 50,
   bipartite = FALSE, keep_runs = TRUE
 )
 sim_df_runs(model)
-#>    alpha beta diversity  potential iterations converged run configuration
-#> 1    1.5 0.02  9.999985  -9.882603          7      TRUE   1             1
-#> 2    1.5 0.02  9.999985  -9.882603         15      TRUE   2             1
-#> 3    1.5 0.02  9.999985  -9.882603         16      TRUE   3             1
-#> 4    1.5 0.02  9.999985  -9.882603         18      TRUE   4             1
-#> 5    1.5 0.02  9.999985  -9.882603         13      TRUE   5             1
-#> 6    1.5 0.02  9.999985  -9.882603         13      TRUE   6             1
-#> 7    1.5 0.02  8.842168 -12.269134         20      TRUE   7             4
-#> 8    1.5 0.02  8.827634 -11.436721         20      TRUE   8             2
-#> 9    1.5 0.02  7.694467 -13.780108         15      TRUE   9             5
-#> 10   1.5 0.02  8.704955 -11.446650         16      TRUE  10             3
-#>    n_active selected    status          gap evaluations          sim
-#> 1        10    FALSE converged 9.944287e-06          13 c(0.9872....
-#> 2        10    FALSE converged 3.014473e-06          24 c(0.9872....
-#> 3        10    FALSE converged 1.064560e-05          24 c(0.9872....
-#> 4        10    FALSE converged 1.806911e-06          28 c(0.9872....
-#> 5        10    FALSE converged 1.064817e-05          21 c(0.9872....
-#> 6        10     TRUE converged 3.279968e-06          21 c(0.9872....
-#> 7         9    FALSE converged 8.965801e-06          29 c(0.9875....
-#> 8         9    FALSE converged 5.228435e-06          30 c(0.9872....
-#> 9         8    FALSE converged 8.785174e-06          23 c(0.9908....
-#> 10        9    FALSE converged 6.007746e-06          25 c(0.9997....
+#>    alpha beta diversity mean_cost  potential iterations converged run
+#> 1    1.5 0.02  9.999985  3.623323  -9.882603          7      TRUE   1
+#> 2    1.5 0.02  9.999985  3.623323  -9.882603         16      TRUE   2
+#> 3    1.5 0.02  9.999985  3.623323  -9.882603         16      TRUE   3
+#> 4    1.5 0.02  9.999985  3.623323  -9.882603         19      TRUE   4
+#> 5    1.5 0.02  9.999985  3.623323  -9.882603         13      TRUE   5
+#> 6    1.5 0.02  9.999985  3.623323  -9.882603         13      TRUE   6
+#> 7    1.5 0.02  8.842167 34.795453 -12.269134         24      TRUE   7
+#> 8    1.5 0.02  8.827635 27.672912 -11.436721         20      TRUE   8
+#> 9    1.5 0.02  7.694467 55.731277 -13.780108         16      TRUE   9
+#> 10   1.5 0.02  8.704955 25.152634 -11.446650         17      TRUE  10
+#>    configuration n_active selected    status          gap evaluations
+#> 1              1       10     TRUE converged 1.243228e-06          10
+#> 2              1       10    FALSE converged 3.803132e-06          21
+#> 3              1       10    FALSE converged 3.361535e-06          21
+#> 4              1       10    FALSE converged 2.051349e-06          26
+#> 5              1       10    FALSE converged 3.112291e-06          18
+#> 6              1       10    FALSE converged 4.187454e-06          18
+#> 7              4        9    FALSE converged 5.307103e-06          31
+#> 8              2        9    FALSE converged 6.816560e-06          26
+#> 9              5        8    FALSE converged 4.681621e-06          21
+#> 10             3        9    FALSE converged 6.676906e-07          23
+#>             sim
+#> 1  c(0.9872....
+#> 2  c(0.9872....
+#> 3  c(0.9872....
+#> 4  c(0.9872....
+#> 5  c(0.9872....
+#> 6  c(0.9872....
+#> 7  c(0.9875....
+#> 8  c(0.9872....
+#> 9  c(0.9908....
+#> 10 c(0.9997....
 sim_df_runs(model, unique = TRUE)
-#>   alpha beta diversity  potential iterations converged run configuration n_runs
-#> 1   1.5 0.02  9.999985  -9.882603         13      TRUE   6             1      6
-#> 2   1.5 0.02  8.827634 -11.436721         20      TRUE   8             2      1
-#> 3   1.5 0.02  8.704955 -11.446650         16      TRUE  10             3      1
-#> 4   1.5 0.02  8.842168 -12.269134         20      TRUE   7             4      1
-#> 5   1.5 0.02  7.694467 -13.780108         15      TRUE   9             5      1
-#>   n_active selected    status          gap evaluations          sim
-#> 1       10     TRUE converged 3.279968e-06          21 c(0.9872....
-#> 2        9    FALSE converged 5.228435e-06          30 c(0.9872....
-#> 3        9    FALSE converged 6.007746e-06          25 c(0.9997....
-#> 4        9    FALSE converged 8.965801e-06          29 c(0.9875....
-#> 5        8    FALSE converged 8.785174e-06          23 c(0.9908....
-# the final configurations within 20% of the best one
+#>   alpha beta diversity mean_cost  potential iterations converged run
+#> 1   1.5 0.02  9.999985  3.623323  -9.882603          7      TRUE   1
+#> 2   1.5 0.02  8.827635 27.672912 -11.436721         20      TRUE   8
+#> 3   1.5 0.02  8.704955 25.152634 -11.446650         17      TRUE  10
+#> 4   1.5 0.02  8.842167 34.795453 -12.269134         24      TRUE   7
+#> 5   1.5 0.02  7.694467 55.731277 -13.780108         16      TRUE   9
+#>   configuration n_runs n_active selected    status          gap evaluations
+#> 1             1      6       10     TRUE converged 1.243228e-06          10
+#> 2             2      1        9    FALSE converged 6.816560e-06          26
+#> 3             3      1        9    FALSE converged 6.676906e-07          23
+#> 4             4      1        9    FALSE converged 5.307103e-06          31
+#> 5             5      1        8    FALSE converged 4.681621e-06          21
+#>            sim
+#> 1 c(0.9872....
+#> 2 c(0.9872....
+#> 3 c(0.9997....
+#> 4 c(0.9875....
+#> 5 c(0.9908....
+# the final configurations within 0.2 per unit of production of the best
+# one
 sim_df_runs(model, unique = TRUE, potential_gap = 0.2)
-#>   alpha beta diversity  potential iterations converged run configuration n_runs
-#> 1   1.5 0.02  9.999985  -9.882603         13      TRUE   6             1      6
-#> 2   1.5 0.02  8.827634 -11.436721         20      TRUE   8             2      1
-#> 3   1.5 0.02  8.704955 -11.446650         16      TRUE  10             3      1
-#>   n_active selected    status          gap evaluations          sim
-#> 1       10     TRUE converged 3.279968e-06          21 c(0.9872....
-#> 2        9    FALSE converged 5.228435e-06          30 c(0.9872....
-#> 3        9    FALSE converged 6.007746e-06          25 c(0.9997....
+#>   alpha beta diversity mean_cost  potential iterations converged run
+#> 1   1.5 0.02  9.999985  3.623323  -9.882603          7      TRUE   1
+#> 2   1.5 0.02  8.827635 27.672912 -11.436721         20      TRUE   8
+#> 3   1.5 0.02  8.704955 25.152634 -11.446650         17      TRUE  10
+#>   configuration n_runs n_active selected    status          gap evaluations
+#> 1             1      6       10     TRUE converged 1.243228e-06          10
+#> 2             2      1        9    FALSE converged 6.816560e-06          26
+#> 3             3      1        9    FALSE converged 6.676906e-07          23
+#>            sim
+#> 1 c(0.9872....
+#> 2 c(0.9872....
+#> 3 c(0.9997....
 # the three best runs
 sim_df_runs(model, top = 3)
-#>   alpha beta diversity potential iterations converged run configuration
-#> 1   1.5 0.02  9.999985 -9.882603         13      TRUE   6             1
-#> 2   1.5 0.02  9.999985 -9.882603         18      TRUE   4             1
-#> 3   1.5 0.02  9.999985 -9.882603         15      TRUE   2             1
-#>   n_active selected    status          gap evaluations          sim
-#> 1       10     TRUE converged 3.279968e-06          21 c(0.9872....
-#> 2       10    FALSE converged 1.806911e-06          28 c(0.9872....
-#> 3       10    FALSE converged 3.014473e-06          24 c(0.9872....
+#>   alpha beta diversity mean_cost potential iterations converged run
+#> 1   1.5 0.02  9.999985  3.623323 -9.882603          7      TRUE   1
+#> 2   1.5 0.02  9.999985  3.623323 -9.882603         13      TRUE   6
+#> 3   1.5 0.02  9.999985  3.623323 -9.882603         13      TRUE   5
+#>   configuration n_active selected    status          gap evaluations
+#> 1             1       10     TRUE converged 1.243228e-06          10
+#> 2             1       10    FALSE converged 4.187454e-06          18
+#> 3             1       10    FALSE converged 3.112291e-06          18
+#>            sim
+#> 1 c(0.9872....
+#> 2 c(0.9872....
+#> 3 c(0.9872....
 ```

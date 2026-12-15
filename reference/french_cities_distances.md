@@ -1,6 +1,6 @@
 # Distances and travel times between French cities
 
-Distances in metres and travel times in minutes between the French
+Distances in metres and travel times in seconds between the French
 cities with at least 50,000 inhabitants
 ([french_cities](https://fabrice-rossi.github.io/blvim/reference/french_cities.md)).
 

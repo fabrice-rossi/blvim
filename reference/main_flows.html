@@ -29,13 +29,15 @@ is positive and if"><meta property="og:image" content="https://fabrice-rossi.git
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/tutorial.html">Get started</a></li>
+<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
     <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
+    <li><a class="dropdown-item" href="../articles/khabur.html">Case study: settlements of the Khabur Triangle</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
@@ -141,40 +143,40 @@ with <code>flows = "main"</code> for a graphical representation</p></div>
 <span class="r-in"><span><span class="fu"><a href="destination_names.html">destination_names</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">french_cities</span><span class="op">$</span><span class="va">name</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">]</span></span></span>
 <span class="r-in"><span><span class="fu">main_flows</span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    from to      flow</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1     1  1 0.9247299</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2     2  7 0.9488847</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3     3  7 0.7594050</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4     4  7 0.9046314</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5     5  7 0.9488847</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6     6  1 0.7793685</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7     7  7 0.9704881</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8     8  1 0.6655172</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9     9  7 0.7106028</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10   10  1 0.9291841</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     1  1 0.9247305</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2     2  7 0.9488843</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3     3  7 0.7594035</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4     4  7 0.9046306</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5     5  7 0.9488843</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6     6  1 0.7793700</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7     7  7 0.9704879</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8     8  1 0.6655191</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9     9  7 0.7106011</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10   10  1 0.9291847</span>
 <span class="r-in"><span><span class="co">## only the largest flow of each origin</span></span></span>
 <span class="r-in"><span><span class="fu">main_flows</span><span class="op">(</span><span class="va">model</span>, tolerance <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    from to      flow</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1     1  1 0.9247299</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2     2  7 0.9488847</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3     3  7 0.7594050</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4     4  7 0.9046314</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5     5  7 0.9488847</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6     6  1 0.7793685</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7     7  7 0.9704881</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8     8  1 0.6655172</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9     9  7 0.7106028</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10   10  1 0.9291841</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     1  1 0.9247305</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2     2  7 0.9488843</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3     3  7 0.7594035</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4     4  7 0.9046306</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5     5  7 0.9488843</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6     6  1 0.7793700</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7     7  7 0.9704879</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8     8  1 0.6655191</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9     9  7 0.7106011</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10   10  1 0.9291847</span>
 <span class="r-in"><span><span class="co">## the nodal flows are main flows of the non terminal locations</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="nd_graph.html">nd_graph</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            from to      flow</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Marseille     2  7 0.9488847</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Lyon          3  7 0.7594050</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Toulouse      4  7 0.9046314</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Nice          5  7 0.9488847</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Nantes        6  1 0.7793685</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Strasbourg    8  1 0.6655172</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Bordeaux      9  7 0.7106028</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Lille        10  1 0.9291841</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Marseille     2  7 0.9488843</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Lyon          3  7 0.7594035</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Toulouse      4  7 0.9046306</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Nice          5  7 0.9488843</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Nantes        6  1 0.7793700</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Strasbourg    8  1 0.6655191</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Bordeaux      9  7 0.7106011</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Lille        10  1 0.9291847</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

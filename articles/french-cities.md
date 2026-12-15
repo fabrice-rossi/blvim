@@ -4,6 +4,8 @@
 
 library(blvim)
 library(ggplot2)
+## the minimal theme of ggplot2 for all the figures
+theme_set(theme_minimal())
 ```
 
 This case study applies the exploration tools of
@@ -19,6 +21,9 @@ Earth](https://www.naturalearthdata.com/) (public domain data), given by
 the rnaturalearth and rnaturalearthdata packages when they are
 installed, as in
 [`vignette("grid")`](https://fabrice-rossi.github.io/blvim/articles/grid.md).
+All the maps show the whole of mainland France, without Corsica where
+the data have no city (limits of
+[`coord_sf()`](https://ggplot2.tidyverse.org/reference/ggsf.html)).
 
 ``` r
 
@@ -33,6 +38,9 @@ country_borders <- if (has_borders) {
     inherit.aes = FALSE
   )
 }
+## the limits of the maps (in degrees): mainland France, with the margins
+## added by coord_sf(), leaving out Corsica, where the data have no city
+france <- list(longitude = c(-5.2, 7.8), latitude = c(42.3, 51.1))
 ```
 
 ## Locations
@@ -55,11 +63,7 @@ ggplot(
 ) +
   country_borders +
   geom_point() +
-  coord_sf(
-    crs = "epsg:4326",
-    xlim = range(fr_cities$th_longitude) + c(-1, 1),
-    ylim = range(fr_cities$th_latitude) + c(-0.5, 0.5)
-  ) +
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude) +
   labs(x = "longitude", y = "latitude")
 ```
 
@@ -121,15 +125,57 @@ fr_models <- grid_blvim(frcosts,
   origin_data = origin_data,
   destination_data = destination_data
 )
+```
+
+This search takes several minutes. To build this article quickly, the
+searches of the article were run by the script
+`french-cities/compute.R`, which saves only the parameters and the
+attractivenesses of the maxima found (the flows of 900 models would take
+much more space). We rebuild the models with
+[`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md),
+each from its stored maximum, with a starting point generator (see
+[`blvim_initialise()`](https://fabrice-rossi.github.io/blvim/reference/blvim_initialise.md))
+that returns the maximum of the model of its context: the ascents stop
+at once. The same approach saves and restores any long calculation.
+
+``` r
+
+maxima <- readRDS("french-cities/maxima.rds")
+## the stored maximum of the model of the context
+stored_maximum <- function(context, grid) {
+  k <- which(
+    abs(grid$parameters$alpha - context$alpha) < 1e-12 &
+      abs(grid$parameters$beta - context$beta) < 1e-12
+  )
+  grid$Z[k, ]
+}
+rebuild_models <- function(X, grid) {
+  models <- grid_blvim(frcosts,
+    X,
+    alphas = seq(1.05, 1.75, length.out = 30),
+    betas = 1 / seq(5, 200, length.out = 30),
+    iter_max = 40000,
+    Z = blvim_initialise(stored_maximum, grid = grid),
+    origin_data = origin_data,
+    destination_data = destination_data
+  )
+  ## the rebuilt models are the stored maxima
+  stopifnot(
+    isTRUE(all.equal(grid_sim_potential(models), grid$potential)),
+    rowSums(grid_sim_active(models)) == grid$n_active
+  )
+  models
+}
+fr_models <- rebuild_models(log(fr_prod), maxima$grids$log_population)
 fr_models_df <- sim_df(fr_models)
 ```
 
 The diversities of the models are relatively small as shown below,
-despite relatively short cut-off distances (the smallest value of
+despite relatively short cost scales (the smallest value of
 \\\frac{1}{\beta}\\ is 5 km). The degenerate patterns with bipartite
 models are different from the diagonal ones obtained with non-bipartite
-models. If we decrease the cut-off distance too much (i.e. if we use
-large values of \\\beta\\), each origin location will send all of its
+models. If we decrease the cost scale too much (i.e. if we use large
+values of \\\beta\\), each origin location will send all of its
 production to its nearest neighbours. Here this leads to a maximum
 diversity of 8.44 while in a non-bipartite case, we would expect a
 maximum around 20 (for 20 cities).
@@ -170,7 +216,6 @@ cities (Nantes, Rennes and Angers).
 ``` r
 
 autoplot(fr_models, with_names = TRUE) +
-  theme_light() +
   theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1)) +
   labs(title = "Log population")
 ```
@@ -192,21 +237,26 @@ Vannes, La Roche-sur-Yon, Chelles, Corbeil-Essonnes, Épinay-sur-Seine,
 Sartrouville and
 Bondy.](french-cities_files/figure-html/french_cities_log_pop_flow_vars-1.png)
 
-Random starting points have their limits in this bipartite case. In our
-runs, with 100 random starting points shared by all the parameter pairs,
-about 140 of the 900 models had a strictly lower potential than with the
-greedy search (and about 115 models with the population as the
-production constraint, below). Most of these differences concern the
-small city around Paris that receives the flow of Paris. These cities
-are close to each other, so configurations that differ only by this city
-have close potentials, and the random starting points select one of them
-almost arbitrarily, producing small scattered clusters. With the greedy
-search, which moves active destinations to nearby ones, the active city
-around Paris changes in an orderly way with the parameters:
+Random starting points have their limits in this bipartite case. With
+100 random starting points shared by all the parameter pairs (computed
+by `french-cities/compute.R` with `Z = blvim_initialise(n = 100)` and
+`shared_start = TRUE`), 57 of the 900 models have a strictly lower
+potential than with the greedy search (and 21 models with the population
+as the production constraint, below). Most of these differences concern
+the small city around Paris that receives the flow of Paris. These
+cities are close to each other, so configurations that differ only by
+this city have close potentials, and the random starting points select
+one of them almost arbitrarily, producing small scattered clusters. With
+the greedy search, which moves active destinations to nearby ones, the
+active city around Paris changes in an orderly way with the parameters:
 Saint-Ouen-sur-Seine (or Gennevilliers) for the smallest cost scales,
 Sevran or Fontenay-sous-Bois for intermediate ones and Massy for the
 largest ones. The other differences mostly let one more peripheral city
-(Bayonne or Saint-Herblain) keep some incoming flow.
+(Bayonne or Saint-Herblain) keep some incoming flow. The greedy search
+is not guaranteed to reach the global maximum either: the random
+starting points find a slightly higher potential (by less than 0.05 %)
+for 1 of the models with the log population and 7 of those with the
+population, with another city around Paris or one more peripheral city.
 
 The geographic representation emphasises the fact that the bipartite
 case induces a form of local selection rather than a global one. Indeed
@@ -219,7 +269,7 @@ autoplot(fr_models,
   flows = "destination", with_names = TRUE,
   with_positions = TRUE, background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326") +
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude) +
   labs(title = "Log population")
 ```
 
@@ -234,7 +284,8 @@ outline, the other cities are light blue disks only (zero median flow).
 The country borders are drawn in light grey under the
 map.](french-cities_files/figure-html/french_cities_log_pop_dest_vars_geo-1.png)
 
-We then use the population size directly (with the same greedy search).
+We then use the population size directly (with the same greedy search,
+also precomputed and rebuilt from its maxima).
 
 ``` r
 
@@ -248,6 +299,11 @@ fr_models_direct <- grid_blvim(frcosts,
   origin_data = origin_data,
   destination_data = destination_data
 )
+```
+
+``` r
+
+fr_models_direct <- rebuild_models(fr_prod, maxima$grids$population)
 fr_models_direct_df <- sim_df(fr_models_direct)
 ```
 
@@ -285,7 +341,6 @@ the default of the variability plot.
 ``` r
 
 autoplot(fr_models_direct, with_names = TRUE) +
-  theme_light() +
   theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1)) +
   labs(title = "Population")
 ```
@@ -350,7 +405,7 @@ autoplot(fr_models_direct,
   flows = "destination", with_names = TRUE,
   with_positions = TRUE, background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326") +
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude) +
   labs(title = "Population")
 ```
 
@@ -375,7 +430,6 @@ Vaulx-en-Velin, Toulouse with Albi and Nantes with Saint-Herblain.
 ``` r
 
 autoplot(fr_models_direct, with_names = TRUE, normalisation = "full") +
-  theme_light() +
   theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1)) +
   labs(title = "Population global normalisation")
 ```
@@ -502,7 +556,7 @@ grid_var_autoplot(fr_models_df, cluster,
   flows = "destination",
   with_positions = TRUE, background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326") +
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude) +
   theme(axis.text = element_blank(), axis.ticks = element_blank()) +
   labs(title = "Log population")
 ```
@@ -529,7 +583,7 @@ grid_var_autoplot(fr_models_direct_df, cluster,
   flows = "destination",
   with_positions = TRUE, background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326") +
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude) +
   theme(axis.text = element_blank(), axis.ticks = element_blank()) +
   labs(title = "Population")
 ```
