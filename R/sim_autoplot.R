@@ -1264,10 +1264,10 @@ are both shown as disks (bipartite models)"
 #'   with_names = TRUE
 #' ) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
-#' ggplot2::autoplot(flows, with_positions = TRUE) +
-#'   ggplot2::coord_sf(crs = "epsg:4326")
 #' ## individual flows combined with destination flows: the segments stop at
-#' ## the border of the disks, here with closed arrowheads
+#' ## the border of the disks, here with closed arrowheads (arrow = NULL and
+#' ## separation = NULL draw the two-way flows on top of each other without
+#' ## arrowheads)
 #' ggplot2::autoplot(flows,
 #'   with_positions = TRUE, show_destination = TRUE,
 #'   arrow = ggplot2::arrow(length = ggplot2::unit(2.5, "mm"), type = "closed")
@@ -1318,13 +1318,6 @@ are both shown as disks (bipartite models)"
 #' ) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
 #' \donttest{
-#' ## no arrowheads, two-way flows on top of each other
-#' ggplot2::autoplot(flows,
-#'   with_positions = TRUE,
-#'   show_destination = TRUE,
-#'   arrow = NULL, separation = NULL
-#' ) +
-#'   ggplot2::coord_sf(crs = "epsg:4326")
 #' ## only the largest flow of each city
 #' ggplot2::autoplot(two_way, "main", main_tolerance = 0, with_names = TRUE)
 #' }

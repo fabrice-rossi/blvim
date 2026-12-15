@@ -1207,25 +1207,12 @@ sim_list_autoplot <- function(sim_list,
 #'     positions = positions
 #'   )
 #' )
+#' ## flows normalised by origin (normalisation = "none" for the raw flows)
 #' ggplot2::autoplot(all_flows, with_names = TRUE)
-#' ggplot2::autoplot(all_flows, with_names = TRUE, normalisation = "none")
 #' ggplot2::autoplot(all_flows,
 #'   flows = "destination", with_names = TRUE,
 #'   qmin = 0, qmax = 1
 #' )
-#' ## share of the models in which each destination is active
-#' ggplot2::autoplot(all_flows, flows = "activity", with_names = TRUE)
-#' ggplot2::autoplot(all_flows,
-#'   flows = "destination", with_positions = TRUE,
-#'   qmin = 0, qmax = 1
-#' ) +
-#'   ggplot2::coord_sf(crs = "epsg:4326")
-#' ggplot2::autoplot(all_flows,
-#'   flows = "destination", with_positions = TRUE,
-#'   qmin = 0, qmax = 1,
-#'   cut_off = 1.1
-#' ) +
-#'   ggplot2::coord_sf(crs = "epsg:4326")
 #' ggplot2::autoplot(all_flows,
 #'   flows = "destination", with_positions = TRUE,
 #'   with_names = TRUE,
@@ -1234,28 +1221,24 @@ sim_list_autoplot <- function(sim_list,
 #'   cut_off = 1.1
 #' ) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
-#' ## median flows over their 95% quantile
+#' ## median flows over their 95% quantile, with other colours of the
+#' ## quantiles
 #' ggplot2::autoplot(all_flows,
 #'   with_positions = TRUE, with_names = TRUE,
-#'   cut_off = 0.05
-#' ) +
-#'   ggplot2::coord_sf(crs = "epsg:4326")
-#' ## other colours of the quantiles
-#' ggplot2::autoplot(all_flows,
-#'   with_positions = TRUE, cut_off = 0.05,
+#'   cut_off = 0.05,
 #'   quantile_colours = c(
 #'     upper = "grey80", median = "darkred", lower = "grey40"
 #'   )
 #' ) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
-#' ## activity map, with smaller disks
+#' ## share of the models in which each destination is active, with smaller
+#' ## disks
 #' ggplot2::autoplot(all_flows,
 #'   flows = "activity", with_positions = TRUE,
 #'   with_names = TRUE, disk_size = 4
 #' ) +
 #'   ggplot2::coord_sf(crs = "epsg:4326")
 #' ## share of the models in which each flow is a nodal flow
-#' ggplot2::autoplot(all_flows, flows = "nodal", with_names = TRUE)
 #' ggplot2::autoplot(all_flows,
 #'   flows = "nodal", with_positions = TRUE, with_names = TRUE
 #' ) +
@@ -1275,10 +1258,6 @@ sim_list_autoplot <- function(sim_list,
 #'   ggplot2::coord_sf(crs = "epsg:4326")
 #' ## destinations active together (blue) or in alternation (red)
 #' ggplot2::autoplot(all_flows, flows = "coactivation", with_names = TRUE)
-#' ggplot2::autoplot(all_flows,
-#'   flows = "coactivation", with_names = TRUE,
-#'   coactivation_measure = "conditional"
-#' )
 autoplot.sim_list <- function(object,
                               flows = c(
                                 "full", "destination",
