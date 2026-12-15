@@ -652,6 +652,15 @@ autoplot(sensitivity,
   coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude)
 ```
 
+`summary()` gives the same picture in numbers: the destinations with the
+largest derivatives in absolute value for each parameter, and the correlation
+of the derivatives with respect to the two parameters over the destinations
+with non-zero derivatives (the active ones), strongly negative here.
+
+```{r}
+summary(sensitivity)
+```
+
 We check the derivatives with respect to $\beta$ with centred finite
 differences, starting the gradient ascent from the equilibrium for slightly
 perturbed values of $\beta$.

@@ -457,6 +457,16 @@ The concentration of the retail activity in a few centres makes the trips
 longer than in the static model with uniform attractivenesses
 (`r round(static_times[scales == 4], 1)` minutes).
 
+`summary()` gathers these characteristics of an equilibrium in a single
+overview: size of the model, total flow, mean cost of the trips, diversity,
+terminals, convergence, active destinations, potential, lead of the selected
+configuration over the second best one of the runs (see
+`sim_configurations()`) and main destinations.
+
+```{r}
+summary(model)
+```
+
 ## Changing the parameters
 
 `grid_blvim()` computes the equilibria for all the combinations of a set of

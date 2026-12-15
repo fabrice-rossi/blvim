@@ -262,6 +262,23 @@ Shannon `diversity()` of the models.
 knitr::kable(head(models_df))
 ```
 
+`summary()` describes the columns of the data frame other than the models,
+here the parameters and the indicators, then the collection of models
+itself: its median, the model whose flows are the closest to those of the
+other models (see `median.sim_list()`), the mean distance of the models to
+it (the distortion) and the number of distinct sets of terminals (see
+`terminals()`).
+
+```{r}
+summary(models_df)
+```
+
+The diversity is 1 for most of the models
+(`r round(100 * mean(abs(models_df$diversity - 1) < 1e-6))`%): the flows go
+to a single destination. The median model is one of them, with all the flows
+going to the centre M, and the `r nrow(models_df)` models have only
+`r summary(models)$nb_configurations` distinct sets of terminals.
+
 The `sim_df()` object has a `ggplot2::autoplot()` method which shows by default
 the diversities of the models. 
 ```{r regular_grid_df_default}
