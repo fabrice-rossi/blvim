@@ -209,6 +209,39 @@ first model of the list in the figure above. Conversely, the four locations
 around the centre receive flows in a minority of the models only, as their
 median flow is zero.
 
+### Co-activation of the destinations
+
+The variability plots show which destinations receive flows over the
+collection, not whether they receive them in the same models. The
+co-activation heatmap (`flows = "coactivation"`, see `grid_sim_coactivation()`
+and `vignette("graphics")`) shows the correlations of the activity of the
+destinations over the models: blue cells for destinations active in the same
+models, red cells for destinations active in alternation, with the share of
+the models in which each destination is active on the diagonal. It only
+shows the destinations active in at least 5% of the models and inactive in at
+least 5% of them (`coactivation_min_variation`), as the measures of the other
+ones would rest on too few models: here, the centre and the four locations
+around it. The caption names the other ones, with their share of activity.
+
+```{r regular_grid_coactivation}
+#| fig.width: 7
+#| fig.height: 4.5
+#| fig.alt: >
+#|   Heatmap of the correlations of the activity of 5 locations over the
+#|   models, with their shares of activity on the diagonal: 90% for the centre
+#|   M and 11% for G, I, Q and S. M is dark red against the four other
+#|   locations (-0.95), which are dark blue between themselves (1). The
+#|   caption names the other locations, active in less than 5% of the models,
+#|   such as the corners A (3.4%) and E (2.9%).
+autoplot(models, "coactivation", with_names = TRUE)
+```
+
+The centre and the four locations around it alternate: G, I, Q and S are
+always active together, and almost every model has either M or these four
+locations as active destinations, very seldom both (correlation -0.95). The
+other locations are active in a few models only: about 3% of them for the
+corners, less than 2% for the others.
+
 ### Statistics-oriented display
 
 In addition to the variability of the flows, we can display a numerical
@@ -725,6 +758,56 @@ autoplot(euro_models,
 ) +
   coord_sf(crs = "epsg:4326")
 ```
+
+### Co-activation
+
+The co-activation of the cities tells whether the cities that receive flows
+in some models are active in the same models. Their correlations (see
+`grid_sim_coactivation()`) are all positive or close to zero: no two cities
+alternate in this collection. The activity of the cities is mostly driven by
+the cost scale: when it decreases, more and more cities are active, in an
+almost fixed order. The conditional measure of the co-activation heatmap
+(`coactivation_measure = "conditional"`, see `vignette("graphics")`) shows
+this nesting: each cell gives, in percent, the share of the models in which
+the city of the column is active among those in which the city of the row is
+active. Its colour compares this share with the share of activity of the city
+of the column over all the models (on its diagonal cell): blue when the city
+of the row makes it more frequent, red when it makes it rarer.
+
+```{r euro_cities_coactivation}
+#| fig.width: 8.5
+#| fig.height: 7.5
+#| fig.alt: >
+#|   Heatmap of the conditional activity of 20 cities, in percent, with their
+#|   shares of activity on the diagonal, from 6% (Calais and Cologne) to 71%
+#|   (Athens). Most cells are dark blue (100). The rows of the cities with the
+#|   smallest shares (Calais, Cologne, Paris, Geneva, Marseille and Milan) are
+#|   mostly 100, and the columns of Athens, Gibraltar and Stockholm almost
+#|   entirely; the rows of these three cities are light (between 9 and 74)
+#|   except between themselves. Hook of Holland stands out: its row is light
+#|   (20 to 69) except for Athens, Gibraltar and Stockholm, and its column is
+#|   light (30 to 37) for Brussels, Copenhagen, Barcelona, Munich, Hamburg and
+#|   Cherbourg. The caption names Lyon, active in all the models.
+autoplot(euro_models, "coactivation",
+  with_names = TRUE, coactivation_measure = "conditional"
+)
+```
+
+Lyon, active in all the models, is not shown. Athens, Stockholm and Gibraltar
+are active in almost all the models in which another city than Lyon is
+active: their columns are almost full of 100. At the other end, Calais and
+Cologne are active only in the models where all the cities are (for the
+smallest cost scales), and the rows of Paris, Geneva, Marseille and Milan are
+100 except for the cities active in even fewer models (and Hook of Holland).
+Hook of Holland is the exception. It is active, with Lyon, in configurations
+with a few active cities, where it receives the flows of the northern cities.
+When the cost scale decreases, it gives way to closer cities, such as
+Brussels, Hamburg and Copenhagen, and it is active again only in the most
+local configurations, where all the cities are. Its activity is therefore
+almost independent of theirs: their cells are close to the share of activity
+of their column (for instance 30% for Hook of Holland among the models in
+which Brussels is active, against 32% over all the models) instead of the 100
+of the nested cities.
 
 ### Clustering
 
