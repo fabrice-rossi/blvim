@@ -886,6 +886,39 @@ local_logs[
 ]
 ```
 
+The local search is tuned by `blvim_greedy_control()`, given in the
+`greedy_control` argument. By default, it accepts the first move that
+increases the potential. With `improvement = "best"`, it tries all the moves
+of a round and accepts the best one, at the price of more ascents. Two kinds
+of restarts can follow the local search, to escape the maximum it reaches:
+`random_restarts` ascents from random faces of the simplex with about as many
+active destinations as this maximum, and `perturbation_restarts` ascents from
+the maximum after removing a few of its active destinations and adding a few
+inactive ones at random (at most `perturbation_size` of each). They are
+recorded in the logs with the moves `"random"` and `"perturbation"` (the
+`destinations` column of a perturbation lists the removed destinations with
+a minus sign and the added ones with a plus sign).
+
+```{r}
+set.seed(2)
+restarted_model <- blvim(distances, production, 1.5, 1 / 50,
+  attractiveness(sim_runs(model)[[worst]]),
+  bipartite = FALSE, search = "local",
+  greedy_control = blvim_greedy_control(
+    improvement = "best", random_restarts = 10, perturbation_restarts = 10
+  )
+)
+restarted_logs <- sim_logs(restarted_model)
+table(restarted_logs$move, restarted_logs$accepted)
+```
+
+The best improvement accepts the same three reactivations as the first
+improvement, but tries all the moves of each round. None of the restarts
+improves the maximum, as expected since the search already reached the best
+configuration of the 20 random runs. The restarts are meant for larger
+models, where a maximum that no single move improves can remain far from the
+global one (see `?blvim_greedy_control`).
+
 ### Unique Maximum for $\alpha<1$
 
 For $\alpha<1$, `blvim()` uses the Newton method, which reaches the unique
