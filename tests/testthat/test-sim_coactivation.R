@@ -322,6 +322,17 @@ test_that("the caption of the co-activation heatmap names the hidden destination
   ## without threshold and without shares (groups of grid_var_autoplot())
   caption <- coactivation_caption(labels, 15, NULL, 0)
   expect_equal(caption, "Not shown, active in all the models or in none: O")
+  ## a share below the threshold is not rounded up to it
+  caption <- coactivation_caption(LETTERS[1:3], 1:3, c(0.016, 0.5, 1), 0.02)
+  expect_match(caption, "A (1.6%), B (50%), C (100%)", fixed = TRUE)
+})
+
+test_that("the shares of activity of the caption keep one decimal", {
+  share <- c(0, 0.04, 1, 0.016, 10 / 625, 0.0004, 0.9996, 0.9994, 0.00051)
+  expect_equal(
+    format_activity_share(share),
+    c("0", "4", "100", "1.6", "1.6", "<0.1", ">99.9", "99.9", "0.1")
+  )
 })
 
 test_that("the co-activation heatmap needs models computed by blvim()", {

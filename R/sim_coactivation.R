@@ -262,11 +262,32 @@ coactivation_order <- function(sim_list, shown, min_variation) {
   c(kept, sort(setdiff(shown, kept)))
 }
 
+#' Share of activity of a hidden destination, as a percentage
+#'
+#' Whole percentages are written without decimal, the others with one
+#' decimal, so that a share does not seem to reach the threshold of the
+#' kept destinations by rounding (a share of 1.6% written 2% with a
+#' threshold of 2%). The shares that one decimal would write as 0.0 or
+#' 100.0 are written "<0.1" and ">99.9".
+#'
+#' @param share shares of activity, in \eqn{[0, 1]}
+#' @returns a character vector of percentages, without the percent sign
+#' @noRd
+format_activity_share <- function(share) {
+  percent <- 100 * share
+  whole <- abs(percent - round(percent)) < 1e-9
+  text <- sprintf("%.1f", percent)
+  text[whole] <- sprintf("%.0f", round(percent[whole]))
+  text[!whole & percent < 0.05] <- "<0.1"
+  text[!whole & percent >= 99.95] <- ">99.9"
+  text
+}
+
 #' Caption of the co-activation heatmap
 #'
 #' Names the destinations that are not represented, at most 10 of them,
 #' with their share of models in which they are active for a single
-#' collection.
+#' collection (see `format_activity_share()`).
 #'
 #' @param labels the labels of all the destinations
 #' @param hidden the indexes of the destinations not represented
@@ -281,9 +302,7 @@ coactivation_caption <- function(labels, hidden, share, min_variation) {
   }
   names <- labels[hidden]
   if (!is.null(share)) {
-    names <- sprintf(
-      "%s (%s%%)", names, format(round(100 * share[hidden]), trim = TRUE)
-    )
+    names <- sprintf("%s (%s%%)", names, format_activity_share(share[hidden]))
   }
   if (length(names) > 10) {
     names <- c(names[1:10], sprintf("and %d others", length(names) - 10))
