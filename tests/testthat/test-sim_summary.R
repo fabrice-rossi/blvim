@@ -155,12 +155,16 @@ test_that("summary.sim_df summarises the columns and the collection", {
   expect_false(any(grepl("model", colnames(result$columns))))
   expect_true(any(grepl("label", colnames(result$columns))))
   expect_equal(result$sims, summary(sims))
-  expect_snapshot(result)
   ## digits is passed to summary.data.frame()
   expect_equal(
     summary(df, digits = 2)$columns,
     summary(as.data.frame(df)[c(sim_df_reserved_column(), "label")], digits = 2)
   )
+  ## the summaries of the columns are those of base R, which labels the
+  ## missing values and summarises the character columns differently before
+  ## R 4.6.0
+  skip_if(getRversion() < "4.6.0", "base R summaries changed in R 4.6.0")
+  expect_snapshot(result)
 })
 
 test_that("summary.sim_df handles an empty data frame", {
