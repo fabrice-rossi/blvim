@@ -29,3 +29,23 @@ make_blvim_test_result <- function(Z, iter = 2L, diagnostic = NULL,
 replace_size_scale <- function(plot, scale) {
   suppressMessages(plot + scale)
 }
+
+#' Round the duality gaps of a printed diagnostic
+#'
+#' `sim_diagnostic()` prints the duality gap with seven significant digits:
+#' the last ones depend on the rounding errors of the platform and of the
+#' build (e.g. the coverage build of the CI). The snapshots keep three.
+#'
+#' @param lines the lines of the printed output
+#' @returns the lines, with the duality gaps rounded to three significant
+#'   digits
+#' @noRd
+round_duality_gap <- function(lines) {
+  pattern <- "^(.*Duality gap: )([^ ]+)\\.$"
+  gap_lines <- grepl(pattern, lines)
+  gaps <- as.numeric(sub(pattern, "\\2", lines[gap_lines]))
+  lines[gap_lines] <- paste0(
+    sub(pattern, "\\1", lines[gap_lines]), signif(gaps, 3), "."
+  )
+  lines
+}
