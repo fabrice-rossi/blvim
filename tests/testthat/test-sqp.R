@@ -166,9 +166,10 @@ test_that("the sequential quadratic programming method reports its stops", {
   expect_false(sim_converged(model))
   expect_equal(sim_diagnostic(model)$cd$status, "maximum iteration reached")
   expect_equal(sim_iterations(model), 2)
-  ## a zero precision cannot be reached: the iterations stall at the
-  ## rounding level
-  result <- blv_sqp(config$costs, config$X, 3, config$Z, rep(1, 25), 200L, 0)
+  ## a negative precision cannot be reached: the iterations stall at the
+  ## rounding level (a zero precision can be, on some platforms, when the
+  ## rounding errors give a zero or negative duality gap)
+  result <- blv_sqp(config$costs, config$X, 3, config$Z, rep(1, 25), 200L, -1)
   expect_false(result$converged)
   expect_equal(result$status, "stalled")
   expect_lt(result$iter, 200)
