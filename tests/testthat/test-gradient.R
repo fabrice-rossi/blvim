@@ -301,7 +301,10 @@ test_that("gradient algorithms do not depend on the scale of the productions", {
   ## reaches the same maximum (the gradient used to be proportional to the
   ## total production: here 3 of the 8 runs reached another maximum with X
   ## times 7). The stopping test is relative: the same iterations, up to
-  ## rounding errors
+  ## rounding errors. These errors differ between the scales and can move
+  ## the last iterations (one or two of them in the coverage build of the
+  ## CI): the attractivenesses are compared within the precision of the runs
+  ## (the default 1e-6) and the iterations within 5 %
   config <- create_locations(20, 25, seed = 21, kappa = TRUE)
   withr::local_seed(21)
   starts <- sample_weighted_simplex(config$kappa, C = sum(config$X), n = 8)$Z
@@ -328,10 +331,11 @@ test_that("gradient algorithms do not depend on the scale of the productions", {
           expect_equal(
             attractiveness(runs[[k]]) / factor,
             attractiveness(reference_runs[[k]]),
-            tolerance = 1e-8
+            tolerance = 1e-6
           )
           expect_equal(
-            sim_iterations(runs[[k]]), sim_iterations(reference_runs[[k]])
+            sim_iterations(runs[[k]]), sim_iterations(reference_runs[[k]]),
+            tolerance = 0.05
           )
         }
       }
