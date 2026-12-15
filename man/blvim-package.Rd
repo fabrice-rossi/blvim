@@ -7,7 +7,7 @@
 \description{
 \if{html}{\figure{logo.svg}{options: style='float: right' alt='logo' width='120'}}
 
-Estimates Boltzmann–Lotka–Volterra (BLV) interaction model efficiently. Enables programmatic and graphical exploration of the solution space of BLV models when parameters are varied. See Wilson, A. (2008) \doi{10.1098/rsif.2007.1288}. Equilibria are computed by a projected gradient ascent (or a Newton method when the potential is concave) of the potential introduced by Osawa, Akamatsu and Kogure (2025) \doi{10.48550/arXiv.2011.06778}, with multiple starting points, convergence diagnostics and a stability analysis of the equilibria.
+Estimates Boltzmann–Lotka–Volterra (BLV) interaction model efficiently. Enables programmatic and graphical exploration of the solution space of BLV models when parameters are varied. See Wilson, A. (2008) \doi{10.1098/rsif.2007.1288}. Equilibria are computed as maxima of the potential introduced by Osawa, Akamatsu and Kogure (2025) \doi{10.48550/arXiv.2011.06778}, by a projected gradient ascent, or by sequential quadratic programming or a Newton method when the potential is concave, with multiple starting points, convergence diagnostics and a stability analysis of the equilibria.
 }
 \section{Main functions}{
 
