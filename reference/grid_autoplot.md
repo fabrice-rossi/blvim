@@ -430,8 +430,8 @@ colnames(positions) <- c("longitude", "latitude")
 distances <- french_cities_distances[1:10, 1:10] / 1000 ## convert to km
 production <- rep(1, 10)
 attractiveness <- log(french_cities$area[1:10])
-all_flows <- grid_blvim(distances, production, seq(1.05, 1.35, by = 0.1),
-  seq(1, 2.5, by = 0.5) / 400,
+all_flows <- grid_blvim(distances, production, seq(1.05, 1.25, by = 0.1),
+  seq(1, 2, by = 0.5) / 400,
   attractiveness,
   bipartite = FALSE,
   epsilon = 0.1, iter_max = 1000,

@@ -397,7 +397,10 @@ locations that receive many flows.
 [`autoplot.sim_list()`](https://fabrice-rossi.github.io/blvim/reference/autoplot.sim_list.md),
 [`grid_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_autoplot.md),
 [`autoplot.sim_df()`](https://fabrice-rossi.github.io/blvim/reference/autoplot.sim_df.md),
-[`sim_df()`](https://fabrice-rossi.github.io/blvim/reference/sim_df.md)
+[`sim_df()`](https://fabrice-rossi.github.io/blvim/reference/sim_df.md),
+and
+[`vignette("graphics")`](https://fabrice-rossi.github.io/blvim/articles/graphics.md)
+for an overview of the graphical representations of the package
 
 ## Examples
 
@@ -407,7 +410,7 @@ colnames(positions) <- c("longitude", "latitude")
 distances <- french_cities_distances[1:10, 1:10] / 1000 ## convert to km
 production <- rep(1, 10)
 attractiveness <- log(french_cities$area[1:10])
-all_flows <- grid_blvim(distances, production, seq(1.05, 1.45, by = 0.1),
+all_flows <- grid_blvim(distances, production, c(1.05, 1.25, 1.45),
   seq(1, 3, by = 0.5) / 400,
   attractiveness,
   bipartite = FALSE,
@@ -422,8 +425,8 @@ all_flows <- grid_blvim(distances, production, seq(1.05, 1.45, by = 0.1),
   )
 )
 all_flows_df <- sim_df(all_flows)
-## group models by iteration number
-grid_var_autoplot(all_flows_df, iterations)
+## group models by value of alpha
+grid_var_autoplot(all_flows_df, alpha)
 
 ## or by convergence status (showing destination)
 grid_var_autoplot(all_flows_df, converged,
@@ -432,7 +435,7 @@ grid_var_autoplot(all_flows_df, converged,
 )
 
 ## using positions
-grid_var_autoplot(all_flows_df, iterations,
+grid_var_autoplot(all_flows_df, alpha,
   flows = "destination",
   with_positions = TRUE, disk_size = 3
 ) +

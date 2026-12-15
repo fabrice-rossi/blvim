@@ -71,7 +71,10 @@ when there are at most `max_colours` of them.
 ## See also
 
 [`sim_history()`](https://fabrice-rossi.github.io/blvim/reference/sim_history.md),
-[`summary.blvim_history()`](https://fabrice-rossi.github.io/blvim/reference/summary.blvim_history.md)
+[`summary.blvim_history()`](https://fabrice-rossi.github.io/blvim/reference/summary.blvim_history.md),
+and
+[`vignette("graphics")`](https://fabrice-rossi.github.io/blvim/articles/graphics.md)
+for an overview of the graphical representations of the package
 
 ## Examples
 

@@ -102,7 +102,11 @@ parameter.
 
 [`sim_sensitivity()`](https://fabrice-rossi.github.io/blvim/reference/sim_sensitivity.md),
 [`autoplot.sim_sensitivity()`](https://fabrice-rossi.github.io/blvim/reference/autoplot.sim_sensitivity.md),
-[`fortify.sim_stability()`](https://fabrice-rossi.github.io/blvim/reference/fortify.sim_stability.md)
+[`fortify.sim_stability()`](https://fabrice-rossi.github.io/blvim/reference/fortify.sim_stability.md),
+and
+[`vignette("graphics")`](https://fabrice-rossi.github.io/blvim/articles/graphics.md)
+for an overview of the graphical representations of the package and of
+the data behind them
 
 ## Examples
 

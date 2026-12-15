@@ -220,7 +220,11 @@ instance a `name` variable with `with_names = TRUE` for `"full"`
 [`fortify.sim_list()`](https://fabrice-rossi.github.io/blvim/reference/fortify.sim_list.md),
 [`nd_graph()`](https://fabrice-rossi.github.io/blvim/reference/nd_graph.md),
 [`main_flows()`](https://fabrice-rossi.github.io/blvim/reference/main_flows.md),
-[`location_variables()`](https://fabrice-rossi.github.io/blvim/reference/location_variables.md)
+[`location_variables()`](https://fabrice-rossi.github.io/blvim/reference/location_variables.md),
+and
+[`vignette("graphics")`](https://fabrice-rossi.github.io/blvim/articles/graphics.md)
+for an overview of the graphical representations of the package and of
+the data behind them
 
 ## Examples
 

@@ -199,7 +199,10 @@ for the incoming flows and the attractivenesses,
 [`location_variables()`](https://fabrice-rossi.github.io/blvim/reference/location_variables.md),
 [`destination_flow()`](https://fabrice-rossi.github.io/blvim/reference/destination_flow.md),
 [`attractiveness()`](https://fabrice-rossi.github.io/blvim/reference/attractiveness.md),
-[`production()`](https://fabrice-rossi.github.io/blvim/reference/production.md)
+[`production()`](https://fabrice-rossi.github.io/blvim/reference/production.md),
+and
+[`vignette("graphics")`](https://fabrice-rossi.github.io/blvim/articles/graphics.md)
+for an overview of the graphical representations of the package
 
 ## Examples
 

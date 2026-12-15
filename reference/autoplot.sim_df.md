@@ -58,7 +58,10 @@ parameter.
 [`sim_df()`](https://fabrice-rossi.github.io/blvim/reference/sim_df.md),
 [`diversity()`](https://fabrice-rossi.github.io/blvim/reference/diversity.md),
 [`grid_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_autoplot.md),
-[`grid_var_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_var_autoplot.md)
+[`grid_var_autoplot()`](https://fabrice-rossi.github.io/blvim/reference/grid_var_autoplot.md),
+and
+[`vignette("graphics")`](https://fabrice-rossi.github.io/blvim/articles/graphics.md)
+for an overview of the graphical representations of the package
 
 ## Examples
 

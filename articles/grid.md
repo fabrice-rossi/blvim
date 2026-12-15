@@ -300,7 +300,7 @@ knitr::kable(head(models_df))
 |---------:|-----:|----------:|----------:|----------:|-----------:|:----------|:-----------|
 | 1.050000 |    2 | 24.885892 | 0.5201414 | -12.63575 |         26 | TRUE      | c(0.6908…. |
 | 1.079167 |    2 | 24.858255 | 0.5210869 | -12.96648 |         28 | TRUE      | c(0.6895…. |
-| 1.108333 |    2 | 24.813232 | 0.5224677 | -13.27887 |         50 | TRUE      | c(0.6882…. |
+| 1.108333 |    2 | 24.813232 | 0.5224677 | -13.27887 |         51 | TRUE      | c(0.6882…. |
 | 1.137500 |    2 | 11.557781 | 0.7221542 | -13.43261 |         44 | TRUE      | c(0.7992…. |
 | 1.166667 |    2 |  9.809959 | 0.7713779 | -13.16479 |         51 | TRUE      | c(0.7520…. |
 | 1.195833 |    2 |  6.063860 | 0.9316181 | -12.81355 |         32 | TRUE      | c(0.6580…. |
@@ -333,9 +333,9 @@ summary(models_df)
 #>  Min.   :-13.43   Min.   :  1.000   Mode:logical  
 #>  1st Qu.: 12.68   1st Qu.:  1.000   TRUE:625      
 #>  Median : 25.08   Median :  1.000                 
-#>  Mean   : 21.27   Mean   :  4.214                 
+#>  Mean   : 21.27   Mean   :  4.218                 
 #>  3rd Qu.: 31.94   3rd Qu.:  1.000                 
-#>  Max.   : 40.17   Max.   :257.000                 
+#>  Max.   : 40.17   Max.   :255.000                 
 #> 
 #> ── Summary of a collection of 625 spatial interaction models ──
 #> 
@@ -351,16 +351,16 @@ summary(models_df)
 #> 
 #> ── Homogeneity 
 #> distortion: 0.681
-#> within variance: 240439.732
+#> within variance: 240443.168
 #> 
 #> ── Terminals ──
 #> 
-#> The list has 9 different terminal configurations
+#> The list has 10 different terminal configurations
 ```
 
 The diversity is 1 for most of the models (89%): the flows go to a
 single destination. The median model is one of them, with all the flows
-going to the centre M, and the 625 models have only 9 distinct sets of
+going to the centre M, and the 625 models have only 10 distinct sets of
 terminals.
 
 The

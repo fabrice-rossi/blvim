@@ -740,21 +740,21 @@ finite_difference <- (perturbed_equilibrium(1 / 50 + h) -
   perturbed_equilibrium(1 / 50 - h)) / (2 * h)
 round(cbind(sensitivity, finite_difference), 3)
 #>                alpha    beta finite_difference
-#> Paris          0.001  -1.515            -1.516
-#> Marseille      0.278 -29.253           -29.250
+#> Paris          0.001  -1.515            -1.515
+#> Marseille      0.278 -29.253           -29.252
 #> Lyon           0.000   0.000             0.000
-#> Toulouse       0.004  -0.333            -0.332
+#> Toulouse       0.004  -0.333            -0.334
 #> Nice          -0.120   7.584             7.583
-#> Nantes         0.002  -0.178            -0.179
-#> Montpellier   -0.167  21.251            21.251
-#> Strasbourg     0.000   0.026             0.026
-#> Bordeaux       0.000   0.078             0.078
+#> Nantes         0.002  -0.178            -0.178
+#> Montpellier   -0.167  21.251            21.250
+#> Strasbourg     0.000   0.026             0.027
+#> Bordeaux       0.000   0.078             0.077
 #> Lille          0.000   0.543             0.543
-#> Rennes        -0.002   0.025             0.024
+#> Rennes        -0.002   0.025             0.025
 #> Toulon         0.000   0.000             0.000
-#> Reims         -0.001   0.367             0.366
+#> Reims         -0.001   0.367             0.367
 #> Saint-Étienne  0.006   0.746             0.745
-#> Le Havre       0.000   0.661             0.660
+#> Le Havre       0.000   0.661             0.661
 ```
 
 ### Elasticities and Other Parameters

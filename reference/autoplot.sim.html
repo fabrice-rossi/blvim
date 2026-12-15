@@ -592,17 +592,16 @@ representations.</p></div>
 <span class="r-in"><span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="autoplot.sim-4.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">flows</span>, with_positions <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span></span>
-<span class="r-in"><span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="autoplot.sim-5.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="co">## individual flows combined with destination flows: the segments stop at</span></span></span>
-<span class="r-in"><span><span class="co">## the border of the disks, here with closed arrowheads</span></span></span>
+<span class="r-in"><span><span class="co">## the border of the disks, here with closed arrowheads (arrow = NULL and</span></span></span>
+<span class="r-in"><span><span class="co">## separation = NULL draw the two-way flows on top of each other without</span></span></span>
+<span class="r-in"><span><span class="co">## arrowheads)</span></span></span>
 <span class="r-in"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">flows</span>,</span></span>
 <span class="r-in"><span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, show_destination <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
 <span class="r-in"><span>  arrow <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/grid/arrow.html" class="external-link">arrow</a></span><span class="op">(</span>length <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/grid/unit.html" class="external-link">unit</a></span><span class="op">(</span><span class="fl">2.5</span>, <span class="st">"mm"</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"closed"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="autoplot.sim-6.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="autoplot.sim-5.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="co">## two-way flows, drawn side by side: a model with more active destinations,</span></span></span>
 <span class="r-in"><span><span class="co">## without the smallest flows, with thicker lines and a wider separation</span></span></span>
 <span class="r-in"><span><span class="va">two_way</span> <span class="op">&lt;-</span> <span class="fu"><a href="blvim.html">blvim</a></span><span class="op">(</span><span class="va">distances</span>, <span class="va">production</span>, <span class="fl">1.2</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">150</span>, <span class="va">attractiveness</span>,</span></span>
@@ -621,7 +620,7 @@ representations.</p></div>
 <span class="r-in"><span>  flow_linewidth <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">2.5</span><span class="op">)</span>, separation <span class="op">=</span> <span class="fl">1</span></span></span>
 <span class="r-in"><span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="autoplot.sim-7.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="autoplot.sim-6.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="co">## nodal flows (largest flows of the non terminal locations) combined with</span></span></span>
 <span class="r-in"><span><span class="co">## the attractivenesses</span></span></span>
 <span class="r-in"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">flows</span>, <span class="st">"nodal"</span>,</span></span>
@@ -629,7 +628,7 @@ representations.</p></div>
 <span class="r-in"><span>  show_attractiveness <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span></span></span>
 <span class="r-in"><span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="autoplot.sim-8.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="autoplot.sim-7.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="co">## main flows: the destinations that receive at least 90% of the largest</span></span></span>
 <span class="r-in"><span><span class="co">## flow of each city (the arrows of the cities whose main destination is</span></span></span>
 <span class="r-in"><span><span class="co">## themselves are not drawn)</span></span></span>
@@ -637,7 +636,7 @@ representations.</p></div>
 <span class="r-in"><span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>, show_destination <span class="op">=</span> <span class="cn">TRUE</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span></span></span>
 <span class="r-in"><span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="autoplot.sim-9.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="autoplot.sim-8.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="co">## colours mapped to values (see the section "Colours mapped to values"):</span></span></span>
 <span class="r-in"><span><span class="co">## variables of the locations, here the region of each city as a factor</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="destination_variables.html">destination_variables</a></span><span class="op">(</span><span class="va">two_way</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
@@ -650,19 +649,11 @@ representations.</p></div>
 <span class="r-in"><span>  disk_colour_by <span class="op">=</span> <span class="va">region</span>, flow_colour_by <span class="op">=</span> <span class="va">destination_region</span></span></span>
 <span class="r-in"><span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="autoplot.sim-10.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="autoplot.sim-9.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
-<span class="r-in"><span><span class="co">## no arrowheads, two-way flows on top of each other</span></span></span>
-<span class="r-in"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">flows</span>,</span></span>
-<span class="r-in"><span>  with_positions <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
-<span class="r-in"><span>  show_destination <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
-<span class="r-in"><span>  arrow <span class="op">=</span> <span class="cn">NULL</span>, separation <span class="op">=</span> <span class="cn">NULL</span></span></span>
-<span class="r-in"><span><span class="op">)</span> <span class="op">+</span></span></span>
-<span class="r-in"><span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">coord_sf</a></span><span class="op">(</span>crs <span class="op">=</span> <span class="st">"epsg:4326"</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="autoplot.sim-11.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="co">## only the largest flow of each city</span></span></span>
 <span class="r-in"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">two_way</span>, <span class="st">"main"</span>, main_tolerance <span class="op">=</span> <span class="fl">0</span>, with_names <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="autoplot.sim-12.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="autoplot.sim-10.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

@@ -50,7 +50,10 @@ In both cases, the colour gives the status of the run (see
 ## See also
 
 [`sim_logs()`](https://fabrice-rossi.github.io/blvim/reference/sim_logs.md),
-[`summary.blvim_logs()`](https://fabrice-rossi.github.io/blvim/reference/summary.blvim_logs.md)
+[`summary.blvim_logs()`](https://fabrice-rossi.github.io/blvim/reference/summary.blvim_logs.md),
+and
+[`vignette("graphics")`](https://fabrice-rossi.github.io/blvim/articles/graphics.md)
+for an overview of the graphical representations of the package
 
 ## Examples
 
