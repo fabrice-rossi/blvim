@@ -1,4 +1,4 @@
-# blvim (development version)
+# blvim 0.2.0
 
 This version computes the equilibria of the Boltzmann–Lotka–Volterra model
 much faster, helps to find the best of them, and adds tools to analyse and
