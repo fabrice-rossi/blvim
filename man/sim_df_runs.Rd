@@ -10,8 +10,8 @@ sim_df_runs(
   configuration_tolerance = NULL,
   active_tolerance = NULL,
   top = NULL,
-  potential_gap = NULL,
-  gap_type = c("production", "relative"),
+  max_loss = NULL,
+  loss_type = c("production", "relative"),
   sim_column = "sim"
 )
 }
@@ -37,14 +37,14 @@ Tolerance of the active destinations section of \code{\link[=sim_active]{sim_act
 to keep (the number of best distinct final configurations when \code{unique}
 is \code{TRUE}), see the Selection of the best runs section.}
 
-\item{potential_gap}{\code{NULL} (default) or a non-negative number: the largest
-gap between the potential of a kept run and the best potential, per unit
-of production by default (see \code{gap_type} and the Selection of the best
+\item{max_loss}{\code{NULL} (default) or a non-negative number: the largest
+loss of potential of a kept run relative to the best one, per unit of
+production by default (see \code{loss_type} and the Selection of the best
 runs section).}
 
-\item{gap_type}{the measure of the gap used by \code{potential_gap}:
-\code{"production"} (default), the gap per unit of production, or
-\code{"relative"}, the gap relative to the best potential (see the Selection
+\item{loss_type}{the measure of the loss used by \code{max_loss}:
+\code{"production"} (default), the loss per unit of production, or
+\code{"relative"}, the loss relative to the best potential (see the Selection
 of the best runs section).}
 
 \item{sim_column}{the name of the \code{sim_list} column (default \code{"sim"})}
@@ -52,7 +52,7 @@ of the best runs section).}
 \value{
 A \code{sim_df} with one row per run (or per final configuration when
 \code{unique} is \code{TRUE}), restricted to the best ones when \code{top} or
-\code{potential_gap} is given. In addition to the standard columns of
+\code{max_loss} is given. In addition to the standard columns of
 \code{\link[=sim_df]{sim_df()}}, it contains the following columns, inserted before the
 \code{sim_list} column:
 \itemize{
@@ -84,14 +84,14 @@ and in the order of the final configurations when \code{unique} is \code{TRUE} (
 
 Distinct but similar local maxima generally have different active
 destinations, so that no tolerance can group them. \code{top} and
-\code{potential_gap} keep instead the best runs (or final configurations), by
+\code{max_loss} keep instead the best runs (or final configurations), by
 decreasing potential, as explained in the Selection of the best runs
-section of \code{\link[=sim_runs]{sim_runs()}}: \code{potential_gap} keeps the runs whose potential
-\eqn{P} satisfies \eqn{(P^* - P) / \sum_i X_i \leq} \code{potential_gap}, where
+section of \code{\link[=sim_runs]{sim_runs()}}: \code{max_loss} keeps the runs whose potential
+\eqn{P} satisfies \eqn{(P^* - P) / \sum_i X_i \leq} \code{max_loss}, where
 \eqn{P^*} is the best potential and \eqn{\sum_i X_i} the total production
-(the gap per unit of production, as in \code{\link[=sim_configurations]{sim_configurations()}}), or
-\eqn{(P^* - P) / |P^*| \leq} \code{potential_gap} with \code{gap_type = "relative"}
-(the absolute gap \eqn{P^* - P} is used when \eqn{P^* = 0}), then \code{top}
+(the loss per unit of production, as in \code{\link[=sim_configurations]{sim_configurations()}}), or
+\eqn{(P^* - P) / |P^*| \leq} \code{max_loss} with \code{loss_type = "relative"}
+(the absolute loss \eqn{P^* - P} is used when \eqn{P^* = 0}), then \code{top}
 keeps the \code{top} first ones. The columns are the same, in particular
 \code{n_runs} still counts all the runs of each configuration.
 
@@ -110,7 +110,7 @@ sim_df_runs(model)
 sim_df_runs(model, unique = TRUE)
 # the final configurations within 0.2 per unit of production of the best
 # one
-sim_df_runs(model, unique = TRUE, potential_gap = 0.2)
+sim_df_runs(model, unique = TRUE, max_loss = 0.2)
 # the three best runs
 sim_df_runs(model, top = 3)
 }

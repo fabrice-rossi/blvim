@@ -59,7 +59,7 @@ improved the potential of the search and became its current maximum.
 
 The data frame has a \code{production} attribute, the total production of
 the model \eqn{\sum_iX_i}, with which \code{\link[=summary.blvim_logs]{summary.blvim_logs()}} gives the
-gaps of the potentials per unit of production (see
+losses of potential per unit of production (see
 \code{\link[=sim_configurations]{sim_configurations()}}).
 }
 \description{

@@ -59,7 +59,7 @@ point;
 \item \code{competitor}: \code{NULL} when all the runs reach the same final
 configuration (or for a single starting point), otherwise a one-row
 data frame describing the second best configuration, with the columns
-\code{gap_to_best}, \code{n_active}, \code{runs} and \code{moved} of
+\code{loss}, \code{n_active}, \code{runs} and \code{moved} of
 \code{\link[=sim_configurations]{sim_configurations()}}.
 }
 }
@@ -82,9 +82,9 @@ non-bipartite models only.
 For a model computed by \code{\link[=blvim]{blvim()}} from several starting points or with a
 local search, the summary compares the selected configuration, the best
 one, with the second best final configuration of the runs (see
-\code{\link[=sim_configurations]{sim_configurations()}}): the gap of the potentials per unit of production
-and the share of the attractiveness at other destinations. A small gap
-means that the selected model has a close competitor.
+\code{\link[=sim_configurations]{sim_configurations()}}): the potential lost by the second one per unit of
+production and the share of the attractiveness at other destinations. A
+small loss means that the selected model has a close competitor.
 }
 \examples{
 distances <- french_cities_distances[1:15, 1:15] / 1000 ## convert to km

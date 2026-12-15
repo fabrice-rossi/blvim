@@ -31,8 +31,8 @@ algorithms that do not report it);
 not reported);
 \item \code{configurations}: a data frame with one row per final configuration,
 by decreasing potential, with columns \code{configuration}, \code{potential} (best
-potential of its runs), \code{gap_to_best} (gap of this potential to the
-best one per unit of production, see \code{\link[=sim_configurations]{sim_configurations()}}, when the
+potential of its runs), \code{loss} (potential lost relative to the best
+one per unit of production, see \code{\link[=sim_configurations]{sim_configurations()}}, when the
 logs give the total production, as those of \code{\link[=sim_logs]{sim_logs()}} do),
 \code{n_active}, \code{runs} (number of runs reaching it), \code{share} (proportion of
 the runs) and \code{converged} (number of converged runs reaching it);

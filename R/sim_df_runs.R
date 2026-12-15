@@ -9,7 +9,7 @@
 #'
 #' @returns A `sim_df` with one row per run (or per final configuration when
 #'   `unique` is `TRUE`), restricted to the best ones when `top` or
-#'   `potential_gap` is given. In addition to the standard columns of
+#'   `max_loss` is given. In addition to the standard columns of
 #'   [sim_df()], it contains the following columns, inserted before the
 #'   `sim_list` column:
 #'
@@ -34,14 +34,14 @@
 #'
 #' Distinct but similar local maxima generally have different active
 #' destinations, so that no tolerance can group them. `top` and
-#' `potential_gap` keep instead the best runs (or final configurations), by
+#' `max_loss` keep instead the best runs (or final configurations), by
 #' decreasing potential, as explained in the Selection of the best runs
-#' section of [sim_runs()]: `potential_gap` keeps the runs whose potential
-#' \eqn{P} satisfies \eqn{(P^* - P) / \sum_i X_i \leq} `potential_gap`, where
+#' section of [sim_runs()]: `max_loss` keeps the runs whose potential
+#' \eqn{P} satisfies \eqn{(P^* - P) / \sum_i X_i \leq} `max_loss`, where
 #' \eqn{P^*} is the best potential and \eqn{\sum_i X_i} the total production
-#' (the gap per unit of production, as in [sim_configurations()]), or
-#' \eqn{(P^* - P) / |P^*| \leq} `potential_gap` with `gap_type = "relative"`
-#' (the absolute gap \eqn{P^* - P} is used when \eqn{P^* = 0}), then `top`
+#' (the loss per unit of production, as in [sim_configurations()]), or
+#' \eqn{(P^* - P) / |P^*| \leq} `max_loss` with `loss_type = "relative"`
+#' (the absolute loss \eqn{P^* - P} is used when \eqn{P^* = 0}), then `top`
 #' keeps the `top` first ones. The columns are the same, in particular
 #' `n_runs` still counts all the runs of each configuration.
 #'
@@ -62,22 +62,22 @@
 #' sim_df_runs(model, unique = TRUE)
 #' # the final configurations within 0.2 per unit of production of the best
 #' # one
-#' sim_df_runs(model, unique = TRUE, potential_gap = 0.2)
+#' sim_df_runs(model, unique = TRUE, max_loss = 0.2)
 #' # the three best runs
 #' sim_df_runs(model, top = 3)
 sim_df_runs <- function(sim, unique = FALSE, configuration_tolerance = NULL,
                         active_tolerance = NULL, top = NULL,
-                        potential_gap = NULL,
-                        gap_type = c("production", "relative"),
+                        max_loss = NULL,
+                        loss_type = c("production", "relative"),
                         sim_column = "sim") {
-  gap_type <- rlang::arg_match(gap_type)
+  loss_type <- rlang::arg_match(loss_type)
   runs <- sim_runs(sim,
     unique = unique,
     configuration_tolerance = configuration_tolerance,
     active_tolerance = active_tolerance,
     top = top,
-    potential_gap = potential_gap,
-    gap_type = gap_type
+    max_loss = max_loss,
+    loss_type = loss_type
   )
   if (is.null(runs)) {
     cli::cli_abort(c(
@@ -94,7 +94,7 @@ sim_df_runs <- function(sim, unique = FALSE, configuration_tolerance = NULL,
     "evaluations"
   )
   extra <- logs[
-    selected_runs(logs, unique, top, potential_gap, gap_type),
+    selected_runs(logs, unique, top, max_loss, loss_type),
     run_columns
   ]
   if (unique) {

@@ -114,33 +114,34 @@ best_configuration_runs <- function(logs) {
 #' Best runs by potential
 #'
 #' Orders runs (or final configurations) by decreasing potential, keeps those
-#' within a gap of the best potential and then the first ones.
+#' that lose at most a given potential relative to the best one, and then the
+#' first ones.
 #'
 #' @param potential a numeric vector of potentials, one per run or
 #'   configuration
 #' @param top `NULL` or a positive integer: the number of best elements to
 #'   keep
-#' @param potential_gap `NULL` or a non-negative number: largest gap to the
-#'   best potential \eqn{P^*}, per unit of production, \eqn{(P^* - P) /
+#' @param max_loss `NULL` or a non-negative number: largest loss relative to
+#'   the best potential \eqn{P^*}, per unit of production, \eqn{(P^* - P) /
 #'   \sum_i X_i}, when `production` is given, relative otherwise,
-#'   \eqn{(P^* - P) / |P^*|} (absolute gap \eqn{P^* - P} when \eqn{P^*} is
+#'   \eqn{(P^* - P) / |P^*|} (absolute loss \eqn{P^* - P} when \eqn{P^*} is
 #'   zero)
-#' @param production `NULL` for the relative gap, or the total production
-#'   \eqn{\sum_i X_i} of the model for the gap per unit of production
+#' @param production `NULL` for the relative loss, or the total production
+#'   \eqn{\sum_i X_i} of the model for the loss per unit of production
 #' @returns an integer vector of indices of `potential`, by decreasing
 #'   potential, ties in their original order
 #' @noRd
-select_best_runs <- function(potential, top = NULL, potential_gap = NULL,
+select_best_runs <- function(potential, top = NULL, max_loss = NULL,
                              production = NULL) {
   selected <- order(-potential)
-  if (!is.null(potential_gap)) {
+  if (!is.null(max_loss)) {
     best <- max(potential, na.rm = TRUE)
-    gap <- best - potential[selected]
+    loss <- best - potential[selected]
     scale <- if (is.null(production)) abs(best) else production
     if (scale != 0) {
-      gap <- gap / scale
+      loss <- loss / scale
     }
-    selected <- selected[!is.na(gap) & gap <= potential_gap]
+    selected <- selected[!is.na(loss) & loss <= max_loss]
   }
   if (!is.null(top)) {
     selected <- utils::head(selected, top)
@@ -157,22 +158,22 @@ select_best_runs <- function(potential, top = NULL, potential_gap = NULL,
 #' @param logs a `blvim_logs` data frame produced by `sim_logs()`, with the
 #'   total production of the model in its `production` attribute
 #' @param unique whether to keep one run per final configuration
-#' @param gap_type `"production"` for the gap per unit of production,
-#'   `"relative"` for the relative gap (see `select_best_runs()`)
+#' @param loss_type `"production"` for the loss per unit of production,
+#'   `"relative"` for the relative loss (see `select_best_runs()`)
 #' @inheritParams select_best_runs
 #' @returns an integer vector of row indices of `logs`
 #' @noRd
-selected_runs <- function(logs, unique, top = NULL, potential_gap = NULL,
-                          gap_type = "production") {
+selected_runs <- function(logs, unique, top = NULL, max_loss = NULL,
+                          loss_type = "production") {
   index <- if (unique) best_configuration_runs(logs) else seq_len(nrow(logs))
-  if (!is.null(top) || !is.null(potential_gap)) {
+  if (!is.null(top) || !is.null(max_loss)) {
     production <- NULL
-    if (gap_type == "production") {
+    if (loss_type == "production") {
       production <- attr(logs, "production", exact = TRUE)
       stopifnot(!is.null(production))
     }
     index <- index[select_best_runs(
-      logs$potential[index], top, potential_gap, production
+      logs$potential[index], top, max_loss, production
     )]
   }
   index
@@ -196,20 +197,20 @@ check_top <- function(top, call = rlang::caller_env()) {
   invisible(NULL)
 }
 
-#' Check the potential_gap argument of sim_runs()
+#' Check the max_loss argument of sim_runs() and sim_configurations()
 #'
-#' @param potential_gap the value to check
+#' @param max_loss the value to check
 #' @param call the environment of the call, for the error message
 #' @returns `NULL`, invisibly; called for its side effect (an error when
-#'   `potential_gap` is neither `NULL` nor a non-negative number)
+#'   `max_loss` is neither `NULL` nor a non-negative number)
 #' @noRd
-check_potential_gap <- function(potential_gap, call = rlang::caller_env()) {
-  valid <- is.null(potential_gap) ||
-    (is.numeric(potential_gap) && length(potential_gap) == 1L &&
-      is.finite(potential_gap) && potential_gap >= 0)
+check_max_loss <- function(max_loss, call = rlang::caller_env()) {
+  valid <- is.null(max_loss) ||
+    (is.numeric(max_loss) && length(max_loss) == 1L &&
+      is.finite(max_loss) && max_loss >= 0)
   if (!valid) {
     cli::cli_abort(
-      "{.arg potential_gap} must be {.code NULL} or a non-negative number",
+      "{.arg max_loss} must be {.code NULL} or a non-negative number",
       call = call
     )
   }
@@ -313,8 +314,8 @@ range_summary <- function(x) {
 #'     not reported);
 #'   - `configurations`: a data frame with one row per final configuration,
 #'     by decreasing potential, with columns `configuration`, `potential` (best
-#'     potential of its runs), `gap_to_best` (gap of this potential to the
-#'     best one per unit of production, see [sim_configurations()], when the
+#'     potential of its runs), `loss` (potential lost relative to the best
+#'     one per unit of production, see [sim_configurations()], when the
 #'     logs give the total production, as those of [sim_logs()] do),
 #'     `n_active`, `runs` (number of runs reaching it), `share` (proportion of
 #'     the runs) and `converged` (number of converged runs reaching it);
@@ -347,11 +348,11 @@ summary.blvim_logs <- function(object, ...) {
   rownames(configurations) <- NULL
   production <- attr(object, "production")
   if (!is.null(production)) {
-    gap_to_best <- (max(configurations$potential) - configurations$potential) /
+    loss <- (max(configurations$potential) - configurations$potential) /
       production
     configurations <- cbind(
       configurations[c("configuration", "potential")],
-      gap_to_best = gap_to_best,
+      loss = loss,
       configurations[setdiff(
         names(configurations),
         c("configuration", "potential")

@@ -6,7 +6,7 @@
 \usage{
 sim_configurations(
   sim,
-  max_gap = NULL,
+  max_loss = NULL,
   top = NULL,
   configuration_tolerance = NULL,
   active_tolerance = NULL
@@ -16,9 +16,9 @@ sim_configurations(
 \item{sim}{a spatial interaction model produced by \code{\link[=blvim]{blvim()}}, an object of
 class \code{sim_blvim}}
 
-\item{max_gap}{\code{NULL} (default) or a non-negative number: the largest gap
-to the best configuration (per unit of production, see details) of the
-configurations returned}
+\item{max_loss}{\code{NULL} (default) or a non-negative number: the largest
+loss (potential lost relative to the best configuration, per unit of
+production, see details) of the configurations returned}
 
 \item{top}{\code{NULL} (default) or a positive integer: the number of best
 configurations returned}
@@ -40,7 +40,7 @@ and the columns:
 \itemize{
 \item \code{configuration}: the identifier of the configuration in \code{\link[=sim_logs]{sim_logs()}};
 \item \code{potential}: the potential of its best run;
-\item \code{gap_to_best}: the gap of its potential to the best one, per unit of
+\item \code{loss}: the potential it loses relative to the best one, per unit of
 production (see details);
 \item \code{n_active}: its number of active destinations;
 \item \code{runs}: the number of runs that reach it;
@@ -69,8 +69,8 @@ competitors, and the selected model is only as trustworthy as its lead over
 them.
 }
 \details{
-The gap of a configuration to the best one is the difference of their
-potentials (see \code{\link[=sim_potential]{sim_potential()}}) per unit of production,
+The loss of a configuration is the potential (see \code{\link[=sim_potential]{sim_potential()}}) that
+it loses relative to the best one, per unit of production,
 \eqn{(P^*-P)/\sum_iX_i}, where \eqn{P^*} is the potential of the selected
 model. It does not depend on the scale of the productions, nor on a shift
 of the costs. As \eqn{\sum_j\kappa_jZ_j=\sum_iX_i} at every equilibrium, it
@@ -98,7 +98,7 @@ model <- blvim(distances, production, 1.5, 1 / 50, blvim_initialise(n = 20),
 )
 sim_configurations(model)
 ## the competitors within 0.01 per unit of production
-sim_configurations(model, max_gap = 0.01)
+sim_configurations(model, max_loss = 0.01)
 }
 \seealso{
 \code{\link[=sim_logs]{sim_logs()}}, \code{\link[=summary.blvim_logs]{summary.blvim_logs()}}, \code{\link[=sim_runs]{sim_runs()}},

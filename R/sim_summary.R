@@ -17,9 +17,9 @@
 #' For a model computed by [blvim()] from several starting points or with a
 #' local search, the summary compares the selected configuration, the best
 #' one, with the second best final configuration of the runs (see
-#' [sim_configurations()]): the gap of the potentials per unit of production
-#' and the share of the attractiveness at other destinations. A small gap
-#' means that the selected model has a close competitor.
+#' [sim_configurations()]): the potential lost by the second one per unit of
+#' production and the share of the attractiveness at other destinations. A
+#' small loss means that the selected model has a close competitor.
 #'
 #' @param object a spatial interaction model, an object of class `sim`
 #' @param top the number of main destinations, by decreasing incoming flow
@@ -58,7 +58,7 @@
 #'   - `competitor`: `NULL` when all the runs reach the same final
 #'     configuration (or for a single starting point), otherwise a one-row
 #'     data frame describing the second best configuration, with the columns
-#'     `gap_to_best`, `n_active`, `runs` and `moved` of
+#'     `loss`, `n_active`, `runs` and `moved` of
 #'     [sim_configurations()].
 #' @seealso [sim_configurations()], [diversity()], [terminals()],
 #'   [mean_cost()], [sim_active()], [sim_stability()] for the stability of
@@ -137,7 +137,7 @@ summary.sim_blvim <- function(object, top = 5, ...) {
     result$n_configurations <- nrow(configurations)
     if (nrow(configurations) > 1) {
       competitor <- configurations[
-        2, c("gap_to_best", "n_active", "runs", "moved")
+        2, c("loss", "n_active", "runs", "moved")
       ]
       rownames(competitor) <- NULL
       result$competitor <- competitor
@@ -181,11 +181,11 @@ configuration."
       )
     } else {
       competitor <- x$competitor
-      gap <- signif(competitor$gap_to_best, 3)
+      loss <- signif(competitor$loss, 3)
       moved <- signif(100 * competitor$moved, 3)
       cli::cli_li(
         "Best of {.val {x$n_runs}} run{?s}, with {.val {x$n_configurations}}
-distinct final configurations. The second best is {.val {gap}} below the
+distinct final configurations. The second best is {.val {loss}} below the
 selected one in potential per unit of production, with
 {.val {competitor$n_active}} active destination{?s} and {.val {moved}}% of the
 attractiveness at other destinations (see {.fn sim_configurations})."

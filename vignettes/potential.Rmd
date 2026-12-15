@@ -770,8 +770,8 @@ summary(sim_logs(model))
 
 In this example, the 20 starting points lead to 16 distinct final
 configurations, several of them with a potential very close to the best one.
-`sim_configurations()` compares each of them with the best one: the gap of
-its potential per unit of production (which does not depend on the scale of
+`sim_configurations()` compares each of them with the best one: the potential
+it loses per unit of production (`loss`, which does not depend on the scale of
 the productions), the share of the attractiveness at other destinations
 (`moved`) and the destinations it loses and gains.
 
@@ -781,7 +781,7 @@ head(sim_configurations(model))
 ```
 
 The three best competitors are almost as good as the selected configuration
-(a gap of the order of $10^{-4}$ per unit of production, against more than
+(a loss of the order of $10^{-4}$ per unit of production, against more than
 $10^{-2}$ for the next ones), although they move between 13% and 28% of the
 attractiveness: they exchange Marseille for Toulon, Saint-Étienne for Lyon,
 or both.
@@ -839,14 +839,15 @@ a flow from Marseille to Toulon (second best configuration).
 Maxima this close cannot be grouped with a larger `configuration_tolerance`:
 two runs reach the same final configuration only when they have the same
 active destinations (see `sim_logs()`), and the configurations of this
-example all differ by their active destinations. The `top` and
-`potential_gap` arguments of `sim_runs()` and `sim_df_runs()` select instead
-the best runs, or the best configurations with `unique = TRUE`, by their
-potential. Here, four configurations have a potential within 0.1% of the best
-one (`potential_gap` is a relative gap, see `?sim_runs`).
+example all differ by their active destinations. The `top` and `max_loss`
+arguments of `sim_runs()` and `sim_df_runs()` select instead the best runs, or
+the best configurations with `unique = TRUE`, by their potential. Here, four
+configurations lose less than $10^{-3}$ per unit of production relative to the
+best one (with `loss_type = "relative"`, `max_loss` is instead a loss relative
+to the best potential, see `?sim_runs`).
 
 ```{r}
-near_optimal <- sim_df_runs(model, unique = TRUE, potential_gap = 1e-3)
+near_optimal <- sim_df_runs(model, unique = TRUE, max_loss = 1e-3)
 near_optimal[c("potential", "configuration", "n_runs", "n_active")]
 active <- grid_sim_active(sim_column(near_optimal))
 colnames(active) <- french_cities$name[1:15]

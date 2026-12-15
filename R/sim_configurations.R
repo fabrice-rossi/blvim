@@ -11,8 +11,8 @@
 #' competitors, and the selected model is only as trustworthy as its lead over
 #' them.
 #'
-#' The gap of a configuration to the best one is the difference of their
-#' potentials (see [sim_potential()]) per unit of production,
+#' The loss of a configuration is the potential (see [sim_potential()]) that
+#' it loses relative to the best one, per unit of production,
 #' \eqn{(P^*-P)/\sum_iX_i}, where \eqn{P^*} is the potential of the selected
 #' model. It does not depend on the scale of the productions, nor on a shift
 #' of the costs. As \eqn{\sum_j\kappa_jZ_j=\sum_iX_i} at every equilibrium, it
@@ -32,9 +32,9 @@
 #'
 #' @param sim a spatial interaction model produced by [blvim()], an object of
 #'   class `sim_blvim`
-#' @param max_gap `NULL` (default) or a non-negative number: the largest gap
-#'   to the best configuration (per unit of production, see details) of the
-#'   configurations returned
+#' @param max_loss `NULL` (default) or a non-negative number: the largest
+#'   loss (potential lost relative to the best configuration, per unit of
+#'   production, see details) of the configurations returned
 #' @param top `NULL` (default) or a positive integer: the number of best
 #'   configurations returned
 #' @inheritParams sim_logs
@@ -44,7 +44,7 @@
 #'
 #'   - `configuration`: the identifier of the configuration in [sim_logs()];
 #'   - `potential`: the potential of its best run;
-#'   - `gap_to_best`: the gap of its potential to the best one, per unit of
+#'   - `loss`: the potential it loses relative to the best one, per unit of
 #'     production (see details);
 #'   - `n_active`: its number of active destinations;
 #'   - `runs`: the number of runs that reach it;
@@ -71,15 +71,15 @@
 #' )
 #' sim_configurations(model)
 #' ## the competitors within 0.01 per unit of production
-#' sim_configurations(model, max_gap = 0.01)
-sim_configurations <- function(sim, max_gap = NULL, top = NULL,
+#' sim_configurations(model, max_loss = 0.01)
+sim_configurations <- function(sim, max_loss = NULL, top = NULL,
                                configuration_tolerance = NULL,
                                active_tolerance = NULL) {
   if (!inherits(sim, "sim_blvim")) {
     cli::cli_abort("{.arg sim} must be an object of class {.cls sim_blvim}")
   }
   check_top(top)
-  check_max_gap(max_gap)
+  check_max_loss(max_loss)
   active_tolerance <- model_active_tolerance(sim, active_tolerance)
   logs <- sim_logs(sim, configuration_tolerance, active_tolerance)
   final_U <- sim$final_U
@@ -101,7 +101,7 @@ sim_configurations <- function(sim, max_gap = NULL, top = NULL,
   result <- data.frame(
     configuration = logs$configuration[best],
     potential = logs$potential[best],
-    gap_to_best = (logs$potential[reference] - logs$potential[best]) /
+    loss = (logs$potential[reference] - logs$potential[best]) /
       sum(production(sim)),
     n_active = as.integer(rowSums(active)),
     runs = runs,
@@ -116,8 +116,8 @@ sim_configurations <- function(sim, max_gap = NULL, top = NULL,
     destinations[active[k, ] & !active[1, ]]
   })
   keep <- seq_len(nrow(result))
-  if (!is.null(max_gap)) {
-    keep <- keep[result$gap_to_best[keep] <= max_gap]
+  if (!is.null(max_loss)) {
+    keep <- keep[result$loss[keep] <= max_loss]
   }
   if (!is.null(top)) {
     keep <- utils::head(keep, top)
@@ -125,24 +125,4 @@ sim_configurations <- function(sim, max_gap = NULL, top = NULL,
   result <- result[keep, , drop = FALSE]
   rownames(result) <- NULL
   result
-}
-
-#' Check the max_gap argument of sim_configurations()
-#'
-#' @param max_gap the value to check
-#' @param call the environment of the call, for the error message
-#' @returns `NULL`, invisibly; called for its side effect (an error when
-#'   `max_gap` is neither `NULL` nor a non-negative number)
-#' @noRd
-check_max_gap <- function(max_gap, call = rlang::caller_env()) {
-  valid <- is.null(max_gap) ||
-    (is.numeric(max_gap) && length(max_gap) == 1L &&
-      is.finite(max_gap) && max_gap >= 0)
-  if (!valid) {
-    cli::cli_abort(
-      "{.arg max_gap} must be {.code NULL} or a non-negative number",
-      call = call
-    )
-  }
-  invisible(NULL)
 }

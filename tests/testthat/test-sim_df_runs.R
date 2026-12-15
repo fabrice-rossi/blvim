@@ -69,32 +69,32 @@ test_that("sim_df_runs supports a custom sim column and a single run", {
   expect_true(single_df$selected)
 })
 
-test_that("sim_df_runs keeps the best runs with top and potential_gap", {
+test_that("sim_df_runs keeps the best runs with top and max_loss", {
   model <- multiple_start_model()
   logs <- sim_logs(model)
   all_df <- sim_df_runs(model)
   best <- max(logs$potential)
-  relative_gap <- (best - logs$potential) / abs(best)
-  gap <- stats::median(relative_gap)
+  relative_loss <- (best - logs$potential) / abs(best)
+  loss <- stats::median(relative_loss)
   expected <- order(-logs$potential)
-  expected <- expected[relative_gap[expected] <= gap]
-  production_gap <- (best - logs$potential) / sum(production(model))
-  gap_production <- stats::median(production_gap)
+  expected <- expected[relative_loss[expected] <= loss]
+  production_loss <- (best - logs$potential) / sum(production(model))
+  loss_production <- stats::median(production_loss)
   expected_production <- order(-logs$potential)
   expected_production <- expected_production[
-    production_gap[expected_production] <= gap_production
+    production_loss[expected_production] <= loss_production
   ]
   cases <- list(
     list(args = list(top = 4), rows = order(-logs$potential)[1:4]),
     list(
-      args = list(potential_gap = gap, gap_type = "relative"), rows = expected
+      args = list(max_loss = loss, loss_type = "relative"), rows = expected
     ),
     list(
-      args = list(potential_gap = gap, top = 2, gap_type = "relative"),
+      args = list(max_loss = loss, top = 2, loss_type = "relative"),
       rows = expected[1:2]
     ),
     list(
-      args = list(potential_gap = gap_production), rows = expected_production
+      args = list(max_loss = loss_production), rows = expected_production
     )
   )
   for (case in cases) {
@@ -122,9 +122,9 @@ test_that("sim_df_runs keeps the best configurations", {
   expect_equal(best_df$n_runs, distinct_df$n_runs[1:2])
   expect_equal(best_df$run, distinct_df$run[1:2])
   expect_equal(sim_column(best_df), sim_runs(model, unique = TRUE, top = 2))
-  all_df <- sim_df_runs(model, unique = TRUE, potential_gap = 10)
+  all_df <- sim_df_runs(model, unique = TRUE, max_loss = 10)
   expect_equal(all_df$run, distinct_df$run)
-  best_only <- sim_df_runs(model, unique = TRUE, potential_gap = 0)
+  best_only <- sim_df_runs(model, unique = TRUE, max_loss = 0)
   expect_equal(best_only$configuration, 1L)
   expect_true(best_only$selected)
 })
@@ -135,7 +135,7 @@ test_that("sim_df_runs reports errors", {
     "positive integer"
   )
   expect_error(
-    sim_df_runs(multiple_start_model(), potential_gap = -1),
+    sim_df_runs(multiple_start_model(), max_loss = -1),
     "non-negative number"
   )
   model <- multiple_start_model(keep_runs = FALSE)

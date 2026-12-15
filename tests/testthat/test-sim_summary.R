@@ -79,7 +79,7 @@ test_that("summary.sim_blvim describes the equilibrium and its competitor", {
     expect_equal(
       result$competitor,
       data.frame(
-        gap_to_best = configurations$gap_to_best[2],
+        loss = configurations$loss[2],
         n_active = configurations$n_active[2],
         runs = configurations$runs[2],
         moved = configurations$moved[2]
@@ -117,7 +117,7 @@ synthetic_blvim_summary <- function() {
       n_active = 4L, potential = -12.3456789,
       n_runs = 20L, n_configurations = 3L,
       competitor = data.frame(
-        gap_to_best = 0.00123456, n_active = 5L, runs = 4L, moved = 0.1234
+        loss = 0.00123456, n_active = 5L, runs = 4L, moved = 0.1234
       )
     ),
     class = c("summary_sim", "list")

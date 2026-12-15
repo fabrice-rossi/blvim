@@ -438,61 +438,61 @@ test_that("sim_runs keeps the best runs with top", {
   expect_equal(sim_runs(model, unique = TRUE, top = 100), distinct)
 })
 
-test_that("sim_runs keeps the runs within potential_gap of the best one", {
+test_that("sim_runs keeps the runs within max_loss of the best one", {
   model <- best_runs_model()
   logs <- sim_logs(model)
   all_runs <- sim_runs(model)
   best <- max(logs$potential)
   expect_lt(best, 0)
-  ## gap per unit of production (default) or relative to the best potential
+  ## loss per unit of production (default) or relative to the best potential
   scales <- list(production = sum(production(model)), relative = abs(best))
-  for (gap_type in names(scales)) {
-    scale <- scales[[gap_type]]
-    run_gap <- (best - logs$potential) / scale
-    gap <- stats::median(run_gap)
+  for (loss_type in names(scales)) {
+    scale <- scales[[loss_type]]
+    run_loss <- (best - logs$potential) / scale
+    loss <- stats::median(run_loss)
     expected <- order(-logs$potential)
-    expected <- expected[run_gap[expected] <= gap]
+    expected <- expected[run_loss[expected] <= loss]
     expect_gt(length(expected), 1)
     expect_lt(length(expected), nrow(logs))
     expect_equal(
-      sim_runs(model, potential_gap = gap, gap_type = gap_type),
+      sim_runs(model, max_loss = loss, loss_type = loss_type),
       all_runs[expected]
     )
     expect_equal(
-      sim_runs(model, potential_gap = gap, top = 2, gap_type = gap_type),
+      sim_runs(model, max_loss = loss, top = 2, loss_type = loss_type),
       all_runs[expected[1:2]]
     )
     ## with unique = TRUE, the configurations are already sorted
     distinct <- sim_runs(model, unique = TRUE)
-    distinct_gap <- (best - grid_sim_potential(distinct)) / scale
+    distinct_loss <- (best - grid_sim_potential(distinct)) / scale
     ## sim_potential() can differ from the potential of the logs by rounding
     ## errors: avoid configurations at the boundary
-    gap <- mean(sort(distinct_gap)[2:3])
+    loss <- mean(sort(distinct_loss)[2:3])
     expect_equal(
-      sim_runs(model, unique = TRUE, potential_gap = gap, gap_type = gap_type),
+      sim_runs(model, unique = TRUE, max_loss = loss, loss_type = loss_type),
       distinct[1:2]
     )
     expect_equal(
       sim_runs(model,
-        unique = TRUE, potential_gap = gap, top = 1,
-        gap_type = gap_type
+        unique = TRUE, max_loss = loss, top = 1,
+        loss_type = loss_type
       ),
       distinct[1]
     )
     expect_equal(
-      sim_runs(model, unique = TRUE, potential_gap = 1e3, gap_type = gap_type),
+      sim_runs(model, unique = TRUE, max_loss = 1e3, loss_type = loss_type),
       distinct
     )
   }
-  ## the default is the gap per unit of production
-  gap <- stats::median((best - logs$potential) / scales$production)
+  ## the default is the loss per unit of production
+  loss <- stats::median((best - logs$potential) / scales$production)
   expect_equal(
-    sim_runs(model, potential_gap = gap),
-    sim_runs(model, potential_gap = gap, gap_type = "production")
+    sim_runs(model, max_loss = loss),
+    sim_runs(model, max_loss = loss, loss_type = "production")
   )
 })
 
-test_that("the default potential_gap does not depend on a shift of the costs", {
+test_that("the default max_loss does not depend on a shift of the costs", {
   model <- best_runs_model()
   logs <- sim_logs(model)
   ## a shift d_i of the costs of the origins adds the same constant,
@@ -501,11 +501,11 @@ test_that("the default potential_gap does not depend on a shift of the costs", {
   shifted$logs$potential <- model$logs$potential - 1000
   per_production <- (max(logs$potential) - logs$potential) /
     sum(production(model))
-  ## a threshold between two distinct gaps, away from rounding errors
-  gaps <- sort(unique(signif(per_production, 6)))
-  k <- length(gaps) %/% 2
-  gap <- mean(gaps[k:(k + 1)])
-  selected <- sim_runs(model, potential_gap = gap)
+  ## a threshold between two distinct losses, away from rounding errors
+  losses <- sort(unique(signif(per_production, 6)))
+  k <- length(losses) %/% 2
+  loss <- mean(losses[k:(k + 1)])
+  selected <- sim_runs(model, max_loss = loss)
   expect_gt(length(selected), 1)
   expect_lt(length(selected), nrow(logs))
   ## the shift can swap two runs of the same final configuration whose
@@ -515,100 +515,100 @@ test_that("the default potential_gap does not depend on a shift of the costs", {
     runs[order(vapply(runs, function(run) run$initial_Z[1], numeric(1)))]
   }
   expect_equal(
-    by_start(sim_runs(shifted, potential_gap = gap)), by_start(selected)
+    by_start(sim_runs(shifted, max_loss = loss)), by_start(selected)
   )
-  ## the relative gap changes: all the runs are within it after the shift
+  ## the relative loss changes: all the runs are within it after the shift
   relative <- (max(logs$potential) - logs$potential) / abs(max(logs$potential))
-  gap <- stats::median(relative)
+  loss <- stats::median(relative)
   expect_lt(
-    length(sim_runs(model, potential_gap = gap, gap_type = "relative")),
+    length(sim_runs(model, max_loss = loss, loss_type = "relative")),
     nrow(logs)
   )
   expect_length(
-    sim_runs(shifted, potential_gap = gap, gap_type = "relative"),
+    sim_runs(shifted, max_loss = loss, loss_type = "relative"),
     nrow(logs)
   )
 })
 
-test_that("the gap per unit of production does not depend on the scale of X", {
+test_that("the loss per unit of production does not depend on the scale of X", {
   ## scaling the productions by s scales the attractivenesses at equilibrium
   ## by s, hence P -> s P + s log(s) sum(X)
   potential <- c(-3, -1, -2, -1.5, -4)
   total <- 10
   expected <- select_best_runs(potential,
-    potential_gap = 0.12, production = total
+    max_loss = 0.12, production = total
   )
   expect_equal(expected, c(2L, 4L, 3L))
   for (s in c(0.1, 7, 1000)) {
     expect_equal(
       select_best_runs(s * potential + s * log(s) * total,
-        potential_gap = 0.12, production = s * total
+        max_loss = 0.12, production = s * total
       ),
       expected
     )
   }
 })
 
-test_that("the relative potential_gap uses the absolute best potential", {
+test_that("the relative max_loss uses the absolute best potential", {
   model <- best_runs_model()
   all_runs <- sim_runs(model)
-  relative_gap <- rep(1, 18)
-  relative_gap[c(11, 4, 9, 2)] <- c(0.02, 0, 0, 0.005)
+  relative_loss <- rep(1, 18)
+  relative_loss[c(11, 4, 9, 2)] <- c(0.02, 0, 0, 0.005)
   for (best in c(-10, 10, 0)) {
     modified <- model
     modified$logs$potential <- if (best == 0) {
-      -relative_gap
+      -relative_loss
     } else {
-      best - abs(best) * relative_gap
+      best - abs(best) * relative_loss
     }
     ## ties (runs 4 and 9) in the order of the runs
     expect_equal(
-      sim_runs(modified, potential_gap = 0.01, gap_type = "relative"),
+      sim_runs(modified, max_loss = 0.01, loss_type = "relative"),
       all_runs[c(4, 9, 2)]
     )
     expect_equal(
-      sim_runs(modified, potential_gap = 0.05, gap_type = "relative"),
+      sim_runs(modified, max_loss = 0.05, loss_type = "relative"),
       all_runs[c(4, 9, 2, 11)]
     )
     expect_equal(
-      sim_runs(modified, potential_gap = 0, gap_type = "relative"),
+      sim_runs(modified, max_loss = 0, loss_type = "relative"),
       all_runs[c(4, 9)]
     )
     expect_equal(sim_runs(modified, top = 3), all_runs[c(4, 9, 2)])
     expect_equal(
       sim_runs(modified,
-        potential_gap = 0.05, top = 3, gap_type = "relative"
+        max_loss = 0.05, top = 3, loss_type = "relative"
       ),
       all_runs[c(4, 9, 2)]
     )
     expect_equal(
       sim_runs(modified,
-        potential_gap = 0.01, top = 10, gap_type = "relative"
+        max_loss = 0.01, top = 10, loss_type = "relative"
       ),
       all_runs[c(4, 9, 2)]
     )
   }
 })
 
-test_that("sim_runs with top and potential_gap handles the special cases", {
+test_that("sim_runs with top and max_loss handles the special cases", {
   config <- create_locations(20, 25, seed = 22)
   single <- blvim(config$costs, config$X, 1.5, 20, config$Z)
-  runs <- sim_runs(single, top = 1, potential_gap = 0)
+  runs <- sim_runs(single, top = 1, max_loss = 0)
   expect_length(runs, 1)
   expect_equal(flows(runs[[1]]), flows(single))
   withr::local_seed(22)
   sample <- sample_weighted_simplex(rep(1, 25), C = sum(config$X), n = 3)
   model <- blvim(config$costs, config$X, 1.5, 20, sample$Z)
   expect_null(sim_runs(model, top = 2))
-  expect_null(sim_runs(model, potential_gap = 0.1))
+  expect_null(sim_runs(model, max_loss = 0.1))
   expect_error(sim_runs(model, unique = TRUE, top = 2), "keep_runs")
   for (top in list(0, -1, 1.5, NA, Inf, "a", c(1, 2))) {
     expect_error(sim_runs(single, top = top), "positive integer")
   }
-  for (gap in list(-0.1, NA, Inf, "a", c(0.1, 0.2))) {
-    expect_error(sim_runs(single, potential_gap = gap), "non-negative number")
+  for (loss in list(-0.1, NA, Inf, "a", c(0.1, 0.2))) {
+    expect_error(sim_runs(single, max_loss = loss), "non-negative number")
   }
-  expect_error(sim_runs(single, gap_type = "absolute"), "gap_type")
+  expect_error(sim_runs(single, loss_type = "absolute"), "loss_type")
 })
 
 test_that("reporting error cases", {

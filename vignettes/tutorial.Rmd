@@ -266,15 +266,15 @@ configurations[c("configuration", "potential", "n_active", "n_runs")]
 ```
 
 `sim_configurations()` compares these configurations with the selected one.
-It gives the gap of their potential per unit of production, here per trip,
-which multiplied by $\alpha/\beta$ is a difference between the mean
+It gives the potential they lose per unit of production (`loss`), here per
+trip, which multiplied by $\alpha/\beta$ is a difference between the mean
 accessibilities of the cities, in minutes (see `sim_configurations()`), the
 share of the visits that go to other destinations (`moved`), and the cities
 that they deactivate (`lost`) and activate (`gained`).
 
 ```{r}
 competitors <- sim_configurations(model)
-in_minutes <- competitors$gap_to_best * return_to_scale(model) /
+in_minutes <- competitors$loss * return_to_scale(model) /
   inverse_cost(model)
 cbind(competitors[c("configuration", "n_active", "moved")], in_minutes)
 ```

@@ -190,11 +190,11 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   As distinct but similar maxima generally have different active
   destinations, which no tolerance can group, `sim_runs()` and
   `sim_df_runs()` also select the best runs (or configurations) by their
-  potential: `top` keeps the `top` best ones and `potential_gap` those whose
-  potential is within this gap of the best one, per unit of production
+  potential: `top` keeps the `top` best ones and `max_loss` those that lose
+  at most this potential relative to the best one, per unit of production
   (which does not depend on the scale of the productions nor on a shift of
   the costs, see `sim_configurations()`), or relative to the best potential
-  with `gap_type = "relative"`.
+  with `loss_type = "relative"`.
   `summary()` methods for the results of `sim_logs()` and `sim_history()`
   describe the runs (distinct configurations found, share of the runs that
   reach the best one, convergence) and the iterations (convergence rate of
@@ -274,12 +274,12 @@ Akamatsu, and Kogure in a recent paper (<https://arxiv.org/abs/2011.06778v2>).
   `alpha` at fixed `beta` also changes these weights.
 * `sim_configurations()` lists the distinct final configurations of the runs
   of a model (starting points, local or greedy search) by decreasing
-  potential and compares each one with the best one: gap of its potential
+  potential and compares each one with the best one: potential it loses
   per unit of production (which does not depend on the scale of the
   productions nor on a shift of the costs), share of the attractiveness at
   other destinations, destinations lost and gained. It measures the lead of
   the selected model over its competitors. The summary of `sim_logs()` gives
-  the same gaps in its table of configurations.
+  the same losses in its table of configurations.
 * `summary()` methods for spatial interaction models, SIM data frames and
   sensitivity analyses. The summary of a model gives its size, total flow,
   mean cost of the trips, diversity of the destination flows (an effective

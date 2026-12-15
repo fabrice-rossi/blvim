@@ -18,7 +18,7 @@ test_that("sim_configurations compares the configurations with the best one", {
   result <- sim_configurations(model)
   expect_s3_class(result, "data.frame")
   expect_named(result, c(
-    "configuration", "potential", "gap_to_best", "n_active", "runs",
+    "configuration", "potential", "loss", "n_active", "runs",
     "moved", "lost", "gained"
   ))
   expect_equal(nrow(result), length(unique(logs$configuration)))
@@ -27,10 +27,10 @@ test_that("sim_configurations compares the configurations with the best one", {
   expect_false(is.unsorted(-result$potential))
   expect_equal(result$potential[1], sim_potential(model))
   expect_equal(
-    result$gap_to_best,
+    result$loss,
     (sim_potential(model) - result$potential) / 15
   )
-  expect_equal(result$gap_to_best[1], 0)
+  expect_equal(result$loss[1], 0)
   expect_equal(result$moved[1], 0)
   expect_length(result$lost[[1]], 0)
   expect_length(result$gained[[1]], 0)
@@ -54,21 +54,21 @@ test_that("sim_configurations selects the best configurations", {
   model <- configurations_model()
   all <- sim_configurations(model)
   expect_equal(sim_configurations(model, top = 2), all[1:2, ])
-  gap <- all$gap_to_best[2]
-  selected <- sim_configurations(model, max_gap = gap)
-  expect_equal(selected, all[all$gap_to_best <= gap, ], ignore_attr = TRUE)
-  expect_equal(sim_configurations(model, max_gap = 0), all[1, ])
-  expect_equal(sim_configurations(model, max_gap = gap, top = 1), all[1, ])
+  loss <- all$loss[2]
+  selected <- sim_configurations(model, max_loss = loss)
+  expect_equal(selected, all[all$loss <= loss, ], ignore_attr = TRUE)
+  expect_equal(sim_configurations(model, max_loss = 0), all[1, ])
+  expect_equal(sim_configurations(model, max_loss = loss, top = 1), all[1, ])
   ## destination indexes without names
   destination_names(model) <- NULL
   result <- sim_configurations(model)
   expect_type(result$lost[[2]], "integer")
 })
 
-test_that("the gaps of sim_configurations do not depend on the productions", {
+test_that("the losses of sim_configurations do not depend on the productions", {
   result <- sim_configurations(configurations_model())
   scaled <- sim_configurations(configurations_model(production_scale = 10))
-  expect_equal(scaled$gap_to_best, result$gap_to_best, tolerance = 1e-6)
+  expect_equal(scaled$loss, result$loss, tolerance = 1e-6)
   expect_equal(scaled$moved, result$moved, tolerance = 1e-6)
 })
 
@@ -79,7 +79,7 @@ test_that("sim_configurations handles a single run", {
   )
   result <- sim_configurations(model)
   expect_equal(nrow(result), 1L)
-  expect_equal(result$gap_to_best, 0)
+  expect_equal(result$loss, 0)
   expect_equal(result$moved, 0)
   expect_equal(result$n_active, sum(sim_active(model)))
 })
@@ -87,21 +87,21 @@ test_that("sim_configurations handles a single run", {
 test_that("sim_configurations detects errors", {
   model <- configurations_model()
   expect_error(sim_configurations(flows(model)), "sim_blvim")
-  expect_error(sim_configurations(model, max_gap = -1), "max_gap")
-  expect_error(sim_configurations(model, max_gap = c(1, 2)), "max_gap")
+  expect_error(sim_configurations(model, max_loss = -1), "max_loss")
+  expect_error(sim_configurations(model, max_loss = c(1, 2)), "max_loss")
   expect_error(sim_configurations(model, top = 0), "top")
 })
 
-test_that("summary.blvim_logs gives the gaps per unit of production", {
+test_that("summary.blvim_logs gives the losses per unit of production", {
   model <- configurations_model()
   logs <- sim_logs(model)
   expect_equal(attr(logs, "production"), 15)
   configurations <- summary(logs)$configurations
   expect_equal(names(configurations)[1:3], c(
-    "configuration", "potential", "gap_to_best"
+    "configuration", "potential", "loss"
   ))
   expect_equal(
-    configurations$gap_to_best,
-    sim_configurations(model)$gap_to_best
+    configurations$loss,
+    sim_configurations(model)$loss
   )
 })
