@@ -229,7 +229,10 @@ a_blv_model
 #> • Model: Wilson's production constrained
 #> • Parameters: return to scale (alpha) = 1.1 and inverse cost scale (beta) =
 #> 2e-06
-#> ℹ The BLV model converged after 2 iterations.
+#> ℹ The BLV model converged after 444 iterations.
+#> ℹ For alpha > 1, the potential can have several local maxima: the model is the
+#> one reached from its starting point. Several starting points or
+#> `search = "local"` can find better ones (see `blvim()`).
 ```
 
 Note that we start with some initial values of the attractiveness, but
@@ -242,17 +245,17 @@ a_final_Z <- attractiveness(a_blv_model)
 barplot(a_final_Z)
 ```
 
-<img src="man/figures/README-a_blv_Z-1.png" alt="A bar plot representation of the attractivenesses of the destination locations. Only one bar is visible: Vaulx-en-Velin dominates the destination locations." width="80%" style="display: block; margin: auto;" />
-In this particular example, one destination location acts as a global
-attractor of all the flows. This pattern is also visible in the final
-flow matrix.
+<img src="man/figures/README-a_blv_Z-1.png" alt="A bar plot representation of the attractivenesses of the destination locations. Only two bars are visible: Vaulx-en-Velin (about 21) and Massy (about 9)." width="80%" style="display: block; margin: auto;" />
+In this particular example, two destination locations, Vaulx-en-Velin
+and Massy, attract all the flows. This pattern is also visible in the
+final flow matrix.
 
 ``` r
 autoplot(a_blv_model) +
   scale_fill_gradient(low = "white", high = "black")
 ```
 
-<img src="man/figures/README-a_blv_flow-1.png" alt="A matrix representation of the flows. The matrix has only one black column, showing that all the flow goes to Vaulx-en-Velin." width="80%" style="display: block; margin: auto;" />
+<img src="man/figures/README-a_blv_flow-1.png" alt="A matrix representation of the flows. The matrix has only two non-empty columns, a dark one for Vaulx-en-Velin and a lighter one for Massy: all the flow goes to these two destinations." width="80%" style="display: block; margin: auto;" />
 
 The `autoplot()` function can also be used to show the destination flows
 or the attractiveness values:
@@ -261,7 +264,30 @@ or the attractiveness values:
 autoplot(a_blv_model, "attractiveness", with_names = TRUE)
 ```
 
-<img src="man/figures/README-a_blv_Z_ggplot2-1.png" alt="A bar plot representation of the attractivenesses of the destination locations. Only one bar is visible: Vaulx-en-Velin dominates the destination locations." width="100%" />
+<img src="man/figures/README-a_blv_Z_ggplot2-1.png" alt="A bar plot representation of the attractivenesses of the destination locations. Only two bars are visible: Vaulx-en-Velin (about 21) and Massy (about 9)." width="100%" />
+
+For $\alpha>1$, the equilibria are local maxima of the potential, which
+has in general several of them, and the equilibrium reached by `blvim()`
+depends on its starting point, as the printed model says. Several
+starting points (see `blvim_initialise()`) or a local search
+(`search = "local"`), which removes, adds and moves active destinations
+as long as the potential increases, can find a better one. Here, the
+local search finds an equilibrium with a larger potential, in which
+Vaulx-en-Velin alone attracts all the flows.
+
+``` r
+## the local search can draw some of its moves at random
+set.seed(0)
+a_local_model <- blvim(cost_matrix, X,
+  alpha = 1.1, beta = 1 / 500000, Z,
+  search = "local"
+)
+c(sim_potential(a_blv_model), sim_potential(a_local_model))
+#> [1] 48.52222 48.86706
+attractiveness(a_local_model)[sim_active(a_local_model)]
+#> Vaulx-en-Velin 
+#>             30
+```
 
 Naturally, the results are strongly influenced by the parameters, as
 shown in this second example.
@@ -273,21 +299,24 @@ b_blv_model
 #> • Model: Wilson's production constrained
 #> • Parameters: return to scale (alpha) = 1.1 and inverse cost scale (beta) =
 #> 2e-05
-#> ℹ The BLV model converged after 42 iterations.
+#> ℹ The BLV model converged after 62 iterations.
+#> ℹ For alpha > 1, the potential can have several local maxima: the model is the
+#> one reached from its starting point. Several starting points or
+#> `search = "local"` can find better ones (see `blvim()`).
 ```
 
 ``` r
 autoplot(b_blv_model, "attractiveness", with_names = TRUE)
 ```
 
-<img src="man/figures/README-b_blv_Z-1.png" alt="A bar plot representation of the attractivenesses of the destination locations. Eight out of the twenty destination locations remain attractive. Vaulx-en-Velin is still the most attractive location, but Cholet and Arles are quite attractive also. They are closely followed by Saint-Ouen-sur-Seine and Saint-Quentin. Then the graph shows a set of three remaining attractive destinations but with small values (about 1.3, compared to more than 3.5 for the other locations). The cities are Albi, Cagnes-sur-Mer and Vannes." width="100%" />
+<img src="man/figures/README-b_blv_Z-1.png" alt="A bar plot representation of the attractivenesses of the destination locations. Nine out of the twenty destination locations remain attractive. Vaulx-en-Velin is still the most attractive location (about 7.5), followed by Cholet (about 5.5), Arles, Saint-Ouen-sur-Seine and Saint-Quentin (between 3.7 and 4.7). Then the graph shows four remaining attractive destinations with small values: Vannes, Cagnes-sur-Mer and Albi (between 1.1 and 1.4), and Bayonne (about 0.6)." width="100%" />
 
 ``` r
 autoplot(b_blv_model, with_names = TRUE) +
   scale_fill_gradient(low = "white", high = "black")
 ```
 
-<img src="man/figures/README-b_blv_flow-1.png" alt="A matrix representation of the flows. The figure shows essentially the same things as the previous bar plot. In most of the cases, the flow outgoing from an origin location goes to a unique destination location. The main exception is the pair Saint-Ouen-sur-Seine and Saint-Quentin who share incoming flows." width="80%" style="display: block; margin: auto;" />
+<img src="man/figures/README-b_blv_flow-1.png" alt="A matrix representation of the flows. The figure shows essentially the same things as the previous bar plot. In most of the cases, the flow outgoing from an origin location goes to a unique destination location. The main exceptions are the northern and eastern cities, whose flows are shared between Saint-Ouen-sur-Seine and Saint-Quentin (and Vaulx-en-Velin for Strasbourg), and Bordeaux, whose flow is shared between Cholet, Bayonne and Albi." width="80%" style="display: block; margin: auto;" />
 
 `blvim` offers a collection of graphical representations that can
 leverage the data associated with the origin and destination locations.
@@ -321,10 +350,10 @@ autoplot(b_blv_model,
   show_destination = TRUE,
   show_production = TRUE,
   cut_off = 0,
+  location_colours = c(origin = "blueviolet", destination = "darkorange"),
   background = country_borders
 ) +
-  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude) +
-  scale_fill_discrete(type = c("darkorange", "blueviolet"))
+  coord_sf(crs = "epsg:4326", xlim = france$longitude, ylim = france$latitude)
 ```
 
 <img src="man/figures/README-b_blv_france-1.png" alt="A geographical representation of the flows with dots showing the locations and arrows between them representing the flows, over the country borders drawn in light grey. The figure tells the same story as the previous ones. It shows in particular star patterns with a central destination location that receives flows from all the surrounding origin locations. The figure confirms that flows are organised in a geographical way as most of the flow goes from one origin to its closest destination. However, the figure also shows destination locations that do not receive any flow, emphasising the concentration effects associated with the return to scale parameter." width="100%" />
