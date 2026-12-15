@@ -70,6 +70,6 @@ each department). The `departments.R` script, run by hand from the root of the
 project, downloads them from the WFS service of the IGN Géoplateforme
 (ADMIN EXPRESS COG CARTO, the cartographic version of the administrative
 boundaries, distributed under the [Etalab Open Licence
-2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/)), simplifies
+2.0](https://www.data.gouv.fr/pages/legal/licences/etalab-2-0)), simplifies
 them with a tolerance of 100 m and saves them with the date of the download
 (downloaded on 12 December 2026).

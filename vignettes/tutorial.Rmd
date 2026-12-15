@@ -310,7 +310,7 @@ destinations (discs), with the names of the active destinations.
 The maps are drawn over the borders of the departments of Île-de-France,
 installed with the package (simplified from ADMIN EXPRESS COG CARTO, IGN,
 downloaded in December 2026, under the [Etalab Open Licence
-2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/)). The
+2.0](https://www.data.gouv.fr/pages/legal/licences/etalab-2-0)). The
 `background` argument draws them below the flows and the discs, without
 changing the limits of the maps, those of the cities.
 
