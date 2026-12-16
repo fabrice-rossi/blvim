@@ -130,6 +130,9 @@ test_that("blvim computes the gradient model", {
 })
 
 test_that("blvim computes the linear BLV model", {
+  ## long-running (the R reference iterates in R): skipped on CRAN to shorten
+  ## the check, run on the CI
+  skip_on_cran()
   for (with_kappa in c(FALSE, TRUE)) {
     config <- create_locations(40, 50, seed = 1, kappa = with_kappa)
     for (epsilon in c(0.01, 0.1)) {
@@ -150,6 +153,9 @@ test_that("blvim computes the linear BLV model", {
 })
 
 test_that("blvim computes the quadratic BLV model", {
+  ## long-running (the R reference iterates in R): skipped on CRAN to shorten
+  ## the check, run on the CI
+  skip_on_cran()
   ## the quadratic update converges in reasonable time only for interior
   ## maxima (no vanishing destination)
   for (with_kappa in c(FALSE, TRUE)) {
@@ -332,6 +338,9 @@ test_that("blvim selects the best model", {
 })
 
 test_that("blvim selects the best model with the standard linear algorithm", {
+  ## long-running (75 runs of the linear algorithm): skipped on CRAN to
+  ## shorten the check, run on the CI
+  skip_on_cran()
   config <- create_locations(40, 50, seed = 12)
   withr::local_seed(12)
   kappas <- runif(length(config$Z), min = 0.5, max = 2)
