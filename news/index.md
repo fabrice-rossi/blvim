@@ -1,6 +1,10 @@
 # Changelog
 
+## blvim (development version)
+
 ## blvim 0.2.0
+
+CRAN release: 2026-12-16
 
 This version computes the equilibria of the Boltzmann–Lotka–Volterra
 model much faster, helps to find the best of them, and adds tools to
