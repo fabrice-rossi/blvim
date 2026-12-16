@@ -108,9 +108,11 @@ analysis permitted by
 and associated functions.
 
 We first use the logarithm of the population as the production
-constraint. As in the European cities example of
-[`vignette("grid")`](https://fabrice-rossi.github.io/blvim/articles/grid.md),
-the models are computed with the greedy search of
+constraint. As in
+[`vignette("grid")`](https://fabrice-rossi.github.io/blvim/articles/grid.md)
+and in the [European
+cities](https://fabrice-rossi.github.io/blvim/articles/european-cities.md)
+case study, the models are computed with the greedy search of
 [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md).
 
 ``` r

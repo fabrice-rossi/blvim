@@ -47,6 +47,7 @@
 <li><a class="dropdown-item" href="../articles/tutorial.html">Getting started with blvim: retail centres in Île-de-France</a></li>
     <li><a class="dropdown-item" href="../articles/graphics.html">Graphical Representations</a></li>
     <li><a class="dropdown-item" href="../articles/grid.html">Systematic exploration of the BLV solution space</a></li>
+    <li><a class="dropdown-item" href="../articles/european-cities.html">Case study: road distances between European cities</a></li>
     <li><a class="dropdown-item" href="../articles/french-cities.html">Case study: bipartite flows between French cities</a></li>
     <li><a class="dropdown-item" href="../articles/khabur.html">Case study: settlements of the Khabur Triangle</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -171,9 +172,8 @@ constraint may lead to some extreme models. To investigate this, we use
 the global analysis permitted by <code><a href="../reference/grid_blvim.html">grid_blvim()</a></code> and
 associated functions.</p>
 <p>We first use the logarithm of the population as the production
-constraint. As in the European cities example of
-<code><a href="../articles/grid.html">vignette("grid")</a></code>, the models are computed with the greedy
-search of <code><a href="../reference/grid_blvim.html">grid_blvim()</a></code>.</p>
+constraint. As in <code><a href="../articles/grid.html">vignette("grid")</a></code> and in the <a href="european-cities.html">European cities</a> case study, the models
+are computed with the greedy search of <code><a href="../reference/grid_blvim.html">grid_blvim()</a></code>.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span></span>
 <span><span class="va">fr_models</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/grid_blvim.html">grid_blvim</a></span><span class="op">(</span><span class="va">frcosts</span>,</span>

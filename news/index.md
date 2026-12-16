@@ -284,10 +284,9 @@ results: they are listed first.
   potential increases, accepting the first improving move or, with
   `improvement = "best"`, the best move of each round. Each model is
   then restarted from the maxima of its neighbours on the grid. On the
-  grids of
-  [`vignette("grid")`](https://fabrice-rossi.github.io/blvim/articles/grid.md),
-  it finds better maxima than 100 random starts in less than half the
-  time.
+  grids of the European and French cities case studies of the package
+  website, it finds better maxima than 100 random starts in less than
+  half the time.
 - the options of the greedy search are set with the new function
   [`blvim_greedy_control()`](https://fabrice-rossi.github.io/blvim/reference/blvim_greedy_control.md):
   - by default, each round of the local search tries all the kills and
@@ -939,12 +938,13 @@ have been revised:
   [`grid_blvim()`](https://fabrice-rossi.github.io/blvim/reference/grid_blvim.md)
   in parallel with a future plan, with a progress bar and reproducible
   results.
-- the French cities example of
+- the European cities and French cities examples of
   [`vignette("grid")`](https://fabrice-rossi.github.io/blvim/articles/grid.md)
-  is now a case study on the package website, “Case study: bipartite
-  flows between French cities”, which reduces the size and the build
-  time of the package. A second case study explores the archaeological
-  sites of the Khabur Triangle.
+  are now case studies on the package website, “Case study: road
+  distances between European cities” and “Case study: bipartite flows
+  between French cities”, which reduces the size and the check time of
+  the package. A third case study explores the archaeological sites of
+  the Khabur Triangle.
 - the “Get started” entry of the package website leads to
   [`vignette("tutorial")`](https://fabrice-rossi.github.io/blvim/articles/tutorial.md),
   and its reference index gathers the functions of the stability and

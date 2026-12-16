@@ -472,6 +472,10 @@ parameter.](reference/figures/README-b_blv_france-1.png)
   present the model, its potential and the algorithms of
   [`blvim()`](https://fabrice-rossi.github.io/blvim/reference/blvim.md),
   and the stability of the equilibria.
+- The [case study of the European
+  cities](https://fabrice-rossi.github.io/blvim/articles/european-cities.html)
+  on the package website applies the exploration tools to the road
+  distances between 21 cities.
 - The [case study of the French
   cities](https://fabrice-rossi.github.io/blvim/articles/french-cities.html)
   on the package website applies the exploration tools to a bipartite
