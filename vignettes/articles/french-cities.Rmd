@@ -104,7 +104,8 @@ lead to some extreme models. To investigate this, we use the global analysis
 permitted by `grid_blvim()` and associated functions.
 
 We first use the logarithm of the population as the production constraint. As
-in the European cities example of `vignette("grid")`, the models are computed
+in `vignette("grid")` and in the
+[European cities](european-cities.html) case study, the models are computed
 with the greedy search of `grid_blvim()`.
 
 ```{r greedy_log_pop, eval = FALSE}

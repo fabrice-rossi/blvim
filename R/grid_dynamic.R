@@ -76,14 +76,13 @@
 #'   restart improves a model.
 #'
 #' This search finds better maxima than many random starts, at a lower cost:
-#' in our runs on the grids of 900 models of the European cities of
-#' `vignette("grid")` and of the French cities article of the package
-#' website, 100 random starting points per model gave a lower potential than
-#' the greedy search for 12 % to 16 % of the models, and took about twice as
-#' long on the European cities. The greedy search is not guaranteed to find
-#' the global maximum
-#' either: the random starting points found a slightly better maximum for
-#' about 1 % of the models.
+#' in our runs on the grids of 900 models of the European cities and of the
+#' French cities case studies of the package website, 100 random starting
+#' points per model gave a lower potential than the greedy search for 12 % to
+#' 16 % of the models, and took about twice as long on the European cities.
+#' The greedy search is not guaranteed to find the global maximum either: the
+#' random starting points found a slightly better maximum for about 1 % of the
+#' models.
 #'
 #' The moves and their number are set by `greedy_control` (see
 #' [blvim_greedy_control()], which also describes the order in which they are

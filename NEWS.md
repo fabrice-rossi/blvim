@@ -211,8 +211,8 @@ they are listed first.
   potential increases, accepting the first improving move or, with
   `improvement = "best"`, the best move of each round. Each model is then
   restarted from the maxima of its neighbours on the grid. On the grids of
-  `vignette("grid")`, it finds better maxima than 100 random starts in less
-  than half the time.
+  the European and French cities case studies of the package website, it
+  finds better maxima than 100 random starts in less than half the time.
 * the options of the greedy search are set with the new function
   `blvim_greedy_control()`:
   - by default, each round of the local search tries all the kills and all
@@ -655,10 +655,11 @@ The variability plots of the collections of models (`autoplot()` for a
   destinations, and its new section "Computing large grids" explains how to
   compute the models of `grid_blvim()` in parallel with a future plan, with a
   progress bar and reproducible results.
-* the French cities example of `vignette("grid")` is now a case study on the
-  package website, "Case study: bipartite flows between French cities",
-  which reduces the size and the build time of the package. A second case
-  study explores the archaeological sites of the Khabur Triangle.
+* the European cities and French cities examples of `vignette("grid")` are
+  now case studies on the package website, "Case study: road distances
+  between European cities" and "Case study: bipartite flows between French
+  cities", which reduces the size and the check time of the package. A third
+  case study explores the archaeological sites of the Khabur Triangle.
 * the "Get started" entry of the package website leads to
   `vignette("tutorial")`, and its reference index gathers the functions of
   the stability and sensitivity analyses in a new section. The README lists

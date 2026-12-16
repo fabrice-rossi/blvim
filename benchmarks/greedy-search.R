@@ -5,7 +5,8 @@
 ## and population as production (bipartite), of the case study "Bipartite
 ## flows between French cities" of the website
 ## (vignettes/articles/french-cities.Rmd), and the European cities of
-## eurodist (non bipartite), of vignette("grid").
+## eurodist (non bipartite), of the case study "Road distances between
+## European cities" of the website (vignettes/articles/european-cities.Rmd).
 ##
 ## The reference potential of a model is the best one found by all the
 ## methods: "suboptimal" counts the models whose potential is below it
