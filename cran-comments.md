@@ -27,7 +27,8 @@ There are no reverse dependencies.
 * local: Ubuntu 24.04, R 4.6.2 (`R CMD check --as-cran`, `NOT_CRAN` unset)
 * GitHub Actions: Ubuntu (R-devel, R-release, R-oldrel-1), macOS arm64
   (R-release), Windows (R-release)
-* R-hub: Windows (R-devel), macOS arm64 (R-devel)
+* R-hub: Windows (R-devel), macOS arm64 (R-devel), Linux with Intel MKL
+  (R-devel)
 * win-builder: R-devel
 
 ## R CMD check results
@@ -38,10 +39,17 @@ There are no reverse dependencies.
   the names of the authors of the cited paper, and "equilibria" is the
   plural of "equilibrium".
 
-On win-builder (R-devel), the whole check takes about 6.5 minutes: examples
-38 s (none above 5 s), tests 133 s and vignettes 110 s.
+On win-builder (R-devel), the last check took 9.0 minutes: examples 48 s
+(none above 5 s), tests 123 s and vignettes 121 s. Its time depends on the
+load of the machine: an earlier version, with longer examples and tests, was
+checked in 6.5 minutes on a quieter day. To shorten the check:
 
-* The tests run sequentially on CRAN: parallel testthat is only enabled when
+* the tests of the figures (vdiffr snapshots, which are not compared on
+  CRAN) and a few long tests of non-default algorithms are skipped on CRAN;
+  they run on the GitHub Actions CI;
+* two case studies are articles of the package website rather than
+  vignettes;
+* the tests run sequentially on CRAN: parallel testthat is only enabled when
   `NOT_CRAN` is `"true"`. The examples and the tests use a single core (their
   CPU time equals their elapsed time on win-builder).
 
